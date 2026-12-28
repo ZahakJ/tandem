@@ -78,14 +78,17 @@ val BottomModes: List<Pair<String, String>>
         "clock" to Tx.s(R.string.home_bottom_clock),
     )
 
-/** A video snap for [game], if one has been downloaded: `ROMs/downloaded_media/<system>/videos/<game>.mp4`, else ES-DE's. */
+/**
+ * A video snap for [game], if there is one: `downloaded_media/<system>/videos/<game>.mp4` in any place its art may be
+ * in ([ArtHome][io.github.zahakj.tandem.data.ArtHome]), else ES-DE's.
+ */
 fun videoSnapFor(game: Game): File? {
     // Tandem's own, when another app's clip has the plain name.
     io.github.zahakj.tandem.data.Media.saved(game, io.github.zahakj.tandem.data.MediaKind.Video, listOf("mp4", "webm"))?.let { return it }
-    for (id in game.platform.artIds) {
+    for (root in io.github.zahakj.tandem.data.ArtHome.basesOf(game)) for (id in game.platform.artIds) {
         for (dir in listOf("videos", "video", "videosnaps")) {
             for (ext in listOf("mp4", "webm", "mkv")) {
-                val f = File(Library.romsDir, "downloaded_media/$id/$dir/${game.stem}.$ext")
+                val f = File(root, "downloaded_media/$id/$dir/${game.stem}.$ext")
                 if (f.isFile) return f
             }
         }
@@ -294,7 +297,8 @@ private fun Drifting(model: Any, seed: Any, modifier: Modifier, moving: Boolean,
     // On the shared ambient clock (Ambient.kt), read only in the layer: ~30 fps once idle, stopped while covered.
     rememberAmbient(drifts)
     // Each picture drifts its own way (left, right, up or down), a little further with livelier motion.
-    val turn = (seed.hashCode() and 0x7fffffff)
+    // By the file's name: a request is another one each time it is made, and the way would change under the picture.
+    val turn = ((((seed as? coil.request.ImageRequest)?.data ?: seed).let { (it as? File)?.name ?: it }).hashCode() and 0x7fffffff)
     val dirX = if (turn % 2 == 0) 1f else -1f
     val dirY = if ((turn / 2) % 3 == 0) 0f else if ((turn / 2) % 3 == 1) 1f else -1f
     val amount = Flair.amount.coerceIn(0.6f, 1.5f)
@@ -353,19 +357,27 @@ fun HeroLogo(
     game: Game, modifier: Modifier = Modifier, maxHeight: Int = 90, textColor: Color = Palette.Text, textFallback: Boolean = true,
     /** Where the logo sits in its width: centred, or at the start where the words under it begin. */
     start: Boolean = false,
+    /** Without a logo the name keeps to one line, smaller if it has to be. */
+    oneLine: Boolean = false,
 ) {
     val logo = Libraries.of(game)?.logo(game)
     val scale = Hero.logoScale
+    // White letters have a dark shadow on every look, the look's own words what the look gives them.
+    val shaded: @Composable (androidx.compose.ui.text.TextStyle) -> androidx.compose.ui.text.TextStyle = { if (textColor == Color.White) it.artText() else it.overArt() }
     // The game's own size and place from Edit details, on top of the setting.
     val placed = modifier.logoFit(game.meta.logoFit)
     if (logo != null) {
         AsyncImage(Images.fresh(logo), game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
             alignment = if (start) Alignment.CenterStart else Alignment.Center,
         )
+    } else if (textFallback && oneLine) {
+        Box(placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
+            FitText(game.title, shaded(MaterialTheme.typography.headlineMedium), color = textColor, minScale = 0.6f)
+        }
     } else if (textFallback) {
         Text(
             // It sits on the art: a soft text shadow keeps it readable without a band behind it.
-            game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = MaterialTheme.typography.displaySmall.artText(),
+            game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = shaded(MaterialTheme.typography.displaySmall),
             textAlign = if (start) TextAlign.Start else TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = textColor,
         )
     }
@@ -376,8 +388,8 @@ fun HeroLogo(
 fun ArtOnly(game: Game, resumable: Boolean) {
     Box(Modifier.fillMaxSize()) {
         HeroArt(game, Modifier.fillMaxSize().fadeMask(0.6f to 1f, 1f to 0.25f))
-        AnimatedLogo(game, maxWidth = 380.dp, maxHeight = 130.dp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp, start = 22.dp, end = 22.dp), textAlign = TextAlign.Center)
-        if (resumable) Pill(Tx.s(R.string.home_hero_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip())
+        AnimatedLogo(game, maxWidth = 380.dp, maxHeight = 130.dp, modifier = Modifier.align(Alignment.BottomCenter).gameWords().padding(bottom = 34.dp, start = 22.dp, end = 22.dp), textAlign = TextAlign.Center)
+        if (resumable) Pill(Tx.s(R.string.home_hero_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip(MarkShape))
     }
 }
 
@@ -387,9 +399,9 @@ fun ArtWithInfo(game: Game, resumable: Boolean, info: @Composable ColumnScope.()
     Box(Modifier.fillMaxSize()) {
         // The art fades away towards the bottom, so the info below sits on the backdrop, not on a dark band.
         HeroArt(game, Modifier.fillMaxSize().fadeMask(0.3f to 1f, 0.7f to 0.12f, 1f to 0f))
-        if (resumable) Pill(Tx.s(R.string.home_hero_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip())
+        if (resumable) Pill(Tx.s(R.string.home_hero_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip(MarkShape))
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp)
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().gameWords().padding(16.dp)
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) { info() }

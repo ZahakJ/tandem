@@ -58,7 +58,7 @@ import io.github.zahakj.tandem.ui.Stars
 import io.github.zahakj.tandem.ui.cartBody
 import io.github.zahakj.tandem.ui.cartHole
 import io.github.zahakj.tandem.ui.cartOver
-import io.github.zahakj.tandem.ui.formatPlayTime
+import io.github.zahakj.tandem.ui.formatPlayLong
 import io.github.zahakj.tandem.ui.hasOver
 import io.github.zahakj.tandem.ui.isRtl
 import io.github.zahakj.tandem.ui.keyTag

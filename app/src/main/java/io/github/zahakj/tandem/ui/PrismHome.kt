@@ -662,7 +662,7 @@ private class PrismLogoTrim(stamp: Int) : Transformation {
     }
 }
 
-private fun prismLogoRequest(context: Context, file: File, px: Int, stamp: Int) =
+internal fun prismLogoRequest(context: Context, file: File, px: Int, stamp: Int) =
     ImageRequest.Builder(context).data(file).size(px).scale(coil.size.Scale.FIT)
         .allowHardware(false).transformations(PrismLogoTrim(stamp)).build()
 
@@ -723,7 +723,7 @@ private fun PrismGameCaption(entry: HomeEntry, label: TextStyle, accent: Color, 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(h * 0.014f)) {
             if (meta != null) {
                 GlyphIcon(Glyph.Clock, accent, Modifier.size(h * 0.037f))
-                val time = if (meta.playSeconds > 0) formatPlayTime(meta.playSeconds) else Tx.p(R.plurals.menus_time_short_minutes, 0)
+                val time = if (meta.playSeconds > 0) formatPlayLong(meta.playSeconds) else Tx.p(R.plurals.menus_time_long_minutes, 0)
                 Text(Tx.s(R.string.home_prism_play_time, Tx.s(R.string.screens_fact_play_time), time),
                     color = PrismInk, style = small, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 meta.rating?.let {

@@ -16,6 +16,8 @@ import io.github.zahakj.tandem.ui.Themes
 import io.github.zahakj.tandem.ui.setGatedContent
 
 class MainActivity : ComponentActivity() {
+    override fun startActivity(intent: android.content.Intent?, options: Bundle?) { if (!ShutDoor.stops(intent)) super.startActivity(intent, options) }
+
     companion object {
         /** The Tandem activities started now (see onStop). */
         private val showing = HashSet<Int>()
@@ -81,6 +83,7 @@ class MainActivity : ComponentActivity() {
         Themes.init(this)
         StartLook.paint(window, StartLook.colorOf(Themes.live))
         ScreenRoles.watch(this)
+        io.github.zahakj.tandem.ui.SizeWatch.init(this)
         Sounds.init(this)
         Music.init(this)
         io.github.zahakj.tandem.data.ScrapeConfig.init(this)
@@ -101,6 +104,7 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
         io.github.zahakj.tandem.data.PlayNextStore.init(this)
+        io.github.zahakj.tandem.data.ToolsStore.init(this)
         io.github.zahakj.tandem.data.OwnStore.init(this)
         io.github.zahakj.tandem.remote.Archiving.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
@@ -118,6 +122,7 @@ class MainActivity : ComponentActivity() {
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build())
         SystemBars.hide(window)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        io.github.zahakj.tandem.ui.setup.Setup.start(this)
         setGatedContent { io.github.zahakj.tandem.ui.TandemApp(this) }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
         // Cold start: the library from the scan cache is read off the main thread while the first frame is built,
@@ -146,10 +151,12 @@ class MainActivity : ComponentActivity() {
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         Gamepads.tandemTop = isTopResumedActivity
+        io.github.zahakj.tandem.ui.SizeWatch.after(if (isTopResumedActivity) "Tandem in front" else "another app in front")
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) io.github.zahakj.tandem.ui.Music.somebodyThere()
         Gamepads.tandemFocused = hasFocus
         // The audio focus follows the top screen's window focus, so AYN plays Tandem at the top screen's volume (Music).
         if (live?.get().let { it == null || it === this }) { if (hasFocus) Music.windowFocused() else Music.windowUnfocused() }
@@ -234,6 +241,7 @@ class MainActivity : ComponentActivity() {
 
     /** Tandem is in front again (see onStart). */
     private fun returned() {
+        io.github.zahakj.tandem.ui.SizeWatch.after("library back")
         // Back from a game, the first press (Resume, close it) must be heard at once: the audio output is woken now,
         // while the first frames draw, rather than by that press's own sound (Sounds.prime).
         Sounds.prime(5_000)
@@ -436,8 +444,10 @@ class MainActivity : ComponentActivity() {
         // The screen going off, or Tandem's own screensaver, isn't leaving: the library is still what shows on waking.
         if (getSystemService(android.os.PowerManager::class.java)?.isInteractive != false && !Dreaming.active) UpdateReturn.mark(this, false)
         RetroArchCores.left()
+        io.github.zahakj.tandem.data.PlayNextStore.flush()
         homeBack = false
         showing -= System.identityHashCode(this)
+        io.github.zahakj.tandem.ui.SizeWatch.after("library covered")
         // Android can run a second home activity for a moment (after an update, or bringing the launcher back): that
         // one stopping isn't Tandem leaving the screen, so widgets, Bump and Pip carry on for the one still showing.
         if (showing.isEmpty()) {
@@ -750,7 +760,12 @@ class MainActivity : ComponentActivity() {
         // Adjusting a picture zooms for as long as a shoulder is held.
         io.github.zahakj.tandem.ui.ArtFraming.onShoulder(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)
         // Presses, holds and chords become commands (Chords.kt); Open and Back come back as A and B.
-        val next = Chords.onKey(event, code) ?: return true
+        val first = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        if (first && Pad.of(code) != null) BackAfter.buttons.down(code)
+        val next = Chords.onKey(event, code)
+        // Only A does its work on the way up, and what waits to see whether it is a hold or a chord.
+        if (event.action == KeyEvent.ACTION_UP || next != null && next != KeyEvent.KEYCODE_BUTTON_A) BackAfter.buttons.up(code)
+        if (next == null) return true
         return afterBindings(event, next)
     }
 
@@ -777,17 +792,44 @@ class MainActivity : ComponentActivity() {
      */
     private var consumedBack: Pair<Int, Long>? = null
 
-    private fun handleCommand(event: KeyEvent, code: Int): Boolean {
+    /** A B that waits for what the press before it opens, and its release if that came meanwhile: some act on that. */
+    private class LateBack(val down: KeyEvent) { var up: KeyEvent? = null }
+    private val lateBacks = ArrayList<LateBack>()
+
+    /** [late]: a B that waited for what the press before it opens (BackAfter.kt). */
+    private fun handleCommand(event: KeyEvent, code: Int, late: Boolean = false): Boolean {
         if (code == KeyEvent.KEYCODE_BUTTON_B && consumedBack == (event.deviceId to event.downTime)) {
             if (event.action == KeyEvent.ACTION_UP) consumedBack = null
             return true
         }
+        // A new Tandem's opening takes every key: it lies over everything.
+        if (io.github.zahakj.tandem.ui.setup.Opening.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.setup.Setup.onKey(this, code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (!late && code == KeyEvent.KEYCODE_BUTTON_B) {
+            val same = lateBacks.lastOrNull { it.down.deviceId == event.deviceId && it.down.downTime == event.downTime }
+            if (same != null) {
+                if (event.action == KeyEvent.ACTION_UP) same.up = event
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && BackAfter.buttons.busy) {
+                val b = LateBack(event)
+                lateBacks += b
+                BackAfter.buttons.back {
+                    lateBacks -= b
+                    handleCommand(event, code, late = true)
+                    b.up?.let { handleCommand(it, code, late = true) }
+                }
+                return true
+            }
+        }
+        if (!isDpad(code) && code != KeyEvent.KEYCODE_BUTTON_B) BackAfter.buttons.opening()
         // What is left of a press that began on another page does nothing on this one (HeldPress).
         if (!io.github.zahakj.tandem.ui.ownPress(event, code) { libraryRoot() }) return true
         // The colour picker: the D-pad moves its point, A keeps and B cancels, before anything under it.
         if (io.github.zahakj.tandem.ui.ColourPicker.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Adjusting a picture: the D-pad moves the frame, A keeps and B cancels.
         if (io.github.zahakj.tandem.ui.ArtFraming.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.InGameStudio.onKey(code, event.action == KeyEvent.ACTION_DOWN)) return true
         // Trying layouts (Start › Layout): A keeps and B puts back, before any screen or Back handler sees them.
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Make it yours: the D-pad, A and B are the Studio's while it is over the home.
@@ -815,6 +857,11 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_DOWN -> io.github.zahakj.tandem.ui.PipMind.look(0, 1)
             KeyEvent.KEYCODE_DPAD_LEFT -> io.github.zahakj.tandem.ui.PipMind.look(-1, 0)
             KeyEvent.KEYCODE_DPAD_RIGHT -> io.github.zahakj.tandem.ui.PipMind.look(1, 0)
+        }
+        // The press that went from the top bar to the page: its release is not the page's (BarPress).
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (event.action == KeyEvent.ACTION_UP) { if (io.github.zahakj.tandem.ui.TopBarFocus.press.ends()) return true }
+            else if (event.repeatCount == 0) io.github.zahakj.tandem.ui.TopBarFocus.press.fresh()
         }
         val mapped = when (code) {
             KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_DPAD_CENTER

@@ -78,7 +78,7 @@ enum class Glyph {
     Cassette, Waveform, Bubble, Headphones, Shuffle, Skip,
 
     // Controls
-    Buttons, SwapAB, SwapXY, XButton, Rebind, Vibrate, CornerHint, Plug, Link, Keyboard, HomeButton, Trackpad,
+    Buttons, SwapAB, SwapXY, XButton, Rebind, Vibrate, Plug, Link, Keyboard, HomeButton, Trackpad,
 
     // Library & art
     Robot, Monitor, Sources, Person, Medal, SignOut, Unlink, Presence, Unplug, Strike, Disc,
@@ -525,7 +525,6 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             r(8f, 4f, 8f, 16f, 2f)
             pl(4.5f, 8f, 2.8f, 10f, 4.5f, 12f, 2.8f, 14f, 4.5f, 16f); pl(19.5f, 8f, 21.2f, 10f, 19.5f, 12f, 21.2f, 14f, 19.5f, 16f)
         }
-        Glyph.CornerHint -> { r(3f, 4f, 18f, 16f, 2.5f); c(16.5f, 8.5f, 1.8f, true); pl(6.5f, 16.5f, 6.5f, 13f); pl(6.5f, 16.5f, 10f, 16.5f) }
         Glyph.Plug -> plug()
         Glyph.Link -> turned(-45f) { r(1.5f, 8.5f, 12f, 7f, 3.5f); r(10.5f, 8.5f, 12f, 7f, 3.5f) }
         Glyph.Keyboard -> {

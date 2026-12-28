@@ -474,12 +474,14 @@ class ShopShot {
         fun files(n: Int) = Tx.p(R.plurals.shop_found, n)
         bottom("shop-flash-$name-0") { say(Tx.s(R.string.shop_looking)) }
         val view = rule.activity.window.decorView
+        // Where the title stands at first: the count's own row lies right under it.
+        val title = rule.onNode(androidx.compose.ui.test.hasText(Tx.s(R.string.shop_guide_done_title)), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         fun ink(): Int {
             snap("shop-flash-frame")
             val b = android.graphics.BitmapFactory.decodeFile(File(dir, "shop-flash-frame.png").path)
-            // How much of the title is there: bright pixels in the screen's middle, above the count.
+            // How much of the title is there: its bright pixels.
             var n = 0
-            for (y in view.height * 45 / 100 until view.height * 52 / 100 step 2) for (x in 0 until view.width step 2) { val c = b.getPixel(x, y); if (android.graphics.Color.red(c) + android.graphics.Color.green(c) + android.graphics.Color.blue(c) > 600) n++ }
+            for (y in title.top.toInt() until title.bottom.toInt() step 2) for (x in 0 until view.width step 2) { val c = b.getPixel(x, y); if (android.graphics.Color.red(c) + android.graphics.Color.green(c) + android.graphics.Color.blue(c) > 600) n++ }
             return n
         }
         val still = ink()

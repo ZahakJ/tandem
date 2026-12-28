@@ -276,7 +276,7 @@ object CocoonSetup {
      * Imports the newest Cocoon backup: layout, dock, theme and appearance. [auto] is the quiet first-start import
      * (it says how to undo it). Safe to call again; the result is the same.
      */
-    fun run(ctx: Context, auto: Boolean = false, done: (Boolean) -> Unit = {}) {
+    fun run(ctx: Context, auto: Boolean = false, quiet: Boolean = false, done: (Boolean) -> Unit = {}) {
         if (busy) return
         busy = true
         MainScope().launch {
@@ -294,7 +294,9 @@ object CocoonSetup {
             }
             io.github.zahakj.tandem.data.Backups.auto(ctx, Tx.s(R.string.library_cocoon_backup_reason))
             apply(ctx, plan)
-            if (auto) Toasts.show(Tx.s(R.string.library_cocoon_here))
+            // The first setup shows the result itself, and Settings can undo it.
+            if (quiet) Unit
+            else if (auto) Toasts.show(Tx.s(R.string.library_cocoon_here))
             else Toasts.show(
                 if (plan.skipped.isNotEmpty()) Tx.s(R.string.library_cocoon_in_skipped, Tx.list(plan.skipped)) else Tx.s(R.string.library_cocoon_in),
                 6000, Toasts.Action(Tx.s(R.string.library_cocoon_undo)) { GridUndoUi.undo() },
@@ -305,7 +307,8 @@ object CocoonSetup {
 
     /** Runs the import once by itself, on the first start with a library and a Cocoon backup. */
     fun autoImport(ctx: Context) {
-        if (Store.settings.cocoonSetupDone || Libraries.all == null || busy) return
+        // A new Tandem asks first (ui/setup): nothing comes over by itself while that is open or put off.
+        if (Store.settings.cocoonSetupDone || !Store.settings.welcomeDone || Store.settings.setupAt != null || Libraries.all == null || busy) return
         MainScope().launch {
             val found = withContext(Dispatchers.IO) { newestBackup() != null }
             if (!found) { Store.updateSettings { it.copy(cocoonSetupDone = true) }; return@launch }

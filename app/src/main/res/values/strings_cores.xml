@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What is left to do in RetroArch (CoreStepsPanel.kt); its other words are getemu_over_cores, getemu_cores_why and getemu_cores. -->
+<resources>
+    <!-- An answer: the cores are in RetroArch already. -->
+    <string name="cores_have">Already done</string>
+</resources>

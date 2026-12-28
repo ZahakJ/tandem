@@ -23,7 +23,7 @@ object WeekStore {
     var state by mutableStateOf(WeekState())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         dir = ctx.applicationContext.filesDir
         reload()
@@ -39,6 +39,7 @@ object WeekStore {
     }
 
     fun update(change: (WeekState) -> WeekState) {
+        Stores.app?.let(::init)
         val (before, snapshot) = synchronized(this) { state.let { b -> b to change(b).also { state = it } } }
         if (snapshot == before) return
         val d = dir ?: return

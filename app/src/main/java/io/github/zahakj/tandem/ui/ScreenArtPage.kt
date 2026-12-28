@@ -258,12 +258,12 @@ internal fun rememberShowing(g: Game): Showing {
     return state
 }
 
-/** Who chose what a screen shows: Pip for Tandem, a pin for you, as a small chip; [brief]: Tandem by its name alone. */
+/** Who chose what a screen shows: Pip for Tandem, a pin for you, as a small mark; [brief]: Tandem by its name alone. */
 @Composable
 internal fun ChooserChip(pinned: Boolean, modifier: Modifier = Modifier, onArt: Boolean = false, brief: Boolean = false) {
     val color = if (pinned) Palette.Butter else Palette.Mint
     Row(
-        (if (onArt) modifier.darkChip() else modifier).background(color.copy(alpha = if (onArt) 0.3f else 0.16f), RoundedCornerShape(50))
+        (if (onArt) modifier.darkChip(MarkShape) else modifier).background(color.copy(alpha = if (onArt) 0.3f else 0.16f), MarkShape)
             .padding(start = 5.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -287,14 +287,15 @@ internal fun ScreensRow(
       // What each card is beside its words: its screen at the card's height, and the gaps.
       fun fixed(s: ArtScreen) = (ScreenCardHeight - ScreenCardPad * 2) * aspectOf(s) + ScreenCardPad * 2 + ScreenCardGap
       val words = (maxWidth - gap * (screens.size - 1) - screens.fold(0.dp) { sum, s -> sum + fixed(s) }) / screens.size
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-        for (s in screens) {
-            val id = ScreenArtUi.page(s)
-            ScreenCard(
-                g, s, showing, Modifier.weight((fixed(s) + words).value.coerceAtLeast(1f)).takesFocus(route, id, target == id),
-                onFocus = { onFocus(id) },
-            ) { ScreenArtUi.openScreen(g, s) }
-        }
+      @Composable
+      fun Card(s: ArtScreen, modifier: Modifier) {
+          val id = ScreenArtUi.page(s)
+          ScreenCard(g, s, showing, modifier.takesFocus(route, id, target == id), onFocus = { onFocus(id) }) { ScreenArtUi.openScreen(g, s) }
+      }
+      // Too narrow for the words beside two pictures: one card under the other.
+      if (oneNarrow && screens.size > 1 && words < 84.dp * textRoom) Column(verticalArrangement = Arrangement.spacedBy(gap)) { for (s in screens) Card(s, Modifier.fillMaxWidth()) }
+      else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+          for (s in screens) Card(s, Modifier.weight((fixed(s) + words).value.coerceAtLeast(1f)))
       }
     }
 }
@@ -310,7 +311,8 @@ private fun ScreenCard(g: Game, s: ArtScreen, showing: Showing, modifier: Modifi
     val kind = shown?.let { sh -> kindOf(g, sh.file, sh.height.takeIf { it > 0 }?.let { sh.width.toFloat() / it }) }
     FocusCard(modifier.height(ScreenCardHeight), glow = if (pinned) Palette.Butter else Palette.Mint, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(Palette.CardHigh).padding(ScreenCardPad), verticalAlignment = Alignment.CenterVertically) {
-            ScreenFrame(s, shown, Modifier.fillMaxHeight())
+            // Smaller on a small screen, where the words beside it need the room.
+            ScreenFrame(s, shown, Modifier.fillMaxHeight(if (oneNarrow) 0.76f else 1f))
             Spacer(Modifier.width(ScreenCardGap))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 ShrinkText(ScreenArtUi.screenName(s), MaterialTheme.typography.titleSmall)
@@ -463,7 +465,7 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
                 )
                 SectionTitle(Tx.s(R.string.library_screenart_more), Palette.Sky, Modifier.padding(top = 6.dp))
                 Text(
-                    Tx.s(R.string.library_screenart_folder_note, Sides.ltr("ROMs/downloaded_media/${g.platform.artIds.firstOrNull() ?: g.platform.id}/fanart")),
+                    Tx.s(R.string.library_screenart_folder_note, Sides.ltr("${ArtPlaceUi.short(io.github.zahakj.tandem.data.ArtHome.baseOf(g))}/downloaded_media/${g.platform.artIds.firstOrNull() ?: g.platform.id}/fanart")),
                     Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 if (options != null) LiftRows(route, more, { a -> ScreenArtUi.hovered = null; ScreenArtUi.tandemHovered = false; GameEditor.focusedRow = a.id }, target)

@@ -4,6 +4,7 @@ import android.os.Environment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.data.ArtHome
 import io.github.zahakj.tandem.data.ArtNames
 import io.github.zahakj.tandem.data.CoverSource
 import io.github.zahakj.tandem.data.GameMeta
@@ -255,8 +256,8 @@ object FileChecks {
 
     private val PICTURES = listOf("png", "jpg", "jpeg", "webp")
 
-    /** The file at [path] was just saved or removed. */
-    fun forget(path: String) { known.remove(path) }
+    /** The file at [path] was just saved or removed: whether it is there and whether it is a cut-out logo are asked anew. */
+    fun forget(path: String) { known.remove(path); cutout.remove(path) }
 
     /** A logo's answer from [isCutout], for the file as it was at [modified]. */
     private class Cut(val modified: Long, val cutout: Boolean)
@@ -341,6 +342,21 @@ object FileChecks {
     fun clear() { known.clear(); cutoutChecked.clear() }
 }
 
+/** What a scan has found so far, for a screen that watches one (the first setup). Told from the scan's own thread; the screen looks when it likes. */
+object ScanWatch {
+    /** Somebody is looking: only then anything is told. */
+    @Volatile var on = false
+    private val counts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /** The game found last. */
+    @Volatile var last: File? = null
+        private set
+
+    internal fun heard(p: Platform, f: File) { counts.merge(p.id, 1, Int::plus); last = f }
+    fun clear() { counts.clear(); last = null }
+    /** How many games of each system so far. */
+    fun now(): Map<String, Int> = HashMap(counts)
+}
+
 object Library {
     /**
      * Tandem's own folder on internal storage: its data (ROMs/tandem, manuals, notes, screenshots, scraped art) lives
@@ -373,7 +389,7 @@ object Library {
             val games = all.games[platform.id].orEmpty()
             if (games.isEmpty()) null
             else all.folders[platform.id].orEmpty().let { folders ->
-                PlatformLibrary(platform, games, ArtIndex(platform.artIds, quick, roots, esde = { EsDe.of(platform, folders, roots, quick) }), folders)
+                PlatformLibrary(platform, games, ArtIndex(platform.artIds, quick, roots, esde = { EsDe.of(platform, folders, ArtHome.all(), quick) }), folders)
             }
         }, quick)
         // The games' manuals (ROMs/manuals) are matched by name like their art, so they are looked for with the games.
@@ -422,7 +438,7 @@ object Library {
      * [counted] hears how many games each root added, for the splash.
      */
     fun find(platforms: List<Platform>, quick: Boolean = false, roots: List<File> = roots(), counted: (Int) -> Unit = {}): Found {
-        val finder = GameFinder(platforms) { ScanCache.list(it, quick) }
+        val finder = GameFinder(platforms, heard = if (quick || !ScanWatch.on) null else ScanWatch::heard) { ScanCache.list(it, quick) }
         val perRoot = LinkedHashMap<String, MutableList<List<Game>>>()
         val folders = LinkedHashMap<String, MutableList<File>>()
         for (root in roots) {
@@ -496,16 +512,21 @@ object Library {
 
 /**
  * Finds artwork in `<root>/downloaded_media/<system>/<kind>/`, the layout ES-DE and similar frontends use, in every
- * root games come from. A game's art is looked for in its own root first, then in the ROMs folder's (where scrapes
- * save), see [LibraryRoots.artOrder]. A file belongs to a game when its name is the game's file name (without
+ * root games come from and every place Tandem saves art in ([ArtHome]). A game's art is looked for in its own root
+ * first, then in the shared places, which count as one folder: where a picture is among them makes no difference to
+ * which one shows. When art is saved with the games, its own root is one of them. A file belongs to a game when its name is the game's file name (without
  * extension), optionally followed by "__" and anything else, which is how some frontends keep several versions of
  * the same picture. Within a folder Tandem's own ([ArtNames][io.github.zahakj.tandem.data.ArtNames]) comes first, then
  * the newest edit.
  */
 class ArtIndex(
     artIds: List<String>, quick: Boolean = false, roots: List<File> = listOf(Library.romsDir),
-    /** The ROMs folder, where scrapes save (the tests' own folder). */
-    mainRoot: File = Library.romsDir,
+    /** A test's own ROMs folder, with nothing kept anywhere else. */
+    mainRoot: File? = null,
+    /** Where any game's art may be, the place in use first ([ArtHome.shared]). */
+    places: List<File> = if (mainRoot == null) ArtHome.shared() else listOf(mainRoot),
+    /** Art is saved with the games. */
+    private val withGames: Boolean = mainRoot == null && ArtHome.withGames,
     /** ES-DE's own folders, looked in after every root's; asked for once those are read. */
     esde: () -> EsDeArt? = { null },
 ) {
@@ -519,16 +540,36 @@ class ArtIndex(
     }
 
     /**
-     * What one root's media folders hold: each game's pictures of a kind in the first folder that has any, its wide
+     * What the media folders of some roots hold together: each game's pictures of a kind in the first folder that has any, its wide
      * pictures folder by folder (both newest edit first), and every picture it has.
      */
     private class Found(val byKind: Map<Kind, Map<String, List<File>>>, val wides: Map<String, List<List<File>>>, val every: Map<String, List<File>>)
 
-    private val main = mainRoot.path
-    private val perRoot: Map<String, Found> = roots.associate { it.path to read(it, artIds, quick) }
+    private val listed = HashMap<String, List<String>>()
+    private val shared = if (roots.isEmpty()) emptyList() else places.filter { it != (mainRoot ?: Library.romsDir) || it in roots }
+    private val common = read(shared, artIds, quick)
+    /** By root, for those with folders of their own. */
+    private val perRoot: Map<String, Found> = roots.filter { it !in shared }.associate { r -> r.path to read(if (withGames) listOf(r) + shared else listOf(r), artIds, quick) }
+    /** For a game that isn't here, whose art stayed with where it was. */
+    private val anywhere: Found = if (withGames && perRoot.isNotEmpty()) read((roots + shared).distinct(), artIds, quick) else common
     private val esde: EsDeArt? = esde()
 
-    private fun read(root: File, artIds: List<String>, quick: Boolean): Found {
+    init { listed.clear() }
+
+    /** Where [game]'s art is looked for, in order. */
+    private fun order(game: Game): List<Found> {
+        if (withGames && game.remote != null) return listOf(anywhere)
+        val own = game.root?.path?.let(perRoot::get) ?: return listOf(common)
+        return if (withGames) listOf(own) else listOf(own, common)
+    }
+
+    private fun names(root: File, folder: File, quick: Boolean): List<String> = listed.getOrPut(folder.path) {
+        // Most folders a system could have aren't there: with no art in this place at all, none is asked after.
+        val none = listed.getOrPut(root.path) { ScanCache.list(File(root, ArtHome.FOLDER), quick).dirs }.isEmpty()
+        if (none) emptyList() else ScanCache.list(folder, quick).files
+    }
+
+    private fun read(from: List<File>, artIds: List<String>, quick: Boolean): Found {
         // Every wide picture of a game, folder by folder, in [Kind.Hero]'s order of preference.
         val wides = HashMap<String, MutableList<List<File>>>()
         // Every picture of a game in any art folder, for the art picker (several versions of one kind included).
@@ -536,13 +577,15 @@ class ArtIndex(
         val byKind = Kind.entries.associateWith { kind ->
             val byGame = HashMap<String, List<File>>()
             for (id in artIds) for (dir in kind.dirs) {
-                val folder = File(root, "downloaded_media/$id/$dir")
                 val here = HashMap<String, List<File>>()
-                for (name in ScanCache.list(folder, quick).files) {
-                    val f = File(folder, name)
-                    val key = key(f.name)
-                    here[key] = here[key]?.plus(f) ?: listOf(f)
-                    every.getOrPut(key) { mutableListOf() }.let { if (f !in it) it += f }
+                for (root in from) {
+                    val folder = File(root, "${ArtHome.FOLDER}/$id/$dir")
+                    for (name in names(root, folder, quick)) {
+                        val f = File(folder, name)
+                        val key = key(f.name)
+                        here[key] = here[key]?.plus(f) ?: listOf(f)
+                        every.getOrPut(key) { mutableListOf() }.let { if (f !in it) it += f }
+                    }
                 }
                 for ((key, files) in here) {
                     val sorted = if (files.size > 1) files.map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first } else files
@@ -561,8 +604,8 @@ class ArtIndex(
      * at first, being gone the moment the player goes back to the shared art, before the next scan.
      */
     fun shown(game: Game, files: List<File>): File? {
-        if (files.size == 1 && !ArtNames.isOwn(files[0].name)) return files[0]
-        return files.sortedBy { ArtNames.rank(it.name, if (game.unpacked) "" else game.file.extension) }
+        if (files.size == 1 && !ArtNames.isOwn(files[0].name)) return ArtHome.now(files[0])
+        return files.map(ArtHome::now).sortedBy { ArtNames.rank(it.name, if (game.unpacked) "" else game.file.extension) }
             .firstOrNull { !ArtNames.isOwn(it.name) || FileChecks.file(it.path) != null }
     }
 
@@ -584,18 +627,18 @@ class ArtIndex(
 
     /** [every] without ES-DE's. */
     fun own(game: Game): List<File> {
-        val order = LibraryRoots.artOrder(game.root?.path, main)
+        val order = order(game)
         val out = LinkedHashSet<File>()
-        for (key in artKeys(game)) for (root in order) perRoot[root]?.every?.get(key)?.let(out::addAll)
+        for (key in artKeys(game)) for (found in order) found.every[key]?.mapTo(out, ArtHome::now)
         return out.toList()
     }
 
     /** [stored]: the picture the game's details point at. When that is gone the last scan may be out of date, so files are checked. */
     fun find(kind: Kind, game: Game, stored: String? = null): File? {
         if (stored != null && FileChecks.file(stored) == null) return there(kind, game) ?: theirs(kind, game)
-        val order = LibraryRoots.artOrder(game.root?.path, main)
-        for (key in artKeys(game)) for (root in order) {
-            val files = perRoot[root]?.byKind?.get(kind)?.get(key) ?: continue
+        val order = order(game)
+        for (key in artKeys(game)) for (found in order) {
+            val files = found.byKind[kind]?.get(key) ?: continue
             return shown(game, files) ?: there(kind, game) ?: theirs(kind, game)
         }
         return theirs(kind, game)
@@ -642,11 +685,11 @@ class ArtIndex(
 
     private fun ownWides(game: Game): List<File> {
         val keys = artKeys(game)
-        val key = keys.firstOrNull { k -> perRoot.values.any { it.wides.containsKey(k) } } ?: keys.first()
-        val order = LibraryRoots.artOrder(game.root?.path, main)
-        if (order.size == 1) return perRoot[order[0]]?.wides?.get(key).orEmpty().mapNotNull { shown(game, it) }
+        val order = order(game)
+        val key = keys.firstOrNull { k -> order.any { it.wides.containsKey(k) } } ?: keys.first()
+        if (order.size == 1) return order[0].wides[key].orEmpty().mapNotNull { shown(game, it) }
         val out = ArrayList<File>()
-        for (root in order) for (f in perRoot[root]?.wides?.get(key).orEmpty().mapNotNull { shown(game, it) }) {
+        for (found in order) for (f in found.wides[key].orEmpty().mapNotNull { shown(game, it) }) {
             if (out.none { it.parentFile?.name.equals(f.parentFile?.name, ignoreCase = true) }) out += f
         }
         return out

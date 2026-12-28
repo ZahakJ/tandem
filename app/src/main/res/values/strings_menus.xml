@@ -21,8 +21,8 @@
     <string name="menus_game_unfavorite">Unfavorite</string>
     <string name="menus_game_favorite">Favorite</string>
     <!-- Up next: the list of games to play next. -->
-    <string name="menus_game_upnext_remove">Take off Up next</string>
-    <string name="menus_game_upnext_add">Add to Up next</string>
+    <string name="menus_game_upnext_remove">Take off your list</string>
+    <string name="menus_game_upnext_add">Add to your list</string>
     <!-- Home: the home screen's grid of tiles. -->
     <string name="menus_game_unpin_home">Unpin from home</string>
     <string name="menus_game_pin_home">Pin to home</string>
@@ -211,7 +211,7 @@
     <string name="menus_search_play">Play</string>
     <string name="menus_search_go_to">Go to it</string>
     <string name="menus_search_options">Options</string>
-    <string name="menus_search_keys">Keys</string>
+    <string name="menus_search_keys">Keyboard</string>
 
     <!-- The on-screen keyboards (search and text entry): keys and button hints. Keys are small: keep them short. -->
     <string name="menus_keyboard_space">Space</string>
@@ -227,22 +227,6 @@
     <!-- Toast: Paste pressed with nothing copied. -->
     <string name="menus_keyboard_nothing_copied">Nothing to paste yet</string>
 
-    <!-- Play time, short, in pills and stats: "45m", "2h 5m". -->
-    <string name="menus_time_short_under">under 1m</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="one">%1$dm</item>
-        <item quantity="other">%1$dm</item>
-    </plurals>
-    <!-- %1$d hours and %2$d minutes. -->
-    <plurals name="menus_time_short_hours">
-        <item quantity="one">%1$dh %2$dm</item>
-        <item quantity="other">%1$dh %2$dm</item>
-    </plurals>
-    <!-- A whole number of hours, no minutes left over: "2h". -->
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="one">%1$dh</item>
-        <item quantity="other">%1$dh</item>
-    </plurals>
     <!-- Play time in words: "45 min", "2 h", "2 h 5 min". -->
     <string name="menus_time_long_under">under a minute</string>
     <plurals name="menus_time_long_minutes">

@@ -86,6 +86,7 @@ import io.github.zahakj.tandem.data.UpNextEntry
 import io.github.zahakj.tandem.data.Widget
 import io.github.zahakj.tandem.data.WidgetPlace
 import io.github.zahakj.tandem.data.WidgetSize
+import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.data.WidgetStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -368,16 +369,18 @@ object Widgets {
     fun setPlace(id: String, place: WidgetPlace) = WidgetStore.updateWidget(id) { it.copy(place = place) }
 }
 
-/** The Up next list: games (or notes) to play next. */
+/** Your list: games (or notes) to play next, in your own order. */
 object UpNext {
-    private const val MAX = 40
-
-    fun entries(): List<UpNextEntry> = WidgetStore.config.upNext
+    fun entries(): List<UpNextEntry> = PlayNextStore.list
 
     /** Entries that may be shown: hidden games only while they're revealed. */
-    fun shown(): List<Pair<UpNextEntry, Game?>> {
-        val byKey = Libraries.games.associateBy { it.key }
-        return entries().mapNotNull { e ->
+    fun shown(): List<Pair<UpNextEntry, Game?>> = visible
+
+    /** Worked out again only when the list, the library or what may be shown changes: it is asked for at every step. */
+    private val visible by androidx.compose.runtime.derivedStateOf {
+        val keys = entries().mapNotNullTo(HashSet()) { it.key }
+        val byKey = if (keys.isEmpty()) emptyMap() else Libraries.games.filter { it.key in keys }.associateBy { it.key }
+        entries().mapNotNull { e ->
             val g = e.key?.let(byKey::get)
             if (g != null && !Privacy.canShow(g)) null else e to g
         }
@@ -395,9 +398,9 @@ object UpNext {
         }
     }
 
-    private fun add(e: UpNextEntry) = WidgetStore.update { c -> c.copy(upNext = (c.upNext + e).takeLast(MAX)) }
+    private fun add(e: UpNextEntry) = PlayNextStore.updateList { it + e }
 
-    fun remove(e: UpNextEntry) = WidgetStore.update { c -> c.copy(upNext = c.upNext - e) }
+    fun remove(e: UpNextEntry) = PlayNextStore.updateList { it - e }
 
     /** Takes [e] off the list and says [label] with Undo, which puts it back in its place. */
     fun removeWithUndo(e: UpNextEntry, label: String) {
@@ -405,21 +408,20 @@ object UpNext {
         if (at < 0) return
         remove(e)
         Undo.offer(label) {
-            WidgetStore.update { c ->
-                if (e in c.upNext) c else c.copy(upNext = c.upNext.toMutableList().apply { add(at.coerceAtMost(size), e) }.takeLast(MAX))
-            }
+            PlayNextStore.updateList { l -> if (e in l) l else l.toMutableList().apply { add(at.coerceAtMost(size), e) } }
         }
     }
 
     /** Takes out the games played since they were added. */
     fun clearPlayed(): Int {
         val byKey = Libraries.games.associateBy { it.key }
-        val played = entries().filter { e -> e.key?.let(byKey::get)?.let { it.meta.lastPlayed > e.added } == true }
-        if (played.isNotEmpty()) WidgetStore.update { c -> c.copy(upNext = c.upNext - played.toSet()) }
+        val played = entries().filter { e -> played(e, e.key?.let(byKey::get)) }
+        if (played.isNotEmpty()) PlayNextStore.updateList { it - played.toSet() }
         return played.size
     }
 
-    fun played(e: UpNextEntry, g: Game?): Boolean = g != null && g.meta.lastPlayed > e.added
+    /** Whether [g] was started since [e] was put on the list: what the bar's card, the widget and Play next all go by. */
+    fun played(e: UpNextEntry, g: Game?): Boolean = g != null && PlayFacts.lastPlayed(g) > e.added
 
     /** Asks for a game name (or any note) with the on-screen keyboard. A name that matches one game adds that game. */
     fun ask() {
@@ -443,7 +445,7 @@ object UpNext {
     fun editNote(e: UpNextEntry) {
         TextEntry.ask({ Tx.s(R.string.widgets_upnext_edit_note) }, e.note.orEmpty()) { text ->
             val t = text.trim()
-            WidgetStore.update { c -> c.copy(upNext = if (t.isEmpty()) c.upNext - e else c.upNext.map { if (it == e) it.copy(note = t.take(60)) else it }) }
+            PlayNextStore.updateList { l -> if (t.isEmpty()) l - e else l.map { if (it == e) it.copy(note = t.take(60)) else it } }
         }
     }
 }
@@ -546,10 +548,11 @@ fun FocusFrame(
     val cursor = if (cursorCount <= 0) 0 else cursorState.coerceIn(0, cursorCount - 1)
     val blur by rememberUpdatedState(onBlur)
     DisposableEffect(Unit) { onDispose { blur() } }
+    val seen = LocalSeen.current
     // The theme's own card, so widgets get the same highlight style, growth limits and sounds as everything else.
     FocusCard(
         modifier
-            .onFocusChanged { if (!it.isFocused) onBlur() }
+            .onFocusChanged { seen?.lit = it.isFocused; if (!it.isFocused) onBlur() }
             .onPreviewKeyEvent { e ->
                 if (cursorCount < 2) return@onPreviewKeyEvent false
                 val d = when (e.key) {
@@ -569,7 +572,7 @@ fun FocusFrame(
         onLongPress = onLongPress,
         onClick = { onClick(cursor) },
     ) { focused ->
-        Box(if (drawSurface) Modifier.fillMaxSize().widgetSurface(accent) else Modifier.fillMaxSize()) { content(focused, cursor) }
+        Box((if (drawSurface) Modifier.fillMaxSize().widgetSurface(accent) else Modifier.fillMaxSize()).sized(seen, inner = true)) { content(focused, cursor) }
     }
 }
 

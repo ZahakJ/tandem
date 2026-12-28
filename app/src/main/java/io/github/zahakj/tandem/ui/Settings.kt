@@ -105,6 +105,8 @@ data class SettingRow(
     val selected: String? = null,
     /** Chooses an option by id: from the segmented control, the picker, or a tap. */
     val pick: ((String) -> Unit)? = null,
+    /** The picker hands the option already in use to [pick] too: choosing it does something of its own (it plays). */
+    val pickAgain: Boolean = false,
     /** A miniature of one option, for the picker's cards. */
     val optionLook: (@Composable (String) -> Unit)? = null,
     /**
@@ -142,8 +144,8 @@ data class SettingRow(
         else -> RowKind.Action
     }
 
-    /** A choice whose options all fit on the row, as a segmented control. */
-    val segmented: Boolean get() = options != null && !said && (optionArt != null || fitsOnRow(options))
+    /** A choice whose options all fit on the row, as a segmented control. One with a card more (Pick a folder…) has that only in the picker. */
+    val segmented: Boolean get() = options != null && !said && pickerExtra == null && (optionArt != null || fitsOnRow(options))
 
     /** A choice with too many options (or too long) for the row: A opens [ChoicePicker]. */
     val picker: Boolean get() = options != null && !segmented
@@ -405,7 +407,18 @@ fun aboutSettings(): SettingSection {
                 en = "About Tandem",
             ) { Toasts.show(Tx.s(R.string.settings_about_hi)) },
         )
-    } + io.github.zahakj.tandem.ui.whatsnew.whatsNewRows() + reportRow() + handbookRow())
+    } + io.github.zahakj.tandem.ui.whatsnew.whatsNewRows() + setupRow() + reportRow() + handbookRow())
+}
+
+/** The first setup once more (ui/setup/Setup.kt). */
+@Composable
+private fun setupRow(): SettingRow {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return SettingRow(
+        Tx.s(R.string.start_again), "", Palette.Mint, icon = Glyph.Restore,
+        help = Tx.s(R.string.start_again_line),
+        keywords = "setup first run welcome wizard start over", opens = true, en = "Run setup again",
+    ) { io.github.zahakj.tandem.ui.setup.Setup.runAgain(ctx) }
 }
 
 /** The Handbook (HandbookScreen.kt): the guide, read on the handheld. */
@@ -546,15 +559,14 @@ fun RowScope.SettingsPanel(content: @Composable BoxScope.() -> Unit) {
     )
 }
 
-/** The top of a panel: icon, name and value, always the same height, whatever the name's length. */
+/** The top of a panel: icon, name and value. Names are all one size; one too long for its line takes a second, and the header grows by it. */
 @Composable
 fun PanelHeader(glyph: Glyph?, color: Color, title: String, value: String = "", valueColor: Color = color) {
-    Row(Modifier.fillMaxWidth().height(SettingsGrid.PanelHeader), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = SettingsGrid.PanelHeader), verticalAlignment = Alignment.CenterVertically) {
         if (glyph != null) { GlyphChip(glyph, color, SettingsGrid.PanelIcon); Spacer(Modifier.width(SettingsGrid.IconGap)) }
         Column(Modifier.weight(1f)) {
-            // A name with no value under it may take both lines.
-            ShrinkText(title, MaterialTheme.typography.titleLarge, maxLines = if (value.isBlank()) 2 else 1, minScale = 0.42f)
-            if (value.isNotBlank()) ShrinkText(value, MaterialTheme.typography.titleSmall, color = valueColor, maxLines = 1, minScale = 0.6f)
+            ShrinkText(title, MaterialTheme.typography.titleLarge, maxLines = 2, minScale = if (oneNarrow) 0.62f else 0.78f)
+            if (value.isNotBlank()) ShrinkText(value, MaterialTheme.typography.titleSmall, color = valueColor, maxLines = if (oneNarrow) 2 else 1, minScale = if (oneNarrow) 0.8f else 0.6f)
         }
     }
 }
@@ -689,6 +701,13 @@ fun SettingsLayout(
     }
 }
 
+/**
+ * Whether the other screen, which says [said], goes on to [now], the highlighted row's new words; [was] is what they
+ * were. Also when its button changes with them (Move, Stop), as long as it is this row that is spoken of.
+ */
+internal fun follows(said: Selected.Setting, was: Selected.Setting?, now: Selected.Setting): Boolean =
+    said != now && said.title == now.title && (said.action == now.action || said == was)
+
 /** The side panel for the highlighted row; its own scope, so the highlight moving recomposes only the panel. */
 @Composable
 private fun SettingsSide(focusedKey: androidx.compose.runtime.State<String?>, lines: List<SettingsLine>, headerRow: (String) -> SettingRow?, fallback: @Composable () -> Unit) {
@@ -697,9 +716,12 @@ private fun SettingsSide(focusedKey: androidx.compose.runtime.State<String?>, li
     val row = key?.let(headerRow) ?: lines.firstOrNull { it.key == key }?.row
     // A row's value changed while it is highlighted: the bottom screen says the new one.
     val now = row?.let { Selected.Setting(it.label, it.shownValue, it.help, it.color, it.aLabel) }
+    val last = remember(key) { arrayOf(now) }
     LaunchedEffect(now) {
         val said = Selection.current as? Selected.Setting
-        if (now != null && said != null && said != now && said.title == now.title && said.action == now.action) Selection.current = now
+        val was = last[0]
+        last[0] = now
+        if (now != null && said != null && follows(said, was, now)) Selection.current = now
     }
     SidePanel(key, row, grouped, fallback)
 }
@@ -761,7 +783,7 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                 Spacer(Modifier.width(SettingsGrid.IconGap))
             }
             val narrow = oneNarrow
-            LabelAndEnd(Modifier.weight(1f)) {
+            LabelAndEnd(Modifier.weight(1f), under = narrow && row.kind != RowKind.Toggle) {
                 Text(
                     row.label,
                     style = MaterialTheme.typography.titleMedium,
@@ -783,6 +805,7 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                             if (id != row.selected) { row.pick?.invoke(id); Sounds.toggle() }
                         }
                     }
+                    row.picker && narrow -> ValuePill(row.value, row.color)
                     row.picker -> PickValue(row.value, row.color, Modifier.widthIn(max = 240.dp))
                     // A row that steps without saying its options (built outside Settings, like the smart folder form).
                     else -> Row(Modifier.widthIn(max = 220.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -791,12 +814,15 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                         if (row.value.isNotEmpty()) ValuePill(row.value, row.color, Modifier.weight(1f, fill = false))
                         if (stepper) Spacer(Modifier.width(SettingsGrid.MarkGap))
                         if (stepper) GlyphIcon(Glyph.Chevron, if (focused) row.color else Palette.Muted.copy(alpha = 0.35f), Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
-                        if (row.kind == RowKind.Link) {
+                        if (row.kind == RowKind.Link && !narrow) {
                             Spacer(Modifier.width(SettingsGrid.MarkGap))
                             GlyphIcon(Glyph.Chevron, Palette.Muted, Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
                         }
                     }
                 }
+                // Its mark stays at the row's end when the value goes under the label.
+                if (narrow && row.picker) GlyphIcon(Glyph.Grid, row.color.copy(alpha = 0.8f), Modifier.size(SettingsGrid.Mark))
+                else if (narrow && row.kind == RowKind.Link) GlyphIcon(Glyph.Chevron, Palette.Muted, Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
             }
         }
     }
@@ -805,24 +831,38 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
 /**
  * A row's label and the control at its end. The control is measured first but may not take the room the label
  * needs: the label keeps its own width up to half the row, and the control fits what is left (a segmented control
- * shrinks its options to it).
+ * shrinks its options to it). With [under] (a small screen) a control that would have to shrink or break beside the
+ * whole label goes under it instead, at its own size. A third part is the row's mark, always at the end.
  */
 @Composable
-private fun LabelAndEnd(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun LabelAndEnd(modifier: Modifier, under: Boolean = false, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
-        val total = constraints.maxWidth
         val gap = 10.dp.roundToPx()
+        val mark = measurables.getOrNull(2)?.measure(Constraints())
+        val total = constraints.maxWidth - (mark?.let { it.width + SettingsGrid.MarkGap.roundToPx() } ?: 0)
         val label = measurables[0]
         val end = measurables.getOrNull(1)
+        val wants = if (under) end?.maxIntrinsicWidth(Constraints.Infinity) ?: 0 else 0
+        if (wants > 0 && end != null && label.maxIntrinsicWidth(Constraints.Infinity) + gap + wants > total) {
+            val labelP = label.measure(Constraints(maxWidth = total))
+            val endP = end.measure(Constraints(maxWidth = total))
+            val h = labelP.height + 4.dp.roundToPx() + endP.height
+            return@Layout layout(constraints.maxWidth, h) {
+                labelP.placeRelative(0, 0)
+                endP.placeRelative(0, h - endP.height)
+                mark?.placeRelative(constraints.maxWidth - mark.width, (h - mark.height) / 2)
+            }
+        }
         val keep = minOf(label.maxIntrinsicWidth(Constraints.Infinity), total / 2)
         val endP = end?.measure(Constraints(maxWidth = (total - keep - gap).coerceAtLeast(0)))
         val endW = endP?.let { it.width + gap } ?: 0
         val labelP = label.measure(Constraints(maxWidth = (total - endW).coerceAtLeast(0)))
-        val h = maxOf(labelP.height, endP?.height ?: 0)
-        layout(total, h) {
+        val h = maxOf(labelP.height, endP?.height ?: 0, mark?.height ?: 0)
+        layout(constraints.maxWidth, h) {
             // Relative: the label at the start, the control at the end, whichever side that is.
             labelP.placeRelative(0, (h - labelP.height) / 2)
             endP?.placeRelative(total - endP.width, (h - endP.height) / 2)
+            mark?.placeRelative(constraints.maxWidth - mark.width, (h - mark.height) / 2)
         }
     }
 }
@@ -882,7 +922,7 @@ fun SettingsHintItems(r: SettingRow?, grouped: Boolean = false) {
         else if (steps && !r.picker) ButtonHint("◀▶", Tx.s(if (r.kind == RowKind.Slider) R.string.settings_hint_adjust else R.string.settings_hint_change), ink)
         else ButtonHint("A", r.aLabel, ink)
     }
-    if (grouped) { ButtonHint("L2", ""); ButtonHint("R2", Tx.s(R.string.settings_hint_groups), Palette.Lavender) }
+    if (grouped) { PairHint("L2", "R2", Tx.s(R.string.settings_hint_groups), Palette.Lavender) }
     if (r != null) ButtonHint("Y", Tx.s(R.string.handbook_learn_more), Palette.Butter)
     ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky, glyph = Glyph.Search)
     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)

@@ -174,7 +174,7 @@ Con imagen, Sunshine suma el SHA-256 de la imagen a lo que calcula; sin imagen e
 
 Estos archivos siempre los abre Moonlight: GameNative, DroidDeck y Winlator nunca se ofrecen para ellos, sea cual sea el emulador del sistema. El arte funciona como en cualquier juego: escrapéalo, o copia imágenes con el mismo nombre que el archivo en `ROMs/downloaded_media/windows/` (mira [Juegos de Windows y Steam](library.md#windows-and-steam-games)).
 
-**Escribir en la transmisión.** Mientras juegas algo transmitido, **Deck**, entre las herramientas del compañero, te da un teclado y un trackpad para él (con Shizuku): escribe una contraseña o una línea de chat, o mueve el puntero de la PC, sin el teclado en pantalla de Moonlight. Mira [el Deck](ayn-thor.md#the-deck). Si Moonlight está configurado para capturar el mouse, su puntero puede ignorar el del Deck; el modo de mouse normal sí funciona.
+**Escribir en la transmisión.** Mientras juegas algo transmitido, **Deck**, entre las herramientas del compañero, te da un teclado y un trackpad para él (con acceso al dispositivo): escribe una contraseña o una línea de chat, o mueve el puntero de la PC, sin el teclado en pantalla de Moonlight. Mira [el Deck](ayn-thor.md#the-deck). Si Moonlight está configurado para capturar el mouse, su puntero puede ignorar el del Deck; el modo de mouse normal sí funciona.
 
 > [!TIP]
 > **Salir y volver.** Activa **Picture-in-picture** en los ajustes de Moonlight. Así <kbd>Home</kbd> encoge la transmisión a una ventanita, todavía conectada, en vez de cortarla, y al presionar <kbd>A</kbd> sobre el juego en Tandem ([continuar](resume.md)) se vuelve a abrir al instante. Sin eso, <kbd>Home</kbd> corta la conexión y al volver se reconecta.

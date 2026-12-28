@@ -9,12 +9,19 @@ import android.app.Application
  * no more than that; Tandem's own process also links to it (MonitorLink).
  */
 class TandemApplication : Application() {
+    override fun startActivity(intent: android.content.Intent?) { if (!ShutDoor.stops(intent)) super.startActivity(intent) }
+    override fun startActivity(intent: android.content.Intent?, options: android.os.Bundle?) { if (!ShutDoor.stops(intent)) super.startActivity(intent, options) }
+
     override fun onCreate() {
         super.onCreate()
+        val main = getProcessName() == packageName
+        // First of all, so a start that goes wrong is noted too.
+        Crashes.watch(this, main)
         Lang.init(this)
         Dates.init(this)
         io.github.zahakj.tandem.data.SecretSeal.init(this)
-        val main = getProcessName() == packageName
+        // Whatever starts first, a save reads what is kept before it writes (data/Stores.kt).
+        if (main) io.github.zahakj.tandem.data.Stores.app = this
         if (main) io.github.zahakj.tandem.ui.BuiltInWallpapers.init(this)
         // Shizuku's binder reaches the process holding its provider (this one); with this, that process passes it on
         // to `:monitor` as soon as it has it (ShizukuPeers covers the other way round).

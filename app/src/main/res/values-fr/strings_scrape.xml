@@ -41,7 +41,6 @@
     <string name="scrape_mode_line">%1$s : %2$s</string>
 
     <!-- The sources: one line on what each gives. -->
-    <string name="scrape_source_libretro">Miniatures libretro</string>
     <string name="scrape_source_ss_gives">Reconnaît le fichier lui-même : jaquettes, logos, fanarts, captures, vidéos et infos</string>
     <string name="scrape_source_lb_gives">Une grosse base de jeux gratuite, gardée sur l’appareil : jaquettes, logos, fanarts, captures et infos</string>
     <string name="scrape_source_igdb_gives">La base de jeux de Twitch : jaquettes, visuels, captures et infos, top pour les jeux récents</string>

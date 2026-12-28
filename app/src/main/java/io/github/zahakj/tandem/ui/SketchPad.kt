@@ -342,7 +342,7 @@ fun SketchTools(s: SketchState, modifier: Modifier = Modifier) {
 @Composable
 private fun ToolChip(label: String, on: Boolean, color: Color, onTap: () -> Unit) {
     Box(
-        Modifier.height(34.dp).clip(RoundedCornerShape(50)).background(if (on) color.copy(alpha = 0.32f) else Palette.CardHigh)
+        Modifier.height(34.dp).clip(ButtonShape).background(if (on) color.copy(alpha = 0.32f) else Palette.CardHigh)
             .clickable(onClick = onTap).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) Palette.Text else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -406,7 +406,7 @@ fun SketchPadOverlay() {
                     }
                     .focusable(),
             )
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("A", if (s.penDown) Tx.s(R.string.apps_sketch_lift) else s.tool.label, Palette.Mint)
                 ButtonHint("Y", Tx.s(R.string.apps_sketch_tool), Palette.Sky)
                 ButtonHint("X", Tx.s(R.string.apps_sketch_undo), Palette.Butter)

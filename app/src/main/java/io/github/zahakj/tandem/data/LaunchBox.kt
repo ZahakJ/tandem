@@ -67,11 +67,13 @@ data class LbGame(
  * A game to find: [key] identifies the caller's, by any of [titles] on LaunchBox [platform]; when it isn't there, on
  * [fallbacks] in turn (a Switch 2 game on Switch). [parents] are names of the game it is a version of, asked only when
  * no list has its own. With [numbers] a name that is only close must have the same numbers: arcade games come in long
- * rows of sequels ("Metal Slug 5" is not Metal Slug).
+ * rows of sequels ("Metal Slug 5" is not Metal Slug). [own] are a hack's own names ([HackName]), asked before all others, and
+ * [later] those asked for when the usual ones find nothing, or a game with none of the hack's [words]: its original.
  */
 data class LbQuery(
     val key: String, val platform: String, val titles: List<String>, val fallbacks: List<String> = emptyList(),
-    val parents: List<String> = emptyList(), val numbers: Boolean = false,
+    val parents: List<String> = emptyList(), val numbers: Boolean = false, val own: List<String> = emptyList(),
+    val later: List<String> = emptyList(), val words: Set<String> = emptySet(),
 )
 
 /**
@@ -366,6 +368,7 @@ class LbIndex(private val dir: File) {
         val out = HashMap<String, LbGame>()
         // One platform's names in memory at a time: the queries go round by round, each round platform by platform.
         val found = HashMap<String, Pair<String, Int>>()
+        val originals = HashSet<String>()
         fun round(titles: (LbQuery) -> List<String>, look: Names.(List<String>, LbQuery) -> Name?) {
             val depth = queries.maxOfOrNull { it.fallbacks.size + 1 } ?: return
             for (step in 0 until depth) {
@@ -374,13 +377,21 @@ class LbIndex(private val dir: File) {
                     val file = File(dir, "${LbIndexBuilder.dirName(platform ?: continue)}/names.tsv")
                     if (!file.isFile) continue
                     val names = Names(file)
-                    for (q in qs) names.look(titles(q).map(LbNames::key).filter { it.isNotEmpty() }.distinct(), q)?.let { found[q.key] = platform to it.id }
+                    for (q in qs) names.look(titles(q).map(LbNames::key).filter { it.isNotEmpty() }.distinct(), q)?.let {
+                        found[q.key] = platform to it.id
+                        if (q.later.isNotEmpty() && LbNames.key(q.words.joinToString(" ")).split(' ').none(it.tokens::contains)) originals += q.key
+                    }
                 }
             }
         }
+        round({ it.own }) { keys, _ -> keys.firstNotNullOfOrNull { exact(listOf(it)) } }
         round({ it.titles }) { keys, _ -> exact(keys) }
         round({ it.parents }) { keys, _ -> exact(keys) }
         round({ it.titles }) { keys, q -> near(keys, q.numbers) }
+        val usual = originals.associateWith(found::getValue)
+        found -= originals
+        round({ it.later }) { keys, _ -> keys.firstNotNullOfOrNull { exact(listOf(it)) } }
+        for ((key, original) in usual) found.putIfAbsent(key, original)
         for ((platform, of) in found.entries.groupBy { it.value.first }) {
             val pdir = File(dir, LbIndexBuilder.dirName(platform))
             val matched = of.associate { it.key to it.value.second }

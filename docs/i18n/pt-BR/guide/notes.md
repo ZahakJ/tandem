@@ -80,13 +80,13 @@ Riscar uma captura ou imagem mantém a original como estava: a cópia riscada (`
 
 Na tela inferior, **Notas** mostra as notas do jogo por toque, então o jogo fica com o controle.
 
-- **+ Captura** cria uma nota com uma captura de tela do jogo, tirada naquele momento; dentro de uma nota, **+ Captura** adiciona uma. Toque na captura para circular a pista ou recortar. Isso precisa do [Shizuku](resume.md), como o botão de captura do companheiro.
+- **+ Captura** cria uma nota com uma captura de tela do jogo, tirada naquele momento; dentro de uma nota, **+ Captura** adiciona uma. Toque na captura para circular a pista ou recortar. Isso precisa de [acesso ao dispositivo](resume.md), como o botão de captura do companheiro.
 - **+ Nota**, **+ Lista**, **+ Glossário** e **+ Desenho** começam notas; dentro de uma, **+ Texto**, **+ Item**, **+ Entrada** e **+ Desenho** acrescentam.
 - **Toque** em um texto para editar, em um item para marcar, em uma imagem para riscar. Em um glossário, toque em um símbolo para desenhar e em um significado para digitar (segure a célula para o outro). Segure qualquer parte para **Subir**, **Descer**, **Excluir** e mais.
 - Toque no nome da nota para renomear. **‹** volta um passo; **‹ Companheiro** volta ao companheiro.
 
 > [!NOTE]
-> Digitar abre o teclado do Android, que precisa do controle enquanto está aberto. Quando você termina, o Tandem devolve o controle ao jogo (com o Shizuku; sem ele, toque na tela do jogo).
+> Digitar abre o teclado do Android, que precisa do controle enquanto está aberto. Quando você termina, o Tandem devolve o controle ao jogo (com o acesso ao dispositivo; sem ele, toque na tela do jogo).
 
 A tela inferior não escurece com as notas abertas.
 

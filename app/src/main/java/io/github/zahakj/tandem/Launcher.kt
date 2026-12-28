@@ -51,6 +51,8 @@ object Launcher {
      * without asking, as does everything when Tandem can't see other apps (no Shizuku).
      */
     fun launch(ctx: Context, game: Game, bottom: Boolean? = null) {
+        // The test app with the made-up library never opens somebody's real emulators, nor closes what runs in them.
+        if (BuildConfig.PICTURES) { Log.i(TAG, "Not started: a made-up library starts nothing"); return }
         // A game that is still on the PC is offered for download instead (ui/ShopGet.kt).
         if (game.remote != null) { io.github.zahakj.tandem.ui.ShopGet.ask(game); return }
         SystemPrefs.init(ctx)
@@ -75,6 +77,8 @@ object Launcher {
                 // Already running: it comes back (Launcher.open resumes it, closing nothing), so there is nothing to ask and no
                 // reason to wait for a check or the whole launch zoom.
                 val resuming = RunningGames.list.any { it.game?.key == game.key }
+                // RetroArch came without the core this one needs: how to get it, instead of a black screen (once).
+                if (!resuming && CoreSteps.holds(ctx, p)) { CoreSteps.held(ctx); io.github.zahakj.tandem.ui.CoreStepsPanel.before(p, bottom); return }
                 if (resuming || game.platform.isApps || !RunningGames.askBeforeClosingOn()) { proceed(ctx, p, quick = resuming); return }
                 checking = true
                 scope.launch {
@@ -350,6 +354,7 @@ object Sessions {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("key", game.key).putLong("start", now).putBoolean("new", newPlay).apply()
         io.github.zahakj.tandem.data.Store.update(game.key) { opened(it, now) }
+        io.github.zahakj.tandem.data.HomeStore.start(game.key, now)
         Offline.started()
         Immersion.started(ctx)
         Performance.started(ctx, game)
@@ -384,6 +389,7 @@ object Sessions {
         if (elapsed < MIN_PLAY_MS) return null
         // A Steam game may have unlocked something: looked up in the background, announced when it has.
         SteamAchievements.afterSession(key)
+        RaUnlocks.afterSession(ctx.applicationContext, key, start)
         io.github.zahakj.tandem.saves.SaveLink.ended(key)
         return {
             io.github.zahakj.tandem.data.Store.update(key) {
@@ -392,6 +398,7 @@ object Sessions {
                 io.github.zahakj.tandem.data.GameStatus.afterSession(played, elapsed / 1000, now)
             }
             io.github.zahakj.tandem.data.HomeStore.addSession(key, start, elapsed / 1000)
+            CoreSteps.played(ctx.applicationContext, key, elapsed / 1000)
             io.github.zahakj.tandem.ui.Trophies.check()
         }
     }

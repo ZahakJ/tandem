@@ -87,7 +87,7 @@ object AppPrefs {
         private set
 
     /** Safe to call from anywhere, any number of times; reads the file once. */
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (file != null) return
         synchronized(this) {
             if (file != null) return
@@ -115,6 +115,7 @@ object AppPrefs {
     fun update(pkg: String, change: (AppPref) -> AppPref) = updateAll { it.with(pkg, change) }
 
     fun updateAll(change: (AppsData) -> AppsData) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(data).also { data = it } }
         save(snapshot)
     }

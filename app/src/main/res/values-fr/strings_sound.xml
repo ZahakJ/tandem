@@ -27,7 +27,6 @@
     <string name="sound_pip_voice">Voix de Pip</string>
     <string name="sound_pip_voice_help">Pip fredonne quand il a quelque chose à dire.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
-    <string name="sound_pip_hello">Salut ! Moi, c’est Pip !</string>
 
     <!-- Music: Off, My music (the music folder), or a built-in groove (Plaza, Lagoon, Terrace: names). -->
     <string name="sound_music">Musique</string>

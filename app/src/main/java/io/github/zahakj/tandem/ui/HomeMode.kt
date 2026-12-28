@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -281,16 +282,16 @@ fun AppsDrawer() {
                 (showHidden || !prefs.of(a.pkg).hidden) && (q.isEmpty() || a.label.lowercase().contains(q) || a.pkg.lowercase().contains(q))
             }
         }
-        PanelSurface(Modifier.fillMaxSize()) {
+        // With one screen there is no details screen to say its buttons.
+        val buttons: @Composable RowScope.() -> Unit = {
+            val app = Panels.focusedApp
+            if (app != null) AppHints(app) else ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+            ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
+        }
+        PanelSurface(Modifier.fillMaxSize(), buttons = buttons, fills = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Its button hints are on the details screen (AppHints), like every hint.
                 Text(Tx.s(R.string.home_apps_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f), maxLines = 1)
-                // With one screen there is no details screen to say them.
-                if (ScreenRoles.alone) FitHints(Modifier.weight(2f, fill = false)) {
-                    val app = Panels.focusedApp
-                    if (app != null) AppHints(app) else ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-                    ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-                }
             }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -317,7 +318,7 @@ fun AppsDrawer() {
                     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(Tx.s(R.string.home_apps_show_hidden), style = MaterialTheme.typography.titleSmall, maxLines = 1)
                         Spacer(Modifier.width(8.dp))
-                        Pill(if (showHidden) Tx.s(R.string.common_on) else "$hiddenCount", Palette.Lavender)
+                        ValueChip(if (showHidden) Tx.s(R.string.common_on) else "$hiddenCount", Palette.Lavender)
                     }
                 }
             }
@@ -392,12 +393,7 @@ fun AppsDrawer() {
 /** A row in one of this area's popups: a label, an optional value and an action. */
 @Composable
 fun PanelRow(label: String, value: String?, routeKey: String, key: String, first: Boolean, color: androidx.compose.ui.graphics.Color = Palette.Mint, onClick: () -> Unit) {
-    FocusCard(Modifier.fillMaxWidth().remembersFocus(routeKey, key, first), glow = color, shape = RoundedCornerShape(14.dp), onClick = onClick) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            if (value != null) Pill(value, color)
-        }
-    }
+    RowButton(Answer(label, value, quiet = true), Modifier.remembersFocus(routeKey, key, first), color, wide = true, onClick = onClick)
 }
 
 /** Explains Home-screen mode and opens Android's Home app chooser. */
@@ -412,7 +408,7 @@ fun HomeExplainer() {
     OverlayPanel(Panels.homeExplainer, onClose = { Panels.close() }) {
         val isHome = remember(tick) { HomeMode.isDefault(ctx) }
         val key = "homeexplainer"
-        PanelSurface(Modifier.width(560.dp)) {
+        PopupWithHints(Panels.homeExplainer, hints = { AskHints() }) { PanelSurface(Modifier.width(560.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pip(64.dp, mood = 1)
                 Spacer(Modifier.width(12.dp))
@@ -439,7 +435,7 @@ fun HomeExplainer() {
                 }
                 PanelRow(Tx.s(R.string.home_explainer_not_now), null, key, "close", false, Palette.Lavender) { Panels.close() }
             }
-        }
+        } }
     }
 }
 
@@ -453,8 +449,6 @@ fun toggleShowHidden() {
     if (Privacy.showHidden) Privacy.tuckAway()
     else io.github.zahakj.tandem.data.Store.updateSettings { it.copy(showHidden = true) }
 }
-
-private val SCREENSAVER_STEPS = listOf(0, 2, 5, 10, 15, 30)
 
 /** Settings for running games, the Home screen, the screensaver and privacy. */
 @Composable
@@ -513,13 +507,6 @@ fun homeSettings(): SettingSection {
                 Tx.s(R.string.home_play_dock), Dock.pinned(ctx).size.let { Tx.p(R.plurals.home_play_dock_count, it) }, Palette.Sky, Glyph.Grid,
                 Tx.s(R.string.home_play_dock_help), opens = true, keywords = "pin apps favourite", en = "Choose dock apps",
             ) { Panels.openApps() },
-            choice(
-                Tx.s(R.string.home_play_screensaver), Glyph.Clock, Palette.Lavender,
-                Tx.s(R.string.home_play_screensaver_help),
-                SCREENSAVER_STEPS.map { it.toString() to if (it == 0) Tx.s(R.string.common_off) else Tx.p(R.plurals.home_play_screensaver_after, it) },
-                s.screensaverMinutes.takeIf { it in SCREENSAVER_STEPS }?.toString() ?: "0",
-                en = "Screensaver",
-            ) { v -> HomeStore.updateSettings { it.copy(screensaverMinutes = v.toInt()) } }.copy(keywords = "idle sleep burn in"),
             SettingRow(
                 Tx.s(R.string.home_play_freeze), if (!rootShizuku) Tx.s(needsRoot(R.string.home_play_needs_root)) else onOff(s.freezeAsleep), Palette.Lavender, Glyph.Clock,
                 toggle = if (!rootShizuku) null else s.freezeAsleep,
@@ -558,7 +545,7 @@ fun homeSettings(): SettingSection {
                 Tx.s(R.string.home_play_export), "ROMs/tandem", Palette.Butter, Glyph.Save, // tx-ok: a folder's name
                 Tx.s(R.string.home_play_export_help), keywords = "csv spreadsheet", en = "Export play stats",
             ) { exportStats(ctx) },
-        ),
+        ) + saverRows(),
     )
 }
 

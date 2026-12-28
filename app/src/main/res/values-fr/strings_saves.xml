@@ -62,7 +62,7 @@
     <string name="saves_not_emulator">Cet émulateur n’est pas encore pris en charge</string>
     <string name="saves_not_root">Il faut le root pour atteindre cette sauvegarde</string>
     <string name="saves_not_yet">Joue-y d’abord une fois ici</string>
-    <string name="saves_not_settings">Sauvegarde d’abord une fois ici, ou lance Shizuku</string>
+    <string name="saves_not_settings">Sauvegarde d’abord une fois ici, ou active l’Accès à l’appareil</string>
     <string name="saves_not_app">Tandem ne sait pas encore quelle appli le lance</string>
     <string name="saves_q_newer">Plus récente</string>
     <string name="saves_q_later">%1$s plus tard</string>

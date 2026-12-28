@@ -1,35 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="story_week">Sua semana</string>
-    <string name="story_month">Seu mês</string>
-    <string name="story_year">Seu %1$d</string>
-    <string name="story_library">Sua biblioteca</string>
+    <string name="story_library">Por status</string>
     <string name="story_all">Desde sempre</string>
-    <string name="story_days">Últimos 30 dias</string>
     <string name="story_tab_week">Esta semana</string>
-    <string name="story_tab_month">Este mês</string>
-    <string name="story_tab_year">Este ano</string>
-    <string name="story_tab_library">Biblioteca</string>
     <string name="story_none_week">Nada jogado esta semana ainda.</string>
     <string name="story_none_month">Nada jogado este mês ainda.</string>
     <string name="story_none_year">Nada jogado este ano ainda.</string>
-    <string name="story_none_days">Nada jogado nos últimos 30 dias.</string>
-    <string name="story_all_in">%1$s, tudo em %2$s.</string>
-    <string name="story_all_on">%1$s, tudo no %2$s.</string>
-    <string name="story_most">A maior parte em %1$s.</string>
-    <string name="story_most_on">A maior parte no %1$s.</string>
-    <string name="story_ahead">%1$s na frente.</string>
     <string name="story_pair">%1$s, %2$s</string>
-    <string name="story_sentence">%1$s.</string>
     <string name="story_longest">Sessão mais longa</string>
-    <string name="story_daypart">Você joga mais</string>
-    <string name="story_daypart_morning">De manhã</string>
-    <string name="story_daypart_afternoon">À tarde</string>
-    <string name="story_daypart_evening">À noite</string>
-    <string name="story_daypart_night">De madrugada</string>
-    <string name="story_busiest">Mês mais jogado</string>
     <string name="story_days_played">Dias jogados</string>
-    <string name="story_average">Sessão média</string>
     <string name="story_backlog_about">Cerca de %1$s na fila</string>
     <string name="story_backlog_least">Pelo menos %1$s na fila</string>
     <string name="story_unsorted">Jogados, sem status</string>
@@ -41,29 +20,55 @@
     <string name="story_save">Salvar imagem</string>
     <string name="story_saved">Salva em ROMs/screenshots</string>
     <string name="story_save_failed">Não foi possível salvar a imagem</string>
-    <plurals name="story_across">
-        <item quantity="one">%1$s em %2$d jogo.</item>
-        <item quantity="many">%1$s em %2$d jogos.</item>
-        <item quantity="other">%1$s em %2$d jogos.</item>
-    </plurals>
-    <plurals name="story_across_systems">
-        <item quantity="one">%1$s em %2$d sistema.</item>
-        <item quantity="many">%1$s em %2$d sistemas.</item>
-        <item quantity="other">%1$s em %2$d sistemas.</item>
-    </plurals>
-    <plurals name="story_on_days">
-        <item quantity="one">%1$s em %2$d dia.</item>
-        <item quantity="many">%1$s em %2$d dias.</item>
-        <item quantity="other">%1$s em %2$d dias.</item>
-    </plurals>
     <plurals name="story_games">
         <item quantity="one">%1$d jogo</item>
         <item quantity="many">%1$d jogos</item>
         <item quantity="other">%1$d jogos</item>
     </plurals>
-    <plurals name="story_library_line">
-        <item quantity="one">%1$d jogo com status.</item>
-        <item quantity="many">%1$d jogos com status.</item>
-        <item quantity="other">%1$d jogos com status.</item>
+    <string name="story_span_week">Semana</string>
+    <string name="story_span_month">Mês</string>
+    <string name="story_span_year">Ano</string>
+    <string name="story_last_week">Semana passada</string>
+    <string name="story_week_before">Semana anterior</string>
+    <string name="story_week_more">%1$s a mais que na semana passada</string>
+    <string name="story_week_less">%1$s a menos que na semana passada</string>
+    <string name="story_prior_more">%1$s a mais que na semana anterior</string>
+    <string name="story_prior_less">%1$s a menos que na semana anterior</string>
+    <string name="story_named_more">%1$s a mais que em %2$s</string>
+    <string name="story_named_less">%1$s a menos que em %2$s</string>
+    <string name="story_same">Igual a antes</string>
+    <string name="story_change_more">+%1$s</string>
+    <string name="story_change_less">−%1$s</string>
+    <string name="story_change_new">Novo</string>
+    <string name="story_change_same">Igual</string>
+    <string name="story_daypart">Você joga mais</string>
+    <string name="story_daypart_morning">De manhã</string>
+    <string name="story_daypart_afternoon">À tarde</string>
+    <string name="story_daypart_evening">À noite</string>
+    <string name="story_daypart_night">De madrugada</string>
+    <string name="story_empty">Nada jogado ainda</string>
+    <string name="story_empty_more">Uma montanha surge a cada dia em que você joga.</string>
+    <string name="story_empty_list">Seus jogos aparecem aqui, do mais jogado ao menos jogado.</string>
+    <string name="story_play_something">Jogar algo</string>
+    <string name="story_none_then">Nada jogado.</string>
+    <string name="story_hint_days">Dias</string>
+    <string name="story_hint_trophies">Troféus</string>
+    <string name="story_hint_earlier">Antes</string>
+    <string name="story_hint_later">Depois</string>
+    <plurals name="story_to_go">
+        <item quantity="one">falta %1$d dia</item>
+        <item quantity="other">faltam %1$d dias</item>
+    </plurals>
+    <plurals name="story_days_count">
+        <item quantity="one">%1$d dia jogado</item>
+        <item quantity="other">%1$d dias jogados</item>
+    </plurals>
+    <plurals name="story_more_games">
+        <item quantity="one">mais %1$d jogo</item>
+        <item quantity="other">mais %1$d jogos</item>
+    </plurals>
+    <plurals name="story_systems">
+        <item quantity="one">%1$d sistema</item>
+        <item quantity="other">%1$d sistemas</item>
     </plurals>
 </resources>

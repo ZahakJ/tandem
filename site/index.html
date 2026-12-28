@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/screenshots/guide/console.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/screenshots/tour-console.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="assets/site.css">
 <script>(function(){var r=document.documentElement;r.classList.add("js");try{var t=localStorage.getItem("tandem-theme");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}})()</script>
 <script src="assets/site.js" defer></script>
@@ -46,7 +46,7 @@
 <header class="hero">
   <div class="wrap">
     <div class="copy">
-      <span class="kicker"><b>v0.16.2</b> Free and open source</span>
+      <span class="kicker"><b>v0.17.0</b> Free and open source</span>
       <h1>The last frontend<br><span class="grad">you'll install.</span></h1>
       <p class="lede">A free game frontend for Android handhelds, made for two screens like the AYN Thor's.</p>
       <div class="cta">
@@ -62,12 +62,12 @@
 
     <div class="device">
       <div class="shell lid">
-        <div class="glass"><img src="assets/screenshots/guide/console.webp" width="1600" height="900" fetchpriority="high" alt="Tandem on the top screen: the Console home on Continue, Captain Toad: Treasure Tracker big over its art, a row of recent games and the dock."></div>
+        <div class="glass"><img src="assets/screenshots/tour-console.webp" width="1600" height="900" fetchpriority="high" alt="Tandem on the top screen: the Console home on Continue, Thunder Pass big over its art, a row of recent games and the dock."></div>
       </div>
       <div class="hinge" aria-hidden="true"></div>
       <div class="shell base">
         <div class="ctl" aria-hidden="true"><div class="stick"></div><div class="dpad"></div></div>
-        <div class="glass"><img src="assets/screenshots/spotlight-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: the same game's art and logo, with its details and story below."></div>
+        <div class="glass"><img src="assets/screenshots/tour-console-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: Thunder Pass's art and logo, with its details and story below."></div>
         <div class="ctl" aria-hidden="true"><div class="abxy"><i></i><i></i><i></i><i></i></div><div class="stick"></div></div>
       </div>
       <img class="pip" src="assets/brand/pip.svg" alt="" width="90" height="87">
@@ -86,17 +86,17 @@
         <p>Console, Carousel, Library, Spotlight and five more, each tried live before you pick.</p>
         <a class="more" href="docs/themes/#home-layouts">Every layout <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/guide/carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Carousel layout: Mario Kart 8's box in the middle, the boxes either side turning away, its art filling the screen behind."></figure>
+      <figure class="shot"><img src="assets/screenshots/tour-carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Carousel on the Recent reel: Lantern Bay's box in the middle, the boxes either side turning away, its art behind."></figure>
     </article>
 
     <article class="tour reveal" style="--c:var(--sky)">
       <div class="copy">
         <span class="eyebrow">Two screens</span>
         <h3>The bottom screen keeps working</h3>
-        <p>Art and story while you browse. Pip, notes, screenshots and your apps while you play.</p>
+        <p>Art and story while you browse. Pip, notes, screenshots and your apps while you play, or a setup you build yourself.</p>
         <a class="more" href="docs/ayn-thor/">Two screens on the AYN Thor <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/companion.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The companion on the bottom screen while Captain Toad: Treasure Tracker runs: Close game, then Monitor, Screenshot, Clip and Notes, All apps, and brightness, volume and Wi-Fi."></figure>
+      <figure class="shot"><img src="assets/screenshots/companion.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A setup on the bottom screen: a clock, then Monitor, Screenshot, Clip and Notes, then brightness, volume and Wi-Fi."></figure>
     </article>
 
     <article class="tour reveal" style="--c:var(--peach)">
@@ -106,7 +106,7 @@
         <p>Browse the games you keep on your PC, from a shared folder or RomM, and get the ones you want.</p>
         <a class="more" href="docs/pc-games/">Setting up the Shop <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/guide/shop.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Shop: Recently added first, then a row of games for each system."></figure>
+      <figure class="shot"><img src="assets/screenshots/guide/shop.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Shop with a made-up PC: Recently added first, then a row of games for each system."></figure>
     </article>
 
     <article class="tour reveal" style="--c:var(--mint)">
@@ -116,7 +116,7 @@
         <p>It counts the frames that reach the screen, and says what holds a game back.</p>
         <a class="more" href="docs/monitor/">How the monitor reads <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/monitor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Tandem Monitor on the bottom screen during a game: 49 of 60 frames a second, a frame-time graph, a one-line verdict, and cards for the GPU, CPU, heat, power and memory."></figure>
+      <figure class="shot"><img src="assets/screenshots/monitor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Drawn, with a made-up game: Tandem Monitor at 54 of 60 frames a second, with a frame-time graph, a one-line verdict, heat, power, GPU and CPU."></figure>
     </article>
 
     <article class="tour reveal" style="--c:var(--lav)">
@@ -137,16 +137,6 @@
         <a class="more" href="docs/widgets/">All 15 widgets <span aria-hidden="true">→</span></a>
       </div>
       <figure class="shot"><img src="assets/screenshots/icon-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The icon grid home: a Last played card for Coral Quest beside big system tiles, Super Nintendo highlighted, the system bar across the top and a dock of Tandem's apps below."></figure>
-    </article>
-
-    <article class="tour reveal" style="--c:var(--sky)">
-      <div class="copy">
-        <span class="eyebrow">This week</span>
-        <h3>Picks from your own shelf</h3>
-        <p>Every Monday, a few games you already own, each with a reason, beside your stats and trophies.</p>
-        <a class="more" href="docs/library/#this-week">How This week picks <span aria-hidden="true">→</span></a>
-      </div>
-      <figure class="shot"><img src="assets/screenshots/this-week.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The This week board: a Pick of the week banner, then rows of cards, Pick up where you left off and Because you finished, each with a cover and a reason."></figure>
     </article>
 
     <article class="tour reveal" style="--c:var(--peach)">
@@ -174,20 +164,23 @@
 <section id="new" aria-labelledby="new-title" style="padding-bottom:0">
   <div class="wrap">
     <div class="head center reveal">
-      <h2 id="new-title">New in 0.16</h2>
+      <h2 id="new-title">What's new</h2>
     </div>
     <div class="grid">
-      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><h3>Quiet in sleep, and new music</h3><p>Music, clocks and videos stop when the handheld sleeps. New songs: Cloud, Lamp and Shore. <a href="docs/themes/#sounds-and-music">More</a></p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span><h3>Get your emulators</h3><p>Tandem suggests an emulator for each system and gets them from their own makers. <a href="docs/getting-started/">More</a></p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14"/></svg></span><h3>Make it yours, on one screen too</h3><p>Your home and the choices side by side, art for every console, and Coral, a new theme. <a href="docs/controls/#make-it-yours">More</a></p></article>
-      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3.5l8.5 4L12 11.5z"/><path d="M3.5 7.5v9l8.5 4 8.5-4v-9M12 11.5v9"/></svg></span><h3>Archive a game</h3><p>Free the space and keep its tile, art and play time. <a href="docs/library/#archiving-a-game">More</a></p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><h3>Saves on your own PC</h3><p>Keep your saves in a folder on your PC, with earlier versions. Off until you turn it on. <a href="docs/pc-games/#keep-your-saves-on-your-pc">More</a></p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg></span><h3>Trophies, Journal, Stats and Play next</h3><p>All four are redesigned. <a href="docs/library/#trophies">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--lav)"><picture><source srcset="assets/screenshots/opening.avif" type="image/avif" media="(prefers-reduced-motion: no-preference)"><img class="pic" style="background:#15131f url(assets/screenshots/opening.webp) top/cover" src="assets/screenshots/opening.webp" width="880" height="984" loading="lazy" decoding="async" alt="The first setup opening: a spark of light opens into Tandem's name on a starry sky."></picture><h3>A new first setup</h3><p>It opens with light, then asks one question at a time beside your own home. <a href="docs/getting-started/#first-launch">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--peach)"><img class="pic" src="assets/screenshots/own-bottom.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Three bottom-screen setups while a game plays: one with a clock over the game's picture and the week's play time, a light one with the picture and buttons, and a dark one with gauges for battery, memory and fan."><h3>Your own bottom screen</h3><p>Pick a setup or build one from pieces, with your own look and moves. Share it as a file. <a href="docs/themes/#in-game">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--mint)"><img class="pic" src="assets/screenshots/guide/get-emulators.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Get emulators: a row for each system with the emulator suggested for it and its size, and the button that gets them all."><h3>Emulators from their makers</h3><p>Tandem suggests one for each system and downloads it itself. Android asks before it installs. <a href="docs/platforms/#get-emulators">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--butter)"><img class="pic" src="assets/screenshots/guide/trophies.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Trophies: a game on a tall shelf with its earned badges in color, two more games below."><h3>Trophies</h3><p>A shelf for each game, from RetroAchievements, Steam and Tandem itself. <a href="docs/library/#trophies">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--sky)"><img class="pic" src="assets/screenshots/guide/play-next.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Play next: 20 min, 1 to 2 h and All evening, each with a game and the reasons for it."><h3>Play next</h3><p>A game for the time you have: 20 minutes, an hour or two, or all evening. <a href="docs/library/#play-next">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--mint)"><img class="pic" src="assets/screenshots/guide/stats-hills.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Stats: this week's play time, the games, and a mountain for each day played."><h3>Stats</h3><p>Your week, month or year as a range of mountains. <a href="docs/library/#stats">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--peach)"><img class="pic" src="assets/screenshots/guide/journal.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Journal: December as a calendar whose played days wear their games' covers."><h3>Journal</h3><p>The month as a calendar of covers, with a note for each time you played. <a href="docs/library/#editing-sessions">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--lav)"><img class="pic" src="assets/screenshots/guide/screensaver-lake.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Lantern lake screensaver: game covers floating as lanterns over a lake at night."><h3>Five screensavers</h3><p>Made from your own games. Off until you turn it on. <a href="docs/settings/#playing">More</a></p></article>
+      <article class="feat reveal" style="--c:var(--butter)"><img class="pic" src="assets/screenshots/art-places.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Drawn: pictures on their way to an SD card, a folder with the games, or a folder you pick."><h3>Art on the SD card</h3><p>Keep downloaded art with the games or in any folder, and move what is already there. <a href="docs/library/#where-games-live">More</a></p></article>
     </div>
   </div>
 </section>
 
-<section id="more" aria-labelledby="more-title" style="padding-top:0">
+<section id="more" aria-labelledby="more-title" style="padding-top:clamp(48px, 6vw, 80px)">
   <div class="wrap">
     <div class="head center reveal">
       <h2 id="more-title">And the basics, done right</h2>
@@ -196,7 +189,7 @@
       <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><h3>Seven languages</h3><p>English, <span lang="ar" dir="rtl">العربية</span>, <span lang="ja">日本語</span>, <span lang="zh-CN">简体中文</span>, Français, Español, Português. Arabic mirrors every screen.</p></article>
       <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Light and fast</h3><p>Starts quickly, pauses its own work when a game starts, and idles at almost no CPU.</p></article>
       <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><h3>Bring your library</h3><p>ES-DE's artwork is used right where it is, with no copies. Its gamelists and Cocoon backups come along, and their files are never changed.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span><h3>104 systems</h3><p>Tandem finds the emulators you have installed and offers every one that fits.</p></article>
+      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span><h3>104 systems</h3><p>Tandem finds the emulators you have, and gets the ones you're missing from their makers.</p></article>
       <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></span><h3>Back where you left off</h3><p>Press Home mid-game, browse, and pick it again: no title screen.</p></article>
       <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M3 3l18 18"/></svg></span><h3>Private by default</h3><p>No accounts, no ads, no tracking. Your library works offline.</p></article>
     </div>

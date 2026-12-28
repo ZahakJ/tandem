@@ -65,7 +65,7 @@ import kotlinx.coroutines.flow.collectLatest
  * result lands on it here. The highlighted game's art, facts, story and play stats fill the pane beside the list.
  */
 
-private const val LIB = "lib:"
+private const val LIB = LayoutFocus.LIBRARY
 
 /** The Library home. Composed by [HomeLayout] when there are games. */
 @Composable
@@ -90,14 +90,22 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
     val focusedKey = remember { mutableStateOf(FocusMemory.get(route)?.takeIf { it in keys } ?: keys.firstOrNull()) }
     fun focused(): Game? = shown.firstOrNull { LIB + it.key == focusedKey.value } ?: shown.firstOrNull()
     val state = rememberLazyListState()
-    KeepInView(state, Nav.focusTick.let { keys.indexOf(FocusMemory.get(route)) })
+    // What the home had highlighted may be no row here (a system, a game the filters hide): the first row stands in for
+    // it. The dock's apps are further down this list.
+    val rows = rememberUpdatedState(keys)
+    val known = remember { { key: String -> key in rows.value || key.startsWith("app:") } }
+    // The highlight is on a filter's chip, or in its sheet: it stays there, whatever the filter leaves of the list.
+    val asks = remember { { SearchState.toRow || !SearchState.inFilters } }
+    // Only while the rows ask (takesFocusWhen): with none to have it, it would pull the highlight off a chip much later.
+    LaunchedEffect(Nav.focusTick) { kotlinx.coroutines.delay(1500); SearchState.toRow = false }
+    KeepInView(state, Nav.focusTick.let { FocusMemory.get(route)?.let { k -> if (known(k)) keys.indexOf(k) else 0 } ?: -1 })
     val latest = rememberUpdatedState(shown)
     // A new order shows from its top: the list kept its place on the highlighted game (lazy lists hold on to the
     // first item by key, and the highlight kept it in view), so after L1 / R1 the rows around it looked unchanged.
     val top = remember { booleanArrayOf(false) }
     LaunchedEffect(shown) { if (top[0]) { top[0] = false; state.scrollToItem(0) } }
 
-    fun land(g: Game) { FocusMemory.remember(route, LIB + g.key); Nav.focusTick++ }
+    fun land(g: Game) { SearchState.inFilters = false; SearchState.toRow = true; FocusMemory.remember(route, LIB + g.key); Nav.focusTick++ }
     InterceptButtons(true) { b ->
         val free = Nav.route == Route.Home && !Nav.overlayOpen && FolderPopup.route == null && Layers.top == null
         if (!free || !GroupPaging.free) return@InterceptButtons false
@@ -166,10 +174,10 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
             ) {
                 itemsIndexed(shown, key = { _, g -> g.key }) { i, g ->
                     LibraryRow(
-                        g, sort, Modifier.remembersFocus(route, LIB + g.key, i == 0),
+                        g, sort, Modifier.remembersFocus(route, LIB + g.key, i == 0, known, asks),
                         onFocus = {
                             FocusMemory.remember(route, LIB + g.key); focusedKey.value = LIB + g.key
-                            SearchState.inResults = true
+                            SearchState.inResults = true; SearchState.inFilters = false; SearchState.toRow = false
                             Selection.follow { Selection.current = Selected.GameItem(g) }
                         },
                     ) { Launcher.launch(ctx, g) }
@@ -197,19 +205,19 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g) }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(g.title + if (m.favorite) "  ♥" else "", style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre)).joinParts(),
-                    style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                val facts = listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre))
+                val line: @Composable (List<String>) -> Unit = { Text(it.joinParts(), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                // Without room for all of them the last one goes, whole.
+                FirstThatFits(Modifier, { line(facts) }, { line(facts.dropLast(1).ifEmpty { facts }) })
             }
             val value = when (sort) {
                 SortOrder.Recent -> m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }
-                SortOrder.MostPlayed -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }
+                SortOrder.MostPlayed -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }
                 SortOrder.Year -> m.year?.toString()
                 SortOrder.Rating -> m.rating?.takeIf { it > 0f }?.let { "★ ${"%.1f".format(it * 5)}" }
                 SortOrder.MyRating -> g.myRating?.let { "★ ${RatingUi.stars(it)}" }
                 SortOrder.System -> g.platform.shortName
-                else -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }
+                else -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }
             }
             // The value the order is by, as quiet words at the row's end (not a pill).
             if (value != null) Text(value, Modifier.padding(start = 8.dp, end = 6.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
@@ -227,26 +235,27 @@ private fun LibraryPane(g: Game) {
         CompositionLocalProvider(LocalLegible provides l) {
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.XL)).background(l.surface)) {
                 // The art takes a little more of the card and the words the rest, so a short story leaves no gap.
-                Box(Modifier.fillMaxWidth().weight(0.55f)) {
+                Box(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.38f else 0.55f)) {
                     HeroArt(game, Modifier.fillMaxSize().heroFade())
                     HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
                 }
-                Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Column(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.62f else 0.45f).padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(game.title, style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val facts = listOfNotNull(
                         game.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                         m.genres.map(Collections::tidyGenre).distinct().take(2).joinToString(", ").ifEmpty { null },
                         m.players?.trim()?.ifEmpty { null }?.let(::playersLine),
                     )
-                    Text(facts.joinParts(), style = MaterialTheme.typography.labelMedium, color = l.accent(Palette.forName(game.platform.id)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(facts.joinParts(), style = MaterialTheme.typography.labelMedium, color = l.accent(Palette.forName(game.platform.id)), maxLines = linesOf(1), overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
                     val story = storyLine(m.description)
                     val body = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content)
                     // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
-                    if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game)
+                    // On a narrow screen it has a few lines only: they stand still, whole.
+                    if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game, paused = oneNarrow, quiet = oneNarrow)
                     else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                     val played = listOfNotNull(
-                        m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                        m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                         m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                     ).ifEmpty { listOf(Tx.s(R.string.home_spotlight_not_played)) }
                     Text(played.joinParts(), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

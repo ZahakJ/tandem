@@ -409,7 +409,7 @@
     <string name="grid_view_carousel">Carrusel</string>
     <string name="grid_screens_top">Arriba</string>
     <string name="grid_screens_bottom">Abajo</string>
-    <string name="grid_screens_default">Predeterminado</string>
+    <string name="grid_screens_default">Por defecto</string>
     <string name="grid_system_arranged_undo">%1$s organizado</string>
     <string name="grid_system_arranged">%1$s ahora está organizado como carpeta. Y en un lugar vacío agrega carpetas y widgets</string>
     <string name="grid_system_list_undo">%1$s como lista</string>

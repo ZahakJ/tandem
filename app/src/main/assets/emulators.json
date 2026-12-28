@@ -1,6 +1,6 @@
 {
- "_comment": "The emulators Tandem suggests, and each one's own official place. 'systems' names them per system of platforms.json, the suggested one first; [] suggests none. A system not named here gets RetroArch when platforms.json has a core for it. 'from': 'github' (owner/repo, its newest finished release, or the one under 'tag'), 'libretro' (the file in the newest stable folder of buildbot.libretro.com) or 'play' (a Play Store package). 'assets' are tried in order: 'name' is the whole file name, 'sdk' the least Android API, 'cpu' what the processor needs. 'checked' is the release that was looked at, with each asset's 'file', 'size' and 'sha256': Tandem falls back on it when GitHub lists nothing. 'cert' is the SHA-256 of the certificate the file must be signed with. 'ram' is the least memory in GB, 'ramGood' what it runs well with, 'snapdragon' that it was made for those, 'screens' 2 that it suits two screens (elsewhere it comes after the others). 'why' picks the line that says what it is good for.",
- "checked": "2026-12-25",
+ "_comment": "The emulators Tandem suggests, and each one's own official place. 'systems' names them per system of platforms.json, the suggested one first; [] suggests none. A system not named here gets RetroArch when platforms.json has a core for it. 'from': 'github' (owner/repo, its newest finished release, or the one under 'tag'), 'forge' (a maker's own Gitea server, with 'repo' and where its 'files' lie), 'site' (the maker's own page or list that names its files, which lie in a folder for each release under 'files') or 'libretro' (the file in the newest stable folder of buildbot.libretro.com). EmulatorFiles.kt names the servers allowed. Every one has a file Tandem can fetch from its maker: one that is only in a shop is not listed. 'assets' are tried in order: 'name' is the whole file name (what stands in brackets is the version; else the release's folder is), 'sdk' the least Android API, 'cpu' what the processor needs. 'checked' is the release that was looked at, with each asset's 'file', 'size' and 'sha256': Tandem falls back on it when the maker's server doesn't say what is newest. 'cert' is the SHA-256 of the certificate the file must be signed with. 'ram' is the least memory in GB, 'ramGood' what it runs well with, 'snapdragon' that it was made for those, 'screens' 2 that it suits two screens (elsewhere it comes after the others). 'chips' is 'new' for a file only recent Snapdragon 8 chips run and 'old' for the one for the rest. 'why' picks the line that says what it is good for.",
+ "checked": "2026-12-27",
  "popular": [
   "snes",
   "gba",
@@ -23,7 +23,6 @@
    "page": "https://www.retroarch.com/?page=platforms",
    "from": {
     "libretro": "RetroArch_aarch64.apk",
-    "play": "com.retroarch.aarch64",
     "checked": "1.22.2",
     "size": 183956821
    },
@@ -136,6 +135,55 @@
    "cert": "91e91c79fa67c0e0a372106e599b49910b2237f194f5285d11b796e49d3bf4d1"
   },
   {
+   "id": "eden",
+   "name": "Eden",
+   "package": "dev.eden.eden_emulator",
+   "why": "most",
+   "page": "https://git.eden-emu.dev/eden-emu/eden/releases",
+   "sdk": 24,
+   "ram": 6,
+   "chips": "new",
+   "from": {
+    "forge": "git.eden-emu.dev",
+    "repo": "eden-emu/eden",
+    "files": "https://stable.eden-emu.dev/",
+    "assets": [
+     {
+      "name": "Eden-Android-v.*-standard\\.apk",
+      "file": "Eden-Android-v0.2.1-standard.apk",
+      "size": 24970363,
+      "sha256": "befbf70b1a05715811fe092ef9cf71e6f1c1672008a6c5caa31d633e99615668"
+     }
+    ],
+    "checked": "v0.2.1"
+   },
+   "cert": "7fca26483b2d1b3dc3e6d9bb836e2fee18f09dc644353befd2fce8606bd2a40a"
+  },
+  {
+   "id": "edenlegacy",
+   "name": "Eden",
+   "package": "dev.legacy.eden_emulator",
+   "page": "https://git.eden-emu.dev/eden-emu/eden/releases",
+   "sdk": 24,
+   "ram": 6,
+   "chips": "old",
+   "from": {
+    "forge": "git.eden-emu.dev",
+    "repo": "eden-emu/eden",
+    "files": "https://stable.eden-emu.dev/",
+    "assets": [
+     {
+      "name": "Eden-Android-v.*-legacy\\.apk",
+      "file": "Eden-Android-v0.2.1-legacy.apk",
+      "size": 25256955,
+      "sha256": "d7239e7fbe5e4e97a76892ef003312bec18ceccd14fa41aab26a99c68169f3b8"
+     }
+    ],
+    "checked": "v0.2.1"
+   },
+   "cert": "7fca26483b2d1b3dc3e6d9bb836e2fee18f09dc644353befd2fce8606bd2a40a"
+  },
+  {
    "id": "cemu",
    "name": "Cemu",
    "package": "info.cemu.cemu",
@@ -185,26 +233,19 @@
    "why": "most",
    "page": "https://dolphin-emu.org/download/",
    "from": {
-    "play": "org.dolphinemu.dolphinemu"
-   }
-  },
-  {
-   "id": "m64plus",
-   "name": "Mupen64Plus FZ",
-   "package": "org.mupen64plusae.v3.fzurita",
-   "why": "steady",
-   "from": {
-    "play": "org.mupen64plusae.v3.fzurita"
-   }
-  },
-  {
-   "id": "duckstation",
-   "name": "DuckStation",
-   "package": "com.github.stenzek.duckstation",
-   "why": "most",
-   "from": {
-    "play": "com.github.stenzek.duckstation"
-   }
+    "site": "https://dolphin-emu.org/update/latest/beta/",
+    "files": "https://dl.dolphin-emu.org/releases/",
+    "assets": [
+     {
+      "name": "dolphin-\\d+[a-z]?\\.apk",
+      "file": "dolphin-2612.apk",
+      "size": 22324311,
+      "sha256": "a9011900cd96ffe9a5eca65382ef3e7b0346ab963c1a334ab4b4b4b73fac83a7"
+     }
+    ],
+    "checked": "2612"
+   },
+   "cert": "8e7556d64ce8f7f15e36c4b3380aab0e326431146f9b26d2adee35326951fcab"
   },
   {
    "id": "armsx2",
@@ -270,7 +311,6 @@
       "sha256": "316f1cdabbda24b3e809a44476548522816a6c50ac1c5f5d4322c27728dfc549"
      }
     ],
-    "play": "aenu.aps3e",
     "checked": "2.44"
    },
    "cert": "7acaebec9e121cf269d2654a40423463456dd3bde8219a4d1359bf38138690ca"
@@ -304,8 +344,19 @@
    "why": "most",
    "page": "https://www.ppsspp.org/download/",
    "from": {
-    "play": "org.ppsspp.ppsspp"
-   }
+    "site": "https://www.ppsspp.org/download/",
+    "files": "https://www.ppsspp.org/files/",
+    "assets": [
+     {
+      "name": "ppsspp\\.apk",
+      "file": "ppsspp.apk",
+      "size": 47405076,
+      "sha256": "ffe8d642fcdfc0e3e5cbeb121ec8fa9874b5060f636600f3b0fc5f32b14e194a"
+     }
+    ],
+    "checked": "2_0_2"
+   },
+   "cert": "c5342629df16762391907b3297aad122b4c1a8a9e608dfb94217a08e3bbf13a2"
   },
   {
    "id": "vita3k",
@@ -344,28 +395,9 @@
       "sha256": "1ac54d77b8283f6d58d077396d0916ec12c15b7e4ada9d957836a64590756c00"
      }
     ],
-    "play": "com.flycast.emulator",
     "checked": "v2.7"
    },
    "cert": "0774794c54c7e463004754e2caba432a2057d917e64c5e24460606a7471b1395"
-  },
-  {
-   "id": "redream",
-   "name": "Redream",
-   "package": "io.recompiled.redream",
-   "why": "steady",
-   "from": {
-    "play": "io.recompiled.redream"
-   }
-  },
-  {
-   "id": "yabasanshiro",
-   "name": "Yaba Sanshiro 2",
-   "package": "org.devmiyax.yabasanshioro2",
-   "why": "steady",
-   "from": {
-    "play": "org.devmiyax.yabasanshioro2"
-   }
   },
   {
    "id": "mame4droid",
@@ -373,8 +405,18 @@
    "package": "com.seleuco.mame4d2024",
    "why": "steady",
    "from": {
-    "play": "com.seleuco.mame4d2024"
-   }
+    "github": "seleuco/MAME4droid-Current",
+    "assets": [
+     {
+      "name": "MAME4droid\\.[0-9]+-[0-9.]+-release\\.apk",
+      "file": "MAME4droid.2026-1.41.2-release.apk",
+      "size": 169562047,
+      "sha256": "b2e05497f4c7b8b0d5ac84a4755569050f60a4c9c69c7e219f6783bd9c5bb2ad"
+     }
+    ],
+    "checked": "v1.41.2"
+   },
+   "cert": "218b28a42dba410d29adfd2233041032f521fbfb44b3d075dce406b135ab3077"
   },
   {
    "id": "gamenative",
@@ -393,7 +435,6 @@
       "sha256": "f23baa74239ece5ff8cc728655ea7ef4167950f679986287b426f88da6d959c8"
      }
     ],
-    "play": "app.gamenative",
     "checked": "v1.4.2"
    },
    "cert": "84f18931feba0334b66e5d1fc94a3f396a77f2b384c4a5da90ec76c59cb629de"
@@ -435,7 +476,6 @@
       "sha256": "e6ee43371bf05fdca7bbe88ae0ffc3d0d9a2ebd4a0312fea2b85d10568fabbc9"
      }
     ],
-    "play": "ru.playsoftware.j2meloader",
     "checked": "1.9.1"
    },
    "cert": "de1bd54dfc5a8b856c4e82486dfb0c9857427b8f918f2a35d029d5bf569af79c"
@@ -444,21 +484,46 @@
    "id": "scummvm",
    "name": "ScummVM",
    "package": "org.scummvm.scummvm",
+   "page": "https://www.scummvm.org/downloads/",
    "why": "most",
    "from": {
-    "play": "org.scummvm.scummvm"
-   }
+    "site": "https://downloads.scummvm.org/frs/scummvm/",
+    "files": "https://downloads.scummvm.org/frs/scummvm/",
+    "assets": [
+     {
+      "name": "scummvm-([0-9.]+)-android-arm64-v8a\\.apk",
+      "file": "scummvm-2026.4.1-android-arm64-v8a.apk",
+      "size": 129307009,
+      "sha256": "56957441024564d1e0f79600c5cd01e4f3e0dc6e55818895ab4bb6abb9ae116f"
+     }
+    ],
+    "checked": "2026.4.0"
+   },
+   "cert": "c59c0677e9835b720812c08ccec8d4c65c4b4718ffc9109a8d9d058d7223f995"
   },
   {
    "id": "easyrpg",
    "name": "EasyRPG",
    "package": "org.easyrpg.player",
+   "page": "https://easyrpg.org/player/downloads/",
    "why": "most",
    "from": {
-    "play": "org.easyrpg.player"
-   }
+    "site": "https://easyrpg.org/player/downloads/",
+    "files": "https://easyrpg.org/downloads/player/",
+    "assets": [
+     {
+      "name": "easyrpg-player-([0-9.]+)-android\\.apk",
+      "file": "easyrpg-player-0.8.2-android.apk",
+      "size": 78378569,
+      "sha256": "96678574c619ee006050cb7907ee55569d3ac026712721f19fd026f399e232ec"
+     }
+    ],
+    "checked": "0.8.2"
+   },
+   "cert": "eb2ee78f21a1a754def46db977cf1c97ad9c93df57798da930675546b493f95c"
   }
  ],
+ "installed": { "switch": ["peanuts", "edenduo", "eden", "edenlegacy"] },
  "systems": {
   "n3ds": [
    "azahar"
@@ -467,10 +532,7 @@
    "watermelon",
    "melonds"
   ],
-  "switch": [
-   "peanuts",
-   "edenduo"
-  ],
+  "switch": ["edenduo", "eden", "edenlegacy", "peanuts"],
   "wiiu": [
    "cemu",
    "cemuplus"
@@ -482,11 +544,9 @@
    "dolphin"
   ],
   "n64": [
-   "retroarch",
-   "m64plus"
+   "retroarch"
   ],
   "psx": [
-   "duckstation",
    "retroarch"
   ],
   "ps2": [
@@ -505,8 +565,7 @@
    "vita3k"
   ],
   "dreamcast": [
-   "flycast",
-   "redream"
+   "flycast"
   ],
   "naomi": [
    "flycast"
@@ -515,8 +574,7 @@
    "flycast"
   ],
   "saturn": [
-   "retroarch",
-   "yabasanshiro"
+   "retroarch"
   ],
   "arcade": [
    "retroarch",

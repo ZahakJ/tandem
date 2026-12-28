@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -252,7 +253,7 @@ fun SystemsScreen() {
                 )
                 SystemsTab.entries.forEach { t ->
                     FilterTab(
-                        if (wide) t.label else t.short, found[t].orEmpty().size, t.color, t == tab,
+                        if (wide) t.label else t.short, t.color, t == tab,
                         Modifier.takesFocus(routeKey, "tab:${t.name}", headerWant == "tab:${t.name}"), onFocus = header,
                     ) { choose(t, false) }
                 }
@@ -312,7 +313,14 @@ fun SystemsScreen() {
     OverlayPanel(open != null, onClose = { close() }) {
         val e = shownEntry ?: return@OverlayPanel
         BoxWithConstraints(contentAlignment = Alignment.Center) {
-            SystemPage(e, maxWidth, maxHeight, onChanged = changed, onAddFolder = { pickFor = e.id; picker.launch(null) })
+            val room = maxWidth; val high = maxHeight
+            PopupWithHints(open != null, hints = { AskHints() }) {
+                val whole = LocalDensity.current
+                OnePlace {
+                    val scale = whole.density / LocalDensity.current.density
+                    SystemPage(e, room * scale, high * scale, onChanged = changed, onAddFolder = { pickFor = e.id; picker.launch(null) })
+                }
+            }
         }
     }
 }
@@ -375,7 +383,7 @@ private fun SystemTile(e: SystemEntry, art: Dp, modifier: Modifier, onFocus: () 
 @Composable
 internal fun ArtBadge(text: String, color: Color, glyph: Glyph? = null) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Palette.NightDeep.copy(alpha = 0.82f)).padding(horizontal = 7.dp, vertical = 2.dp),
+        Modifier.clip(MarkShape).background(Palette.NightDeep.copy(alpha = 0.82f)).padding(horizontal = 7.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
@@ -428,7 +436,7 @@ fun systemsSettings(): SettingSection {
                 Tx.s(R.string.getemu_row), emulatorsNeeded()?.let { if (it == 0) Tx.s(R.string.getemu_row_ready) else Tx.p(R.plurals.getemu_row_value, it) }.orEmpty(),
                 Palette.Mint, Glyph.Plus,
                 Tx.s(R.string.getemu_row_help),
-                opens = true, keywords = "download install emulators apk obtainium play store retroarch", en = "Get emulators",
+                opens = true, keywords = "download install emulators apk retroarch", en = "Get emulators",
             ) { EmulatorsUi.open() },
             SettingRow(
                 Tx.s(R.string.library_settings_esde), if (prefs.esDeEmulators) EsDeText.state() else Tx.s(R.string.common_off), Palette.Sky, Glyph.Gamepad,

@@ -66,29 +66,19 @@ internal fun PlayerAskPanel() {
             Spacer(Modifier.height(6.dp))
             Text(a.spec.component, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RowButtons {
                 // Cancel first: the safe choice has the focus.
-                AskButton(Tx.s(R.string.play_close_cancel), Palette.Lavender, Modifier.takesFocus(PlayerAsk.ROUTE, "cancel", target == "cancel"), onClick = cancel)
-                AskButton(Tx.s(R.string.play_player_allow), Palette.Mint, Modifier.takesFocus(PlayerAsk.ROUTE, "allow", target == "allow")) {
+                PillButton(Tx.s(R.string.play_close_cancel), Palette.Lavender, Modifier.takesFocus(PlayerAsk.ROUTE, "cancel", target == "cancel"), onClick = cancel)
+                PillButton(Tx.s(R.string.play_player_allow), Palette.Mint, Modifier.takesFocus(PlayerAsk.ROUTE, "allow", target == "allow")) {
                     cancel()
                     PlayerTrust.allow(a.ctx, a.spec)
                     Launcher.launch(a.ctx, a.game, a.bottom)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(12.dp, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                 ButtonHint("B", Tx.s(R.string.play_close_cancel), Palette.Lavender)
             }
-        }
-    }
-}
-
-@Composable
-private fun AskButton(text: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.height(42.dp).widthIn(max = 300.dp), glow = color, shape = RoundedCornerShape(21.dp), onClick = onClick) {
-        Box(Modifier.fillMaxHeight().background(color.copy(alpha = 0.22f)).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

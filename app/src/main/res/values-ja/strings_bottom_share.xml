@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing what the bottom screen shows during a game (BottomShareScreens.kt).
+     Keys start with bottom_share_. Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_share_title">共有</string>
+    <string name="bottom_share_in">ファイルに入るもの</string>
+    <string name="bottom_share_out">入らないもの</string>
+    <string name="bottom_share_out_short">ゲーム、メモ、アカウントは入りません</string>
+    <string name="bottom_share_out_games">ゲームとその名前</string>
+    <string name="bottom_share_out_notes">メモとプレイ時間</string>
+    <string name="bottom_share_out_apps">ボタンのアプリ</string>
+    <string name="bottom_share_out_accounts">アカウントとキー</string>
+    <string name="bottom_share_out_device">この本体の情報</string>
+    <string name="bottom_share_look">ルック：%1$s</string>
+    <string name="bottom_share_ground">背景</string>
+    <plurals name="bottom_share_page">
+        <item quantity="other">%1$dページ</item>
+    </plurals>
+    <plurals name="bottom_share_piece">
+        <item quantity="other">ピース%1$d個</item>
+    </plurals>
+    <plurals name="bottom_share_own">
+        <item quantity="other">自作ピース%1$d個</item>
+    </plurals>
+    <plurals name="bottom_share_picture">
+        <item quantity="other">画像%1$d枚</item>
+    </plurals>
+    <plurals name="bottom_share_gif">
+        <item quantity="other">GIF %1$d個</item>
+    </plurals>
+    <plurals name="bottom_share_move">
+        <item quantity="other">うごき%1$d個</item>
+    </plurals>
+    <string name="bottom_share_save">保存</string>
+    <string name="bottom_share_save_as">フォルダー</string>
+    <string name="bottom_share_qr">QRコード</string>
+    <string name="bottom_share_gallery">ギャラリー</string>
+    <string name="bottom_share_less">ルックだけ</string>
+    <string name="bottom_share_what">送るもの</string>
+    <string name="bottom_share_scan">スマホのカメラで読み取って開く</string>
+    <string name="bottom_share_card">Tandemが描いた絵です。画面の写真ではありません。</string>
+    <string name="bottom_share_kind_setup">セット</string>
+    <string name="bottom_share_kind_look">ルック</string>
+    <string name="bottom_share_kind_piece">ピース</string>
+    <string name="bottom_share_kind_move">うごき</string>
+    <string name="bottom_share_typed">入力した名前と言葉</string>
+    <string name="bottom_share_pages">ページを見る</string>
+    <string name="bottom_share_pages_at">%1$s / %2$d</string>
+    <plurals name="bottom_share_whole">
+        <item quantity="other">GIF %1$d個は全体が入ります</item>
+    </plurals>
+</resources>

@@ -574,7 +574,7 @@ private fun ProviderGrid(catalog: AppWidgetHosting.Catalog, target: AppWidgetTar
                     AppIcon(g.pkg, Modifier.size(26.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(g.app, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Pill(Tx.p(R.plurals.widgets_count, g.entries.size), Palette.Muted)
+                    Text(Tx.p(R.plurals.widgets_count, g.entries.size), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
                 }
             }
             items(g.entries, key = { it.provider }) { e ->

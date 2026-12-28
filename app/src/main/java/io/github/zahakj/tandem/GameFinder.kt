@@ -123,6 +123,8 @@ class GameFinder(
     private val readPlaylist: (File) -> List<String> = Discs::read,
     /** A Peanuts package's title ID from its header (NupFiles.titleId); tests hand their own. */
     private val readId: (File) -> String? = NupFiles::titleId,
+    /** Hears of each game as it comes (ScanWatch). */
+    private val heard: ((Platform, File) -> Unit)? = null,
     private val list: (File) -> ScanCache.Listing,
 ) {
     private val files = platforms.filter { it.source == null }
@@ -190,7 +192,7 @@ class GameFinder(
             games.getOrPut(c.platform.id) { mutableListOf() } += walk(c.dir, c.platform, null, 0, tag)
             folders.getOrPut(c.platform.id) { mutableListOf() } += c.dir
         }
-        for (g in strays) games.getOrPut(g.platform.id) { mutableListOf() } += g
+        for (g in strays) { games.getOrPut(g.platform.id) { mutableListOf() } += g; heard?.invoke(g.platform, g.file) }
         games[UNPACKED]?.let { all -> games[UNPACKED] = withoutPackedTwins(all).toMutableList() }
         return Found(games, folders)
     }
@@ -258,6 +260,7 @@ class GameFinder(
         // Peanuts Native's packages: loose ones here, or one named after its folder (below). Its build folder is no game.
         val switch = platform.id in NATIVE
         if (switch) for (name in listing.files) if (looseNup(dir, name)) found += nupGame(dir, name, platform, group, tag)
+        heard?.let { h -> found.forEach { h(platform, it.file) } }
         for (name in listing.dirs) {
             if (name.startsWith(".") || (switch && (NupFiles.workId(name) != null || notGames(name)))) continue
             val f = File(dir, name)

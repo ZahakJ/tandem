@@ -4,9 +4,8 @@ The reference for scraping: sources, matching, options and files. For step-by-st
 getting keys) and what to do when a scrape finds nothing, see [Artwork and scraping](guide/scraping.md).
 
 Start a scrape from **Settings › Library & art › Scrape library**, from Y on a system (**Scrape these games**), or
-from Y › **Edit** › **Find art** for one game. **Settings › Library & art › Set up sources** (also a step in the first-run
-welcome) explains every source, takes its keys, and has a **Test** button that does one real lookup ("Super Mario
-Odyssey") and shows ✓ or ✗ with the reason.
+from Y › **Edit** › **Find art** for one game. **Settings › Library & art › Set up sources** explains every source,
+takes its keys, and has a **Test** button that does one real lookup ("Super Mario Odyssey") and shows ✓ or ✗ with the reason.
 
 ## Sources
 
@@ -20,7 +19,7 @@ they belong to whoever registers them.
 | IGDB (Twitch) | Free Twitch application (client ID + secret) | Covers, artwork, screenshots and details |
 | [iiDB](https://iidb.iisu.network) (by iiSU) | Personal API key | Box art, backgrounds, logos and screenshots for matched games, and soundbites |
 | SteamGridDB | Free API key | Community box grids, heroes and logos, matched by title |
-| libretro thumbnails | None | Box art, title screens and screenshots for classic systems |
+| libretro | None | Box art, title screens and screenshots for classic systems |
 | HowLongToBeat | None (off until you turn it on) | Time to beat (main, main + extras, 100%), shown on the bottom screen |
 
 ### Order
@@ -134,7 +133,7 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 
 ## Files
 
-Media is saved as `ROMs/downloaded_media/<system>/<kind>/<rom file name without extension>.<ext>`, the ES-DE
+Media is saved as `ROMs/downloaded_media/<system>/<kind>/<rom file name without extension>.<ext>` (or under the place chosen in Save art to), the ES-DE
 layout, with kinds `icon` (box), `hero`, `logo`, `screenshot_title`, `screenshot_gameplay`, `videos`, and
 `box2dfront` and `box2dside` for physical box scans. Pictures
 are scaled down to the biggest place they are drawn (box 1024 px, hero 2560 px, logo 1200 px, screenshots 1920 px,

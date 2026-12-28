@@ -62,7 +62,7 @@
     <string name="saves_not_emulator">このエミュレーターにはまだ対応していません</string>
     <string name="saves_not_root">このセーブデータにはroot権限が必要です</string>
     <string name="saves_not_yet">先にここで一度遊んでください</string>
-    <string name="saves_not_settings">先にここで一度セーブするか、Shizukuを起動してください</string>
+    <string name="saves_not_settings">先にここで一度セーブするか、本体アクセスをオンにしてください</string>
     <string name="saves_not_app">どのアプリで遊ぶか、まだ確認できていません</string>
     <string name="saves_q_newer">新しい</string>
     <string name="saves_q_later">%1$s後</string>

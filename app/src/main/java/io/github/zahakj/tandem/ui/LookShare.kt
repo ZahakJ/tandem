@@ -37,6 +37,8 @@ import io.github.zahakj.tandem.data.LookProblem
 import io.github.zahakj.tandem.data.Net
 import io.github.zahakj.tandem.data.SharedLook
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.ToolsState
+import io.github.zahakj.tandem.data.ToolsStore
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.json.JSONObject
@@ -130,7 +132,9 @@ object LookShare {
             }
         }
         val wallTop = wall(ScreenSlot.Top)
-        val wallBottom = wall(ScreenSlot.Bottom)
+        // With one screen the other one's picture is out of sight: it isn't sent along unseen.
+        val one = ScreenRoles.oneScreen
+        val wallBottom = if (one) "theme" else wall(ScreenSlot.Bottom)
 
         // The art in use: the theme pack's own, or the pack chosen in Icons from.
         var heroesLeftOut = false
@@ -178,10 +182,10 @@ object LookShare {
                 look, settings, ExtrasStore.settings, wallTop, wallBottom,
                 // Set ids only: pictures uploaded for a system are the user's own and stay on the handheld.
                 systemSets = io.github.zahakj.tandem.data.ArtSets.perSystem(io.github.zahakj.tandem.data.IconGridStore.config.styles),
-            ),
+            ).let { if (one) it.ofOneScreen() else it },
         )
         val out = File(work, PackImport.safeName(name) + "." + LookFile.EXTENSION)
-        out.outputStream().use { LookFile.write(it, manifest, theme, files) }
+        out.outputStream().use { LookFile.write(it, manifest, theme, files, ToolsStore.saved) }
         if (out.length() > LookFile.MAX_FILE) throw LookFileException(LookProblem.TooBig)
         return Exported(out, manifest, video, heroesLeftOut)
     }
@@ -197,19 +201,21 @@ object LookShare {
         if (reencode(src, out, max, max, if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.WEBP_LOSSY, if (png) 100 else 82)) into[path] = out
     }
 
-    /** Decodes [src] (downsampled when big), fits it in [maxW]×[maxH] and writes it as [format]. False when it isn't a picture. */
-    private fun reencode(src: File, out: File, maxW: Int, maxH: Int, format: Bitmap.CompressFormat, quality: Int): Boolean = runCatching {
+    /** Decodes [src] (downsampled when big), or the [cut] of it, fits it in [maxW]×[maxH] and writes it as [format]. False when it isn't a picture. */
+    internal fun reencode(src: File, out: File, maxW: Int, maxH: Int, format: Bitmap.CompressFormat, quality: Int, cut: io.github.zahakj.tandem.bottom.PictureCut.Part? = null): Boolean = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(src.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= maxW && bounds.outHeight / (sample * 2) >= maxH) sample *= 2
-        val bmp = BitmapFactory.decodeFile(src.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        val all = BitmapFactory.decodeFile(src.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        val bmp = if (cut == null) all else cut.of(all.width, all.height).let { (x, y, w, h) -> Bitmap.createBitmap(all, x, y, w, h) }
         val scale = minOf(1f, maxW.toFloat() / bmp.width, maxH.toFloat() / bmp.height)
         val fitted = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true) else bmp
         out.parentFile?.mkdirs()
         out.outputStream().use { fitted.compress(format, quality, it) }
         if (fitted !== bmp) fitted.recycle()
+        if (all !== bmp) all.recycle()
         bmp.recycle()
         true
     }.getOrElse { Log.w(TAG, "Couldn't re-encode a picture for a shared look: ${it.javaClass.simpleName}"); false }
@@ -217,7 +223,7 @@ object LookShare {
     private fun hex(c: Color): String = if (c.alpha >= 1f) "#%06X".format(c.toArgb() and 0xFFFFFF) else "#%08X".format(c.toArgb())
 
     /** The theme as a Tandem theme.json (docs/THEMES.md): what ThemePacks reads back. */
-    private fun themeJson(t: ThemeSpec, name: String, author: String, description: String, wallpaper: JSONObject): String {
+    internal fun themeJson(t: ThemeSpec, name: String, author: String, description: String, wallpaper: JSONObject): String {
         val builtIn = BuiltInThemes.list.map { it.id }
         val colors = JSONObject()
             .put("background", hex(t.background)).put("background_deep", hex(t.backgroundDeep)).put("card", hex(t.card))
@@ -315,9 +321,16 @@ object LookShare {
     }
 
     /** A look unpacked and checked, waiting for the user to say yes. */
-    class Staged(val unpacked: LookFile.Unpacked, val source: Source) {
+    class Staged internal constructor(
+        val unpacked: LookFile.Unpacked, val source: Source,
+        /** What it has for the bottom screen, ready to be drawn and kept (ui/BottomSharing.kt); null for a look of the home. */
+        internal val arrival: BottomSharing.Arrival? = null, val size: Long = 0,
+    ) {
         val manifest: LookManifest get() = unpacked.manifest
-        val name: String = manifest.name.ifBlank { (unpacked.theme["name"] as? JsonPrimitive)?.content.orEmpty().take(60) }
+        /** Its name and who made it, as plain words: no links, no letters that turn the line round. */
+        val name: String = plain(manifest.name).ifBlank { plain((unpacked.theme["name"] as? JsonPrimitive)?.content.orEmpty()).take(60) }
+        val author: String = plain(manifest.author)
+        private fun plain(s: String) = io.github.zahakj.tandem.bottom.BottomShare.words(s).trim()
         /** The picture on the card: its top wallpaper, else its preview. */
         val picture: File? = unpacked.images.firstOrNull { it.startsWith("wallpapers/top.") }?.let(unpacked::file)
             ?: unpacked.images.firstOrNull { it.startsWith("preview.") }?.let(unpacked::file)
@@ -325,10 +338,19 @@ object LookShare {
             listOf("background", "card", "accent", "text", "mint", "peach", "lavender", "sky", "butter")
                 .mapNotNull { k -> (c[k] as? JsonPrimitive)?.content?.let(::parseColor) }
         }.orEmpty()
-        val wallpapers: Int = unpacked.images.count { it.startsWith("wallpapers/") }
+        /** The wallpapers this handheld shows: with one screen, the top one's. */
+        val wallpapers: Int get() = unpacked.images.count { it.startsWith(if (ScreenRoles.oneScreen) "wallpapers/top." else "wallpapers/") }
+        /** What of it one screen has no place for, or two screens miss, in a sentence; null when all of it is used. */
+        val screens: Int? get() = when {
+            arrival != null -> null
+            ScreenRoles.oneScreen -> R.string.share_preview_one.takeIf { manifest.look.hasBottomScreen }
+            else -> R.string.share_preview_other.takeIf { !manifest.look.hasBottomScreen }
+        }
         val icons: Int = unpacked.images.count { it.startsWith("systems/") && it.contains("/icon.") }
         val heroes: Int = unpacked.images.count { it.startsWith("systems/") && it.contains("/hero.") }
         val collections: Int = unpacked.images.count { it.startsWith("collections/") }
+        /** The layouts of the tools in it: asked about, once. */
+        val tools: ToolsState? = unpacked.tools?.state?.takeIf { it.tools.isNotEmpty() }
     }
 
     /** The look waiting on its preview card; null when none is. */
@@ -353,8 +375,17 @@ object LookShare {
         // Only one look waits at a time: earlier ones are gone.
         root.listFiles().orEmpty().forEach { it.deleteRecursively() }
         val dir = File(root, System.nanoTime().toString())
-        val unpacked = input.use { LookFile.read(it, dir, ::decodes) }
-        return Staged(unpacked, source)
+        val file = File(root, "in")
+        input.use { from -> file.outputStream().use { to ->
+            val buf = ByteArray(64 * 1024)
+            var n = 0L
+            // One byte over the limit is enough to be refused.
+            while (n <= LookFile.MAX_FILE) { val r = from.read(buf); if (r < 0) break; to.write(buf, 0, r); n += r }
+        } }
+        val size = file.length()
+        val unpacked = try { LookFile.read(file.inputStream(), dir, ::decodes) } finally { file.delete() }
+        val arrival = try { BottomSharing.arrival(unpacked)?.also { it.had = BottomSharing.had(ctx, it) } } catch (e: Exception) { dir.deleteRecursively(); throw e }
+        return Staged(unpacked, source, arrival, size)
     }
 
     /** Android's decoder must agree it is a picture of the size it claims. */
@@ -364,7 +395,14 @@ object LookShare {
         return o.outWidth in 1..LookFile.MAX_SIDE && o.outHeight in 1..LookFile.MAX_SIDE
     }
 
-    fun show(s: Staged) { staged = s }
+    private var wentAt = 0L
+    private fun settle() { wentAt = android.os.SystemClock.uptimeMillis() }
+
+    /** The card was answered a moment ago: a second press on the same button is not for what stood under it. */
+    val settling: Boolean get() = wentAt != 0L && android.os.SystemClock.uptimeMillis() - wentAt < SETTLES
+    private const val SETTLES = 450L
+
+    fun show(s: Staged) { clear(); staged = s; BottomSharing.look(s.arrival) }
 
     /** From a picked file. Blocking. */
     fun fromUri(ctx: Context, uri: Uri): Staged {
@@ -411,6 +449,8 @@ object LookShare {
 
     /** Puts the look on the card away without using it. */
     fun discard() {
+        settle()
+        BottomSharing.look(null)
         staged?.unpacked?.dir?.deleteRecursively()
         staged = null
         Nav.focusTick++
@@ -422,8 +462,21 @@ object LookShare {
         val look: io.github.zahakj.tandem.data.Look, val bottomMode: String, val floating: Boolean, val intensity: Int,
         /** The art set each system the look gave one of its own had before (null: none). */
         val systemSets: Map<String, String?> = emptyMap(),
+        /** The layouts of the tools before, when the look brought its own. */
+        val tools: ToolsState? = null,
     )
     private var before: Before? = null
+    /** What puts the bottom screen back, when a setup, a look or a piece for it was the last thing that came in. */
+    private var bottom: (() -> Unit)? = null
+
+    /** Something for the bottom screen was taken from the card: [back] undoes it, here and from the toast. */
+    internal fun tookBottom(label: String, back: () -> Unit) {
+        staged?.unpacked?.dir?.deleteRecursively()
+        staged = null
+        before = null; bottom = back; undoable = true
+        settle()
+        Undo.offer(label) { if (bottom === back) { bottom = null; undoable = false }; back() }
+    }
 
     /** True while the look before the last import can be put back. */
     var undoable by mutableStateOf(false)
@@ -431,22 +484,26 @@ object LookShare {
 
     /**
      * Installs [s] as a theme pack in ROMs/tandem/themes/ and applies its look over the current settings (an
-     * automatic backup first). Call from the main thread; the copying runs on [io].
+     * automatic backup first, or nothing at all: [NoBackup]). [tools]: the layouts of the tools in it too. Call from
+     * the main thread; the copying runs on [io].
      */
-    suspend fun install(ctx: Context, s: Staged) {
+    suspend fun install(ctx: Context, s: Staged, tools: Boolean = false) {
         val app = ctx.applicationContext
-        io.github.zahakj.tandem.data.Backups.auto(app, "Shared look") // tx-ok: the reason is saved with the backup
+        if (!io.github.zahakj.tandem.data.Backups.before(app, "Shared look")) throw NoBackup() // tx-ok: the reason is saved with the backup
         val dest = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             ThemePacks.tandemDir.mkdirs()
             val base = PackImport.safeName(s.name.ifBlank { "Look" }) // tx-ok: a folder name
             var d = File(ThemePacks.tandemDir, base)
             var n = 2
             while (d.exists()) d = File(ThemePacks.tandemDir, "$base ($n)").also { n++ }
+            // Of something for the bottom screen only the colours are taken this way (where there is no such screen).
+            if (s.arrival != null) { s.unpacked.file(LookFile.BOTTOM).delete(); s.unpacked.file("bottom").deleteRecursively() }
             s.unpacked.dir.copyRecursively(d, overwrite = false)
             (s.source as? Source.Gallery)?.let { File(d, GALLERY_FILE).writeText(it.entry.id) }
             s.unpacked.dir.deleteRecursively()
             d
         }
+        BottomSharing.look(null)
         staged = null
         ThemePacks.refresh(force = true)
         val id = "pack:${dest.name}"
@@ -455,7 +512,8 @@ object LookShare {
         val extras = ExtrasStore.settings
         val sets = look.systemArtSets.orEmpty()
         val grid = io.github.zahakj.tandem.data.IconGridStore
-        before = Before(now.look, now.bottomMode, extras.floating, extras.intensity, sets.keys.associateWith { grid.config.styles["s:$it"]?.artSet })
+        before = Before(now.look, now.bottomMode, extras.floating, extras.intensity, sets.keys.associateWith { grid.config.styles["s:$it"]?.artSet }, ToolsStore.state.takeIf { tools && s.tools != null })
+        bottom = null
         undoable = true
         Store.updateSettings { st ->
             val l = look.applyTo(st.look).copy(theme = id, iconPack = "auto", packParts = st.look.packParts - id)
@@ -463,17 +521,25 @@ object LookShare {
         }
         for ((id, set) in sets) grid.setStyle("s:$id", grid.config.styles["s:$id"]?.copy(artSet = set) ?: io.github.zahakj.tandem.data.FolderStyle(artSet = set))
         ExtrasStore.update { it.copy(floating = look.floating ?: it.floating, intensity = look.intensity ?: it.intensity) }
+        if (tools) s.tools?.let { t -> ToolsStore.update { it.wear(t) } }
         refresh(ctx)
-        Undo.offer(Tx.s(R.string.share_applied, s.name)) { undo(ctx) }
+        settle()
+        // Of a setup or look for the bottom screen only the colours went on here.
+        Undo.offer(Tx.s(if (s.arrival != null) R.string.bottom_get_colours_on else R.string.share_applied, s.name)) { undo(ctx) }
     }
+
+    /** There was no room, or no way, to write the backup that comes first: nothing was changed. */
+    class NoBackup : Exception()
 
     /** Puts the look from before the last import back. The installed pack stays in Theme packs. */
     fun undo(ctx: Context) {
+        bottom?.let { bottom = null; undoable = false; it(); return }
         val b = before ?: return
         Store.updateSettings { it.copy(look = b.look, bottomMode = b.bottomMode) }
         ExtrasStore.update { it.copy(floating = b.floating, intensity = b.intensity) }
         val grid = io.github.zahakj.tandem.data.IconGridStore
         for ((id, set) in b.systemSets) grid.setStyle("s:$id", (grid.config.styles["s:$id"] ?: io.github.zahakj.tandem.data.FolderStyle()).copy(artSet = set))
+        b.tools?.let { t -> ToolsStore.update { t } }
         before = null
         undoable = false
         refresh(ctx)
@@ -497,6 +563,9 @@ object LookShare {
 
     // ---- Links ----
 
+    /** What stands over every screen would hide the card, and take its buttons: the tools' places, and the sheet for sharing. */
+    private fun clear() { Places.closeAll(); if (BottomSharing.thing != null) BottomSharing.close() }
+
     /** A `tandem://look?…` link Tandem was opened with: Get a look opens and asks about it. False for other intents. */
     fun openLink(intent: Intent?): Boolean {
         if (intent?.action != Intent.ACTION_VIEW) return false
@@ -504,6 +573,7 @@ object LookShare {
         // Handled once: coming back to Tandem later doesn't ask again.
         intent.data = null
         link = l
+        clear()
         if (Nav.route != Route.GetLook) Nav.goNow(Route.GetLook)
         return true
     }
@@ -515,6 +585,7 @@ object LookShare {
                 LookProblem.NotALook -> R.string.share_error_not_a_look
                 LookProblem.NewerVersion -> R.string.share_error_newer
                 LookProblem.TooBig, LookProblem.TooManyFiles -> R.string.share_error_too_big
+                LookProblem.TooMuch -> R.string.share_error_too_much
                 LookProblem.BadPath -> R.string.share_error_bad_file
                 LookProblem.BadImage -> R.string.share_error_bad_picture
                 LookProblem.ImageTooLarge -> R.string.share_error_big_picture
@@ -522,6 +593,7 @@ object LookShare {
                 LookProblem.Mismatch -> R.string.share_error_mismatch
             },
         )
+        is NoBackup -> Tx.s(R.string.bottom_get_no_backup)
         is PrivateOffline -> e.message
         is io.github.zahakj.tandem.data.LocalAddress -> Tx.s(R.string.share_error_local)
         is HttpError -> if (e.code == 404) Tx.s(R.string.share_error_not_found) else Tx.s(R.string.share_error_offline)

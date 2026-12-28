@@ -82,6 +82,7 @@ import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.RowSpec
 import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.ui.setup.quietInSetup
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
@@ -124,6 +125,26 @@ object FolderPopup {
         private set(value) { if ((value != null) != (shown != null)) io.github.zahakj.tandem.Selection.popup("folder", value != null); shown = value }
     private val parents = ArrayList<Route>()
 
+    /** The folders a place (Journal, Trophies…) opened over, and the page they were on. */
+    private class Under(val page: Route, val folders: List<Route>, val tile: String?)
+    private var under: Under? = null
+
+    /** A place opens: the folders go, and [comeBack] has them again as it closes. */
+    fun stepAside() {
+        val was = Under(Nav.route, parents + listOfNotNull(route), IconGrid.openFolder).takeIf { it.folders.isNotEmpty() || it.tile != null }
+        if (route != null) close()
+        IconGrid.openFolder = null
+        under = was
+    }
+
+    fun comeBack() {
+        val u = under ?: return
+        under = null
+        if (Nav.route != u.page || route != null || IconGrid.openFolder != null) return
+        IconGrid.openFolder = u.tile
+        u.folders.forEach(::open)
+    }
+
     fun open(r: Route) {
         route?.let { if (it != r) parents.add(it) }
         route = r
@@ -137,6 +158,7 @@ object FolderPopup {
 
     fun close() {
         parents.clear()
+        under = null
         route = null
         Nav.focusTick++
     }
@@ -159,6 +181,10 @@ fun openFolder(route: Route) {
 fun FolderPopupHost() {
     // Going to another page (Start for settings, say) closes the popup.
     androidx.compose.runtime.LaunchedEffect(Nav.route) { if (FolderPopup.route != null) FolderPopup.close() }
+    // So do Play next, Journal, Trophies and Stats, which are no page: left open under them, a folder took B for itself.
+    // It is open again when they close.
+    val placed = Places.open
+    androidx.compose.runtime.LaunchedEffect(placed) { if (placed) FolderPopup.stepAside() else FolderPopup.comeBack() }
     // Make it yours shows an option inside a folder: the same panel, with nothing opened (StudioPlace).
     val current = FolderPopup.route ?: StudioPlace.popup()
     val close = { if (FolderPopup.route != null) FolderPopup.back() else if (Studio.open) Studio.tapB() }
@@ -172,7 +198,7 @@ fun FolderPopupHost() {
     }
     // A folder of games you come back to, like the same folder opened as a page: it keeps its highlight.
     val full = FolderOpen.fullscreen
-    OverlayPanel(current != null, onClose = close, morph = morph, blursBehindMenus = true, fullscreen = full) {
+    OverlayPanel(current != null, onClose = close, morph = morph, blursBehindMenus = true, fullscreen = full, withDetails = true) {
         val r = shown ?: return@OverlayPanel
         val (title, color) = when (r) {
             is Route.System -> listOfNotNull(Libraries.byId(r.platformId)?.platform?.name, r.folder).joinToString("  ›  ") to SystemColors.of(r.platformId)
@@ -183,17 +209,15 @@ fun FolderPopupHost() {
         val look = Store.settings.look
         val header = rememberHeaderFocus()
         val smart = SmartFolders.folderOf(r)
-        // This week's board has no sort or view: its week and its buttons (X Re-roll, Y Options) take their place,
+        // This week's board has no sort or view: its week takes their place, its buttons are said with the game's,
         // and the board below gets the whole height.
         val week = r is Route.Collection && r.id == io.github.zahakj.tandem.ThisWeek.ID && io.github.zahakj.tandem.ThisWeek.enabled
         FolderSheet(title, if (week) weekOfText() else null, color, onBack = close, art = SmartFolders.art(r) ?: folderArtFor(r), header = if (week) null else header, fullscreen = full, actions = {
             // Sort and view, reachable with Up from the first row (or a tap): Up lands on the one above (Focus.kt).
             // A smart folder keeps its own sort (Y › Edit rules…).
-            if (week) {
-                WeekBoardHints()
-            } else if (r != Route.Genres) {
+            if (!week && r != Route.Genres) {
                 if (smart == null) FocusCard(
-                    Modifier.height(36.dp).headerControl(header, "sort"), glow = Palette.Sky, shape = RoundedCornerShape(50),
+                    Modifier.height(36.dp).headerControl(header, "sort"), glow = Palette.Sky, shape = ButtonShape,
                     onClick = { Store.updateSettings { it.copy(sort = io.github.zahakj.tandem.data.SortOrder.entries[(it.sort.ordinal + 1) % io.github.zahakj.tandem.data.SortOrder.entries.size]) } },
                 ) {
                     Row(Modifier.padding(horizontal = 12.dp).align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
@@ -204,7 +228,7 @@ fun FolderPopupHost() {
                 }
                 if (smart == null) Spacer(Modifier.width(8.dp))
                 FocusCard(
-                    Modifier.height(36.dp).headerControl(header, "view"), glow = Palette.Sky, shape = RoundedCornerShape(50),
+                    Modifier.height(36.dp).headerControl(header, "view"), glow = Palette.Sky, shape = ButtonShape,
                     onClick = { Store.updateSettings { it.copy(look = it.look.withView(nextGameView(it.look.openView))) } },
                 ) {
                     Row(Modifier.padding(horizontal = 12.dp).align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
@@ -508,11 +532,15 @@ fun Coverflow(
         if (i >= 0 && state.layoutInfo.visibleItemsInfo.none { it.index == i }) state.scrollToItem(i)
     }
     BoxWithConstraints(modifier) {
+        // Less room than the cards are tall: smaller, never flatter.
+        val fit = ((maxHeight - FocusRoom * 2) / cardHeight).coerceIn(0.1f, 1f)
+        val wide = cardWidth * fit
+        val tall = cardHeight * fit
         // With a shape of cover chosen (CoverShape), every card has a place of one width, which the row brings to the middle:
         // one as wide as a square cover is at the cards' height, when squares were chosen. As the box, the card is its place.
         val shapes = items.mapNotNull { it.game?.platform?.id }.distinct().map { CoverShape.forSystem(it) }
-        val slot = if (shapes.all { it == CoverShape.Box }) null else if (CoverShape.Square in shapes) maxOf(cardWidth, cardHeight) else cardWidth
-        val side = ((maxWidth - (slot ?: cardWidth)) / 2).coerceAtLeast(0.dp)
+        val slot = if (shapes.all { it == CoverShape.Box }) null else if (CoverShape.Square in shapes) maxOf(wide, tall) else wide
+        val side = ((maxWidth - (slot ?: wide)) / 2).coerceAtLeast(0.dp)
         // Offsets in the list run from its start: in right to left that is the right, so the turn and pull flip.
         val sign = startSign
         LazyRow(
@@ -528,7 +556,7 @@ fun Coverflow(
                 val kept = if (Store.settings.keepCoverRatio) item.game?.let { g -> CoverArts.of(ctx, g)?.let { CoverArts.shapeOf(it) } } else null
                 // A cover in the shape the player chose stands in it, as tall as the cards beside it.
                 val chosen = if (slot != null) item.game?.let { CoverArts.chosen(ctx, it) } else null
-                val (itemWidth, itemHeight) = (chosen?.within(slot ?: cardWidth, cardHeight) ?: kept?.fit(cardWidth, cardHeight))?.let { it.width to it.height } ?: (cardWidth to cardHeight)
+                val (itemWidth, itemHeight) = (chosen?.within(slot ?: wide, tall) ?: kept?.fit(wide, tall))?.let { it.width to it.height } ?: (wide to tall)
                 val layer = Modifier.graphicsLayer {
                     val info = state.layoutInfo
                     val me = info.visibleItemsInfo.firstOrNull { it.index == i } ?: return@graphicsLayer
@@ -645,7 +673,7 @@ private fun ListRow(
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (value != null) Pill(value, color)
+            if (value != null) ValueChip(value, color)
         }
     }
 }
@@ -669,6 +697,8 @@ private fun HomeList(entries: List<HomeEntry>) {
     val listState = rememberLazyListState()
     // L1 / R1 move the remembered row (maybe one scrolled away): bring it into view so it can take the focus.
     val nowRow = if (Store.settings.look.nowPlaying && nowPlaying() != null) 1 else 0
+    val rows = androidx.compose.runtime.rememberUpdatedState(entries)
+    val known = remember { { key: String -> rows.value.any { it.key == key } || key.startsWith("app:") || key.startsWith("now:") } }
     KeepInView(listState, Nav.focusTick.let { entries.indexOfFirst { it.key == FocusMemory.get(route) }.let { i -> if (i < 0) -1 else i + nowRow } })
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Box(Modifier.weight(1.1f).fillMaxHeight()) {
@@ -683,7 +713,7 @@ private fun HomeList(entries: List<HomeEntry>) {
             itemsIndexed(entries, key = { _, e -> e.key }) { i, e ->
                 ListRow(
                     e.title, e.subtitle, e.short.takeIf { e.game == null && e.short.length > 1 }, e.color,
-                    Modifier.remembersFocus(route, e.key, i == 0), art = { EntryArt(e) },
+                    Modifier.remembersFocus(route, e.key, i == 0, known), art = { EntryArt(e) },
                     onFocus = { FocusMemory.remember(route, e.key); GroupPaging.last = e.key; focusedKey = e.key; io.github.zahakj.tandem.Selection.current = e.selected },
                     onClick = e.open,
                 )
@@ -828,7 +858,7 @@ internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier:
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         s.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold).overArt(),
-                        color = androidx.compose.ui.graphics.lerp(Palette.Text.copy(alpha = 0.62f), Palette.Text, lit), maxLines = 1,
+                        color = androidx.compose.ui.graphics.lerp(Palette.Text.copy(alpha = if (Themes.live.dark) 0.62f else 0.85f), Palette.Text, lit), maxLines = 1,
                     )
                     if (s.key == live) {
                         Spacer(Modifier.width(7.dp))
@@ -891,10 +921,12 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
  */
 @Composable
 internal fun ConsoleWordsRoom(modifier: Modifier, content: @Composable (Dp) -> Unit) {
+    val dark = Themes.live.dark
     val spot = rememberArtSpot(ConsoleWordsRegion)
-    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp).artScrim(spot, ArtScrim.Soft), contentAlignment = Alignment.BottomStart) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp).let { if (dark) it.artScrim(spot, ArtScrim.Soft) else it }, contentAlignment = Alignment.BottomStart) {
         val room = maxHeight
-        ProvideArtNeed(spot) { content(room) }
+        // In a light look the words lay their own pane (ConsoleWords).
+        if (dark) ProvideArtNeed(spot) { content(room) } else content(room)
     }
 }
 
@@ -909,24 +941,25 @@ private val ConsoleWordsRegion = androidx.compose.ui.geometry.Rect(0f, 0.3f, 0.6
 internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
     // The facts line and the gaps take about 32 dp; the logo gets the rest (36 to 120 dp).
     val logoMax = (room.value - 32f).toInt().coerceIn(36, 120)
-    KeyedContent(e, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "console-words") { entry ->
+    val spot = rememberArtSpot()
+    KeyedContent(e, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "console-words", room = PaneReach) { entry ->
         val g = entry.game
         val live = runningOf(g)
         // A running game has a line more: with large text the gaps give way, not the buttons at the bottom.
         val tight = live != null && LocalDensity.current.fontScale > 1.1f
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(if (tight) 1.dp else 4.dp)) {
+            LogoAndLines(spot, own = g != null && hasLogo(g), Modifier.fillMaxWidth(0.62f), gap = if (tight) 1.dp else 4.dp, logo = {
+                // A game running now: its live line and what A and Y do take the facts' and the story's room.
+                if (g != null) HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp).lightLogoShade(g), maxHeight = if (live != null) (room.value - 92f).toInt().coerceIn(36, 120) else logoMax, textColor = Palette.Text, start = true)
+            }) {
                 if (g != null && live != null) {
-                    // A game running now: its live line and what A and Y do take the facts' and the story's room.
-                    HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = (room.value - 92f).toInt().coerceIn(36, 120), textColor = Palette.Text, start = true)
                     LiveLine(live, Modifier.riseIn(entry.key, 2, 12.dp))
                     if (!tight) Spacer(Modifier.height(2.dp))
                     LiveActions(live, Modifier.riseIn(entry.key, 3, 12.dp))
                 } else if (g != null) {
-                    HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = logoMax, textColor = Palette.Text, start = true)
                     val m = g.meta
                     val facts = listOfNotNull(m.year?.toString(), m.developer?.trim()?.ifEmpty { null }, m.genres.firstOrNull()?.let { io.github.zahakj.tandem.Collections.tidyGenre(it) })
-                        .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
+                        .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
                     if (facts.isNotEmpty()) Text(facts.joinParts(), Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 } else {
                     Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.forNames().overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -964,10 +997,9 @@ private fun LiveLine(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier)
  */
 @Composable
 private fun LiveActions(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier) {
-    Row(
-        modifier.darkChip().padding(start = 14.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // On two screens the lower one says them (KeyHints): no empty chip on the art.
+    if (!hintsHere()) return
+    FitHints(modifier.darkChip().padding(start = 14.dp, end = 6.dp, top = 3.dp, bottom = 3.dp)) {
         ButtonHint("A", Tx.s(R.string.home_resume_hint_resume), Palette.Mint)
         CloseHint(r)
     }
@@ -1060,7 +1092,7 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                 val detail = listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts()
                 ListRow(
                     g.title + if (m.favorite) "  ♥" else "", detail,
-                    if (m.playSeconds > 0) formatPlayTime(m.playSeconds) else null, Palette.forName(g.platform.id),
+                    if (m.playSeconds > 0) formatPlayLong(m.playSeconds) else null, Palette.forName(g.platform.id),
                     Modifier.remembersFocus(routeKey, g.key, folders.isEmpty() && i == 0),
                     art = { GameArt(g) },
                     onFocus = { FocusMemory.remember(routeKey, g.key); focusedGame = g; io.github.zahakj.tandem.Selection.current = Selected.GameItem(g) },
@@ -1135,7 +1167,7 @@ internal fun FolderListView(
                     ListRow(
                         i.title + if (m?.favorite == true) "  ♥" else "",
                         if (g != null && m != null) listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts() else listOf(i.type, i.detail).filter { it.isNotEmpty() }.joinParts(),
-                        m?.takeIf { it.playSeconds > 0 }?.let { formatPlayTime(it.playSeconds) }, i.color,
+                        m?.takeIf { it.playSeconds > 0 }?.let { formatPlayLong(it.playSeconds) }, i.color,
                         Modifier.remembersFocus(route, i.key, i.key == target),
                         art = { if (g != null) GameArt(g) else Box(Modifier.fillMaxSize().background(i.color.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) { TileArtView(i.art, 36.dp) } },
                         onFocus = { FocusMemory.remember(route, i.key); shown = i; onFocus(i) },
@@ -1231,7 +1263,7 @@ fun DockBar(inList: Boolean = false) {
     val shape = RoundedCornerShape(16.dp + DockInset)
     // Rounded keeps its look at every size: a fixed corner makes a small icon a circle.
     val iconShape = if (look.dockIconShape == "circle" || look.dockIconShape == "square") dockIconShape else RoundedCornerShape(32)
-    val outer = Modifier.fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp)
+    val outer = Modifier.quietInSetup().fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp)
     val align = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center
     // [fit]: the icon size for one line without names, where the apps don't fit the list's column with them.
     val line: @Composable (androidx.compose.ui.unit.Dp?) -> Unit = { fit ->

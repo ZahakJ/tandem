@@ -62,7 +62,7 @@
     <string name="saves_not_emulator">Este emulador ainda não é compatível</string>
     <string name="saves_not_root">É preciso root para acessar este save</string>
     <string name="saves_not_yet">Jogue aqui uma vez primeiro</string>
-    <string name="saves_not_settings">Salve aqui uma vez primeiro ou inicie o Shizuku</string>
+    <string name="saves_not_settings">Salve aqui uma vez primeiro ou ative o Acesso ao dispositivo</string>
     <string name="saves_not_app">O Tandem ainda não sabe qual app abre este jogo</string>
     <string name="saves_q_newer">Mais recente</string>
     <string name="saves_q_later">%1$s depois</string>

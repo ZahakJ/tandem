@@ -174,8 +174,10 @@ data class LaunchSpec(
     /** Extra Intent.FLAG_ACTIVITY_* flags, from imported "am start" lines. */
     val flags: Int = 0,
     val byExtension: Map<String, SpecPatch> = emptyMap(),
-    /** Where to get the emulator: a web page (GitHub releases work with Obtainium) or null for the Play Store. */
+    /** The emulator's web page. Only opened when the person wrote it themselves ([ownPlace]). */
     val store: String? = null,
+    /** [store] is from the person's own platforms.json. */
+    val storeIsTheirs: Boolean = false,
     /** Only for files whose name matches (imported players); null takes every file of the system. */
     val accept: Regex? = null,
     /** Where this player came from when it isn't built in, e.g. "Cocoon". */
@@ -188,6 +190,9 @@ data class LaunchSpec(
     val title: String? = null,
 ) {
     val packageName: String get() = component.substringBefore('/')
+
+    /** The web address the person wrote for it. */
+    val ownPlace: String? get() = store?.takeIf { storeIsTheirs && (it.startsWith("https://", true) || it.startsWith("http://", true)) }
 
     fun accepts(fileName: String): Boolean = accept?.matches(fileName) ?: true
 
@@ -204,15 +209,13 @@ data class LaunchSpec(
 
     companion object {
         const val ANY_APP = "*"
-
-        /** In [store]: there is no place Tandem would send anyone to. */
-        const val NO_STORE = "none"
     }
 }
 
 object Platforms {
     private const val TAG = "Tandem"
     const val RETROARCH = "com.retroarch.aarch64"
+    private const val RETROARCH_PAGE = "https://www.retroarch.com/?page=platforms"
     const val RETROARCH_ACTIVITY = "com.retroarch.browser.retroactivity.RetroActivityFuture"
 
     private var builtIn: Pair<Long, List<Platform>>? = null
@@ -268,9 +271,12 @@ object Platforms {
         // Players the user's copy adds (or renames) are marked as theirs, for the emulator picker's source tag.
         if (custom.isFile) {
             val ours = runCatching { parseAll(JSONObject(asset()).getJSONArray("platforms")) }.getOrDefault(emptyList())
-                .flatMap { p -> p.allPlayers.map { it.component to it.name } }.toSet()
+                .flatMap { p -> p.allPlayers.map { (it.component to it.name) to it.store } }.toMap()
             if (ours.isNotEmpty()) parsed = parsed.map { p ->
-                p.copy(allPlayers = p.allPlayers.map { s -> if (s.component to s.name in ours) s else s.copy(origin = PlayerChoices.YOURS) })
+                p.copy(allPlayers = p.allPlayers.map { s ->
+                    val key = s.component to s.name
+                    if (key in ours) s.copy(storeIsTheirs = s.store != ours[key]) else s.copy(origin = PlayerChoices.YOURS, storeIsTheirs = s.store != RETROARCH_PAGE)
+                })
             }
         }
         // Native ports of Vita games join the Vita system's players, whichever platforms.json is in use (VitaPorts.kt).
@@ -312,7 +318,7 @@ object Platforms {
             "SDCARD" to "{storage}",
             "EXTERNAL" to "{storage}/Android/data/{package}/files",
         ).mapValues { Extra("string", listOf(it.value)) } + extra,
-        store = "https://www.retroarch.com/?page=platforms",
+        store = RETROARCH_PAGE,
     )
 
     private fun parseSpec(l: JSONObject): LaunchSpec {

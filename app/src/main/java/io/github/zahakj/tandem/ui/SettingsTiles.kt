@@ -493,7 +493,7 @@ private fun BatteryHint() {
 private fun SearchHint() {
     val t = Themes.live
     Row(
-        Modifier.fillMaxHeight(0.7f).aspectRatio(2.6f).clip(RoundedCornerShape(50)).border(1.dp, t.text.copy(alpha = 0.2f), RoundedCornerShape(50))
+        Modifier.fillMaxHeight(0.7f).aspectRatio(2.6f).clip(ButtonShape).border(1.dp, t.text.copy(alpha = 0.2f), ButtonShape)
             .drawBehind { drawRect(t.backgroundDeep.copy(alpha = 0.45f)) }.padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

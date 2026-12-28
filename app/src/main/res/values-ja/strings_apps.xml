@@ -13,9 +13,9 @@
     <string name="apps_stats_title">記録</string>
     <string name="apps_stats_blurb">プレイ時間、ステータス別のライブラリ、連続プレイ</string>
     <string name="apps_achievements_title">トロフィー</string>
-    <string name="apps_achievements_blurb">トロフィー、クリアしたゲーム、RetroAchievements</string>
+    <string name="apps_achievements_blurb">RetroAchievementsとSteamのトロフィー</string>
     <string name="apps_upnext_title">次に遊ぶ</string>
-    <string name="apps_upnext_blurb">近いうちに遊ぶつもりのゲーム</string>
+    <string name="apps_upnext_blurb">空いた時間に合うゲームと、あなたのリスト</string>
     <string name="apps_files_title">ファイル</string>
     <string name="apps_files_blurb">ROMsフォルダを見て、整理する</string>
     <string name="apps_pad_title">コントローラーテスト</string>
@@ -28,7 +28,6 @@
 
     <string name="apps_upnext_took_off">「%1$s」をリストから外しました</string>
     <string name="apps_upnext_took_off_note">メモをリストから外しました</string>
-    <string name="apps_upnext_none_played">まだ遊んだものはありません</string>
     <plurals name="apps_upnext_cleared">
         <item quantity="other">遊んだゲーム%1$d本を外しました</item>
     </plurals>
@@ -36,11 +35,8 @@
         <item quantity="other">%1$d件</item>
     </plurals>
     <string name="apps_upnext_play">遊ぶ</string>
-    <string name="apps_upnext_add">追加</string>
-    <string name="apps_upnext_remove">外す</string>
     <string name="apps_upnext_clear_played">遊んだものを外す</string>
-    <string name="apps_upnext_empty">まだ何も並んでいません。ゲームかメモを追加するか、どのゲームでも Y › 「次に遊ぶ」に追加</string>
-    <string name="apps_upnext_add_one">追加する</string>
+    <string name="apps_upnext_empty">リストはまだ空です</string>
     <string name="apps_upnext_note">メモ</string>
     <string name="apps_upnext_played">プレイ済み ✓</string>
 
@@ -137,15 +133,10 @@
     <string name="apps_journal_games">ゲーム</string>
     <string name="apps_journal_note_for">「%1$s」へのひとこと（%2$s）</string>
     <string name="apps_journal_note_about">「%1$s」についてのひとこと</string>
-    <string name="apps_journal_logged">合計%1$s</string>
     <string name="apps_journal_note">ひとこと</string>
     <string name="apps_journal_rate">評価</string>
     <string name="apps_journal_game_note">ゲームのひとこと</string>
-    <string name="apps_journal_empty">何か遊ぶと、1回ごとにここに並びます。ひとことを添えてどうぞ</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <plurals name="apps_journal_game_sessions">
-        <item quantity="other">%1$d回 · %2$s</item>
-    </plurals>
 
     <string name="apps_files_delete_ask">%1$sを削除しますか？</string>
     <string name="apps_files_delete_folder_size">フォルダ%1$sとその中身すべて（%2$s）をストレージから削除します。元に戻せません。</string>

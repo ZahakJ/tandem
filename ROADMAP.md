@@ -28,19 +28,22 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] One cover rule for every view: the game's best picture for the spot, cropped to fill
 - [x] A picker for each screen's background, with every picture's kind, size and source
 - [x] Detect installed emulators automatically and offer every compatible one per system
+- [x] Get missing emulators straight from their makers, inside Tandem
+- [x] Downloaded art in any folder, on an SD card too
 - [x] PS Vita (Vita3K and native ports), PS4 (Bachata S4 and native ports) and Windows (GameNative, Winlator) support
 - [x] Per-game emulator and core override
 
 ## Milestone 4: make it yours
-- [x] Themes: 24 built-in themes, eight home layouts (Shelves, an icon grid with 1 to 5 rows, Carousel, Library, Console, Orbit, Spotlight and Stage), card styles, theme packs (see docs/THEMES.md)
+- [x] Themes: six built-in themes, nine home layouts (Shelves, an icon grid, Carousel, Library, Console, Orbit, Spotlight, Stage and Prism), card styles, theme packs (see docs/THEMES.md)
 - [x] Bottom-screen modes: details, art, animated art, clock, video snaps, widgets, and an in-game art or companion screen
 - [x] Game manuals and guides (PDF, pictures, text) read page by page, on the bottom screen while playing too
 - [x] Single-screen mode and swappable screens (X, animated)
-- [x] Background music and UI sounds (three original grooves, nine sound packs), and game soundbites from iiDB
+- [x] Background music and UI sounds (six original soundtracks, nine sound packs), and game soundbites from iiDB
 - [x] Bump and the Plaza: swap a small card with Tandems you pass, over Bluetooth, and meet them in a little square
-- [x] Screensaver, also as Android's screensaver
+- [x] Five screensavers, also as Android's screensaver
+- [x] The bottom screen while you play, built from pieces: own looks, own moves between pages, sharing as a file
 - [x] Private mode for hidden games, folders and systems
-- [ ] Backup and restore of everything to `ROMs/tandem/` (today: library and settings; home grid, widgets and journal to do)
+- [x] Backup and restore to `ROMs/tandem/`: library, play history and journal, look, home grid, folders and widgets, emulator choices
 - [x] RetroAchievements profile and progress
 
 ## Milestone 5: release

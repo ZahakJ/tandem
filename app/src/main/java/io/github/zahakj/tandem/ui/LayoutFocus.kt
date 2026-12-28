@@ -3,7 +3,7 @@ package io.github.zahakj.tandem.ui
 /*
  * Keeping the highlight on the same thing when the home layout changes (Start › Layout, LayoutSwitch.kt). Each layout
  * names what it highlights its own way: the icon grid by tile ("game:<key>", "s:gba", "col:fav"), Shelves by row
- * ("c:<game>" in Continue, "s:gba", "col:fav"), Carousel, List and Console by entry ("s:gba", "col:fav"), Orbit by its
+ * ("c:<game>" in Continue, "s:gba", "col:fav"), Console by entry ("s:gba", "col:fav"), Library by game ("lib:<key>"), Orbit by its
  * front orb (a grid key) and Spotlight by its rail group (a grid key) and the game in it. Plain Kotlin, so it is unit
  * tested (LayoutFocusTest).
  */
@@ -33,6 +33,8 @@ object LayoutFocus {
     const val SPOTLIGHT_STAGE = "spotlight"
     /** The home route's key Stage holds while its pages have the highlight (StageMode.STAGE). */
     const val STAGE_STAGE = "stage"
+    /** What a row of the Library is called on the home route, before its game's key. */
+    const val LIBRARY = "lib:"
 
     /** The group a grid, Orbit or Spotlight shows the spot in: its system, its collection or its app. */
     private fun group(s: LayoutSpot): String? = s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" } ?: s.app?.let { "app:$it" }
@@ -77,7 +79,9 @@ object LayoutFocus {
             if (s.game != null && s.system != null) "g:${s.game}" else null,
             group = s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" },
         )
-        // List and Console: one entry per system and collection.
+        // Library: games alone. With no game, a key that is no row's: its first row takes the highlight.
+        "list" -> LayoutTarget(LIBRARY + s.game.orEmpty())
+        // Console: one entry per system and collection.
         else -> LayoutTarget(s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" })
     }
 }

@@ -298,13 +298,13 @@ private fun Header(plain: GridItem, preview: GridItem) {
             // The pages as tabs, the one shown filled: L1 / R1 step through them.
             ButtonHint("L1", "", Palette.Muted)
             Row(
-                Modifier.background(Palette.CardHigh, RoundedCornerShape(50)).padding(3.dp),
+                Modifier.background(Palette.CardHigh, BarShape).padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 for (p in FolderDesign.Page.entries) {
                     val on = p == FolderDesign.page
                     Box(
-                        Modifier.background(if (on) Palette.Mint.copy(alpha = 0.3f) else Color.Transparent, RoundedCornerShape(50))
+                        Modifier.background(if (on) Palette.Mint.copy(alpha = 0.3f) else Color.Transparent, ButtonShape)
                             .swallowTaps {
                                 val from = FolderDesign.page?.ordinal ?: -1
                                 FolderDesign.draft = FolderDesign.saved

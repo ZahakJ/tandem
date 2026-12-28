@@ -130,7 +130,7 @@ object PictureBrowser {
         val list = mutableListOf(
             PicturePlace("roms", Tx.s(R.string.library_pictures_place_roms), roms, Palette.Mint),
             PicturePlace("art", Tx.s(R.string.library_pictures_place_art), File(roms, "tandem/art"), Palette.Butter),
-            PicturePlace("media", Tx.s(R.string.library_pictures_place_media), File(roms, "downloaded_media"), Palette.Sky),
+            PicturePlace("media", Tx.s(R.string.library_pictures_place_media), File(io.github.zahakj.tandem.data.ArtHome.shared().first(), "downloaded_media"), Palette.Sky),
             PicturePlace("pictures", Tx.s(R.string.library_pictures_place_pictures), File(root, Environment.DIRECTORY_PICTURES), Palette.Peach),
             PicturePlace("download", Tx.s(R.string.library_pictures_place_download), File(root, Environment.DIRECTORY_DOWNLOADS), Palette.Lavender),
             PicturePlace("device", Tx.s(R.string.library_pictures_place_device), root, Palette.Muted),
@@ -300,7 +300,7 @@ fun PictureBrowserHost() {
                 LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)) {
                     items(places, key = { it.id }) { p ->
                         val on = p.id == here?.id
-                        FocusCard(Modifier.height(34.dp).takesFocus(route, "place:${p.id}", false), glow = p.color, shape = RoundedCornerShape(17.dp), onClick = {
+                        FocusCard(Modifier.height(34.dp).takesFocus(route, "place:${p.id}", false), glow = p.color, shape = ButtonShape, onClick = {
                             PictureBrowser.place = p.id
                             go(p.dir)
                         }) {
@@ -355,13 +355,7 @@ fun PictureBrowserHost() {
 
 @Composable
 private fun ChipButton(label: String, glyph: Glyph, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.height(38.dp), glow = color, shape = RoundedCornerShape(19.dp), onClick = onClick) {
-        Row(Modifier.fillMaxHeight().background(Palette.CardHigh).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlyphIcon(glyph, color, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-        }
-    }
+    RowButton(Answer(label, icon = { GlyphIcon(glyph, color, Modifier.size(it * 0.6f)) }), modifier, color, onClick = onClick)
 }
 
 /** First pictures of folders, read once each (null: none at its top). */

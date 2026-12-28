@@ -14,10 +14,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -229,8 +233,78 @@ internal val keyTag: String get() = Lang.locale.language
  * it does every screen's hints. The newest keyboard's win (one asked for over a search).
  */
 internal object KeyHints {
-    private val shown = mutableStateListOf<Pair<Any, @Composable RowScope.() -> Unit>>()
-    val row: (@Composable RowScope.() -> Unit)? get() = shown.lastOrNull()?.second
+    private class Said(val token: Any, val level: Int, val hints: @Composable RowScope.() -> Unit)
+    private val shown = mutableStateListOf<Said>()
+
+    /** The row to show: the one said nearest the player (a popup over an overlay over a page), the latest of those. */
+    val row: (@Composable RowScope.() -> Unit)? get() = shown.lastOrNull { s -> shown.none { it.level > s.level } }?.hints
+
+    /** The height, in pixels, of the lower screen's row with its margins, as last drawn ([KeysFoot]). */
+    var foot by mutableIntStateOf(0)
+
+    /** How near the player a row was said. A keyboard or a popup that says its own row is always in front. */
+    const val PAGE = 0
+    const val OVERLAY = 1
+    const val POPUP = 2
+    private const val OWN = 3
+
+    /** The library's own screen keeps its hints: it has no other screen for them, or it is the lower screen itself. */
+    val here: Boolean get() = ScreenRoles.alone || ScreenRoles.libraryOnBottom
+
+    /**
+     * Everything in [content] is on the library's screen, with the details on the lower one: a button hint written in
+     * it ([ButtonHint], [HintPill]) is not drawn there. The lower screen says them all in its one row, in the order
+     * they were written, for as long as [open]. Nothing written: [fallback], if any. With [quiet] they are only
+     * kept off the upper screen (the home, whose buttons the lower screen says by itself). A page's [fallback] waits
+     * for the details of what is highlighted, which say more ([Details]).
+     *
+     * With the screens swapped the library is the lower one and draws its hints itself. Not [withDetails] (a home, a
+     * system, a folder): the details above have a row for those, and the hints go there, so it is one row then too.
+     */
+    @Composable
+    fun Scope(level: Int, open: Boolean = true, quiet: Boolean = false, withDetails: Boolean = quiet, fallback: (@Composable RowScope.() -> Unit)? = null, content: @Composable () -> Unit) {
+        val sink = remember { HintSink() }
+        val here = ScreenRoles.alone || !withDetails && ScreenRoles.libraryOnBottom
+        // The same tree either way: an app coming or going on the other screen starts nothing afresh in the page.
+        androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides sink.takeUnless { here }) { content() }
+        if (here || !open || quiet) return
+        // What opens over it with the screens swapped says its own where it is.
+        if (ScreenRoles.libraryOnBottom && detailsCovered()) return
+        val any = sink.said.isNotEmpty()
+        if (!any && fallback == null) return
+        if (!any && level == PAGE) {
+            if (details > 0) return
+            // The details of a page just opened come a moment after it: no other row flashes by before theirs.
+            var due by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(DETAILS_MS); due = true }
+            if (!due) return
+        }
+        val live by rememberUpdatedState(fallback)
+        // What only adds a button ("Hold to move it" under a tile's menu, a tab of the System app) still says A and B.
+        val whole = remember { HintSink() }
+        if (fallback != null && any && sink.said.none { it.button == null || it.button == "A" || it.button == "B" }) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides whole) { HintScope.fallback() }
+        }
+        say(level) { if (sink.said.isNotEmpty()) sink.row(whole.said).forEach { androidx.compose.runtime.key(it) { it.hint(this) } } else live?.invoke(this) }
+    }
+
+    /** How many details on the lower screen say the buttons themselves right now. */
+    private var details by mutableIntStateOf(0)
+    private const val DETAILS_MS = 300L
+
+    /** What the lower screen shows of the highlighted item has its own row of buttons, for as long as this is there. */
+    @Composable
+    fun Details() = DisposableEffect(Unit) { details++; onDispose { details-- } }
+
+    @Composable
+    private fun say(level: Int, hints: @Composable RowScope.() -> Unit) {
+        val token = remember { Any() }
+        val live by rememberUpdatedState(hints)
+        DisposableEffect(token, level) {
+            shown.add(Said(token, level) { live() })
+            onDispose { shown.removeAll { it.token === token } }
+        }
+    }
 
     /** [hints] on the details screen while the popup they are for is [open]; with one screen right here. */
     @Composable
@@ -243,11 +317,44 @@ internal object KeyHints {
         val live by rememberUpdatedState(hints)
         // Not while the popup animates away: its hints go as it begins to.
         if (open) DisposableEffect(token) {
-            shown.add(token to { live() })
-            onDispose { shown.removeAll { it.first === token } }
+            shown.add(Said(token, OWN) { live() })
+            onDispose { shown.removeAll { it.token === token } }
         }
     }
 }
+
+/** The hints written inside a [KeyHints.Scope], each with the place it was written in. */
+internal class HintSink {
+    class Said(val button: String?, val at: Int, val hint: @Composable RowScope.() -> Unit)
+
+    val said = mutableStateListOf<Said>()
+    private var next = 0
+
+    /**
+     * One order on every page, whenever a hint came: A, the directions, Y, X, the shoulders and sticks, B. A button said
+     * twice is said once, as said last. [more]: buttons nothing here names.
+     */
+    fun row(more: List<Said> = emptyList()): List<Said> = (said.filter { s -> s.button == null || said.none { it.button == s.button && it.at > s.at } } + more)
+        .sortedWith(compareBy({ ORDER.indexOf(it.button).let { i -> if (i >= 0) i else ORDER.size } }, { it.button == "B" }, { it.at }))
+
+    /** [hint] goes to the lower screen's row for as long as this is on the page. [button]: the one it names, null for a whole row. */
+    @Composable
+    fun Say(button: String?, hint: @Composable RowScope.() -> Unit) {
+        val at = remember { next++ }
+        val live by rememberUpdatedState(hint)
+        DisposableEffect(at, button) {
+            val mine = Said(button, at) { androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides null) { live() } }
+            said.add(mine)
+            onDispose { said.remove(mine) }
+        }
+    }
+}
+
+/** What comes first in the lower screen's row; anything else follows as it was written, B at the very end. A whole row said at once (null) keeps its own order. */
+private val ORDER = listOf("A", null, "✥", "◀▶", "▲▼", "L R", "Y", "X")
+
+/** Where a button hint written here goes when it isn't drawn here ([KeyHints.Scope]); null: it is drawn where it stands. */
+internal val LocalHintSink = androidx.compose.runtime.compositionLocalOf<HintSink?> { null }
 
 /**
  * The keys of [layout], drawn and walked: the D-pad goes to the nearest key across the staggered rows and round the

@@ -27,7 +27,6 @@
     <string name="sound_pip_voice">Pip\'s voice</string>
     <string name="sound_pip_voice_help">Pip hums when it has something to say.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
-    <string name="sound_pip_hello">Hi! I\'m Pip!</string>
 
     <!-- Music: Off, My music (the music folder), or a built-in soundtrack (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace: names). -->
     <string name="sound_music">Music</string>

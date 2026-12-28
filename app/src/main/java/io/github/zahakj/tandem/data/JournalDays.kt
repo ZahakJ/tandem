@@ -21,12 +21,27 @@ class JournalDay(val date: LocalDate, sessions: List<PlaySession>) {
         .sortedWith(compareByDescending<Map.Entry<String, List<PlaySession>>> { e -> e.value.sumOf { it.d } }.thenByDescending { e -> e.value.maxOf { it.s } })
         .map { it.key }
 
+    /** The time of one game, all its sittings of the day together. */
+    fun of(game: String): Long = sessions.sumOf { if (it.k == game) it.d else 0L }
+
     /** The game the day is pictured by. */
     val main: String? get() = games.firstOrNull()
 }
 
-/** Everything played of one game. */
-class JournalGame(val key: String, val seconds: Long, val sessions: Int, val last: Long)
+/**
+ * A note as journal.json keeps it: under its sitting's game and start ([key], "<game>@<start ms>"). [sitting] is that
+ * sitting, or null when it is no longer in the history: the note still stands on the day it was written for.
+ */
+class JournalNote(val key: String, val game: String, val at: Long, val text: String, val sitting: PlaySession?)
+
+/** A month's play, up to today: its days, added up. */
+class JournalMonth(days: List<JournalDay>) {
+    val seconds: Long = days.sumOf { it.seconds }
+    /** How many days had play. */
+    val played: Int = days.count { it.sessions.isNotEmpty() }
+    /** The game with the most time and that time; of two alike, the one played later. */
+    val most: Pair<String, Long>? = JournalDay(LocalDate.MIN, days.flatMap { it.sessions }).let { all -> all.main?.let { k -> k to all.of(k) } }
+}
 
 object JournalDays {
     fun dayOf(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
@@ -34,10 +49,28 @@ object JournalDays {
     fun byDay(sessions: List<PlaySession>, zone: ZoneId): Map<LocalDate, JournalDay> =
         sessions.groupBy { dayOf(it.s, zone) }.mapValues { (d, l) -> JournalDay(d, l) }
 
-    /** The games, the most played first; of two alike, the one played later. */
-    fun games(sessions: List<PlaySession>): List<JournalGame> = sessions.groupBy { it.k }
-        .map { (k, l) -> JournalGame(k, l.sumOf { it.d }, l.size, l.maxOf { it.s }) }
-        .sortedWith(compareByDescending<JournalGame> { it.seconds }.thenByDescending { it.last })
+    /** The month [month] of [days] (from [byDay]), its days after [today] left out. */
+    fun sum(month: YearMonth, days: Map<LocalDate, JournalDay>, today: LocalDate): JournalMonth =
+        JournalMonth((1..month.lengthOfMonth()).map { month.atDay(it) }.filter { it <= today }.mapNotNull { days[it] })
+
+    /**
+     * Every note by its day, in the order the sittings began. A sitting whose game's key changed (discs made one game)
+     * still has its note: it began at the same moment and has none under its own key.
+     */
+    fun notes(kept: Map<String, String>, sessions: List<PlaySession>, zone: ZoneId): Map<LocalDate, List<JournalNote>> {
+        if (kept.isEmpty()) return emptyMap()
+        val own = sessions.associateBy { "${it.k}@${it.s}" }
+        val byStart = sessions.filter { "${it.k}@${it.s}" !in kept }.groupBy { it.s }
+        return kept.mapNotNull { (key, text) ->
+            val at = key.substringAfterLast('@', "").toLongOrNull()
+            if (at == null || text.isBlank()) null
+            else JournalNote(key, key.substringBeforeLast('@'), at, text.trim(), own[key] ?: byStart[at]?.singleOrNull())
+        }.sortedBy { it.at }.groupBy { dayOf(it.at, zone) }
+    }
+
+    /** The day in [month] for somebody coming from [from]: the same number, as near as the month and the calendar's ends allow. */
+    fun inMonth(from: LocalDate, month: YearMonth, earliest: LocalDate, today: LocalDate): LocalDate =
+        month.atDay(minOf(from.dayOfMonth, month.lengthOfMonth())).coerceIn(earliest, today)
 
     /** A month as the cells of a grid seven wide whose weeks begin on [first]: empty cells, then its days. */
     fun month(month: YearMonth, first: DayOfWeek): List<LocalDate?> {

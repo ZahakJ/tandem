@@ -224,13 +224,13 @@
       "file": "guide/get-emulators.webp", "page": "emulators", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Get emulators", "ar": "أحضر المحاكيات", "es": "Obtener emuladores", "fr": "Obtenir des émulateurs", "ja": "エミュレーターを入れる", "pt-BR": "Baixar emuladores", "zh-CN": "获取模拟器" },
       "alt": {
-        "en": "Get emulators: a card for each system, with the emulator suggested for it and a tick, above the Get button.",
-        "ar": "«محاكيات لمنصّاتك»: بطاقة لكل منصّة وعليها المحاكي المقترح وعلامة، وتحتها زر التنزيل.",
-        "es": "Obtener emuladores: una tarjeta por sistema, con el emulador sugerido y una marca, sobre el botón Obtener.",
-        "fr": "Obtenir des émulateurs : une carte par système, avec l’émulateur suggéré et une coche, au-dessus du bouton Obtenir.",
-        "ja": "「エミュレーターを入れる」。機種ごとのカードにおすすめのエミュレーターとチェックが付き、下に入れるボタンがあります。",
-        "pt-BR": "Baixar emuladores: um cartão por sistema, com o emulador sugerido e uma marca, acima do botão Baixar.",
-        "zh-CN": "“获取模拟器”：每个平台一张卡片，写着推荐的模拟器并带有勾选，下面是获取按钮。"
+        "en": "Get emulators: a row for each system with the emulator suggested for it and its size, RetroArch for five systems at once, and under them Get 9 emulators · 503 MB.",
+        "ar": "«محاكيات لمنصّاتك»: صف لكل منصّة فيه المحاكي المقترح وحجمه، وRetroArch لخمس منصّات معًا، وتحتها زر تنزيل 9 محاكيات بحجم 503 م.ب.",
+        "es": "Obtener emuladores: una fila por sistema con el emulador sugerido y su tamaño, RetroArch para cinco sistemas a la vez, y abajo el botón para obtener 9 emuladores, 503 MB en total.",
+        "fr": "Obtenir des émulateurs : une ligne par système avec l’émulateur suggéré et sa taille, RetroArch pour cinq systèmes à la fois, et en dessous le bouton pour obtenir 9 émulateurs, 503 Mo en tout.",
+        "ja": "「エミュレーターを入れる」。機種ごとの行におすすめのエミュレーターとサイズが並び、RetroArchは5機種分をまとめて1行に。下には9個、合計503 MBを入れるボタンがあります。",
+        "pt-BR": "Baixar emuladores: uma linha por sistema com o emulador sugerido e o tamanho, o RetroArch para cinco sistemas de uma vez, e embaixo o botão para baixar 9 emuladores, 503 MB no total.",
+        "zh-CN": "“获取模拟器”：每个平台一行，写着推荐的模拟器和大小，RetroArch 一行包了五个平台，下面是获取 9 个模拟器（共 503 MB）的按钮。"
       }
     },
     {
@@ -275,13 +275,13 @@
       "file": "guide/studio-bottom.webp", "page": "studio", "screen": "bottom", "lang": ["en", "ar"],
       "title": { "en": "The choices, on the other screen", "ar": "الخيارات على الشاشة الأخرى", "es": "Las opciones, en la otra pantalla", "fr": "Les choix, sur l’autre écran", "ja": "選択肢はもう一方の画面に", "pt-BR": "As opções, na outra tela", "zh-CN": "选项在另一块屏幕上" },
       "alt": {
-        "en": "The bottom screen of Make it yours: five tabs along the top, and the settings of the picked part as cards.",
-        "ar": "الشاشة السفلية من «اجعلها على ذوقك»: خمسة ألسنة في الأعلى، وإعدادات الجزء المختار في بطاقات.",
-        "es": "La pantalla inferior de Hazlo tuyo: cinco pestañas arriba y los ajustes de la parte elegida en tarjetas.",
-        "fr": "L’écran du bas d’À ta façon : cinq onglets en haut, et les réglages de l’élément choisi en cartes.",
-        "ja": "「じぶん好みに」の下画面。上に5つのタブ、その下に選んだパーツの設定がカードで並んでいます。",
-        "pt-BR": "A tela de baixo do Do seu jeito: cinco abas no alto e os ajustes da parte escolhida em cartões.",
-        "zh-CN": "“装扮成你的”的下屏：上面五个标签，下面用卡片列出所选部件的设置。"
+        "en": "The bottom screen of Make it yours: six tabs along the top, and the settings of the picked part as cards.",
+        "ar": "الشاشة السفلية من «اجعلها على ذوقك»: ستة ألسنة في الأعلى، وإعدادات الجزء المختار في بطاقات.",
+        "es": "La pantalla inferior de Hazlo tuyo: seis pestañas arriba y los ajustes de la parte elegida en tarjetas.",
+        "fr": "L’écran du bas d’À ta façon : six onglets en haut, et les réglages de l’élément choisi en cartes.",
+        "ja": "「じぶん好みに」の下画面。上に6つのタブ、その下に選んだパーツの設定がカードで並んでいます。",
+        "pt-BR": "A tela de baixo do Do seu jeito: seis abas no alto e os ajustes da parte escolhida em cartões.",
+        "zh-CN": "“装扮成你的”的下屏：上面六个标签，下面用卡片列出所选部件的设置。"
       }
     },
     {
@@ -337,27 +337,45 @@
       }
     },
     {
-      "file": "guide/welcome-home.webp", "page": "welcome-home", "screen": "top", "lang": ["en", "ar"],
+      "file": "guide/setup-layout.webp", "page": "setup", "screen": "top", "lang": ["en", "ar"],
+      "from": "setup/guide/setup-layout-{lang}.png", "test": ["*SetupShot.guideTwo", "*SetupShot.guideTwoAr"],
+      "title": { "en": "The first setup: your own home changes as you choose", "ar": "الإعداد الأول: شاشتك نفسها تتغيّر وأنت تختار", "es": "La primera configuración: tu propio inicio cambia mientras eliges", "fr": "La première configuration : ton propre accueil change pendant que tu choisis", "ja": "最初の設定：選ぶと自分のホームがその場で変わる", "pt-BR": "A primeira configuração: o seu próprio início muda enquanto você escolhe", "zh-CN": "首次设置：边选边看自己的主页变化" },
       "alt": {
-        "en": "The welcome: pick a home, each one drawn as a small picture.",
-        "ar": "الترحيب: اختر رئيسيتك، وكل واحدة مرسومة في صورة صغيرة.",
-        "es": "La bienvenida: elegir un inicio, cada uno dibujado en pequeño.",
-        "fr": "La bienvenue : choisir un accueil, chacun dessiné en petit.",
-        "ja": "最初の案内。小さな絵で描かれたホームの中から選びます。",
-        "pt-BR": "As boas-vindas: escolher uma tela inicial, cada uma desenhada em miniatura.",
-        "zh-CN": "欢迎向导：选一个主页，每种都画成小图。"
+        "en": "The top screen during the first setup: the home itself, as an icon grid of made-up games.",
+        "ar": "الشاشة العلوية أثناء الإعداد الأول: الشاشة الرئيسية نفسها، شبكةَ أيقونات بألعاب مختلَقة.",
+        "es": "La pantalla de arriba durante la primera configuración: el propio inicio, como cuadrícula de juegos inventados.",
+        "fr": "L’écran du haut pendant la première configuration : l’accueil lui-même, en grille de jeux inventés.",
+        "ja": "最初の設定中の上画面。架空のゲームが並ぶ、アイコングリッドのホームそのものです。",
+        "pt-BR": "A tela de cima durante a primeira configuração: o próprio início, em grade, com jogos inventados.",
+        "zh-CN": "首次设置时的上屏：主页本身，以图标网格排列着虚构的游戏。"
       }
     },
     {
-      "file": "guide/welcome-art.webp", "page": "welcome-art", "screen": "top", "lang": ["en", "ar"],
+      "file": "guide/setup-layout-bottom.webp", "page": "setup", "screen": "bottom", "lang": ["en", "ar"],
+      "from": "setup/guide/setup-layout-bottom-{lang}.png", "test": ["*SetupShot.guideTwo", "*SetupShot.guideTwoAr"],
+      "title": { "en": "The question on the lower screen", "ar": "السؤال على الشاشة السفلية", "es": "La pregunta en la pantalla de abajo", "fr": "La question sur l’écran du bas", "ja": "下画面の質問", "pt-BR": "A pergunta na tela de baixo", "zh-CN": "下屏上的问题" },
       "alt": {
-        "en": "The welcome's art step: a tile for each source, with what it needs, and Next.",
-        "ar": "خطوة الصور في الترحيب: مربع لكل مصدر وفيه ما يحتاجه، وزر «التالي».",
-        "es": "El paso del arte en la bienvenida: un mosaico por fuente, con lo que necesita, y Siguiente.",
-        "fr": "L’étape des visuels dans la bienvenue : une vignette par source, avec ce qu’il lui faut, et Suivant.",
-        "ja": "最初の案内の画像の手順。取得元ごとに必要なものが書かれたタイルと「次へ」があります。",
-        "pt-BR": "O passo da arte nas boas-vindas: um bloco para cada fonte, com o que precisa, e Próximo.",
-        "zh-CN": "欢迎向导的图片步骤：每个来源一个图块，写着需要什么，还有“下一步”。"
+        "en": "The lower screen: Choose your layout and theme, with four layouts, six themes and the buttons OK, Back and Finish later.",
+        "ar": "الشاشة السفلية: «اختر التخطيط والسمة»، وفيها أربعة تخطيطات وست سمات وأزرار موافق ورجوع وإكمال لاحقًا.",
+        "es": "La pantalla de abajo: Elige tu diseño y tu tema, con cuatro diseños, seis temas y los botones para aceptar, volver y terminar luego.",
+        "fr": "L’écran du bas : Choisis ta disposition et ton thème, avec quatre dispositions, six thèmes et les boutons pour valider, revenir et finir plus tard.",
+        "ja": "下画面の「レイアウトとテーマを選ぶ」。4つのレイアウト、6つのテーマと、決定、戻る、残りはあとでのボタンがあります。",
+        "pt-BR": "A tela de baixo: Escolha o layout e o tema, com quatro layouts, seis temas e os botões para confirmar, voltar e terminar depois.",
+        "zh-CN": "下屏：“选择布局和主题”，有四种布局、六个主题，以及确定、返回和稍后完成按钮。"
+      }
+    },
+    {
+      "file": "guide/setup-layout-one.webp", "page": "setup", "screen": "top", "lang": ["en", "ar"],
+      "from": "setup/guide/setup-layout-one-{lang}.png", "test": ["*SetupShot.guideOne", "*SetupShot.guideOneAr"],
+      "title": { "en": "On one screen, the question stands beside your home", "ar": "على شاشة واحدة، يقف السؤال بجانب شاشتك الرئيسية", "es": "En una sola pantalla, la pregunta va junto a tu inicio", "fr": "Sur un seul écran, la question se place à côté de ton accueil", "ja": "1画面では、ホームの横に質問が出る", "pt-BR": "Em uma tela só, a pergunta fica ao lado do seu início", "zh-CN": "单屏时，问题显示在主页旁边" },
+      "alt": {
+        "en": "The same question on a handheld with one screen: the home beside it, and the layouts and themes in a panel.",
+        "ar": "السؤال نفسه على جهاز بشاشة واحدة: الشاشة الرئيسية بجانبه، والتخطيطات والسمات في لوحة.",
+        "es": "La misma pregunta en una consola de una pantalla: el inicio a un lado, y los diseños y temas en un panel.",
+        "fr": "La même question sur une console à un écran : l’accueil à côté, les dispositions et les thèmes dans un panneau.",
+        "ja": "1画面の本体での同じ質問。横にホームがあり、パネルにレイアウトとテーマが並びます。",
+        "pt-BR": "A mesma pergunta em um portátil de uma tela: o início ao lado, e os layouts e temas em um painel.",
+        "zh-CN": "单屏掌机上的同一个问题：旁边是主页，面板里是布局和主题。"
       }
     },
     {
@@ -455,13 +473,13 @@
       "file": "guide/game-menu.webp", "page": "game-menu", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Y on a game", "ar": "Y على لعبة", "es": "Y sobre un juego", "fr": "Y sur un jeu", "ja": "ゲームの上でY", "pt-BR": "Y em um jogo", "zh-CN": "在游戏上按 Y" },
       "alt": {
-        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to Up next, Notes, Edit and View options.",
-        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضف إلى «على الدور»، الملاحظات، تعديل، وخيارات العرض.",
-        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a A continuación, Notas, Editar y Opciones de vista.",
-        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter aux prochains jeux, Notes, Modifier et Options d’affichage.",
-        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、「次に遊ぶ」に追加、メモ、編集、表示オプション。",
-        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar aos Próximos, Notas, Editar e Opções de exibição.",
-        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入“接下来玩”、笔记、编辑和显示选项。"
+        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Edit and View options.",
+        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضفها إلى قائمتك، الملاحظات، تعديل، وخيارات العرض.",
+        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a tu lista, Notas, Editar y Opciones de vista.",
+        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter à ta liste, Notes, Modifier et Options d’affichage.",
+        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、リストに追加、メモ、編集、表示オプション。",
+        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar à sua lista, Notas, Editar e Opções de exibição.",
+        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入清单、笔记、编辑和显示选项。"
       }
     },
     {
@@ -494,7 +512,7 @@
       "file": "guide/archive.webp", "page": "game-archive", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Archive, under Reset & delete", "ar": "«أرشفة» تحت «ضبط وحذف»", "es": "Archivar, en Restablecer y borrar", "fr": "Archiver, sous Effacer", "ja": "「リセット・削除」のアーカイブ", "pt-BR": "Arquivar, em Redefinir e excluir", "zh-CN": "“重置与删除”里的归档" },
       "alt": {
-        "en": "The edit screen of Coral Quest on Reset & delete: Reset details, Reset play history with 14h beside it, Archive… highlighted with \"Deletes its files, keeps its place\", and Delete game….",
+        "en": "The edit screen of Coral Quest on Reset & delete: Reset details, Reset play history with 14 h beside it, Archive… highlighted with \"Deletes its files, keeps its place\", and Delete game….",
         "ar": "شاشة تعديل Coral Quest على «ضبط وحذف»: «أعد ضبط التفاصيل»، و«مسح سجل اللعب» وبجانبه 14 س، و«أرشفة…» محدّدة وتحتها أنها تحذف ملفات اللعبة وتُبقي مكانها، و«حذف اللعبة…».",
         "es": "La pantalla de edición de Coral Quest en Restablecer y borrar: Restablecer detalles, Borrar historial de juego con 14 h al lado, Archivar… resaltado, que borra sus archivos y conserva su lugar, y Borrar juego….",
         "fr": "L’écran de modification de Coral Quest sur Effacer : Réinitialiser les infos, Effacer l’historique de jeu avec 14 h à côté, Archiver… sélectionné, qui supprime ses fichiers et garde sa place, et Supprimer le jeu….",
@@ -507,13 +525,13 @@
       "file": "guide/system-page.webp", "page": "system-page", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "A system's page", "ar": "صفحة منصّة", "es": "La página de un sistema", "fr": "La page d’un système", "ja": "機種のページ", "pt-BR": "A página de um sistema", "zh-CN": "平台的页面" },
       "alt": {
-        "en": "The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row: WatermelonDS first, ticked as the default, two RetroArch cores marked Installed, and melonDS and DraStic with Get it.",
-        "ar": "صفحة Nintendo DS: صورة المنصّة وشركتها وعدد ألعابها مع مفتاح «إظهار في المكتبة»، ثم المحاكيات أربعة في كل صف: WatermelonDS أولها وعليه علامة الافتراضي، ونواتا RetroArch عليهما «مثبَّت»، وmelonDS وDraStic عليهما «احصل عليه».",
-        "es": "La página de Nintendo DS: la imagen del sistema, el fabricante y el número de juegos con el interruptor Mostrar en la biblioteca, luego los emuladores de cuatro en cuatro: WatermelonDS primero, marcado como predeterminado, dos núcleos de RetroArch marcados como Instalado, y melonDS y DraStic con Conseguirlo.",
-        "fr": "La page de la Nintendo DS : l’image du système, son fabricant et son nombre de jeux avec l’interrupteur Afficher dans la bibliothèque, puis les émulateurs par quatre : WatermelonDS en premier, coché par défaut, deux cœurs RetroArch marqués Installé, et melonDS et DraStic avec L’obtenir.",
-        "ja": "Nintendo DSのページ：機種の画像、メーカー、ゲームの本数と「ライブラリに表示」のスイッチ。その下にエミュレーターが1列に4つずつ並び、先頭のWatermelonDSにデフォルトのチェック、RetroArchのコア2つは「インストール済み」、melonDSとDraSticには「入手する」。",
-        "pt-BR": "A página do Nintendo DS: a imagem do sistema, o fabricante e o número de jogos com a chave Mostrar na biblioteca, depois os emuladores de quatro em quatro: o WatermelonDS primeiro, marcado como padrão, dois núcleos do RetroArch marcados como Instalado, e melonDS e DraStic com Obter.",
-        "zh-CN": "Nintendo DS 的页面：平台图片、厂商和游戏数量，以及“在游戏库中显示”开关；下面是每行四个的模拟器：排在最前的 WatermelonDS 作为默认打了勾，两个 RetroArch 核心标着“已安装”，melonDS 和 DraStic 显示“去获取”。"
+        "en": "The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row: WatermelonDS first, ticked as the default, two RetroArch cores marked Installed, and melonDS with Get it.",
+        "ar": "صفحة Nintendo DS: صورة المنصّة وشركتها وعدد ألعابها مع مفتاح «إظهار في المكتبة»، ثم المحاكيات أربعة في كل صف: WatermelonDS أولها وعليه علامة الافتراضي، ونواتا RetroArch عليهما «مثبَّت»، وmelonDS وعليه «احصل عليه».",
+        "es": "La página de Nintendo DS: la imagen del sistema, el fabricante y el número de juegos con el interruptor Mostrar en la biblioteca, luego los emuladores de cuatro en cuatro: WatermelonDS primero, marcado como predeterminado, dos núcleos de RetroArch marcados como Instalado, y melonDS con Conseguirlo.",
+        "fr": "La page de la Nintendo DS : l’image du système, son fabricant et son nombre de jeux avec l’interrupteur Afficher dans la bibliothèque, puis les émulateurs par quatre : WatermelonDS en premier, coché par défaut, deux cœurs RetroArch marqués Installé, et melonDS avec L’obtenir.",
+        "ja": "Nintendo DSのページ：機種の画像、メーカー、ゲームの本数と「ライブラリに表示」のスイッチ。その下にエミュレーターが1列に4つずつ並び、先頭のWatermelonDSにデフォルトのチェック、RetroArchのコア2つは「インストール済み」、melonDSには「入手する」。",
+        "pt-BR": "A página do Nintendo DS: a imagem do sistema, o fabricante e o número de jogos com a chave Mostrar na biblioteca, depois os emuladores de quatro em quatro: o WatermelonDS primeiro, marcado como padrão, dois núcleos do RetroArch marcados como Instalado, e o melonDS com Obter.",
+        "zh-CN": "Nintendo DS 的页面：平台图片、厂商和游戏数量，以及“在游戏库中显示”开关；下面是每行四个的模拟器：排在最前的 WatermelonDS 作为默认打了勾，两个 RetroArch 核心标着“已安装”，melonDS 显示“去获取”。"
       }
     },
     {
@@ -546,13 +564,13 @@
       "file": "guide/studio-discover-bottom.webp", "page": "studio-discover", "screen": "bottom", "lang": ["en", "ar"],
       "title": { "en": "Discover, on the bottom screen", "ar": "«اكتشف» على الشاشة السفلية", "es": "Descubrir, en la pantalla de abajo", "fr": "Découvrir, sur l’écran du bas", "ja": "下画面の「見つける」", "pt-BR": "Descobrir, na tela inferior", "zh-CN": "下屏上的“发现”" },
       "alt": {
-        "en": "Discover on the bottom screen: the tabs Discover, Parts, Setups, Fine-tune and Share, then Themes with Coral large on the stage, \"The lake after sunset\", and a strip of themes below with Coral highlighted.",
-        "ar": "«اكتشف» على الشاشة السفلية: التبويبات «اكتشف» و«الأجزاء» و«تجهيزاتك» و«لمسات أخيرة» و«مشاركة»، ثم «السمات» وسمة «مرجان» كبيرة في الواجهة مع وصفها، وتحتها شريط السمات و«مرجان» محدّدة.",
-        "es": "Descubrir en la pantalla de abajo: las pestañas Descubrir, Partes, Configuraciones, Ajuste fino y Compartir, luego Temas con Coral en grande en el escenario y su descripción, y debajo una tira de temas con Coral resaltado.",
-        "fr": "Découvrir sur l’écran du bas : les onglets Découvrir, Éléments, Mes configs, Peaufiner et Partager, puis Thèmes avec Corail en grand sur la scène et sa description, et une bande de thèmes en dessous, Corail sélectionné.",
-        "ja": "下画面の「見つける」：「見つける」「パーツ」「マイセット」「こだわり調整」「共有」のタブ。「テーマ」ではステージに「コーラル」が大きく映り、説明がつきます。下のテーマの列では「コーラル」が選ばれています。",
-        "pt-BR": "Descobrir na tela inferior: as abas Descobrir, Partes, Meus setups, Ajuste fino e Compartilhar, depois Temas com Coral grande no palco e a descrição, e embaixo uma faixa de temas com Coral destacado.",
-        "zh-CN": "下屏上的“发现”：“发现”“部件”“我的方案”“细节微调”和“分享”几个标签页；“主题”里，“珊瑚”大大地摆在舞台上并附有说明，下面一排主题中“珊瑚”被选中。"
+        "en": "Discover on the bottom screen: the tabs Discover, Parts, Setups, Tools, Fine-tune and Share, then Themes with Coral large on the stage, \"The lake after sunset\", and a strip of themes below with Coral highlighted.",
+        "ar": "«اكتشف» على الشاشة السفلية: التبويبات «اكتشف» و«الأجزاء» و«تجهيزاتك» و«الأدوات» و«لمسات أخيرة» و«شارك»، ثم «السمات» وسمة «مرجان» كبيرة في الواجهة مع وصفها، وتحتها شريط السمات و«مرجان» محدّدة.",
+        "es": "Descubrir en la pantalla de abajo: las pestañas Descubrir, Partes, Configuraciones, Herramientas, Ajuste fino y Compartir, luego Temas con Coral en grande en el escenario y su descripción, y debajo una tira de temas con Coral resaltado.",
+        "fr": "Découvrir sur l’écran du bas : les onglets Découvrir, Éléments, Mes configs, Outils, Peaufiner et Partager, puis Thèmes avec Corail en grand sur la scène et sa description, et une bande de thèmes en dessous, Corail sélectionné.",
+        "ja": "下画面の「見つける」：「見つける」「パーツ」「マイセット」「ツール」「こだわり調整」「シェア」のタブ。「テーマ」ではステージに「コーラル」が大きく映り、説明がつきます。下のテーマの列では「コーラル」が選ばれています。",
+        "pt-BR": "Descobrir na tela inferior: as abas Descobrir, Partes, Meus setups, Ferramentas, Ajuste fino e Compartilhar, depois Temas com Coral grande no palco e a descrição, e embaixo uma faixa de temas com Coral destacado.",
+        "zh-CN": "下屏上的“发现”：“发现”“部件”“我的方案”“工具”“细节微调”和“分享”几个标签页；“主题”里，“珊瑚”大大地摆在舞台上并附有说明，下面一排主题中“珊瑚”被选中。"
       }
     },
     {
@@ -647,31 +665,59 @@
       }
     },
     {
+      "file": "guide/ingame-setups.webp", "page": "ingame", "screen": "top", "lang": ["en"],
+      "from": "share-guide-setups.png", "test": ["*BottomShareShot.guidePictures"],
+      "title": { "en": "In game: your setups", "ar": "أثناء اللعب: تجهيزاتك", "es": "En el juego: tus configuraciones", "fr": "En jeu : tes configs", "ja": "ゲーム中：マイセット", "pt-BR": "No jogo: seus setups", "zh-CN": "游戏中：你的方案" },
+      "alt": {
+        "en": "In game on the top screen: five tabs, Setups, Pieces, Looks, Motion and My things; the setup Race night drawn large with a picture, the play time, a clock and the game; and other setups beside it.",
+        "ar": "«أثناء اللعب» على الشاشة العلوية: خمسة ألسنة هي تجهيزاتك والقطع والمظاهر والحركة وأشيائي، والتجهيز Race night مرسوم كبيرًا بصورة ووقت اللعب وساعة واللعبة، وتجهيزات أخرى بجانبه.",
+        "es": "En el juego en la pantalla superior: cinco pestañas (Configuraciones, Piezas, Aspectos, Movimiento y Mis cosas), la configuración Race night en grande con una imagen, el tiempo de juego, un reloj y el juego, y otras a su lado.",
+        "fr": "En jeu sur l’écran du haut : cinq onglets (Mes configs, Pièces, Styles, Mouvement et Mes créations), la config Race night en grand avec une image, le temps de jeu, une horloge et le jeu, et d’autres à côté.",
+        "ja": "上画面の「ゲーム中」。マイセット、ピース、ルック、うごき、マイアイテムの5つのタブ。セット「Race night」が画像、プレイ時間、時計、ゲームとともに大きく描かれ、となりにほかのセットが並びます。",
+        "pt-BR": "No jogo na tela de cima: cinco abas (Meus setups, Peças, Visuais, Movimento e Minhas coisas), o setup Race night grande com uma imagem, o tempo de jogo, um relógio e o jogo, e outros ao lado.",
+        "zh-CN": "上屏的“游戏中”：我的方案、组件、外观、动效和我的内容五个标签；方案 Race night 画得很大，有图片、游玩时长、时钟和正在玩的游戏；旁边是其他方案。"
+      }
+    },
+    {
+      "file": "guide/ingame-share.webp", "page": "ingame", "screen": "top", "lang": ["en"],
+      "from": "share-guide-arriving.png", "test": ["*BottomShareShot.guidePictures"],
+      "title": { "en": "A setup somebody shared", "ar": "تجهيز شاركه لاعب آخر", "es": "Una configuración compartida", "fr": "Une config partagée", "ja": "もらったセットのカード", "pt-BR": "Um setup compartilhado", "zh-CN": "别人分享的方案" },
+      "alt": {
+        "en": "The card for somebody’s setup, Race night by Mossfern: its picture, what’s inside, and four tiles: Use, Only the look, Keep and Not now.",
+        "ar": "بطاقة تجهيز من لاعب آخر، Race night من Mossfern: صورته، وما بداخله، وأربعة مربعات: استخدام، والمظهر فقط، واحتفاظ، وليس الآن.",
+        "es": "La tarjeta de la configuración de otra persona, Race night de Mossfern: su imagen, lo que trae y cuatro opciones: Usar, Solo el aspecto, Guardar y Ahora no.",
+        "fr": "La carte de la config de quelqu’un, Race night par Mossfern : son image, ce qu’elle contient et quatre choix : Utiliser, Juste le style, Garder et Pas maintenant.",
+        "ja": "ほかの人のセットのカード。Mossfernさんの「Race night」の画像と中身、そして「使う」「ルックだけ」「とっておく」「やめておく」の4つのタイル。",
+        "pt-BR": "O cartão do setup de outra pessoa, Race night de Mossfern: a imagem, o que tem dentro e quatro opções: Usar, Só o visual, Guardar e Agora não.",
+        "zh-CN": "别人的方案卡片，Mossfern 的 Race night：图片、里面有什么，以及四个图块：使用、只要外观、保存和暂时不要。"
+      }
+    },
+    {
       "file": "guide/play-next.webp", "page": "stats", "screen": "top", "lang": ["en"],
       "from": "stats/guide/play-next-top.png", "test": ["*StatsShot.guidePictures"],
       "title": { "en": "Play next", "ar": "لعبتك التالية", "es": "Siguiente partida", "fr": "À jouer", "ja": "次に遊ぶ", "pt-BR": "Próximo jogo", "zh-CN": "接下来玩" },
       "alt": {
-        "en": "Play next on the top screen: one idea in full art, Tiny Tactics under Carry on, with the reason \"Last played yesterday. Sessions run about 28 min.\" and four more ideas in a row below.",
-        "ar": "«لعبتك التالية» على الشاشة العلوية: فكرة واحدة بصورتها كاملة، Tiny Tactics تحت «أكمل ما بدأت»، مع السبب: «لعبتها أمس. جلستك فيها: 28 دقيقة تقريبًا.»، وتحتها صف من أربع أفكار أخرى.",
-        "es": "Siguiente partida en la pantalla superior: una idea a toda imagen, Tiny Tactics bajo Sigue con ella, con el motivo (la jugaste ayer y tus sesiones duran unos 28 min) y cuatro ideas más en una fila debajo.",
-        "fr": "À jouer sur l’écran du haut : une idée en pleine image, Tiny Tactics sous Continue, avec sa raison (joué hier, des sessions d’environ 28 min) et quatre autres idées en rangée dessous.",
-        "ja": "上画面の「次に遊ぶ」。アート全面のおすすめがひとつ、Tiny Tactics が「続きから」として、理由（きのう遊んだ、1回およそ28分）といっしょに出ています。下にはほかの4つが並びます。",
-        "pt-BR": "Próximo jogo na tela de cima: uma ideia em arte inteira, Tiny Tactics em Continue, com o motivo (jogado ontem, sessões de uns 28 min) e mais quatro ideias numa fileira embaixo.",
-        "zh-CN": "上屏的“接下来玩”：一个铺满画面的主意，Tiny Tactics 归在“接着玩”下，写着理由（昨天玩过，每次大约 28 分钟），下面一排还有四个主意。"
+        "en": "Play next on the top screen: three windows side by side, 20 min, 1 to 2 h and All evening, each with a game, its art and the reasons for it.",
+        "ar": "«لعبتك التالية» على الشاشة العلوية: ثلاث نوافذ جنبًا إلى جنب، 20 دقيقة ومن ساعة إلى ساعتين والسهرة كلها، في كل منها لعبة بصورتها وأسبابها.",
+        "es": "Siguiente partida en la pantalla superior: tres ventanas una junto a otra, 20 min, 1 a 2 h y toda la noche, cada una con un juego, su imagen y sus motivos.",
+        "fr": "À jouer sur l’écran du haut : trois fenêtres côte à côte, 20 min, 1 à 2 h et toute la soirée, chacune avec un jeu, son image et ses raisons.",
+        "ja": "上画面の「次に遊ぶ」。20分、1〜2時間、今夜ずっとの3つの窓が並び、それぞれにゲームとアートと理由が出ています。",
+        "pt-BR": "Próximo jogo na tela de cima: três janelas lado a lado, 20 min, 1 a 2 h e a noite toda, cada uma com um jogo, a arte e os motivos.",
+        "zh-CN": "上屏的“接下来玩”：并排三个窗口，20 分钟、1 到 2 小时、整晚，每个窗口一款游戏，配有图和理由。"
       }
     },
     {
       "file": "guide/play-next-bottom.webp", "page": "stats", "screen": "bottom", "lang": ["en"],
       "from": "stats/guide/play-next-bottom.png", "test": ["*StatsShot.guidePictures"],
-      "title": { "en": "The choices on the bottom screen", "ar": "الخيارات على الشاشة السفلية", "es": "Las opciones en la pantalla inferior", "fr": "Les choix sur l’écran du bas", "ja": "下画面の選択肢", "pt-BR": "As escolhas na tela de baixo", "zh-CN": "下屏的选项" },
+      "title": { "en": "Your list and Ideas", "ar": "قائمتك والاقتراحات", "es": "Tu lista e Ideas", "fr": "Ta liste et les idées", "ja": "あなたのリストとおすすめ", "pt-BR": "Sua lista e Ideias", "zh-CN": "你的清单和推荐" },
       "alt": {
-        "en": "The bottom screen of Play next: How long do you have? with 20 min, 1 to 2 h and All evening, What kind? with Carry on, Something new and Quick to finish, then the Journal, Trophies and Stats, and Your list.",
-        "ar": "الشاشة السفلية في «لعبتك التالية»: «كم لديك من الوقت؟» مع 20 دقيقة ومن ساعة إلى ساعتين والسهرة كلها، و«ما مزاجك؟» مع أكمل ما بدأت وشيء جديد وتُنهيها بسرعة، ثم اليوميات والجوائز والإحصاءات، وقائمتك.",
-        "es": "La pantalla inferior de Siguiente partida: cuánto tiempo tienes, con 20 min, de 1 a 2 h y toda la tarde; de qué tipo, con seguir, algo nuevo y rápido de terminar; luego el Diario, los Trofeos y las Estadísticas, y tu lista.",
-        "fr": "L’écran du bas d’À jouer : combien de temps tu as, avec 20 min, 1 à 2 h et toute la soirée ; quel genre, avec continuer, du nouveau et vite fini ; puis le Journal, les Trophées et les Stats, et ta liste.",
-        "ja": "「次に遊ぶ」の下画面。使える時間（20分、1〜2時間、今夜ずっと）と種類（続きから、新しいもの、すぐ終わるもの）、その下に日記、トロフィー、記録、そしてリスト。",
-        "pt-BR": "A tela de baixo do Próximo jogo: quanto tempo você tem, com 20 min, 1 a 2 h e a noite toda; de que tipo, com continuar, algo novo e rápido de zerar; depois o Diário, os Troféus e as Estatísticas, e a sua lista.",
-        "zh-CN": "“接下来玩”的下屏：有多少时间（20 分钟、1 到 2 小时、整晚），想玩哪种（接着玩、来点新的、很快能通关），然后是日记、奖杯和统计，还有你的清单。"
+        "en": "The bottom screen of Play next: Your list with three games in order, and Ideas below it with a button to add each one.",
+        "ar": "الشاشة السفلية في «لعبتك التالية»: «قائمتك» وفيها ثلاث ألعاب بالترتيب، وتحتها «اقتراحات» مع زر لإضافة كل لعبة.",
+        "es": "La pantalla inferior de Siguiente partida: Tu lista con tres juegos en orden, y debajo Ideas con un botón para agregar cada una.",
+        "fr": "L’écran du bas d’À jouer : Ta liste avec trois jeux dans l’ordre, et dessous Idées avec un bouton pour ajouter chacune.",
+        "ja": "「次に遊ぶ」の下画面。3本のゲームが順番に並ぶ「あなたのリスト」と、その下に、ひとつずつ追加ボタンのついた「おすすめ」。",
+        "pt-BR": "A tela de baixo do Próximo jogo: Sua lista com três jogos em ordem, e embaixo Ideias com um botão para adicionar cada uma.",
+        "zh-CN": "“接下来玩”的下屏：“你的清单”按顺序列着三款游戏，下面是“推荐”，每款都有加入按钮。"
       }
     },
     {
@@ -679,55 +725,55 @@
       "from": "stats/guide/journal-top.png", "test": ["*StatsShot.guidePictures"],
       "title": { "en": "The Journal", "ar": "اليوميات", "es": "El Diario", "fr": "Le Journal", "ja": "日記", "pt-BR": "O Diário", "zh-CN": "日记" },
       "alt": {
-        "en": "The Journal on the top screen: Thursday, December 24, \"1 h 20 min, 3 games.\", and the day's three sessions in a row with their times.",
-        "ar": "اليوميات على الشاشة العلوية: الخميس 24 ديسمبر، ساعة و20 دقيقة في 3 ألعاب، وجلسات اليوم الثلاث في صف مع أوقاتها.",
-        "es": "El Diario en la pantalla superior: jueves 24 de diciembre, 1 h 20 min en 3 juegos, y las tres sesiones del día en una fila con sus horas.",
-        "fr": "Le Journal sur l’écran du haut : jeudi 24 décembre, 1 h 20 min sur 3 jeux, et les trois sessions du jour en rangée avec leurs heures.",
-        "ja": "上画面の日記。12月24日木曜日、3本で1時間20分。その日の3回のプレイが時刻つきで並びます。",
-        "pt-BR": "O Diário na tela de cima: quinta-feira, 24 de dezembro, 1 h 20 min em 3 jogos, e as três sessões do dia numa fileira com os horários.",
-        "zh-CN": "上屏的日记：12 月 24 日星期四，3 款游戏共 1 小时 20 分钟，当天的三次游玩带着时间排成一排。"
+        "en": "The Journal on the top screen: December as a calendar whose played days wear their games' covers, the 24th highlighted, and beside it 22 h, 17 days played and the most played game.",
+        "ar": "اليوميات على الشاشة العلوية: شهر ديسمبر تقويمًا، وعلى كل يوم لعبت فيه غلاف لعبته، واليوم 24 محدّد، وبجانبه 22 ساعة و17 يومًا من اللعب واللعبة الأكثر لعبًا.",
+        "es": "El Diario en la pantalla superior: diciembre como un calendario cuyos días jugados llevan la carátula de sus juegos, el 24 resaltado, y al lado 22 h, 17 días jugados y el juego más jugado.",
+        "fr": "Le Journal sur l’écran du haut : décembre en calendrier dont les jours joués portent la jaquette de leurs jeux, le 24 en surbrillance, et à côté 22 h, 17 jours joués et le jeu le plus joué.",
+        "ja": "上画面の日記。12月のカレンダーで、遊んだ日にはそのゲームのカバーがつき、24日が選ばれています。横には22時間、遊んだ17日、いちばん遊んだゲーム。",
+        "pt-BR": "O Diário na tela de cima: dezembro como um calendário em que os dias jogados levam a capa dos jogos, o dia 24 destacado, e ao lado 22 h, 17 dias jogados e o jogo mais jogado.",
+        "zh-CN": "上屏的日记：12 月的日历，玩过的日子带着游戏的封面，24 日被选中，旁边是 22 小时、17 天和玩得最多的游戏。"
       }
     },
     {
       "file": "guide/journal-bottom.webp", "page": "stats", "screen": "bottom", "lang": ["en"],
       "from": "stats/guide/journal-bottom.png", "test": ["*StatsShot.guidePictures"],
-      "title": { "en": "The month on the bottom screen", "ar": "الشهر على الشاشة السفلية", "es": "El mes en la pantalla inferior", "fr": "Le mois sur l’écran du bas", "ja": "下画面のひと月", "pt-BR": "O mês na tela de baixo", "zh-CN": "下屏的月份" },
+      "title": { "en": "The day on the bottom screen", "ar": "اليوم على الشاشة السفلية", "es": "El día en la pantalla inferior", "fr": "Le jour sur l’écran du bas", "ja": "下画面の1日", "pt-BR": "O dia na tela de baixo", "zh-CN": "下屏的这一天" },
       "alt": {
-        "en": "The bottom screen of the Journal: December as a calendar whose played days wear their games' art, the 24th highlighted, and that day's three sessions below.",
-        "ar": "الشاشة السفلية في اليوميات: شهر ديسمبر تقويمًا، وعلى كل يوم لعبت فيه صورة لعبته، واليوم 24 محدّد، وتحته جلسات ذلك اليوم الثلاث.",
-        "es": "La pantalla inferior del Diario: diciembre como un calendario cuyos días jugados llevan la imagen de sus juegos, el 24 resaltado, y debajo las tres sesiones de ese día.",
-        "fr": "L’écran du bas du Journal : décembre en calendrier dont les jours joués portent l’image de leurs jeux, le 24 en surbrillance, et dessous les trois sessions de ce jour.",
-        "ja": "日記の下画面。12月のカレンダーで、遊んだ日にはそのゲームのアートがつき、24日が選ばれています。下にはその日の3回のプレイ。",
-        "pt-BR": "A tela de baixo do Diário: dezembro como um calendário em que os dias jogados levam a arte dos jogos, o dia 24 destacado, e embaixo as três sessões desse dia.",
-        "zh-CN": "日记的下屏：12 月的日历，玩过的日子带着游戏的画面，24 日被选中，下面是当天的三次游玩。"
+        "en": "The bottom screen of the Journal: the week on top, then Thursday, December 24, 1 h 20 min in 3 games, its three sessions with their times, and Add a note.",
+        "ar": "الشاشة السفلية في اليوميات: الأسبوع في الأعلى، ثم الخميس 24 ديسمبر، ساعة و20 دقيقة في 3 ألعاب، وجلساته الثلاث مع أوقاتها، وإضافة ملاحظة.",
+        "es": "La pantalla inferior del Diario: la semana arriba, luego el jueves 24 de diciembre, 1 h 20 min en 3 juegos, sus tres sesiones con sus horas, y el botón para agregar una nota.",
+        "fr": "L’écran du bas du Journal : la semaine en haut, puis jeudi 24 décembre, 1 h 20 min sur 3 jeux, ses trois sessions avec leurs heures, et de quoi ajouter une note.",
+        "ja": "日記の下画面。上に1週間、その下に12月24日木曜日、3本で1時間20分。3回のプレイが時刻つきで並び、最後にメモの追加。",
+        "pt-BR": "A tela de baixo do Diário: a semana no alto, depois quinta-feira, 24 de dezembro, 1 h 20 min em 3 jogos, as três sessões com os horários, e o botão para adicionar uma nota.",
+        "zh-CN": "日记的下屏：上方是这一周，下面是 12 月 24 日星期四，3 款游戏共 1 小时 20 分钟，三次游玩带着时间，最后是添加笔记。"
       }
     },
     {
       "file": "guide/trophies.webp", "page": "stats", "screen": "top", "lang": ["en"],
-      "from": "stats/guide/trophies-top.png", "test": ["*StatsShot.guidePictures"],
+      "from": "trophies/guide/trophies-top.png", "test": ["*TrophiesShot.english"],
       "title": { "en": "Trophies", "ar": "الجوائز", "es": "Trofeos", "fr": "Trophées", "ja": "トロフィー", "pt-BR": "Troféus", "zh-CN": "奖杯" },
       "alt": {
-        "en": "The Trophies page: Week on, a silver trophy within reach, \"Play 7 days in a row\" with a bar at 6 of 7, its medal large beside it and a row of medals below.",
-        "ar": "صفحة الجوائز: «أسبوع بلا انقطاع»، جائزة فضية في متناولك، «العب 7 أيام متتالية» مع شريط عند 6 من 7، وميداليتها كبيرة بجانبها وصف من الميداليات تحتها.",
-        "es": "La página de Trofeos: un trofeo de plata al alcance, jugar 7 días seguidos, con una barra en 6 de 7, su medalla grande al lado y una fila de medallas debajo.",
-        "fr": "La page Trophées : un trophée d’argent à portée, jouer 7 jours de suite, avec une barre à 6 sur 7, sa médaille en grand à côté et une rangée de médailles dessous.",
-        "ja": "トロフィーのページ。もうすぐ取れる銀のトロフィー「7日続けて遊ぶ」、7のうち6まで進んだバー、横に大きなメダル、下にメダルの列。",
-        "pt-BR": "A página de Troféus: um troféu de prata ao alcance, jogar 7 dias seguidos, com uma barra em 6 de 7, a medalha grande ao lado e uma fileira de medalhas embaixo.",
-        "zh-CN": "奖杯页面：一个快要拿到的银奖杯“连续玩 7 天”，进度条到了 7 天里的 6 天，旁边是它的大奖章，下面是一排奖章。"
+        "en": "The Trophies page: Coral Quest on the tall shelf with 12 of 30 earned, its badges in color and the rest in gray, the picked one large beside them, and the shelves of two more games below.",
+        "ar": "صفحة الجوائز: لعبة Coral Quest على الرف الطويل وفيها 12 من 30، شاراتها التي حصلت عليها بالألوان والباقي بالرمادي، والجائزة المختارة كبيرة بجانبها، وتحتها رفّا لعبتين أخريين.",
+        "es": "La página de Trofeos: Coral Quest en el estante alto, con 12 de 30 ganados, sus insignias en color y el resto en gris, la elegida en grande al lado y los estantes de otros dos juegos debajo.",
+        "fr": "La page Trophées : Coral Quest sur la grande étagère, 12 sur 30 gagnés, ses badges en couleur et les autres en gris, celui qui est choisi en grand à côté, et les étagères de deux autres jeux dessous.",
+        "ja": "トロフィーのページ。背の高い棚にCoral Quest、30個のうち12個を獲得。獲得したバッジはカラー、残りはグレーで、選んだものが横に大きく出ています。下にはほかの2本のゲームの棚。",
+        "pt-BR": "A página de Troféus: Coral Quest na prateleira alta, com 12 de 30 ganhos, os emblemas em cores e o resto em cinza, o escolhido grande ao lado e as prateleiras de outros dois jogos embaixo.",
+        "zh-CN": "奖杯页面：高的一层是 Coral Quest，30 个已获得 12 个，拿到的徽章是彩色的，其余是灰色的，选中的那个放大显示在旁边，下面是另外两款游戏的架子。"
       }
     },
     {
       "file": "guide/trophies-bottom.webp", "page": "stats", "screen": "bottom", "lang": ["en"],
-      "from": "stats/guide/trophies-bottom.png", "test": ["*StatsShot.guidePictures"],
+      "from": "trophies/guide/trophies-bottom.png", "test": ["*TrophiesShot.english"],
       "title": { "en": "The list on the bottom screen", "ar": "القائمة على الشاشة السفلية", "es": "La lista en la pantalla inferior", "fr": "La liste sur l’écran du bas", "ja": "下画面の一覧", "pt-BR": "A lista na tela de baixo", "zh-CN": "下屏的列表" },
       "alt": {
-        "en": "The bottom screen of Trophies: the filters Closest, All, Locked, Can be missed and Finished, the sources, and the list with Week on highlighted and what is left for each.",
-        "ar": "الشاشة السفلية في الجوائز: عوامل التصفية الأقرب والكل والمقفلة وقد تفوتك وأنهيتها، والمصادر، والقائمة وفيها «أسبوع بلا انقطاع» محدّدة وما بقي لكل جائزة.",
-        "es": "La pantalla inferior de Trofeos: los filtros, las fuentes y la lista, con el trofeo de los 7 días resaltado y lo que falta para cada uno.",
-        "fr": "L’écran du bas des Trophées : les filtres, les sources et la liste, le trophée des 7 jours en surbrillance et ce qu’il reste pour chacun.",
-        "ja": "トロフィーの下画面。絞り込み、取得元、そして一覧。7日のトロフィーが選ばれていて、それぞれの残りが出ています。",
-        "pt-BR": "A tela de baixo dos Troféus: os filtros, as fontes e a lista, com o troféu dos 7 dias destacado e o que falta para cada um.",
-        "zh-CN": "奖杯的下屏：筛选、来源和列表，“连续玩 7 天”被选中，每个奖杯还差多少都写在上面。"
+        "en": "The bottom screen of Trophies: Coral Quest, the tabs Closest, All, Can be missed and Earned, and its list with First light open: what to do, how many players have it and its points.",
+        "ar": "الشاشة السفلية في الجوائز: لعبة Coral Quest، وعلامات التبويب «الأقرب» و«الكل» و«قد تفوتك» و«حصلت عليها»، والقائمة وفيها جائزة مفتوحة: ما المطلوب، ونسبة من حصلوا عليها، ونقاطها.",
+        "es": "La pantalla inferior de Trofeos: Coral Quest, las pestañas Más cerca, Todos, Se pueden perder y Ganado, y la lista con un trofeo abierto: qué hay que hacer, cuántos jugadores lo tienen y sus puntos.",
+        "fr": "L’écran du bas des Trophées : Coral Quest, les onglets Plus proches, Tous, Peut se rater et Gagné, et la liste avec un trophée ouvert : ce qu’il faut faire, combien de joueurs l’ont et ses points.",
+        "ja": "トロフィーの下画面。Coral Questと、「近い順」「すべて」「取り逃し注意」「獲得済み」のタブ。一覧では1つが開き、やること、持っているプレイヤーの割合、ポイントが出ています。",
+        "pt-BR": "A tela de baixo dos Troféus: Coral Quest, as abas Mais perto, Todos, Dá para perder e Ganho, e a lista com um troféu aberto: o que fazer, quantos jogadores têm e os pontos.",
+        "zh-CN": "奖杯的下屏：Coral Quest，“最接近”“全部”“可能错过”“已获得”四个标签，列表里展开了一个奖杯：要做什么、多少玩家已获得，以及它的点数。"
       }
     },
     {
@@ -735,13 +781,13 @@
       "from": "stats/guide/stats-top.png", "test": ["*StatsShot.guidePictures"],
       "title": { "en": "Stats", "ar": "الإحصاءات", "es": "Estadísticas", "fr": "Stats", "ja": "記録", "pt-BR": "Estatísticas", "zh-CN": "统计" },
       "alt": {
-        "en": "Stats on the top screen: Your week, \"6 h 20 min across 4 games. Coral Quest most of all.\", and four hills with their names and times, the tallest for Coral Quest at 3 h.",
-        "ar": "الإحصاءات على الشاشة العلوية: «أسبوعك»، «6 ساعات و20 د في 4 ألعاب. Coral Quest في المقدّمة.»، وأربعة تلال بأسمائها وأوقاتها، أعلاها Coral Quest بثلاث ساعات.",
-        "es": "Estadísticas en la pantalla superior: tu semana, 6 h 20 min en 4 juegos con Coral Quest a la cabeza, y cuatro colinas con sus nombres y tiempos, la más alta para Coral Quest con 3 h.",
-        "fr": "Les Stats sur l’écran du haut : ta semaine, 6 h 20 min sur 4 jeux avec Coral Quest en tête, et quatre collines avec leurs noms et leurs temps, la plus haute pour Coral Quest avec 3 h.",
-        "ja": "上画面の記録。今週は4本で6時間20分、いちばんは Coral Quest。名前と時間のついた丘が4つあり、いちばん高いのが3時間の Coral Quest です。",
-        "pt-BR": "Estatísticas na tela de cima: a sua semana, 6 h 20 min em 4 jogos com Coral Quest na frente, e quatro morros com nomes e tempos, o mais alto de Coral Quest com 3 h.",
-        "zh-CN": "上屏的统计：你的本周，4 款游戏共 6 小时 20 分钟，Coral Quest 领先；四座山各带名字和时长，最高的是 3 小时的 Coral Quest。"
+        "en": "Stats on the top screen: This week, 6 h 20 min, 2 h 10 min more than last week, the four games with their times, and a mountain for each day played, banded by game.",
+        "ar": "الإحصاءات على الشاشة العلوية: هذا الأسبوع، 6 ساعات و20 د، ساعتان و10 د أكثر من الأسبوع الماضي، والألعاب الأربع بأوقاتها، وجبل لكل يوم لعب مقسّم حسب اللعبة.",
+        "es": "Estadísticas en la pantalla superior: esta semana, 6 h 20 min, 2 h 10 min más que la semana pasada, los cuatro juegos con sus tiempos y una montaña por cada día jugado, dividida por juegos.",
+        "fr": "Les Stats sur l’écran du haut : cette semaine, 6 h 20 min, 2 h 10 min de plus que la semaine dernière, les quatre jeux avec leurs temps, et une montagne par jour de jeu, divisée par jeu.",
+        "ja": "上画面の記録。今週は6時間20分で先週より2時間10分多く、4本のゲームとその時間、遊んだ日ごとにゲームで色分けされた山が並びます。",
+        "pt-BR": "Estatísticas na tela de cima: esta semana, 6 h 20 min, 2 h 10 min a mais que na semana passada, os quatro jogos com os tempos, e uma montanha para cada dia jogado, dividida por jogo.",
+        "zh-CN": "上屏的统计：本周 6 小时 20 分钟，比上周多 2 小时 10 分钟；四款游戏各带时长，玩过的每一天是一座按游戏分色的山。"
       }
     },
     {
@@ -749,13 +795,13 @@
       "from": "stats/guide/stats-bottom.png", "test": ["*StatsShot.guidePictures"],
       "title": { "en": "The games on the bottom screen", "ar": "الألعاب على الشاشة السفلية", "es": "Los juegos en la pantalla inferior", "fr": "Les jeux sur l’écran du bas", "ja": "下画面のゲーム", "pt-BR": "Os jogos na tela de baixo", "zh-CN": "下屏的游戏" },
       "alt": {
-        "en": "The bottom screen of Stats: the tabs This week, This month, This year and Library, the four games with a bar, their time and sessions, and the cards Longest sitting and You play most.",
-        "ar": "الشاشة السفلية في الإحصاءات: تبويبات هذا الأسبوع وهذا الشهر وهذا العام والمكتبة، والألعاب الأربع بشريط ووقت وجلسات لكل منها، وبطاقتا «أطول جلسة» و«أكثر ما تلعب».",
-        "es": "La pantalla inferior de Estadísticas: las pestañas Esta semana, Este mes, Este año y Biblioteca, los cuatro juegos con una barra, su tiempo y sus sesiones, y las tarjetas de la sesión más larga y de cuándo juegas más.",
-        "fr": "L’écran du bas des Stats : les onglets Cette semaine, Ce mois-ci, Cette année et Bibliothèque, les quatre jeux avec une barre, leur temps et leurs sessions, et les cartes de la plus longue session et du moment où tu joues surtout.",
-        "ja": "記録の下画面。今週、今月、今年、ライブラリのタブ、4本のゲームそれぞれのバーと時間と回数、いちばん長い1回とよく遊ぶ時間帯のカード。",
-        "pt-BR": "A tela de baixo das Estatísticas: as abas Esta semana, Este mês, Este ano e Biblioteca, os quatro jogos com uma barra, o tempo e as sessões, e os cartões da sessão mais longa e de quando você mais joga.",
-        "zh-CN": "统计的下屏：本周、本月、今年和游戏库四个标签，四款游戏各有一条进度条、时长和次数，还有最长一次和最常游玩时段两张卡片。"
+        "en": "The bottom screen of Stats: Week, Month and Year, Dec 21 to 27, the four games with a bar, their time and how it changed, and the cards Longest sitting and You play most.",
+        "ar": "الشاشة السفلية في الإحصاءات: أسبوع وشهر وسنة، والألعاب الأربع بشريط ووقت وتغيّر لكل منها، وبطاقتا «أطول جلسة» و«أكثر ما تلعب».",
+        "es": "La pantalla inferior de Estadísticas: Semana, Mes y Año, los cuatro juegos con una barra, su tiempo y cuánto cambió, y las tarjetas de la sesión más larga y del momento en que más juegas.",
+        "fr": "L’écran du bas des Stats : Semaine, Mois et Année, les quatre jeux avec une barre, leur temps et son évolution, et les cartes de la plus longue session et du moment où tu joues le plus.",
+        "ja": "記録の下画面。週、月、年、4本のゲームそれぞれのバーと時間と増減、いちばん長い1回とよく遊ぶ時間のカード。",
+        "pt-BR": "A tela de baixo das Estatísticas: Semana, Mês e Ano, os quatro jogos com uma barra, o tempo e quanto mudou, e os cartões da sessão mais longa e de quando você mais joga.",
+        "zh-CN": "统计的下屏：周、月、年，四款游戏各有一条进度条、时长和增减，还有最长一次和最常游玩的时段两张卡片。"
       }
     },
     {
@@ -819,13 +865,13 @@
       "from": "cover-shape/all-square-{lang}.png", "test": ["*CoverShapeShot.everySystemSquare", "*CoverShapeShot.everySystemArabic"],
       "title": { "en": "Cover shape (an illustration)", "ar": "شكل الغلاف (صورة توضيحية)", "es": "Forma de la portada (ilustración)", "fr": "Forme des jaquettes (illustration)", "ja": "パッケージの形（イメージ）", "pt-BR": "Formato da capa (ilustração)", "zh-CN": "封面形状（示意图）" },
       "alt": {
-        "en": "Cover shape on the scrape screen: three cards, As the box, Square and Tall, each with the same three covers drawn in that shape, Square chosen and ticked, and under them Redo covers in this shape with 16 covers.",
-        "ar": "«شكل الغلاف» في شاشة جلب الصور: ثلاث بطاقات، «كالعلبة» و«مربّع» و«طولي»، في كل منها الأغلفة الثلاثة نفسها مرسومة بذلك الشكل، و«مربّع» مختار وعليه علامة، وتحتها «جلب الأغلفة بهذا الشكل» مع 16 غلافًا.",
-        "es": "Forma de la portada en la pantalla de escrapeo: tres tarjetas, Como la caja, Cuadrada y Vertical, cada una con las mismas tres portadas dibujadas con esa forma, Cuadrada elegida y marcada, y debajo Rehacer portadas con esta forma con 16 portadas.",
-        "fr": "Forme des jaquettes sur l’écran de scraping : trois cartes, Comme la boîte, Carrée et Verticale, chacune avec les trois mêmes jaquettes dessinées à cette forme, Carrée choisie et cochée, et en dessous Refaire les jaquettes à cette forme avec 16 jaquettes.",
-        "ja": "情報取得の画面の「パッケージの形」：「箱のまま」「正方形」「縦長」の3枚のカードに、同じ3つのパッケージがそれぞれの形で描かれています。「正方形」が選ばれてチェックが付き、その下に「この形で取り直す」と16枚の表示。",
-        "pt-BR": "Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Refazer capas neste formato com 16 capas.",
-        "zh-CN": "刮削页面上的“封面形状”：“同包装盒”“正方形”“竖版”三张卡片，各用自己的形状画着同样的三张封面，“正方形”被选中并打了勾；下面是“按此形状重新获取封面”，标着 16 张。"
+        "en": "Cover shape on the scrape screen: three cards, As the box, Square and Tall, each with the same three covers drawn in that shape, Square chosen and ticked, and under them Cover style.",
+        "ar": "«شكل الغلاف» في شاشة جلب الصور: ثلاث بطاقات، «كالعلبة» و«مربّع» و«طولي»، في كل منها الأغلفة الثلاثة نفسها مرسومة بذلك الشكل، و«مربّع» مختار وعليه علامة، وتحتها «أسلوب الغلاف».",
+        "es": "Forma de la portada en la pantalla de escrapeo: tres tarjetas, Como la caja, Cuadrada y Vertical, cada una con las mismas tres portadas dibujadas con esa forma, Cuadrada elegida y marcada, y debajo Estilo de la portada.",
+        "fr": "Forme des jaquettes sur l’écran de scraping : trois cartes, Comme la boîte, Carrée et Verticale, chacune avec les trois mêmes jaquettes dessinées à cette forme, Carrée choisie et cochée, et en dessous Style des jaquettes.",
+        "ja": "情報取得の画面の「パッケージの形」：「箱のまま」「正方形」「縦長」の3枚のカードに、同じ3つのパッケージがそれぞれの形で描かれています。「正方形」が選ばれてチェックが付き、その下に「パッケージのスタイル」。",
+        "pt-BR": "Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Estilo da capa.",
+        "zh-CN": "刮削页面上的“封面形状”：“同包装盒”“正方形”“竖版”三张卡片，各用自己的形状画着同样的三张封面，“正方形”被选中并打了勾；下面是“封面风格”。"
       }
     },
     {

@@ -191,13 +191,15 @@ object ScreenRoles {
  */
 object ControlsGuard {
     const val GRACE_MS = 700L
+    /** The longest a loaded home is waited for that shows nothing to focus yet; after it the controls come back whatever the reason. */
+    const val LAID_OUT_MS = 15_000L
 
     enum class Fix {
         /** Fine now (the focus arrived, or the library isn't on the bottom screen any more). */
         None,
         /** No library and nothing loading it: load it (its splash has nothing to focus). */
         Load,
-        /** Still loading: the library takes the focus by itself once it shows. */
+        /** Still loading, or loaded with nothing drawn yet: the library takes the focus by itself once it shows. */
         Wait,
         /** The library's home screen is there but the bottom screen can't hold the controls: swap back. */
         SwapBack,
@@ -206,11 +208,13 @@ object ControlsGuard {
     /**
      * [onHome]: the library shows its home screen, which always has something to focus. Another screen may have
      * nothing to focus (B, which never goes through the bottom screen, still leads home), so it isn't swapped away.
+     * [laidOut]: something has been there for [GRACE_MS]. The games are loaded before the first tile is there, on a slow
+     * start by a good while, and a swap is kept: it must not come from looking too early.
      */
-    fun decide(libraryOnBottom: Boolean, focused: Boolean, libraryLoaded: Boolean, scanning: Boolean, onHome: Boolean): Fix = when {
+    fun decide(libraryOnBottom: Boolean, focused: Boolean, libraryLoaded: Boolean, scanning: Boolean, onHome: Boolean, laidOut: Boolean): Fix = when {
         !libraryOnBottom || focused -> Fix.None
         !libraryLoaded -> if (scanning) Fix.Wait else Fix.Load
-        onHome -> Fix.SwapBack
+        onHome -> if (laidOut) Fix.SwapBack else Fix.Wait
         else -> Fix.None
     }
 }

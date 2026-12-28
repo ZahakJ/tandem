@@ -135,11 +135,15 @@ class SaveRandomTest {
         return "seed $seed: asked $asked, moved $moved, failed $failed, made ${w.made.size}, answered for ${held.size}, resets asked about $resets" to held.size
     }
 
+    /** Every life has a world of its own, so they are lived side by side; the answers come back in order. */
+    private fun lives(seeds: List<Long>, live: (Long) -> Pair<String, Int>): List<Pair<String, Int>> =
+        seeds.parallelStream().map(live).toList()
+
     @Test fun aLongMadeUpLifeLosesNoSave() {
         // What each life held is printed, so a run in which almost nothing happened shows.
         val seeds = System.getProperty("tandem.saves.seeds")?.split(",")?.map { it.trim().toLong() } ?: (1L..24L).toList()
         var checked = 0
-        for (seed in seeds) run(seed, 1500).let { (said, n) -> println(said); checked += n }
+        for ((said, n) in lives(seeds) { run(it, 1500) }) { println(said); checked += n }
         println("saves answered for in all: $checked")
     }
 
@@ -147,7 +151,7 @@ class SaveRandomTest {
         // The same life, but a device syncs right after most plays: most saves made reach the PC and must stay readable.
         val seeds = System.getProperty("tandem.saves.seeds")?.split(",")?.map { it.trim().toLong() } ?: (1L..24L).toList()
         var checked = 0
-        for (seed in seeds) run(seed, 3000, often = true).let { (said, n) -> println("often, $said"); checked += n }
+        for ((said, n) in lives(seeds) { run(it, 3000, often = true) }) { println("often, $said"); checked += n }
         println("often, saves answered for in all: $checked")
         assertTrue("most saves made must count: $checked", checked > 100L * seeds.size)
     }

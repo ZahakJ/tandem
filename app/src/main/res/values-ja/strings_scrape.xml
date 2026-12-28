@@ -34,7 +34,6 @@
     <string name="scrape_mode_refresh_detail">すべてもう一度取得して差し替え。自分で選んだり直したりしたものはそのまま</string>
     <string name="scrape_mode_line">%1$s：%2$s</string>
 
-    <string name="scrape_source_libretro">libretroのサムネイル</string>
     <string name="scrape_source_ss_gives">ファイルそのものと照合：パッケージ、ロゴ、ファンアート、スクリーンショット、動画、ゲーム情報</string>
     <string name="scrape_source_lb_gives">この端末に置く大きな無料ゲームデータベース：パッケージ、ロゴ、ファンアート、スクリーンショット、ゲーム情報</string>
     <string name="scrape_source_igdb_gives">Twitchのゲームデータベース：パッケージ、アートワーク、スクリーンショット、ゲーム情報。新しめのゲームに強い</string>

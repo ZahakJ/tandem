@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">Experimente visuais novos: da comunidade, de um amigo ou do próprio Tandem.</string>
     <string name="discover_empty_title">Visuais do Tandem</string>
-    <string name="discover_empty_note">A galeria da comunidade ainda está enchendo. Enquanto isso, experimente um destes: o A veste, o A de novo tira.</string>
+    <string name="discover_empty_note">O A veste. O A de novo tira.</string>
     <string name="discover_starter_kind">Feito pelo Tandem · experimente</string>
     <string name="discover_starter_worn">Vestindo agora · A de novo para tirar</string>
     <string name="discover_starter_try">O A aplica na hora, nas duas telas. Aperte o A nele de novo para voltar a como era; escolha outra coisa e ele fica.</string>

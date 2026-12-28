@@ -189,7 +189,7 @@ object Presets {
         look {
             it.copy(
                 homeLayout = "list", gameViews = emptyMap(), motion = AnimationStyle.Minimal.id, highlight = HighlightStyle.Outline.id,
-                music = false, splash = false, cornerHints = false, dockStyle = "minimal", dockAutoHide = true,
+                music = false, splash = false, dockStyle = "minimal", dockAutoHide = true,
             )
         }
         WidgetStore.update { it.copy(homeEnabled = false) }

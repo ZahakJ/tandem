@@ -273,7 +273,7 @@
     <string name="settings_search_box">⌕ Search settings</string>
     <string name="settings_search_results">Results</string>
     <string name="settings_search_go">Go there</string>
-    <string name="settings_search_keys">Keys</string>
+    <string name="settings_search_keys">Keyboard</string>
     <!-- Over the results before anything is typed. -->
     <string name="settings_search_popular">Popular</string>
     <plurals name="settings_search_found">
@@ -354,7 +354,7 @@
     <!-- Title of the popup after saving a bug report. -->
     <string name="settings_report_saved">Bug report ready</string>
     <!-- Popup text: %1$s is where the file is, like ROMs/tandem/reports/tandem-report-20261126-101500.zip. -->
-    <string name="settings_report_saved_detail">It has your device, settings, systems and Tandem\'s log, without keys, logins, or game and file names. Nothing is sent unless you share it.</string>
+    <string name="settings_report_saved_detail">It has your device, settings, systems, Tandem\'s log and its last crashes, without keys, logins, or game and file names. Nothing is sent unless you share it.</string>
     <!-- Button and share sheet title: share the bug report. Keep short. -->
     <string name="settings_report_share">Share…</string>
     <!-- Toast: no app could take the shared report. -->

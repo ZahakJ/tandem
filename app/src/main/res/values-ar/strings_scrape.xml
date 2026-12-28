@@ -34,7 +34,6 @@
     <string name="scrape_mode_refresh_detail">يجلب كل شيء من جديد ويستبدله، إلا ما اخترته أو عدّلته بنفسك</string>
     <string name="scrape_mode_line">%1$s: %2$s</string>
 
-    <string name="scrape_source_libretro">مصغّرات libretro</string>
     <string name="scrape_source_ss_gives">يطابق الملف نفسه: أغلفة، وشعارات، وفن المعجبين، ولقطات شاشة، وفيديوهات، وتفاصيل</string>
     <string name="scrape_source_lb_gives">قاعدة بيانات ألعاب كبيرة ومجانية، محفوظة على هذا الجهاز: أغلفة، وشعارات، وفن المعجبين، ولقطات شاشة، وتفاصيل</string>
     <string name="scrape_source_igdb_gives">قاعدة بيانات الألعاب من Twitch: أغلفة، وصور فنية، ولقطات شاشة، وتفاصيل، رائعة للألعاب الأحدث</string>

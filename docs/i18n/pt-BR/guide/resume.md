@@ -54,7 +54,7 @@ O Tandem inicia um pequeno ajudante próprio, que só faz uma lista fixa de cois
 
 O Retomar é o principal motivo, mas, com o Shizuku rodando ou o acesso do próprio portátil ativado, outros recursos também o usam. Sem ele, cada um simplesmente fica indisponível (a configuração diz **Requer acesso ao dispositivo**), e o resto funciona.
 
-| Recurso | Sem o Shizuku |
+| Recurso | Sem o acesso ao dispositivo |
 | --- | --- |
 | [Retomar](#what-resume-does), o selo **● Em execução**, o seletor de jogos | Os jogos começam do zero |
 | **Fechar o jogo anterior**, **Perguntar antes de fechar**, **Fechar jogo** no companheiro | O Tandem nunca fecha jogos |
@@ -67,7 +67,7 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando ou o acesso do próp
 | Blocos de Wi-Fi, Bluetooth e modo avião alternados na hora nas configurações rápidas | Os blocos abrem a tela do Android |
 | Dar a si mesmo o acesso a notificações e ao Não perturbe | Você permite nas configurações do Android |
 | Instalar uma atualização do Tandem sem perguntar | O Android pede confirmação |
-| Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** | O Tandem não consegue se conceder |
+| Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** (precisa do Shizuku) | O Tandem não consegue se conceder |
 | [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
 | O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
 | **Jogos ocultos offline** ([modo privado](privacy.md#private-mode)) | Indisponível |
@@ -119,7 +119,7 @@ Antes de fechar um jogo que ele abriu, o Tandem pergunta. Se um jogo aberto por 
 | **Cancelar** (<kbd>B</kbd>) | Volta à biblioteca. |
 | **Não perguntar de novo** (<kbd>Y</kbd>) | Para de perguntar. Nada é fechado desta vez; aperte <kbd>A</kbd> de novo para iniciar. |
 
-Isso vale em qualquer lugar onde você inicia um jogo: grades, busca, coleções, Próximos, o painel do Start, o seletor de jogos e widgets. **Configurações › Jogando › Jogando › Perguntar antes de fechar** traz a pergunta de volta ou a desliga.
+Isso vale em qualquer lugar onde você inicia um jogo: grades, busca, coleções, Próximo jogo, o painel do Start, o seletor de jogos e widgets. **Configurações › Jogando › Jogando › Perguntar antes de fechar** traz a pergunta de volta ou a desliga.
 
 <details>
 <summary>Quando o Tandem fecha sem perguntar</summary>

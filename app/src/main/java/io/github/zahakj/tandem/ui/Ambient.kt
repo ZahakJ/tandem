@@ -33,6 +33,7 @@ import io.github.zahakj.tandem.Screensaver
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
+import io.github.zahakj.tandem.ui.setup.Setup
 
 /*
  * One clock for all ambient, decorative motion (floating titles, drifting backdrops, Ken Burns art, folder sheens,
@@ -200,9 +201,9 @@ object Ambient {
      */
     var livePreview by mutableStateOf(false)
 
-    /** Popups, panels and the launch animation cover the screens: nothing behind them needs to move. */
+    /** Popups, panels, a still place over both ([PlaceCover]) and the launch animation cover the screens: nothing behind them needs to move. */
     val covered: Boolean
-        get() = !Screensaver.active && (Nav.overlayOpen || Layers.top != null) && !livePreview
+        get() = !Screensaver.active && (Nav.overlayOpen || Layers.top != null || PlaceCover.still) && !livePreview && !Setup.open
 
     private fun schedule() {
         // Never queued twice (a wake-up and a new watcher at the same time would otherwise double the loop).

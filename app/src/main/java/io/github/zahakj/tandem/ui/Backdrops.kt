@@ -338,16 +338,17 @@ private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean,
             // Measured once (ArtLights), so words straight on it (the idle clock) get the scrim and shadow it needs.
             // Counted while it is read (ArtLoads), so a fade to a new wallpaper waits for its picture.
             else -> {
+                val load = rememberArtLoad()
                 val picture = @Composable {
                     if (frame != null) {
                         val (w, h) = screenPx(slot)
                         FramedPicture(
                             file, frame, w, h, Modifier.fillMaxSize().then(rememberArtReport(file, remember(frame) { FrameAlign(frame) }, floor = true)),
-                            onLoading = { ArtLoads.begin() }, onShown = { ArtLoads.end(); shown() }, onError = { ArtLoads.end(); broke() },
+                            onLoading = { load.begin() }, onShown = { load.end(); shown() }, onError = { load.end(); broke() },
                         )
                     } else AsyncImage(
                         file, null, Modifier.fillMaxSize().then(rememberArtReport(file, floor = true)), contentScale = ContentScale.Crop,
-                        onLoading = { ArtLoads.begin() }, onSuccess = { ArtLoads.end(); shown() }, onError = { ArtLoads.end(); broke() },
+                        onLoading = { load.begin() }, onSuccess = { load.end(); shown() }, onError = { load.end(); broke() },
                     )
                 }
                 // A GIF moves, by the rules a video goes by: still while covered, inside Settings, resting, or with

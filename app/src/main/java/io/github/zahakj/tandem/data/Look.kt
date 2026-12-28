@@ -167,7 +167,6 @@ data class Look(
      */
     val homeRows: List<RowSpec> = emptyList(),
     val fullscreenFolders: Boolean = false,
-    val cornerHints: Boolean = false,
 
     // Bottom screen hero.
     /** Height of the hero banner in the details view, as a share of the screen. */
@@ -195,7 +194,7 @@ data class Look(
 
     /** Button prompt style: "tandem", "xbox", "playstation", "nintendo". */
     val prompts: String = "tandem",
-    /** How the everyday hints (search, swap, menu, zoom) say what a button does: "icons" or "words". */
+    /** How the everyday hints (search, swap, menu, zoom) say what a button does: "icons", or "words" (a sign only where a row has no room). */
     val hintStyle: String = "icons",
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,

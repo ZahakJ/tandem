@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_get_more">Buscar mais</string>
+    <string name="bottom_get_inside">O que tem dentro</string>
+    <string name="bottom_get_checked">Verificado. Nada muda até você escolher.</string>
+    <string name="bottom_get_stays">Seu setup continua em Meus setups. Você pode desfazer.</string>
+    <string name="bottom_get_undo">Você pode desfazer.</string>
+    <plurals name="bottom_get_own">
+        <item quantity="one">%1$d peça própria</item>
+        <item quantity="many">%1$d peças próprias</item>
+        <item quantity="other">%1$d peças próprias</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="one">%1$d peça ficou de fora</item>
+        <item quantity="many">%1$d peças ficaram de fora</item>
+        <item quantity="other">%1$d peças ficaram de fora</item>
+    </plurals>
+    <string name="bottom_get_lost_part">Algumas partes ficaram de fora</string>
+    <string name="bottom_get_newer">Feito em um Tandem mais novo</string>
+    <string name="bottom_get_update">Atualize o Tandem para ter tudo</string>
+    <string name="bottom_get_use">Usar</string>
+    <string name="bottom_get_use_all">Tudo</string>
+    <string name="bottom_get_use_piece">Na sua página</string>
+    <string name="bottom_get_look">Só o visual</string>
+    <string name="bottom_get_look_detail">Com minhas peças</string>
+    <string name="bottom_get_keep">Guardar</string>
+    <string name="bottom_get_keep_detail">Em Minhas coisas</string>
+    <string name="bottom_get_no">Agora não</string>
+    <string name="bottom_get_no_detail">Nada é guardado</string>
+    <string name="bottom_get_no_change">Nada muda</string>
+    <string name="bottom_get_had">Você já tem este</string>
+    <string name="bottom_get_on">%1$s está em uso</string>
+    <string name="bottom_get_kept">%1$s está em Minhas coisas</string>
+    <string name="bottom_get_full">Guardada em Minhas coisas. Nenhuma página tem espaço.</string>
+    <string name="bottom_get_no_backup">Não deu para fazer o backup. Nada mudou.</string>
+    <string name="bottom_get_one">Só aparece em uma segunda tela</string>
+    <string name="bottom_get_colours">Usar as cores</string>
+    <string name="bottom_get_colours_detail">No seu início</string>
+    <string name="bottom_get_colours_on">Cores de %1$s em uso</string>
+</resources>

@@ -100,4 +100,42 @@ class RedactTest {
         assertEquals("Not started ${Redactor.GAME}: NoEmulator", g.line("Not started gba/Pokemon Emerald (USA).gba: NoEmulator"))
         assertEquals("x marks the spot", g.line("x marks the spot"))
     }
+
+    private val crashes = Redactor(
+        secrets = listOf("sam_ra"), hidden = listOf("Secret Garden"), safeNames = listOf("ps2"),
+        games = listOf("ps2/Moon Hop (USA).iso", "Moon Hop (USA).iso"), titles = listOf("Moon Hop", "Moon Hop (USA)", "Ico", "Zelda"),
+    )
+
+    @Test fun aCrashNamesNoGame() {
+        fun out(s: String) = crashes.crash(s)
+        assertEquals("java.lang.IllegalArgumentException: Key \"/storage/emulated/0/ROMs/downloaded_media/ps2/icon/<name>.jpg\" was already used.",
+            out("java.lang.IllegalArgumentException: Key \"/storage/emulated/0/ROMs/downloaded_media/ps2/icon/Moon Hop (USA).jpg\" was already used."))
+        assertEquals("Key \"<game>\" was already used", out("Key \"ps2/Moon Hop (USA).iso\" was already used"))
+        assertEquals("Key \"<text>\" was already used", out("Key \"ps2/Gone Since (USA).iso\" was already used"))
+        assertEquals("Value '<text>' for sam: <secret>", out("Value 'Gone Since' for sam: sam_ra"))
+        // A title alone, with no quotes; not inside another word.
+        assertEquals("bad title <game>, <hidden game>, Unicode", out("bad title moon hop, Secret Garden, Unicode"))
+        assertEquals("no <game> here", out("no Ico here"))
+        assertEquals("open failed: /storage/<name>/<name>.iso", out("open failed: /storage/Sam/Moon.iso"))
+        assertEquals("from <email> at <ip>", out("from me@example.com at 10.0.0.7"))
+        // Words that only look like a line of code are cleaned like any other.
+        assertFalse(out("lost at Zelda(USA)").contains("Zelda"))
+        assertFalse(out("lost: at Zelda(USA)").contains("Zelda"))
+    }
+
+    @Test fun aCrashStillSaysWhereItWas() {
+        for (l in listOf(
+            "  at io.github.zahakj.tandem.data.Ico.zelda(Ico.kt:12)",
+            "  at io.github.zahakj.tandem.Shell\$\$ExternalSyntheticLambda12.invoke(Unknown Source:13)",
+            "11-26 12:30:45.126  1234  1234 E AndroidRuntime: \tat java.lang.Thread.run(Thread.java:1012)",
+        )) assertEquals(l, crashes.crash(l))
+    }
+
+    @Test fun manyGamesAreFoundInOnePass() {
+        val many = List(17_000) { "ps2/Made Up Game $it (USA).iso" }
+        val g = Redactor(games = many + many.map { it.substringAfter('/') })
+        val from = System.nanoTime()
+        repeat(3_000) { assertEquals("Not started ${Redactor.GAME}: x and ${Redactor.GAME}", g.line("Not started PS2/Made Up Game $it (USA).iso: x and Made Up Game 7 (USA).iso")) }
+        assertTrue("${(System.nanoTime() - from) / 1_000_000} ms", System.nanoTime() - from < 10_000_000_000)
+    }
 }

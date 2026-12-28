@@ -256,4 +256,27 @@
     <string name="whatsnew_0160_quiet_title">Le calme pendant la veille</string>
     <string name="whatsnew_0160_quiet_body">La musique, les horloges et les vidéos s\'arrêtent en veille. Nouveaux morceaux : Cloud, Lamp et Shore.</string>
     <string name="whatsnew_0160_quiet_short">Veille et musique</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">Un nouveau départ, à ta façon</string>
+    <string name="whatsnew_0170_setup_title">Un nouveau départ</string>
+    <string name="whatsnew_0170_setup_body">Un point de lumière ouvre Tandem, qui te pose ensuite une question à la fois.</string>
+    <string name="whatsnew_0170_setup_short">Nouveau départ</string>
+    <string name="whatsnew_0170_lower_title">Tes propres écrans du bas</string>
+    <string name="whatsnew_0170_lower_body">Avec deux écrans, crée les pages affichées sous ton jeu, ou choisis-en une toute prête.</string>
+    <string name="whatsnew_0170_lower_short">Écrans du bas</string>
+    <string name="whatsnew_0170_emu_title">Des émulateurs venus de leurs créateurs</string>
+    <string name="whatsnew_0170_emu_body">La plupart se téléchargent maintenant dans Tandem, chacun chez son créateur.</string>
+    <string name="whatsnew_0170_emu_short">Émulateurs</string>
+    <string name="whatsnew_0170_tools_title">Quatre outils à ta façon</string>
+    <string name="whatsnew_0170_tools_body">Trophées, Journal, Stats et À jouer ont de nouvelles dispositions : Y, puis Changer la disposition.</string>
+    <string name="whatsnew_0170_tools_short">Dispositions</string>
+    <string name="whatsnew_0170_savers_title">Cinq économiseurs d’écran</string>
+    <string name="whatsnew_0170_savers_body">Choisis-en un dans Paramètres › En jeu, ou laisse-le désactivé.</string>
+    <string name="whatsnew_0170_savers_short">Économiseurs</string>
+    <string name="whatsnew_0170_share_title">Partage ta configuration</string>
+    <string name="whatsnew_0170_share_body">Deux écrans ? Envoie tes pages du bas dans un fichier, et regarde ce qu’il contient avant de t’en servir.</string>
+    <string name="whatsnew_0170_share_short">Partage</string>
+    <string name="whatsnew_0170_artplace_title">Tes visuels où tu veux</string>
+    <string name="whatsnew_0170_artplace_body">Garde les visuels téléchargés sur la carte SD, avec tes jeux ou dans le dossier de ton choix.</string>
+    <string name="whatsnew_0170_artplace_short">Place des visuels</string>
 </resources>

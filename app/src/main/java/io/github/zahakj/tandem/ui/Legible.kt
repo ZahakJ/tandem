@@ -175,7 +175,7 @@ fun HelpLine(text: String, modifier: Modifier = Modifier, glyph: Glyph? = Glyph.
         }
     }
     if (on != null) Box(modifier) { inner() }
-    else Box(modifier.background(l.surface, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)) { inner() }
+    else Box(modifier.background(l.surface, BarShape).padding(horizontal = 12.dp, vertical = 6.dp)) { inner() }
 }
 
 /**
@@ -213,11 +213,12 @@ fun PromptCard(
     }
 }
 
-/** "L1 R1 Switch tab" beside a tab strip, on its own soft pill so it reads on any wallpaper. */
+/** "L1 R1 Switch tab" beside a tab strip, on its own soft pill so it reads on any wallpaper; or both together in the lower screen's row, and no pill here. */
 @Composable
 fun TabSwitchHint(label: String) {
+    if (!hintsHere() && label.isNotEmpty()) return PairHint("L1", "R1", label)
     val l = legible()
-    Row(Modifier.background(l.surface, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.background(l.surface, BarShape).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         ButtonHint("L1", "", l.muted)
         Spacer(Modifier.width(6.dp))
         ButtonHint("R1", label, l.muted)
@@ -473,7 +474,9 @@ fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center, floo
     androidx.compose.runtime.DisposableEffect(report) { ArtUnder.add(report); onDispose { ArtUnder.remove(report) } }
     val aspect = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val a = aspect.floatValue
-    androidx.compose.runtime.LaunchedEffect(model, a, alignment, rtl) {
+    // Measured again when another picture is saved at the same path.
+    val stamp = report.path?.let(Images::stampOf) ?: 0
+    androidx.compose.runtime.LaunchedEffect(model, stamp, a, alignment, rtl) {
         if (a <= 0f) return@LaunchedEffect
         // A wallpaper is measured at once and counted with the pictures a fade of the whole look waits for (ArtLoads):
         // what is read against it (the icon grid's strip) is decided before the wallpaper shows.
@@ -522,6 +525,9 @@ class ArtSpot internal constructor(val region: androidx.compose.ui.geometry.Rect
     val shade: Color? get() = shadeState.value
     val textNeed: Float get() = stepped.value
 }
+
+/** How far the soft pane of [ArtScrim.Soft] reaches past its words: 14 of pad and its blur. */
+internal val PaneReach = 56.dp
 
 /** An [ArtSpot] for text placed by [artScrim] (or [ArtSpot.place]). */
 @Composable
@@ -634,6 +640,30 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
 @Composable
 fun ProvideArtNeed(spot: ArtSpot, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalArtNeed provides spot.textNeed, LocalArtScrimmed provides true, content = content)
+
+/**
+ * A game's logo with Tandem's own lines under it. On a dark look [spot]'s scrim lies around all of it, drawn by the
+ * caller. In a light look it is a pale pane, and it lies behind the lines alone when the game has a logo ([own]): a white
+ * logo has a dark shade of its own, and one over the other looked like stains. A name in letters is a line like the rest.
+ */
+@Composable
+fun LogoAndLines(spot: ArtSpot, own: Boolean, modifier: Modifier = Modifier, gap: androidx.compose.ui.unit.Dp = 0.dp, align: Alignment.Horizontal = Alignment.Start, logo: @Composable () -> Unit, lines: @Composable () -> Unit) {
+    val light = !Themes.live.dark
+    val spaced = androidx.compose.foundation.layout.Arrangement.spacedBy(gap)
+    val all: @Composable () -> Unit = {
+        logo()
+        if (light && own) Column(Modifier.artScrim(spot, ArtScrim.Soft), spaced, align) { ProvideArtNeed(spot, lines) }
+        else lines()
+    }
+    Column(if (light && !own) modifier.artScrim(spot, ArtScrim.Soft) else modifier, spaced, align) {
+        if (light && !own) ProvideArtNeed(spot, all) else all()
+    }
+}
+
+/** Whether [game] has a logo picture, or stands there with its name in letters. */
+@Composable
+fun hasLogo(game: io.github.zahakj.tandem.Game): Boolean =
+    remember(game.key, io.github.zahakj.tandem.data.Store.meta) { io.github.zahakj.tandem.Libraries.of(game)?.logo(game) != null }
 
 /** Inside a [ProvideArtNeed]: the words here are over that spot's scrim already. */
 val LocalArtScrimmed = staticCompositionLocalOf { false }

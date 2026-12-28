@@ -89,7 +89,7 @@
     </plurals>
     <string name="system_mem_bulk_failed">Couldn\'t close them</string>
     <string name="system_mem_shizuku_button">Turn on access</string>
-    <string name="system_mem_only_tandem">Without Device access, Tandem can only see itself. Turn it on to see every app, the ones opened outside Tandem too, and close them.</string>
+    <string name="system_mem_only_tandem">Turn on Device access to see every app, also those opened outside Tandem, and close them.</string>
     <!-- Bottom screen -->
     <string name="system_mem_breakdown">Where your memory is</string>
     <string name="system_mem_part_apps">Apps</string>

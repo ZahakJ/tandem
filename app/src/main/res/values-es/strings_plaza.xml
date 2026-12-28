@@ -85,8 +85,6 @@
     <string name="plaza_status_private">Descansando en modo privado</string>
     <string name="plaza_status_old">Requiere Android 12 o más nuevo</string>
     <string name="plaza_status_no_bt">Esta consola no tiene Bluetooth</string>
-    <string name="plaza_empty_off">Activa Bump y conoce otros Tandem en tu día a día.</string>
-    <string name="plaza_empty_off_action">Configurar Bump</string>
     <string name="plaza_empty_new">Nadie nuevo desde la última vez que miraste.</string>
     <string name="plaza_empty_new_action">Mostrar a todos</string>
     <string name="plaza_private_title">La Plaza está descansando</string>

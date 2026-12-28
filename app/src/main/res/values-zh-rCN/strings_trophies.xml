@@ -1,40 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="trophies_near">就差一点</string>
-    <string name="trophies_locked">尚未获得</string>
     <string name="trophies_earned">已获得</string>
     <string name="trophies_earned_on">%1$s 获得</string>
     <string name="trophies_view_closest">最接近</string>
     <string name="trophies_view_all">全部</string>
-    <string name="trophies_view_locked">未解锁</string>
     <string name="trophies_view_missable">可能错过</string>
-    <string name="trophies_from_everywhere">全部来源</string>
     <string name="trophies_to_go">还差 %1$s</string>
     <string name="trophies_best">最佳：%1$s</string>
-    <string name="trophies_so_far">目前 %1$s</string>
     <string name="trophies_have_it">%1$d%% 的人有</string>
     <string name="trophies_have_it_under">不到 1%% 的人有</string>
     <string name="trophies_players_have">%1$d%% 的玩家拥有</string>
     <string name="trophies_players_under">不到 1%% 的玩家拥有</string>
-    <string name="trophies_hint_next">下一个</string>
     <string name="trophies_more">更多</string>
-    <string name="trophies_view_finished">已通关</string>
-    <string name="trophies_none_finished">还没有通关的游戏。</string>
-    <string name="trophies_shelf_first">你的第一枚奖牌放这里。</string>
     <string name="trophies_softcore">软核 %1$d 分</string>
     <string name="trophies_none">这里没有。</string>
     <string name="trophies_none_missable">这里没有会错过的。</string>
-    <string name="trophies_none_locked">全部拿到了，漂亮！</string>
     <plurals name="trophies_points">
         <item quantity="other">%1$d 分</item>
     </plurals>
     <plurals name="trophies_left">
         <item quantity="other">还剩 %1$d 个</item>
     </plurals>
-    <plurals name="trophies_left_in">
-        <item quantity="other">%2$s 还剩 %1$d 个</item>
-    </plurals>
     <plurals name="trophies_count_to_go">
         <item quantity="other">还差 %1$d</item>
     </plurals>
+    <string name="trophies_all_earned">全部获得</string>
+    <string name="trophies_days">日期</string>
+    <string name="trophies_hint_shelf">查看</string>
+    <string name="trophies_secret">隐藏奖杯</string>
+    <string name="trophies_secret_how">获得之前，游戏不会显示内容。</string>
+    <string name="trophies_goals">Tandem 目标</string>
+    <string name="trophies_none_earned">还没有获得奖杯。</string>
+    <string name="trophies_none_locked">全部获得。</string>
+    <string name="trophies_looking">正在查找奖杯…</string>
+    <string name="trophies_empty">还没有奖杯</string>
+    <string name="trophies_empty_how">玩过有奖杯的游戏后，会显示在这里。</string>
+    <string name="trophies_sign_in">未连接账号</string>
+    <string name="trophies_sign_in_how">连接 RetroAchievements 或 Steam，即可查看奖杯。</string>
+    <string name="trophies_new">获得奖杯：%1$s</string>
+    <plurals name="trophies_games">
+        <item quantity="other">%1$d 款游戏</item>
+    </plurals>
+    <plurals name="trophies_new_many">
+        <item quantity="other">在 %2$s 中获得 %1$d 个奖杯</item>
+    </plurals>
+    <string name="trophies_next_closest">接下来最接近</string>
+    <string name="trophies_any_game">所有游戏</string>
+    <plurals name="trophies_this_week">
+        <item quantity="other">本周 %1$d 个</item>
+    </plurals>
+    <string name="trophies_shelves_by">陈列顺序</string>
+    <string name="trophies_by_played">最近玩过</string>
+    <string name="trophies_by_earned">获得最多</string>
+    <string name="trophies_by_nearest">最接近</string>
+    <string name="trophies_secrets">隐藏奖杯</string>
+    <string name="trophies_layout_cabinet">奖杯柜</string>
+    <string name="trophies_layout_latest">最新</string>
+    <string name="trophies_from">来源</string>
+    <string name="trophies_from_everywhere">全部来源</string>
+    <string name="trophies_finished_games">已通关的游戏</string>
 </resources>

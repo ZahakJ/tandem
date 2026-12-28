@@ -34,7 +34,7 @@ data class ExtrasSettings(
     val feelMoves: String = "light",
     /** Animated pictures (GIF, animated WebP) on tiles play "always", only while "focused", or never ("off"). */
     val animatedArt: String = "always",
-    /** When each system bar button (ui/SystemBar.kt) was last opened, by its id (epoch ms): what it calls new is since then. */
+    /** When each system bar button (ui/SystemBar.kt) was last opened, by its id (epoch ms). Only in the file: read [ExtrasStore.barSeen]. */
     val barSeen: Map<String, Long> = emptyMap(),
 )
 
@@ -57,12 +57,20 @@ object ExtrasStore {
 
     var settings by mutableStateOf(ExtrasSettings())
         private set
+    /**
+     * [ExtrasSettings.barSeen], kept apart from [settings] (empty there): it changes in the frame a button of the bar opens its
+     * place, and everything that reads any of the settings, closed Settings among it, was composed again for it.
+     */
+    var barSeen by mutableStateOf<Map<String, Long>>(emptyMap())
+        private set
+    /** The settings with everything the file holds. */
+    val saved: ExtrasSettings get() = synchronized(this) { settings.copy(barSeen = barSeen) }
     var notes by mutableStateOf(JournalNotes())
         private set
     var trophies by mutableStateOf(TrophyRecord())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
@@ -75,21 +83,32 @@ object ExtrasStore {
         val s = SafeJson.read<ExtrasSettings>(File(d, "extras.json"), json) { ExtrasSettings() }
         val n = SafeJson.read<JournalNotes>(File(d, "journal.json"), json) { JournalNotes() }
         val t = SafeJson.read<TrophyRecord>(File(d, "trophies.json"), json) { TrophyRecord() }
-        synchronized(this) { settings = s; notes = n; trophies = t }
+        synchronized(this) { settings = s.copy(barSeen = emptyMap()); barSeen = s.barSeen; notes = n; trophies = t }
     }
 
     fun update(change: (ExtrasSettings) -> ExtrasSettings) {
-        val snapshot = synchronized(this) { change(settings).also { settings = it } }
-        if (Draft.on) return
-        write("extras.json", json.encodeToString(snapshot))
+        Stores.app?.let(::init)
+        synchronized(this) { settings = change(settings).copy(barSeen = emptyMap()) }
+        save()
     }
 
+    /** The button [id] of the system bar was opened [now]. */
+    fun seen(id: String, now: Long) {
+        Stores.app?.let(::init)
+        synchronized(this) { barSeen = barSeen + (id to now) }
+        save()
+    }
+
+    private fun save() { if (!Draft.on) write("extras.json", json.encodeToString(saved)) }
+
     fun updateNotes(change: (JournalNotes) -> JournalNotes) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(notes).also { notes = it } }
         write("journal.json", json.encodeToString(snapshot))
     }
 
     fun updateTrophies(change: (TrophyRecord) -> TrophyRecord) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(trophies).also { trophies = it } }
         write("trophies.json", json.encodeToString(snapshot))
     }

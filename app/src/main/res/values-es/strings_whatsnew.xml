@@ -209,4 +209,27 @@
     <string name="whatsnew_0160_quiet_title">Silencio al dormir</string>
     <string name="whatsnew_0160_quiet_body">La música, los relojes y los vídeos paran cuando la consola duerme. Nuevas: Cloud, Lamp y Shore.</string>
     <string name="whatsnew_0160_quiet_short">Reposo y canciones</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">Un nuevo comienzo, a tu manera</string>
+    <string name="whatsnew_0170_setup_title">Un nuevo comienzo</string>
+    <string name="whatsnew_0170_setup_body">Un punto de luz abre Tandem y luego te pregunta las cosas de una en una.</string>
+    <string name="whatsnew_0170_setup_short">Nuevo inicio</string>
+    <string name="whatsnew_0170_lower_title">Tus propias pantallas de abajo</string>
+    <string name="whatsnew_0170_lower_body">Con dos pantallas, crea las páginas que ves bajo el juego o elige una ya hecha.</string>
+    <string name="whatsnew_0170_lower_short">Pantalla de abajo</string>
+    <string name="whatsnew_0170_emu_title">Emuladores de sus creadores</string>
+    <string name="whatsnew_0170_emu_body">La mayoría se descarga ahora en Tandem, cada uno de su propio creador.</string>
+    <string name="whatsnew_0170_emu_short">Emuladores</string>
+    <string name="whatsnew_0170_tools_title">Cuatro herramientas, a tu gusto</string>
+    <string name="whatsnew_0170_tools_body">Trofeos, Diario, Estadísticas y Siguiente partida tienen diseños nuevos: pulsa Y y Cambiar diseño.</string>
+    <string name="whatsnew_0170_tools_short">Diseños</string>
+    <string name="whatsnew_0170_savers_title">Cinco salvapantallas</string>
+    <string name="whatsnew_0170_savers_body">Elige uno en Ajustes › Al jugar, o déjalo desactivado.</string>
+    <string name="whatsnew_0170_savers_short">Salvapantallas</string>
+    <string name="whatsnew_0170_share_title">Comparte tu configuración</string>
+    <string name="whatsnew_0170_share_body">¿Dos pantallas? Envía tus páginas de abajo en un archivo y mira qué trae uno antes de usarlo.</string>
+    <string name="whatsnew_0170_share_short">Compartir</string>
+    <string name="whatsnew_0170_artplace_title">El arte, donde quieras</string>
+    <string name="whatsnew_0170_artplace_body">Guarda el arte descargado en la tarjeta SD, con tus juegos o en cualquier carpeta.</string>
+    <string name="whatsnew_0170_artplace_short">Lugar del arte</string>
 </resources>

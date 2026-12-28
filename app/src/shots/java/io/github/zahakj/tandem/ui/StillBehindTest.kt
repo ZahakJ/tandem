@@ -1,6 +1,7 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import android.graphics.RenderNode
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
@@ -100,10 +101,30 @@ class StillBehindTest {
         for (f in listOf("scheduledTrampolineDispatch", "scheduledFrameDispatch")) ReflectionHelpers.setField(d, f, false)
     }
 
-    private fun frames(n: Int) = repeat(n) {
+    private val paper = RenderNode("paper").apply { setPosition(0, 0, 3200, 1080) }
+
+    /**
+     * Draws what changed in every window, as a display does. Here none has a surface, so Android never draws them; and
+     * Compose lays out what changed only when its window is drawn: a grid whose games come later had no tiles at all.
+     */
+    private fun draw() {
+        val all = ReflectionHelpers.callStaticMethod<Any>(Class.forName("android.view.WindowManagerGlobal"), "getInstance")
+        for (v in ReflectionHelpers.getField<List<View>>(all, "mViews").toList()) if (v.visibility == View.VISIBLE && v.isDirty) {
+            v.draw(paper.beginRecording(3200, 1080))
+            paper.endRecording()
+        }
+    }
+
+    private fun frames(n: Int, drawn: Boolean = false) = repeat(n) {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+        if (drawn) draw()
         if (it % 6 == 0) Thread.sleep(4)
     }
+
+    /** Why the library isn't below: the screens were swapped back, or the lower window counts as gone; and what the app said to it. */
+    private fun where(): String = "swapped ${Store.settings.look.swapScreens}, window ${ScreenRoles.bottomShowing}, games ${Libraries.all?.sumOf { it.games.size }}, " +
+        "scanning ${LibraryScan.scanning}, tiles ${IconGrid.menuData?.second?.size}, libraries ${IconGrid.composed}, at ${Nav.route.key}, clock ${android.os.SystemClock.uptimeMillis()}, said " +
+        org.robolectric.shadows.ShadowLog.getLogsForTag("Tandem").orEmpty().map { it.msg }.filter { "ottom screen" in it }
 
     private fun home(layout: String, rows: Int = 2, swap: Boolean = true) {
         SettingsClarityShot.start(ctx)
@@ -181,6 +202,7 @@ class StillBehindTest {
         for ((sys, ext) in listOf("gba" to "gba", "snes" to "sfc", "nds" to "nds", "gb" to "gb")) for (i in 1..3) File(roms, "$sys/Game $i.$ext").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(64)) }
         home("grid")
         Libraries.all = null
+        IconGrid.home = null; IconGrid.menuData = null
         SystemPrefs.update { it.copy(roots = listOf(File(roms.parentFile, "Games").path)) }
         val id = ShadowDisplayManager.addDisplay("w1280dp-h1080dp-land-mdpi", 2)
         val c = Robolectric.buildActivity(MainActivity::class.java)
@@ -193,24 +215,37 @@ class StillBehindTest {
         // The clock here starts at nothing, which is just after everything.
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(2))
         c.create().start().resume().visible()
-        frames(500)
-        assertTrue("the library is below", ScreenRoles.libraryOnBottom)
-        assertEquals("one library", 1, IconGrid.composed)
+        // The games are read on threads of their own, in real time.
+        val end = System.nanoTime() + 20_000_000_000
+        var below = false
+        fun step(at: String) { frames(6, drawn = true); if (ScreenRoles.libraryOnBottom) below = true else if (below) org.junit.Assert.fail("above $at: ${where()}") }
+        while (IconGrid.menuData == null && System.nanoTime() < end) step("before the tiles")
+        assertNotNull("the tiles are there", IconGrid.menuData)
+        repeat(84) { step("in frame ${it * 6} of the start") }
+        assertTrue("the library is below: ${where()}", ScreenRoles.libraryOnBottom)
+        assertEquals("one library: ${where()}", 1, IconGrid.composed)
         val key = IconGrid.home!!.slots.last { IconGrid.menuData!!.first.item(it) != null }
         FocusMemory.remember(Route.Home.key, key); Nav.focusTick++
-        frames(120)
+        frames(120, drawn = true)
         assertEquals(key, FocusMemory.get(Route.Home.key))
         val said = Selection.current
         assertNotNull(said)
         c.pause().stop()
         repeat(5 * 60 + 20) { Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) }
-        frames(60)
+        frames(60, drawn = true)
         assertEquals("no library where nobody sees it", 0, IconGrid.composed)
+        assertTrue("it still belongs below", ScreenRoles.libraryOnBottom)
         assertEquals(key, FocusMemory.get(Route.Home.key)); assertEquals(said, Selection.current)
         c.start().resume()
-        frames(300)
+        // Told otherwise, the top screen made a library of its own for the first frames back, and that moved the highlight.
+        repeat(300) {
+            frames(1, drawn = true)
+            assertTrue("above in frame $it", ScreenRoles.libraryOnBottom)
+            assertTrue("two libraries in frame $it", IconGrid.composed <= 1)
+            assertEquals("the place in frame $it", key, FocusMemory.get(Route.Home.key))
+        }
         assertTrue("back below", ScreenRoles.libraryOnBottom)
-        assertEquals("one library", 1, IconGrid.composed)
+        assertEquals("one library: ${where()}", 1, IconGrid.composed)
         assertEquals(key, FocusMemory.get(Route.Home.key)); assertEquals(said, Selection.current)
         c.pause().stop().destroy()
     }

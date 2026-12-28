@@ -19,7 +19,7 @@ people flip while playing also sit in Quick settings (see [Found elsewhere](#fou
 Code: `ui/SettingsCatalog.kt` (pages, subpages and groups: `SettingsPlan`), `ui/Settings.kt` (row types, two-pane
 layout, side panel), `ui/Choices.kt` (segmented choices, sliders, the option picker), `ui/Showcase.kt` (the side
 panel's showcases and their miniature scenes), `ui/SettingsHome.kt` (tiles), `ui/SettingsSearch.kt`. `ui/Presets.kt` holds the four whole-setup
-looks the first-run welcome offers (Cozy shelves, Icon grid look, Orbit, Minimal); Settings no longer shows them. The
+looks the first setup offers (Cozy shelves, Icon grid look, Orbit, Minimal); Settings no longer shows them. The
 user guide has every row in plain words, with defaults: [Every setting](guide/settings.md).
 
 ## How to add a setting
@@ -92,7 +92,7 @@ screen of its own already holds (the scrape options, the source order, the hidde
 | Sound & music | sound pack and music (nothing while the theme pack brings its own audio) | Theme pack (only when the theme pack has music or sounds); Sounds; Music |
 | Controls | prompt style, A/B swapped, how many buttons are rebound | Buttons; Controllers (Connected controllers ›, Deck ›) |
 | Library & art | games, systems, sources, RetroAchievements, Steam | Games & systems (PC games ›, DroidDeck ›, GameNative ›, ES-DE ›); Artwork & accounts (Accounts ›: RetroAchievements, Steam, Discord) |
-| Playing | resume state | Playing (Performance & sleep ›); Between games (screensaver, weekly picks, flipping through recent games) |
+| Playing | resume state | Playing (Performance & sleep ›); Between games (Screensaver ›, weekly picks, flipping through recent games) |
 | Tandem | Home screen, version | Tandem (Updates ›, Privacy & hidden ›, Your data ›); Language; More (Handbook, Bump ›, Home app, For tinkerers ›, Bug report) |
 
 ## Every setting and where it is
@@ -129,11 +129,11 @@ A "›" step after a page is its subpage.
 | (calendar, own preferences; `Dates.choice`) | Tandem › Language › Calendar (Gregorian, Hijri, Chinese, Gregorian + Hijri, Gregorian + Chinese; every date shown goes through `Dates`, see TRANSLATING.md) | choice |
 | (share, `look_share` app preferences for the name, author and description) | Make it yours › Share › Share my look (its own page: save, Show QR, share to the gallery; ShareLookScreen) | link |
 | (get) | Make it yours › Share › Get a look, and the last card of Discover (its own page: a file, a link, the community gallery, and Tandem's own looks to try on while the gallery is empty; GetLookScreen, StarterLooks.kt) | banner |
-| `setups.json` (SetupStore, SetupRules) | Make it yours › Setups (Save this setup; your setups, hold A to save over or remove; the four welcome presets) | gallery |
+| `setups.json` (SetupStore, SetupRules) | Make it yours › Setups (Save this setup; your setups, hold A to save over or remove; the four starting looks) | gallery |
 | (reset) | Make it yours › Share › Reset look (keeps buttons, screens, sounds and music) | action |
 | `Look.homeLayout` | Make it yours › Layout & icons › Home layout (also Start › Layout, which can change `gridAcross`, `gridSize`, `orbitGroups` or `spotlightRail` on the card tried) | gallery |
 | `Look.gridAcross`, `gridRows` | Make it yours › Layout & icons › Icon size (icon grid; also L1/R1 on the grid, which can fix the rows: the row then shows them, and picking a size sets `gridRows` back to 0) | choice |
-| `Look.oneRow` (OneRow.kt; null is Classic) | Make it yours › Layout & icons › One row, then Chosen icon, its size, Icons beside it, Row spacing, Row name, Row facts, Under the row, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row (icon grid with one row) | gallery |
+| `Look.oneRow` (OneRow.kt; null is Classic) | Make it yours › Layout & icons › One row, then Chosen icon, its size, Icons beside it, Row spacing, Row name, Name position, Row facts, Above the icons, Below the icons, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row (icon grid with one row) | gallery |
 | `Settings.rowOffered` | (none: Showcase was offered once to a Classic row, OneRowOffer.kt) | |
 | `Look.gridScroll` | Make it yours › Layout & icons › Scrolling (icon grid) | choice |
 | `Look.gridLabels`, `ExtrasSettings.focusLabels` | Make it yours › Layout & icons › Icon names (icon grid: Always, Highlighted, Off) | choice |
@@ -161,13 +161,15 @@ A "›" step after a page is its subpage.
 | `WidgetStore.widgets`, `WidgetConfig.homeEnabled` | Make it yours › Widgets › Customize widgets / Widgets on the home screen | link / toggle |
 | `WidgetConfig.gridPlace` | Make it yours › Widgets › Widgets on the grid (icon grid: In cells, As a row) | choice |
 | `IconGridConfig.spans` | Y on a widget on the icon grid › Resize | menu |
-| `WidgetConfig.upNext` | the Up next widget, and Y › Add to Up next on a game | menu |
+| `PlayNextState.list` | Your list on Play next, its widget, and Y › Add to your list on a game | menu |
 | `Look.clock`, `batteryStyle` (with `battery`, on or off, for older versions) | Make it yours › Top bar › Clock / Battery | choices, shown by `StatusReadout` |
-| `HomeSettings.screensaverMinutes` | Playing › Between games › Screensaver (Quick settings › Screensaver starts it now) | choice |
+| `HomeSettings.screensaverMinutes` (0 is off; `saverMinutesOn` is what it goes back to) | Playing › Between games › Screensaver › Screensaver, Starts (Quick settings › Screensaver starts it now) | toggle, choice |
+| `HomeSettings.saver` | Playing › Between games › Screensaver › Style | choice; picking one plays it, only the dark screen is just chosen |
+| `HomeSettings.saverRun` | Playing › Between games › Screensaver › Goes dark | choice |
 | `SystemPrefs.singleScreen` | Two screens › Screens › Single screen | toggle |
 | `Look.swapScreens` | Two screens › Screens › Swap screens | toggle |
 | `AppsData.defaultScreen` | Two screens › Screens › Apps open on (Auto, Top, Bottom) | choice |
-| `AppsData.holdBackMoves`, `moveGames` | Two screens › Screens › Hold Back to move (Off, Apps, Apps + games; says what it still needs: Shizuku, the Home button service) | choice |
+| `AppsData.holdBackMoves`, `moveGames` | Two screens › Screens › Hold Back to move (Off, Apps, Apps + games; says what it still needs: device access, the Home button service) | choice |
 | `SystemPrefs.keepRotationOff` | Two screens › Screens › Auto-rotate (shown the other way round: On when Tandem leaves it alone) | toggle |
 | `Look.gridDetails` (icon grid) or `Settings.bottomMode` (other layouts) | Two screens › Other screen › Other screen / Style | choice |
 | (bottom widgets) | Two screens › Other screen › Bottom screen when idle | link |
@@ -190,7 +192,6 @@ A "›" step after a page is its subpage.
 | `ControllerSettings.bindings` (Swap A and B, Swap X and Y) | Controls › Buttons › Swap A and B (Open on B, Back on A) / Swap X and Y | toggle |
 | `ControllerSettings.bindings` | Controls › Buttons › Rebind buttons (a page: every command with its button, chord or hold; A listens for 5 s, X resets one, Y clears one, Reset all) | link |
 | `ExtrasSettings.feelMoves` | Controls › Buttons › Vibration (Light, Firm, Off) | choice |
-| `Look.cornerHints` | Controls › Buttons › Corner hints | toggle |
 | (`PadLink`, not saved) | Controls › Controllers › Controller in games (also Quick settings › Controller) | choice |
 | `ControllerSettings.usePads` | Controls › Controllers › Switch automatically | toggle |
 | `ControllerSettings.nintendo` | Controls › Connected controllers › one row per connected controller (Nintendo button labels) | toggle |
@@ -212,6 +213,7 @@ A "›" step after a page is its subpage.
 | `SystemPrefs.droidDeck`; DroidDeck's library (`AppLibraries.droidDeck`, `files/app-games/`) | Library & art › DroidDeck › DroidDeck library (games found in every store, not installed, or needs root; A looks again) / Show DroidDeck games | action / toggle |
 | `SystemPrefs.gameNative`; GameNative's library (`AppLibraries.gameNative`, `files/app-games/`) | Library & art › GameNative › GameNative library (games found in every store, not installed, or needs root; A looks again) / Show GameNative games | action / toggle |
 | `Settings.gamePictures` | Library & art › Artwork & accounts › Pictures from games (`inside/GamePictures.kt`) | toggle |
+| `SystemsData.artPlace`, `.artPlaces` | Library & art › Artwork & accounts › Save art to, Move downloaded art (`ui/ArtPlaceUi.kt`) | choice / action |
 | Scraping (`ScrapeConfig`) | Library & art › Artwork & accounts › Scrape library (what to fetch, region, language, cover shape: the scrape screen; a system's own cover shape, `SystemConfig.coverShape`, also on its page); Clear downloaded media | link / action |
 | Scraping sources, their order and keys (LaunchBox, ScreenScraper, IGDB, SteamGridDB, libretro, HowLongToBeat, iiDB) | Library & art › Artwork & accounts › Set up sources (the tiles in order, L1/R1 move one; A opens its card) | link |
 | RetroAchievements (`HomeStore.ra`) | Library & art › Accounts › RetroAchievements › Account / Show achievements / Match games again / Sign out | action / toggle |
@@ -219,7 +221,7 @@ A "›" step after a page is its subpage.
 | Discord status (`DiscordPresence`, token in `noBackupFilesDir/discord.json`) | Library & art › Accounts › Discord › Discord status (Connect) / Disconnect Discord; Quick settings › Discord status tile pauses it (`shown`). In every release; a build from source only with Discord's SDK | action |
 | Device access | Playing › Playing › Device access | not chosen; kept in `noBackupFilesDir`, never in a backup |
 | `HomeSettings.closePrevious`, `askBeforeClosing` | Playing › Playing › Close previous game / Ask before closing | toggle |
-| `HomeSettings.immersion` | Playing › Playing › Immersion mode (shows "Needs Do Not Disturb access" until Tandem is allowed; A allows it through Shizuku, or opens Android's list) | toggle |
+| `HomeSettings.immersion` | Playing › Playing › Immersion mode (shows "Needs Do Not Disturb access" until Tandem is allowed; A allows it through device access, or opens Android's list) | toggle |
 | `SystemPrefs.launchAnimation` | Playing › Playing › Launch animation | toggle |
 | `HomeSettings.perf` (`mode`, `fan`, `hz`) | Playing › Performance & sleep › Performance mode / Fan mode / Refresh rate (AYN devices: the modes while any game plays, each Keep by default; the refresh rates are the ones the display has) | choice |
 | (none) | Playing › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or without device access ("Needs device access": Android lets only the shell write AYN's keys) | action |
@@ -254,10 +256,10 @@ A "›" step after a page is its subpage.
 | Update check (`Updates.kt`) | Tandem › Updates › Updates (this version and the update's state: Up to date, 0.4.1 available, Downloading 42 %, Verifying, or what went wrong; A checks, or shows the update). Builds with `-PselfUpdate=false` show About Tandem (version and license) instead | action |
 | What's new (`ui/whatsnew/`) | Tandem › Updates › What's new in 0.9 (opens the current version's deck; its slides play in the side panel). In every build | action |
 | `Settings.whatsNew` | Tandem › Updates › Show what's new (the deck opens by itself once on the first start of a new minor version; off, never, and the version counts as seen) | toggle |
-| `Settings.whatsNewSeen` | The newest deck seen ("0.9.0"); set when a deck closes, or quietly on a fresh install (its welcome) and with Show what's new off. Not a row | n/a |
+| `Settings.whatsNewSeen` | The newest deck seen ("0.9.0"); set when a deck closes, or quietly on a fresh install (its first setup) and with Show what's new off. Not a row | n/a |
 | `Settings.checkUpdates` | Tandem › Updates › Check automatically (once a day while Tandem is open, with a toast once and the Start panel row; off, only Updates looks; not in builds with `-PselfUpdate=false`) | toggle |
 | Frame timing overlay, theme tour (`dev` preferences, `DevTools`) | Tandem › For tinkerers › Frame timing overlay / Tour every theme (debug builds) | switch / action |
-| `Settings.welcomeDone` | Shown once after the first scan; not a row | n/a |
+| `Settings.welcomeDone` | The first setup is over; not a row | n/a |
 | Game switcher, quick settings panel | Hold Select / hold Start anywhere, or what they are rebound to (a note under Controls › Buttons shows the live bindings) | n/a |
 | `Settings.batterySaver` (what Battery saver changed) | Quick settings › Battery saver | tile |
 
@@ -285,7 +287,7 @@ the home grid's sorts. Code: `startRows` in `ui/StartPanel.kt`.
 
 **Quick settings** (hold Start, the ◐ Quick chip, the Battery widget, and at the top of the R2 side panel: one set of
 controls, `QuickControls`) has the device switches only: brightness and volume sliders, then tiles for Wi-Fi,
-Bluetooth and Airplane (switched in place with Shizuku, else they open Android's page), **Controller** (only where
+Bluetooth and Airplane (switched in place with device access, else they open Android's page), **Controller** (only where
 controller passthrough can work), **Discord** (only once an account is connected), **Battery saver**, **Private
 mode**, **Screensaver** (starts it now) and **Android** (Android's settings), in rows as even as they come out.
 Code: `ui/QuickPanel.kt`.

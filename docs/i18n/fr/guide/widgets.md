@@ -44,7 +44,7 @@ Quand l’accueil est la grille d’icônes, les widgets peuvent aussi se poser 
 
 La galerie montre chaque widget de Tandem en carte vivante, dessiné tel qu’il est vraiment : ta batterie, ton horloge, tes jeux. Celui qui est sélectionné s’affiche en grand à gauche, sur un croquis des cases de la grille, à la taille qu’il prendra. Ses tailles sont dessous, en petites formes de cases, celle choisie remplie.
 
-![Ajouter un widget : Stockage sélectionné et dessiné en grand sur une esquisse des cases de la grille, ses tailles dessous entre L1 et R1, et les autres widgets en cartes vivantes : Batterie, Horloge, En cours, Reprendre et Favoris.](../../site/assets/screenshots/guide/widget-gallery.webp "La galerie de widgets")
+![Ajouter un widget : Stockage sélectionné et dessiné en grand sur une esquisse des cases de la grille, ses tailles dessous entre L1 et R1, et les autres widgets en cartes vivantes : Batterie, Horloge, En cours, Reprendre et Favoris.](../../../../site/assets/screenshots/guide/widget-gallery.webp "La galerie de widgets")
 
 | Bouton | Dans la galerie de widgets |
 | --- | --- |
@@ -73,19 +73,19 @@ Voici tous les widgets de Tandem, et ce que fait <kbd>A</kbd> sur chacun.
 | Stockage | Anneaux d’occupation du stockage interne et de la carte SD, les plus gros systèmes ou dossiers, la place des visuels et du cache | Ouvre [Système](system.md) sur Stockage (Remesurer est dans ses options) |
 | Batterie | Charge, recharge, température et autonomie (quand Android la connaît) | Ouvre les réglages rapides |
 | Horloge | Numérique, à aiguilles ou en gros et sympa ; secondes et format 12/24 h au choix | Change de style |
-| En jeu | Le jeu qui t’attend en arrière-plan (il faut [Shizuku](resume.md)) | Le reprend |
+| En jeu | Le jeu qui t’attend en arrière-plan (il faut [l’accès à l’appareil](resume.md)) | Le reprend |
 | Continuer à jouer, Favoris, Ajoutés récemment | Tes jeux sur une bande ; <kbd>◀</kbd> / <kbd>▶</kbd> en choisissent un | Le lance |
 | Surprends-moi | Un jeu au hasard (jamais lancé, n’importe lequel ou parmi les favoris) | Le lance ; le 🎲 en tire un autre |
 | Stats de jeu | Aujourd’hui, les 7 derniers jours, ta série et un petit graphique | Ouvre les stats de jeu |
 | Succès | Tes derniers succès RetroAchievements et Steam débloqués (seulement une fois connecté ; pour Steam, d’après la dernière vérification de Tandem) | Ouvre Trophées |
 | Pip | Pip, qui réagit à l’heure qu’il est et à ta série | Pip dit autre chose |
-| Prochains jeux | Ta liste des jeux à lancer bientôt | Lance le jeu (ou modifie une note) |
+| Ta liste | Ta liste des jeux à lancer bientôt | Lance le jeu (ou modifie une note) |
 | Moniteur système | Mémoire libre, température du CPU quand Android la donne, temps d’activité | Ouvre [Système](system.md) sur Mémoire |
 | Raccourcis d’applis | Les applis de ton dock | Ouvre l’appli |
 | Salut de Pip | Pip, l’heure et ton dernier jeu (par défaut sur l’écran du bas) | Lance ton dernier jeu |
 | Widget Android | Un widget d’une de tes autres applis, voir [plus bas](#android-widgets) | Appuie sur l’action principale du widget |
 
-**Prochains jeux.** Pour y mettre un jeu, appuie sur <kbd>Y</kbd> sur le jeu et choisis **Ajouter aux prochains jeux**, ou appuie sur <kbd>A</kbd> sur le **+** au bout du widget et tape un nom. Un nom qui correspond à un seul jeu ajoute ce jeu ; tout le reste est gardé comme note. Le menu <kbd>Y</kbd> du widget retire des entrées et enlève les jeux déjà joués.
+**Ta liste.** Pour y mettre un jeu, appuie sur <kbd>Y</kbd> sur le jeu et choisis **Ajouter à ta liste**, ou appuie sur <kbd>A</kbd> sur le **+** au bout du widget et tape un nom. Un nom qui correspond à un seul jeu ajoute ce jeu ; tout le reste est gardé comme note. Le menu <kbd>Y</kbd> du widget retire des entrées et enlève les jeux déjà joués.
 
 **Au toucher**, sur l’écran du bas : touche un jeu pour y jouer, touche le 🎲 pour relancer le tirage.
 

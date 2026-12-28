@@ -81,6 +81,7 @@ object SecondaryHome {
      * Safe from any thread; call it before [GameCompanion.show] so the companion lands above it.
      */
     fun beforeLeave(ctx: Context, pkg: String?, game: Boolean = false) {
+        io.github.zahakj.tandem.ui.SizeWatch.after(if (game) "a game opens above" else "an app opens above")
         front = when {
             game -> Front.Game(pkg)
             pkg.isNullOrEmpty() -> null
@@ -305,6 +306,8 @@ object SecondaryHome {
  * refuses those as a secondary Home).
  */
 class SecondaryHomeActivity : ComponentActivity() {
+    override fun startActivity(intent: android.content.Intent?, options: Bundle?) { if (!ShutDoor.stops(intent)) super.startActivity(intent, options) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setWindowAnimations(0)
@@ -320,6 +323,7 @@ class SecondaryHomeActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
         io.github.zahakj.tandem.data.PlayNextStore.init(this)
+        io.github.zahakj.tandem.data.ToolsStore.init(this)
         io.github.zahakj.tandem.data.OwnStore.init(this)
         io.github.zahakj.tandem.remote.Archiving.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
@@ -439,6 +443,7 @@ class SecondaryHomeActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) io.github.zahakj.tandem.ui.Music.somebodyThere()
         FocusGuard.bottomHomeFocused = hasFocus
         SystemBars.hide(window)
         // The focus left this screen while the library is in front: another app's window down there may have it now.

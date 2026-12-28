@@ -178,7 +178,7 @@ private fun UpdatePanel(r: Release, shots: List<File>, shot: Int, shotDir: Int, 
                 else -> null
             }
             Text(
-                line.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                line.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = if (oneNarrow) 4 else 2, overflow = TextOverflow.Ellipsis,
                 color = if (state is UpdateState.Problem) Palette.Peach else Palette.Muted,
             )
             Spacer(Modifier.width(12.dp))
@@ -193,6 +193,7 @@ private fun UpdatePanel(r: Release, shots: List<File>, shot: Int, shotDir: Int, 
                 PillButton(yes, Palette.Peach, Modifier.takesFocus(UpdatePopup.ROUTE, "yes", target == "yes"), filled = true) { Updates.install(ctx) }
             }
         }
+        KeyHints.Show(Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp), open = UpdatePopup.open) { AskHints() }
     } }
 }
 
@@ -208,12 +209,12 @@ private fun VersionJump(r: Release, modifier: Modifier) {
                 color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).padding(horizontal = 10.dp, vertical = 2.dp)) {
+                Box(Modifier.clip(MarkShape).background(Palette.CardHigh).padding(horizontal = 10.dp, vertical = 2.dp)) {
                     Text(Updates.current, style = MaterialTheme.typography.titleMedium, color = Palette.Muted, maxLines = 1)
                 }
                 // An arrow towards the end side: mirrored in right to left, as the versions are.
                 GlyphIcon(Glyph.Forward, Palette.Muted, Modifier.padding(horizontal = 6.dp).size(20.dp))
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Peach).padding(horizontal = 12.dp, vertical = 2.dp)) {
+                Box(Modifier.clip(MarkShape).background(Palette.Peach).padding(horizontal = 12.dp, vertical = 2.dp)) {
                     Text(
                         Tx.s(R.string.accounts_update_title, r.version), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                         color = Palette.OnAccent, maxLines = 1,
@@ -235,7 +236,7 @@ private fun VersionJump(r: Release, modifier: Modifier) {
 @Composable
 private fun Fact(glyph: Glyph, text: String) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh.copy(alpha = 0.8f)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+        Modifier.clip(MarkShape).background(Palette.CardHigh.copy(alpha = 0.8f)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GlyphChip(glyph, Palette.Sky, size = 20.dp, round = true)

@@ -232,6 +232,8 @@ class StudioPlanTest {
             val gone = StudioPlan.offered(two) - StudioPlan.offered(one).toSet()
             assertEquals(l, StudioPlan.offered(two).filter { StudioPlan.place(it, two) == StudioPlan.Place.Other && it != "Customize widgets" }, gone)
             assertTrue("$l: Bottom screen", "Bottom screen" in gone)
+            // The bottom screen during a game has its door here, and none where there is no such screen.
+            assertTrue("$l: In game", "In game" in StudioPlan.offered(two) && "In game" in gone)
         }
     }
 

@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
@@ -20,6 +23,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Game
@@ -31,10 +35,14 @@ import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.PlaySession
-import io.github.zahakj.tandem.data.StatLead
+import io.github.zahakj.tandem.data.PlayTotals
+import io.github.zahakj.tandem.data.StatSpan
+import io.github.zahakj.tandem.data.StatTimes
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.data.TimeToBeat
+import io.github.zahakj.tandem.data.ToolPlans
+import io.github.zahakj.tandem.data.ToolsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -75,66 +83,24 @@ class StatsShot {
         repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(8) }
     }
 
-    /**
-     * What holds on every page of Stats: a hill's label stands directly over that hill's own top, the chosen hill has
-     * its name and time, no label is nearer another than the gap, in the title's words or off the screen, and every
-     * row's bar is in the same column.
-     */
+    /** Every row's bar is in the same column. */
     private fun tidy(name: String) {
         if (!StatsUi.showing) return
-        val page = rule.onAllNodesWithTag("stats").fetchSemanticsNodes().first().boundsInRoot
-        val shown = StatsUi.scene!!.hills.take(6)
-        val tops = peaks(shown.map { it.amount })
-        val labels = ArrayList<androidx.compose.ui.geometry.Rect>()
-        var names = 0
-        var chosen = true
-        where = "words " + listOf("stats-title", "stats-line").flatMap { rule.onAllNodesWithTag(it).fetchSemanticsNodes().map { n -> n.boundsInRoot } } + "; "
-        for (i in shown.indices) {
-            val full = rule.onAllNodesWithTag("stats-hill-$i").fetchSemanticsNodes().map { it.boundsInRoot }
-            val time = rule.onAllNodesWithTag("stats-time-$i").fetchSemanticsNodes().map { it.boundsInRoot }
-            assertTrue("$name-$tag: hill $i has more than one label", full.size + time.size <= 1)
-            if (StatsUi.row == StatsUi.ROW_LIST && StatsUi.at == i) chosen = full.isNotEmpty()
-            names += full.size
-            val a = (full + time).firstOrNull() ?: continue
-            where += "${if (full.isEmpty()) "time" else "name"} $i $a; "
-            val cx = page.width * tops[i].cx
-            val over = page.left + if (tag == "ar") page.width - cx else cx
-            // The chosen one may stand aside of the title's words, never so far that its top is not under it.
-            val picked = StatsUi.row == StatsUi.ROW_LIST && StatsUi.at == i
-            assertEquals("$name-$tag: label $i is not over its own top: $a", over, a.center.x, if (picked) a.width / 2 - 8f else 3f * scale)
-            assertEquals("$name-$tag: label $i does not stand on its own top: $a", page.height * tops[i].top, a.bottom, 9f * scale)
-            labels += a
-        }
-        if (labels.isNotEmpty()) assertTrue("$name-$tag: the chosen hill has no name", chosen)
-        labelled["$name-$tag"] = names to labels.size
-        val gap = 6f * scale
-        for (i in labels.indices) for (j in i + 1 until labels.size) {
-            val a = labels[i]; val b = labels[j]
-            val apart = a.right + gap <= b.left || b.right + gap <= a.left || a.bottom + gap <= b.top || b.bottom + gap <= a.top
-            assertTrue("$name-$tag: names $i and $j are too near: $a $b", apart)
-        }
-        val words = listOf("stats-title", "stats-line").flatMap { rule.onAllNodesWithTag(it).fetchSemanticsNodes().map { n -> n.boundsInRoot } }
-        for ((i, a) in labels.withIndex()) {
-            assertTrue("$name-$tag: name $i leaves the screen: $a", a.left >= 4f && a.right <= page.right - 4f && a.top >= 4f && a.bottom <= page.bottom)
-            for (w in words) assertTrue("$name-$tag: name $i is in the words: $a $w", !a.overlaps(w))
-        }
-        val bars = rule.onAllNodesWithTag("stats-bar", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
-        assertEquals("$name-$tag: the bars begin in one column", 1, bars.map { Math.round(it.left) }.distinct().size.coerceAtLeast(1))
-        assertEquals("$name-$tag: the bars end in one column", 1, bars.map { Math.round(it.right) }.distinct().size.coerceAtLeast(1))
+        val bars = rule.onAllNodesWithTag("stats-bar", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.width > 0f } // the ones in view
+        assertEquals("$name-$tag: the bars begin in one column", 1, if (bars.isEmpty() || bars.maxOf { it.left } - bars.minOf { it.left } <= 1f) 1 else 2)
+        assertEquals("$name-$tag: the bars end in one column", 1, if (bars.isEmpty() || bars.maxOf { it.right } - bars.minOf { it.right } <= 1f) 1 else 2)
     }
-
-    /** Where the labels of the last picture checked stand, for a failure to say. */
-    private var where = ""
-
-    /** For each picture: how many hills have their name, and how many have any label. */
-    private val labelled = LinkedHashMap<String, Pair<Int, Int>>()
 
     private fun save(name: String) {
         tidy(name)
-        val b = SettingsClarityShot.picture(rule.activity)
+        val whole = SettingsClarityShot.picture(rule.activity)
+        val b = panel?.let { Bitmap.createBitmap(whole, 0, 0, it.first, it.second) } ?: whole
         File(dir, "$name-$tag.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        b.recycle()
+        whole.recycle()
     }
+
+    /** One screen's pixels and density, when not the two of the Thor. */
+    private var panel: Triple<Int, Int, Float>? = null
 
     /**
      * A year. This week (Monday the 21st to today, Thursday): 6 h 20 min in four games, 3 h of it in one, which is
@@ -151,8 +117,9 @@ class StatsShot {
         )
         val month = listOf(1, 2, 3, 5, 6).map { s("Meadow Makers", 12, it, 20, 0, 60) } + listOf(8, 9, 10).map { s("Lantern Bay", 12, it, 20, 0, 90) } +
             listOf(12, 13).map { s("Drift Island", 12, it, 15, 0, 60) } + s("Coral Quest", 12, 15, 20, 0, 60)
+        val last = listOf(s("Coral Quest", 12, 15, 21, 30, 40), s("Drift Island", 12, 19, 14, 0, 70), s("Tiny Tactics", 12, 20, 16, 0, 80))
         val year = (3..8).map { s("Meadow Makers", 8, it, 20, 0, 120) } + s("Lantern Bay", 3, 14, 14, 0, 150)
-        HomeStore.editSessions { week + month + year }
+        HomeStore.editSessions { week + month + last + year }
         fun set(title: String, change: (GameMeta) -> GameMeta) = Store.update(game(title).key, change)
         set("Coral Quest") { it.copy(status = "playing", statusAt = at(12, 21, 19)) }
         set("Tiny Tactics") { it.copy(status = "playing", statusAt = at(12, 20, 19)) }
@@ -164,17 +131,18 @@ class StatsShot {
         set("Owl Night") { it.copy(status = "shelved", statusAt = at(6, 1, 10)) }
     }
 
-    private fun open(tag: String, one: Boolean = false, fresh: Boolean = false) {
+    private fun open(tag: String, one: Boolean = panel != null, fresh: Boolean = false, theme: String = "", alone: (@Composable () -> Unit)? = null) {
         this.tag = tag
         SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
         HomeLayoutsShot().apply { library(); loader() }
         Lang.choose(tag)
-        Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = "shelves")) }
+        Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = "shelves").let { l -> if (theme.isEmpty()) l else l.copy(theme = theme) }) }
         SystemPrefs.update { it.copy(singleScreen = one) }
         StartMenu.close(); FolderPopup.close(); GameEditor.close(); TextEntry.request = null; Confirm.request = null; ChoicePicker.close(); PlaySessions.close(); StatusSorter.close()
         PlayNextUi.close(); TrophiesUi.close(); TrophyMore.close(); JournalUi.close(); StatsUi.close()
         while (Nav.back()) Unit
         Nav.search = false; Nav.route = Route.Home
+        ToolsStore.update { io.github.zahakj.tandem.data.ToolsState() }
         JournalData.clock = { today }
         JournalData.weekStart = DayOfWeek.MONDAY
         JournalData.extraPictures = emptyList(); TrophyFeats.extra = emptyList()
@@ -183,13 +151,15 @@ class StatsShot {
         ExtrasStore.updateNotes { it.copy(sessions = emptyMap(), games = emptyMap()) }
         ExtrasStore.updateTrophies { it.copy(unlocked = emptyMap()) }
         if (!fresh) year()
+        StatsData.gather()
         Nav.focusTick++
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(scale * 369f / 320f, 1f), LocalLibraryGuest provides true) {
+            CompositionLocalProvider(LocalDensity provides Density(if (alone != null) 1f else panel?.third ?: (scale * 369f / 320f), 1f), LocalLibraryGuest provides true) {
+                if (alone != null) { Themes.Driver(); TandemTheme { alone() } } else
                 Row(Modifier.fillMaxSize().background(Color.Black)) {
                     val d = LocalDensity.current
-                    Box(Modifier.width(with(d) { (scale * if (one) 1580 else 960).toDp() }).fillMaxHeight().clipToBounds()) {
+                    Box(Modifier.width(with(d) { (panel?.first ?: (scale * if (one) 1580 else 960)).toDp() }).then(panel?.let { p -> Modifier.height(with(d) { p.second.toDp() }) } ?: Modifier.fillMaxHeight()).clipToBounds()) {
                         Themes.Driver()
                         SwapStage(ScreenSlot.Top) { TandemTheme { Box(Modifier.fillMaxSize()) { Main(1) } } }
                     }
@@ -210,117 +180,226 @@ class StatsShot {
 
     private fun pages(tag: String) {
         open(tag)
-        val next = if (tag == "ar") KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
-
-        // It opens on the week: 3 h of 6 h 20 min is the most of any game, and is not "most of it".
+        // It opens on the week, against the one before.
         rule.runOnUiThread { StatsUi.show() }; settle(3000)
         assertTrue(StatsUi.showing)
-        rule.onNodeWithTag("stats-title").assertTextEquals(Tx.s(R.string.story_week))
+        rule.onNodeWithTag("stats-title").assertTextEquals(Tx.s(R.string.story_tab_week))
         assertEquals(listOf("Coral Quest", "Tiny Tactics", "Comet Courier", "Star Kite Racing"), names())
-        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.p(R.plurals.story_across, 4, time(380), 4) + " " + Tx.s(R.string.story_ahead, "Coral Quest"))
-        assertFalse(StatsUi.scene!!.line.contains(Tx.s(R.string.story_most, "Coral Quest")))
+        assertTrue("6 h 20", rule.onAllNodes(androidx.compose.ui.test.hasText(time(380)) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("stats-figure")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("stats-change").assertTextEquals(Tx.s(R.string.story_week_more, time(130)))
+        rule.onNodeWithTag("stats-line").assertTextEquals(listOf(Tx.p(R.plurals.story_games, 4, 4), Tx.p(R.plurals.story_to_go, 3)).joinParts())
+        assertEquals(listOf(Tx.s(R.string.story_change_more, time(80)), Tx.s(R.string.story_change_more, time(5)), Tx.s(R.string.story_change_new), Tx.s(R.string.story_change_new)), StatsUi.scene!!.hills.map { it.sub })
         assertEquals(listOf(Tx.s(R.string.story_longest), Tx.s(R.string.story_daypart)), StatsUi.scene!!.facts.map { it.first })
         assertEquals(Tx.s(R.string.story_daypart_evening), StatsUi.scene!!.facts[1].second)
+        if (tag == "en") assertEquals("Dec 21 to 27", StatsUi.scene!!.dates)
         save("s-1-opens")
-        assertEquals("short names: every hill has its name and time: $where", 4 to 4, labelled["s-1-opens-$tag"])
+        key(down); key(down)
+        assertEquals("the first press lights the game it stands on", 1, StatsUi.at)
+        save("s-2-lit")
 
-        // The month has seven games: six stand named, the seventh low before them, and all seven are in the list.
-        key(up); key(next)
-        assertEquals(StatsUi.Tab.Month, StatsUi.tab)
+        // Earlier and later, the way the page reads.
+        val prev = if (tag == "ar") KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+        val next = if (tag == "ar") KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        key(prev); assertEquals(1, StatsUi.back)
+        rule.onNodeWithTag("stats-title").assertTextEquals(Tx.s(R.string.story_last_week))
+        save("s-3-last-week")
+        key(next); key(next); assertEquals("not past today", 0, StatsUi.back)
+
+        press(Button.R1); assertEquals(StatSpan.Month, StatsUi.span)
         assertEquals(7, names().size)
-        save("s-2-month")
-        assertTrue("most of the six hills keep a label: ${labelled["s-2-month-$tag"]}", labelled["s-2-month-$tag"]!!.second >= 4)
-        repeat(7) { key(down) }
-        assertEquals("the list reaches the one the picture does not name", "Star Kite Racing", StatsUi.hill?.name)
-        save("s-3-month-end")
-
-        // The year: a little over half of it in one game, so "most of it" is said; and the longest sitting with its day.
-        repeat(7) { key(up) }; key(next)
-        assertEquals(StatsUi.Tab.Year, StatsUi.tab)
-        rule.onNodeWithTag("stats-title").assertTextEquals(Tx.s(R.string.story_year, 2026))
-        val st = io.github.zahakj.tandem.data.StatsStories.of(JournalData.sessions(), io.github.zahakj.tandem.data.StatSpan.Year, today, ZoneId.systemDefault(), DayOfWeek.MONDAY)
-        assertEquals(StatLead.Most, st.lead)
-        assertTrue(st.hills[0].seconds * 2 > st.seconds)
-        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.p(R.plurals.story_across, 7, formatPlayLong(st.seconds), 7) + " " + Tx.s(R.string.story_most, "Meadow Makers"))
-        assertEquals(Tx.s(R.string.story_pair, time(150), io.github.zahakj.tandem.Dates.main(LocalDate.of(2026, 3, 14), io.github.zahakj.tandem.DateKind.WidgetDayMonth)), StatsUi.scene!!.facts[0].second)
-        assertEquals(Tx.s(R.string.story_busiest), StatsUi.scene!!.facts[1].first)
-        save("s-4-year")
+        save("s-4-month")
+        repeat(8) { key(down) }
+        assertEquals("the list reaches the last", names().last(), StatsUi.hill?.name)
+        save("s-5-month-end")
+        press(Button.R1); press(Button.R1); assertEquals(StatSpan.Year, StatsUi.span)
+        rule.onNodeWithTag("stats-title").assertTextEquals("2026")
+        save("s-6-year")
 
         // A on a game opens the Journal on it; B there comes back to the same row.
-        key(down); key(down)
-        assertEquals("Lantern Bay", StatsUi.hill?.name)
+        key(down); key(down); val here = StatsUi.hill?.name
         key(a)
         assertTrue(JournalUi.showing && !StatsUi.showing)
-        assertEquals(JournalUi.View.Games, JournalUi.view)
-        assertEquals(game("Lantern Bay").key, JournalUi.gameKey)
+        assertEquals("its days alone", game("Lantern Bay").key, JournalUi.only)
+        assertEquals(setOf(game("Lantern Bay").key), JournalData.days.values.flatMap { it.games }.toSet())
         rule.runOnUiThread { JournalUi.onKey(b, true, 0); JournalUi.onKey(b, false, 0) }; settle()
         assertTrue(StatsUi.showing && !JournalUi.open)
-        assertEquals("Lantern Bay", StatsUi.hill?.name)
+        assertEquals(here, StatsUi.hill?.name)
+        // Left and opened again, it counts every game, not the Journal's one.
+        val every = StatsText.time(StatsUi.time).hills.size
+        rule.runOnUiThread { StatsData.gather() }; settle()
+        assertEquals(every, StatsText.time(StatsUi.time).hills.size)
+        assertTrue(every > 1)
 
-        // The library: a hill a status, the backlog's hours said as "at least" while one game has none, and what is left to sort.
-        key(up); key(up); key(next)
-        assertEquals(StatsUi.Tab.Library, StatsUi.tab)
-        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.p(R.plurals.story_library_line, 8, 8) + " " + Tx.s(R.string.story_sentence, Tx.s(R.string.story_backlog_least, formatPlayLong(12 * 3600L))))
-        assertEquals(StatsUi.UNSORTED, StatsUi.scene!!.hills.last().key)
-        assertEquals(listOf(Tx.s(R.string.story_finished_year) to "2", io.github.zahakj.tandem.data.GameStatus.Completed.label to Tx.s(R.string.story_completed_of, 1, 3)), StatsUi.scene!!.facts)
-        save("s-5-library")
-        // One step in: a status's games, each with what is said of it; B steps back out to the same row.
+        // Y: everything else there is, and back.
+        press(Button.Y); assertTrue(ToolMenu.isOf(StatsUi.MENU)); save("s-7-more")
+        // Change layout: tried on the page, a draft until X.
+        key(down); key(a); assertEquals(ToolPlans.Stats, ToolChange.plan); settle(); save("s-7b-change")
+        val along = if (tag == "ar") KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        key(along); assertEquals(ToolPlans.HILLS, StatsLook.id); assertTrue(ToolsStore.dirty); settle(); save("s-7c-hills-draft")
+        key(b); assertTrue(ToolChange.asking); key(down); key(a); assertNull(ToolChange.plan); assertEquals(ToolPlans.RANGE, StatsLook.id)
+        for ((i, id) in listOf("all", "systems", "library").withIndex()) {
+            rule.runOnUiThread { StatsUi.more(); ToolMenu.pick(id) }; settle(2000)
+            assertTrue(StatsUi.step != null && names().size >= 3)
+            save("s-${8 + i}-$id")
+            if (id == "all") {
+                // Each game's time and how many times it was played.
+                val times = StatsData.sessions.groupingBy { it.k }.eachCount()
+                assertTrue(times.isNotEmpty())
+                for (h in StatsText.all().hills) times[h.key]?.let { n -> assertEquals(h.name, Tx.p(R.plurals.stats_sessions_count, n, n), h.sub) }
+            }
+            if (id != "library") { rule.runOnUiThread { StatsUi.back() }; settle(600) }
+        }
+        // One step further in: a status's games; B steps back out to the same row, and out of the library.
         key(down); key(down); key(down)
-        assertEquals(Tx.s(R.string.stats_library_shelf_beaten), StatsUi.hill?.name)
+        val shelf = StatsUi.hill?.name
         key(a)
-        assertEquals(StatsUi.Step.Status("finished"), StatsUi.step)
-        assertEquals(listOf("Lantern Bay", "Meadow Makers", "Paper Lantern"), names())
-        rule.onNodeWithTag("stats-title").assertTextEquals("Lantern Bay")
-        save("s-6-finished")
+        assertTrue(StatsUi.step is StatsUi.Step.Status)
+        save("s-11-status")
         rule.runOnUiThread { StatsUi.onKey(b, true, 0); StatsUi.onKey(b, false, 0) }; settle()
-        assertNull(StatsUi.step)
-        assertEquals(Tx.s(R.string.stats_library_shelf_beaten), StatsUi.hill?.name)
+        assertEquals(StatsUi.Step.Library to shelf, StatsUi.step to StatsUi.hill?.name)
         // The last row sorts the played games that have no status.
-        while (StatsUi.hill?.key != StatsUi.UNSORTED) { val was = StatsUi.at; key(down); assertTrue(StatsUi.at > was) }
-        key(a)
-        assertNotNull(StatusSorter.queue)
-        save("s-7-sort")
-        rule.runOnUiThread { StatusSorter.close() }; settle()
+        repeat(9) { key(down) }
+        assertEquals(StatsUi.UNSORTED, StatsUi.hill?.key)
+        key(a); assertNotNull(StatusSorter.queue)
+        rule.runOnUiThread { StatusSorter.close(); StatsUi.back() }; settle()
+        assertNull(StatsUi.step)
 
-        // Y: all time, the systems, the last 30 days, and the picture as a file.
-        rule.runOnUiThread { StatsUi.onButton(Button.Y) }; settle()
-        assertNotNull(ChoicePicker.row)
-        save("s-8-more")
-        rule.runOnUiThread { ChoicePicker.row!!.pick!!("systems"); ChoicePicker.close() }; settle(2000)
-        assertEquals(StatsUi.Step.Systems, StatsUi.step)
-        rule.onNodeWithTag("stats-title").assertTextEquals(Tx.s(R.string.stats_by_system))
-        assertTrue(names().size >= 3)
-        save("s-9-systems")
-        rule.runOnUiThread { StatsUi.back(); StatsUi.stepIn(StatsUi.Step.Days) }; settle(2000)
-        assertEquals("four days of this week and nineteen before, back to the 25th of November", 15, names().size)
-        save("s-10-days")
-        // A on a day opens the Journal on it.
-        key(a)
-        assertTrue(JournalUi.showing)
-        assertEquals(today, JournalUi.day)
-        rule.runOnUiThread { JournalUi.back() }; settle()
-        assertTrue(StatsUi.showing)
-        rule.runOnUiThread { StatsUi.back(); StatsUi.stepIn(StatsUi.Step.All) }; settle(2000)
-        assertEquals("Meadow Makers", names().first())
-        save("s-11-all-time")
-        rule.runOnUiThread { StatsUi.back() }; settle()
-
-        // The strip goes round: R1 to Play next, and from there L1 comes back; L1 to Trophies.
-        rule.runOnUiThread { StatsUi.onButton(Button.R1) }; settle()
-        assertTrue(PlayNextUi.showing && !StatsUi.open)
-        rule.runOnUiThread { PlayNextUi.onButton(Button.L1) }; settle()
-        assertTrue(StatsUi.showing && !PlayNextUi.open)
-        rule.runOnUiThread { StatsUi.onButton(Button.L1) }; settle()
-        assertTrue(TrophiesUi.showing && !StatsUi.open)
-        rule.runOnUiThread { TrophiesUi.onButton(Button.R1) }; settle()
-        assertTrue(StatsUi.showing && !TrophiesUi.open)
-
-        // B leaves on its press; the rest of that press goes nowhere. A held Y finds no tile to pick up.
+        // B leaves on its press; the rest of that press goes nowhere.
         assertFalse("the page has Y to itself", gridCanGrab())
         var took = listOf<Boolean>()
         rule.runOnUiThread { took = listOf(StatsUi.onKey(b, true, 0), !StatsUi.open, StatsUi.onKey(b, true, 1), StatsUi.onKey(b, false, 0), !StatsUi.onKey(b, false, 0)) }; settle()
         assertEquals(listOf(true, true, true, true, true), took)
-        assertFalse("nothing of the places is left under it", PlayNextUi.open || TrophiesUi.open || JournalUi.open)
+    }
+    private fun lay(id: String) = ToolsStore.update(ToolPlans.Stats) { it.withLayout(ToolPlans.Stats, id) }
+    private fun press(b: Button) { rule.runOnUiThread { StatsUi.onButton(b) }; settle(1500) }
+
+    /** The hard ones: a full month, one day, one month of a year, forty games, and the lights of other looks. */
+    private fun edges(tag: String, prefix: String = "edge") {
+        open(tag, fresh = true)
+        fun s(g: Game, date: LocalDate, hour: Int, minutes: Int) = PlaySession(g.key, date.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), minutes * 60L)
+        val games = Libraries.games
+        fun look(name: String, span: StatSpan, l: List<PlaySession>, back: Int = 0) {
+            rule.runOnUiThread { Places.closeAll(); HomeStore.editSessions { l } }; settle(300)
+            rule.runOnUiThread { StatsUi.show(); StatsUi.pickSpan(span); repeat(back) { StatsUi.turn(-1) } }; settle(2500)
+            for (layout in ToolPlans.Stats.layouts) { lay(layout); settle(1000); save("$prefix-$name-${layout.substringAfter('/')}") }
+            lay(ToolPlans.RANGE)
+        }
+        val dec = LocalDate.of(2026, 12, 1)
+        look("full-month", StatSpan.Month, (0 until 30).flatMap { d -> listOf(s(games[d % 5], dec.minusMonths(1).plusDays(d.toLong()), 18, 20 + d * 17 % 90), s(games[(d + 2) % 6], dec.minusMonths(1).plusDays(d.toLong()), 21, 5 + d * 11 % 60)) }, back = 1)
+        look("one-day-month", StatSpan.Month, listOf(s(games[0], dec.plusDays(8), 19, 85), s(games[1], dec.plusDays(8), 21, 25)))
+        look("one-day-week", StatSpan.Week, listOf(s(games[0], today, 1, 4)))
+        look("full-week", StatSpan.Week, (0..6).flatMap { d -> listOf(s(games[d % 4], LocalDate.of(2026, 12, 14).plusDays(d.toLong()), 9 + d * 2, 1 + d * 37 % 150), s(games[4], LocalDate.of(2026, 12, 14).plusDays(d.toLong()), 23, 90)) }, back = 1)
+        look("one-month-year", StatSpan.Year, listOf(s(games[0], dec.plusDays(8), 19, 85), s(games[1], dec.plusDays(9), 21, 25)))
+        look("forty-games-year", StatSpan.Year, (0 until 340).map { d -> s(games[(d * d + d / 9) % minOf(40, games.size)], LocalDate.of(2026, 1, 3).plusDays(d.toLong()), 10 + d % 13, 10 + d * 23 % 140) })
+        // Someone who played, and nothing this week.
+        look("quiet-week", StatSpan.Week, listOf(s(games[0], dec.plusDays(8), 19, 85)))
+        look("quiet-week-after", StatSpan.Week, listOf(s(games[0], dec.plusDays(15), 19, 85), s(games[1], dec.plusDays(17), 21, 25)))
+    }
+
+    @Test fun edgesEnglish() = edges("en")
+    @Test fun edgesArabic() = edges("ar")
+    @Test fun edgesSmall() { panel = Triple(640, 480, 1.5f); edges("en", "edge-640") }
+
+    /** The card on the system bar's panel: the week Stats opens on, a quiet one, each layout, long and narrow. */
+    private fun card(name: String, tag: String, theme: String = "", wide: Boolean = false) {
+        val size = if (wide) 800 to 400 else 640 to 480
+        open(tag, theme = theme) { Box(Modifier.size(size.first.dp, size.second.dp).background(Palette.NightDeep)) { SystemBarPreview("stats") } }
+        fun take(what: String) {
+            val whole = SettingsClarityShot.picture(rule.activity)
+            File(dir, "card-$name-$what-$tag.png").outputStream().use { whole.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            whole.recycle()
+        }
+        val week = StatTimes.back(StatSpan.Week, 0, today, JournalData.first)
+        val figure = StatsText.time(week).figure
+        assertTrue("the card says $figure", rule.onAllNodes(androidx.compose.ui.test.hasText(figure) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("stats-card-figure")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        for (layout in ToolPlans.Stats.layouts) { lay(layout); settle(1000); take(layout.substringAfter('/')) }
+        lay(ToolPlans.RANGE)
+        rule.runOnUiThread { HomeStore.editSessions { l -> l.filter { it.s < at(week.from) - 43_200_000L } }; StatsData.gather() }; settle(1500)
+        rule.onNodeWithTag("stats-card-none", useUnmergedTree = true).assertTextEquals(Tx.s(R.string.story_none_week))
+        take("quiet")
+    }
+
+    @Test fun cardEnglish() = card("two", "en")
+    @Test fun cardArabic() = card("two", "ar")
+    @Test fun cardSpanish() = card("two", "es")
+    @Test fun cardPaper() = card("paper", "en", "paper")
+    @Test fun cardWide() = card("wide", "en", wide = true)
+
+    /** Less than the time before is said without alarm while the week, month or year is still running. */
+    @Test fun aRunningWeekIsNotScolded() {
+        open("en")
+        for (span in StatSpan.entries) {
+            val now = StatsText.time(StatTimes.back(span, 0, today, JournalData.first))
+            assertTrue("$span", now.way >= 0 && now.hills.all { it.way >= 0 })
+        }
+        val last = StatsText.time(StatTimes.back(StatSpan.Week, 1, today, JournalData.first))
+        assertTrue("over, it may say so", (listOf(last.way) + last.hills.map { it.way }).any { it < 0 })
+    }
+
+    /** Every length in one look or on one screen, in the three layouts. */
+    private fun looks(name: String, tag: String, theme: String = "") {
+        open(tag, theme = theme)
+        rule.runOnUiThread { StatsUi.show() }; settle(3000)
+        for (layout in ToolPlans.Stats.layouts) {
+            lay(layout)
+            for (span in StatSpan.entries) { rule.runOnUiThread { StatsUi.pickSpan(span) }; settle(1500); save("$name-${layout.substringAfter('/')}-${span.name.lowercase()}") }
+        }
+        lay(ToolPlans.RANGE)
+        rule.runOnUiThread { StatsUi.stepIn(StatsUi.Step.Library) }; settle(1500); save("$name-library")
+        // The same choices in Make it yours, Stats chosen above them.
+        rule.runOnUiThread { Places.closeAll(); Studio.show(tab = Studio.Tab.Tools) }; settle(3000)
+        rule.runOnUiThread { ToolChange.moveRow(Studio.tool, -1); repeat(ToolPlans.all.indexOf(ToolPlans.Stats)) { ToolChange.step(Studio.tool, 1) } }; settle(2500); assertEquals(ToolPlans.Stats, Studio.toolHeld); save("$name-studio")
+        rule.runOnUiThread { ToolsStore.update { io.github.zahakj.tandem.data.ToolsState() }; Studio.pickTool(ToolPlans.PlayNext); Studio.close() }; settle()
+    }
+    @Test fun layoutsEnglish() = looks("two", "en")
+    @Test fun layoutsArabic() = looks("two", "ar")
+    /** What is chosen and the Y menu, the same in Play next, the Journal, Trophies and Stats: one shot of each per tool. */
+    private fun same(name: String, tag: String, theme: String = "") {
+        open(tag, theme = theme)
+        rule.runOnUiThread { StatsUi.show() }; settle(3000)
+        key(down); key(down); save("same-row-$name")
+        press(Button.Y); save("same-menu-$name")
+        rule.runOnUiThread { StatsUi.close() }; settle()
+    }
+    @Test fun sameDark() = same("dark", "en")
+    @Test fun samePaper() = same("paper", "en", "paper")
+    @Test fun sameSmall() { panel = Triple(640, 480, 1.5f); same("small", "fr") }
+    @Test fun sameArabic() = same("dark", "ar")
+
+    @Test fun lightPaper() = looks("paper", "en", "paper")
+    @Test fun lightMist() = looks("mist", "en", "mist")
+    @Test fun lightPaperArabic() = looks("paper", "ar", "paper")
+    @Test fun lightPaperSmall() { panel = Triple(640, 480, 1.5f); looks("paper-small", "en", "paper") }
+    @Test fun oneWide() { panel = Triple(960, 540, 369f / 320f); looks("wide", "en") }
+    @Test fun oneFourThree() { panel = Triple(720, 540, 1.2f); looks("four3", "en") }
+    @Test fun oneSmall() { panel = Triple(640, 480, 1.5f); looks("small", "en") }
+    @Test fun oneSmallArabic() { panel = Triple(640, 480, 1.5f); looks("small", "ar") }
+
+    /** Each change of length as frames, a sixtieth of a second apart: none may be empty, and a press on the way is taken. */
+    @Test fun film() = film("film")
+    @Test fun filmOneWide() { panel = Triple(960, 540, 369f / 320f); film("film-wide") }
+    @Test fun filmOneFourThree() { panel = Triple(720, 540, 1.2f); film("film-four3") }
+    @Test fun filmOneSmall() { panel = Triple(640, 480, 1.5f); film("film-small") }
+
+    private fun film(prefix: String) {
+        open("en")
+        rule.runOnUiThread { StatsUi.show() }
+        fun frames(name: String, n: Int) = repeat(n) { i ->
+            Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeBy(48); rule.waitForIdle(); save("$prefix-$name-${"%02d".format(i)}")
+        }
+        fun press(b: Button, name: String, n: Int) { rule.runOnUiThread { StatsUi.onButton(b) }; frames(name, n) }
+        fun back(name: String, n: Int) { rule.runOnUiThread { StatsUi.onKey(b, true, 0); StatsUi.onKey(b, false, 0) }; frames(name, n) }
+        frames("0-opens", 20)
+        settle(2500)
+        press(Button.R1, "1-to-month", 12); settle()
+        press(Button.R1, "2-to-year", 12); settle()
+        press(Button.L1, "3-back", 3)
+        press(Button.L1, "4-in-between", 12); settle()
+        assertEquals(StatSpan.Week, StatsUi.span)
+        rule.runOnUiThread { StatsUi.turn(-1) }; frames("5-earlier", 12); settle()
+        press(Button.Y, "6-menu", 8); settle()
+        back("7-menu-away", 8); settle()
+        back("8-out", 12)
     }
 
     @Test fun english() = pages("en")
@@ -329,14 +408,11 @@ class StatsShot {
     private fun newPlayer(tag: String) {
         open(tag, fresh = true)
         rule.runOnUiThread { StatsUi.show() }; settle(3000)
-        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.s(R.string.story_none_week))
-        assertEquals(StatsUi.ROW_VIEW, StatsUi.row)
+        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.s(R.string.story_empty))
         assertTrue(StatsUi.scene!!.facts.isEmpty())
         save("new-1-opens")
-        rule.runOnUiThread { StatsUi.pickTab(StatsUi.Tab.Library) }; settle()
-        rule.onNodeWithTag("stats-line").assertTextEquals(Tx.s(R.string.stats_library_empty))
-        assertEquals("said once, on the page", 0, rule.onAllNodesWithTag("stats-none").fetchSemanticsNodes().size)
-        save("new-2-library")
+        key(a)
+        assertTrue("something to play instead", PlayNextUi.showing && !StatsUi.open)
     }
 
     /**
@@ -377,35 +453,35 @@ class StatsShot {
         val total = PlayFacts.total()
         assertEquals(total.all, total.sessions)
         assertEquals(total.all, StatsText.all().hills.sumOf { it.amount })
-        assertEquals(Tx.s(R.string.apps_journal_logged, formatPlayLong(total.all)), JournalText.logged(total.sessions, total.all))
-        // Time without a session: both, each said for what it is, from the minute they read differently.
-        assertEquals(Tx.s(R.string.apps_journal_logged, time(60)), JournalText.logged(3600, 3600 + 59))
-        assertEquals(Tx.s(R.string.journal_logged_of, time(59), time(60)), JournalText.logged(3599, 3600))
-        assertEquals("never a whole smaller than its part", Tx.s(R.string.apps_journal_logged, time(60)), JournalText.logged(3600, 1800))
+        rule.runOnUiThread { JournalUi.show() }; settle(600)
+        assertEquals("the Journal's days", total.sessions, JournalData.days.values.sumOf { it.seconds })
+        assertEquals("and its months", total.sessions, JournalData.days.keys.map { java.time.YearMonth.from(it) }.distinct().sumOf { JournalData.month(it).seconds })
+        rule.runOnUiThread { Places.closeAll() }; settle()
         // The rule: each game's own total, and the sessions of a game that is gone.
-        val ruled = PlayFacts.total(mapOf("a/x" to 7200L, "a/y" to 0L), listOf(PlaySession("a/x", 0, 3600), PlaySession("a/gone", 0, 600)))
+        val sat = listOf(PlaySession("a/x", 0, 3600), PlaySession("a/gone", 0, 600))
+        val ruled = PlayFacts.total(PlayTotals.perGame(mapOf("a/x" to 7200L, "a/y" to 0L), emptyMap(), sat), sat)
         assertEquals(7200L + 600L to 3600L + 600L, ruled.all to ruled.sessions)
         assertEquals("what Trophies counts", total.all, Trophies.facts().totalSeconds)
         Store.update(game("Echo Shrine").key) { it.copy(playSeconds = 2 * 3600) }
         rule.runOnUiThread { JournalUi.show() }; settle(2500)
-        assertEquals(total.all + 2 * 3600, JournalData.total)
-        assertEquals(total.sessions, JournalData.seconds)
+        // Time without a session has no day: the Journal's sums stay its sessions'.
+        assertEquals(total.sessions, JournalData.days.values.sumOf { it.seconds })
         save("four-5-journal-both")
         rule.runOnUiThread { Places.closeAll() }; settle()
         Store.update(game("Echo Shrine").key) { it.copy(playSeconds = 0) }
 
-        // Round the strip: R1 four times and L1 four times, one page open after each.
-        rule.runOnUiThread { places[0].show() }; settle()
-        var at = 0
-        for (step in listOf(1, 1, 1, 1, -1, -1, -1, -1)) {
-            rule.runOnUiThread { places[at].button(if (step > 0) Button.R1 else Button.L1) }; settle(900)
-            at = (at + step + 4) % 4
-            only(at, "after ${if (step > 0) "R1" else "L1"}")
+        // Along the strip: in the Journal L1 and R1 change the month, in Stats the length, in Trophies its list. One page open after each.
+        for ((from, b, to) in listOf(Triple(0, Button.R1, 1), Triple(0, Button.L1, 3), Triple(2, Button.L1, 2), Triple(2, Button.R1, 2))) {
+            rule.runOnUiThread { places[from].show() }; settle()
+            rule.runOnUiThread { places[from].button(b) }; settle(900); only(to, "after $b")
+            rule.runOnUiThread { places[to].button(b) }; settle(900); only(to, "$b there stays")
+            rule.runOnUiThread { Places.closeAll() }; settle()
         }
+        rule.runOnUiThread { Places.closeAll() }; settle()
         // B leaves them all for where they were opened from, whichever is in front.
         for (i in 0..3) {
-            rule.runOnUiThread { places[0].show(); repeat(i) { n -> places[n].button(Button.R1) } }; settle(900)
-            only(i, "reached along the strip")
+            rule.runOnUiThread { Places.closeAll(); places[i].show() }; settle(900)
+            only(i, "opened")
             rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle()
             assertFalse("B in ${places[i].name} leaves the places", Places.open)
             assertEquals(Route.Home, Nav.route)
@@ -458,23 +534,20 @@ class StatsShot {
 
     private fun longPages() {
         rule.runOnUiThread { StatsUi.show() }; settle(3000)
-        save("long-1-week")
-        for ((i, t) in listOf(StatsUi.Tab.Month, StatsUi.Tab.Year, StatsUi.Tab.Library).withIndex()) {
-            rule.runOnUiThread { StatsUi.pickTab(t) }; settle(2000)
-            save("long-${i + 2}-${t.name.lowercase()}")
+        for (layout in listOf(ToolPlans.RANGE, ToolPlans.HILLS)) for (span in StatSpan.entries) {
+            lay(layout)
+            rule.runOnUiThread { StatsUi.pickSpan(span) }; settle(1500)
+            save("long-${layout.substringAfter('/')}-${span.name.lowercase()}")
         }
-        for ((i, step) in listOf(StatsUi.Step.All, StatsUi.Step.Systems, StatsUi.Step.Days).withIndex()) {
-            rule.runOnUiThread { if (StatsUi.step != null) StatsUi.back(); StatsUi.stepIn(step) }; settle(2000)
-            save("long-${i + 5}-${step.toString().lowercase()}")
+        lay(ToolPlans.RANGE)
+        for (step in listOf(StatsUi.Step.All, StatsUi.Step.Systems, StatsUi.Step.Library)) {
+            rule.runOnUiThread { if (StatsUi.step != null) StatsUi.back(); StatsUi.stepIn(step) }; settle(1500)
+            save("long-${step.toString().lowercase()}")
         }
-        // The chosen hill's white line, with the names over it.
-        rule.runOnUiThread { StatsUi.back(); StatsUi.pickTab(StatsUi.Tab.Year) }; settle(2000)
-        key(down); key(down)
-        save("long-8-chosen")
-        // Long names: where they don't all fit, some hills keep their time alone; the chosen one always has its name.
-        File(dir, "long-labels-$tag.txt").writeText(labelled.entries.joinToString("\n") { "${it.key}: ${it.value.first} names, ${it.value.second} labels" })
     }
 
+    @Test fun longNamesJapanese() = longNames("ja")
+    @Test fun longNamesChinese() = longNames("zh-CN")
     @Test fun longNamesEnglish() = longNames("en")
     @Test fun longNamesSpanish() = longNames("es")
     @Test fun longNamesFrench() = longNames("fr")
@@ -485,28 +558,37 @@ class StatsShot {
     @Test fun savesThePictureAndTheFiles() {
         open("en")
         fun waitFor(what: String, done: () -> Boolean) {
-            repeat(80) { if (done()) return; settle(200); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100)); Thread.sleep(40) }
+            repeat(80) { if (done()) return; settle(200); if (it % 8 == 0) SettingsClarityShot.picture(rule.activity).recycle(); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100)); Thread.sleep(40) }
             assertTrue(what, done())
         }
         rule.runOnUiThread { StatsUi.show() }; settle(3000)
         StatsUi.saved = null
         rule.runOnUiThread { StatsUi.onButton(Button.Y) }; settle()
-        rule.runOnUiThread { ChoicePicker.row!!.pick!!("save"); ChoicePicker.close() }
-        // Here nothing is drawn until a picture is asked for: one frame as the device has it, the menu gone, before the page takes its own.
-        rule.mainClock.advanceTimeBy(350); rule.waitForIdle()
+        rule.runOnUiThread { ToolMenu.pick(0) }
+        // Here nothing is drawn until a picture is asked for: one frame as the device has it.
+        Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
         SettingsClarityShot.picture(rule.activity).recycle()
-        waitFor("no picture was saved") { StatsUi.saved != null || org.robolectric.shadows.ShadowLog.getLogsForTag("Tandem").any { it.msg == "stats picture" } }
-        assertNotNull("the picture failed: " + org.robolectric.shadows.ShadowLog.getLogsForTag("Tandem").filter { it.msg == "stats picture" }.map { it.throwable }, StatsUi.saved)
+        waitFor("no picture was saved") { StatsUi.saved != null || org.robolectric.shadows.ShadowLog.getLogsForTag("Tandem").orEmpty().any { it.msg == "stats picture" } }
+        assertNotNull("the picture failed: " + org.robolectric.shadows.ShadowLog.getLogsForTag("Tandem").orEmpty().filter { it.msg == "stats picture" }.map { it.throwable }, StatsUi.saved)
         val f = StatsUi.saved!!
         assertTrue("in the Gallery's folder: $f", f.parentFile!!.path.endsWith("ROMs/screenshots") && f.name.endsWith(".png"))
         val pic = android.graphics.BitmapFactory.decodeFile(f.path)
         assertNotNull("the file is a picture", pic)
-        assertEquals("the top screen, whole", 960 to 540, pic.width to pic.height)
+        assertEquals("a sheet of its own size", 1920 to 1080, pic.width to pic.height)
         // Not an empty picture, and without the menu that asked for it: the hills' own colours are in it.
         val seen = HashSet<Int>()
         for (x in 0 until pic.width step 16) for (y in 0 until pic.height step 16) seen += pic.getPixel(x, y) and 0xF0F0F0
         assertTrue("the picture has ${seen.size} colours", seen.size > 40)
         f.copyTo(File(dir, "saved-picture-en.png"), overwrite = true)
+        for (span in listOf(StatSpan.Month, StatSpan.Year)) {
+            StatsUi.saved = null
+            rule.runOnUiThread { StatsUi.pickSpan(span) }; settle(1500)
+            rule.runOnUiThread { StatsUi.more(); ToolMenu.pick(0) }
+            Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+            SettingsClarityShot.picture(rule.activity).recycle()
+            waitFor("no picture of the $span") { StatsUi.saved != null }
+            StatsUi.saved!!.copyTo(File(dir, "saved-${span.name.lowercase()}-en.png"), overwrite = true)
+        }
         rule.runOnUiThread { Places.closeAll() }; settle()
 
         // The export, from the Journal's menu: one row a game played, one row a session, the times in minutes.
@@ -514,7 +596,7 @@ class StatsShot {
         File(out, "play-stats.csv").delete(); File(out, "play-sessions.csv").delete()
         rule.runOnUiThread { JournalUi.show() }; settle(2500)
         rule.runOnUiThread { JournalUi.onButton(Button.Y) }; settle()
-        rule.runOnUiThread { ChoicePicker.row!!.pick!!("export"); ChoicePicker.close() }; settle()
+        rule.runOnUiThread { ToolMenu.pick("export") }; settle()
         waitFor("no files were written") { File(out, "play-sessions.csv").length() > 0 && File(out, "play-stats.csv").length() > 0 }
         val games = File(out, "play-stats.csv").readLines()
         val sessions = File(out, "play-sessions.csv").readLines()
@@ -548,25 +630,60 @@ class StatsShot {
             }
             b.recycle()
         }
+        io.github.zahakj.tandem.data.PlayNextStore.updateList { listOf("Pocket Orchard", "Tiny Tactics", "Rocket Rally").mapIndexed { i, t -> io.github.zahakj.tandem.data.UpNextEntry(game(t).key, null, 1L + i) } }
         rule.runOnUiThread { PlayNextUi.show() }; settle(4000); take("play-next")
         rule.runOnUiThread { Places.closeAll(); JournalUi.show() }; settle(4000); take("journal")
-        rule.runOnUiThread { Places.closeAll(); TrophiesUi.show() }; settle(4000); take("trophies")
-        rule.runOnUiThread { Places.closeAll(); StatsUi.show() }; settle(4000); tidy("guide"); take("stats")
-        rule.runOnUiThread { StatsUi.pickTab(StatsUi.Tab.Library) }; settle(3000); take("stats-library")
+        rule.runOnUiThread { Places.closeAll(); StatsUi.show() }; settle(4000); take("stats")
+        rule.runOnUiThread { StatsUi.stepIn(StatsUi.Step.Library) }; settle(3000); take("stats-library")
         rule.runOnUiThread { Places.closeAll() }; settle()
     }
+
+    /** By status before any game has one: what to do about it is there to the last word, in every language. */
+    private fun tips(name: String, theme: String = "") {
+        open("en", theme = theme)
+        rule.runOnUiThread { Store.updateAll(Libraries.games.associate { g -> g.key to { m: GameMeta -> m.copy(status = null, statusAt = 0, finishedAt = 0) } }) }
+        val cut = ArrayList<String>()
+        fun whole(tag: String, lang: String, what: String, says: Int = R.string.stats_library_empty) {
+            val n = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
+            val l = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+            n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(l)
+            val t = l.first()
+            assertEquals("$name-$lang", Tx.s(says), t.layoutInput.text.text)
+            val seen = n.boundsInRoot
+            if ((0 until t.lineCount).any { t.isLineEllipsized(it) } || t.lastBaseline > seen.height + 1 || t.lineCount == 0) cut += "$name-$lang $what"
+        }
+        fun all(what: String, tag: String, more: () -> Unit = {}) {
+            for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) {
+                this.tag = lang
+                rule.runOnUiThread { Lang.choose(lang); StatsUi.close() }; settle(600)
+                rule.runOnUiThread { StatsData.gather(); StatsUi.show(); StatsUi.stepIn(StatsUi.Step.Library) }; settle(1500)
+                whole(tag, lang, what)
+                more()
+                save("tip-$name-$what")
+            }
+        }
+        all("played", "stats-line")
+        rule.runOnUiThread {
+            HomeStore.editSessions { emptyList() }
+            Store.updateAll(Libraries.games.associate { g -> g.key to { m: GameMeta -> m.copy(playSeconds = 0, lastPlayed = 0, playCount = 0) } })
+        }
+        all("nothing", "stats-none") { whole("stats-line", this.tag, "nothing", R.string.stats_library_none) }
+        assertEquals("cut", emptyList<String>(), cut)
+    }
+    @Test fun tipTwoScreens() = tips("two")
+    @Test fun tipPaper() = tips("paper-two", "paper")
+    @Test fun tipPaperSmall() { panel = Triple(640, 480, 1.5f); tips("paper-640", "paper") }
+    @Test fun tipSmall() { panel = Triple(640, 480, 1.5f); tips("640") }
+    @Test fun tipFourThree() { panel = Triple(720, 540, 1.2f); tips("720") }
+    @Test fun tipLarge() { panel = Triple(569, 427, 1.3f); tips("569") }
 
     @Test fun oneScreen() {
         open("en", one = true)
         rule.runOnUiThread { StatsUi.show() }; settle(3000)
         save("one-1-opens")
-        key(KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals("the tabs turn on the page itself", StatsUi.Tab.Month, StatsUi.tab)
-        key(down)
-        assertTrue(StatsUi.deck)
-        save("one-2-list")
-        rule.runOnUiThread { StatsUi.back() }; settle()
-        assertTrue(StatsUi.open && !StatsUi.deck)
+        key(down); assertTrue(StatsUi.picked)
+        press(Button.R1); assertEquals(StatSpan.Month, StatsUi.span)
+        save("one-2-month")
         rule.runOnUiThread { StatsUi.back() }; settle()
         assertFalse(StatsUi.open)
     }

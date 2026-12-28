@@ -272,8 +272,8 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
         // The scale L1 / R1 step along: rows of icons, or columns where the grid goes up and down (GridScale).
         choice(
             Tx.s(R.string.look_grid_icon_size), Glyph.Grid, Palette.Sky, Tx.s(R.string.look_grid_icon_size_help),
-            GridScale.options(look),
-            GridScale.now(look).toString(),
+            GridScale.options(RestedLook.counted(look)),
+            GridScale.now(RestedLook.counted(look)).toString(),
             look = { v -> grid(GridScale.with(look, v.toInt())) },
             en = "Icon size",
         ) { v -> updateLook { GridScale.with(it, v.toInt()) } }
@@ -429,7 +429,7 @@ private fun CornerPreview(value: Float, modifier: Modifier) {
 fun appearanceSections(): List<SettingSection> {
     val ctx = LocalContext.current
     val activity = ctx as? MainActivity
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     val settings = Store.settings
     val bindings = ControllerStore.live
     val rebound = Bindings.changed(bindings)
@@ -554,7 +554,7 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Picture dimming",
             ) { v -> updateLook { it.copy(wallDim = v ?: 0.35f) } },
         )),
-        SettingSection(Tx.s(R.string.look_group_layout), en = "Layout", rows = listOf(
+        SettingSection(Tx.s(R.string.look_group_layout), en = "Layout", rows = listOfNotNull(
             choice(
                 Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, Tx.s(if (look.homeLayout == "grid") R.string.look_games_view_help_grid else R.string.look_games_view_help),
                 GameViews, look.openView,
@@ -635,15 +635,9 @@ fun appearanceSections(): List<SettingSection> {
                 look = { on -> NowPlayingScene(on) },
                 en = "Now playing",
             ) { on -> updateLook { it.copy(nowPlaying = on) } },
-            toggle(
-                Tx.s(R.string.look_corner_hints), Glyph.Gamepad, Palette.Butter, Tx.s(R.string.look_corner_hints_help),
-                look.cornerHints,
-                look = { on -> CornerHintScene(on) },
-                en = "Corner hints",
-            ) { on -> updateLook { it.copy(cornerHints = on) } },
         )),
         SettingSection(Tx.s(R.string.look_group_icon_grid), iconGridSettingRows(look) + oneRowSettingRows(look), en = "Icon grid"),
-        SettingSection(Tx.s(R.string.look_group_dock), en = "Dock", rows = listOf(
+        SettingSection(Tx.s(R.string.look_group_dock), en = "Dock", rows = listOfNotNull(
             toggle(
                 Tx.s(R.string.look_dock_apps), Glyph.Grid, Palette.Lavender, Tx.s(R.string.look_dock_apps_help),
                 io.github.zahakj.tandem.data.HomeStore.settings.showDock,
@@ -688,11 +682,11 @@ fun appearanceSections(): List<SettingSection> {
                 Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
                 opens = true, keywords = "hide remove top icons shop plaza stats trophies journal gallery up next settings", en = BarPicker.ROW,
             ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) },
-            // The icon grid's X and Y beside the dock.
+            // The icon grid's X and Y beside the dock; on two screens the lower one says them (KeyHints), so not here.
             toggle(
                 Tx.s(R.string.look_corner_buttons), Glyph.Buttons, Palette.Lavender, Tx.s(R.string.look_corner_buttons_help), look.cornerButtons,
                 en = "X and Y buttons",
-            ) { on -> updateLook { it.copy(cornerButtons = on) } }.copy(keywords = "hide remove corner hints swap menu search"),
+            ) { on -> updateLook { it.copy(cornerButtons = on) } }.copy(keywords = "hide remove corner hints swap menu search").takeIf { ScreenRoles.alone },
         )),
         SettingSection(Tx.s(R.string.look_group_bottom), en = "Bottom screen", rows = listOf(
             choice(
@@ -734,7 +728,7 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Moving art",
             ) { on -> updateLook { it.copy(kenBurns = on) } },
         )),
-        SettingSection(Tx.s(R.string.look_group_top_bar), en = "Top bar", rows = listOf(
+        SettingSection(Tx.s(R.string.look_group_top_bar), en = "Top bar", rows = listOfNotNull(
             choice(
                 Tx.s(R.string.look_top_battery), Glyph.Battery, Palette.Mint, Tx.s(R.string.look_top_battery_help),
                 listOf(
@@ -764,7 +758,7 @@ fun appearanceSections(): List<SettingSection> {
             toggle(
                 Tx.s(R.string.look_zoom_hint), Glyph.Zoom, Palette.Butter, Tx.s(R.string.look_zoom_hint_help), look.zoomHint,
                 en = "Zoom hint",
-            ) { on -> updateLook { it.copy(zoomHint = on) } }.copy(keywords = "hide remove magnifier l1 r1 top icon size"),
+            ) { on -> updateLook { it.copy(zoomHint = on) } }.copy(keywords = "hide remove magnifier l1 r1 top icon size").takeIf { ScreenRoles.alone },
         )),
         SettingSection(Tx.s(R.string.look_group_controls), en = "Controls", rows = listOf(
             choice(
@@ -1510,33 +1504,22 @@ fun LayoutPreview(
                 for (row in 0 until 3) for (c in 0 until cols) tile(6 * u + c * (tw + gap), 6 * u + row * (tw + gap), tw, tw, row + c, focused = row == 0 && c == 1)
             }
             else -> { // shelves
+                // As many as the width takes, from edge to edge: covers keep their shape, the wide cards take up what is left.
+                fun shelf(y: Float, tw: Float, high: Float, from: Int, wide: Boolean = false) {
+                    val room = w - 12 * u
+                    val gap = 3 * u
+                    val n = ((room + gap) / (tw + gap)).toInt().coerceAtLeast(2)
+                    val each = if (wide) (room - gap * (n - 1)) / n else tw
+                    val step = if (wide) each + gap else (room - tw) / (n - 1)
+                    for (i in 0 until n) tile(6 * u + i * step, y, each, high, i + from, focused = i == 0 && from == 0)
+                }
                 bar(6 * u, 6 * u, w * 0.2f, t.mint)
-                for (i in 0 until 5) tile(6 * u + i * 19 * u, 12 * u, 16 * u, 16 * u, i, focused = i == 0)
+                shelf(12 * u, 16 * u, 16 * u, 0)
                 bar(6 * u, 34 * u, w * 0.18f, t.lavender)
-                for (i in 0 until 3) tile(6 * u + i * 38 * u, 40 * u, 35 * u, 18 * u, i + 2)
+                shelf(40 * u, 35 * u, 18 * u, 2, wide = true)
                 bar(6 * u, 64 * u, w * 0.2f, t.peach)
-                for (i in 0 until 5) tile(6 * u + i * 21 * u, 70 * u, 18 * u, 18 * u, i + 1)
+                shelf(70 * u, 18 * u, 18 * u, 1)
             }
-        }
-    }
-}
-
-/** Optional button reminders in the bottom-right corner of the top screen. */
-@Composable
-fun CornerHints() {
-    val look = Store.settings.look
-    // With one screen every page has its buttons along its foot (OneFoot.kt).
-    val show = look.cornerHints && !ScreenRoles.alone && !isSettingsRoute(Nav.route) &&
-        Nav.menuFor == null && !Nav.search && !Nav.groupMenu && !LayoutSwitch.open && !((IconGrid.enabled || Orbit.enabled || SpotlightMode.enabled || StageMode.enabled) && Nav.route == Route.Home)
-    val alpha by animateFloatAsState(if (show) 1f else 0f, Motion.fade(250), label = "hints")
-    if (alpha == 0f) return
-    val game = Selection.current is Selected.GameItem
-    Box(Modifier.fillMaxSize().padding(14.dp).graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.BottomEnd) {
-        HintPill {
-            ButtonHint("A", Tx.s(if (game) R.string.look_hints_play else R.string.look_hints_open), Palette.Mint)
-            if (game) ButtonHint("Y", Tx.s(R.string.look_hints_options), Palette.Butter, glyph = Glyph.Menu)
-            ButtonHint("X", Tx.s(R.string.look_hints_search), Palette.Sky, glyph = Glyph.Search)
-            ButtonHint("Start", Tx.s(R.string.look_hints_menu), Palette.Lavender)
         }
     }
 }

@@ -207,7 +207,7 @@
     <string name="settings_search_box">⌕ 設定を検索</string>
     <string name="settings_search_results">結果</string>
     <string name="settings_search_go">移動</string>
-    <string name="settings_search_keys">キー</string>
+    <string name="settings_search_keys">キーボード</string>
     <string name="settings_search_popular">よく使う設定</string>
     <plurals name="settings_search_found">
         <item quantity="other">%1$d件</item>
@@ -263,7 +263,7 @@
     <string name="settings_report_making">不具合レポートを保存中…</string>
     <string name="settings_report_failed">不具合レポートを保存できませんでした</string>
     <string name="settings_report_saved">不具合レポートができました</string>
-    <string name="settings_report_saved_detail">端末、設定、機種、Tandemのログが入っています。キー、ログイン情報、ゲーム名、ファイル名は含まれません。共有しないかぎり送信されません。</string>
+    <string name="settings_report_saved_detail">端末、設定、機種、Tandemのログ、最近の強制終了の記録が入っています。キー、ログイン情報、ゲーム名、ファイル名は含まれません。共有しないかぎり送信されません。</string>
     <string name="settings_report_share">共有…</string>
     <string name="settings_report_share_failed">共有できませんでした。もう一度レポートを作って試してください</string>
     <string name="settings_sub_companion">おともとキャプチャ</string>

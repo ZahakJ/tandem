@@ -82,6 +82,14 @@ class GalleryIndexTest {
         assertEquals(0, GalleryIndex.search(all, "zelda", null).size)
     }
 
+    @Test fun whatIsForTheBottomScreen() {
+        val all = GalleryIndex.parse(index(entry("mint"), entry("race", ""","holds":["bottom-setup","games"]"""), entry("dial", ""","holds":["bottom-piece"]""")))
+        assertEquals(listOf("bottom-setup"), all.first { it.id == "race" }.holds)
+        assertEquals(setOf("race", "dial"), GalleryIndex.search(all, "", null, inGame = true).map { it.id }.toSet())
+        assertEquals(listOf("mint"), GalleryIndex.search(all, "", null, inGame = false).map { it.id })
+        assertEquals(3, GalleryIndex.search(all, "", null).size)
+    }
+
     @Test fun links() {
         assertEquals(GalleryUrls.Link.Gallery("mint"), GalleryUrls.parse("tandem://look?id=mint"))
         assertEquals(GalleryUrls.Link.Gallery("mint"), GalleryUrls.parse(GalleryUrls.page("mint")))

@@ -207,7 +207,7 @@ fun GameFoldersScreen() {
         val routeKey = "gamefolder"
         val name = LibraryRoots.label(path, internal)
         val sheetTarget = rememberFocusTarget(routeKey, listOf("rescan", "remove"))
-        PanelSurface(Modifier.width(500.dp)) {
+        PopupWithHints(open != null, hints = { AskHints() }) { PanelSurface(Modifier.width(500.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GlyphChip(Glyph.Folder, Palette.Sky, size = 46.dp, round = true)
                 Spacer(Modifier.width(12.dp))
@@ -234,7 +234,7 @@ fun GameFoldersScreen() {
                 Tx.s(R.string.library_folders_take_out_note),
                 style = MaterialTheme.typography.labelMedium, color = Palette.Muted,
             )
-        }
+        } }
     }
 }
 
@@ -327,7 +327,7 @@ private fun FolderCard(name: String, detail: String, games: String, color: Color
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OneLine(detail, MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -341,7 +341,7 @@ private fun FolderCard(name: String, detail: String, games: String, color: Color
                 }
                 if (systems.isEmpty()) Text(empty ?: Tx.s(R.string.library_folders_no_games), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.weight(1f))
-                Pill(games, color)
+                Text(games, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
             }
         }
     }
@@ -390,7 +390,7 @@ private fun RootDetails(path: String, games: Int, internal: String) {
         Text(LibraryRoots.label(path, internal), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(path, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))
-        Pill(folderCount(there, games, path, internal), if (there) Palette.Sky else Palette.Peach)
+        Text(folderCount(there, games, path, internal), style = MaterialTheme.typography.labelLarge, color = if (there) Palette.Muted else Palette.readable(Palette.Peach))
         Spacer(Modifier.height(10.dp))
         val scroll = rememberScrollState()
         Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(4.dp)) {

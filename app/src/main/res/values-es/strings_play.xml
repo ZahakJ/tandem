@@ -47,7 +47,6 @@
     <string name="play_clip_recording">Grabando un clip</string>
     <string name="play_launch_bottom">Pantalla de abajo ↓</string>
     <string name="play_problem_get">Conseguir %1$s</string>
-    <string name="play_problem_no_store">No se pudo abrir una tienda para %1$s</string>
     <string name="play_problem_systems">Sistemas</string>
     <string name="play_problem_pick_other">Elegir otro emulador</string>
     <string name="play_problem_update">Actualizar %1$s</string>
@@ -59,7 +58,7 @@
     <string name="play_problem_not_installed">%1$s no está instalado</string>
     <string name="play_problem_not_installed_text">Juego %2$s con %1$s. Consíguelo, ábrelo una vez para configurarlo y luego presiona A otra vez sobre %3$s.</string>
     <string name="play_problem_core_missing">Falta el núcleo %1$s de RetroArch</string>
-    <string name="play_problem_core_missing_text">Juego %2$s con RetroArch, en el núcleo %1$s. RetroArch está instalado, pero ese núcleo aún no se ha descargado. Descárgalo allí y luego presiona A otra vez sobre %3$s.</string>
+    <string name="play_problem_core_missing_text">1. Abre RetroArch y elige «Cargar núcleo».\n2. Elige «Descargar núcleo».\n3. Elige el que lleva %1$s en el nombre.\n4. Vuelve aquí y presiona A otra vez sobre %2$s.</string>
     <string name="play_problem_open_retroarch">Abrir RetroArch</string>
     <string name="play_problem_no_emulator">Todavía no hay emulador para %1$s</string>
     <string name="play_problem_no_emulator_text">Agrega uno en ROMs/tandem/platforms.json, o pon un archivo de plataforma de Cocoon en ROMs/platforms.</string>

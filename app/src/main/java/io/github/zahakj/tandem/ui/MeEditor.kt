@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -215,6 +216,9 @@ object MeEditor {
 
 private const val ROUTE = "tool:me"
 
+/** From then on B is Done, not a change of mind. */
+private const val SEEN_MS = 500L
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MeEditorScreen() {
@@ -242,7 +246,15 @@ fun MeEditorScreen() {
     LaunchedEffect(Unit) { Selection.current = Selected.Home }
     // Done (B, or its hint): only here is Me made and what was asked for before it carried out, never when the screen
     // merely goes away (a restart behind a game, a route change from elsewhere).
+    val came = remember { android.os.SystemClock.uptimeMillis() }
     androidx.activity.compose.BackHandler(!Nav.overlayOpen && Layers.top == null) {
+        // Turned round while it was still coming: nobody has seen it, so nothing is made and nothing goes on.
+        if (!PlazaStore.data.made && android.os.SystemClock.uptimeMillis() - came < SEEN_MS) {
+            MeEditor.thenTurnOn = false
+            MeEditor.thenPlaza = false
+            Nav.back()
+            return@BackHandler
+        }
         if (!PlazaStore.data.made) PlazaStore.update { it.copy(made = true) }
         val turnOn = MeEditor.thenTurnOn
         val plaza = MeEditor.thenPlaza
@@ -297,8 +309,12 @@ fun MeEditorScreen() {
             // what you are choosing.
             val narrow = oneNarrow
             Box(Modifier.width(if (narrow) 226.dp else 280.dp).fillMaxHeight()) {
-                MeStage(me, edits, (MeEditor.focusZoom as? Zoom) ?: Zoom.Whole, Modifier.fillMaxSize())
-                if (MeEditor.guide >= 0) PipGuide(Modifier.align(Alignment.BottomCenter).padding(10.dp))
+                // How much of the stage the guide's card takes: your Duo stands above it, whole.
+                var card by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                val guide = MeEditor.guide >= 0
+                val foot = if (!guide) 0.dp else if (card == 0) 170.dp else with(androidx.compose.ui.platform.LocalDensity.current) { card.toDp() } + 24.dp
+                MeStage(me, edits, (MeEditor.focusZoom as? Zoom) ?: Zoom.Whole, foot, Modifier.fillMaxSize())
+                if (guide) PipGuide(Modifier.align(Alignment.BottomCenter).padding(10.dp).onSizeChanged { card = it.height })
             }
             Spacer(Modifier.width(14.dp))
             // The choices, on a dark panel of their own.
@@ -338,8 +354,9 @@ fun MeEditorScreen() {
  * glides in on what the highlighted choice changes and back out for the whole Duo; with Reduce motion it cuts.
  */
 @Composable
-private fun MeStage(me: MeCard, edits: Int, zoom: Zoom, modifier: Modifier) {
+private fun MeStage(me: MeCard, edits: Int, zoom: Zoom, foot: Dp, modifier: Modifier) {
     val theme = avatarTheme(me.avatar)
+    val covered = oneNarrow && foot > 0.dp
     val still = Themes.still || io.github.zahakj.tandem.data.Store.settings.reduceMotion
     val glide = if (still) androidx.compose.animation.core.tween<Float>(0) else androidx.compose.animation.core.spring<Float>(dampingRatio = 0.85f, stiffness = 170f)
     val cam by androidx.compose.animation.core.animateFloatAsState(zoom.stage, glide, label = "me-cam")
@@ -354,18 +371,18 @@ private fun MeStage(me: MeCard, edits: Int, zoom: Zoom, modifier: Modifier) {
     ) {
         AvatarView(
             me.avatar,
-            Modifier.fillMaxSize().padding(top = 104.dp, bottom = 84.dp, start = 30.dp, end = 30.dp).graphicsLayer {
+            Modifier.fillMaxSize().padding(top = if (covered) 48.dp else 104.dp, bottom = maxOf(foot, 84.dp), start = 30.dp, end = 30.dp).graphicsLayer {
                 scaleX = cam; scaleY = cam
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, camY)
             },
             react = edits, waving = edits == 0, lookX = if (MeEditor.focusZoom != null) 0.45f else 0f, headroom = avatarHeadroom(me.avatar),
         )
-        // The greeting steps aside while the camera is close.
-        SpeechBubble(
+        // The greeting steps aside while the camera is close; it and the name wait while the guide needs their room.
+        if (!covered) SpeechBubble(
             Tx.s(greetingRes(me.greeting)), theme,
-            Modifier.align(Alignment.TopStart).padding(top = 74.dp, start = 18.dp, end = 18.dp).graphicsLayer { alpha = (1f - (cam - 1f) * 2.2f).coerceIn(0f, 1f) },
+            Modifier.align(Alignment.TopStart).padding(top = if (oneNarrow) 58.dp else 74.dp, start = 18.dp, end = 18.dp).graphicsLayer { alpha = (1f - (cam - 1f) * 2.2f).coerceIn(0f, 1f) },
         )
-        NameTag(displayName(me.name), theme, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
+        if (foot == 0.dp) NameTag(displayName(me.name), theme, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
     }
 }
 
@@ -423,8 +440,8 @@ fun displayName(name: String): String = CardCodec.cleanName(name).ifEmpty { Tx.s
 @Composable
 internal fun NameTag(name: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier.shadow(8.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.35f))
-            .clip(RoundedCornerShape(50)).background(DockInk.Snow)
+        modifier.shadow(8.dp, BarShape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.35f))
+            .clip(BarShape).background(DockInk.Snow)
             .widthIn(min = 120.dp)
             .padding(horizontal = 20.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
@@ -453,7 +470,7 @@ private fun MeTabs(tab: Int, pick: (Int) -> Unit) {
                 Row(
                     Modifier.height(32.dp)
                         .then(if (still) Modifier else Modifier.animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 600f)))
-                        .clip(RoundedCornerShape(50))
+                        .clip(ButtonShape)
                         .background(if (on) DockInk.Snow else TabDot)
                         .pointerInput(i) { detectTapGestures { pick(i); Sounds.page() } }
                         .padding(horizontal = if (on) 10.dp else 0.dp)
@@ -655,7 +672,7 @@ private fun PartsTab(tab: MeTab, active: Boolean, avatar: AvatarSpec, pick: (Ava
             val wornArt = r.art(avatar[r.part])
             Column {
                 val at = opts.indexOfFirst { r.art(it) == wornArt }
-                SectionHead(Tx.s(r.title), if (r.hint != 0) Tx.s(r.hint) else if (r.kind == PartRow.Kind.Card) Tx.s(R.string.plaza_option_of, at + 1, opts.size) else null)
+                SectionHead(Tx.s(r.title), if (r.hint != 0) Tx.s(r.hint).takeUnless { oneNarrow } else if (r.kind == PartRow.Kind.Card) Tx.s(R.string.plaza_option_of, at + 1, opts.size) else null)
                 FlowRow(
                     Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(9.dp),
@@ -679,10 +696,10 @@ private fun SectionHead(title: String, note: String?) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(DockInk.Mint))
         Spacer(Modifier.width(8.dp))
         val narrow = oneNarrow && note != null
-        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (narrow) Modifier else Modifier.weight(1f, fill = false))
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (narrow) Modifier else Modifier.weight(1f, fill = note == null))
         // Little room: the name whole, and the note on two lines beside it.
         if (narrow) Text(note.orEmpty(), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
-        else Spacer(Modifier.weight(1f))
+        else if (note != null) Spacer(Modifier.weight(1f))
         if (!narrow && note != null) Text(note, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
     }
 }
@@ -910,7 +927,7 @@ private fun GreetingPicker(open: Boolean, current: Int, close: () -> Unit, pick:
     OverlayPanel(open, onClose = close) {
         val keys = Greetings.ids.map { "g$it" }
         val target = rememberFocusTarget(route, keys) ?: "g$current"
-        PanelSurface(Modifier.width(620.dp)) {
+        PopupWithHints(open, hints = { AskHints() }) { PanelSurface(Modifier.width(620.dp)) {
             Text(Tx.s(R.string.plaza_card_greeting_pick), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
             FlowRow(
                 Modifier.fillMaxWidth().padding(FocusRoomSide / 2),
@@ -930,7 +947,7 @@ private fun GreetingPicker(open: Boolean, current: Int, close: () -> Unit, pick:
                     }
                 }
             }
-        }
+        } }
     }
 }
 

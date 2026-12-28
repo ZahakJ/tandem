@@ -183,8 +183,6 @@ fun AchievementsPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
 
 @Composable
 private fun ActionRow(text: String, color: Color, key: String, id: String, first: Boolean, onClick: () -> Unit) {
-    FocusCard(Modifier.fillMaxWidth().takesFocus(key, id, first), glow = color, shape = RoundedCornerShape(14.dp), onClick = onClick) {
-        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 9.dp), style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
+    RowButton(Answer(text), Modifier.takesFocus(key, id, first), color, wide = true, onClick = onClick)
 }
 

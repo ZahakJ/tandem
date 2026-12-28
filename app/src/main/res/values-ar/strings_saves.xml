@@ -62,7 +62,7 @@
     <string name="saves_not_emulator">هذا المحاكي غير مدعوم بعد</string>
     <string name="saves_not_root">يحتاج إلى صلاحيات الجذر</string>
     <string name="saves_not_yet">العبها هنا مرة أولًا</string>
-    <string name="saves_not_settings">احفظ هنا مرة أولًا، أو شغّل Shizuku</string>
+    <string name="saves_not_settings">احفظ هنا مرة أولًا، أو فعّل صلاحيات الجهاز</string>
     <string name="saves_not_app">لا يعرف Tandem بعد أي تطبيق يشغّلها</string>
     <string name="saves_q_newer">الأحدث</string>
     <string name="saves_q_later">الفرق: %1$s</string>

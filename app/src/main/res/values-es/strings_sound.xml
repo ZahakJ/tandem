@@ -16,7 +16,6 @@
     <string name="sound_volume_help">Ajusta qué tan fuerte suenan.</string>
     <string name="sound_pip_voice">Voz de Pip</string>
     <string name="sound_pip_voice_help">Pip tararea cuando tiene algo que decir.</string>
-    <string name="sound_pip_hello">¡Hola! ¡Soy Pip!</string>
     <string name="sound_music">Música</string>
     <string name="sound_music_folder">Mi música</string>
     <string name="sound_music_folder_empty">Primero agrega canciones a ROMs/tandem/music</string>

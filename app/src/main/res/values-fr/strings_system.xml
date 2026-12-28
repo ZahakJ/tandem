@@ -70,7 +70,7 @@
     </plurals>
     <string name="system_mem_bulk_failed">Impossible de les fermer</string>
     <string name="system_mem_shizuku_button">Activer l’accès</string>
-    <string name="system_mem_only_tandem">Sans l’accès à l’appareil, Tandem ne voit que lui-même. Active-le pour voir chaque appli, même celles ouvertes hors de Tandem, et les fermer.</string>
+    <string name="system_mem_only_tandem">Active l’accès à l’appareil pour voir toutes les applis, même ouvertes hors de Tandem, et les fermer.</string>
     <string name="system_mem_breakdown">Où va ta mémoire</string>
     <string name="system_mem_part_apps">Applis</string>
     <string name="system_mem_part_android">Android</string>

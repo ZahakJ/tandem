@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Library and art › Save art to: where downloaded pictures and videos are kept, and moving them. -->
+<resources>
+    <string name="artplace_title">Enregistrer les visuels dans</string>
+    <string name="artplace_help">L’endroit où vont les images et vidéos téléchargées.</string>
+    <string name="artplace_games">Avec les jeux</string>
+    <string name="artplace_games_detail">Sur le stockage du jeu</string>
+    <string name="artplace_pick">Choisir un dossier…</string>
+    <string name="artplace_move">Déplacer les visuels téléchargés</string>
+    <string name="artplace_move_help">Déplace ce que Tandem a téléchargé. Les visuels des autres applis ne bougent pas.</string>
+    <string name="artplace_move_yes">Déplacer</string>
+    <string name="artplace_stop">Arrêter</string>
+    <string name="artplace_now">En cours…</string>
+    <string name="artplace_moving">%1$d sur %2$d</string>
+    <string name="artplace_ask">Déplacer aussi tes visuels téléchargés ?</string>
+    <string name="artplace_wait">Attends d’abord la fin du déplacement</string>
+    <string name="artplace_no_room">Pas assez de place : il manque %1$s</string>
+    <string name="artplace_card_gone">La carte n’est plus là</string>
+    <string name="artplace_card_out">La carte n’est plus là. Relance quand elle sera de retour</string>
+    <string name="artplace_full">Ce stockage est plein. Le reste n’a pas bougé</string>
+    <string name="artplace_stopped">Arrêté. Le reste n’a pas bougé</string>
+    <string name="artplace_done_some">%1$d déplacés, %2$d restés sur place</string>
+    <string name="artplace_scrape_waits">La carte SD n’est pas là. Remets-la pour continuer</string>
+    <plurals name="artplace_ask_detail">
+        <item quantity="one">%1$d fichier, %2$s. Les visuels des autres applis restent où ils sont.</item>
+        <item quantity="other">%1$d fichiers, %2$s. Les visuels des autres applis restent où ils sont.</item>
+    </plurals>
+    <plurals name="artplace_done">
+        <item quantity="one">%1$d fichier déplacé</item>
+        <item quantity="other">%1$d fichiers déplacés</item>
+    </plurals>
+    <string name="artplace_same">Vos images y sont déjà</string>
+    <string name="artplace_nested">Un dossier est dans l’autre. Vos images restent en place</string>
+</resources>

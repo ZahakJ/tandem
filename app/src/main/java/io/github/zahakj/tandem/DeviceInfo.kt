@@ -123,7 +123,8 @@ object StorageInfo {
                 at = System.currentTimeMillis(),
                 roms = roms,
                 biggest = biggest.filter { it.bytes > 0 }.sortedByDescending { it.bytes }.take(8),
-                mediaBytes = roms["downloaded_media"] ?: 0,
+                // Art may be kept elsewhere too, on a card say (ArtHome).
+                mediaBytes = (roms["downloaded_media"] ?: 0) + io.github.zahakj.tandem.data.ArtHome.media().filter { it.parentFile != romsDir }.sumOf { sizeOf(it, alive) ?: return false },
                 cacheBytes = sizeOf(ctx.cacheDir, alive) ?: 0,
             )
             sizes = result
@@ -170,7 +171,11 @@ data class MemoryState(val free: Long, val total: Long) {
 
 /** Battery, memory and temperature readings for the device widgets. Each is a quick read; nothing here polls. */
 object DeviceInfo {
+    /** A battery to read in place of the device's own, so a nearly empty one can be tried. Only the pictures build sets it. */
+    @Volatile internal var pretend: BatteryState? = null
+
     fun battery(ctx: Context): BatteryState {
+        pretend?.let { return it }
         val bm = ctx.getSystemService(BatteryManager::class.java)
         val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val fromIntent = i?.let {

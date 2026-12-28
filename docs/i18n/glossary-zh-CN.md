@@ -169,7 +169,6 @@ the word from Steam Deck.
 | Pin to home | 固定到主页 | Android's 固定 |
 | Button prompts | 按键图标 | |
 | Button hints (bottom row) | 按键提示 | |
-| Corner hints | 角落提示 | |
 | Rebind buttons | 按键映射 | What players call remapping |
 | Swap screens | 交换屏幕 | |
 | Top bar | 顶栏 | |

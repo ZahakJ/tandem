@@ -155,6 +155,13 @@ object Selection {
     /** While the D-pad is held, the details catch up once the highlight has rested this long (ms). */
     const val SETTLE_MS = 150L
 
+    /** Steps closer together than this (ms) are a run, whether the D-pad is held or tapped. */
+    const val QUICK_MS = 160L
+    /** Closer than this (ms) it is one press said twice, not a second one. */
+    private const val SAME_MS = 30L
+    private var stepped = -QUICK_MS
+    private var run = false
+
     /** True while a D-pad direction is held down (key repeats arriving). */
     var held by mutableStateOf(false)
         private set
@@ -182,11 +189,17 @@ object Selection {
      * the D-pad is let go) and then show the item it stopped on, instead of starting a transition for every item
      * passed on the way (each one is a crossfade, a new picture and a logo popping in, on both screens' main thread).
      * [pass] says what to show of each item meanwhile ([passing]).
-     * [later]: a single press too lets the highlight have its frame alone, and the details start on the next one.
+     * [later]: a single press too lets the highlight have its frame alone, and the details start on the next one; presses
+     * following each other within [QUICK_MS] pass by as a held D-pad does.
      */
     fun follow(later: Boolean = false, pass: (() -> Passing)? = null, update: () -> Unit) {
         caught = false
         val say = saying
+        val now = SystemClock.uptimeMillis()
+        val gap = now - stepped
+        if (gap !in 0 until SAME_MS) run = gap in SAME_MS until QUICK_MS
+        stepped = now
+        val passes = held || later && run
         if (!held && !later) {
             main.removeCallbacks(flush)
             waiting = null
@@ -196,7 +209,8 @@ object Selection {
         }
         waiting = { if (say == null) update() else { saying = say; try { update() } finally { saying = null } } }
         main.removeCallbacks(flush)
-        if (held) { if (pass != null) passing = pass(); main.postDelayed(flush, SETTLE_MS) } else nextFrame()
+        // Not held, nothing it waited for comes back over what is highlighted meanwhile.
+        if (passes) { if (!held) late = waiting; if (pass != null) passing = pass(); main.postDelayed(flush, SETTLE_MS) } else nextFrame()
     }
 
     /** As [follow] with later, for what has nothing to show in passing: with the D-pad held its details come at once. */

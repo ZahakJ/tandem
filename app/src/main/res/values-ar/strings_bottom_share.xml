@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing what the bottom screen shows during a game (BottomShareScreens.kt).
+     Keys start with bottom_share_. Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_share_title">مشاركة</string>
+    <string name="bottom_share_in">يدخل في الملف</string>
+    <string name="bottom_share_out">يبقى هنا</string>
+    <string name="bottom_share_out_short">الألعاب والملاحظات والحسابات تبقى هنا</string>
+    <string name="bottom_share_out_games">الألعاب وأسماؤها</string>
+    <string name="bottom_share_out_notes">الملاحظات ووقت اللعب</string>
+    <string name="bottom_share_out_apps">تطبيقات أزرارك</string>
+    <string name="bottom_share_out_accounts">الحسابات والمفاتيح</string>
+    <string name="bottom_share_out_device">كل ما يخص هذا الجهاز</string>
+    <string name="bottom_share_look">المظهر: %1$s</string>
+    <string name="bottom_share_ground">الخلفية</string>
+    <plurals name="bottom_share_page">
+        <item quantity="zero">%1$d صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <plurals name="bottom_share_piece">
+        <item quantity="zero">%1$d قطعة</item>
+        <item quantity="one">قطعة واحدة</item>
+        <item quantity="two">قطعتان</item>
+        <item quantity="few">%1$d قطع</item>
+        <item quantity="many">%1$d قطعة</item>
+        <item quantity="other">%1$d قطعة</item>
+    </plurals>
+    <plurals name="bottom_share_own">
+        <item quantity="zero">%1$d قطعة من صنعك</item>
+        <item quantity="one">قطعة من صنعك</item>
+        <item quantity="two">قطعتان من صنعك</item>
+        <item quantity="few">%1$d قطع من صنعك</item>
+        <item quantity="many">%1$d قطعة من صنعك</item>
+        <item quantity="other">%1$d قطعة من صنعك</item>
+    </plurals>
+    <plurals name="bottom_share_picture">
+        <item quantity="zero">%1$d صورة</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="bottom_share_gif">
+        <item quantity="zero">%1$d صورة GIF</item>
+        <item quantity="one">صورة GIF واحدة</item>
+        <item quantity="two">صورتا GIF</item>
+        <item quantity="few">%1$d صور GIF</item>
+        <item quantity="many">%1$d صورة GIF</item>
+        <item quantity="other">%1$d صورة GIF</item>
+    </plurals>
+    <plurals name="bottom_share_move">
+        <item quantity="zero">%1$d حركة</item>
+        <item quantity="one">حركة واحدة</item>
+        <item quantity="two">حركتان</item>
+        <item quantity="few">%1$d حركات</item>
+        <item quantity="many">%1$d حركة</item>
+        <item quantity="other">%1$d حركة</item>
+    </plurals>
+    <string name="bottom_share_save">حفظ</string>
+    <string name="bottom_share_save_as">مجلد</string>
+    <string name="bottom_share_qr">رمز QR</string>
+    <string name="bottom_share_gallery">المعرض</string>
+    <string name="bottom_share_less">المظهر فقط</string>
+    <string name="bottom_share_what">ما يُرسل</string>
+    <string name="bottom_share_scan">امسحه بكاميرا الهاتف لفتحه</string>
+    <string name="bottom_share_card">رسمها Tandem. ليست صورة لشاشتك.</string>
+    <string name="bottom_share_kind_setup">تجهيز</string>
+    <string name="bottom_share_kind_look">مظهر</string>
+    <string name="bottom_share_kind_piece">قطعة</string>
+    <string name="bottom_share_kind_move">حركة</string>
+    <string name="bottom_share_typed">الأسماء والكلمات التي كتبتها</string>
+    <string name="bottom_share_pages">تصفّح الصفحات</string>
+    <string name="bottom_share_pages_at">%1$s من %2$d</string>
+    <plurals name="bottom_share_whole">
+        <item quantity="zero">تُرسل %1$d صورة GIF كاملة</item>
+        <item quantity="one">تُرسل صورة GIF كاملة</item>
+        <item quantity="two">تُرسل صورتا GIF كاملتين</item>
+        <item quantity="few">تُرسل %1$d صور GIF كاملة</item>
+        <item quantity="many">تُرسل %1$d صورة GIF كاملة</item>
+        <item quantity="other">تُرسل %1$d صورة GIF كاملة</item>
+    </plurals>
+</resources>

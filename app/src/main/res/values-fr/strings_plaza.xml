@@ -91,8 +91,6 @@
     <string name="plaza_status_private">En pause en mode privé</string>
     <string name="plaza_status_old">Nécessite Android 12 ou plus récent</string>
     <string name="plaza_status_no_bt">Pas de Bluetooth sur cette console</string>
-    <string name="plaza_empty_off">Active Bump et croise d’autres Tandem au fil de ta journée.</string>
-    <string name="plaza_empty_off_action">Configurer Bump</string>
     <string name="plaza_empty_new">Personne de nouveau depuis ta dernière visite.</string>
     <string name="plaza_empty_new_action">Voir tout le monde</string>
     <string name="plaza_private_title">La Place se repose</string>

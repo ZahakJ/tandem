@@ -2,7 +2,7 @@
 
 Ce guide, dans Tandem : toutes ses pages, à lire à la manette sur la console, sans connexion Internet. Il est fabriqué à partir du même Markdown que ce site au moment où Tandem est compilé, donc les deux disent toujours la même chose.
 
-![L’accueil du Guide : la barre de recherche, Reprendre là où tu t’es arrêté sur Installer Tandem sur l’AYN Thor, et les cartes de la rubrique Démarrer : Bien démarrer, Tous les paramètres, FAQ et dépannage, Le Guide.](../../site/assets/screenshots/guide/handbook-home.webp "L’accueil du Guide")
+![L’accueil du Guide : la barre de recherche, Reprendre là où tu t’es arrêté sur Installer Tandem sur l’AYN Thor, et les cartes de la rubrique Démarrer : Bien démarrer, Tous les paramètres, FAQ et dépannage, Le Guide.](../../../../site/assets/screenshots/guide/handbook-home.webp "L’accueil du Guide")
 
 ## L’ouvrir
 
@@ -33,7 +33,7 @@ Une page se lit comme ici : titres, listes, tableaux, captures d’écran du gu
 
 Le tactile marche aussi : touche un lien, un bloc dépliable ou une image.
 
-![Tous les paramètres ouvert sur Inverser A et B : sa ligne dans le tableau Commandes, avec les boutons dessinés dans le texte.](../../site/assets/screenshots/guide/handbook-page.webp "Une page : tableaux, liens et vrais boutons") ![L’écran du bas au même moment : le sommaire de la page, Commandes allumé.](../../site/assets/screenshots/guide/handbook-bottom.webp "L’écran du bas : le sommaire")
+![Tous les paramètres ouvert sur Inverser A et B : sa ligne dans le tableau Commandes, avec les boutons dessinés dans le texte.](../../../../site/assets/screenshots/guide/handbook-page.webp "Une page : tableaux, liens et vrais boutons") ![L’écran du bas au même moment : le sommaire de la page, Commandes allumé.](../../../../site/assets/screenshots/guide/handbook-bottom.webp "L’écran du bas : le sommaire")
 
 Le côté de l’écran montre la partie où tu es, où tu en es dans la page et le temps de lecture, et quatre boutons : choisir un lien (ou ce que <kbd>A</kbd> en fait), tourner les pages, le sommaire et le retour. Les autres attendent sous le sommaire. Pendant la lecture, <kbd>Start</kbd> appartient au Guide : il ouvre le sommaire, comme il ouvre **Aller à la page** dans la notice d’un jeu ; sur l’accueil du Guide et dans la recherche, il ouvre le panneau Start, comme dans les autres applis de Tandem. Chaque page garde ta place : quitte-la et reviens, même après un redémarrage, elle s’ouvre là où tu t’es arrêté.
 
@@ -49,7 +49,7 @@ Pendant la lecture, l’écran du bas montre le sommaire de la page, la partie o
 
 Les boutons, l’aide et les rubriques du Guide sont dans la langue de Tandem. Une page traduite dans cette langue remplace la version anglaise ; toutes les autres pages restent en anglais. Les pages traduites vivent dans `docs/i18n/<language>/guide/`, à côté des pages anglaises de `docs/guide/` ([Traduire](../../../TRANSLATING.md)). Une page en arabe se lit de droite à gauche ; une page anglaise se lit toujours de gauche à droite, quelle que soit la langue.
 
-![La page du Guide sur lui-même, en arabe : le texte se lit de droite à gauche, avec des boutons dessinés dans les phrases.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية : une page traduite")
+![La page du Guide sur lui-même, en arabe : le texte se lit de droite à gauche, avec des boutons dessinés dans les phrases.](../../../../site/assets/screenshots/guide/handbook-arabic.webp "العربية : une page traduite")
 
 ## Comment il est fait
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import coil.compose.AsyncImage
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -93,7 +95,13 @@ object HomeExtras {
      * name something else while the card keeps the focus (a layout tried and put back remembers where it was), and
      * then R2 on the card opened the side panel.
      */
-    var cardFocused = false
+    var cardFocused by mutableStateOf(false)
+
+    /** X there goes to another running game. */
+    val xSwitches: Boolean get() = cardFocused && Nav.route == Route.Home && RunningGames.list.size > 1 && RunningGames.list.any { it.game?.key == (Selection.current as? Selected.GameItem)?.game?.key }
+
+    /** The strip came with L2, which puts it away again. */
+    val recentUp: Boolean get() = recentOpen && ExtrasStore.settings.recentStrip == "button" && IconGrid.enabled
 
     /** L2 (-1) / R2 (+1) on the card: the game before or after in [deck]. */
     fun stepCard(deck: List<Game>, by: Int) {
@@ -262,23 +270,20 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                     running.appName,
                 ) else listOfNotNull(
                     game.platform.name,
-                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                     m.lastPlayed.takeIf { it > 0 }?.let { io.github.zahakj.tandem.Dates.relative(it) },
                 )
-                Text(line.joinParts(), style = MaterialTheme.typography.labelLarge.onArt(), color = lerp(color, Color.White, 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (roomy) {
+                PartsText(line.joinParts(), MaterialTheme.typography.labelLarge.onArt(), color = lerp(color, Color.White, 0.6f))
+                if (roomy && hintsHere()) {
                     Spacer(Modifier.height(8.dp))
-                    Row(
-                        Modifier.graphicsLayer { alpha = if (focused) 1f else 0.75f }.darkChip().padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    FitHints(Modifier.graphicsLayer { alpha = if (focused) 1f else 0.75f }.darkChip().padding(horizontal = 12.dp, vertical = 6.dp)) {
                         if (running != null) {
                             ButtonHint("A", Tx.s(R.string.home_resume_hint_resume), Palette.Mint)
                             CloseHint(running, Tx.s(R.string.common_close))
                             if (others > 0) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
                         } else {
                             ButtonHint("A", ShopWords.press(game) ?: Tx.s(R.string.home_continue_hint_play), Palette.Mint)
-                            ButtonHint("Y", Tx.s(R.string.home_continue_hint_options), Palette.Butter)
+                            ButtonHint("Y", Tx.s(R.string.home_continue_hint_options), Palette.Butter, glyph = Glyph.Menu)
                         }
                     }
                 }
@@ -396,4 +401,21 @@ fun rememberRecentGames(): List<Game> {
     val meta = Store.meta
     val hidden = Privacy.view
     return remember(meta, hidden, io.github.zahakj.tandem.Libraries.all) { Collections.continuePlaying().take(10) }
+}
+
+/**
+ * The buttons of a home that says its own ([hints]), with one screen: at its foot under the dock, where every page has
+ * them. While the highlight is elsewhere (not [own]: on the dock) they are those of what is highlighted. Trying
+ * layouts, the page around the home keeps the foot's room ([OneFootPage]).
+ */
+@Composable
+internal fun HomeFoot(own: () -> Boolean, hints: @Composable RowScope.() -> Unit) {
+    if (!ScreenRoles.alone || LayoutSwitch.open) return
+    if (own()) OwnFoot(hints = hints) else OneFootRow(Nav.route == Route.Home, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels())
+}
+
+/** In what is left of a column it stands whole or not at all, never cut through. */
+internal fun Modifier.wholeOrGone(): Modifier = layout { m, c ->
+    val p = m.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    if (p.height > c.maxHeight) layout(0, 0) {} else layout(p.width, p.height) { p.place(0, 0) }
 }

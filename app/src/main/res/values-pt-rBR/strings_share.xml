@@ -39,7 +39,7 @@
     <string name="share_part_sounds">sons %1$s</string>
     <string name="share_part_motion">animações e cursor</string>
     <string name="share_qr_no_link">Ainda sem link</string>
-    <string name="share_qr_no_link_body">Um QR code precisa de um link para onde apontar. Compartilhe seu visual na galeria primeiro; depois disso, Mostrar QR aponta para a página dele. Até lá, envie o próprio arquivo .tandem.</string>
+    <string name="share_qr_no_link_body">Compartilhe na galeria primeiro: o QR code abre a página de lá.</string>
     <string name="share_qr_scan">Escaneie com a câmera do celular para abrir este visual</string>
     <string name="share_form_qr_title">Formulário de compartilhamento</string>
     <string name="share_gallery_ask">Compartilhar na galeria?</string>
@@ -93,6 +93,7 @@
     <string name="share_error_not_a_look">Isso não é um visual do Tandem</string>
     <string name="share_error_newer">Este visual exige um Tandem mais novo: atualize primeiro</string>
     <string name="share_error_too_big">Esse visual é grande demais para ser seguro</string>
+    <string name="share_error_too_much">Esse arquivo tem coisas demais</string>
     <string name="share_error_bad_file">Esse visual tem arquivos que um visual não pode ter</string>
     <string name="share_error_bad_picture">Uma das imagens dele não é uma imagem de verdade</string>
     <string name="share_error_big_picture">Uma das imagens dele é grande demais</string>
@@ -102,4 +103,6 @@
     <string name="share_error_offline">Não foi possível acessar. Você está online?</string>
     <string name="share_error_https">Somente links https://</string>
     <string name="share_error_local">Somente links da internet, não deste aparelho nem da sua rede</string>
+    <string name="share_preview_one">A parte da tela inferior não é usada aqui.</string>
+    <string name="share_preview_other">A tela inferior só recebe as cores.</string>
 </resources>

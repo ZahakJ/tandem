@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -310,7 +311,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
     LaunchedEffect(pages) {
         val p = pages.indexOfFirst { it.key == StageMode.rememberedPage }.takeIf { it >= 0 } ?: st.page.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
         st.page = p
-        val i = st.entries.indexOfFirst { it.key == st.current?.key?.let(StageMode::remembered) }.takeIf { it >= 0 } ?: st.index.coerceIn(0, (st.entries.size - 1).coerceAtLeast(0))
+        val i = StageLayout.stay(st.entries.map { it.key }, st.current?.key?.let(StageMode::remembered), st.spot, st.index)
         st.index = i
         if (st.offset.value != i.toFloat() && !st.offset.isRunning) st.offset.snapTo(i.toFloat())
         if (st.entries.none { it.key == st.spot }) st.spot = st.entry?.key
@@ -416,11 +417,12 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val h = maxHeight
                 val w = maxWidth
                 val stripH = 40.dp
-                val footH = 30.dp
                 val share = when (look.stageCovers) { "s" -> 0.21f; "l" -> 0.33f; else -> 0.25f }
                 val coverH = h * share
                 val coverW = coverH * when (look.cardShape) { "portrait" -> 0.72f; "landscape" -> 1.45f; else -> 1f }
                 val rowH = coverH * 1.18f + 18.dp
+                // On a low single screen the group's name goes before the game's own words do: the strip says it too.
+                val footH = if (ScreenRoles.alone && h - rowH - stripH - 40.dp < StageLeast * textRoom) 8.dp else 30.dp
                 val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
                 val sign = startSign
                 AnimatedContent(
@@ -438,7 +440,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val groups = remember(pages) { pages.map { StripGroup(it.key, it.label, it.color) } }
                 Box(
                     Modifier.align(Alignment.TopCenter).padding(top = 6.dp).height(stripH - 6.dp)
-                        .then(if (st.onStrip && st.focused) Modifier.border(2.dp, ringFor(Palette.highlightFor(st.current?.color ?: Palette.Accent), Themes.live), RoundedCornerShape(50)) else Modifier)
+                        .then(if (st.onStrip && st.focused) Modifier.border(2.dp, ringFor(Palette.highlightFor(st.current?.color ?: Palette.Accent), Themes.live), BarShape) else Modifier)
                         .darkChip().padding(horizontal = 8.dp, vertical = 3.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -451,6 +453,10 @@ fun StageHome(libs: List<PlatformLibrary>) {
             }
         }
         DockBar()
+        val none = noGames || pages.isEmpty()
+        HomeFoot({ !none && (st.focused || Selection.current == Selected.Home || st.entry?.game?.key.let { it != null && it == (Selection.current as? Selected.GameItem)?.game?.key }) }) {
+            st.current?.let { StageHints(it, st.entry) }
+        }
     }
 }
 
@@ -473,9 +479,12 @@ private fun StagePageView(
             contentAlignment = Alignment.BottomStart,
         ) { StageWords(shown, page, wide = w > 600.dp) }
         StageRow(st, page, live, at, Modifier.offset(y = rowTop).fillMaxWidth().height(rowH), w, coverW, coverH)
-        StageFooter(page, page.entries.getOrNull(at), Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
+        if (footH >= 30.dp) StageFooter(page, page.entries.getOrNull(at), Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
     }
 }
+
+/** What the highlighted game's logo, facts and play line need above the row. */
+private val StageLeast = 84.dp
 
 /** About the dock's height under the stage: the backdrop reaches behind it. */
 private val DockRoom = 96.dp
@@ -531,54 +540,70 @@ private fun StageBackdrop(game: Game?, mode: String) {
 @Composable
 private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
     // Over bright art a soft scrim of the art's own dark colour gathers behind the words (ArtSpot), their shadows grow.
-    val spot = rememberArtSpot(if (wide) StageWordsWide else StageWordsNarrow, white = true)
-    BoxWithConstraints(Modifier.fillMaxSize().artScrim(spot, ArtScrim.Soft), contentAlignment = Alignment.BottomStart) {
-      ProvideArtNeed(spot) {
+    // In a light look the art fades into a light ground: dark words on a light scrim, and a white logo has its own shade.
+    val dark = Themes.live.dark
+    val spot = rememberArtSpot(if (!dark) WholeRegion else if (wide) StageWordsWide else StageWordsNarrow)
+    val ink = if (dark) Color.White else Palette.Text
+    val words = androidx.compose.ui.text.rememberTextMeasurer()
+    BoxWithConstraints(if (dark) Modifier.fillMaxSize().artScrim(spot, ArtScrim.Soft) else Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+      val body: @Composable () -> Unit = {
         val room = maxHeight
         // Facts and play line about 22 dp each with 5 dp between the lines, a story line about 21; the logo keeps 34 dp
         // before a story line is given up. Beside the words (wide), the story takes none of their room.
         val below = storyBelow
         val storyLines = if (wide || below) 0 else ((room.value - 54f - 34f) / 21f).toInt().coerceIn(0, 2)
         val logoMax = (room.value - 54f - storyLines * 21f).toInt().coerceIn(26, 72)
-        KeyedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words") { entry ->
+        KeyedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words", room = PaneReach) { entry ->
             val g = entry?.game
             val story = if (below) null else g?.let { storyLine(it.meta.description) }
+            // A story of one line stands with the other lines: beside them it hung alone in the middle of the screen.
+            val plain = MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+            val line = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth * 0.5f).roundToPx() }
+            val short = wide && story != null && remember(story, line, plain) {
+                !words.measure(story, plain, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = line)).hasVisualOverflow
+            }
+            // Without the room for one line more it is left to the details.
+            val brief = short && room.value >= 54f + 26f + 26f
             Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.fillMaxWidth(if (wide) 0.5f else 0.92f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                LogoAndLines(spot, own = g != null && hasLogo(g), Modifier.fillMaxWidth(if (wide) 0.5f else 0.92f), gap = 5.dp, logo = {
+                    if (g != null) HeroLogo(g, Modifier.riseIn(g.key, 0).widthIn(max = 380.dp).lightLogoShade(g), maxHeight = if (brief) (logoMax - 26).coerceAtLeast(26) else logoMax, textColor = ink, start = true)
+                }) {
                     when {
                         g != null -> {
-                            HeroLogo(g, Modifier.riseIn(g.key, 0).widthIn(max = 380.dp), maxHeight = logoMax, textColor = Color.White, start = true)
                             val m = g.meta
                             val facts = listOfNotNull(m.year?.toString(), m.developer, m.genres.firstOrNull()?.let { Collections.tidyGenre(it) }, g.platform.shortName)
                             if (facts.isNotEmpty()) Text(
-                                facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.artText(),
-                                color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.overArt(),
+                                color = if (Themes.live.dark) lerp(page.color, Color.White, 0.55f) else ink.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
-                            if (storyLines > 0 && story != null) {
-                                ClippedStory(story, MaterialTheme.typography.bodyMedium.artText().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Color.White.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = storyLines)
+                            if ((storyLines > 0 || brief) && story != null) {
+                                ClippedStory(story, MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), ink.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = if (brief) 1 else storyLines)
                             }
                             val runs = RunningGames.list.any { it.game?.key == g.key }
-                            val play = listOfNotNull(
+                            // Whole or not at all: never the tops of its letters.
+                            val play = if (room < 36.dp + 40.dp * textRoom) emptyList() else listOfNotNull(
                                 Tx.s(R.string.screens_running).takeIf { runs },
-                                m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                                m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                                 m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                             )
-                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.overArt(), color = ink.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         entry?.all != null -> {
-                            Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).artText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.artText(), color = page.color, maxLines = 1)
+                            Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).overArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.overArt(), color = if (Themes.live.dark) page.color else Contrast.readable(page.color, Palette.Night.copy(alpha = 1f), Palette.Text), maxLines = 1)
                         }
                         entry != null -> {
-                            Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).artText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.artText(), color = page.color, maxLines = 1)
+                            Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).overArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.overArt(), color = if (Themes.live.dark) page.color else Contrast.readable(page.color, Palette.Night.copy(alpha = 1f), Palette.Text), maxLines = 1)
                         }
                     }
                 }
-                if (wide && g != null && story != null) PlainStory(story, g, Modifier.weight(1f).padding(start = 24.dp).riseIn(g.key, 2, 12.dp), white = true)
+                if (wide && !short && g != null && story != null) PlainStory(story, g, Modifier.weight(1f).padding(start = 24.dp).riseIn(g.key, 2, 12.dp), white = dark)
             }
         }
       }
+      // In a light look only the lines lie on the pane, and the story has one of its own.
+      if (dark) ProvideArtNeed(spot, body) else body()
     }
 }
 
@@ -709,20 +734,28 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
         Spacer(Modifier.width(8.dp))
         Text(
             listOfNotNull(page.title, page.games.takeIf { it > 0 }?.let { Tx.p(R.plurals.home_games_count, it) }).joinParts(),
-            Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.artText(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        val g = e?.game
-        val runs = g != null && RunningGames.list.any { it.game?.key == g.key }
-        // Trying layouts A keeps the layout instead (the try-on pill says so).
-        HintPill(Modifier.awayWhileTrying().awayUnderPopup()) {
-            ButtonHint(
-                "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
-                Palette.Mint,
-            )
-            if (g != null) ButtonHint("Y", Tx.s(if (runs) R.string.common_close else R.string.screens_hint_options), if (runs) Palette.Peach else Palette.Butter)
-            if (page.games > 1) ButtonHint("X", Tx.s(R.string.home_stage_hint_find), Palette.Sky)
+        // Trying layouts A keeps the layout instead (the try-on pill says so). With one screen they stand at its foot ([HomeFoot]).
+        if (!ScreenRoles.alone) {
+            // Said by the lower screen they are three of its row; here they are one that gives way together.
+            val here = hintsHere()
+            HintPill(Modifier.awayWhileTrying()) { if (here) FitHints { StageHints(page, e) } else StageHints(page, e) }
         }
     }
+}
+
+/** What the buttons do for the highlighted cover. */
+@Composable
+private fun RowScope.StageHints(page: StagePage, e: StageEntry?) {
+    val g = e?.game
+    val runs = g != null && RunningGames.list.any { it.game?.key == g.key }
+    ButtonHint(
+        "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
+        Palette.Mint,
+    )
+    if (g != null) ButtonHint("Y", Tx.s(if (runs) R.string.common_close else R.string.screens_hint_options), if (runs) Palette.Peach else Palette.Butter, glyph = if (runs) null else Glyph.Menu)
+    if (page.games > 1) ButtonHint("X", Tx.s(R.string.screens_hint_search), Palette.Sky, glyph = Glyph.Search)
 }
 
 /**
@@ -766,7 +799,7 @@ private fun Modifier.stageKeys(st: StageState, ctx: android.content.Context): Mo
 /** Stage's rows in Home & layout › Home screen (shown while Stage is the layout). */
 @Composable
 fun stageSettings(): SettingSection {
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     return SettingSection(Tx.s(R.string.home_stage_settings), en = "Stage",
         rows = listOf(
             choice(

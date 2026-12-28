@@ -211,8 +211,6 @@
     <string name="look_home_open_folders_popup">Pop-up</string>
     <string name="look_home_now_playing">En jeu</string>
     <string name="look_home_now_playing_help">Affiche le jeu en cours en haut de l\'accueil.</string>
-    <string name="look_corner_hints">Aide dans le coin</string>
-    <string name="look_corner_hints_help">Affiche un rappel des boutons dans le coin de l\'écran du haut.</string>
 
     <string name="look_dock_apps">Dock d’applis</string>
     <string name="look_dock_apps_help">Garde tes applis préférées sur l\'accueil.</string>
@@ -379,12 +377,10 @@
     <string name="look_layout_orbit_help">Systèmes et applis sur un anneau lumineux.</string>
     <string name="look_layout_spotlight_help">L\'illustration du jeu en surbrillance remplit l\'écran.</string>
 
-    <!-- Corner hints: the button reminders in the corner of the top screen. Short. -->
+    <!-- What a button does, in the pictures of Settings. Short. -->
     <string name="look_hints_play">Jouer</string>
-    <string name="look_hints_open">Ouvrir</string>
     <string name="look_hints_options">Options</string>
     <string name="look_hints_search">Chercher</string>
-    <string name="look_hints_menu">Menu</string>
 
     <!-- Look & feel › Theme packs (ThemePacksScreen.kt). The three tiles that add packs: a label and a short line. -->
     <string name="look_packs_import_folder">Importer un dossier</string>
@@ -418,7 +414,7 @@
     <!-- Where a pack lives: its folder name. -->
     <string name="look_packs_stored">Rangé dans ROMs/tandem/themes/%1$s</string>
     <string name="look_packs_stored_cocoon">Installé par Cocoon dans ROMs/themes/%1$s. Tandem ne fait que le lire.</string>
-    <string name="look_packs_help">Les packs apportent couleurs, fonds d’écran et visuels pour chaque système. Tandem lit ses propres packs et ceux au format Cocoon. Les packs gardent le crédit de leur auteur ; partage-les comme leurs auteurs le demandent.</string>
+    <string name="look_packs_help">Couleurs, fonds d’écran et visuels pour chaque système, au format Tandem ou Cocoon. Un pack garde le crédit de son auteur ; partage-le comme il le demande.</string>
 
     <!-- A on a pack: its menu. -->
     <string name="look_packs_use">Utiliser ce thème</string>
@@ -501,72 +497,9 @@
     </plurals>
     <string name="look_start_gathering">Je rassemble tes jeux…</string>
 
-    <!-- The first-run welcome (Welcome.kt): Pip asks a few quick questions, one step at a time. -->
-    <!-- The hint for B on the first step: it closes the whole welcome. -->
-    <string name="look_welcome_skip_all">Tout passer</string>
-    <!-- Buttons that move on to the next step. Short. -->
     <string name="look_welcome_next">Suivant</string>
     <string name="look_welcome_skip_now">Plus tard</string>
-    <string name="look_welcome_not_now">Pas maintenant</string>
-    <!-- The first step: the language. The cards under it show each language's own name. -->
     <string name="look_welcome_language">Quelle langue préfères-tu ?</string>
-    <string name="look_welcome_language_detail">Tandem la parle sur les deux écrans. Paramètres › Tandem › Langue la change quand tu veux.</string>
-    <string name="look_welcome_language_detail_one">Paramètres › Tandem › Langue la change quand tu veux.</string>
-    <!-- Step: pick a home. -->
-    <string name="look_welcome_home">Salut ! Quel accueil te ressemble ?</string>
-    <string name="look_welcome_home_cocoon">J’ai trouvé des fichiers Cocoon sur cet appareil, alors la grille d’icônes passe en premier. Tu peux changer ça quand tu veux dans les Paramètres.</string>
-    <string name="look_welcome_home_detail">Choisis-en un pour commencer. À ta façon en a d’autres, quand tu veux.</string>
-    <!-- Step: what the Cocoon app left on the device. -->
-    <string name="look_welcome_cocoon">J’ai trouvé tes affaires Cocoon</string>
-    <string name="look_welcome_cocoon_detail">Rien à copier : Tandem les lit là où Cocoon les range, et n’y touche jamais.</string>
-    <!-- %1$s is the backup's date as its folder writes it, like "2025-03-14". -->
-    <string name="look_welcome_cocoon_backup">Ta sauvegarde Cocoon du %1$s : le même accueil, le même dock et le même thème d’une seule pression</string>
-    <!-- %1$d is how many theme packs, %2$s the first few names. -->
-    <plurals name="look_welcome_cocoon_themes">
-        <item quantity="one">%1$d pack de thème : %2$s</item>
-        <item quantity="other">%1$d packs de thèmes : %2$s</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_icons">
-        <item quantity="one">%1$d pack d’icônes pour les systèmes et collections, utilisé automatiquement</item>
-        <item quantity="other">%1$d packs d’icônes pour les systèmes et collections, utilisés automatiquement</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_platforms">
-        <item quantity="one">%1$d fichier de plateformes : ses émulateurs sont prêts dans Systèmes</item>
-        <item quantity="other">%1$d fichiers de plateformes : leurs émulateurs sont prêts dans Systèmes</item>
-    </plurals>
-    <string name="look_welcome_cocoon_gamelists">Noms, descriptions et visuels des jeux venus des gamelists de Cocoon arrivent tout seuls</string>
-    <string name="look_welcome_cocoon_bring">Récupérer ma config Cocoon</string>
-    <string name="look_welcome_cocoon_bringing">Récupération…</string>
-    <!-- Use a theme pack as the theme: %1$s is its name. -->
-    <string name="look_welcome_cocoon_wear">Enfiler %1$s</string>
-    <string name="look_welcome_cocoon_keep">Garder ce thème</string>
-    <!-- Step: where artwork and details come from. -->
-    <string name="look_welcome_art">Visuels et infos</string>
-    <string name="look_welcome_art_detail">LaunchBox et libretro n’ont besoin d’aucun compte. SteamGridDB en ajoute plus avec une clé gratuite.</string>
-    <!-- Download LaunchBox's games database: %1$d is its size in megabytes. -->
-    <string name="look_welcome_art_launchbox">Télécharger LaunchBox (%1$d Mo, Wi-Fi)</string>
-    <!-- Step: resuming running games through the Shizuku app. -->
-    <string name="look_welcome_resume">Reprends pile là où tu en étais</string>
-    <string name="look_welcome_resume_ready">La reprise est prête</string>
-    <string name="look_welcome_resume_ready_detail">Choisir un jeu encore ouvert le ramène au lieu de le relancer.</string>
-    <string name="look_welcome_resume_allow_detail">Autorise Tandem dans Shizuku et un jeu encore lancé revient comme tu l’as laissé, avec le sélecteur (maintiens Select) pour sauter d’un jeu à l’autre.</string>
-    <string name="look_welcome_resume_start_detail">Avec l’appli Shizuku lancée, Tandem peut ramener un jeu encore ouvert au lieu de le relancer. Lance Shizuku, puis autorise Tandem.</string>
-    <string name="look_welcome_resume_allow">Autoriser dans Shizuku</string>
-    <string name="look_welcome_resume_how">Comment lancer Shizuku ?</string>
-    <!-- Step: Tandem as Android's Home screen. -->
-    <string name="look_welcome_homescreen">Faire de Tandem ton écran d’accueil ?</string>
-    <string name="look_welcome_homescreen_is">Tandem est ton écran d’accueil</string>
-    <string name="look_welcome_homescreen_detail">Appuie sur Home n’importe où et tu atterris ici, ton jeu en cours à un bouton près. Tes applis restent dans le dock. Tu peux revenir en arrière quand tu veux dans les Paramètres.</string>
-    <string name="look_welcome_homescreen_make">En faire mon écran d’accueil</string>
-    <string name="look_welcome_home_set">Tandem est maintenant ton écran d’accueil ✨</string>
-    <!-- The last step: four buttons and what they do. -->
-    <string name="look_welcome_done">C’est prêt. À toi de jouer !</string>
-    <string name="look_welcome_done_detail">Quatre boutons à connaître, où que tu sois :</string>
-    <string name="look_welcome_done_y">Des options pour tout</string>
-    <string name="look_welcome_done_x_swap">Inverse les écrans sur l’accueil, cherche ailleurs</string>
-    <string name="look_welcome_done_start">Panneau Start, avec les Paramètres (maintenir : réglages rapides)</string>
-    <string name="look_welcome_done_select">Surprends-moi (maintenir : sélecteur)</string>
-    <string name="look_welcome_play">On joue !</string>
 
     <!-- Quick looks (Presets.kt): a name, a sentence, and what each changes, a line each. -->
     <!-- %1$s is the quick look's name. -->
@@ -701,6 +634,8 @@
     <string name="look_row_help">Choisis l’allure d’une seule rangée d’icônes.</string>
     <string name="look_row_showcase">Vitrine</string>
     <string name="look_row_lineup">Défilé</string>
+    <string name="look_row_marquee">Grande affiche</string>
+    <string name="look_row_panorama">Panorama</string>
     <string name="look_row_classic">Classique</string>
     <string name="look_row_own">À ta façon</string>
     <string name="look_row_place">Icône choisie</string>
@@ -720,19 +655,26 @@
     <string name="look_row_gap_normal">Normal</string>
     <string name="look_row_gap_wide">Large</string>
     <string name="look_row_name">Nom sous la rangée</string>
-    <string name="look_row_name_help">Le nom de l’icône choisie, sous la rangée.</string>
+    <string name="look_row_name_help">L’allure du nom de l’icône choisie.</string>
     <string name="look_row_name_large">Grand</string>
     <string name="look_row_name_small">Petit</string>
     <string name="look_row_name_logo">Logo</string>
     <string name="look_row_none">Rien</string>
+    <string name="look_row_name_at">Place du nom</string>
+    <string name="look_row_name_at_help">Où se placent le nom et ses infos.</string>
+    <string name="look_row_words">Nom et infos</string>
+    <string name="look_row_words_name">Nom</string>
     <string name="look_row_facts">Infos sous la rangée</string>
     <string name="look_row_facts_help">Affiche les jeux, le temps joué et la dernière partie.</string>
-    <string name="look_row_under">Sous la rangée</string>
-    <string name="look_row_under_help">Choisis ce qui s’affiche sous le nom.</string>
+    <string name="look_row_above">Au-dessus des icônes</string>
+    <string name="look_row_above_help">Choisis ce qui s’affiche au-dessus de la rangée.</string>
+    <string name="look_row_under">Sous les icônes</string>
+    <string name="look_row_under_help">Choisis ce qui s’affiche sous la rangée.</string>
     <string name="look_row_under_inside">Ce qu’il y a dedans</string>
     <string name="look_row_under_facts">Infos en grand</string>
+    <string name="look_row_banner">Bannière d’un jeu</string>
     <string name="look_row_covers">Jaquettes sous la rangée</string>
-    <string name="look_row_covers_help">La taille des jaquettes sous la rangée.</string>
+    <string name="look_row_covers_help">La taille des jaquettes des jeux.</string>
     <string name="look_row_art">Image derrière la rangée</string>
     <string name="look_row_art_help">L’image du jeu remplit l’écran.</string>
     <string name="look_row_glow_here">Couleur sur l’écran de la grille</string>
@@ -750,7 +692,4 @@
     <string name="look_row_offer_text">Vitrine met ton choix au premier plan.</string>
     <string name="look_row_offer_try">Essayer Vitrine</string>
     <string name="look_row_offer_keep">Garder la mienne</string>
-    <string name="look_welcome_panel">Choisis ton panneau</string>
-    <string name="look_welcome_panel_detail">Vitesse, chaleur et réglages rapides pendant que tu joues. À changer quand tu veux dans les Paramètres.</string>
-    <string name="look_welcome_use_shizuku">Utiliser Shizuku</string>
 </resources>

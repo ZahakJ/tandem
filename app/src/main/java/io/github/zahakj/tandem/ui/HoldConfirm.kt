@@ -212,31 +212,22 @@ fun HoldRing(state: HoldState, color: Color, size: Dp = 20.dp) {
     }
 }
 
-/** Fills the control from the start side (the right in right to left) as the hold goes on, behind its content. */
+/** Fills the control from the start side (the right in right to left) as the hold goes on, a wash over its content. */
 fun Modifier.holdFill(state: HoldState, color: Color, round: Dp): Modifier = drawWithContent {
+    drawContent()
     val p = state.progress.value
     if (p > 0.001f) mirroredInRtl { drawRoundRect(color.copy(alpha = 0.32f), size = Size(size.width * p, size.height), cornerRadius = CornerRadius(round.toPx())) }
-    drawContent()
 }
 
-/** A pill button that acts only when held: the hold ring, then [text]. [hint] is what a quick press says. */
+/** A button that acts only when held: its ring at the end fills, and the button with it. [hint] is what a quick press says. */
 @Composable
 fun HoldButton(text: String, color: Color, modifier: Modifier = Modifier, hint: String = holdHint(text.lowercase()), onConfirm: () -> Unit) {
     val state = rememberHold(hint, onConfirm)
     val requester = remember { FocusRequester() }
-    FocusCard(
-        modifier.height(42.dp).focusRequester(requester).holdToConfirm(state, requester),
-        glow = color, shape = RoundedCornerShape(21.dp), onClick = {},
-    ) {
-        Row(
-            Modifier.fillMaxHeight().background(color.copy(alpha = 0.22f)).holdFill(state, color, 21.dp).padding(start = 11.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HoldRing(state, color)
-            Spacer(Modifier.width(8.dp))
-            Text(text, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    RowButton(
+        Answer(text, end = { HoldRing(state, color) }),
+        modifier.focusRequester(requester).holdToConfirm(state, requester).holdFill(state, color, AnswerCorner), color, onClick = {},
+    )
 }
 
 /** What a hold control's quick press says, for touch and controller alike ("Hold A, or press and hold, to delete"). */

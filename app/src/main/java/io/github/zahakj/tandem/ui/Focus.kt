@@ -81,6 +81,7 @@ object FocusMemory {
     private val passing = setOf(HomeExtras.RESUME, "now:resume", "now:more")
 
     fun remember(route: String, item: String) {
+        if (promised?.let { it.route == route && it.item != item } == true) promised = null
         keys[route] = item
         if (item !in passing) steady[route] = item
     }
@@ -109,6 +110,30 @@ object FocusMemory {
         for ((route, item) in mine) if (keys[route] == item) { keys.remove(route); steady.remove(route) }
     }
 
+    private class Promise(val route: String, val item: String, val at: Long)
+    private var promised: Promise? = null
+
+    /**
+     * [item] on [route] is about to get the highlight, but isn't on the screen yet (a widget added pages away, a grid
+     * that scrolls another way now). When the item that had it goes in the meantime, Android gives the focus to the
+     * first thing it finds, and that counted as the one you moved to: the dock, a tile of the page before. So until
+     * [item] has it no other item on [route] takes it ([mayTake]), or something is pressed ([pressed]). One that has it
+     * needs none, unless it [goes] now and comes back.
+     */
+    fun promise(route: String, item: String, goes: Boolean = false, now: Long = android.os.SystemClock.uptimeMillis()) {
+        if (goes || holder(route) != item) promised = Promise(route, item, now)
+    }
+
+    /** A button or a finger: whatever it moves the highlight to is meant. */
+    fun pressed() { promised = null }
+
+    /** [item] on [route] may take the focus: it isn't [promise]d to another one. */
+    fun mayTake(route: String, item: String, now: Long = android.os.SystemClock.uptimeMillis()): Boolean =
+        promised?.let { it.route != route || it.item == item || now - it.at > PROMISE_MS } ?: true
+
+    /** Something that never comes doesn't keep the highlight from the rest for longer than this. */
+    const val PROMISE_MS = 3000L
+
     /** The item holding focus on each route, with the [Nav.focusTick] it took it on (see [movedOn]). */
     private val holders = HashMap<String, Pair<String, Int>>()
 
@@ -116,7 +141,7 @@ object FocusMemory {
     fun holder(route: String): String? = holders[route]?.first
 
     fun hold(route: String, item: String, has: Boolean) {
-        if (has) holders[route] = item to Nav.focusTick
+        if (has) { holders[route] = item to Nav.focusTick; if (promised?.route == route) promised = null }
         else if (holders[route]?.first == item) holders.remove(route)
     }
 
@@ -255,17 +280,23 @@ object PageFocus {
     }
     private val entries = java.util.IdentityHashMap<Any, Entry>()
 
-    fun add(token: Any, root: android.view.View, layer: Any?, route: String?, item: String?, requester: FocusRequester) { entries[token] = Entry(root, layer, route, item, requester) }
+    /** The first that fits. Under the lock, as every use of [entries]; the focus itself is asked for outside it. */
+    private inline fun first(fits: (Entry) -> Boolean): Entry? = synchronized(entries) { entries.values.firstOrNull(fits) }
+
+    fun add(token: Any, root: android.view.View, layer: Any?, route: String?, item: String?, requester: FocusRequester) { val e = Entry(root, layer, route, item, requester); synchronized(entries) { entries[token] = e } }
+
+    /** [root]'s window has something on its page that takes the focus. */
+    fun any(root: android.view.View): Boolean = first { it.root === root && it.shown } != null
 
     /** [requester] belongs to an item on the screen being shown. */
-    fun shown(requester: FocusRequester): Boolean = entries.values.any { it.requester === requester && it.shown }
-    fun remove(token: Any) { entries.remove(token) }
+    fun shown(requester: FocusRequester): Boolean = first { it.requester === requester && it.shown } != null
+    fun remove(token: Any) { synchronized(entries) { entries.remove(token) } }
 
     /** [item] on [route] is on screen now. */
-    fun has(route: String, item: String): Boolean = entries.values.any { it.route == route && it.item == item && it.shown }
+    fun has(route: String, item: String): Boolean = first { it.route == route && it.item == item && it.shown } != null
 
     fun find(root: android.view.View, route: String, item: String?): FocusRequester? =
-        item?.let { entries.values.firstOrNull { e -> e.root === root && e.shown && e.route == route && e.item == it }?.requester }
+        item?.let { first { e -> e.root === root && e.shown && e.route == route && e.item == it }?.requester }
 
     /**
      * Gives [view], a window's whole content, the focus: on the item remembered for the page, so nothing moves. Asked
@@ -291,7 +322,7 @@ object PageFocus {
 
     /** Moves the focus straight to [item] on [route], wherever it is on screen; false if it isn't there. */
     fun request(route: String, item: String): Boolean =
-        entries.values.firstOrNull { it.shown && it.route == route && it.item == item }
+        first { it.shown && it.route == route && it.item == item }
             ?.let { runCatching { it.requester.requestFocus() }.isSuccess } ?: false
 
     /** Asks [requester] for the focus; true once [done] says it worked (checked after a frame). */
@@ -303,7 +334,7 @@ object PageFocus {
 
     /** The first of [route]'s items, then any card on the screen, that takes the focus. */
     suspend fun takeAny(root: android.view.View, route: String, done: () -> Boolean): Boolean {
-        val all = entries.values.filter { it.root === root && it.shown }
+        val all = synchronized(entries) { entries.values.filter { it.root === root && it.shown } }
         for (e in all.filter { it.route == route } + all.filter { it.route != route }) if (take(e.requester, done)) return true
         return false
     }
@@ -408,6 +439,9 @@ object TopBarFocus {
         while (pages.size > 12) pages.removeFirst()
     }
 
+    /** The press of Down that goes from the bar to the page. */
+    internal val press = BarPress()
+
     suspend fun down(focus: androidx.compose.ui.focus.FocusManager, root: android.view.View) {
         val route = Nav.route.key
         // The screen's remembered item, when it is on screen.
@@ -475,13 +509,13 @@ fun layerActive(): Boolean = layerActive(LocalLayer.current)
 
 /**
  * Hooks an item into focus handling: remembers it on [routeKey] when it gets focus, and takes focus when [wanted]
- * (it is the target from [rememberFocusTarget]) and its layer is on top.
+ * (it is the target from [rememberFocusTarget]) and its layer is on top; while [asks] is false it never does.
  *
  * Whether the layer is on top is watched inside the effect, not read while composing: a popup opening or closing
  * (or a kept screen showing) would otherwise recompose every focusable item on the screen underneath.
  */
 @Composable
-fun Modifier.takesFocus(routeKey: String, itemKey: String, wanted: Boolean): Modifier {
+fun Modifier.takesFocus(routeKey: String, itemKey: String, wanted: Boolean, asks: () -> Boolean = { true }): Modifier {
     val layer = LocalLayer.current
     val kept = layer is KeptLayer
     val popup = layer != null && !kept
@@ -492,7 +526,7 @@ fun Modifier.takesFocus(routeKey: String, itemKey: String, wanted: Boolean): Mod
         // decides, while it is on screen. A popup's row too: handed back a focus that had fallen behind it, the row
         // it opened on took it before the list was composed with the row you had moved to.
         val now = FocusMemory.get(routeKey)?.takeIf { kept && PageFocus.has(routeKey, it) || popup && FocusMemory.lists(routeKey, it) }?.let { it == itemKey } ?: wanted
-        if (now) Want.Yes else Want.No
+        if (now && asks()) Want.Yes else Want.No
     }
 }
 
@@ -542,6 +576,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
                 if (if (onPage) FocusCards.holds(view.rootView) else Layers.holds(layer!!)) return@collectLatest
             }
             tried = tick
+            var waited = false
             // The item may still be animating in or not laid out yet; keep asking briefly until it takes focus.
             // The first try comes right after the next frame (the item is laid out by then), so a screen's highlight
             // shows at once instead of 70 ms late.
@@ -551,7 +586,9 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
                 // B back from an app opened from the system bar: its button takes the highlight back (SystemBar.kt),
                 // so the page waits for it rather than flash its own first: on the home for as long as the button
                 // tries (it hands the focus back here, Nav.focusTick, if it never gets it), elsewhere a moment.
-                if (onPage && TopBarFocus.pageWaits && (i < 5 || Nav.route == Route.Home)) return@repeat
+                if (onPage && TopBarFocus.pageWaits && (i < 5 || Nav.route == Route.Home)) { waited = true; return@repeat }
+                // It has it: done waiting, not this item's turn.
+                if (waited && TopBarFocus.held) return@collectLatest
                 when (wanted()) {
                     Want.No -> return@collectLatest
                     Want.Yes -> runCatching { requester.requestFocus() }
@@ -565,7 +602,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
     // the Console's row behind, whose onFocus then moved the home's highlight to it. Asked when focus moves, not
     // while composing, so a popup opening recomposes nothing.
     val guard = if (onPage) Modifier.focusProperties {
-        canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView))
+        canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView)) && FocusMemory.mayTake(routeKey, itemKey)
     } else Modifier
     return this.then(guard).focusRequester(requester).onFocusChanged {
         if (focused[0] != it.isFocused) FocusCards.held(view.rootView, focused, it.isFocused)
@@ -582,13 +619,14 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
 
 /**
  * Older form: takes focus when it was the last highlighted item on [routeKey], or when nothing was remembered and
- * [fallback] is true. Prefer [rememberFocusTarget] + [takesFocus], which also copes with the item disappearing.
+ * [fallback] is true; something remembered that isn't [known] on this screen counts as nothing, and while [asks] is
+ * false none of them wants it. Prefer [rememberFocusTarget] + [takesFocus], which also copes with the item disappearing.
  */
 @Composable
-fun Modifier.remembersFocus(routeKey: String, itemKey: String, fallback: Boolean): Modifier {
+fun Modifier.remembersFocus(routeKey: String, itemKey: String, fallback: Boolean, known: (String) -> Boolean = { true }, asks: () -> Boolean = { true }): Modifier {
     // Asked when focus is handed back: the remembered item may have changed since this was composed.
     return takesFocusWhen(routeKey, itemKey, fallback) {
-        if (FocusMemory.get(routeKey)?.let { it == itemKey } ?: fallback) Want.Yes else Want.No
+        if (asks() && (FocusMemory.get(routeKey)?.takeIf { it == itemKey || known(it) }?.let { it == itemKey } ?: fallback)) Want.Yes else Want.No
     }
 }
 
@@ -608,7 +646,7 @@ fun rememberRouteListState(key: String): LazyListState {
 
 @Composable
 fun rememberRouteGridState(key: String): LazyGridState {
-    val state = remember(key) { ScrollMemory.get(key).let { LazyGridState(it?.first ?: 0, it?.second ?: 0) } }
+    val state = remember(key) { ScrollMemory.get(key).let { gridState(it?.first ?: 0, it?.second ?: 0) } }
     DisposableEffect(state) { onDispose { ScrollMemory.put(key, state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) } }
     return state
 }

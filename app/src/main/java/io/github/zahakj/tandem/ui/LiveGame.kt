@@ -31,9 +31,11 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.min
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RunningGame
 import io.github.zahakj.tandem.Tx
@@ -81,7 +83,7 @@ fun rememberRunClock(r: RunningGame): String? {
         owner.everyWhileShown({ if (settled) 60_000L - now % 60_000L else 1_000L - now % 1_000L }, now = true) { now = System.currentTimeMillis() }
     }
     val ms = (now - r.since).coerceAtLeast(0)
-    return if (settled) formatPlayTime(ms / 1000) else io.github.zahakj.tandem.monitor.NowPlaying.clock(ms)
+    return if (settled) formatPlayLong(ms / 1000) else io.github.zahakj.tandem.monitor.NowPlaying.clock(ms)
 }
 
 /**
@@ -142,15 +144,16 @@ internal fun Modifier.closingPill(armed: Boolean): Modifier {
     return drawWithCache {
         val line = 2.dp.toPx()
         val h = size.height - line
-        val r = h / 2f
+        val r = min(BarCorner.toPx() - line / 2f, h / 2f)
         val (l, t, w) = Triple(line / 2f, line / 2f, size.width - line)
         // Clockwise from the middle of the bottom edge, so half way along is the middle of the top.
         val rim = Path().apply {
             moveTo(l + w / 2f, t + h)
             lineTo(l + r, t + h)
-            arcTo(Rect(l, t, l + h, t + h), 90f, 180f, false)
-            lineTo(l + w - r, t)
-            arcTo(Rect(l + w - h, t, l + w, t + h), 270f, 180f, false)
+            arcTo(Rect(l, t + h - 2 * r, l + 2 * r, t + h), 90f, 90f, false)
+            arcTo(Rect(l, t, l + 2 * r, t + 2 * r), 180f, 90f, false)
+            arcTo(Rect(l + w - 2 * r, t, l + w, t + 2 * r), 270f, 90f, false)
+            arcTo(Rect(l + w - 2 * r, t + h - 2 * r, l + w, t + h), 0f, 90f, false)
             close()
         }
         val measure = PathMeasure().apply { setPath(rim, false) }
@@ -159,7 +162,7 @@ internal fun Modifier.closingPill(armed: Boolean): Modifier {
         onDrawBehind {
             val a = asked.value
             if (a <= 0f) return@onDrawBehind
-            drawRoundRect(fill.copy(alpha = 0.94f * a), cornerRadius = CornerRadius(size.height / 2f))
+            drawRoundRect(fill.copy(alpha = 0.94f * a), cornerRadius = CornerRadius(BarCorner.toPx()))
             drawPath(rim, peach.copy(alpha = 0.22f * a), style = stroke)
             val f = left.value
             if (f > 0f) {
@@ -187,9 +190,11 @@ fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close)) {
 /** [CloseHint]'s look. */
 @Composable
 internal fun CloseHintPill(armed: Boolean, label: String) {
+    LocalHintSink.current?.let { sink -> sink.Say("Y") { CloseHintPill(armed, label) }; return }
     Box(
         // The same height armed or not, and its width eases to the longer words, so nothing around it jumps when it asks.
-        Modifier.closingPill(armed).animateContentSize(Motion.timed(200)).padding(horizontal = 10.dp, vertical = 6.dp),
+        // It stays in a row that gives way (FitHints): Y asks here, and nowhere else while this is up.
+        Modifier.layoutId(HintPart.Stays).closingPill(armed).animateContentSize(Motion.timed(200)).padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         ButtonHint("Y", if (armed) Tx.s(R.string.home_live_close_armed) else label, Palette.Peach)
     }
@@ -201,7 +206,7 @@ fun LiveBadge(r: RunningGame, modifier: Modifier = Modifier, compact: Boolean = 
     val armed = RunningClose.armed(r.pkg)
     val clock = if (compact) null else rememberRunClock(r)
     Row(
-        modifier.darkChip().padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+        modifier.darkChip(MarkShape).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LiveDot(size = 7.dp, color = if (armed) Palette.Peach else Palette.Mint)

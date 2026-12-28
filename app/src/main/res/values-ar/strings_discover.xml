@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">جرّب إطلالات جديدة: من المجتمع، أو من صديق، أو من Tandem نفسه.</string>
     <string name="discover_empty_title">إطلالات من Tandem</string>
-    <string name="discover_empty_note">معرض المجتمع ما زال يمتلئ. إلى ذلك الحين جرّب واحدة من هذه: A يُلبسك إياها، وA مرة أخرى يعيدك كما كنت.</string>
+    <string name="discover_empty_note">A يُلبسك إياها، وA مرة أخرى يعيدك كما كنت.</string>
     <string name="discover_starter_kind">من Tandem · جرّبها</string>
     <string name="discover_starter_worn">ترتديها الآن · A مرة أخرى لخلعها</string>
     <string name="discover_starter_try">A يضعها على الشاشتين فورًا. اضغط A عليها مرة أخرى لتعود كما كنت؛ وإن اخترت شيئًا آخر تبقى معك.</string>

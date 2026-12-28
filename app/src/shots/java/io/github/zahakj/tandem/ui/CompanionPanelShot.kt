@@ -86,6 +86,12 @@ internal object CompanionStage {
  * The Thor's bottom screen, 1240×1080 px at 369 dpi, English and Arabic. Only with `-Ptandem.shots[=folder]`.
  */
 abstract class CompanionPanelShot(private val tag: String) {
+    private companion object {
+        /** How far the drawing may be from the face, made small: about twice what they differ by today. */
+        const val DRAWING_MEAN = 32f
+        const val DRAWING_FAR = 320
+    }
+
     private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
 
     private val info by lazy {
@@ -200,6 +206,48 @@ abstract class CompanionPanelShot(private val tag: String) {
             }
         } finally { Charge.sample = null; Lang.choose(tag) }
         org.junit.Assert.assertEquals(emptyList<String>(), wrong)
+    }
+
+    /**
+     * The picker's drawing of the classic face (ClassicDrawing) against the face itself, both made small: the same
+     * parts in the same places. They are two layouts, so a change to one that the other lacks shows here.
+     */
+    @Test fun theDrawingMatchesTheFace() {
+        Charge.sample = Charge(64, false)
+        CompanionStage.onTestClock(rule, info)
+        val a = rule.activity
+        rule.runOnUiThread { a.closeDemo = true; a.showCompanion() }
+        CompanionStage.settle(rule, 12)
+        val real = SettingsClarityShot.picture(a)
+        rule.runOnUiThread {
+            a.setContent {
+                TandemTheme {
+                    ClassicDrawing(
+                        info, listOf(io.github.zahakj.tandem.CompanionTool.Screenshot, io.github.zahakj.tandem.CompanionTool.Clip, io.github.zahakj.tandem.CompanionTool.Notes),
+                        listOf("org.ironfoxoss.ironfox", "com.discord"), a.levels, rememberSteadyClock(on = false), null,
+                    )
+                }
+            }
+        }
+        CompanionStage.settle(rule, 12)
+        val drawn = SettingsClarityShot.picture(a)
+        File(dir, "companion-classic-face-$tag.png").outputStream().use { real.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(dir, "companion-classic-drawing-$tag.png").outputStream().use { drawn.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Small, so a different minute or reading does not count, but a tile in another place does.
+        val w = 62; val h = 54
+        val x = Bitmap.createScaledBitmap(real, w, h, true)
+        val y = Bitmap.createScaledBitmap(drawn, w, h, true)
+        var sum = 0L
+        var far = 0
+        for (j in 0 until h) for (i in 0 until w) {
+            val p = x.getPixel(i, j); val q = y.getPixel(i, j)
+            val d = (Math.abs((p shr 16 and 255) - (q shr 16 and 255)) + Math.abs((p shr 8 and 255) - (q shr 8 and 255)) + Math.abs((p and 255) - (q and 255))) / 3
+            sum += d
+            if (d > 40) far++
+        }
+        val mean = sum.toFloat() / (w * h)
+        println("classic drawing against the face ($tag): mean difference $mean of 255, $far of ${w * h} squares far apart")
+        org.junit.Assert.assertTrue("The drawing of the classic face has drifted from the face: mean $mean, far $far", mean < DRAWING_MEAN && far < DRAWING_FAR)
     }
 
     @Test fun shootAll() {

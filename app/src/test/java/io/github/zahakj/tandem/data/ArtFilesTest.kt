@@ -165,6 +165,43 @@ class ArtFilesTest {
         assertEquals(listOf(kept), DownloadList(listFile).files())
     }
 
+    /** On Android "kite.png" and "Kite.png" are one file, so clearing the older one away took the new one. This disk has both. */
+    @Test fun aPictureUnderTheSameNameInOtherLettersIsNotClearedAway() {
+        for (chosen in listOf(false, true)) {
+            val name = if (chosen) "kite__TANDEM" else "kite"
+            val same = File(folder("icon"), "$name.png").apply { writeText("before") }
+            val other = File(folder("icon"), "$name.jpg").apply { writeText("another format") }
+            if (!chosen) { list.add(same); list.add(other) }
+            val now = save("icon", "new", chosen)!!
+            assertEquals("new", now.readText())
+            assertTrue(same.name, same.isFile)
+            assertFalse(other.name, other.exists())
+            folder("icon").listFiles()!!.forEach { it.delete() }
+        }
+    }
+
+    /** What the library wrote down spells the folder another way: the player's picture is still the player's. */
+    @Test fun aPinnedPictureInAFolderSpelledAnotherWayStays() {
+        fun spelled(f: File) = f.path.replace("/ROMs/", "/Roms/")
+        val pinned = save("hero", "pinned", chosen = false)!!
+        val now = save("hero", "new", chosen = false, kept = setOf(spelled(pinned)))!!
+        assertEquals("pinned", pinned.readText()); assertEquals("Kite__tandem.png", now.name)
+        // A choice of another game's, which a download under the plain name took for its own older copy.
+        val own = save("logo", "own", chosen = true)!!
+        val down = save("logo", "new", chosen = false, kept = setOf(spelled(own)))
+        assertEquals("own", own.readText()); assertTrue(down == null || down != own)
+        // And the game's own pick, locked.
+        val pick = File(folder("icon"), "Kite.png").apply { writeText("pick") }
+        assertNull(save("icon", "new", chosen = false, locked = true, picks = listOf(spelled(pick))))
+        assertEquals("pick", pick.readText())
+    }
+
+    @Test fun clearingKeepsAPictureNamedInOtherLetters() {
+        val f = save("icon", "kept", chosen = false)!!
+        assertEquals(0, DownloadList(listFile).clear(setOf(f.path.replace("/ROMs/", "/Roms/"))).first)
+        assertTrue(f.isFile)
+    }
+
     @Test fun anOlderListLearnsWhatChanged() {
         val hour = 3_600_000L
         val now = System.currentTimeMillis()
@@ -189,7 +226,7 @@ class ArtFilesTest {
     private val scansLocked = GameMeta(lockedFields = scans.map { it.field }.toSet())
     private val media get() = File(roms, "downloaded_media")
     /** With the system known, and when it isn't (its games on a card that is out). */
-    private val picksEither get() = listOf(ArtPicks(media) { listOf(it) }, ArtPicks(media) { null })
+    private val picksEither get() = listOf(ArtPicks({ listOf(media) }) { listOf(it) }, ArtPicks({ listOf(media) }) { null })
 
     @Test fun clearingKeepsAnOldFrontAndSpine() {
         val old = oldScans()

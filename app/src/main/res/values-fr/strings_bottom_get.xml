@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_get_more">En trouver</string>
+    <string name="bottom_get_inside">Contenu</string>
+    <string name="bottom_get_checked">Vérifié. Rien ne change avant ton choix.</string>
+    <string name="bottom_get_stays">Ta config reste dans Mes configs. Tu peux annuler.</string>
+    <string name="bottom_get_undo">Tu peux annuler.</string>
+    <plurals name="bottom_get_own">
+        <item quantity="one">%1$d pièce faite main</item>
+        <item quantity="many">%1$d pièces faites main</item>
+        <item quantity="other">%1$d pièces faites main</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="one">%1$d pièce laissée de côté</item>
+        <item quantity="many">%1$d pièces laissées de côté</item>
+        <item quantity="other">%1$d pièces laissées de côté</item>
+    </plurals>
+    <string name="bottom_get_lost_part">Certaines parties manquent</string>
+    <string name="bottom_get_newer">Créé avec un Tandem plus récent</string>
+    <string name="bottom_get_update">Mets Tandem à jour pour tout avoir</string>
+    <string name="bottom_get_use">Utiliser</string>
+    <string name="bottom_get_use_all">Tout</string>
+    <string name="bottom_get_use_piece">Sur ta page</string>
+    <string name="bottom_get_look">Juste le style</string>
+    <string name="bottom_get_look_detail">Avec mes pièces</string>
+    <string name="bottom_get_keep">Garder</string>
+    <string name="bottom_get_keep_detail">Dans Mes créations</string>
+    <string name="bottom_get_no">Plus tard</string>
+    <string name="bottom_get_no_detail">Rien n’est gardé</string>
+    <string name="bottom_get_no_change">Rien ne change</string>
+    <string name="bottom_get_had">Tu l’as déjà</string>
+    <string name="bottom_get_on">%1$s est activé</string>
+    <string name="bottom_get_kept">%1$s est dans Mes créations</string>
+    <string name="bottom_get_full">Gardée dans Mes créations. Aucune page n’a de place.</string>
+    <string name="bottom_get_no_backup">Sauvegarde impossible. Rien n’a changé.</string>
+    <string name="bottom_get_one">Pour un deuxième écran</string>
+    <string name="bottom_get_colours">Couleurs</string>
+    <string name="bottom_get_colours_detail">Sur ton accueil</string>
+    <string name="bottom_get_colours_on">Couleurs de %1$s activées</string>
+</resources>

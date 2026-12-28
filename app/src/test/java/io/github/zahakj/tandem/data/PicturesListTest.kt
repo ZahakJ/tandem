@@ -29,7 +29,9 @@ class PicturesListTest {
     }
 
     @Test fun everyPageIsOneTandemCanPutUp() {
-        val pages = Regex("""^ {8}"([a-z-]+)" to \{""", RegexOption.MULTILINE).findAll(File(root, "app/src/pictures/java/io/github/zahakj/tandem/ui/PictureStage.kt").readText()).map { it.groupValues[1] }.toSet()
+        // The guide's pages only: those for trying out and for films stand in lists of their own after them.
+        val stage = File(root, "app/src/pictures/java/io/github/zahakj/tandem/ui/PictureStage.kt").readText().substringBefore("private val trials")
+        val pages = Regex("""^ {8}"([a-z-]+)" to \{""", RegexOption.MULTILINE).findAll(stage).map { it.groupValues[1] }.toSet()
         // A picture with "from" is drawn by a picture test of its own.
         assertEquals(pages, list.filter { "from" !in it }.map { it.text("page") }.toSet())
         assertEquals(list.size, list.map { it.text("file") }.distinct().size)

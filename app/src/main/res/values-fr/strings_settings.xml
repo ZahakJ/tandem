@@ -340,7 +340,7 @@
     <string name="settings_report_making">Enregistrement du rapport…</string>
     <string name="settings_report_failed">Impossible d’enregistrer le rapport</string>
     <string name="settings_report_saved">Rapport prêt</string>
-    <string name="settings_report_saved_detail">Il contient ton appareil, tes paramètres, tes systèmes et le journal de Tandem, sans clés, identifiants, ni noms de jeux ou de fichiers. Rien n’est envoyé si tu ne le partages pas.</string>
+    <string name="settings_report_saved_detail">Il contient ton appareil, tes paramètres, tes systèmes, le journal de Tandem et ses derniers plantages, sans clés, identifiants, ni noms de jeux ou de fichiers. Rien n’est envoyé si tu ne le partages pas.</string>
     <string name="settings_report_share">Partager…</string>
     <string name="settings_report_share_failed">Partage impossible ; crée un nouveau rapport pour réessayer</string>
     <string name="settings_sub_companion">Acolyte et captures</string>

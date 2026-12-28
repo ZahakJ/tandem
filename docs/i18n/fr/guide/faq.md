@@ -6,7 +6,7 @@ Les réponses aux questions fréquentes, et quoi vérifier quand quelque chose n
 
 ### Tandem est-il fourni avec des jeux, des BIOS ou des émulateurs ?
 
-Non. Tandem affiche les jeux que tu as déjà et les lance dans les émulateurs de ta console. Il ne télécharge jamais de jeux ni de fichiers système ; les seules choses qu’il récupère, ce sont un émulateur quand tu le demandes, les visuels et les infos quand tu scrapes, et ta progression RetroAchievements si tu te connectes.
+Non. Tandem affiche les jeux que tu as déjà et les lance dans les émulateurs de ta console. Les seuls jeux qu’il télécharge sont les tiens, depuis [ton PC](pc-games.md), si tu le connectes. Le reste de ce qu’il récupère, c’est un émulateur quand tu le demandes, les visuels et les infos quand tu scrapes, et ta progression RetroAchievements si tu te connectes.
 
 ### Sur quels appareils marche-t-il ?
 
@@ -18,7 +18,7 @@ Oui. Tandem est un logiciel libre sous GNU GPL, version 3 ou ultérieure. Pas de
 
 ### Je peux garder mes jeux sur une carte SD, ou dans mon propre dossier ?
 
-Oui. Tes jeux n’ont pas besoin d’être dans `ROMs` : choisis n’importe quel dossier, sur l’appareil ou une carte SD, dans **Paramètres › Bibliothèque et visuels › Dossiers de jeux › Choisir ton dossier de jeux…**, et ajoutes-en autant que tu veux. Voir [Ton propre dossier de jeux](library.md#your-own-games-folder).
+Oui. Tes jeux n’ont pas besoin d’être dans `ROMs` : choisis n’importe quel dossier, sur l’appareil ou une carte SD, dans **Paramètres › Bibliothèque et visuels › Dossiers de jeux › Choisir ton dossier de jeux…**, et ajoutes-en autant que tu veux. Voir [Ton propre dossier de jeux](library.md#your-own-games-folder). Les visuels peuvent y aller aussi : **Paramètres › Bibliothèque et visuels › Enregistrer les visuels dans**.
 
 ### Je peux m’en servir comme écran d’accueil ?
 
@@ -34,7 +34,7 @@ Oui. Tes jeux Android installés apparaissent comme un système à part entière
 
 ### J’ai sauté les sources de visuels au premier lancement. Comment les configurer plus tard et récupérer des visuels ?
 
-Rien n’est perdu en sautant cette étape : tout ce que propose la bienvenue se retrouve dans les Paramètres. Le chemin sans compte, ce sont les étapes 1, 2 et 8 ; le reste, ce sont des bonus facultatifs.
+Rien n’est perdu en sautant cette étape : tout ce que demande la configuration se retrouve dans les Paramètres. Le chemin sans compte, ce sont les étapes 1, 2 et 8 ; le reste, ce sont des bonus facultatifs.
 
 1. **Paramètres › Bibliothèque et visuels › Configurer les sources** (<kbd>Start</kbd> › **Paramètres**). La fenêtre **Configurer les sources** liste les sources dans l’ordre où elles sont interrogées, chacune avec son état.
 2. **LaunchBox (sans compte) :** <kbd>A</kbd> sur **LaunchBox**, puis **Télécharger (105 Mo)** et **Télécharger**. Attends « LaunchBox est prêt ». Ce seul téléchargement suffit au chemin sans compte ; les miniatures libretro sont toujours prêtes, elles aussi.
@@ -124,7 +124,7 @@ Passe ces points dans l’ordre ; les premiers règlent la plupart des cas.
 
 ### Les jeux repartent toujours du début
 
-C’est le comportement normal sans [Shizuku](resume.md). Si Shizuku est configuré, voir [le dépannage de la reprise](resume.md#troubleshooting).
+C’est le comportement normal sans [l’accès à l’appareil](resume.md). S’il est activé, voir [le dépannage de la reprise](resume.md#troubleshooting).
 
 ### Aucun visuel ne s’affiche
 
@@ -150,14 +150,14 @@ La synchro des sauvegardes a besoin de tout ça :
 
 - Eden Duo (pas Eden tout court),
 - le jeu compilé dans Peanuts Native,
-- Shizuku qui tourne sur une console rootée,
+- [l’accès propre à la console](resume.md), ou Shizuku sur une console rootée,
 - et le jeu lancé depuis Tandem alors qu’il n’est pas déjà ouvert.
 
 Quand la copie se fait, Pip dit « Reprise depuis ta sauvegarde … » ; quand elle ne peut pas se faire, il dit pourquoi, et les deux sauvegardes restent telles quelles. Les sauvegardes remplacées sont gardées dans `ROMs/tandem/save-sync/backups/`. Voir [Jeux Switch](switch.md#one-save-across-eden-duo-and-peanuts-native).
 
 ### Créer la version native n’apparaît pas pour un jeu Switch
 
-L’option n’apparaît que si Peanuts Native est installé, si Shizuku tourne avec Tandem autorisé, et si Peanuts a un profil pour ce jeu et cette version. Un jeu déjà compilé affiche plutôt le badge **⚡ Natif**. Voir [Jeux Switch](switch.md#peanuts-native).
+L’option n’apparaît que si Peanuts Native est installé, si [l’accès à l’appareil](resume.md) est activé, et si Peanuts a un profil pour ce jeu et cette version. Un jeu déjà compilé affiche plutôt le badge **⚡ Natif**. Voir [Jeux Switch](switch.md#peanuts-native).
 
 ### L’écran du bas est vide ou affiche autre chose
 
@@ -173,6 +173,6 @@ Les sessions de moins de dix secondes ne comptent pas (le jeu devient quand mêm
 
 ### Signaler un bug
 
-Juste après le problème, choisis **Paramètres › Tandem › Rapport de bug**. Tandem crée un zip avec sa version, ton appareil et ta version d’Android, les paramètres qui comptent et son propre journal, sans les clés de compte, mots de passe, adresses e-mail et IP, noms des jeux ni noms de tes dossiers et fichiers. Il reste dans le stockage privé de Tandem, qu’aucune autre appli ne peut lire, et rien n’est envoyé : partage-le depuis la fenêtre.
+Juste après le problème, choisis **Paramètres › Tandem › Rapport de bug**. Tandem crée un zip avec sa version, ton appareil et ta version d’Android, les paramètres qui comptent, à quelle taille les choses sont dessinées sur l’accueil, son propre journal et ses derniers plantages, sans les clés de compte, mots de passe, adresses e-mail et IP, noms des jeux ni noms de tes dossiers et fichiers. Il reste dans le stockage privé de Tandem, qu’aucune autre appli ne peut lire, et rien n’est envoyé : partage-le depuis la fenêtre.
 
 Ouvre ensuite un [rapport de bug](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), joins le zip, et indique quel émulateur était en jeu et les étapes qui mènent au problème. (Avec un ordinateur, `adb logcat -s Tandem` pendant que ça se produit marche aussi.)

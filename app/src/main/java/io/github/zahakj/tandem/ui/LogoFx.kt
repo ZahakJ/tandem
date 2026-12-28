@@ -113,8 +113,10 @@ fun AnimatedLogo(
 @Composable
 private fun rememberLogoAspect(logo: File?): Float? {
     if (logo == null) return null
-    var aspect by remember(logo) { mutableStateOf(ArtPick.cachedAspect(logo)) }
-    LaunchedEffect(logo) {
+    // Another logo saved at the same path is read anew.
+    val stamp = Images.stampOf(logo.path)
+    var aspect by remember(logo, stamp) { mutableStateOf(ArtPick.cachedAspect(logo)) }
+    LaunchedEffect(logo, stamp) {
         if (aspect == null) aspect = withContext(Dispatchers.IO) { ArtPick.aspect(logo) ?: 3f }
     }
     return aspect
@@ -158,8 +160,9 @@ private fun logoLight(logo: File): Float? {
 fun Modifier.lightLogoShade(game: Game): Modifier {
     if (Themes.live.dark) return this
     val logo = remember(game.key, io.github.zahakj.tandem.data.Store.meta) { Libraries.of(game)?.logo(game) } ?: return this
-    var light by remember(logo) { mutableStateOf(logoLights[logo.path + ":" + logo.lastModified()]) }
-    LaunchedEffect(logo) { if (light == null) light = withContext(Dispatchers.IO) { logoLight(logo) ?: 0f } }
+    val stamp = Images.stampOf(logo.path)
+    var light by remember(logo, stamp) { mutableStateOf(logoLights[logo.path + ":" + logo.lastModified()]) }
+    LaunchedEffect(logo, stamp) { if (light == null) light = withContext(Dispatchers.IO) { logoLight(logo) ?: 0f } }
     val depth = androidx.compose.animation.core.animateFloatAsState(if ((light ?: 0f) > 0.62f) 0.5f else 0f, Motion.fade(220), label = "logo-shade")
     return drawWithCache {
         val feather = 22.dp.toPx()

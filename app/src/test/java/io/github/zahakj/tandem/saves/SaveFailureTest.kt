@@ -82,16 +82,16 @@ class SaveFailureTest {
         val end = calm.a.live()
         assertEquals(end, calm.b.live())
         val counts = listOf(calm.w.pc.calls, calm.a.disk.calls, calm.b.disk.calls)
-        var runs = 0
-        for (which in 0..2) for (mode in FakeStore.Mode.values()) for (at in 1..counts[which]) {
+        val cases = (0..2).flatMap { which -> FakeStore.Mode.values().flatMap { mode -> (1..counts[which]).map { Triple(which, mode, it) } } }
+        // Every story has a world of its own, so they are played side by side.
+        cases.parallelStream().forEach { (which, mode, at) ->
             val s = Story()
             val store = listOf(s.w.pc, s.a.disk, s.b.disk)[which]
             store.failAt = at; store.mode = mode
             try { s.play() } catch (e: AssertionError) { throw AssertionError("store $which, $mode at call $at (${store.log.getOrNull(at - 1)}): ${e.message}", e) }
             assertEquals("store $which, $mode at $at: both end on one save", s.a.live(), s.b.live())
             assertEquals("store $which, $mode at $at: the story ends as it does undisturbed", calm.w.made.toList().indexOf(end), s.w.made.toList().indexOf(s.a.live()))
-            runs++
         }
-        assertTrue("played $runs times", runs > 1000)
+        assertTrue("played ${cases.size} times", cases.size > 1000)
     }
 }

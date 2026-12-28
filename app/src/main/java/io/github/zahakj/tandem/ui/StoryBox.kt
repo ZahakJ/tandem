@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -168,8 +167,7 @@ private fun ReaderPanel(game: Game) {
                 color = Palette.Text,
             )
         }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        HintRow(14.dp, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (scroll.maxValue > 0) ButtonHint("▲▼", Tx.s(R.string.home_story_scroll), Palette.Sky)
             ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
         }
@@ -192,6 +190,8 @@ private class StoryClip {
     /** The Read hint's size (px) while it shows over the last line's end; the text under it is faded away. */
     var hintW by mutableFloatStateOf(0f)
     var hintH by mutableFloatStateOf(0f)
+    /** The story runs the other way than the screen (English on an Arabic one): its last line would begin where the hint is. */
+    var against by mutableStateOf(false)
     /** How much the Read hint shows (0 to 1): it steps aside while the story moves, so it never sits over a passing line. */
     var hintShown: androidx.compose.runtime.State<Float>? = null
 
@@ -206,6 +206,9 @@ private class StoryClip {
 
 /** The room kept under the story's end for the Read hint, so the last line never sits under it. */
 private val HintRoom = 28.dp
+
+/** How far the words' glow reaches past them ([overArt], [artText]). */
+private val StoryGlow = 12.dp
 
 /** The room round the Read hint's glyph inside its pill. */
 private val HintInset = 3.dp
@@ -267,16 +270,23 @@ fun ClippedStory(
     Box(modifier.then(tap)) {
         Box(Modifier.fillMaxWidth()) {
             Box(
-                Modifier.fillMaxWidth().storyFade(clip, lastLine = quiet).clipToBounds().layout { m, c ->
+                Modifier.fillMaxWidth().layout { m, c ->
+                    // Wider than its words by their glow, which would end on a straight line at the first letter.
+                    val g = StoryGlow.roundToPx()
+                    val p = m.measure(c.copy(minWidth = c.minWidth + 2 * g, maxWidth = if (c.hasBoundedWidth) c.maxWidth + 2 * g else Constraints.Infinity))
+                    layout(p.width - 2 * g, p.height) { p.place(-g, 0) }
+                }.storyFade(clip, lastLine = quiet).layout { m, c ->
                     val p = m.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
                     val h = clipHeight(p.height, clip.text, lines, if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)
                     val hidden = if (p.height > h) p.height - h + room else 0f
                     if (clip.overflow != hidden) clip.overflow = hidden
+                    val against = clip.text?.takeIf { it.lineCount > 0 }?.let { (it.getParagraphDirection(0) == androidx.compose.ui.text.style.ResolvedTextDirection.Rtl) != (layoutDirection == LayoutDirection.Rtl) } == true
+                    if (clip.against != against) clip.against = against
                     layout(p.width, h) { p.place(0, 0) }
                 },
             ) {
                 Text(
-                    story, Modifier.fillMaxWidth().graphicsLayer { translationY = -clip.drift },
+                    story, Modifier.fillMaxWidth().padding(horizontal = StoryGlow).graphicsLayer { translationY = -clip.drift },
                     style = style, color = color, onTextLayout = { clip.text = it },
                 )
             }
@@ -347,8 +357,8 @@ private fun clipHeight(full: Int, t: TextLayoutResult?, lines: Int, max: Int): I
  * its end (the last three tenths of the box, or with [lastLine] only its last line).
  */
 private fun Modifier.storyFade(clip: StoryClip, lastLine: Boolean = false): Modifier =
-    // Offscreen (for the fade's cut-out) only while something is hidden: a story that fits draws as plain text.
-    graphicsLayer { compositingStrategy = if (clip.overflow >= 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithCache {
+    // Offscreen (for the fade's cut-out) and clipped only while something is hidden: a story that fits draws as plain text.
+    graphicsLayer { this.clip = clip.overflow >= 1f; compositingStrategy = if (clip.overflow >= 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithCache {
         // The last line's share of the box: the text is laid out before the box is drawn, so it is known here.
         val line = clip.text?.takeIf { lastLine && it.lineCount > 0 }?.let { it.getLineBottom(0) - it.getLineTop(0) }
         // The top fades over a tenth and a half of the box; with [lastLine] over half a line only, so the line under it reads.
@@ -369,12 +379,15 @@ private fun Modifier.storyFade(clip: StoryClip, lastLine: Boolean = false): Modi
             if (a > 0.001f) drawRect(top, alpha = a, blendMode = BlendMode.DstOut)
             if (b > 0.001f) drawRect(bottom, alpha = b, blendMode = BlendMode.DstOut)
             // Under the Read hint the last line fades out sideways, so the hint reads as where the text goes on.
-            val w = clip.hintW
+            val w = if (clip.hintW > 0f) clip.hintW + StoryGlow.toPx() else 0f
             val shown = clip.hintShown?.value ?: 1f
             if (w > 0f && shown > 0.001f) {
                 val y = (size.height - clip.hintH + clip.hintDrop()).coerceAtLeast(0f)
                 val h = size.height - y
-                if (rtl) drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = w, endX = w + soft), Offset(0f, y), Size(w + soft, h), alpha = shown, blendMode = BlendMode.DstOut)
+                val one = clip.text?.let { it.getLineBottom(0) - it.getLineTop(0) } ?: size.height
+                // Running the other way, the whole last line gives way to the hint, not the words it begins with.
+                if (clip.against && size.height > one * 1.5f) drawRect(Color.Black, Offset(0f, size.height - one), Size(size.width, one), alpha = shown, blendMode = BlendMode.DstOut)
+                else if (rtl) drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = w, endX = w + soft), Offset(0f, y), Size(w + soft, h), alpha = shown, blendMode = BlendMode.DstOut)
                 else drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = size.width - w - soft, endX = size.width - w), Offset(size.width - w - soft, y), Size(w + soft, h), alpha = shown, blendMode = BlendMode.DstOut)
             }
         }

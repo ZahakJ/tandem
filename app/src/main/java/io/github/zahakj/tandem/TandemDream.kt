@@ -16,18 +16,21 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.SystemPrefs
-import io.github.zahakj.tandem.ui.ScreensaverBottomScene
-import io.github.zahakj.tandem.ui.ScreensaverScene
+import io.github.zahakj.tandem.ui.SaverRun
+import io.github.zahakj.tandem.ui.SaverScreen
 import io.github.zahakj.tandem.ui.TandemTheme
 import io.github.zahakj.tandem.ui.Themes
 import java.lang.ref.WeakReference
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /**
  * Tandem's screensaver in Android's own screensaver slot (Settings › Display › Screen saver), so the handheld shows
@@ -50,7 +53,7 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
     // Android keeps a dream running for as long as the device charges; after a while end it so the device can sleep
     // instead of keeping both screens, the GPU and the fan going for hours.
     private val sleep = Runnable {
-        Log.i("Tandem", "Screensaver ran ${SLEEP_AFTER_MS / 60_000} minutes; letting the device sleep")
+        Log.i("Tandem", "The screensaver has played its time; letting the device sleep")
         finish()
     }
 
@@ -63,8 +66,10 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         // The process may have been started just for the screensaver: load settings and the theme first.
         io.github.zahakj.tandem.data.Store.init(this)
+        HomeStore.init(this)
         SystemPrefs.init(this)
         Themes.init(this)
+        lifecycleScope.launch { io.github.zahakj.tandem.ui.cachedLibrary(this@TandemDream); SaverRun.start(HomeStore.settings.saver) }
     }
 
     override fun onAttachedToWindow() {
@@ -75,7 +80,8 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@TandemDream)
             setViewTreeSavedStateRegistryOwner(this@TandemDream)
-            setContent { TandemTheme { ScreensaverScene() } }
+            val alone = SystemPrefs.data.singleScreen || LaunchDisplay.presentation(this@TandemDream) == null
+            setContent { TandemTheme { SaverScreen(bottom = false, alone = alone) } }
         }
         setContentView(view)
         io.github.zahakj.tandem.ui.QuietSemantics.watch(view)
@@ -123,7 +129,10 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
     override fun onDreamingStarted() {
         super.onDreamingStarted()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        handler.postDelayed(sleep, SLEEP_AFTER_MS)
+        // A dark screen was asked for, Tandem's own has just played its time, or the battery is low: straight to sleep.
+        val b = DeviceInfo.battery(this)
+        val over = HomeStore.settings.saver == SaverRule.DARK || Screensaver.active && Screensaver.dark || SaverRule.low(b.level, b.plugged)
+        if (over) handler.post(sleep) else handler.postDelayed(sleep, HomeStore.settings.saverRun * 60_000L)
     }
 
     override fun onDreamingStopped() {
@@ -148,10 +157,6 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
         hideBottom()
         super.onDestroy()
     }
-
-    private companion object {
-        const val SLEEP_AFTER_MS = 10 * 60_000L
-    }
 }
 
 /**
@@ -166,7 +171,7 @@ private class DreamBottom(private val dream: TandemDream, display: Display) : Pr
             ComposeView(context).apply {
                 setViewTreeLifecycleOwner(dream)
                 setViewTreeSavedStateRegistryOwner(dream)
-                setContent { TandemTheme { ScreensaverBottomScene() } }
+                setContent { TandemTheme { SaverScreen(bottom = true, alone = false) } }
                 io.github.zahakj.tandem.ui.QuietSemantics.watch(this)
             },
         )

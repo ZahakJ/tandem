@@ -77,7 +77,7 @@ private fun RunningGame.detail(): String? {
     val g = game ?: return Tx.s(R.string.play_close_outside, appName)
     if (!Privacy.canShow(g)) return null
     val played = RunningGames.sessionSeconds(this)
-    return if (played != null && played > 0) Tx.s(R.string.play_close_played, appName, formatPlayTime(played)) else Tx.s(R.string.play_close_where, g.platform.shortName, appName)
+    return if (played != null && played > 0) Tx.s(R.string.play_close_played, appName, formatPlayLong(played)) else Tx.s(R.string.play_close_where, g.platform.shortName, appName)
 }
 
 /** Placed in [LaunchOverlay], so it shows wherever the library is drawn. */
@@ -125,14 +125,13 @@ internal fun CloseAskPanel() {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AskButton(CloseCheck.resumeLabel(entries.first()), Palette.Mint, Modifier.takesFocus(CloseAsk.ROUTE, "resume", target == "resume")) {
+            RowButtons {
+                PillButton(CloseCheck.resumeLabel(entries.first()), Palette.Mint, Modifier.takesFocus(CloseAsk.ROUTE, "resume", target == "resume")) {
                     cancel()
                     RunningGames.resume(a.ctx, first)
                 }
                 val armed = closeConfirm.armed == "close:${a.id}"
-                AskButton(
+                PillButton(
                     if (armed) Tx.s(R.string.play_close_press_again) else Tx.s(R.string.play_close_and_start, a.plan.game.title), Palette.Peach,
                     Modifier.takesFocus(CloseAsk.ROUTE, "close", target == "close"),
                 ) {
@@ -141,10 +140,9 @@ internal fun CloseAskPanel() {
                         Launcher.proceed(a.ctx, a.plan)
                     }
                 }
-                AskButton(Tx.s(R.string.play_close_cancel), Palette.Lavender, Modifier.takesFocus(CloseAsk.ROUTE, "cancel", target == "cancel"), onClick = cancel)
+                PillButton(Tx.s(R.string.play_close_cancel), Palette.Lavender, Modifier.takesFocus(CloseAsk.ROUTE, "cancel", target == "cancel"), onClick = cancel)
             }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(12.dp, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                 ButtonHint("B", Tx.s(R.string.play_close_cancel), Palette.Lavender)
                 ButtonHint("Y", Tx.s(R.string.play_close_dont_ask), Palette.Butter)
@@ -220,16 +218,6 @@ private fun Cover(r: RunningGame, e: CloseCheck.Entry, size: Dp) {
         game != null -> GameArt(game)
         else -> Box(Modifier.fillMaxSize().background(Palette.CardHigh), contentAlignment = Alignment.Center) {
             AppIcon(r.pkg, Modifier.size(size * 0.7f))
-        }
-    }
-}
-
-/** A one-line rounded button; long game titles ellipsize instead of running off the panel. */
-@Composable
-private fun AskButton(text: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.height(42.dp).widthIn(max = 300.dp), glow = color, shape = RoundedCornerShape(21.dp), onClick = onClick) {
-        Box(Modifier.fillMaxHeight().background(color.copy(alpha = 0.22f)).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

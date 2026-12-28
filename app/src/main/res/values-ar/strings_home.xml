@@ -261,7 +261,6 @@
     <string name="home_spotlight_hint_resume">استئناف</string>
     <string name="home_spotlight_hint_play">العب</string>
     <string name="home_spotlight_hint_open">فتح</string>
-    <string name="home_spotlight_hint_menu">القائمة</string>
     <string name="home_spotlight_hint_less">أقل</string>
     <string name="home_spotlight_hint_more">المزيد</string>
     <string name="home_story_read">تابع القراءة</string>
@@ -360,7 +359,6 @@
         <item quantity="other">نقلت تفاصيل %1$d لعبة ✨</item>
     </plurals>
     <string name="home_favourite_needs_game">حدّد لعبة لتضيفها إلى المفضّلة</string>
-    <string name="home_surprise">ما رأيك في %1$s؟</string>
 
     <string name="home_crumb_games">الألعاب</string>
     <string name="home_crumb_genres">الأنواع</string>
@@ -378,17 +376,6 @@
     <string name="home_crumb_manual">الكتيّب</string>
     <string name="home_splash_gathering">أجمع ألعابك…</string>
 
-    <string name="home_setup_hi">أهلًا، أنا بيب!</string>
-    <string name="home_setup_lets_find">هيا نبحث عن ألعابك.</string>
-    <string name="home_setup_files">الوصول إلى ألعابك</string>
-    <string name="home_setup_files_detail">اسمح بالوصول إلى كل الملفات، لأبحث في ألعابك وصورها.</string>
-    <string name="home_setup_tree">اختر مجلد ألعابك</string>
-    <string name="home_setup_tree_detail">اختر المجلد الذي فيه ألعابك، أيًّا كان ترتيبه، والمس «استخدام هذا المجلد». مجلد ROMs يصلح أيضًا. بعض المحاكيات لا تفتح إلا الألعاب المشاركة بهذه الطريقة.</string>
-    <string name="home_setup_step_one_first">الخطوة 1 أولًا، ثم هذه</string>
-    <string name="home_setup_shizuku">استئناف الألعاب (اختياري)</string>
-    <string name="home_setup_shizuku_detail">اسمح لي في Shizuku، لأعيد اللعبة إلى حيث تركتها تمامًا.</string>
-    <string name="home_setup_done">تمّ ✓</string>
-    <string name="home_setup_todo">إعداد</string>
 
     <string name="home_dock_removed">أُزيل من الشريط</string>
     <string name="home_dock_added">أُضيف إلى الشريط ★</string>
@@ -450,7 +437,7 @@
     </plurals>
     <string name="home_play_dock_help">اختر التطبيقات التي تظهر على الشريط، وترتيبها.</string>
     <string name="home_play_screensaver">شاشة التوقف</string>
-    <string name="home_play_screensaver_help">اختر متى تبدأ شاشة التوقف.</string>
+    <string name="home_play_screensaver_help">تستهلك بعض البطارية أثناء عرضها.</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="zero">بعد %1$d دقيقة</item>
         <item quantity="one">بعد دقيقة</item>
@@ -459,6 +446,17 @@
         <item quantity="many">بعد %1$d دقيقة</item>
         <item quantity="other">بعد %1$d دقيقة</item>
     </plurals>
+    <string name="home_saver_page_help">ما يظهر على شاشتيك حين لا يلعب أحد.</string>
+    <string name="home_saver_style">الشكل</string>
+    <string name="home_saver_covers">أغلفة هائمة</string>
+    <string name="home_saver_art">صورة تملأ الشاشة</string>
+    <string name="home_saver_lake">بحيرة الفوانيس</string>
+    <string name="home_saver_wall">جدار الأغلفة</string>
+    <string name="home_saver_clock">ساعة</string>
+    <string name="home_saver_shuffle">عشوائي</string>
+    <string name="home_saver_dark">شاشة سوداء</string>
+    <string name="home_saver_starts">تبدأ</string>
+    <string name="home_saver_ends">تنطفئ</string>
     <string name="home_play_freeze">إيقاف مؤقت أثناء السكون</string>
     <string name="home_play_needs_root">يحتاج Shizuku بصلاحيات الجذر</string>
     <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة.</string>

@@ -59,8 +59,7 @@ fun PadLinkCard(modifier: Modifier = Modifier) {
                     Tx.s(R.string.controls_padlink_offer_how),
                     style = MaterialTheme.typography.bodySmall, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                HintRow(10.dp, horizontalArrangement = Arrangement.Center) {
                     ButtonHint("A", Tx.s(R.string.controls_padlink_accept), Palette.Mint, onClick = { PadLink.accept() })
                     Spacer(Modifier.width(18.dp))
                     ButtonHint("B", Tx.s(R.string.controls_padlink_decline), Palette.Lavender, onClick = { PadLink.decline() })

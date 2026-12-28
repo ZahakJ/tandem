@@ -85,8 +85,6 @@
     <string name="plaza_status_private">Descansando no modo privado</string>
     <string name="plaza_status_old">Requer Android 12 ou mais novo</string>
     <string name="plaza_status_no_bt">Este portátil não tem Bluetooth</string>
-    <string name="plaza_empty_off">Ative o Esbarrão e conheça outros Tandems no seu dia a dia.</string>
-    <string name="plaza_empty_off_action">Configurar o Esbarrão</string>
     <string name="plaza_empty_new">Ninguém novo desde a última vez que você olhou.</string>
     <string name="plaza_empty_new_action">Mostrar todos</string>
     <string name="plaza_private_title">A Plaza está descansando</string>

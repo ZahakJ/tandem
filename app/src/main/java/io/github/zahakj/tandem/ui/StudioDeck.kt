@@ -5,8 +5,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -111,7 +113,7 @@ private fun SlimDeck(modifier: Modifier) {
         if (Studio.level != Studio.Level.Adjust) DeckTabs()
         Box(Modifier.fillMaxWidth().weight(1f)) { DeckPage() }
         FitRow(Modifier.fillMaxWidth()) {
-            Box(Modifier.size(9.dp).clip(CircleShape).background(if (Studio.dirty) Palette.Butter else Palette.Mint))
+            if (Studio.dirty) Box(Modifier.size(9.dp).clip(CircleShape).background(Palette.Butter))
             HintButtons()
             if (!Studio.comparing) SaveButtons()
         }
@@ -138,7 +140,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SlimLeave(left: Studi
 @Composable
 private fun FitRow(modifier: Modifier, content: @Composable () -> Unit) {
     val gap = 14.dp
-    androidx.compose.ui.layout.Layout(content, modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.9f)).padding(horizontal = 12.dp, vertical = 5.dp)) { ms, c ->
+    androidx.compose.ui.layout.Layout(content, modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.9f)).padding(horizontal = 12.dp, vertical = 5.dp)) { ms, c ->
         val all = ms.map { it.measure(androidx.compose.ui.unit.Constraints(maxWidth = c.maxWidth * 4, maxHeight = c.maxHeight)) }
         val wide = all.sumOf { it.width } + gap.roundToPx() * (all.size - 1).coerceAtLeast(0)
         val high = all.maxOfOrNull { it.height } ?: 0
@@ -181,6 +183,13 @@ private fun DeckPage() {
                     BoardDeck(spot?.let { Tx.s(it.name) }.orEmpty(), spot?.glyph ?: Glyph.Grid, Tx.s(pointer ?: R.string.studio_parts_note), lit = Studio.level != Studio.Level.Spots)
                 }
                 Studio.Tab.Tune -> BoardDeck(Tx.s(R.string.tune_title), Glyph.Sliders, Tx.s(R.string.studio_tune_note), lit = true)
+                Studio.Tab.Tools -> Studio.toolHeld?.let {
+                    Column(Modifier.fillMaxSize().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val all = io.github.zahakj.tandem.data.ToolPlans.all
+                        SegmentTrack(all.map(ToolText::name), all.indexOf(it), Palette.Lavender, Modifier.fillMaxWidth().border(2.dp, if (ToolChange.row < 0) Palette.Accent else Color.Transparent, RoundedCornerShape(14.dp)).testTag("studio-tools")) { i -> Studio.pickTool(all[i]) }
+                        ToolChangePanel(it, Modifier.fillMaxWidth().weight(1f))
+                    }
+                }
                 Studio.Tab.Share -> BoardDeck(Tx.s(R.string.studio_tab_share), Glyph.Share, Tx.s(R.string.studio_share_note), lit = true)
             }
 }
@@ -292,7 +301,9 @@ private fun LeaveAnswers(tall: Dp) {
 
 /** The tabs, the one on show lit, between L1 and R1. */
 @Composable
-private fun DeckTabs() {
+private fun DeckTabs() = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // All names in one size, the longest one's.
+    val style = oneSize(Studio.Tab.entries.map { Tx.s(it.title) }, MaterialTheme.typography.labelMedium, tabRoom(maxWidth))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         // L1 and R1 are the wheel's while it is open; the tabs keep their places.
         val turns = if (ColourPicker.open) Modifier.graphicsLayer { alpha = 0f } else Modifier
@@ -300,12 +311,12 @@ private fun DeckTabs() {
         Studio.Tab.entries.forEach { t ->
             val on = t == Studio.tab
             // The glyph over the name: five names side by side have a fifth of the screen each, and a name beside
-            // its glyph was cut short (Discover, Fine-tune). ShrinkText takes a long one down a size before cutting.
+            // its glyph was cut short (Discover, Fine-tune).
             if (LocalSlim.current) Box(
-                Modifier.weight(1f).height(with(LocalDensity.current) { 20.sp.toDp() } + 8.dp).clip(RoundedCornerShape(50)).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f))
+                Modifier.weight(1f).height(with(LocalDensity.current) { 20.sp.toDp() } + 8.dp).clip(ButtonShape).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f))
                     .swallowTaps { Studio.goTab(t) }.padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
-            ) { ShrinkText(Tx.s(t.title), MaterialTheme.typography.labelMedium, minScale = 0.6f, color = if (on) Palette.OnAccent else Palette.Text, maxLines = 1) }
+            ) { Text(Tx.s(t.title), style = style, color = if (on) Palette.OnAccent else Palette.Text, maxLines = 1) }
             else Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f))
                     .swallowTaps { Studio.goTab(t) }.padding(horizontal = 4.dp, vertical = 5.dp),
@@ -313,7 +324,7 @@ private fun DeckTabs() {
             ) {
                 Box(Modifier.size(16.dp)) { GlyphIcon(t.glyph, if (on) Palette.OnAccent else Palette.Muted) }
                 Spacer(Modifier.height(2.dp))
-                ShrinkText(Tx.s(t.title), MaterialTheme.typography.labelMedium, color = if (on) Palette.OnAccent else Palette.Text, maxLines = 1)
+                Text(Tx.s(t.title), style = style, color = if (on) Palette.OnAccent else Palette.Text, maxLines = 1)
             }
         }
         Box(turns) { ButtonHint("R1", "", Palette.Lavender, onClick = { if (!ColourPicker.open) Studio.stepTab(1) }) }
@@ -725,7 +736,7 @@ private fun LookCard(c: StudioLooks.Card, rail: Int, at: Int, focused: Boolean, 
             if (spec != null && gives != null) ThemeMiniature(gives, Modifier.fillMaxSize().graphicsLayer(), moving = tried, spec = spec)
             else FitGlyph(c.glyph, Palette.Accent)
             if (tried) Text(
-                Tx.s(R.string.studio_trying), Modifier.align(Alignment.TopStart).padding(6.dp).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
+                Tx.s(R.string.studio_trying), Modifier.align(Alignment.TopStart).padding(6.dp).darkChip(MarkShape).padding(horizontal = 8.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall, color = Palette.OnChip, maxLines = 1,
             )
         }
@@ -811,6 +822,7 @@ private fun HintButtons() {
                 a = Tx.s(if (wears) R.string.studio_hint_wear else R.string.settings_a_open)
                 b = Tx.s(if (Studio.trying != null) R.string.studio_hint_take_off else R.string.common_close)
             }
+            Studio.tab == Studio.Tab.Tools -> { a = Tx.s(R.string.common_choose); b = Tx.s(R.string.common_close) }
             Studio.tab == Studio.Tab.Setups -> { a = Tx.s(R.string.studio_hint_put_on); b = Tx.s(R.string.common_close) }
             Studio.tab == Studio.Tab.Parts && Studio.level == Studio.Level.Spots -> { a = Tx.s(R.string.settings_a_open); b = Tx.s(R.string.common_close) }
             Studio.holdsDock -> {
@@ -937,15 +949,19 @@ private fun androidx.compose.foundation.layout.ColumnScope.DeckFrame() {
     Spacer(Modifier.height(10.dp))
     FitRow(Modifier.fillMaxWidth()) {
         val dirty = Studio.dirty
-        Box(Modifier.size(10.dp).clip(CircleShape).background(if (dirty) Palette.Butter else Palette.Mint))
+        if (dirty) Box(Modifier.size(10.dp).clip(CircleShape).background(Palette.Butter))
         if (dirty) Text(Tx.s(R.string.studio_unsaved, Studio.changes.size.coerceAtLeast(1)), style = MaterialTheme.typography.labelLarge, color = Palette.textOn(Palette.Butter), maxLines = 1)
         HintButtons()
         if (!Studio.comparing) SaveButtons()
     }
 }
 
+/** What a tab's name has of [wide], the line with L1 and R1 at its ends. */
+private fun tabRoom(wide: Dp): Dp = ((wide - 76.dp - 6.dp * (Studio.Tab.entries.size + 1)) / Studio.Tab.entries.size - 12.dp).coerceAtLeast(1.dp)
+
 @Composable
-private fun TabLine() {
+private fun TabLine() = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val style = oneSize(Studio.Tab.entries.map { Tx.s(it.title) }, MaterialTheme.typography.titleSmall, tabRoom(maxWidth))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         // L1 and R1 are the wheel's while it is open; the tabs keep their places.
         val turns = if (ColourPicker.open) Modifier.graphicsLayer { alpha = 0f } else Modifier
@@ -953,9 +969,9 @@ private fun TabLine() {
         Studio.Tab.entries.forEach { t ->
             val on = t == Studio.tab
             Box(
-                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(50)).background(if (on) Palette.Accent else Color.Transparent).swallowTaps { Studio.goTab(t) }.padding(horizontal = 6.dp),
+                Modifier.weight(1f).height(34.dp).clip(ButtonShape).background(if (on) Palette.Accent else Color.Transparent).swallowTaps { Studio.goTab(t) }.padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
-            ) { ShrinkText(Tx.s(t.title), MaterialTheme.typography.titleSmall, minScale = 0.7f, color = if (on) Palette.OnAccent else Palette.Muted, maxLines = 1) }
+            ) { Text(Tx.s(t.title), style = style, color = if (on) Palette.OnAccent else Palette.Muted, maxLines = 1) }
         }
         Box(turns) { ButtonHint("R1", "", Palette.Lavender, onClick = { if (!ColourPicker.open) Studio.stepTab(1) }) }
     }
@@ -970,7 +986,7 @@ private fun OwnGround() {
 
 @Composable
 private fun Badge(text: String, modifier: Modifier) {
-    Text(text, modifier.padding(10.dp).darkChip().padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelLarge, color = Palette.OnChip, maxLines = 1)
+    Text(text, modifier.padding(10.dp).darkChip(MarkShape).padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelLarge, color = Palette.OnChip, maxLines = 1)
 }
 
 /** The stage of a list of choices and the strip of all of them under it. */
@@ -1319,14 +1335,14 @@ private fun SideDeck(modifier: Modifier) {
 /** The tabs on one slim line: each its mark, the one shown with its name. */
 @Composable
 private fun SideTabs() {
-    Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         val turns = if (ColourPicker.open) Modifier.graphicsLayer { alpha = 0f } else Modifier
         Box(turns) { ButtonHint("L1", "", Palette.Lavender, onClick = { if (!ColourPicker.open) Studio.stepTab(-1) }) }
         Studio.Tab.entries.forEach { t ->
             val on = t == Studio.tab
             Row(
-                (if (on) Modifier.weight(1f) else Modifier.width(28.dp)).fillMaxHeight().testTag("side-tab").clip(RoundedCornerShape(50)).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f))
-                    .swallowTaps { Studio.goTab(t) }.padding(horizontal = 6.dp),
+                (if (on) Modifier.weight(1f) else Modifier.width(24.dp)).fillMaxHeight().testTag("side-tab").clip(ButtonShape).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f))
+                    .swallowTaps { Studio.goTab(t) }.padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
             ) {
                 // The one shown is its name, whole; the others their marks.

@@ -177,7 +177,6 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Pin to home | ホームにピン留め | Android's ピン留め |
 | Button prompts | ボタンガイド | Japanese games' word for on-screen button marks |
 | Button hints (bottom row) | 操作ガイド | |
-| Corner hints | すみっこガイド | Playful: the little guide in the corner |
 | Rebind buttons | ボタン割り当て | |
 | Swap screens | 画面を入れ替え | |
 | Top bar | 上部バー | |

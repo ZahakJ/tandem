@@ -55,7 +55,7 @@ object ArchiveStore {
     var data by mutableStateOf(ArchiveData())
         private set
 
-    fun init(ctx: Context) { if (dir == null) initIn(ctx.applicationContext.filesDir) }
+    @Synchronized fun init(ctx: Context) { if (dir == null) initIn(ctx.applicationContext.filesDir) }
 
     /** [init] with the files folder itself (tests). */
     internal fun initIn(d: File) { dir = d; reload() }
@@ -89,6 +89,7 @@ object ArchiveStore {
 
     /** Nothing changes, here or on the storage, unless the write went through. */
     private fun write(change: (ArchiveData) -> ArchiveData): Boolean = synchronized(this) {
+        Stores.app?.let(::init)
         val d = dir ?: return false
         val next = change(data)
         val tmp = File(d, "$FILE.tmp")

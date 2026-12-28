@@ -89,11 +89,10 @@
     <string name="library_system_back">%1$s 回到游戏库了</string>
     <string name="library_system_emulators">模拟器</string>
     <string name="library_system_emulators_none">这个平台没有列出模拟器</string>
-    <string name="library_system_emulators_none_installed">还没装：在其中一个上按 A 去获取</string>
+    <string name="library_system_emulators_none_installed">还没有。在其中一个上按 A 即可获取。</string>
     <string name="library_system_emulators_default">按 A 设为默认</string>
     <string name="library_system_already_plays">%1$s 已经在运行 %2$s 游戏了</string>
     <string name="library_system_now_plays">现在由 %1$s 运行 %2$s 游戏</string>
-    <string name="library_system_no_store">打不开 %1$s 的商店页面</string>
     <string name="library_system_start_on">游戏启动屏幕</string>
     <string name="library_system_start_single">单屏模式已开启，所以游戏暂时留在上屏</string>
     <string name="library_system_start_note">游戏自己的“启动屏幕”（Y › 编辑游戏）优先</string>
@@ -638,5 +637,9 @@
     </plurals>
     <plurals name="library_pictures_count_files">
         <item quantity="other">%1$d 个文件</item>
+    </plurals>
+    <string name="library_held">Tandem 无法保存你的游戏库。更改只保留到 Tandem 关闭为止。</string>
+    <plurals name="library_more_above">
+        <item quantity="other">上方还有 %1$d 个</item>
     </plurals>
 </resources>

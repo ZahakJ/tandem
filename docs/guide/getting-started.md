@@ -1,6 +1,6 @@
 # Getting started
 
-Install Tandem, point it at your games, and get through the two permission screens on first launch. It takes a few minutes.
+Install Tandem, point it at your games, and answer a few questions on first launch. It takes a few minutes.
 
 ## What you need
 
@@ -12,7 +12,7 @@ Four things, and only the first three are required.
 - Optional, except on AYN and Retroid handhelds, which don't need it: [Shizuku](https://shizuku.rikka.app/), if you want games to [resume](resume.md) where you left them.
 
 > [!NOTE]
-> Tandem doesn't come with games, BIOS files or emulators. It never downloads games or BIOS files, and gets an emulator only when you ask it to.
+> Tandem doesn't come with games, BIOS files or emulators. It gets an emulator only when you ask, straight from its maker, and games only from your own PC, if you connect it.
 
 ## Install the app
 
@@ -36,11 +36,9 @@ To update:
 
 1. Press <kbd>A</kbd> on that row to see what's coming: the jump from your version to the new one, the download's size and the day it came out, and the release notes. If the release has pictures, they show beside the notes: <kbd>L1</kbd> and <kbd>R1</kbd> (or a swipe) walk them. <kbd>▲</kbd> <kbd>▼</kbd> scroll the notes.
 2. Choose **Update** (or **Not now**).
-3. Tandem downloads the APK, checks it, and installs it. With [Shizuku](resume.md) running it installs straight away; otherwise Android asks once to allow installs from Tandem, then to confirm.
+3. Tandem downloads the APK, checks it, and installs it. With [device access](resume.md) on, it installs straight away; otherwise Android asks once to allow installs from Tandem, then to confirm.
 
 Tandem restarts on the new version with your data as it was.
-
-![The update popup: Tandem 0.6.1 is out, its release notes, and the Update and Not now buttons.](../../site/assets/screenshots/guide/update-popup.webp "A new version, ready to install")
 
 **Checking by hand.** In **Settings › Tandem › Updates**, <kbd>A</kbd> on **Updates** asks GitHub at once and shows where things stand: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the notes and Update), the download's progress, or what went wrong.
 
@@ -62,7 +60,7 @@ You can also update by hand: download the new `tandem-<version>.apk` from the [r
 The first time you open a new version (0.14, 0.15, 0.16…), Pip shows what it brought: a few slides on the top screen, each with the new thing running live on sample systems and a line or two about it. The bottom screen lists the slides with the one on show lit.
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> or a swipe go back and forth (in Arabic, <kbd>◀</kbd> is the next slide); <kbd>A</kbd> is **Next**, then **Let's play!** on the last one; <kbd>B</kbd> closes it. A tap on a dot or on a name on the bottom screen goes straight there.
-- It shows once per version. A bug-fix update (0.9.1, 0.9.2) shows nothing new; if you skip versions, you see only the one you now have. A new install skips it (the welcome is your tour).
+- It shows once per version. A bug-fix update (0.9.1, 0.9.2) shows nothing new; if you skip versions, you see only the one you now have. A new install skips it (its first setup is the tour).
 - **Settings › Tandem › Updates › What's new in …** (your version) shows it again whenever you like, and **Show what's new** (next to it) turns the automatic one off.
 - With **Reduce motion** on, the slides swap with a fade and the pictures hold still.
 
@@ -105,36 +103,33 @@ Artwork is optional. If you have scraped art before with another frontend, it is
 
 ## First launch
 
-Pip greets you with two steps. Both are needed once, and Tandem remembers them.
+A spark of light opens into Tandem's name, with one line under it: press <kbd>A</kbd> to begin. <kbd>◀</kbd> <kbd>▶</kbd> change the language there, on both screens at once.
 
-1. **Read your games.** Press <kbd>A</kbd> to open Android's **All files access** screen, switch Tandem on, and press <kbd>B</kbd> to come back. This lets Tandem read your games and their artwork quickly.
-2. **Pick your games folder.** Press <kbd>A</kbd>, and Android's folder picker opens (at `ROMs`, if you have one). Go to the folder your games are in, tap **Use this folder**, then **Allow**. Some emulators (Eden, Cemu and melonDS among them) only open games that are shared with them this way, rather than by file path.
+Then it asks one question at a time, on the lower screen of two, or beside your home on one. You see only the ones your handheld needs.
 
-If the handheld has its own device access (AYN and Retroid), or Shizuku is running, a third, optional step appears: **Resume games**. Press <kbd>A</kbd>, then **Turn on**, or allow Tandem in the Shizuku prompt. You can also do this later; see [Resume and Shizuku](resume.md).
+- <kbd>A</kbd> chooses the highlighted answer, <kbd>B</kbd> goes back a question.
+- **Not now**, or <kbd>Y</kbd> where it is shown, goes on without an answer.
+- <kbd>Start</kbd> leaves the rest for later. **Finish setup** in the Start panel goes on from there. If Tandem is closed half way, it opens again at the same question.
 
-Then Tandem scans your folders. The first time, it also looks for ES-DE gamelists and Cocoon backups and brings over what it finds: titles, descriptions, genres, favorites, play time and artwork paths. Artwork in ES-DE's own folder is used where it is. A message from Pip tells you how many games it updated. [Importing](importing.md) has the details.
+### The questions
 
-### The welcome
+1. **Allow Tandem to read your games?** Android opens **All files access**: switch Tandem on, then press <kbd>B</kbd> to come back.
+2. **Use the ROMs folder for your games?** Android shows the folder: tap **Use this folder**, then **Allow**. **Choose another** if your games are elsewhere. Some emulators (Eden, Cemu and melonDS among them) only open games shared with them this way.
+3. **Bring over your Cocoon home?** Only when Tandem finds a Cocoon backup. It brings the layout, theme and dock, and Settings can undo it.
+4. **Choose your layout and theme**: Icon grid, Shelves, Orbit or Minimal, and six themes. Your own home changes as you move, and <kbd>A</kbd> keeps it. **Settings › Make it yours** has all the others.
+5. **Download covers for your games?** About 105 MB, best on Wi-Fi, with no account. It goes on behind the next questions. [Get artwork](#get-artwork) has more.
+6. **Get emulators for your games now?** Each system has one that suits your handheld. <kbd>A</kbd> on a system shows the others, and **None**. Each one is downloaded straight from its maker, inside Tandem, and Android asks before it installs. RetroArch also needs a core for each system: see [Get emulators](platforms.md#get-emulators).
+7. **Allow Tandem to pause and resume games?** On AYN and Retroid handhelds, and wherever Shizuku is running. [Resume and Shizuku](resume.md) says what it does.
+8. **Which panel opens while you play?** On AYN and Retroid handhelds: the maker's panel or Tandem's.
+9. **Use Tandem as your Home screen?** <kbd>Home</kbd> then always brings you back to Tandem. Android asks you to confirm.
 
-After the first scan, Pip walks you through a few choices. Every step can be skipped: <kbd>A</kbd> chooses, <kbd>B</kbd> goes back a step (on the first step, **Skip all**). It shows once, and everything in it is in Settings later.
+![The top screen during the first setup: the home itself, as an icon grid of made-up games.](../../site/assets/screenshots/guide/setup-layout.webp "The first setup: your own home changes as you choose")
+![The lower screen: Choose your layout and theme, with four layouts, six themes and the buttons OK, Back and Finish later.](../../site/assets/screenshots/guide/setup-layout-bottom.webp "The question on the lower screen")
+![The same question on a handheld with one screen: the home beside it, and the layouts and themes in a panel.](../../site/assets/screenshots/guide/setup-layout-one.webp "On one screen, the question stands beside your home")
 
-1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Tandem › Language** changes it later (and also offers System default).
-2. **Which home feels like yours?** Four starting looks, drawn live:
-   - **Cozy shelves**: rows of recent games, systems and collections.
-   - **Orbit**: systems on an orbit of round icons.
-   - **Icon grid look**: a dense grid of icons like the 3DS (first when Cocoon files are found).
-   - **Minimal**: a compact list, no music.
+Tandem scans your folders while you answer. The first time, it also looks for ES-DE gamelists and Cocoon backups and brings over what it finds: titles, descriptions, genres, favorites, play time and artwork paths. Artwork in ES-DE's own folder is used where it is. A message from Pip tells you how many games it updated. [Importing](importing.md) has the details.
 
-   **Settings › Make it yours** has all nine layouts any time, and **Start › Layout** tries them live on your own home.
-3. **I found your Cocoon things** (only when Cocoon files are on the device): **Bring my Cocoon setup over** copies your Cocoon home, dock and theme from its newest backup, or **Wear** its theme pack.
-4. **Artwork & details**: the art sources, no-account ones first. **Get LaunchBox (105 MB, Wi-Fi)** downloads LaunchBox's index for art with no account; <kbd>A</kbd> on a source shows how to set it up. Skipping is fine: see [Get artwork](#get-artwork).
-5. **Get your emulators**: the systems you have games for, each with one emulator that suits this handheld, ticked when nothing you have installed plays them. <kbd>A</kbd> on a card shows the others. **Get** shows the versions and sizes first; **Skip for now** gets nothing. See [Get emulators](platforms.md#get-emulators).
-6. **Pick up right where you left off**: turn on the handheld's own device access, or allow Tandem in Shizuku, for [resume](resume.md), or **Skip for now**.
-7. **Make Tandem your Home screen?** Then <kbd>Home</kbd> always brings you back to Tandem. Android asks you to confirm.
-8. **All set. Let's play!** The four buttons worth knowing: <kbd>Y</kbd> options, <kbd>X</kbd> search (or swap screens on the home), <kbd>Start</kbd> the Start panel (hold it for quick settings), <kbd>Select</kbd> surprise me (hold it for the game switcher).
-
-![The welcome: pick a home, each one drawn as a small picture.](../../site/assets/screenshots/guide/welcome-home.webp "The welcome: pick a home")
-![The welcome's art step: a tile for each source, with what it needs, and Next.](../../site/assets/screenshots/guide/welcome-art.webp "The welcome: artwork sources")
+Nothing here is final: every answer is in Settings too, and **Settings › Tandem › Run setup again** asks them all once more. Nothing changes until you choose it.
 
 ## Get artwork
 
@@ -183,9 +178,9 @@ The bottom screen shows details for whatever is highlighted. The basics:
 
 The [controller reference](controls.md) lists every button.
 
-Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **● 2 open** while games are running (the [game switcher](controls.md#the-game-switcher)), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Up next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
+Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **● 2 open** while games are running (the [game switcher](controls.md#the-game-switcher)), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Play next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
 
-![The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to Up next, Notes, Edit and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
+![The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Edit and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 
 To play, highlight a game and press <kbd>A</kbd>. Tandem starts it in the system's emulator. When you come back to Tandem (with <kbd>Home</kbd>, or by quitting the emulator), your place in the library is just as you left it.
 

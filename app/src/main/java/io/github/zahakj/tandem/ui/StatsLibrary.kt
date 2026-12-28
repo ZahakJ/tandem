@@ -169,7 +169,7 @@ fun StatusSorterPopup() {
                     ) { for (s in statuses) {
                         FocusCard(
                             Modifier.fillMaxWidth().height(36.dp).takesFocus(route, s.id, s.id == target), glow = s.color,
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            shape = ButtonShape,
                             onFocus = { FocusMemory.remember(route, s.id) },
                             onClick = { StatusUi.set(g, s); StatusSorter.next() },
                         ) {
@@ -183,7 +183,7 @@ fun StatusSorterPopup() {
                     } } }
                     FocusCard(
                         Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(34.dp).takesFocus(route, "skip", target == "skip"), glow = Palette.Lavender,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        shape = ButtonShape,
                         onFocus = { FocusMemory.remember(route, "skip") }, onClick = { StatusSorter.next() },
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(Tx.s(R.string.stats_sorter_skip), style = MaterialTheme.typography.titleSmall, color = Palette.Lavender) }

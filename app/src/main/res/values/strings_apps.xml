@@ -15,9 +15,9 @@
     <string name="apps_stats_title">Stats</string>
     <string name="apps_stats_blurb">Play time, your library by status, streaks</string>
     <string name="apps_achievements_title">Trophies</string>
-    <string name="apps_achievements_blurb">Your trophies, finished games and RetroAchievements</string>
-    <string name="apps_upnext_title">Up next</string>
-    <string name="apps_upnext_blurb">Games you mean to play soon</string>
+    <string name="apps_achievements_blurb">Trophies from RetroAchievements and Steam</string>
+    <string name="apps_upnext_title">Play next</string>
+    <string name="apps_upnext_blurb">A game for the time you have, and your list</string>
     <string name="apps_files_title">Files</string>
     <string name="apps_files_blurb">Browse and tidy your ROMs folder</string>
     <string name="apps_pad_title">Controller test</string>
@@ -32,7 +32,6 @@
     <!-- Up next. Y takes an entry off; %1$s is a game's title. Shown with Undo. -->
     <string name="apps_upnext_took_off">Took %1$s off the list</string>
     <string name="apps_upnext_took_off_note">Took the note off the list</string>
-    <string name="apps_upnext_none_played">Nothing played yet</string>
     <plurals name="apps_upnext_cleared">
         <item quantity="one">Cleared %1$d played game</item>
         <item quantity="other">Cleared %1$d played games</item>
@@ -44,12 +43,9 @@
     </plurals>
     <!-- Button hints. -->
     <string name="apps_upnext_play">Play</string>
-    <string name="apps_upnext_add">Add</string>
-    <string name="apps_upnext_remove">Remove</string>
     <string name="apps_upnext_clear_played">Clear played</string>
     <!-- "Y › Add to Up next" names a menu item, as written there. -->
-    <string name="apps_upnext_empty">Nothing lined up: add a game or a note, or Y › Add to Up next on any game</string>
-    <string name="apps_upnext_add_one">Add one</string>
+    <string name="apps_upnext_empty">Nothing on your list yet</string>
     <!-- Under a note on the list, where a game shows its system. -->
     <string name="apps_upnext_note">Note</string>
     <!-- The tag on a game played since it was put on the list. -->
@@ -173,20 +169,12 @@
     <!-- The keyboard's title for a session's note: "A note for Celeste (1 h 5 min)". -->
     <string name="apps_journal_note_for">A note for %1$s (%2$s)</string>
     <string name="apps_journal_note_about">A note about %1$s</string>
-    <!-- All play time in the journal: "12 h 5 min logged". -->
-    <string name="apps_journal_logged">%1$s logged</string>
     <!-- Button hints. -->
     <string name="apps_journal_note">Note</string>
     <string name="apps_journal_rate">Rate</string>
     <string name="apps_journal_game_note">Game note</string>
-    <string name="apps_journal_empty">Play something and each session shows up here, ready for a note</string>
     <!-- A day heading with that day's play: "Today · 1 h 5 min". -->
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <!-- Under a game with no note: "4 sessions · Super Nintendo". %2$s is the system. -->
-    <plurals name="apps_journal_game_sessions">
-        <item quantity="one">%1$d session · %2$s</item>
-        <item quantity="other">%1$d sessions · %2$s</item>
-    </plurals>
 
     <!-- Files. Deleting: %1$s is a file or folder name. -->
     <string name="apps_files_delete_ask">Delete %1$s?</string>

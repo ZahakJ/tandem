@@ -34,8 +34,8 @@
     <string name="widgets_achievements_needs">سجّل الدخول إلى RetroAchievements في الإعدادات أولًا</string>
     <string name="widgets_pip">بيب</string>
     <string name="widgets_pip_blurb">رفيقك الصغير. بيب ينتبه إلى الوقت وإلى سلسلتك.</string>
-    <string name="widgets_upnext">على الدور</string>
-    <string name="widgets_upnext_blurb">قائمة الألعاب التي ستلعبها تاليًا. Y على أي لعبة › أضف إلى «على الدور».</string>
+    <string name="widgets_upnext">قائمتك</string>
+    <string name="widgets_upnext_blurb">ألعابك التالية بترتيبك.</string>
     <string name="widgets_sysmon">مراقب النظام</string>
     <string name="widgets_sysmon_blurb">الذاكرة المتاحة، وحرارة المعالج (حين يشاركها Android)، ومدة التشغيل. A يفتح النظام › الذاكرة.</string>
     <string name="widgets_apps">اختصارات التطبيقات</string>
@@ -100,12 +100,12 @@
 
     <string name="widgets_move_hint">حرّكها بأزرار الاتجاه، ثم اضغط A</string>
     <string name="widgets_moved">نُقلت ✓</string>
-    <string name="widgets_upnext_removed">أُزيلت من «على الدور»</string>
-    <string name="widgets_upnext_added">أُضيفت إلى «على الدور» ✓</string>
-    <string name="widgets_upnext_ask">أضف إلى «على الدور»: اسم لعبة أو ملاحظة</string>
+    <string name="widgets_upnext_removed">أُزيلت من قائمتك</string>
+    <string name="widgets_upnext_added">أُضيفت إلى قائمتك ✓</string>
+    <string name="widgets_upnext_ask">أضف إلى قائمتك: اسم لعبة أو ملاحظة</string>
     <string name="widgets_upnext_already">%1$s في القائمة بالفعل</string>
     <string name="widgets_upnext_added_game">أُضيفت %1$s ✓</string>
-    <string name="widgets_upnext_added_note">أُضيفت ملاحظة إلى «على الدور» ✓</string>
+    <string name="widgets_upnext_added_note">أُضيفت ملاحظة إلى قائمتك ✓</string>
     <string name="widgets_upnext_edit_note">عدّل الملاحظة (اتركها فارغة لإزالتها)</string>
     <string name="widgets_title">الأدوات</string>
     <string name="widgets_settings">الأدوات</string>
@@ -172,7 +172,7 @@
     <string name="widgets_np_paused_in">● متوقفة مؤقتًا في %1$s</string>
     <string name="widgets_np_more">+%1$d أخرى</string>
 
-    <string name="widgets_strip_add_upnext">أضف إلى «على الدور»</string>
+    <string name="widgets_strip_add_upnext">أضفها إلى قائمتك</string>
     <string name="widgets_strip_add_first">+ أضف أول لعبة</string>
     <string name="widgets_strip_add">+ إضافة</string>
     <string name="widgets_continue_empty">لم تلعب شيئًا بعد</string>
@@ -182,8 +182,8 @@
     <string name="widgets_recent_new">جديدة</string>
     <string name="widgets_no_games">لا ألعاب بعد</string>
     <string name="widgets_recent_empty_detail">اختر مجلد ألعابك في الإعدادات › المكتبة والصور › مجلدات الألعاب</string>
-    <string name="widgets_upnext_empty">لا شيء على الدور</string>
-    <string name="widgets_upnext_empty_detail">Y على لعبة › أضف إلى «على الدور»</string>
+    <string name="widgets_upnext_empty">قائمتك فارغة</string>
+    <string name="widgets_upnext_empty_detail">Y على لعبة › أضفها إلى قائمتك</string>
 
     <string name="widgets_random_none">لا شيء للاختيار منه بعد</string>
     <string name="widgets_random_nothing">لا شيء للاختيار منه</string>

@@ -568,7 +568,7 @@ private fun ShelfRow(
                 )
             } else Row(
                 Modifier.align(Alignment.BottomStart).padding(start = side + 14.dp, bottom = if (open) 0.dp else 2.dp).height(if (open) plank else plank - 4.dp)
-                    .clip(RoundedCornerShape(50)).background(if (open) Palette.Card.copy(alpha = 0.85f) else row.section.color.copy(alpha = 0.22f))
+                    .clip(MarkShape).background(if (open) Palette.Card.copy(alpha = 0.85f) else row.section.color.copy(alpha = 0.22f))
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

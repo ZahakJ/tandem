@@ -237,7 +237,7 @@ object Archiving {
     fun blend(libs: List<PlatformLibrary>, platforms: List<Platform>, quick: Boolean, roots: List<File>): List<PlatformLibrary> {
         if (ArchiveStore.data.games.isEmpty()) return libs
         return synchronized(lock) {
-            val b = ArchiveFiles.blend(libs, platforms, ArchiveStore.data.games, PcGames.show) { p -> ArtIndex(p.artIds, quick, roots, esde = { io.github.zahakj.tandem.data.EsDe.of(p, emptyList(), roots, quick) }) }
+            val b = ArchiveFiles.blend(libs, platforms, ArchiveStore.data.games, PcGames.show) { p -> ArtIndex(p.artIds, quick, roots, esde = { io.github.zahakj.tandem.data.EsDe.of(p, emptyList(), io.github.zahakj.tandem.data.ArtHome.all(), quick) }) }
             // Here again: from now on a game like any other.
             if (!quick) ArchiveStore.remove(b.back)
             b.libs

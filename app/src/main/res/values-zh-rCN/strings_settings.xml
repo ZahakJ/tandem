@@ -263,7 +263,7 @@
     <string name="settings_report_making">正在保存错误报告…</string>
     <string name="settings_report_failed">无法保存错误报告</string>
     <string name="settings_report_saved">错误报告已生成</string>
-    <string name="settings_report_saved_detail">包含你的设备、设置、平台和 Tandem 日志，不含密钥、登录信息、游戏名和文件名。除非你分享，否则不会发送。</string>
+    <string name="settings_report_saved_detail">包含你的设备、设置、平台、Tandem 日志和最近的闪退记录，不含密钥、登录信息、游戏名和文件名。除非你分享，否则不会发送。</string>
     <string name="settings_report_share">分享…</string>
     <string name="settings_report_share_failed">无法分享；重新生成一份报告再试</string>
     <string name="settings_sub_companion">游戏助手与截取</string>

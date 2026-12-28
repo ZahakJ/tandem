@@ -80,13 +80,13 @@ Drawing on a screenshot or a picture keeps the original as it was: the marked co
 
 On the bottom screen, **Notes** shows the game's notes by touch, so the game keeps the controller.
 
-- **+ Screenshot** makes a new note holding a screenshot of the game, taken at that moment; inside a note, **+ Screenshot** adds one to it. Tap the screenshot to circle the clue or crop it. This needs [Shizuku](resume.md), like the companion's Screenshot button.
+- **+ Screenshot** makes a new note holding a screenshot of the game, taken at that moment; inside a note, **+ Screenshot** adds one to it. Tap the screenshot to circle the clue or crop it. This needs [device access](resume.md), like the companion's Screenshot button.
 - **+ Note**, **+ Checklist**, **+ Glossary** and **+ Sketch** start notes; inside a note, **+ Text**, **+ Item**, **+ Entry** and **+ Sketch** add to it.
 - **Tap** text to edit it, a checklist item to tick it, a picture to draw on it. In a glossary, tap a symbol to draw it and a meaning to type it (hold a cell for the other). Hold any part for **Up**, **Down**, **Delete** and more.
 - Tap the note's name to rename it. **‹** steps back; **‹ Companion** goes back to the companion.
 
 > [!NOTE]
-> Typing brings up Android's keyboard, which needs the controller for as long as it is up. Once you're done, Tandem hands the controller back to the game (with Shizuku; without it, touch the game's screen).
+> Typing brings up Android's keyboard, which needs the controller for as long as it is up. Once you're done, Tandem hands the controller back to the game (with device access; without it, touch the game's screen).
 
 The bottom screen doesn't dim while notes are open.
 

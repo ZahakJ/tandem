@@ -462,8 +462,7 @@ fun RowEditorOverlay() {
                     if (before != null) Undo.offer(Tx.s(R.string.apps_note_deleted_entry)) { tg.note.edit { before } }
                 }
             }
-            Spacer(Modifier.size(8.dp))
-            Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            HintRow(8.dp, Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ButtonHint("A", Tx.s(R.string.apps_note_type), Palette.Mint)
                 if (tg.row >= 0) ButtonHint("Y", Tx.s(R.string.apps_note_draw), Palette.Sky)
                 ButtonHint("B", Tx.s(R.string.apps_note_done), Palette.Lavender)

@@ -7,6 +7,8 @@ import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.PlayHistory
 import io.github.zahakj.tandem.data.PlayNext
 import io.github.zahakj.tandem.data.PlaySession
+import io.github.zahakj.tandem.data.PlayTotals
+import io.github.zahakj.tandem.data.Store
 import java.time.ZoneId
 
 /*
@@ -28,7 +30,7 @@ object PlayFacts {
     }
 
     /** When [g] was last played: the moment it was last started ([PlayHistory.lastStarted]); 0 for never. */
-    fun lastPlayed(g: Game): Long = PlayHistory.lastStarted(g.meta.lastPlayed, latest()[g.key])
+    fun lastPlayed(g: Game): Long = PlayHistory.lastStarted(g.meta.lastPlayed, latest()[g.key], HomeStore.started?.takeIf { it.k == g.key }?.s ?: 0L)
 
     /** Whole days of the calendar from [then] to today: 0 for today, 1 for yesterday, whatever the hour. */
     fun daysSince(then: Long): Int = PlayNext.daysBetween(then, System.currentTimeMillis(), ZoneId.systemDefault())
@@ -36,20 +38,18 @@ object PlayFacts {
     /** [all]: everything played, with and without sessions. [sessions]: what is in sessions, which is what the Journal can show. */
     class Total(val all: Long, val sessions: Long)
 
-    /**
-     * The rule, for [own] (each game in the library and its own total) and [sessions]: every game's own total, and
-     * the sessions of games that are gone. It is what Stats lists under All time, row by row.
-     */
-    fun total(own: Map<String, Long>, sessions: List<PlaySession>): Total =
-        Total(own.values.sum() + sessions.filter { it.k !in own }.sumOf { it.d }, sessions.sumOf { it.d })
+    /** [perGame] added up, and the time in [sessions]. */
+    fun total(perGame: Map<String, Long>, sessions: List<PlaySession>): Total = Total(perGame.values.sum(), sessions.sumOf { it.d })
 
     /**
-     * Time played, over the games that may be shown now. A game's own total holds its sessions and whatever it had
-     * without one (time brought from another frontend, or from before sessions were kept); the sessions of a game
-     * that is gone but whose history was kept count too.
+     * How long each game was played, by key ([PlayTotals]): the library's, and the ones that are gone but whose history was
+     * kept. Only what [may] be told of: by default what may be shown now. Every total is these added up, by whatever.
      */
-    fun total(): Total {
-        val games = Libraries.games.filter { Privacy.canShow(it) }
-        return total(games.associate { it.key to it.meta.playSeconds }, HomeStore.sessions.filter { Privacy.canShowKey(it.k) })
+    fun perGame(may: (String) -> Boolean = Privacy::canShowKey): Map<String, Long> {
+        val library = Libraries.games.associate { it.key to it.meta.playSeconds }
+        return PlayTotals.perGame(library, Store.meta, HomeStore.sessions).filterKeys(may)
     }
+
+    /** Time played, over the games that may be shown now. */
+    fun total(): Total = total(perGame(), HomeStore.sessions.filter { Privacy.canShowKey(it.k) })
 }

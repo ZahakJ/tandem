@@ -4,6 +4,7 @@ import io.github.zahakj.tandem.remote.FakePc
 import io.github.zahakj.tandem.ui.getFocus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -161,6 +162,30 @@ class EmulatorGetsTest {
         assertArrayEquals(b, file("one").readBytes())
     }
 
+    /** A server that is asked how big its file is sends nothing of it; one that knows no HEAD is asked once more, and one without the file is no answer. */
+    @Test fun askingTheSizeFetchesNothing() {
+        val b = ByteArray(700_000)
+        for ((knows, asked) in listOf(true to listOf("HEAD"), false to listOf("HEAD", "GET"))) {
+            val how = java.util.Collections.synchronizedList(ArrayList<String>())
+            FakePc { a -> how += a.method; if (a.method == "HEAD" && !knows) FakePc.Say(405) else FakePc.Say(200, b) }.use { s ->
+                assertEquals(700_000L, EmulatorHttp { val u = URL(it); URL("http://127.0.0.1:${s.port}${u.file}") }.size(url("one")))
+            }
+            assertEquals(asked, how)
+        }
+        FakePc { FakePc.Say(404) }.use { s -> assertTrue(runCatching { EmulatorHttp { URL("http://127.0.0.1:${s.port}/x") }.size(url("one")) }.exceptionOrNull() is java.io.IOException) }
+    }
+
+    @Test fun aPartPausedDaysAgoIsLetGo() {
+        val b = apk("one")
+        val q = queue(maker(mapOf("one" to b)))
+        q.add(listOf(job("one", b))); q.pause()
+        val part = File(tmp.root, "get/one.part").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(9)) }
+        q.forget(part.lastModified() + 2 * 86_400_000L)
+        assertEquals(mapOf("one" to GetStage.Paused), stages(q)); assertTrue(part.isFile)
+        q.forget(part.lastModified() + 4 * 86_400_000L)
+        assertTrue(q.jobs.isEmpty()); assertFalse(part.exists())
+    }
+
     @Test fun pausedInTheMiddleAndTakenUpByTheNextStart() {
         val b = apk("one", size = 3_000_000)
         val s = FakePc { a ->
@@ -258,8 +283,81 @@ class EmulatorGetsTest {
         for (at in listOf(null, "next", "azahar")) assertEquals("allow", getFocus("allow", false, emptyList(), at))
         assertEquals("place", getFocus("place", false, emptyList(), "next")); assertNull(getFocus("place", false, emptyList(), "azahar"))
         assertNull(getFocus("pause", false, emptyList(), "next"))
-        assertEquals("cemu", getFocus(null, true, listOf("cemu", "azahar"), "next")); assertNull(getFocus(null, true, listOf("cemu", "azahar"), "azahar"))
+        assertEquals("cores", getFocus("cores", true, emptyList(), "pause")); assertEquals("next", getFocus(null, true, emptyList(), "pause"))
+        assertEquals("again", getFocus("again", true, listOf("cemu", "azahar"), "next")); assertNull(getFocus(null, true, listOf("cemu", "azahar"), "azahar"))
         assertEquals("next", getFocus(null, true, emptyList(), "azahar"))
-        assertEquals(setOf(GetTrouble.Key, GetTrouble.Other, GetTrouble.Android), GetTrouble.entries.filter { !it.again }.toSet())
+        assertEquals(setOf(GetTrouble.Key, GetTrouble.Other, GetTrouble.Android, GetTrouble.Elsewhere), GetTrouble.entries.filter { !it.again }.toSet())
+    }
+
+    /** What the makers' own pages answered on 27 December 2026, cut to the lines that name their files: each leads to the file that was looked at. */
+    @Test fun theMakersOwnPagesAreUnderstood() {
+        val picks = EmulatorPicks.parse(File("src/main/assets/emulators.json").readText())
+        val pages = Json.parseToJsonElement(File("src/test/resources/emulators/sites.json").readText()).jsonObject.mapValues { it.value.jsonPrimitive.content }
+        val makers = picks.apps.filter { it.from.site != null }
+        assertEquals(setOf("dolphin", "ppsspp", "scummvm", "easyrpg"), makers.map { it.id }.toSet())
+        for (a in makers) {
+            val asked = ArrayList<String>()
+            val f = EmulatorFiles.ask(a.from, EmulatorFiles.questions(a.from).single(), phone) { asked += it; pages.getValue(it) }
+            assertEquals(a.id, EmulatorFiles.checked(a.from, phone), f)
+            assertTrue(a.id, f!!.sha256 != null && EmulatorFiles.trusted(f.url) && asked.all(EmulatorFiles::trusted))
+            assertEquals(a.id, if (a.id == "scummvm") 2 else 1, asked.size)
+        }
+        assertEquals(listOf("2612", "2.0.2", "2026.4.1", "0.8.2"), listOf("dolphin", "ppsspp", "scummvm", "easyrpg").map { EmulatorFiles.checked(picks.app(it)!!.from, phone)!!.version })
+    }
+
+    @Test fun aPageThatChangedOrLiesGivesNothing() {
+        val from = EmulatorPicks.parse(File("src/main/assets/emulators.json").readText()).app("ppsspp")!!.from
+        fun read(page: String) = EmulatorFiles.ask(from, from.site!!.page, phone) { page }
+        for (page in listOf("", "<html>Hold tight</html>", """<a href="https://example.org/files/9_9/ppsspp.apk">""", """<a href="https://www.ppsspp.org/files/../x/ppsspp.apk">""", """<a href="http://www.ppsspp.org/files/9_9/ppsspp.apk">""", """<a href="ppsspp.apk">""")) assertNull(page, read(page))
+        val next = read("""<a href="https://www.ppsspp.org/files/2_0_2/ppsspp.apk"><a href="https://www.ppsspp.org/files/2_10/ppsspp.apk"><a href="https://www.ppsspp.org/files/2_10/ppsspp_vr.apk">""")!!
+        assertEquals("2.10", next.version); assertEquals("https://www.ppsspp.org/files/2_10/ppsspp.apk", next.url)
+        assertNull("the checksum is of the release that was looked at", next.sha256); assertEquals(0L, next.size)
+    }
+
+    /** One from a shop has another signature: a file never goes over it, and nothing asks to try again. */
+    @Test fun anInstalledOneOfAnotherOriginIsLeftAlone() {
+        val one = apps.getValue("one")
+        assertTrue(EmulatorGets.sameMaker(one, setOf(mine)))
+        for (other in listOf(emptySet(), setOf("cd".repeat(32)), setOf(mine, "cd".repeat(32)))) assertFalse(EmulatorGets.sameMaker(one, other))
+        assertFalse(EmulatorGets.sameMaker(one.copy(certs = emptySet()), emptySet())); assertFalse(GetTrouble.Elsewhere.again)
+    }
+
+    @Test fun whetherOneIsNewEnough() {
+        for ((have, theirs) in listOf("v2.0.2" to "2.0.2", "2612" to "2612", "0.10" to "0.9.1", "2609a" to "2609a")) assertTrue(have, EmulatorGets.current(have, theirs))
+        for ((have, theirs) in listOf("2609" to "2612", "0.9.1" to "0.10", null to "1", "0.2" to "", "nightly" to "2026-12-24", "2609a" to "2612")) assertFalse("$have", EmulatorGets.current(have, theirs))
+    }
+
+    /** Nobody is sent to a shop: nothing in Tandem names one's address, and no emulator of the list is without its maker's file. */
+    @Test fun noWayLeadsToAShop() {
+        val shop = Regex("market://|play\\.google\\.com|obtainium://|dev\\.imranr", RegexOption.IGNORE_CASE)
+        val seen = File("src/main").walk().filter { it.extension in setOf("kt", "xml", "json") }.toList()
+        assertTrue(seen.size > 300)
+        assertEquals(emptyList<String>(), seen.filter { shop.containsMatchIn(it.readText()) }.map { it.name })
+        // Every file that has to do with getting one doesn't name the Play Store's app either; a plain list of Android's own apps elsewhere may.
+        val getting = seen.filter { it.extension == "kt" && Regex("Emulator(Gets|Picks|Queue|Files|sUi)|[oO](penO)?wnPlace").containsMatchIn(it.readText()) }
+        assertTrue(getting.map { it.name }.containsAll(listOf("EmulatorGets.kt", "EmulatorQueue.kt", "Emulators.kt", "EmulatorsGet.kt", "SystemPage.kt", "LaunchOverlay.kt")))
+        assertEquals(emptyList<String>(), getting.filter { "com.android.vending" in it.readText() }.map { it.name })
+        for (a in EmulatorPicks.parse(File("src/main/assets/emulators.json").readText()).apps) {
+            assertEquals(GetVia.Tandem, EmulatorGets.via(a, fetches = true)); assertEquals(GetVia.Page, EmulatorGets.via(a, fetches = false))
+            assertTrue(a.id, EmulatorGets.pageOf(a)!!.startsWith("https://"))
+        }
+    }
+
+    /** A maker's own server that says neither size nor checksum: those of the release that was looked at hold for it alone. */
+    @Test fun aMakersOwnServer() {
+        val picks = EmulatorPicks.parse(java.io.File("src/main/assets/emulators.json").readText())
+        val eden = picks.app("eden")!!.from
+        val h = Handheld(34, 16, snapdragon = true, twoScreens = true)
+        fun said(tag: String, at: String = "https://stable.eden-emu.dev/$tag/Eden-Android-$tag-standard.apk", more: String = "") =
+            """{"tag_name":"$tag","draft":false,"prerelease":false$more,"assets":[{"name":"Eden-Android-$tag-legacy.apk","size":0,"browser_download_url":"https://stable.eden-emu.dev/$tag/Eden-Android-$tag-legacy.apk"},{"name":"Eden-Android-$tag-standard.apk","size":0,"browser_download_url":"$at"}]}"""
+        assertEquals("https://git.eden-emu.dev/api/v1/repos/eden-emu/eden/releases/latest", EmulatorFiles.questions(eden).first())
+        val checked = EmulatorFiles.checked(eden, h)!!
+        assertEquals("https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-standard.apk", checked.url)
+        assertEquals(checked, EmulatorFiles.newest(eden, said("v0.2.1"), h))
+        val next = EmulatorFiles.newest(eden, said("v0.3.0"), h)!!
+        assertEquals("0.3.0", next.version); assertEquals(0L, next.size); assertNull(next.sha256)
+        // Another address in the answer is not the maker's, whatever server gave it.
+        assertNull(EmulatorFiles.newest(eden, said("v0.3.0", at = "https://example.org/Eden-Android-v0.3.0-standard.apk"), h))
+        for (id in listOf("eden", "edenlegacy")) assertTrue(EmulatorFiles.trusted(EmulatorFiles.checked(picks.app(id)!!.from, h)!!.url))
     }
 }

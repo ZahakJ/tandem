@@ -174,7 +174,7 @@ Avec une image, Sunshine ajoute le SHA-256 de l’image à ce qu’il hache ; l
 
 Ces fichiers s’ouvrent toujours dans Moonlight : GameNative, DroidDeck et Winlator ne sont jamais proposés pour eux, quel que soit l’émulateur du système. Les visuels marchent comme pour n’importe quel jeu : scrape-les, ou copie des images au même nom que le fichier dans `ROMs/downloaded_media/windows/` (voir [Jeux Windows et Steam](library.md#windows-and-steam-games)).
 
-**Taper dans le stream.** Pendant qu’un jeu streamé tourne, **Deck**, parmi les outils de l’acolyte, te donne un clavier et un pavé tactile pour lui (avec Shizuku) : tape un mot de passe ou un message de chat, ou déplace le pointeur du PC, sans passer par le clavier à l’écran de Moonlight. Voir [le Deck](ayn-thor.md#the-deck). Si Moonlight est réglé pour capturer la souris, son pointeur peut ignorer celui du Deck ; le mode souris simple, lui, marche.
+**Taper dans le stream.** Pendant qu’un jeu streamé tourne, **Deck**, parmi les outils de l’acolyte, te donne un clavier et un pavé tactile pour lui (avec l’accès à l’appareil) : tape un mot de passe ou un message de chat, ou déplace le pointeur du PC, sans passer par le clavier à l’écran de Moonlight. Voir [le Deck](ayn-thor.md#the-deck). Si Moonlight est réglé pour capturer la souris, son pointeur peut ignorer celui du Deck ; le mode souris simple, lui, marche.
 
 > [!TIP]
 > **Partir et revenir.** Active **Picture-in-picture** dans les réglages de Moonlight. <kbd>Home</kbd> réduit alors le stream à une petite fenêtre, toujours connectée, au lieu de le couper, et <kbd>A</kbd> sur le jeu dans Tandem ([reprise](resume.md)) le rouvre aussitôt. Sans ça, <kbd>Home</kbd> coupe la connexion et revenir relance la connexion.

@@ -98,6 +98,20 @@ internal fun verdictText(v: Verdict): Pair<String, Color> = when (v.kind) {
     VerdictKind.Smooth -> Tx.s(R.string.monitor_v_smooth) to Palette.Mint
 }
 
+/**
+ * The verdict as it stands over the bars of its graph: not smooth with more than one late frame among them ([graphVerdict]).
+ * Shown frames with made-up ones among them say nothing about the game's pace.
+ */
+internal fun verdictSeen(snap: Snapshot): Verdict {
+    if (snap.verdict.kind != VerdictKind.Smooth) return snap.verdict
+    val w = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { snap.live?.window }?.takeIf { it.size > 0 }
+        ?: io.github.zahakj.tandem.monitor.FrameWindow.of(snap.graph)
+    if (snap.fg && !w.game) return snap.verdict
+    val aim = (if (w.game) snap.target else null) ?: snap.frames?.target ?: snap.target
+    val beat = 1000f / (aim?.takeIf { it > 0f } ?: return snap.verdict)
+    return graphVerdict(snap.verdict, w.ms.indices.count { !w.gap[it] && w.ms[it] > beat * 1.5f })
+}
+
 /** Burn-in care: where the panel sits now, from the snapshot's time. */
 private val Drift = listOf(0 to 0, 1 to 0, 1 to 1, 0 to 1, -1 to 1, -1 to 0, -1 to -1, 0 to -1, 1 to -1)
 
@@ -124,7 +138,7 @@ fun MonitorPanel(
                 Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Column(Modifier.weight(1.05f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Headline(snap)
-                        VerdictLine(snap.verdict)
+                        VerdictLine(verdictSeen(snap))
                         if (settings.graph) FrameGraph(snap, Modifier.weight(1f).fillMaxWidth())
                     }
                     Cards(snap, settings, Modifier.weight(1f).fillMaxHeight(), columns = 2)
@@ -132,7 +146,7 @@ fun MonitorPanel(
             } else {
                 if (headline) {
                     Headline(snap)
-                    VerdictLine(snap.verdict)
+                    VerdictLine(verdictSeen(snap))
                 }
                 if (settings.graph) FrameGraph(snap, Modifier.fillMaxWidth().height(if (headline) 100.dp else 130.dp))
                 Cards(snap, settings, Modifier.weight(1f).fillMaxWidth(), columns = 3)
@@ -225,7 +239,7 @@ private fun VerdictLine(v: Verdict) {
     ) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.titleSmall, color = Palette.readable(color), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleSmall, color = Palette.readable(color), maxLines = linesOf(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -251,7 +265,7 @@ private fun FrameGraph(snap: Snapshot, modifier: Modifier) {
         if (snap.fg && !graphIsGame(snap)) Small(Tx.s(R.string.monitor_fg_graph), Palette.Butter)
         Spacer(Modifier.height(6.dp))
         // The same live graph as the middle button's panel (LiveGraph.kt): scrolling in real time, newest on the right.
-        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = ok, off = off, line = line, lowFps = snap.lowFps, lowColor = Palette.Sky)
+        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = ok, off = if (verdictSeen(snap).kind == VerdictKind.Smooth) ok else off, line = line, lowFps = snap.lowFps, lowColor = Palette.Sky)
     }
 }
 
@@ -326,8 +340,8 @@ private fun Card(c: CardData, modifier: Modifier) {
 }
 
 @Composable
-private fun Small(text: String, color: Color = Palette.Muted) {
-    Text(text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun Small(text: String, color: Color = Palette.Muted, lines: Int = 1) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = lines, overflow = TextOverflow.Ellipsis)
 }
 
 private fun gpuCard(snap: Snapshot): CardData {
@@ -406,35 +420,27 @@ private fun Footer(snap: Snapshot, s: MonitorSettings, lastPress: String?, onMin
         Column(Modifier.weight(1f)) {
             val who = snap.pkg
             if (who != null) Small(Tx.s(R.string.monitor_timing, who))
-            if (!snap.access) Small(Tx.s(if (snap.peanuts != null) R.string.monitor_no_shell_game else R.string.monitor_no_shizuku), Palette.Butter)
+            if (!snap.access) Small(Tx.s(if (snap.peanuts != null) R.string.monitor_no_shell_game else R.string.monitor_no_shizuku), Palette.Butter, lines = 2)
             if (s.debug) {
                 fun pct(v: Float?) = v?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "…"
                 // In System's Monitor tab Tandem's own process does the sampling, so its figure is all of Tandem, this screen's
                 // drawing included: the sampling is shown on its own.
-                Small(Tx.s(if (snap.inApp) R.string.monitor_cost_in_app else R.string.monitor_cost, pct(snap.samplerPct), pct(snap.selfPct), pct(snap.shellPct)))
+                Small(Tx.s(if (snap.inApp) R.string.monitor_cost_in_app else R.string.monitor_cost, pct(snap.samplerPct), pct(snap.selfPct), pct(snap.shellPct)), lines = 2)
                 lastPress?.let { Small(Tx.s(R.string.monitor_last_press, it)) }
             }
         }
-        onMini?.let { FooterButton(Tx.s(R.string.monitor_mini), Palette.Sky, it) }
-        onClose?.let { FooterButton(Tx.s(R.string.monitor_close), Palette.Peach, it) }
+        onMini?.let { TapButton(Tx.s(R.string.monitor_mini), onTap = it) }
+        onClose?.let { TapButton(Tx.s(R.string.monitor_close), onTap = it) }
     }
-}
-
-@Composable
-private fun RowScope.FooterButton(text: String, color: Color, onTap: () -> Unit) {
-    Box(
-        Modifier.height(40.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.2f)).clickable(onClick = onTap).padding(horizontal = 18.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1) }
 }
 
 /** The mini readout: the rate, its kind, the 1 % low and the verdict's dot, in one small pill. A tap opens the panel. */
 @Composable
 private fun MiniReadout(snap: Snapshot, modifier: Modifier, onTap: () -> Unit) {
-    val (text, color) = verdictText(snap.verdict)
+    val (text, color) = verdictText(verdictSeen(snap))
     val fps = snap.headline
     Row(
-        modifier.padding(10.dp).clip(RoundedCornerShape(50)).background(lerp(Palette.Night, Color.Black, 0.4f).copy(alpha = 0.92f))
+        modifier.padding(10.dp).clip(BarShape).background(lerp(Palette.Night, Color.Black, 0.4f).copy(alpha = 0.92f))
             .clickable(onClick = onTap).padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

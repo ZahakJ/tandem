@@ -1,5 +1,12 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -111,6 +118,9 @@ internal object SearchFilters {
     }
 }
 
+/** Asked as the focus is handed back: in a layout kept composed, the chip remembered would take it from the game otherwise. Search has no such rows. */
+private val asks = { SearchState.inFilters && (Nav.search || !SearchState.toRow) }
+
 /** The row of chips. [active]: the row holds (or may take) the focus. */
 @Composable
 internal fun SearchFilterRow(games: List<Game>, active: Boolean) {
@@ -120,26 +130,64 @@ internal fun SearchFilterRow(games: List<Game>, active: Boolean) {
     val target = rememberFocusTarget(SearchFilters.ROUTE, keys)
     // A chip that runs off the end fades out there (more to scroll to) instead of being cut off square.
     val scroll = rememberScrollState()
+    if (oneNarrow) { WholeChips(names, keys, target, active, scroll); return }
     Row(
-        Modifier.fillMaxWidth().fadingEdges(scroll, horizontal = true, dpad = false).horizontalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 6.dp)
-            .onFocusChanged { if (it.hasFocus) { SearchState.inFilters = true; SearchState.inResults = true } },
+        Modifier.fillMaxWidth().fadingEdges(scroll, horizontal = true, dpad = false).horizontalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 6.dp).marksFilters(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (c in Chip.entries) {
-            val k = SearchFilters.key(c)
-            val on = f.isSet(c)
-            FilterChip(
-                SearchFilters.name(c), SearchFilters.value(f, c) { names[it] ?: it }, on, if (on) Palette.Butter else Palette.Sky,
-                Modifier.takesFocus(SearchFilters.ROUTE, k, active && target == k),
-                onFocus = { FocusMemory.remember(SearchFilters.ROUTE, k) },
-            ) { SearchFilters.press(c) }
+    ) { Chips(names, target, active, Modifier) }
+}
+
+private fun Modifier.marksFilters() = onFocusChanged { if (it.hasFocus) { SearchState.inFilters = true; SearchState.inResults = true } }
+
+/**
+ * The same on a narrow screen: as many whole chips as there is room for, all as wide, and the line moves by whole
+ * chips with the highlight; an arrow in the margin says there are more on that side.
+ */
+@Composable
+private fun WholeChips(names: Map<String, String>, keys: List<String>, target: String?, active: Boolean, scroll: ScrollState) {
+    BoxWithConstraints(Modifier.fillMaxWidth().clipToBounds()) {
+        // As far apart as the margin is wide, so the next one never shows in it.
+        val gap = FocusRoomSide
+        val room = maxWidth - FocusRoomSide * 2
+        val n = ((room + gap) / (92.dp * textRoom + gap)).toInt().coerceAtLeast(1)
+        val wide = (room - gap * (n - 1)) / n
+        val step = with(LocalDensity.current) { (wide + gap).toPx() }
+        val at = keys.indexOf(target).coerceAtLeast(0)
+        LaunchedEffect(at, step, active) {
+            val first = Math.round(scroll.value / step)
+            val to = if (!active) 0 else if (at < first) at else if (at >= first + n) at - n + 1 else first
+            val px = Math.round(to * step)
+            if (Themes.still) scroll.scrollTo(px) else scroll.animateScrollTo(px)
         }
-        if (f.active) FilterChip(
-            Tx.s(R.string.menus_search_filter_clear), Tx.p(R.plurals.menus_search_filter_set, f.count), false, Palette.Peach,
-            Modifier.takesFocus(SearchFilters.ROUTE, SearchFilters.CLEAR, active && target == SearchFilters.CLEAR),
-            onFocus = { FocusMemory.remember(SearchFilters.ROUTE, SearchFilters.CLEAR) },
-        ) { SearchFilters.clear() }
+        NoAutoScrolling {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 6.dp).marksFilters(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) { Chips(names, target, active, Modifier.width(wide)) }
+        }
+        val arrow = MaterialTheme.typography.titleMedium
+        if (scroll.canScrollBackward) Text(if (isRtl) "›" else "‹", Modifier.align(Alignment.CenterStart).padding(start = 3.dp), style = arrow, color = Palette.Muted)
+        if (scroll.canScrollForward) Text(endChevron, Modifier.align(Alignment.CenterEnd).padding(end = 3.dp), style = arrow, color = Palette.Muted)
     }
+}
+
+@Composable
+private fun Chips(names: Map<String, String>, target: String?, active: Boolean, size: Modifier) {
+    val f = SearchState.filter
+    for (c in Chip.entries) {
+        val k = SearchFilters.key(c)
+        val on = f.isSet(c)
+        FilterChip(
+            SearchFilters.name(c), SearchFilters.value(f, c) { names[it] ?: it }, on, if (on) Palette.Butter else Palette.Sky,
+            size.takesFocus(SearchFilters.ROUTE, k, active && target == k, asks),
+            onFocus = { FocusMemory.remember(SearchFilters.ROUTE, k) },
+        ) { SearchFilters.press(c) }
+    }
+    if (f.active) FilterChip(
+        Tx.s(R.string.menus_search_filter_clear), Tx.p(R.plurals.menus_search_filter_set, f.count), false, Palette.Peach,
+        size.takesFocus(SearchFilters.ROUTE, SearchFilters.CLEAR, active && target == SearchFilters.CLEAR, asks),
+        onFocus = { FocusMemory.remember(SearchFilters.ROUTE, SearchFilters.CLEAR) },
+    ) { SearchFilters.clear() }
 }
 
 @Composable

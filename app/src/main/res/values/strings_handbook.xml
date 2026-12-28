@@ -6,10 +6,6 @@
     <!-- The built-in app's name (a tile in the dock and on the grid: keep it short) and one line about it. -->
     <string name="handbook_title">Handbook</string>
     <string name="handbook_blurb">Tandem\'s whole guide, right here</string>
-    <plurals name="handbook_pages">
-        <item quantity="one">%1$d page</item>
-        <item quantity="other">%1$d pages</item>
-    </plurals>
     <!-- The search field, and the title of the keyboard that types into it. -->
     <string name="handbook_search">Search the handbook</string>
     <!-- %1$s is what was typed. -->

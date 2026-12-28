@@ -105,13 +105,11 @@
     <string name="library_system_back">%1$s is back in your library</string>
     <string name="library_system_emulators">Emulators</string>
     <string name="library_system_emulators_none">None listed for this system</string>
-    <string name="library_system_emulators_none_installed">None installed yet: A on one gets it</string>
+    <string name="library_system_emulators_none_installed">None yet. Press A on one to get it.</string>
     <string name="library_system_emulators_default">A makes one the default</string>
     <!-- %1$s is an emulator, %2$s a system's short name. -->
     <string name="library_system_already_plays">%1$s already plays %2$s games</string>
     <string name="library_system_now_plays">%1$s now plays %2$s games</string>
-    <!-- %1$s is an emulator. -->
-    <string name="library_system_no_store">Couldn\'t open a store for %1$s</string>
     <string name="library_system_start_on">Start games on</string>
     <string name="library_system_start_single">Single screen mode is on, so games stay on top for now</string>
     <string name="library_system_start_note">A game\'s own Start on (Y › Edit game) wins</string>
@@ -149,7 +147,7 @@
     <string name="library_system_emu_installed">Installed</string>
     <string name="library_system_emu_get">Get it</string>
     <string name="library_system_emu_get_core">Get the core</string>
-    <!-- %1$s is where it comes from, like "Play Store". -->
+    <!-- %1$s is where it comes from, like "Cocoon". -->
     <string name="library_system_emu_get_from">Get it · %1$s</string>
     <!-- Under a system's hero on the bottom screen: %1$s is a play time, "3 h 20 min". -->
     <string name="library_system_played_in">%1$s played in here</string>
@@ -827,5 +825,11 @@
     <plurals name="library_pictures_count_files">
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>
+    </plurals>
+    <!-- Said once: the library's file can be neither read nor moved aside. -->
+    <string name="library_held">Tandem can\'t save your library. Changes last until it closes.</string>
+    <plurals name="library_more_above">
+        <item quantity="one">%1$d more above</item>
+        <item quantity="other">%1$d more above</item>
     </plurals>
 </resources>

@@ -4,9 +4,6 @@ import android.app.Activity
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,22 +29,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.DateKind
+import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.MemoryProbe
-import io.github.zahakj.tandem.StorageProbe
-import kotlin.math.roundToInt
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.StorageProbe
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.bottom.BottomIds
+import io.github.zahakj.tandem.bottom.BottomStore
 import io.github.zahakj.tandem.monitor.MiddleMode
 import io.github.zahakj.tandem.monitor.MonitorLink
 import io.github.zahakj.tandem.monitor.MonitorPrefs
 import io.github.zahakj.tandem.monitor.Sampler
 import io.github.zahakj.tandem.monitor.Snapshot
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -96,7 +98,7 @@ internal fun MonitorTab() {
             val target = rememberFocusTarget(route, listOfNotNull("show", "size".takeIf { !ScreenRoles.oneScreen }))
             MonitorAction(Tx.s(ScreenRoles.words(R.string.monitor_show_bottom, R.string.monitor_show_one)), Palette.Mint, Modifier.takesFocus(route, "show", target == "show")) { showOnBottom(ctx as Activity, null) }
             // The number sits on the companion, on the other screen.
-            if (!ScreenRoles.oneScreen) MonitorAction(Tx.s(R.string.monitor_size) + " · " + Tx.s(if (settings.fpsPill) R.string.common_on else R.string.common_off), Palette.Sky, Modifier.takesFocus(route, "size", target == "size")) {
+            if (!ScreenRoles.oneScreen) MonitorAction(Tx.s(R.string.monitor_size), Palette.Sky, Modifier.takesFocus(route, "size", target == "size"), value = Tx.s(if (settings.fpsPill) R.string.common_on else R.string.common_off)) {
                 MonitorLink.update(ctx) { it.copy(fpsPill = !it.fpsPill) }
                 Sounds.toggle(!settings.fpsPill)
             }
@@ -106,10 +108,15 @@ internal fun MonitorTab() {
 }
 
 @Composable
-private fun MonitorAction(text: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.fillMaxWidth().height(46.dp), glow = color, shape = RoundedCornerShape(50), lifts = false, onClick = onClick) {
-        Box(Modifier.fillMaxSize().background(color.copy(alpha = 0.16f)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
-            Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.readable(color), maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun MonitorAction(text: String, color: Color, modifier: Modifier, value: String? = null, onClick: () -> Unit) {
+    // On the wallpaper, as the card under it: the button's own ground lets it through.
+    Box(Modifier.fillMaxWidth().background(Palette.Card, ButtonShape)) {
+        // One line each, long words a little smaller: the column beside the readings is narrow.
+        RowCard(modifier.fillMaxWidth().height(ButtonHeight), color, onClick = onClick) {
+            Row(Modifier.fillMaxSize().padding(start = 17.dp, end = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { FitText(text, MaterialTheme.typography.titleMedium, color = Palette.Text) }
+                if (value != null) Text(value, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
+            }
         }
     }
 }
@@ -199,7 +206,7 @@ internal fun MonitorBottom() {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (MemoryPage.rows == null && !MemoryPage.still) withContext(Dispatchers.IO) { runCatching { MemoryPage.load(ctx) } }
     }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().wholeInItsRoom(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         mem?.let { m ->
             Glance(
                 Glyph.Memory, Palette.Sky, Tx.s(R.string.system_tab_memory), Tx.s(R.string.monitor_free, size(m.available)), m.usedFraction,
@@ -259,7 +266,11 @@ internal fun CompanionMonitorFace(info: io.github.zahakj.tandem.CompanionInfo, a
     val hold = remember { io.github.zahakj.tandem.monitor.ReadoutHold() }
     val readout = remember(snap) { hold.next(snap) }
     val playing = remember(info.key) { io.github.zahakj.tandem.monitor.NowPlaying(info.title, info.box, info.pkg, info.start, info.earlier) }
-    MonitorTheme { MonitorHub(activity.hub, snap, MonitorLink.settings, lastPress = null, modifier = Modifier.padding(top = 50.dp), playing = playing, readout = readout, ground = false) }
+    // The page this face is (bottom/Bottom.kt); untouched, the built-in Monitor.
+    val page = remember(info.systemId, info.key, BottomStore.revision) {
+        BottomStore.whole(info.systemId, info.key).page(BottomIds.PAGE_MONITOR)
+    }
+    MonitorTheme { MonitorHub(activity.hub, snap, MonitorLink.settings, lastPress = null, modifier = Modifier.padding(top = 50.dp), playing = playing, readout = readout, ground = false, page = page) }
 }
 
 /**

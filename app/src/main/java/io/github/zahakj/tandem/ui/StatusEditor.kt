@@ -193,7 +193,7 @@ private fun StatusList() {
         val scroll = rememberScrollState()
         Column(Modifier.heightIn(max = 330.dp).fadingEdges(scroll).verticalScroll(scroll).padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (s in mine) FocusCard(
-                Modifier.fillMaxWidth().height(46.dp).takesFocus(StatusEditor.LIST, s.id, s.id == target), glow = s.color, shape = RoundedCornerShape(23.dp),
+                Modifier.fillMaxWidth().height(46.dp).takesFocus(StatusEditor.LIST, s.id, s.id == target), glow = s.color, shape = ButtonShape,
                 onFocus = { FocusMemory.remember(StatusEditor.LIST, s.id) }, onClick = { StatusEditor.edit(s) },
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {

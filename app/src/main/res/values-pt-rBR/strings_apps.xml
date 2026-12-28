@@ -12,9 +12,9 @@
     <string name="apps_stats_title">Estatísticas</string>
     <string name="apps_stats_blurb">Tempo de jogo, a sua biblioteca por status, sequências</string>
     <string name="apps_achievements_title">Troféus</string>
-    <string name="apps_achievements_blurb">Seus troféus, jogos zerados e RetroAchievements</string>
-    <string name="apps_upnext_title">Próximos</string>
-    <string name="apps_upnext_blurb">Jogos que você pretende jogar em breve</string>
+    <string name="apps_achievements_blurb">Troféus do RetroAchievements e do Steam</string>
+    <string name="apps_upnext_title">Próximo jogo</string>
+    <string name="apps_upnext_blurb">Um jogo para o tempo que você tem, e a sua lista</string>
     <string name="apps_files_title">Arquivos</string>
     <string name="apps_files_blurb">Navegue e arrume a sua pasta ROMs</string>
     <string name="apps_pad_title">Teste de controle</string>
@@ -25,7 +25,6 @@
     <string name="apps_gone">Este app embutido não existe mais.</string>
     <string name="apps_upnext_took_off">%1$s saiu da lista</string>
     <string name="apps_upnext_took_off_note">A nota saiu da lista</string>
-    <string name="apps_upnext_none_played">Nada jogado ainda</string>
     <plurals name="apps_upnext_cleared">
         <item quantity="one">%1$d jogo jogado limpo</item>
         <item quantity="other">%1$d jogos jogados limpos</item>
@@ -35,11 +34,8 @@
         <item quantity="other">%1$d itens</item>
     </plurals>
     <string name="apps_upnext_play">Jogar</string>
-    <string name="apps_upnext_add">Adicionar</string>
-    <string name="apps_upnext_remove">Remover</string>
     <string name="apps_upnext_clear_played">Limpar jogados</string>
-    <string name="apps_upnext_empty">Nada na fila: adicione um jogo ou uma nota, ou Y › Adicionar aos Próximos em qualquer jogo</string>
-    <string name="apps_upnext_add_one">Adicionar um</string>
+    <string name="apps_upnext_empty">Ainda não há nada na sua lista</string>
     <string name="apps_upnext_note">Nota</string>
     <string name="apps_upnext_played">Jogado ✓</string>
     <string name="apps_gallery_use">Usar imagem</string>
@@ -150,16 +146,10 @@
     <string name="apps_journal_games">Jogos</string>
     <string name="apps_journal_note_for">Uma nota para %1$s (%2$s)</string>
     <string name="apps_journal_note_about">Uma nota sobre %1$s</string>
-    <string name="apps_journal_logged">%1$s registrados</string>
     <string name="apps_journal_note">Nota</string>
     <string name="apps_journal_rate">Dar nota</string>
     <string name="apps_journal_game_note">Nota do jogo</string>
-    <string name="apps_journal_empty">Jogue algo e cada sessão aparece aqui, pronta para uma nota</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <plurals name="apps_journal_game_sessions">
-        <item quantity="one">%1$d sessão · %2$s</item>
-        <item quantity="other">%1$d sessões · %2$s</item>
-    </plurals>
     <string name="apps_files_delete_ask">Excluir %1$s?</string>
     <string name="apps_files_delete_folder_size">Isso exclui a pasta %1$s e tudo o que há nela (%2$s) do seu armazenamento. Isso não pode ser desfeito.</string>
     <string name="apps_files_delete_folder">Isso exclui a pasta %1$s e tudo o que há nela do seu armazenamento. Isso não pode ser desfeito.</string>

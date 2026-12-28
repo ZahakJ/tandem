@@ -80,13 +80,13 @@ Dessiner sur une capture ou une image garde l’original intact : la copie anno
 
 Sur l’écran du bas, **Notes** affiche les notes du jeu au toucher, pour que le jeu garde la manette.
 
-- **+ Capture** crée une nouvelle note avec une capture d’écran du jeu, prise à cet instant ; dans une note, **+ Capture** en ajoute une. Touche la capture pour entourer l’indice ou la recadrer. Il faut [Shizuku](resume.md), comme pour le bouton Capture de l’acolyte.
+- **+ Capture** crée une nouvelle note avec une capture d’écran du jeu, prise à cet instant ; dans une note, **+ Capture** en ajoute une. Touche la capture pour entourer l’indice ou la recadrer. Il faut [l’accès à l’appareil](resume.md), comme pour le bouton Capture de l’acolyte.
 - **+ Note**, **+ Liste**, **+ Glossaire** et **+ Croquis** lancent des notes ; dans une note, **+ Texte**, **+ Élément**, **+ Entrée** et **+ Croquis** y ajoutent quelque chose.
 - **Touche** un texte pour le modifier, un élément de liste pour le cocher, une image pour dessiner dessus. Dans un glossaire, touche un symbole pour le dessiner et un sens pour l’écrire (maintiens une case pour l’autre). Maintiens n’importe quel élément pour **Monter**, **Descendre**, **Supprimer** et plus.
 - Touche le nom de la note pour la renommer. **‹** revient en arrière ; **‹ Acolyte** retourne à l’acolyte.
 
 > [!NOTE]
-> Écrire fait apparaître le clavier d’Android, qui a besoin de la manette tant qu’il est affiché. Une fois que tu as fini, Tandem rend la manette au jeu (avec Shizuku ; sans, touche l’écran du jeu).
+> Écrire fait apparaître le clavier d’Android, qui a besoin de la manette tant qu’il est affiché. Une fois que tu as fini, Tandem rend la manette au jeu (avec l’accès à l’appareil ; sans, touche l’écran du jeu).
 
 L’écran du bas ne s’assombrit pas tant que les notes sont ouvertes.
 

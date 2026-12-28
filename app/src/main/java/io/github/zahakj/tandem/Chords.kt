@@ -110,6 +110,7 @@ object Chords {
 
     /** The commands of one binding, as one press: the direct ones run here, the rest arrive in [Buttons] together. */
     private fun fire(commands: List<Command>, repeat: Boolean = false) {
+        BackAfter.buttons.answered()
         for (c in commands) when (c) {
             Command.QuickPanel -> Panels.toggleQuick()
             Command.Switcher, Command.SwitcherChord -> Panels.openSwitcher()
@@ -184,7 +185,7 @@ object Idle {
     /** [press]: false for a button let go, which is still the press that closed a popup ([io.github.zahakj.tandem.ui.Layers.handedBack]). */
     fun poke(press: Boolean = true) {
         last = SystemClock.elapsedRealtime()
-        if (press) io.github.zahakj.tandem.ui.Layers.handedBack = false
+        if (press) { io.github.zahakj.tandem.ui.Layers.handedBack = false; io.github.zahakj.tandem.ui.FocusMemory.pressed() }
         MemoryRest.touched()
         // Motion that stopped for good after a long idle (Ambient.resting) comes back at once.
         io.github.zahakj.tandem.ui.Ambient.onInput()
@@ -213,14 +214,31 @@ object Idle {
 object Screensaver {
     var active by mutableStateOf(false)
         private set
+    /** It has played its time (or there is none to play): both screens are black until somebody comes back. */
+    var dark by mutableStateOf(false)
+        private set
+    private var since = 0L
 
-    fun start() {
+    /** Milliseconds since it came, null while it isn't there. */
+    val shownMs: Long? get() = if (active) SystemClock.elapsedRealtime() - since else null
+
+    /** Shows it now, [dark] or with the picture that is set. */
+    fun start(dark: Boolean = HomeStore.settings.saver == SaverRule.DARK) {
         if (active) return
+        since = SystemClock.elapsedRealtime()
+        this.dark = dark
+        if (!dark) io.github.zahakj.tandem.ui.SaverRun.start(HomeStore.settings.saver)
         active = true
         // A revealed private library (and anything shown on its own) goes back into hiding when nobody is looking.
         Privacy.revealed = false
         HiddenItems.endPeeks()
     }
+
+    /** A moment from now, once the button that asked for it is up again and so can't wake it. */
+    fun startSoon() { Handler(Looper.getMainLooper()).postDelayed({ start() }, 700) }
+
+    /** Its time is over. */
+    fun darken() { dark = true }
 
     fun wake() {
         active = false

@@ -27,6 +27,8 @@ class LiveSettings internal constructor(private val s: () -> Settings) {
     val bottomMode: String by field { s().bottomMode }
     val reduceMotion: Boolean by field { s().reduceMotion }
     val welcomeDone: Boolean by field { s().welcomeDone }
+    val setupAt: String? by field { s().setupAt }
+    val setupPicks: Map<String, String> by field { s().setupPicks }
     val cocoonSetupDone: Boolean by field { s().cocoonSetupDone }
     val hiddenFolders: List<HiddenFolder> by field { s().hiddenFolders }
     val batterySaver: BatteryBefore? by field { s().batterySaver }
@@ -114,7 +116,6 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val homeSections: List<String> by field { look().homeSections }
     val homeRows: List<RowSpec> by field { look().homeRows }
     val fullscreenFolders: Boolean by field { look().fullscreenFolders }
-    val cornerHints: Boolean by field { look().cornerHints }
     val heroSplit: Float by field { look().heroSplit }
     val heroLogoScale: Float by field { look().heroLogoScale }
     val heroFolderLogoScale: Float by field { look().heroFolderLogoScale }

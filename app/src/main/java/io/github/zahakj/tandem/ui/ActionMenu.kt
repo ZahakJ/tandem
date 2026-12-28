@@ -91,10 +91,12 @@ class MenuAction(
      * [value] instead.
      */
     val preview: (@Composable (Dp) -> Unit)? = null,
+    /** A opens a place of its own to choose [value] in, so the row shows ›, as one with [choices] or [children] does. */
+    val opens: Boolean = false,
     val onClick: () -> Unit,
 ) {
     /** The same action doing [click] on A. */
-    fun withClick(click: () -> Unit) = MenuAction(id, label, glyph, color, value, more, icon, sub, art, onFocus, help, hold, step, choices, children, preview, click)
+    fun withClick(click: () -> Unit) = MenuAction(id, label, glyph, color, value, more, icon, sub, art, onFocus, help, hold, step, choices, children, preview, opens, click)
 }
 
 /** One option of a choice in a Y menu ([MenuAction.choices]): picking it runs [pick] and goes back to the list. */
@@ -193,6 +195,10 @@ object ActionMenu {
 
     /** The group open in a compact menu ([MenuAction.children]), by action id; null on its first level. */
     var group by mutableStateOf<String?>(null)
+
+    /** With one screen: the open menu says its buttons at the foot, where the page's own were. */
+    var atFoot by mutableStateOf(false)
+        internal set
 
     /** Closes every Y menu (Home pressed, a launch). */
     fun dismiss() {
@@ -363,6 +369,14 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
         val why = "ActionMenuHost inside the blurred screen: compose it in the app root (App.kt)"
         if (io.github.zahakj.tandem.BuildConfig.DEBUG) error(why) else android.util.Log.e("Tandem", why)
     }
+    KeyHints.Scope(KeyHints.POPUP, open = visible, fallback = {
+        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+        ButtonHint("B", Tx.s(if (ActionMenu.group != null || ActionMenu.choosing != null) R.string.common_back else R.string.common_close), Palette.Lavender)
+    }) { ActionMenuBody(visible, onClose, spec) }
+}
+
+@Composable
+private fun ActionMenuBody(visible: Boolean, onClose: () -> Unit, spec: @Composable () -> MenuSpec?) {
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
     val s = spec()?.let { SmartFolders.extendMenu(it).withMore() }

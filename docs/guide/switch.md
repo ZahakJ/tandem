@@ -73,8 +73,6 @@ Peanuts Native builds a Switch game from your own copy of it, once, on the handh
 
 No row shows for a game Peanuts has no profile for. Its progress also shows in Peanuts' own app.
 
-![The bottom screen with a Switch game Peanuts Native has built highlighted: its art, logo and the ⚡ Native badge.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "A game Peanuts Native has built")
-
 **The bottom screen.** Peanuts Native draws a game's second screen itself when it ships a companion for that game, so Tandem leaves the bottom screen to it (the **Leave to emulator** style). For a built game without a companion, the bottom screen shows Tandem's Game art, as for any other game. <kbd>Y</kbd> › **Edit** › **Play** › **Bottom screen while playing** changes it per game.
 
 <details>
@@ -117,7 +115,7 @@ When it copies, Pip says **Carried on from your Eden Duo save** or **Carried on 
 <details>
 <summary>Why it needs root</summary>
 
-Both saves are in other apps' private folders, and a save has to keep its owner and SELinux label or the game calls it damaged, so the copy runs as root (`su`) through Shizuku.
+Both saves are in other apps' private folders, and a save has to keep its owner and SELinux label or the game calls it damaged, so the copy runs as root, through the handheld's own access or Shizuku.
 
 </details>
 

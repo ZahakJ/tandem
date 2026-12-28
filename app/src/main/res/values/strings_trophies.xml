@@ -1,31 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Trophies: what is within reach, from Tandem, RetroAchievements and Steam, one at a time. -->
+    <!-- Trophies: a shelf for each game with its achievements from RetroAchievements and Steam. -->
     <string name="trophies_near">Within reach</string>
-    <string name="trophies_locked">Not earned yet</string>
     <string name="trophies_earned">Earned</string>
     <string name="trophies_earned_on">Earned %1$s</string>
     <string name="trophies_view_closest">Closest</string>
     <string name="trophies_view_all">All</string>
-    <string name="trophies_view_locked">Locked</string>
     <string name="trophies_view_missable">Can be missed</string>
-    <string name="trophies_from_everywhere">Everywhere</string>
     <string name="trophies_to_go">%1$s to go</string>
     <string name="trophies_best">Best: %1$s</string>
-    <string name="trophies_so_far">%1$s so far</string>
     <string name="trophies_have_it">%1$d%% have it</string>
     <string name="trophies_have_it_under">Under 1%% have it</string>
     <string name="trophies_players_have">%1$d%% of players have it</string>
     <string name="trophies_players_under">Under 1%% of players have it</string>
-    <string name="trophies_hint_next">Next</string>
     <string name="trophies_more">More</string>
-    <string name="trophies_view_finished">Finished</string>
-    <string name="trophies_none_finished">No finished games yet.</string>
-    <string name="trophies_shelf_first">Your first medal goes here.</string>
     <string name="trophies_softcore">%1$d softcore</string>
     <string name="trophies_none">Nothing here.</string>
     <string name="trophies_none_missable">Nothing can be missed here.</string>
-    <string name="trophies_none_locked">All earned. Well played!</string>
     <plurals name="trophies_points">
         <item quantity="one">%1$d point</item>
         <item quantity="other">%1$d points</item>
@@ -34,12 +25,46 @@
         <item quantity="one">%1$d left</item>
         <item quantity="other">%1$d left</item>
     </plurals>
-    <plurals name="trophies_left_in">
-        <item quantity="one">%1$d left in %2$s</item>
-        <item quantity="other">%1$d left in %2$s</item>
-    </plurals>
     <plurals name="trophies_count_to_go">
         <item quantity="one">%1$d to go</item>
         <item quantity="other">%1$d to go</item>
     </plurals>
+    <string name="trophies_all_earned">All earned</string>
+    <string name="trophies_days">Days</string>
+    <string name="trophies_hint_shelf">Show</string>
+    <string name="trophies_secret">Secret trophy</string>
+    <string name="trophies_secret_how">Its game hides it until you earn it.</string>
+    <string name="trophies_goals">Tandem’s goals</string>
+    <string name="trophies_none_earned">Nothing earned yet.</string>
+    <string name="trophies_none_locked">All earned.</string>
+    <string name="trophies_looking">Looking for trophies…</string>
+    <string name="trophies_empty">No trophies yet</string>
+    <string name="trophies_empty_how">Games with trophies appear here once you play them.</string>
+    <string name="trophies_sign_in">No account connected</string>
+    <string name="trophies_sign_in_how">Connect RetroAchievements or Steam to see your trophies.</string>
+    <string name="trophies_new">Trophy earned: %1$s</string>
+    <plurals name="trophies_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="trophies_new_many">
+        <item quantity="one">%1$d trophy earned in %2$s</item>
+        <item quantity="other">%1$d trophies earned in %2$s</item>
+    </plurals>
+    <string name="trophies_next_closest">Next closest</string>
+    <string name="trophies_any_game">In any game</string>
+    <plurals name="trophies_this_week">
+        <item quantity="one">%1$d this week</item>
+        <item quantity="other">%1$d this week</item>
+    </plurals>
+    <string name="trophies_shelves_by">Shelves by</string>
+    <string name="trophies_by_played">Last played</string>
+    <string name="trophies_by_earned">Most earned</string>
+    <string name="trophies_by_nearest">Nearest</string>
+    <string name="trophies_secrets">Secret trophies</string>
+    <string name="trophies_layout_cabinet">The cabinet</string>
+    <string name="trophies_layout_latest">Latest</string>
+    <string name="trophies_from">Source</string>
+    <string name="trophies_from_everywhere">Everywhere</string>
+    <string name="trophies_finished_games">Finished games</string>
 </resources>

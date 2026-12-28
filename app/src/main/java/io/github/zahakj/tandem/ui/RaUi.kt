@@ -285,7 +285,7 @@ private fun ColumnScope.RaListBody(game: Game, p: RetroAchievements.Progress?, d
             for (f in RaList.Filter.entries) {
                 val on = f == filter
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
+                    Modifier.clip(ButtonShape).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
                         .then(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)),
                 ) {
                     Text(
@@ -324,7 +324,7 @@ private fun ColumnScope.RaListBody(game: Game, p: RetroAchievements.Progress?, d
             }
         }
     }
-    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         ButtonHint("A", Tx.s(R.string.accounts_ra_list_hints), Palette.Mint)
         ButtonHint("L1 R1", Tx.s(R.string.accounts_ra_list_filter), RaColor)
         ButtonHint("Y", raSortLabel(sort), Palette.Sky)
@@ -436,7 +436,7 @@ object RaHintsPopup {
                     }
                     if (p.more) item("more") {
                         FocusCard(
-                            Modifier.fillMaxWidth().height(48.dp).takesFocus(RaUi.HINTS, "more", target == "more"), glow = RaColor, shape = RoundedCornerShape(14.dp),
+                            Modifier.fillMaxWidth().height(48.dp).takesFocus(RaUi.HINTS, "more", target == "more"), glow = RaColor, shape = ButtonShape,
                             onFocus = { FocusMemory.remember(RaUi.HINTS, "more") }, onClick = { more(a) },
                         ) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -447,7 +447,7 @@ object RaHintsPopup {
                 }
             }
         }
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (p != null && p.comments.isNotEmpty() && !open) ButtonHint("A", Tx.s(R.string.accounts_ra_hints_show), Palette.Mint)
             if (p?.more == true) ButtonHint("X", Tx.s(R.string.accounts_ra_hints_more_short), RaColor)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)

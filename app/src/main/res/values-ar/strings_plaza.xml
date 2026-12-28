@@ -94,8 +94,6 @@
     <string name="plaza_status_private">يستريح في الوضع الخاص</string>
     <string name="plaza_status_old">يحتاج Android 12 أو أحدث</string>
     <string name="plaza_status_no_bt">لا بلوتوث في هذا الجهاز</string>
-    <string name="plaza_empty_off">شغّل «صدفة» وتعرّف إلى أجهزة Tandem أخرى وأنت تتنقّل في يومك.</string>
-    <string name="plaza_empty_off_action">جهّز «صدفة»</string>
     <string name="plaza_empty_new">لا وجوه جديدة منذ آخر زيارة.</string>
     <string name="plaza_empty_new_action">اعرض الجميع</string>
     <string name="plaza_private_title">الساحة تستريح</string>

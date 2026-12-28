@@ -126,8 +126,8 @@ enum class ScrapeMode(@StringRes private val labelRes: Int, @StringRes private v
  * next one only for what the ones before couldn't fill.
  */
 enum class ScrapeSource(
-    /** Its name, a brand that stays as it is in every language; null for libretro's, which has words in it. */
-    private val brand: String?,
+    /** Its name, a brand that stays as it is in every language. */
+    val label: String,
     @StringRes private val givesRes: Int,
     val kinds: Set<MediaKind>,
     val details: Set<MetaType>,
@@ -149,7 +149,7 @@ enum class ScrapeSource(
         setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo), emptySet(),
     ),
     Libretro(
-        null, R.string.scrape_source_libretro_gives,
+        "libretro", R.string.scrape_source_libretro_gives,
         setOf(MediaKind.Box, MediaKind.Front, MediaKind.Title, MediaKind.Gameplay), emptySet(),
     ),
     Hltb(
@@ -158,8 +158,6 @@ enum class ScrapeSource(
     ),
     Iidb("iiDB", R.string.scrape_iidb_gives, IidbClient.supported.keys, emptySet());
 
-    val label: String get() = brand ?: Tx.s(R.string.scrape_source_libretro)
-
     /** One line on what it gives. */
     val gives: String get() = Tx.s(givesRes)
 
@@ -167,7 +165,7 @@ enum class ScrapeSource(
         val defaultOrder = listOf(ScreenScraper, LaunchBox, Igdb, SteamGridDb, Libretro, Hltb, Iidb)
 
         /** The source a picture was noted as coming from, by its id or its name; null for anything else. */
-        fun named(name: String): ScrapeSource? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) || it.brand.equals(name, ignoreCase = true) }
+        fun named(name: String): ScrapeSource? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) || it.label.equals(name, ignoreCase = true) }
     }
 }
 
@@ -348,7 +346,7 @@ object ScrapeConfig {
     var settings by mutableStateOf(ScrapeSettings())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (file != null) return
         file = File(ctx.filesDir, "scraping.json")
         reload()
@@ -368,6 +366,7 @@ object ScrapeConfig {
     }
 
     fun update(change: (ScrapeSettings) -> ScrapeSettings) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(settings).also { settings = it } }
         save(file ?: return, snapshot)
     }

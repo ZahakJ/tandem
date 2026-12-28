@@ -57,7 +57,7 @@
 
     <!-- Show QR when the look isn't in the gallery yet. -->
     <string name="share_qr_no_link">No link yet</string>
-    <string name="share_qr_no_link_body">A QR code needs a link to point at. Share your look to the gallery first; once it\'s in, Show QR points at its page. Until then, send the .tandem file itself.</string>
+    <string name="share_qr_no_link_body">Share it to the gallery first: the QR code opens its page there.</string>
     <!-- Under the QR code. -->
     <string name="share_qr_scan">Scan with a phone camera to open this look</string>
     <!-- The title over a QR code for GitHub's share form, when no browser could open it here. -->
@@ -134,6 +134,7 @@
     <string name="share_error_not_a_look">That isn\'t a Tandem look</string>
     <string name="share_error_newer">This look needs a newer Tandem: update first</string>
     <string name="share_error_too_big">That look is too big to be safe</string>
+    <string name="share_error_too_much">That file has too much inside</string>
     <string name="share_error_bad_file">That look has files a look can\'t have</string>
     <string name="share_error_bad_picture">One of its pictures isn\'t a real picture</string>
     <string name="share_error_big_picture">One of its pictures is far too big</string>
@@ -143,4 +144,6 @@
     <string name="share_error_offline">Couldn\'t reach it. Are you online?</string>
     <string name="share_error_https">Only https:// links</string>
     <string name="share_error_local">Only links to the internet, not to this device or your network</string>
+    <string name="share_preview_one">Its bottom screen isn’t used here.</string>
+    <string name="share_preview_other">The bottom screen only gets the colors.</string>
 </resources>

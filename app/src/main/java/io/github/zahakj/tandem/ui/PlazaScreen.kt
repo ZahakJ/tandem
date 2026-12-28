@@ -11,6 +11,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -182,7 +183,6 @@ internal fun OnDock(content: @Composable () -> Unit) =
 
 @Composable
 fun PlazaScreen() {
-    val ctx = LocalContext.current
     if (Privacy.enabled) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             PipNote(Tx.s(R.string.plaza_private_title), Tx.s(R.string.plaza_private_detail), mood = 2)
@@ -232,25 +232,25 @@ fun PlazaScreen() {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(min = 80.dp)) {
                 when {
                     shown.isNotEmpty() -> RollCall(shown, target) { wave(it) }
-                    // No one met yet: just the empty square (X Edit Me is in the corner). With Tandem Pass off, the note
-                    // that turns it on stays, as nothing can be met until it is.
-                    data.visitors.none { !it.hidden } -> if (TandemPass.status == TandemPass.Status.Off) PlazaNote(
-                        Tx.s(R.string.plaza_empty_off), Tx.s(R.string.plaza_empty_off_action),
-                        Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 2,
-                    ) { PassSwitch.turnOn(ctx) }
+                    // No one met yet: just the empty square. The header says when Bump is off. Nothing to pick, but the
+                    // square holds the focus, so the buttons answer at once.
+                    data.visitors.none { !it.hidden } -> Box(Modifier.matchParentSize().takesFocus(ROUTE, "empty", true).focusable())
                     else -> PlazaNote(
                         Tx.s(R.string.plaza_empty_new), Tx.s(R.string.plaza_empty_new_action),
                         Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 0,
                     ) { onlyNew = false; Nav.focusTick++ }
                 }
             }
+            // With the hints on the lower screen there is nothing here, so no glass either.
             Row(
-                Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 10.dp).height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(horizontal = 14.dp),
+                Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 10.dp).then(if (hintsHere()) Modifier.height(32.dp).plazaGlass(BarShape).padding(horizontal = 14.dp) else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
-                if (shown.isNotEmpty()) ButtonHint("Y", Tx.s(R.string.plaza_hint_options), DockInk.Peach, textColor = DockInk.Text, labelStyle = bold)
+                if (shown.isNotEmpty()) ButtonHint("Y", Tx.s(R.string.plaza_hint_options), DockInk.Peach, textColor = DockInk.Text, labelStyle = bold, glyph = Glyph.Menu)
                 ButtonHint("X", Tx.s(R.string.plaza_hint_me), DockInk.Butter, textColor = DockInk.Text, labelStyle = bold)
+                // A picks nothing on the empty square: the lower screen's row says B by itself there, and no A.
+                if (shown.isEmpty() && data.visitors.none { !it.hidden } && !hintsHere()) ButtonHint("B", Tx.s(R.string.common_back), DockInk.Lilac)
             }
         }
     }
@@ -275,7 +275,7 @@ private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pic
     // On dark glass of their own, so they read clearly over the sky at any hour.
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            Modifier.height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(start = 10.dp, end = 16.dp),
+            Modifier.height(32.dp).plazaGlass(BarShape).padding(start = 10.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatusDot(color, live = status == TandemPass.Status.Passing)
@@ -285,7 +285,7 @@ private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pic
         }
         val rtl = isRtl
         Row(
-            Modifier.height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(horizontal = 6.dp),
+            Modifier.height(32.dp).plazaGlass(BarShape).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BumperKey(if (rtl) "R1" else "L1")
@@ -298,7 +298,7 @@ private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pic
 /** A shoulder button's name on a dim little pill, as the switch's ends. */
 @Composable
 private fun BumperKey(label: String) {
-    Box(Modifier.height(22.dp).clip(RoundedCornerShape(50)).background(DockInk.Chip).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.height(22.dp).clip(MarkShape).background(DockInk.Chip).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Muted, maxLines = 1) // tx-ok: a button's name
     }
 }
@@ -318,13 +318,13 @@ private fun SegmentToggle(labels: List<String>, selected: Int, pick: (Int) -> Un
         Modifier.width(IntrinsicSize.Max).height(24.dp).drawBehind {
             val w = size.width / labels.size
             val i = if (rtl) labels.size - 1 - at else at
-            drawRoundRect(DockInk.Snow, Offset(i * w, 0f), Size(w, size.height), CornerRadius(size.height / 2f))
+            drawRoundRect(DockInk.Snow, Offset(i * w, 0f), Size(w, size.height), CornerRadius(AnswerCorner.toPx()))
         },
     ) {
         labels.forEachIndexed { i, label ->
             val sel = i == selected
             Box(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
+                Modifier.weight(1f).fillMaxHeight().clip(ButtonShape)
                     .pointerInput(i) { detectTapGestures { pick(i) } }
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
@@ -395,15 +395,15 @@ private fun VisitorChip(v: Visitor, modifier: Modifier, wave: () -> Unit) {
     val bottom = duoBottom(v.avatar)
     val menu = PlazaMenus.open
     FocusCard(
-        modifier.width(92.dp).height(36.dp), glow = DockInk.Pink, shape = RoundedCornerShape(50), entry = true, lifts = false,
+        modifier.width(92.dp).height(36.dp), glow = DockInk.Pink, shape = ButtonShape, entry = true, lifts = false,
         onFocus = { PlazaBottom.visitor = v; Selection.current = Selected.Home },
         onLongPress = { menu(v) },
         onClick = wave,
     ) { focused ->
         Box(
             Modifier.fillMaxSize()
-                .background(if (focused) DockInk.Snow else DockInk.Glass.copy(alpha = 0.86f), RoundedCornerShape(50))
-                .border(if (focused) 1.5.dp else 1.dp, if (focused) DockInk.Pink else Color.White.copy(alpha = 0.14f), RoundedCornerShape(50)),
+                .background(if (focused) DockInk.Snow else DockInk.Glass.copy(alpha = 0.86f), ButtonShape)
+                .border(if (focused) 1.5.dp else 1.dp, if (focused) DockInk.Pink else Color.White.copy(alpha = 0.14f), ButtonShape),
         ) {
             Row(Modifier.fillMaxSize().padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 DuoPortrait(v.avatar, Modifier.size(28.dp), Brush.linearGradient(listOf(lerp(top, Color.White, 0.1f), lerp(bottom, Color(0xFF1A1035), 0.1f))))
@@ -626,16 +626,17 @@ private fun NameCard(v: Visitor, still: Boolean, painter: PlazaPainter, world: P
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(displayName(live.name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(DockInk.Pink.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                    Box(Modifier.clip(MarkShape).background(DockInk.Pink.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
                         Text(if (live.fresh) Tx.s(R.string.plaza_new_badge) else bumpTag(live.times), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.PinkSoft, maxLines = 1)
                     }
                 }
                 Text(Tx.s(greetingRes(live.greeting)), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
-        Box(Modifier.padding(top = 8.dp, bottom = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.09f)))
+        val fav = live.favorite
+        // With the buttons on the lower screen and no favorite there is nothing to say here: no line over an empty row.
+        if (fav != null || hintsHere()) Box(Modifier.padding(top = 8.dp, bottom = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.09f)))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val fav = live.favorite
             if (fav != null) {
                 Box(Modifier.size(width = 20.dp, height = 16.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF0B0A12)), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.size(9.dp)) { drawHeart(DockInk.Pink) }
@@ -645,7 +646,7 @@ private fun NameCard(v: Visitor, still: Boolean, painter: PlazaPainter, world: P
                 Spacer(Modifier.width(4.dp))
                 Text(fav, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             } else Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
+            if (hintsHere()) Spacer(Modifier.width(8.dp))
             val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
             ButtonHint("A", Tx.s(if (live.waved) R.string.plaza_hint_waved else R.string.plaza_hint_wave), DockInk.Mint, tappable = false, textColor = DockInk.Text, labelStyle = bold)
         }
@@ -715,7 +716,7 @@ private fun VisitorMenu(v: Visitor?, close: () -> Unit) {
         val live = PlazaStore.data.visitors.firstOrNull { it.key == s.key } ?: s
         val target = rememberFocusTarget(route, listOf("wave", "hide", "block"))
         val name = displayName(live.name)
-        PanelSurface(Modifier.width(420.dp)) {
+        PopupWithHints(v != null, hints = { AskHints() }) { PanelSurface(Modifier.width(420.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
                 DuoPortrait(live.avatar, Modifier.size(60.dp), Brush.linearGradient(listOf(lerp(duoTop(live.avatar), Color.White, 0.15f), lerp(duoBottom(live.avatar), Color.White, 0.15f))))
                 Spacer(Modifier.width(14.dp))
@@ -750,7 +751,7 @@ private fun VisitorMenu(v: Visitor?, close: () -> Unit) {
                 }
             }
             Text(Tx.s(R.string.plaza_menu_note), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
-        }
+        } }
     }
 }
 
@@ -768,7 +769,8 @@ fun PlazaBottomView() {
                 if (PlazaBottom.showMe) "me" else v?.key ?: "none", label = "plaza-bottom",
                 transitionSpec = { Motion.turn() },
             ) { which ->
-                Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
+                // The card ends above the buttons, which this screen says for the page on the other ([KeysFoot]).
+                Box(Modifier.fillMaxSize().padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = if (ScreenRoles.libraryOnBottom) 18.dp else 64.dp), contentAlignment = Alignment.Center) {
                     when (which) {
                         "me" -> MyCard(Modifier.fillMaxSize())
                         "none" -> PlazaIdle(Modifier.fillMaxSize())
@@ -856,7 +858,8 @@ private fun lastLine(ms: Long): String {
 private fun CardShell(theme: Color, modifier: Modifier, content: @Composable ColumnScope.(compact: Boolean) -> Unit) {
     val inDock = LocalInDock.current
     BoxWithConstraints(modifier) {
-        val compact = maxHeight < 380.dp
+        // In the world it has a whole screen, however low: never the preview's short version.
+        val compact = !inDock && maxHeight < 380.dp
         val shape = RoundedCornerShape(if (compact) 22.dp else 30.dp)
         Column(
             if (inDock) Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
@@ -943,7 +946,7 @@ private fun FactRow(facts: List<Fact>, compact: Boolean) {
         verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = if (compact) 1 else 3,
     ) {
         for (f in facts) Row(
-            Modifier.clip(RoundedCornerShape(50)).background(DockInk.Chip).border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+            Modifier.clip(MarkShape).background(DockInk.Chip).border(1.dp, Color.White.copy(alpha = 0.08f), MarkShape)
                 .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -974,7 +977,7 @@ fun PassCardView(
         Box(Modifier.weight(1f).fillMaxWidth().drawBehind { duoRing(inDock) }) {
             AvatarView(avatar, Modifier.fillMaxSize().padding(vertical = 2.dp), react = react, waving = true, headroom = avatarHeadroom(avatar))
             if (badge != null) Box(
-                Modifier.align(Alignment.TopEnd).shadow(4.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))
+                Modifier.align(Alignment.TopEnd).shadow(4.dp, MarkShape).clip(MarkShape)
                     .background(DockInk.Butter).padding(horizontal = 10.dp, vertical = 3.dp),
             ) { FitText(badge, MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Ink) }
         }

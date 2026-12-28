@@ -8,12 +8,14 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
@@ -37,7 +39,7 @@ internal fun oneRowSettingRows(look: Look): List<SettingRow> {
     if (look.gridRows != 1 || look.gridScroll == "vertical") return emptyList()
     val now = (look.oneRow ?: OneRow.CLASSIC).known()
     fun set(r: OneRow) = updateLook { it.copy(oneRow = r) }
-    val names = mapOf("showcase" to R.string.look_row_showcase, "lineup" to R.string.look_row_lineup, "classic" to R.string.look_row_classic)
+    val names = mapOf("showcase" to R.string.look_row_showcase, "lineup" to R.string.look_row_lineup, "marquee" to R.string.look_row_marquee, "panorama" to R.string.look_row_panorama, "classic" to R.string.look_row_classic)
     val preset = now.presetId
     // A row of one's own has a card too, so the presets never look like what is on.
     val presets = names.map { (id, n) -> id to Tx.s(n) } + listOfNotNull(("own" to Tx.s(R.string.look_row_own)).takeIf { preset == null })
@@ -52,7 +54,7 @@ internal fun oneRowSettingRows(look: Look): List<SettingRow> {
     val first = choice(
         Tx.s(R.string.look_row), Glyph.Rows, Palette.Sky, Tx.s(R.string.look_row_help), presets, preset ?: "own",
         look = { v -> OneRowPicture(OneRow.PRESETS[v] ?: now, look, null) }, en = "One row",
-    ) { v -> OneRow.PRESETS[v]?.let(::set) }.copy(keywords = "single line showcase lineup classic preset")
+    ) { v -> OneRow.PRESETS[v]?.let(::set) }.copy(keywords = "single line showcase lineup marquee panorama classic preset")
     if (now.classic) return listOf(first)
     return listOfNotNull(
         first,
@@ -70,13 +72,16 @@ internal fun oneRowSettingRows(look: Look): List<SettingRow> {
             "Row name", R.string.look_row_name, R.string.look_row_name_help,
             listOf("large" to Tx.s(R.string.look_row_name_large), "small" to Tx.s(R.string.look_row_name_small), "logo" to Tx.s(R.string.look_row_name_logo), "none" to Tx.s(R.string.look_row_none)), now.name, "title logo label",
         ) { copy(name = it) },
-        if (now.under == "facts") null else row("Row facts", R.string.look_row_facts, R.string.look_row_facts_help, listOf("on" to Tx.s(R.string.common_on), "off" to Tx.s(R.string.common_off)), if (now.facts) "on" else "off", "played time last") { copy(facts = it == "on") },
-        row(
-            "Under the row", R.string.look_row_under, R.string.look_row_under_help,
-            listOf("inside" to Tx.s(R.string.look_row_under_inside), "facts" to Tx.s(R.string.look_row_under_facts), "none" to Tx.s(R.string.look_row_none)), now.under, "covers screenshots inside",
-        ) { copy(under = it) },
-        if (now.under != "inside") null else row("Row covers", R.string.look_row_covers, R.string.look_row_covers_help, sizes, now.covers, "cover size") { copy(covers = it) },
-        row(
+        if (now.name == "none" && (!now.facts || now.shows("facts"))) null else row(
+            "Name position", R.string.look_row_name_at, R.string.look_row_name_at_help,
+            listOf("above" to Tx.s(R.string.look_row_above), "below" to Tx.s(R.string.look_row_under)), now.nameAt, "title above below top",
+        ) { copy(nameAt = it) },
+        if (now.shows("facts")) null else row("Row facts", R.string.look_row_facts, R.string.look_row_facts_help, listOf("on" to Tx.s(R.string.common_on), "off" to Tx.s(R.string.common_off)), if (now.facts) "on" else "off", "played time last") { copy(facts = it == "on") },
+        row("Above the icons", R.string.look_row_above, R.string.look_row_above_help, partsFor(now, true), now.above, "over top games covers screenshots list banner facts") { with(true, it) },
+        row("Below the icons", R.string.look_row_under, R.string.look_row_under_help, partsFor(now, false), now.under, "under covers screenshots inside list banner facts") { with(false, it) },
+        if (!now.shows("inside")) null else row("Row covers", R.string.look_row_covers, R.string.look_row_covers_help, sizes, now.covers, "cover size") { copy(covers = it) },
+        // A game's banner is its art already.
+        if (now.shows("banner")) null else row(
             "Art behind the row", R.string.look_row_art, R.string.look_row_art_help, listOf("on" to Tx.s(R.string.common_on), "off" to Tx.s(R.string.common_off)),
             if (now.art) "on" else "off", "game art hero background video", game = true,
         ) { copy(art = it == "on") },
@@ -87,6 +92,22 @@ internal fun oneRowSettingRows(look: Look): List<SettingRow> {
             listOf("continue" to Tx.s(R.string.look_row_other_continue), "banner" to Tx.s(R.string.look_row_other_banner), "details" to Tx.s(R.string.look_row_other_details)), now.bottom, "banner continue details", other = true,
         ) { copy(bottom = it) },
     )
+}
+
+/** What can stand [above] the icons or below them, as far as there is room for it on the grid's screen; the one that does always. */
+private fun partsFor(now: OneRow, above: Boolean): List<Pair<String, String>> {
+    val (w, h) = IconGrid.rowRoom ?: (W.dp to H.dp)
+    // With the name on this side, nothing more is still the name.
+    val words = (now.nameAt == "above") == above
+    val alone = when {
+        !words || now.name == "none" && !now.facts -> R.string.look_row_none
+        now.name == "none" -> R.string.look_row_facts
+        now.facts -> R.string.look_row_words
+        else -> R.string.look_row_words_name
+    }
+    return listOf("none" to alone, "inside" to R.string.look_row_under_inside, "facts" to R.string.look_row_under_facts, "banner" to R.string.look_row_banner)
+        .filter { (v, _) -> v == "none" || v == now.part(above) || RowPlan.of(w, h, now.with(above, v)).part(above) > 0.dp }
+        .map { (v, name) -> v to Tx.s(name) }
 }
 
 /** The grid's screen with [r], the other one ([other] true), or both (null). */
@@ -155,39 +176,61 @@ internal fun DrawScope.drawOneRow(r: OneRow, t: ThemeSpec, roundness: Float, roo
         if (d == 0) { val o = 5f * k; drawRoundRect(t.text, at - Offset(o, o), Size(size + 2 * o, size + 2 * o), CornerRadius(corner.x + o), style = Stroke(4f * k)) }
     }
     fun line(yy: Float, w: Float, h: Float, c: Color) = drawRoundRect(c, Offset(if (start) left + 30f * k else room.center.x - w * k / 2, yy), Size(w * k, h * k), CornerRadius(h * k / 2))
-    var at = top + p.textTop.value * k
-    if (p.name.value > 0f) {
-        val h = p.name.value
-        when (r.name) {
-            "logo" -> {
-                // A logo: letters of its own colours on a slab.
-                val x0 = if (start) left + 30f * k else room.center.x - 105f * k
-                for (i in 0 until 6) drawRoundRect(accents[(i + 2) % accents.size], Offset(x0 + i * 36f * k, at + (6f + (i % 2) * 5f) * k), Size(30f * k, (h - 18f) * k), CornerRadius(7f * k))
+    var at = 0f
+    fun words() {
+        if (p.name.value > 0f) {
+            val h = p.name.value
+            when (r.name) {
+                "logo" -> {
+                    // A logo: letters of its own colours on a slab.
+                    val x0 = if (start) left + 30f * k else room.center.x - 105f * k
+                    for (i in 0 until 6) drawRoundRect(accents[(i + 2) % accents.size], Offset(x0 + i * 36f * k, at + (6f + (i % 2) * 5f) * k), Size(30f * k, (h - 18f) * k), CornerRadius(7f * k))
+                }
+                "small" -> line(at + h * 0.3f * k, 120f, 11f, t.text)
+                else -> line(at + h * 0.22f * k, 230f, 23f, t.text)
             }
-            "small" -> line(at + h * 0.3f * k, 120f, 11f, t.text)
-            else -> line(at + h * 0.22f * k, 230f, 23f, t.text)
+            at += h * k
+        }
+        if (p.facts.value > 0f) { line(at + 6f * k, 310f, 9f, lerp(main, t.text, 0.5f)); at += p.facts.value * k }
+    }
+    fun part(above: Boolean) {
+        val h = p.part(above).value
+        if (h <= 0f) return
+        when (r.part(above)) {
+            "inside" -> {
+                val w = h * 0.76f
+                val n = ((W - 60f + 12f) / (w + 12f)).toInt().coerceIn(1, 7)
+                val x0 = if (start) left + 30f * k else room.center.x - (n * w + (n - 1) * 12f) * k / 2
+                for (i in 0 until n) {
+                    val a = accents[(i * 2 + 3) % accents.size]
+                    val o = Offset(x0 + i * (w + 12f) * k, at)
+                    drawRoundRect(Brush.linearGradient(listOf(a, t.cardHigh), o, o + Offset(w * k, h * k)), o, Size(w * k, h * k), CornerRadius(7f * k))
+                }
+            }
+            "banner" -> {
+                // One wide picture: a game's scene, its name and a line on it.
+                val w = minOf(W - 60f, h * 4.4f)
+                val box = Rect(Offset(if (start) left + 30f * k else room.center.x - w * k / 2, at), Size(w * k, h * k))
+                clipPath(Path().apply { addRoundRect(RoundRect(box, CornerRadius(h * 0.14f * k))) }) { drawScene(accents, t, box, veil = 0.25f) }
+                drawRoundRect(Color.White, box.topLeft + Offset(h * 0.2f * k, h * 0.32f * k), Size(w * 0.3f * k, h * 0.2f * k), CornerRadius(h * 0.1f * k))
+                drawRoundRect(Color.White.copy(alpha = 0.75f), box.topLeft + Offset(h * 0.2f * k, h * 0.62f * k), Size(w * 0.2f * k, h * 0.09f * k), CornerRadius(h * 0.045f * k))
+            }
+            else -> for (i in 0 until 3) {
+                val x = if (start) left + (30f + i * 140f) * k else room.center.x + ((i - 1) * 140f - 50f) * k
+                drawRoundRect(t.text, Offset(x, at + 8f * k), Size(84f * k, 18f * k), CornerRadius(9f * k))
+                drawRoundRect(t.muted, Offset(x, at + 36f * k), Size(100f * k, 8f * k), CornerRadius(4f * k))
+            }
         }
         at += h * k
     }
-    if (p.facts.value > 0f) { line(at + 6f * k, 310f, 9f, lerp(main, t.text, 0.5f)); at += p.facts.value * k }
-    if (p.under.value > 0f) {
-        at += RowPlan.SPACE.value * k
-        val h = p.under.value
-        if (r.under == "inside") {
-            val w = h * 0.76f
-            val n = ((W - 60f + 12f) / (w + 12f)).toInt().coerceIn(1, 7)
-            val x0 = if (start) left + 30f * k else room.center.x - (n * w + (n - 1) * 12f) * k / 2
-            for (i in 0 until n) {
-                val a = accents[(i * 2 + 3) % accents.size]
-                val o = Offset(x0 + i * (w + 12f) * k, at)
-                drawRoundRect(Brush.linearGradient(listOf(a, t.cardHigh), o, o + Offset(w * k, h * k)), o, Size(w * k, h * k), CornerRadius(7f * k))
-            }
-        } else for (i in 0 until 3) {
-            val x = if (start) left + (30f + i * 140f) * k else room.center.x + ((i - 1) * 140f - 50f) * k
-            drawRoundRect(t.text, Offset(x, at + 8f * k), Size(84f * k, 18f * k), CornerRadius(9f * k))
-            drawRoundRect(t.muted, Offset(x, at + 36f * k), Size(100f * k, 8f * k), CornerRadius(4f * k))
-        }
-    }
+    val gap = RowPlan.SPACE.value * k
+    at = top + p.aboveTop.value * k
+    if (p.above.value > 0f) { part(true); at += gap }
+    if (p.nameAbove) words()
+    at = top + p.textTop.value * k
+    if (!p.nameAbove) words()
+    at += gap
+    part(false)
     drawDock(t, room, dock)
 }
 
@@ -230,7 +273,7 @@ private fun DrawScope.drawClassicRow(look: Look, t: ThemeSpec, room: Rect) = cli
 }
 
 /** A game's art: a low sun over hills, veiled towards the foot as the real one is. */
-private fun DrawScope.drawScene(accents: List<Color>, t: ThemeSpec, room: Rect) {
+private fun DrawScope.drawScene(accents: List<Color>, t: ThemeSpec, room: Rect, veil: Float = 0.9f) {
     drawRect(Brush.verticalGradient(listOf(accents[2 % accents.size], accents[4 % accents.size]), room.top, room.bottom), room.topLeft, room.size)
     drawCircle(Color.White.copy(alpha = 0.75f), room.height * 0.13f, Offset(room.left + room.width * 0.78f, room.top + room.height * 0.26f))
     for ((i, base) in listOf(0.42f, 0.6f).withIndex()) {
@@ -241,7 +284,7 @@ private fun DrawScope.drawScene(accents: List<Color>, t: ThemeSpec, room: Rect) 
         }
         drawPath(hills, lerp(accents[4 % accents.size], Color.Black, 0.35f + 0.3f * i))
     }
-    drawRect(Brush.verticalGradient(0f to t.backgroundDeep.copy(alpha = 0.15f), 0.45f to t.backgroundDeep.copy(alpha = 0.3f), 1f to t.backgroundDeep.copy(alpha = 0.9f), startY = room.top, endY = room.bottom), room.topLeft, room.size)
+    drawRect(Brush.verticalGradient(0f to t.backgroundDeep.copy(alpha = 0.15f), 0.45f to t.backgroundDeep.copy(alpha = minOf(0.3f, veil)), 1f to t.backgroundDeep.copy(alpha = veil), startY = room.top, endY = room.bottom), room.topLeft, room.size)
 }
 
 /** The other screen in [room]: the banner, with the game to go on with under it, or the details as on more rows. */

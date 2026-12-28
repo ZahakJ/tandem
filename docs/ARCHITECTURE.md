@@ -30,7 +30,7 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
 - `Emulators.kt`: installed apps, kept current by package broadcasts. `AndroidApps.kt`: launchable apps and the
   Android Games system.
 - `Library.kt`: scans every game folder tree, one walk per root (subfolders become groups); `ArtIndex` reads
-  `<root>/downloaded_media/<system>/<kind>/`, the game's own root first, then the ROMs folder's.
+  `<root>/downloaded_media/<system>/<kind>/`, the game's own root first, then the places art is saved in (`data/ArtHome.kt`).
 - `GameFinder.kt` (pure, tested): what a root holds, whatever its shape: folders named for systems (`SystemNames`,
   loose matching of ids, folders, aliases, names and nicknames), a root that is one system's folder, and loose files
   whose extension only one system has (`SystemNames.looseExtensions`).
@@ -43,7 +43,7 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
   `RescanCoalescer` (pure, tested: a few seconds of quiet, never during a scan, one rescan per burst) into a light
   `LibraryScan` pass. Off: `Settings.watchFolders`.
 - `Library.kt`: scans `ROMs/<folder>` (subfolders become groups); `ArtIndex` reads
-  `ROMs/downloaded_media/<system>/<kind>/`.
+  `ROMs/downloaded_media/<system>/<kind>/`, or the place chosen in Save art to (`data/ArtHome.kt`; `data/ArtMover.kt` moves them).
 - `Manuals.kt`: game manuals and guides from `ROMs/manuals/<system>/`, matched by name like art during the scan
   (`Manuals.index`), or chosen per game (`GameMeta.manual`, copied in by `Manuals.adopt`). `ManualDoc` opens one:
   PDFs through `PdfRenderer`, zips and folders of pictures, text; `PagedManual` draws a page at the width asked for
@@ -158,7 +158,8 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
   `data/WidgetStore.kt`: `widgets.json`. `data/ControllerStore.kt`: `controllers.json`. Each store has `reload()`.
 - `data/GameStatus.kt` (a game's status, and Playing after a ten-minute session), `data/Trophies.kt` (Tandem's
   trophies, worked out from the data each time; first-earned days in `trophies.json` through `ExtrasStore`),
-  `data/StatsStory.kt` (a week, month or year of play, and which claims its sentence may make), `data/SteamArt.kt` (store art for `.steam` shortcuts after a
+  `data/StatsRange.kt` and `data/StatsHours.kt` (a week, month or year of play against the one before, by day and by hour; the sums are the
+  Journal's, `data/JournalDays.kt`), `data/SteamArt.kt` (store art for `.steam` shortcuts after a
   scan, never for hidden games or in private mode).
 - `data/Backup.kt`: versioned backups in `ROMs/tandem/backup/<yyyy-MM-dd_HH-mm-ss>/` with a `manifest.json`, in four
   categories, restored category by category; automatic ones before big changes (last five kept). UI in
@@ -309,17 +310,28 @@ One rule for a game's cover, on every system and in every view; new views draw `
 - Motion: `ui/Flair.kt` (`floating`, `riseIn`, `drift`, `PipMind`; graphics-layer only, still with Reduce motion),
   `ui/SwapFx.kt` (the X screen swap).
 - Settings ([SETTINGS.md](SETTINGS.md)): `ui/SettingsCatalog.kt` (pages and groups), `ui/Settings.kt` (row types,
-  two-pane layout), `ui/SettingsHome.kt`, `ui/SettingsSearch.kt`, `ui/Presets.kt` (the whole-setup looks the first-run
-  welcome offers; Settings no longer shows them).
+  two-pane layout), `ui/SettingsHome.kt`, `ui/SettingsSearch.kt`, `ui/Presets.kt` (the whole-setup looks the first
+  setup offers; Settings no longer shows them).
 - Home extras: `ui/HomeHost.kt` (popups and polling while resumed), `ui/Switcher.kt`, `ui/HomeMode.kt` (Home app,
   dock, apps drawer), `ui/QuickPanel.kt` (Quick settings, `BatterySaver`), `ui/SidePanel.kt` (R2: Pip, quick
-  settings, notifications grouped by app), `ui/StatsUi.kt` (Stats, a page over the home like Play next: play as hills, the library by status; `Places` puts the four
-  pages away together), `ui/Stats.kt` (the CSV files), `ui/StatsLibrary.kt` (a status shelf's captions, sorting
+  settings, notifications grouped by app), `ui/StatsUi.kt` (Stats, a page over the home like Play next: its figures and its list; `Places` puts the four
+  pages away together), its three pictures `ui/StatsRange.kt`, `ui/StatsHills.kt` and `ui/StatsHours.kt`,
+  `ui/StatsInks.kt` (the games' colors, never two alike), `ui/StatsSheet.kt` (the picture it saves), `ui/Stats.kt` (the CSV files), `ui/StatsLibrary.kt` (a status shelf's captions, sorting
   played games), `ui/Trophies.kt`, `ui/StatusUi.kt` (Y › Status), `ui/AchievementsUi.kt`, `ui/ScreensaverUi.kt`,
   `ui/HomeExtras.kt` (Resume page, Recently played strip), `ui/StartPanel.kt` (Start, with its Theme and Sounds &
-  music pages), `ui/Welcome.kt`, `ui/QuickFind.kt`,
+  music pages), `ui/setup/` (the first setup: `Opening.kt`, `Setup.kt`, `SetupPanel.kt`), `ui/QuickFind.kt`,
   `ui/QuickJump.kt`, `ui/CocoonSetup.kt` (Import my Cocoon setup, with undo).
-- Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalUi.kt` (a page over the home like Play next; its days in `data/JournalDays.kt`),
+- Tools with layouts: `data/ToolStore.kt` has a plan for each tool (its layouts and choices, `ToolPlans`), what was
+  chosen (`tools.json`, `ToolsStore`, with a draft until it is saved) and its form in a shared look (`ToolsJson`).
+  `ui/ToolChange.kt` is the one panel that changes them: over the tool itself (`ToolStage`) and on the Tools tab of
+  Make it yours. Another tool joins by adding its plan to `ToolPlans.all`, reading `ToolsStore.of(plan)` in its page
+  and drawing itself inside `ToolStage`.
+- Play next: `data/PlayNext.kt` works out a board (an own line of ideas for each length of time, no game in two of
+  them), `PlayNextPicks.kt` feeds it, `data/PlayNextStore.kt` keeps your list and what was set aside, `ui/PlayNextUi.kt`
+  has the state and the buttons and `ui/PlayNextParts.kt` the three layouts. Play next, the Journal, Trophies and Stats
+  come over the home in `PlaceTurn` there; what one of them hides whole isn't drawn (`underPlaces`).
+- Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalUi.kt` (a page over the home like Play next: state and buttons; `JournalCalendar.kt` draws the month and holds its covers,
+  `JournalDayPane.kt` the day's lines, `JournalPages.kt` and `JournalLayouts.kt` the layouts; its days, sums and notes by day in `data/JournalDays.kt`),
   `ui/FilesApp.kt`, `ui/ControllerTestApp.kt`.
 - The system bar (`ui/SystemBar.kt`: the round buttons in the top bar, their live lines and badges from
   `data/BarFacts.kt`) and its panels on the other screen (`ui/ToolPanels.kt`, `SystemBarPreview`): one card per
@@ -394,7 +406,9 @@ One rule for a game's cover, on every system and in every view; new views draw `
   `io.github.zahakj.tandem/.GameKeepAlive` with `BIND_AUTO_CREATE | BIND_IMPORTANT` (the custom Peanuts Native build does), so Tandem
   shares the game's oom_adj and lmkd doesn't kill it under memory pressure while the game runs. Binding it only keeps
   Tandem alive.
-- `TandemDream.kt`: Tandem as Android's screensaver. On the Thor, controller input goes to the presentation of the
+- `SaverRule.kt`: when the screensaver comes, how long it plays and when the screen is let go, in plain Kotlin
+  (`SaverRuleTest`). `ui/Savers.kt` picks the games, `ui/SaverScenes.kt` draws the scenes for each screen.
+- `TandemDream.kt`: Tandem as Android's screensaver, with the same choice. On the Thor, controller input goes to the presentation of the
   app behind a dream, so the dream shows its own `Presentation` on the second display (`DreamBottom`) that wakes
   on any input, and every Tandem window checks `Dreaming.onKey` / `onMotion` first. `WakeGate` (`DreamWake.kt`)
   swallows the rest of the waking press.

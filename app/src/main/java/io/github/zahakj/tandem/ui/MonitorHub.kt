@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -50,25 +51,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.bottom.BuiltIn
+import io.github.zahakj.tandem.bottom.Kinds
+import io.github.zahakj.tandem.bottom.Page
+import io.github.zahakj.tandem.bottom.Piece
 import io.github.zahakj.tandem.monitor.Hub
 import io.github.zahakj.tandem.monitor.HubItem
 import io.github.zahakj.tandem.monitor.HubQuick
 import io.github.zahakj.tandem.monitor.HubSection
 import io.github.zahakj.tandem.monitor.HubSetting
 import io.github.zahakj.tandem.monitor.MonitorSettings
-import io.github.zahakj.tandem.monitor.NowPlaying
 import io.github.zahakj.tandem.monitor.MoodHold
+import io.github.zahakj.tandem.monitor.NowPlaying
 import io.github.zahakj.tandem.monitor.PipFace
 import io.github.zahakj.tandem.monitor.Readout
-import io.github.zahakj.tandem.monitor.Warmth
-import androidx.compose.ui.graphics.asImageBitmap
 import io.github.zahakj.tandem.monitor.Snapshot
 import io.github.zahakj.tandem.monitor.VerdictKind
+import io.github.zahakj.tandem.monitor.Warmth
 import io.github.zahakj.tandem.monitor.ZoneKind
 import io.github.zahakj.tandem.ui.SystemControls.BRIGHT_STEPS
-import kotlinx.coroutines.delay
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /*
  * Tandem's panel (monitor/Hub.kt): what the Thor's middle button opens on the bottom screen, drawn in its own window by
@@ -86,7 +90,7 @@ import kotlin.math.roundToInt
  */
 
 private val RowH = 46.dp
-private val RowShape = RoundedCornerShape(14.dp)
+private val RowShape = ButtonShape
 private val Gap = 8.dp
 /** The least room between the monitor's rows. */
 private val MinGap = 6.dp
@@ -106,13 +110,13 @@ private class SpreadAtLeast(private val min: androidx.compose.ui.unit.Dp) : Arra
 @Composable
 fun MonitorHub(
     hub: Hub, snap: Snapshot, settings: MonitorSettings, lastPress: String?, modifier: Modifier = Modifier, playing: NowPlaying? = null,
-    readout: Readout? = null, ground: Boolean = true,
+    readout: Readout? = null, ground: Boolean = true, page: Page = BuiltIn.monitor,
 ) {
     // In the companion it lies on the companion's own ground, under its tabs, as the companion's other views do.
     Box(modifier.fillMaxSize().then(if (ground) Modifier.background(Palette.Night) else Modifier)) {
         // In the companion its edges line up with the companion's tabs above (14 dp in from the screen's).
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = if (ground) 20.dp else 14.dp, vertical = 14.dp)) {
-            if (hub.section == HubSection.Home) Home(hub, snap, readout, playing, settings, lastPress, status = ground)
+            if (hub.section == HubSection.Home) Home(hub, snap, readout, playing, settings, lastPress, status = ground, page = page)
             else {
                 // The companion's tabs already have B Back: no second back button here.
                 Header(hub, back = ground)
@@ -135,7 +139,7 @@ private fun hottest(s: Snapshot): Float? = listOfNotNull(s.temps[ZoneKind.Cpu], 
 private fun warmthColor(w: Warmth?): Color = when (w) { Warmth.Hot -> Palette.Peach; Warmth.Warm -> Palette.Butter; else -> Palette.Mint }
 
 @Composable
-private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlaying?, settings: MonitorSettings, lastPress: String?, status: Boolean = true) {
+private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlaying?, settings: MonitorSettings, lastPress: String?, status: Boolean = true, page: Page = BuiltIn.monitor) {
     // A game is on while there is a reading, live or held over: the page never flips between a game and none.
     val timing = readout != null
     // Before the first sample (snap.at 0) the game being played is trusted: never a flash of "no game".
@@ -154,24 +158,43 @@ private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlayin
     // Fixed heights; the room left is spread between them, never less than a small gap. Where the screen is short
     // (a bar above, a smaller window) the graph gives up height first, so no card ever touches the next.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        val fixed = (if (status) 16.dp else 0.dp) + 58.dp + 52.dp + 132.dp + 38.dp + (if (settings.debug && lastPress != null) 16.dp else 0.dp)
-        val graphH = (maxHeight - fixed - MinGap * (if (status) 5 else 4)).coerceIn(56.dp, if (timing) 108.dp else 60.dp)
+        // The page's rows, top to bottom (bottom/Bottom.kt): each as tall as it has always been. The built-in page is
+        // the title, the rate beside the chips, the graph, the readings and the bar.
+        val rows = page.rows()
+        fun set(p: Piece) = p.dial("set").takeIf { p.kind == Kinds.BUTTONS }
+        fun tall(row: List<Piece>) = when {
+            row.any { it.kind == Kinds.GRAPH } -> 0.dp
+            row.any { it.kind == Kinds.TITLE } -> 58.dp
+            row.any { it.kind == Kinds.FRAMES || set(it) == "chips" } -> 52.dp
+            row.any { it.kind == Kinds.READINGS } -> 132.dp
+            row.any { set(it) == "bar" } -> 38.dp
+            else -> RowH
+        }
+        val sets = rows.flatten().mapNotNull(::set).toSet()
+        androidx.compose.runtime.SideEffect { if (hub.shows != sets) hub.shows = sets }
+        val extra = (if (status) 1 else 0) + rows.size - 1
+        var fixed = (if (status) 16.dp else 0.dp) + (if (settings.debug && lastPress != null) 16.dp else 0.dp)
+        for (r in rows) fixed += tall(r)
+        val graphH = (maxHeight - fixed - MinGap * extra).coerceIn(56.dp, if (timing) 108.dp else 60.dp)
         Column(Modifier.fillMaxSize(), verticalArrangement = SpreadAtLeast(MinGap)) {
             // In the companion its tabs are the top line: no status line of its own (it gives the graph the room).
             if (status) Status(snap, timing)
-            Top(snap, game, warmth, face)
-            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-                // A steady room for the rate, whatever its figures and words: the chips beside it never move.
-                Row(Modifier.widthIn(min = 150.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
+            for (row in rows) when {
+                row.any { it.kind == Kinds.TITLE } -> Top(snap, game, warmth, face)
+                row.any { it.kind == Kinds.FRAMES || set(it) == "chips" } -> Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // A steady room for the rate, whatever its figures and words: the chips beside it never move.
+                    if (row.any { it.kind == Kinds.FRAMES }) Row(Modifier.widthIn(min = 150.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (row.any { set(it) == "chips" }) Chips(hub, snap.fanPct)
                 }
-                Spacer(Modifier.weight(1f))
-                Chips(hub, snap.fanPct)
-            }
-            Graph(snap, timing, readout, graphH)
-            Cards(snap, game, timing)
-            Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-                for (b in hub.bar()) BarButton(hub, b)
+                row.any { it.kind == Kinds.GRAPH } -> Graph(snap, timing, readout, graphH)
+                row.any { it.kind == Kinds.READINGS } -> Cards(snap, game, timing)
+                row.any { set(it) == "bar" } -> Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    for (b in hub.bar()) BarButton(hub, b)
+                }
+                else -> EmptyPlace(Modifier.fillMaxWidth().height(RowH))
             }
             if (settings.debug && lastPress != null) Text(lastPress, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -267,7 +290,7 @@ private fun Chips(hub: Hub, fanPct: Int?) {
                     (fanPct?.let { " · " + Tx.s(R.string.common_percent, it) } ?: ""))
                 else -> Glyph.Hz to (hub.value(item)?.let { Tx.s(R.string.monitor_hz, it) } ?: "–")
             }
-            val shape = RoundedCornerShape(50)
+            val shape = ButtonShape
             // A control, plainly: an outline even unhighlighted, and the cycle mark A turns.
             Row(
                 Modifier.height(44.dp).clip(shape).background(Palette.Text.copy(alpha = 0.06f))
@@ -289,7 +312,7 @@ private fun Chips(hub: Hub, fanPct: Int?) {
 @Composable
 private fun Chip(text: String, dot: Color? = null) {
     Row(
-        Modifier.height(24.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.07f)).padding(horizontal = 10.dp),
+        Modifier.height(24.dp).clip(MarkShape).background(Palette.Text.copy(alpha = 0.07f)).padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot != null) { Box(Modifier.size(7.dp).clip(CircleShape).background(dot)); Spacer(Modifier.width(6.dp)) }
@@ -368,7 +391,9 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?, height: an
             }
             return@Column
         }
-        val (verdict, color) = verdictText(snap.verdict)
+        // The word says what the bars show, and where it is smooth a single late one raises no alarm.
+        val seen = verdictSeen(snap)
+        val (verdict, color) = verdictText(seen)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(color))
             Spacer(Modifier.width(8.dp))
@@ -376,7 +401,7 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?, height: an
             // Real frames against what real frames aim at: frame generation's made-up ones never make a game look on pace.
             val fps = readout?.fps ?: snap.headline ?: 0f
             val aim = readout?.target ?: snap.target ?: 0f
-            val onPace = snap.verdict.kind == VerdictKind.Smooth || (aim > 0f && fps >= aim * 0.95f)
+            val onPace = seen.kind == VerdictKind.Smooth || (aim > 0f && fps >= aim * 0.95f)
             Spacer(Modifier.width(10.dp))
             Text(
                 Tx.s(if (onPace) R.string.monitor_hub_on_pace else R.string.monitor_hub_behind), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -386,7 +411,7 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?, height: an
         Spacer(Modifier.height(4.dp))
         val lowColor = Palette.Sky
         // The same live graph as the full panel (LiveGraph.kt): scrolling in real time, newest on the right.
-        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = Palette.Accent, off = Palette.Peach, line = Palette.Muted, lowFps = snap.lowFps, lowColor = lowColor)
+        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = Palette.Accent, off = if (seen.kind == VerdictKind.Smooth) Palette.Accent else Palette.Peach, line = Palette.Muted, lowFps = snap.lowFps, lowColor = lowColor)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("- - " + Tx.s(R.string.monitor_hub_target), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
@@ -546,7 +571,7 @@ private fun Toggles(hub: Hub, modifier: Modifier) {
             val item = HubItem.Quick(q)
             val s = hub.settingOf(q)
             val on = s != null && hub.value(HubItem.Setting(s)) == 1
-            val shape = RoundedCornerShape(16.dp)
+            val shape = ButtonShape
             Column(
                 Modifier.weight(1f).fillMaxHeight().clip(shape).lit(hub.isAt(item), shape).clickable { hub.tap(item) }.padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -596,7 +621,7 @@ private fun RowScope.BarButton(hub: Hub, item: HubItem) {
         HubItem.ToCompanion -> Glyph.Pip to Tx.s(R.string.screens_tab_companion)
         else -> Glyph.Sliders to hub.sectionName(HubSection.Controls)
     }
-    val shape = RoundedCornerShape(50)
+    val shape = ButtonShape
     Row(
         Modifier.weight(1f).fillMaxHeight().clip(shape).background(Palette.Text.copy(alpha = 0.05f))
             .lit(hub.isAt(item), shape).clickable { hub.tap(item) }.padding(horizontal = 10.dp),
@@ -615,7 +640,7 @@ private fun Header(hub: Hub, back: Boolean = true) {
     Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
         if (back) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { hub.onPad(io.github.zahakj.tandem.monitor.Pad.B) },
+                Modifier.size(36.dp).clip(ButtonShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { hub.onPad(io.github.zahakj.tandem.monitor.Pad.B) },
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Back, Palette.Text) } }
             Spacer(Modifier.width(14.dp))
@@ -646,7 +671,7 @@ private fun Note(hub: Hub, modifier: Modifier) {
     LaunchedEffect(note) { delay(3_500); if (hub.note == note) hub.note = null }
     Text(
         note, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = modifier.offset(y = 0.dp).clip(CircleShape).background(Palette.CardHigh).padding(horizontal = 18.dp, vertical = 9.dp),
+        modifier = modifier.offset(y = 0.dp).clip(BarShape).background(Palette.CardHigh).padding(horizontal = 18.dp, vertical = 9.dp),
     )
 }
 

@@ -65,7 +65,7 @@
     </plurals>
     <string name="system_mem_bulk_failed">終了できませんでした</string>
     <string name="system_mem_shizuku_button">アクセスをオン</string>
-    <string name="system_mem_only_tandem">「本体アクセス」がないと、Tandem は自分しか見えません。オンにすると、Tandem の外で開いたものも含めてすべてのアプリが見えて、終了できます。</string>
+    <string name="system_mem_only_tandem">「本体アクセス」をオンにすると、Tandem の外で開いたアプリも見えて、終了できます。</string>
     <string name="system_mem_breakdown">メモリの使い道</string>
     <string name="system_mem_part_apps">アプリ</string>
     <string name="system_mem_part_android">Android</string>

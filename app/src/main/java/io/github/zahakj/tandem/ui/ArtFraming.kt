@@ -130,14 +130,11 @@ object ArtFraming {
     /** Opens the editor for the picture highlighted now; null where there is none to adjust. */
     internal var offered by mutableStateOf<(() -> Unit)?>(null)
         private set
-    /** Whether the bottom screen says so itself, or the page that offers it does. */
+    /** Whether a setting's details may say so ([Offer]'s hint), or the page that offers it does. */
     internal var hinted by mutableStateOf(true)
         private set
 
-    /** The page on the bottom screen has R2 among its own hints: none is laid over them. */
-    internal var inPage by mutableStateOf(false)
-
-    /** While this is composed R2 adjusts [file] with [open], and the bottom screen says so ([hint]). Nothing for a null file, or a video. */
+    /** While this is composed R2 adjusts [file] with [open], and [AdjustChip] beside the picture says so. [hint]: a setting's details may say it too. Nothing for a null file, or a video. */
     @Composable
     fun Offer(file: File?, hint: Boolean = true, open: (File) -> Unit) {
         val go by androidx.compose.runtime.rememberUpdatedState(open)
@@ -387,7 +384,6 @@ fun ArtFramingStage(slot: ScreenSlot) {
     val shown = rememberLatest(ask)
     val alpha = animateFloatAsState(if (ask != null) 1f else 0f, Motion.fade(180), label = "framing")
     val gone by remember { derivedStateOf { alpha.value == 0f } }
-    if (slot == ScreenSlot.Bottom) OfferHint(ArtFraming.offered.takeIf { ask == null && ArtFraming.hinted && !ArtFraming.inPage })
     val a = shown ?: return
     if (ask == null && gone) return
     // One screen, or another app on the top one: the frame alone.
@@ -419,23 +415,11 @@ const val ADJUST_TAG = "adjust-chip"
  */
 @Composable
 internal fun AdjustChip(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // On two screens the lower one says it (KeyHints), and takes the tap there.
+    if (!hintsHere()) return ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = onClick)
     val go by androidx.compose.runtime.rememberUpdatedState(onClick)
     Box(modifier.testTag(ADJUST_TAG).pointerInput(Unit) { detectTapGestures { go() } }.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 6.dp)) {
         Row(Modifier.darkChip().padding(start = 5.dp, end = 11.dp, top = 4.dp, bottom = 4.dp)) { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, tappable = false) }
-    }
-}
-
-/** "R2 Adjust" along the foot of the bottom screen, while a picture can be adjusted. */
-@Composable
-private fun OfferHint(offer: (() -> Unit)?) {
-    val last = rememberLatest(offer)
-    androidx.compose.animation.AnimatedVisibility(offer != null, enter = androidx.compose.animation.fadeIn(Motion.fade(160)), exit = androidx.compose.animation.fadeOut(Motion.fade(120))) {
-        // Bare: the screen under it keeps showing what it shows; the theme's own ground would cover it whole.
-        TandemTheme(bare = true) {
-            Box(Modifier.fillMaxSize().padding(bottom = 14.dp), contentAlignment = Alignment.BottomCenter) {
-                Row(Modifier.darkChip().padding(horizontal = 14.dp, vertical = 7.dp)) { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = { last?.invoke() }) }
-            }
-        }
     }
 }
 
@@ -580,12 +564,10 @@ private fun Heading(a: ArtFraming.Ask) {
 private fun Hints(modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("◀▶", "", Palette.Sky)
-            ButtonHint("▲▼", Tx.s(R.string.frame_move), Palette.Sky)
+            PairHint("◀▶", "▲▼", Tx.s(R.string.frame_move), Palette.Sky)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("L1", "", Palette.Sky, onClick = { ArtFraming.zoom(1f / TAP_ZOOM) })
-            ButtonHint("R1", Tx.s(R.string.frame_zoom), Palette.Sky, onClick = { ArtFraming.zoom(TAP_ZOOM) })
+            PairHint("L1", "R1", Tx.s(R.string.frame_zoom), Palette.Sky, onA = { ArtFraming.zoom(1f / TAP_ZOOM) }, onB = { ArtFraming.zoom(TAP_ZOOM) })
         }
         ButtonHint("Y", Tx.s(R.string.frame_auto), Palette.Butter, onClick = { ArtFraming.automatic() })
         ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint)

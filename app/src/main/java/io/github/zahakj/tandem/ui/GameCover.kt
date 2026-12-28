@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.HomeTravel
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -43,6 +45,7 @@ import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.CoverSource
 import io.github.zahakj.tandem.data.Packaging
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -53,10 +56,11 @@ import java.util.concurrent.ConcurrentHashMap
  * round it. [size] is the block's size when it can't be measured (an unbounded parent). [only]: a picture the block
  * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [least]: how much of a box a
  * crop must keep, else it is shown whole ([CoverRule.choose]). [onShown] runs once the
- * picture is drawn (or there is none).
+ * picture is drawn (or there is none). [still]: read before it is in view, so it stands there whole at once: a fade
+ * starts with the first drawing of the picture, however long it has been in.
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val held = remember(game.key) { HeldCover() }
@@ -98,7 +102,7 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
                 box?.takeIf { slow }?.let { Drawn(it, BoxCrop) }
             }
         }
-        // An opaque ground in the system's colour lies under the picture, so a cover with see-through parts (a cut-out
+        // An opaque ground in the system's colour ([coverWaiting]) lies under the picture, so a cover with see-through parts (a cut-out
         // PNG, a faded scan) never shows the wallpaper through it, and the title on it only while nothing has been drawn
         // yet, so it never shows through a see-through cover either.
         val none = only == null && arts != null && fit == null
@@ -106,11 +110,14 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
         val under = inPlace?.takeIf { it.look != next?.look && !none }
         if (none) PlainGameArt(game, Modifier.fillMaxSize())
         else {
-            Box(Modifier.fillMaxSize().background(coverGround(game)))
+            val here = remember(game.key) { next != null && HeldCover.here(ctx, next.file.path) }
+            Box(Modifier.fillMaxSize().coverWaiting(game, here || inPlace != null))
             // A picture is on its way: its name only if it takes long, never for the moment it takes to be read.
             val late by produceState(false, game.key) { value = false; kotlinx.coroutines.delay(NAME_GRACE_MS); value = true }
             if (late && arts != null && only == null && inPlace == null) PlainGameArt(game, Modifier.fillMaxSize())
         }
+        // The home travels to another layout with its covers in, never with one half there.
+        if (HomeTravel.watching && !none && inPlace == null) HomeTravel.Awaited()
         // One call for both, so the picture in place is the same one while the next comes in over it.
         for (d in listOfNotNull(under, next)) key(d.look) {
             val current = d.look == next?.look
@@ -121,8 +128,24 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
                 if (inPlace.let { it != null && it.look != d.look }) kotlinx.coroutines.delay(SWAP_MS)
                 inPlace = d
             }
-            CoverPicture(d, w, h, bw, bh, game, held) { loaded = true; if (current) onShown?.invoke() }
+            CoverPicture(d, w, h, bw, bh, game, held, still) { loaded = true; if (current) onShown?.invoke() }
         }
+    }
+}
+
+/**
+ * What lies under a cover's picture. Until that is [there] a card's plain tone: the system's colour is not the
+ * picture's, and a page of covers flashed in it first. Then [coverGround], which shows only through a see-through one.
+ */
+@Composable
+private fun Modifier.coverWaiting(game: Game, there: Boolean): Modifier {
+    val tint = androidx.compose.animation.core.animateFloatAsState(if (there) 1f else 0f, Motion.timed(160, 160), label = "cover-ground")
+    val wait = Palette.CardHigh.copy(alpha = 1f)
+    val ground = coverGround(game)
+    return drawBehind {
+        val t = tint.value
+        if (t < 1f) drawRect(wait)
+        if (t > 0f) drawRect(ground, alpha = t)
     }
 }
 
@@ -142,33 +165,37 @@ private data class Drawn(val file: File, val align: Alignment, val whole: CoverA
 }
 
 @Composable
-private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game, held: HeldCover, onShown: () -> Unit) {
+private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game, held: HeldCover, calm: Boolean, onShown: () -> Unit) {
+    // Composed ahead on a layout not seen yet (LayoutWarm), a fade would wait for the first time it is drawn: the layout
+    // came on with its covers half there.
+    val asleep = LocalSlotAsleep.current
+    val still = calm || remember { asleep() }
     if (d.whole != null) {
         // Its own ground is opaque: it comes in as one, once its picture is there. One already on the screen (the same
         // tile, lifted into Y's card) is there from the first frame: a tile in hand is never without its picture.
         val ctx = LocalContext.current
         var there by remember { mutableStateOf(HeldCover.here(ctx, d.whole.file.path)) }
-        val a = androidx.compose.animation.core.animateFloatAsState(if (there) 1f else 0f, Motion.fade(160), label = "cover-whole")
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game, held) { there = true; onShown() } }
+        val a = androidx.compose.animation.core.animateFloatAsState(if (there) 1f else 0f, if (HomeTravel.on) androidx.compose.animation.core.snap() else Motion.fade(160), label = "cover-whole")
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game, held, still) { there = true; onShown() } }
     } else AsyncImage(
-        coverRequest(LocalContext.current, d.file, bw, bh, held), game.title, Modifier.fillMaxSize(), alignment = d.align, contentScale = ContentScale.Crop,
+        coverRequest(LocalContext.current, d.file, bw, bh, held, still), game.title, Modifier.fillMaxSize(), alignment = d.align, contentScale = ContentScale.Crop,
         onSuccess = { onShown() }, onError = { onShown() },
     )
 }
 
 /** A picture too small to fill its block sharply: shown whole, enlarged at most [CoverRule.SOFT], over a blur of itself. */
 @Composable
-private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, held: HeldCover, onShown: (() -> Unit)?) {
+private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, held: HeldCover, still: Boolean, onShown: (() -> Unit)?) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val (dw, dh) = remember(art, w, h) { CoverRule.containSize(art.width, art.height, w, h) }
     val stamp = Images.stampOf(art.file.path)
-    val small = remember(art.file, stamp) { ImageRequest.Builder(ctx).data(art.file).size(96).build() }
+    val small = remember(art.file, stamp) { ImageRequest.Builder(ctx).data(art.file).size(96).apply { if (still) crossfade(0) }.build() }
     // Opaque under the blur: a small picture never lets the wallpaper through round it.
     Box(Modifier.fillMaxSize().background(coverGround(game))) {
         AsyncImage(small, null, Modifier.fillMaxSize().blur(24.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.8f }, contentScale = ContentScale.Crop)
         AsyncImage(
-            coverRequest(ctx, art.file, bucket(dw), bucket(dh), held), game.title,
+            coverRequest(ctx, art.file, bucket(dw), bucket(dh), held, still), game.title,
             Modifier.align(Alignment.Center).size(with(density) { dw.toDp() }, with(density) { dh.toDp() }).softEdges(0.05f),
             contentScale = ContentScale.Fit, onSuccess = onShown?.let { f -> { _ -> f() } }, onError = onShown?.let { f -> { _ -> f() } },
         )
@@ -194,11 +221,11 @@ internal object BoxCrop : Alignment {
         BiasAlignment(0f, CoverRule.boxBiasY(size.width, size.height, space.width, space.height, slack = 0.01f)).align(size, space, layoutDirection)
 }
 
-/** A cover fades in once its picture is there; on a page still coming in, it comes with the page. */
+/** A cover fades in once its picture is there; on a page still coming in, or on its way to another layout, it comes with that. */
 private val CoverFade = object : coil.transition.Transition.Factory {
     private val fade = coil.transition.CrossfadeTransition.Factory(160)
     override fun create(target: coil.transition.TransitionTarget, result: coil.request.ImageResult): coil.transition.Transition =
-        (if (PageAlong.turning) coil.transition.Transition.Factory.NONE else fade).create(target, result)
+        (if (PageAlong.turning || HomeTravel.on) coil.transition.Transition.Factory.NONE else fade).create(target, result)
 }
 
 private fun bucket(px: Int) = ((px + 31) / 32) * 32
@@ -207,13 +234,71 @@ private fun bucket(px: Int) = ((px + 31) / 32) * 32
  * A request decoding [file] to cover a [w] x [h] px block (FILL: a wide picture cropped into a tall block is decoded
  * at the block's height, not shrunk to fit its width and then blown up).
  */
-private fun coverRequest(ctx: Context, file: File, w: Int, h: Int, held: HeldCover? = null): ImageRequest {
+private fun coverRequest(ctx: Context, file: File, w: Int, h: Int, held: HeldCover? = null, still: Boolean = false): ImageRequest {
     // The save count (Images.stampOf) in the key: a new box saved over this path is a new request, so it shows at once.
-    val key = "cover:${file.path}:${w}x$h#" + Images.stampOf(file.path)
+    val own = "cover:${file.path}:${w}x$h#" + Images.stampOf(file.path)
+    // A block that got a little smaller (the grid's zoom) draws the picture it has: nothing is read again for it.
+    held?.roomy(ctx, file.path, own, w, h)?.let { (k, kw, kh) ->
+        return ImageRequest.Builder(ctx).data(file).size(kw, kh).scale(coil.size.Scale.FILL).precision(coil.size.Precision.INEXACT)
+            .memoryCacheKey(k).placeholderMemoryCacheKey(k).crossfade(0).build()
+    }
+    val key = own
     // A block that changes size asks for the picture again: the one it showed stays until the new one is in.
     val before = held?.before(ctx, file.path, key)
     return ImageRequest.Builder(ctx).data(file).size(w.coerceAtLeast(1), h.coerceAtLeast(1)).scale(coil.size.Scale.FILL)
-        .precision(coil.size.Precision.INEXACT).memoryCacheKey(key).placeholderMemoryCacheKey(before).apply { if (before != null) crossfade(0) else transitionFactory(CoverFade) }.build()
+        .precision(coil.size.Precision.INEXACT).memoryCacheKey(key).placeholderMemoryCacheKey(before).apply { if (before != null || still) crossfade(0) else transitionFactory(CoverFade) }.build()
+}
+
+/**
+ * Reads the covers of the rows the highlight is coming to into the image memory cache, as the tiles of a grid ([lanes] a
+ * line, [tile] wide) will ask for them, so that a held D-pad meets covers rather than their bare grounds. What it has gone
+ * past before it was read is let go.
+ */
+@Composable
+internal fun WarmCovers(cells: List<GridItem?>, nav: SlotFocus, lanes: Int, tile: Dp, zoom: TileZoom) {
+    val px = with(LocalDensity.current) { tile.roundToPx() }
+    val ctx = LocalContext.current
+    LaunchedEffect(cells, lanes, px) {
+        zoom.atRest()
+        val asked = HashMap<Int, coil.request.Disposable?>()
+        var last = nav.want
+        var way = 1
+        try {
+            androidx.compose.runtime.snapshotFlow { nav.want }.collectLatest { want ->
+                if (want < 0) return@collectLatest
+                val l = lanes.coerceAtLeast(1)
+                if (want / l != last / l) way = if (want > last) 1 else -1
+                last = want
+                val row = want / l
+                val rows = (if (way > 0) row - 1..row + WARM_ROWS else row - WARM_ROWS..row + 1)
+                asked.keys.filter { it / l !in rows }.forEach { asked.remove(it)?.dispose() }
+                for (r in if (way > 0) rows else rows.reversed()) {
+                    var some = false
+                    for (i in r * l until (r + 1) * l) {
+                        if (i in asked) continue
+                        val game = (cells.getOrNull(i)?.art?.bare as? TileArt.GameBox)?.game ?: continue
+                        asked[i] = warmCover(ctx, CoverArts.of(ctx, game) ?: continue, px, CoverShape.forSystem(game.platform.id))
+                        some = true
+                    }
+                    // A row a frame.
+                    if (some) kotlinx.coroutines.delay(GridFollow.FRAME_NANOS / 1_000_000)
+                }
+            }
+        } finally { asked.values.forEach { it?.dispose() } }
+    }
+}
+
+/** How many rows ahead of the highlight covers are read: half a second of a held D-pad. */
+private const val WARM_ROWS = 10
+
+/** Asks for the picture [GameCover] will draw out of [arts] in a square block of [px]; null when it is in memory, or there is none to crop. */
+private fun warmCover(ctx: Context, arts: List<CoverArts.Art>, px: Int, asked: CoverShape): coil.request.Disposable? {
+    val fit = CoverRule.choose(arts.map { CoverCandidate(it.source, it.width, it.height) }, px, px, CoverRule.MAX_FILL, 0f, asked) ?: return null
+    if (fit.whole) return null
+    val request = coverRequest(ctx, arts[fit.index].file, bucket(px), bucket(px))
+    val loader = coil.Coil.imageLoader(ctx)
+    if (request.memoryCacheKey?.let { loader.memoryCache?.get(it) } != null) return null
+    return loader.enqueue(request)
 }
 
 /** The request a cover showed last for each picture, and the one before it: what stands in while a new size loads. */
@@ -231,7 +316,26 @@ private class HeldCover {
         return keys[path]?.first
     }
 
+    private var roomy: Pair<String, Triple<String, Int, Int>?>? = null
+
+    /**
+     * The picture this cover shows [path] by, with its size, when it is of the same save, still in memory, and at most
+     * [ROOMY] times as large as the [w] x [h] asked for with [own]. The same answer for as long as [own] stays.
+     */
+    fun roomy(ctx: Context, path: String, own: String, w: Int, h: Int): Triple<String, Int, Int>? {
+        roomy?.takeIf { it.first == own }?.let { return it.second }
+        val k = keys[path]?.second
+        val size = k?.substringBeforeLast('#')?.substringAfterLast(':')?.split('x')?.mapNotNull(String::toIntOrNull)?.takeIf { it.size == 2 }
+        val fits = size != null && k != own && k.substringAfterLast('#') == own.substringAfterLast('#') &&
+            size[0] >= w && size[1] >= h && size[0] <= w * ROOMY && size[1] <= h * ROOMY &&
+            coil.Coil.imageLoader(ctx).memoryCache?.get(coil.memory.MemoryCache.Key(k)) != null
+        return (if (fits) Triple(k!!, size!![0], size[1]) else null).also { roomy = own to it }
+    }
+
     companion object {
+        /** A picture drawn this much smaller than it was read still looks as sharp and as smooth. */
+        private const val ROOMY = 1.5f
+
         /** Whether a copy of the picture as it is now can be drawn at once: kept in memory, or on the screen elsewhere. */
         fun here(ctx: Context, path: String): Boolean = shown[path]?.let { k ->
             k.substringAfterLast('#') == Images.stampOf(path).toString() && coil.Coil.imageLoader(ctx).memoryCache?.get(coil.memory.MemoryCache.Key(k)) != null

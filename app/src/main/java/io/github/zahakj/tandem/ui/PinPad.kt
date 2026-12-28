@@ -241,7 +241,7 @@ fun PinPadOverlay() {
                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     PinDots(digits.length)
                     Keypad(enabled = !busy && waitMs <= 0) { type(it) }
-                    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HintRow(0.dp, Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ButtonHint("X", Tx.s(R.string.accounts_pin_delete), Palette.Peach)
                         ButtonHint("Start", Tx.s(R.string.accounts_pin_ok), Palette.Mint)
                         if (phase == Phase.Enter) ButtonHint("Y", Tx.s(R.string.accounts_pin_forgot), Palette.Lavender, onClick = { forgot() })
@@ -298,7 +298,7 @@ private fun ForgotPage(onWait: () -> Unit, onBack: () -> Unit) {
         Tx.s(R.string.accounts_pin_forgot_how, PinCode.say(PinCode.RESET_WAIT_MS)),
         style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 6, overflow = TextOverflow.Ellipsis,
     )
-    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    RowButtons(Modifier.padding(top = 8.dp)) {
         PillButton(Tx.s(R.string.common_back), Palette.Mint, Modifier.takesFocus(ROUTE, "back", target == "back"), onClick = onBack)
         PillButton(Tx.s(R.string.accounts_pin_start_wait), Palette.Peach, Modifier.takesFocus(ROUTE, "wait", target == "wait"), onClick = onWait)
     }

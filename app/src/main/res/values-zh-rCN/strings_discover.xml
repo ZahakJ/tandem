@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">试穿新风格：来自社区、朋友，或 Tandem 自家。</string>
     <string name="discover_empty_title">Tandem 自家风格</string>
-    <string name="discover_empty_note">社区画廊还在慢慢充实。先试穿这几套吧：按 A 换上，再按一次 A 换回来。</string>
+    <string name="discover_empty_note">按 A 换上，再按一次 A 换回来。</string>
     <string name="discover_starter_kind">Tandem 出品 · 可试穿</string>
     <string name="discover_starter_worn">正在试穿 · 再按 A 换回</string>
     <string name="discover_starter_try">按 A 两块屏幕立刻换上。再按一次 A 回到原样；选了别的，就一直用着它。</string>

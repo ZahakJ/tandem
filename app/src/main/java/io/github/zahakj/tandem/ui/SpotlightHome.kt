@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,6 +102,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.produceState
@@ -143,6 +145,9 @@ import kotlin.math.ceil
 object SpotlightMode {
     /** Spotlight is the home layout. */
     val enabled: Boolean get() = Store.settings.look.homeLayout == "spotlight"
+
+    /** The whole story is open: X closes it again, as both screens' hints say. */
+    var storyOpen by mutableStateOf(false)
 
     /** The focus route remembering the rail's group and game. */
     const val ROUTE = "home:spotlight"
@@ -226,7 +231,7 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
     /** Only the art: the rail and the panel faded out. */
     var clean by mutableStateOf(false)
     /** The whole story, scrolling, instead of its first lines. */
-    var expanded by mutableStateOf(false)
+    var expanded by SpotlightMode::storyOpen
     val story = ScrollState(0)
     /** Counts the buttons that move anything: each one stops the story's own scroll and starts its wait again. */
     var nudges by mutableIntStateOf(0)
@@ -346,7 +351,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
     LaunchedEffect(groups) {
         val g = groups.indexOfFirst { it.key == SpotlightMode.rememberedGroup }.takeIf { it >= 0 } ?: st.group.coerceIn(0, (groups.size - 1).coerceAtLeast(0))
         st.group = g
-        val i = st.entries.indexOfFirst { it.key == SpotlightMode.rememberedItem }.takeIf { it >= 0 } ?: st.index
+        val i = StageLayout.stay(st.entries.map { it.key }, SpotlightMode.rememberedItem, st.spot, st.index)
         if (st.goal != i.toFloat() || st.offset.value != i.toFloat() && !st.offset.isRunning) {
             st.goal = i.toFloat()
             st.offset.snapTo(i.toFloat())
@@ -427,7 +432,10 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         }
 
         val headerH = 46.dp
-        val viewH = h - headerH - 10.dp
+        // With one screen the buttons have the foot, under the rail and the panel ([HomeFoot]).
+        val foot = if (ScreenRoles.alone && !LayoutSwitch.open) OneFoot.room else 0.dp
+        val low = if (foot > 0.dp) foot + 4.dp else 16.dp
+        val viewH = h - headerH - maxOf(10.dp, foot)
         val railW = frame.railW.dp
         // Room either side for the bigger highlighted tile and its ring.
         val boxW = railW - 40.dp
@@ -471,13 +479,19 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
 
         // The panel fills everything beside the rail, its words at the bottom: the art shows whole above them.
         Box(
-            Modifier.absoluteOffset(x = frame.panelX.dp).width(frame.panelW.dp).fillMaxHeight().padding(top = headerH, bottom = 16.dp)
+            Modifier.absoluteOffset(x = frame.panelX.dp).width(frame.panelW.dp).fillMaxHeight().padding(top = headerH, bottom = low)
                 // Its own buffer, kept while it doesn't change: a held D-pad moves only the rail, and the panel's words, shadows
                 // and chips were drawn again on every frame of the scroll (the top screen's render thread took 11 ms a frame).
-                .graphicsLayer { alpha = chrome.value; compositingStrategy = CompositingStrategy.Offscreen },
+                // It reaches past the words, as a buffer ends at its bounds: the soft pane under them was cut to a hard edge.
+                .roomFor(PaneReach)
+                .graphicsLayer { alpha = chrome.value; compositingStrategy = CompositingStrategy.Offscreen }
+                .padding(PaneReach),
             contentAlignment = Alignment.BottomStart,
         ) {
-            SpotPanel(st, h - headerH - 16.dp)
+            SpotPanel(st, h - headerH - low)
+        }
+        Box(Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = chrome.value }) {
+            HomeFoot({ st.focused || Selection.current == Selected.Home || Selection.current == st.spotEntry?.selected }) { st.spotEntry?.let { SpotHints(it.game, it.item, st.expanded) } }
         }
         // Clean mode: the rail and the panel are faded out but still there; any tap brings them back instead.
         if (st.clean) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { st.clean = false } })
@@ -671,6 +685,8 @@ private fun RailTile(
             Box(
                 Modifier.size(cw.dp, ch.dp)
                     .onGloballyPositioned { c ->
+                        // One coming in: those scrolled away are let go, with their pictures.
+                        if (i !in covers) covers.values.removeAll { !it.first.isAttached }
                         covers[i] = c to corner.value / minOf(cw, ch)
                         if (i == st.index && st.focused) ActionMenu.focusAt(c, corner.value / minOf(cw, ch))
                     }
@@ -864,7 +880,7 @@ private fun SpotPanel(st: RailState, maxH: Dp) {
     KeyedContent(
         entry, Modifier.fillMaxWidth(), contentKey = { it.key },
         transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) },
-        contentAlignment = Alignment.BottomStart, label = "spotlight-panel",
+        contentAlignment = Alignment.BottomStart, label = "spotlight-panel", room = PaneReach,
     ) { e ->
         if (e.game != null) GamePanel(st, e.game, maxH) else e.item?.let { AppPanel(it) }
     }
@@ -965,8 +981,7 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                     Spacer(Modifier.height(12.dp))
                     PlayStats(game)
                 }
-                Spacer(Modifier.height(12.dp))
-                PanelHints(ShopWords.press(game) ?: Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
+                PanelHints(game, null, st.expanded, 12.dp)
             } }
         }
     }
@@ -1028,7 +1043,7 @@ private fun gameDetails(game: Game): List<Pair<String, String>> {
 @Composable
 private fun DetailList(details: List<Pair<String, String>>, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        for ((label, value) in details) Column {
+        for ((label, value) in details) Column(Modifier.wholeOrGone()) {
             Text(label, style = MaterialTheme.typography.labelSmall.overArt(), color = legible().muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 value, style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Content, fontWeight = FontWeight.SemiBold).overArt(), color = legible().text,
@@ -1108,32 +1123,43 @@ private fun AppPanel(item: GridItem) {
                 val line = item.blurb.ifEmpty { item.type }
                 if (line.isNotEmpty()) {
                     Text(line, style = MaterialTheme.typography.titleMedium.overArt(), color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(12.dp))
                 }
-                PanelHints(Tx.s(R.string.home_spotlight_hint_open), menu = item.kind == TileKind.App, story = false, expanded = false)
+                PanelHints(null, item, false, if (line.isNotEmpty()) 12.dp else 0.dp)
             } }
         }
     }
 }
 
-/** The button line under the panel. Each hint can be tapped. */
+/** The button line under the panel, [above] it a little room. Each hint can be tapped. With one screen they stand at its foot instead ([HomeFoot]). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PanelHints(a: String, menu: Boolean, story: Boolean, expanded: Boolean, closes: Boolean = false) {
+private fun PanelHints(game: Game?, item: GridItem?, expanded: Boolean, above: Dp) {
+    if (ScreenRoles.alone) return
+    Spacer(Modifier.height(above))
     // Trying layouts, every one of these buttons means something else (the try-on pill says what).
-    FlowRow(Modifier.awayWhileTrying().awayUnderPopup(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ButtonHint("A", a, Palette.Mint)
-        // A game still running: Y closes it (press twice), as everywhere on the home screen.
-        if (closes) ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
-        else if (menu) ButtonHint("Y", Tx.s(R.string.home_spotlight_hint_menu), Palette.Butter)
-        if (story && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
+    FlowRow(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SpotHints(game, item, expanded) }
+}
+
+/** What the buttons do for the highlighted tile. */
+@Composable
+private fun RowScope.SpotHints(game: Game?, item: GridItem?, expanded: Boolean) {
+    if (game == null) {
+        ButtonHint("A", Tx.s(R.string.home_spotlight_hint_open), Palette.Mint)
+        if (item?.kind == TileKind.App) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+        return
     }
+    val running = RunningGames.list.any { it.game?.key == game.key }
+    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), Palette.Mint)
+    // A game still running: Y closes it (press twice), as everywhere on the home screen.
+    if (running) ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
+    else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+    if (!game.meta.description.isNullOrBlank() && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
 }
 
 /** Spotlight's rows in Home & layout › Home screen (shown while Spotlight is the layout). */
 @Composable
 fun spotlightHomeSettings(): SettingSection {
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     return SettingSection(Tx.s(R.string.home_spotlight_settings), en = "Spotlight",
         rows = listOf(
             choice(

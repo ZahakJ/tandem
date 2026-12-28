@@ -63,7 +63,7 @@ import io.github.zahakj.tandem.ui.Pip
 import io.github.zahakj.tandem.ui.SetHeroPreview
 import io.github.zahakj.tandem.ui.StripGroup
 import io.github.zahakj.tandem.ui.fadeMask
-import io.github.zahakj.tandem.ui.formatPlayTime
+import io.github.zahakj.tandem.ui.formatPlayLong
 import io.github.zahakj.tandem.ui.mirroredInRtl
 import io.github.zahakj.tandem.ui.onArt
 import kotlin.math.sin
@@ -258,7 +258,7 @@ internal fun ConsoleVisual() {
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Tag(if (s == 2) sysShort else "1996", if (s == 2) sysColor else Palette.Butter, filled = true) // tx-ok: a year
                                 Tag(Tx.s(R.string.home_carousel_players, "2"), Palette.Mint, filled = true)
-                                Tag(formatPlayTime(if (s == 2) 31 * HOUR else 9 * HOUR), Palette.Sky, filled = true)
+                                Tag(formatPlayLong(if (s == 2) 31 * HOUR else 9 * HOUR), Palette.Sky, filled = true)
                             }
                             Spacer(Modifier.height(9.dp))
                             StoryBars(listOf(0.95f, 0.85f, 0.6f), Modifier.width(200.dp), Palette.Text.copy(alpha = 0.7f))
@@ -346,7 +346,7 @@ internal fun CarouselVisual() {
                                 for (j in 0..1) Box(Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(3.dp))) { SampleCover(k + 5 + j, Modifier.fillMaxSize()) }
                             }
                             Spacer(Modifier.height(5.dp))
-                            Stat(formatPlayTime((7 + r * 5) * HOUR), Tx.s(R.string.home_spotlight_played))
+                            Stat(formatPlayLong((7 + r * 5) * HOUR), Tx.s(R.string.home_spotlight_played))
                         }
                     }
                 }
@@ -431,7 +431,7 @@ internal fun LibraryListVisual() {
                             Spacer(Modifier.width(6.dp))
                             FitText(r.name, MaterialTheme.typography.labelMedium, Modifier.weight(1f), color = Palette.Text, minScale = 0.7f)
                             FitText(
-                                if (most) formatPlayTime(r.hours * HOUR) else Samples[r.sys].second,
+                                if (most) formatPlayLong(r.hours * HOUR) else Samples[r.sys].second,
                                 MaterialTheme.typography.labelSmall, color = Palette.Muted, minScale = 0.6f,
                             )
                         }
@@ -462,7 +462,7 @@ internal fun LibraryListVisual() {
                 StoryBars(listOf(1f, 0.92f, 0.8f, 0.5f), gap = 4.dp)
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    Stat(formatPlayTime(g.hours * HOUR), Tx.s(R.string.home_spotlight_played), Modifier.weight(1f))
+                    Stat(formatPlayLong(g.hours * HOUR), Tx.s(R.string.home_spotlight_played), Modifier.weight(1f))
                     Stat("${g.k + 3}", Tx.p(R.plurals.home_spotlight_sessions, g.k + 3), Modifier.weight(1f)) // tx-ok: a number
                 }
             }
@@ -528,7 +528,7 @@ private fun SpotlightPart() {
             StoryBars(listOf(0.95f, 0.88f, 0.7f), Modifier.width(210.dp).arrive(4), Palette.Text.copy(alpha = 0.75f))
             Spacer(Modifier.height(18.dp))
             Row(Modifier.width(220.dp).arrive(5)) {
-                Stat(formatPlayTime(14 * HOUR), Tx.s(R.string.home_spotlight_played), Modifier.weight(1f), onArt = true)
+                Stat(formatPlayLong(14 * HOUR), Tx.s(R.string.home_spotlight_played), Modifier.weight(1f), onArt = true)
                 Stat("9", Tx.p(R.plurals.home_spotlight_sessions, 9), Modifier.weight(1f), onArt = true) // tx-ok: a number
             }
         }

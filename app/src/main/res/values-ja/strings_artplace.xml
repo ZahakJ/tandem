@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Library and art › Save art to: where downloaded pictures and videos are kept, and moving them. -->
+<resources>
+    <string name="artplace_title">アートワークの保存先</string>
+    <string name="artplace_help">ダウンロードした画像と動画をしまう場所です。</string>
+    <string name="artplace_games">ゲームと同じ場所</string>
+    <string name="artplace_games_detail">ゲームと同じストレージ</string>
+    <string name="artplace_pick">フォルダを選ぶ…</string>
+    <string name="artplace_move">ダウンロードしたアートワークを移す</string>
+    <string name="artplace_move_help">Tandemがダウンロードしたものを新しい場所へ移します。ほかのアプリの画像はそのままです。</string>
+    <string name="artplace_move_yes">移す</string>
+    <string name="artplace_stop">止める</string>
+    <string name="artplace_now">移動中…</string>
+    <string name="artplace_moving">%1$d / %2$d</string>
+    <string name="artplace_ask">ダウンロードしたアートワークも移しますか？</string>
+    <string name="artplace_wait">先にアートワークの移動が終わるのを待ってください</string>
+    <string name="artplace_no_room">空きが足りません。あと%1$s必要です</string>
+    <string name="artplace_card_gone">カードが入っていません</string>
+    <string name="artplace_card_out">カードが入っていません。戻したらもう一度始めてください</string>
+    <string name="artplace_full">保存先がいっぱいです。残りは元の場所にあります</string>
+    <string name="artplace_stopped">止めました。残りは元の場所にあります</string>
+    <string name="artplace_done_some">%1$d個を移しました。%2$d個は元の場所にあります</string>
+    <string name="artplace_scrape_waits">SDカードが入っていません。戻すと続きから始まります</string>
+    <plurals name="artplace_ask_detail">
+        <item quantity="other">%1$d個、%2$s。ほかのアプリの画像はそのままです。</item>
+    </plurals>
+    <plurals name="artplace_done">
+        <item quantity="other">%1$d個を移しました</item>
+    </plurals>
+    <string name="artplace_same">画像はすでにそこにあります</string>
+    <string name="artplace_nested">片方のフォルダーがもう片方の中にあります。画像は元の場所のままです</string>
+</resources>

@@ -6,7 +6,7 @@ Respostas a perguntas comuns e o que conferir quando algo não funciona. Se o se
 
 ### O Tandem vem com jogos, arquivos de BIOS ou emuladores?
 
-Não. O Tandem mostra os jogos que você já tem e os inicia nos emuladores do seu portátil. Ele nunca baixa jogos nem arquivos de sistema; só busca um emulador quando você pede, arte e detalhes quando você pede, e o seu progresso do RetroAchievements se você fizer login.
+Não. O Tandem mostra os jogos que você já tem e os inicia nos emuladores do seu portátil. Os únicos jogos que ele baixa são os seus, do [seu PC](pc-games.md), se você conectar um. Fora isso, só busca um emulador quando você pede, arte e detalhes quando você pede, e o seu progresso do RetroAchievements se você fizer login.
 
 ### Em quais aparelhos ele funciona?
 
@@ -18,7 +18,7 @@ Sim. O Tandem é software livre sob a GNU GPL, versão 3 ou posterior. Não há 
 
 ### Posso guardar os jogos em um cartão SD, ou na minha própria pasta?
 
-Sim. Os jogos não precisam estar em `ROMs`: escolha qualquer pasta, no aparelho ou em um cartão SD, em **Configurações › Biblioteca e arte › Pastas de jogos › Escolha a sua pasta de jogos…**, e adicione quantas quiser. Veja [A sua pasta de jogos](library.md#your-own-games-folder).
+Sim. Os jogos não precisam estar em `ROMs`: escolha qualquer pasta, no aparelho ou em um cartão SD, em **Configurações › Biblioteca e arte › Pastas de jogos › Escolha a sua pasta de jogos…**, e adicione quantas quiser. Veja [A sua pasta de jogos](library.md#your-own-games-folder). A arte também pode ficar lá: **Configurações › Biblioteca e arte › Salvar arte em**.
 
 ### Posso usá-lo como tela inicial?
 
@@ -34,7 +34,7 @@ Sim. Os jogos Android instalados aparecem como um sistema próprio, os outros ap
 
 ### Pulei as fontes de arte na primeira abertura. Como configuro depois e busco a arte?
 
-Nada se perde ao pular; tudo das boas-vindas está nas Configurações. O caminho sem conta são os passos 1, 2 e 8; o resto é opcional.
+Nada se perde ao pular; tudo o que a configuração pergunta está nas Configurações. O caminho sem conta são os passos 1, 2 e 8; o resto é opcional.
 
 1. **Configurações › Biblioteca e arte › Configurar fontes** (<kbd>Start</kbd> › **Configurações**). A janela **Configurar fontes** lista as fontes na ordem em que são consultadas, cada uma com o estado.
 2. **LaunchBox (sem conta):** <kbd>A</kbd> em **LaunchBox**, depois **Baixar (105 MB)** e **Baixar**. Espere o "LaunchBox pronto". Esse único download é tudo o que o caminho sem conta precisa; as miniaturas do libretro também estão sempre prontas.
@@ -124,7 +124,7 @@ Siga na ordem; os primeiros resolvem a maioria dos casos.
 
 ### Os jogos sempre começam do início
 
-É o comportamento normal sem o [Shizuku](resume.md). Se o Shizuku está configurado, veja a [solução de problemas do Retomar](resume.md#troubleshooting).
+É o comportamento normal sem [acesso ao dispositivo](resume.md). Se ele está ativado, veja a [solução de problemas do Retomar](resume.md#troubleshooting).
 
 ### Nenhuma arte aparece
 
@@ -150,14 +150,14 @@ A sincronização precisa de tudo isto:
 
 - Eden Duo (não o Eden comum),
 - o jogo compilado no Peanuts Native,
-- Shizuku rodando em um portátil com root,
+- o [acesso do próprio portátil](resume.md), ou o Shizuku em um portátil com root,
 - e o jogo iniciado pelo Tandem sem já estar aberto.
 
 Quando copia, o Pip diz "Continuado a partir do seu save …"; quando não consegue, diz o motivo, e os dois saves ficam como estavam. Os saves substituídos ficam em `ROMs/tandem/save-sync/backups/`. Veja [Jogos de Switch](switch.md#one-save-across-eden-duo-and-peanuts-native).
 
 ### Compilar versão nativa não aparece em um jogo de Switch
 
-Só aparece com o Peanuts Native instalado, o Shizuku rodando com o Tandem autorizado e um perfil no Peanuts para aquele jogo e versão. Um jogo que ele já compilou mostra o selo **⚡ Nativo** no lugar. Veja [Jogos de Switch](switch.md#peanuts-native).
+Só aparece com o Peanuts Native instalado, o [acesso ao dispositivo](resume.md) ativado e um perfil no Peanuts para aquele jogo e versão. Um jogo que ele já compilou mostra o selo **⚡ Nativo** no lugar. Veja [Jogos de Switch](switch.md#peanuts-native).
 
 ### A tela inferior está vazia ou mostra a coisa errada
 
@@ -173,6 +173,6 @@ Sessões com menos de dez segundos não contam (o jogo ainda vira o último joga
 
 ### Relatar um bug
 
-Logo depois do problema, escolha **Configurações › Tandem › Relatório de bug**. O Tandem cria um zip com a versão, o aparelho e o Android, as configurações relevantes e o próprio log, sem chaves de conta, senhas, e-mails, endereços IP, nomes de jogos e nomes de pastas e arquivos. Ele fica no armazenamento privado do Tandem, que nenhum outro app consegue ler, e nada é enviado: compartilhe pela janela.
+Logo depois do problema, escolha **Configurações › Tandem › Relatório de bug**. O Tandem cria um zip com a versão, o aparelho e o Android, as configurações relevantes, em que tamanho as coisas são desenhadas na tela inicial, o próprio log e as últimas falhas, sem chaves de conta, senhas, e-mails, endereços IP, nomes de jogos e nomes de pastas e arquivos. Ele fica no armazenamento privado do Tandem, que nenhum outro app consegue ler, e nada é enviado: compartilhe pela janela.
 
 Depois abra um [relatório de bug](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), anexe o zip e diga qual emulador estava envolvido e os passos até o problema. (Com um computador, `adb logcat -s Tandem` enquanto acontece também serve.)

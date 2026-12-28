@@ -255,4 +255,27 @@
     <string name="whatsnew_0160_quiet_title">スリープ中は静かに</string>
     <string name="whatsnew_0160_quiet_body">本体がスリープすると、音楽も時計も動画も止まります。新しい曲も3つ: Cloud、Lamp、Shore。</string>
     <string name="whatsnew_0160_quiet_short">スリープと音楽</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">新しいはじまりを、じぶん好みに</string>
+    <string name="whatsnew_0170_setup_title">新しいはじまり</string>
+    <string name="whatsnew_0170_setup_body">小さな光がTandemを開き、そのあと質問をひとつずつたずねます。</string>
+    <string name="whatsnew_0170_setup_short">はじめの設定</string>
+    <string name="whatsnew_0170_lower_title">じぶんだけの下画面</string>
+    <string name="whatsnew_0170_lower_body">2画面の機種では、ゲームの下に出るページを自分で作ったり、できあがったものから選んだりできます。</string>
+    <string name="whatsnew_0170_lower_short">下画面</string>
+    <string name="whatsnew_0170_emu_title">エミュレーターは開発元から</string>
+    <string name="whatsnew_0170_emu_body">ほとんどがTandemの中でダウンロードできます。どれもそれぞれの開発元からです。</string>
+    <string name="whatsnew_0170_emu_short">エミュレーター</string>
+    <string name="whatsnew_0170_tools_title">4つのツールに新レイアウト</string>
+    <string name="whatsnew_0170_tools_body">トロフィー、日記、記録、次に遊ぶの見た目を変えられます。Yボタンから「レイアウトを変更」へ。</string>
+    <string name="whatsnew_0170_tools_short">ツールのレイアウト</string>
+    <string name="whatsnew_0170_savers_title">5つのスクリーンセーバー</string>
+    <string name="whatsnew_0170_savers_body">設定 › プレイで選べます。オフのままでもかまいません。</string>
+    <string name="whatsnew_0170_savers_short">スクリーンセーバー</string>
+    <string name="whatsnew_0170_share_title">セットを共有</string>
+    <string name="whatsnew_0170_share_body">2画面の機種では、下画面をファイルにして送れます。もらったファイルは、使う前に中身を見られます。</string>
+    <string name="whatsnew_0170_share_short">共有</string>
+    <string name="whatsnew_0170_artplace_title">アートを好きな場所に</string>
+    <string name="whatsnew_0170_artplace_body">ダウンロードしたアートを、SDカード、ゲームと同じ場所、好きなフォルダーに保存できます。</string>
+    <string name="whatsnew_0170_artplace_short">アートの場所</string>
 </resources>

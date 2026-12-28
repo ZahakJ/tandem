@@ -238,7 +238,7 @@ fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: 
 }
 
 /** Makes the layers after this [room] larger on every side, without taking any more place. */
-private fun Modifier.roomFor(room: Dp): Modifier = if (room <= 0.dp) this else layout { m, c ->
+internal fun Modifier.roomFor(room: Dp): Modifier = if (room <= 0.dp) this else layout { m, c ->
     val r = room.roundToPx()
     val p = m.measure(c.offset(r * 2, r * 2))
     layout((p.width - r * 2).coerceAtLeast(0), (p.height - r * 2).coerceAtLeast(0)) { p.place(-r, -r) }
@@ -290,7 +290,7 @@ private fun recentModes() = listOf(
 @Composable
 fun flairSettings(): SettingSection {
     val x = ExtrasStore.settings
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     return SettingSection(Tx.s(R.string.look_flair_group), en = "Motion & home", icon = Glyph.Motion, rows = listOf(
         toggle(
             Tx.s(R.string.look_flair_floating), Glyph.Motion, Palette.Lavender, Tx.s(R.string.look_flair_floating_help),

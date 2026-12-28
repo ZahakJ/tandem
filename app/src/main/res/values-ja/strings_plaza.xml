@@ -89,8 +89,6 @@
     <string name="plaza_status_private">プライベートモードでおやすみ中</string>
     <string name="plaza_status_old">Android 12 以降が必要</string>
     <string name="plaza_status_no_bt">この端末には Bluetooth がありません</string>
-    <string name="plaza_empty_off">「ばったり」をオンにして、出かけた先でほかの Tandem とばったり会いましょう。</string>
-    <string name="plaza_empty_off_action">「ばったり」を設定</string>
     <string name="plaza_empty_new">前に見てから新しい人はいません。</string>
     <string name="plaza_empty_new_action">みんなを見る</string>
     <string name="plaza_private_title">ひろばはおやすみ中</string>

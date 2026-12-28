@@ -17,5 +17,6 @@
     <exclude domain="file" path="launchbox/" />
     <exclude domain="file" path="details-tried.tsv" />
     <exclude domain="file" path="plaza.json" />
+    <exclude domain="file" path="library.json.before" />
     <exclude domain="file" path="reports/" />
 </full-backup-content>

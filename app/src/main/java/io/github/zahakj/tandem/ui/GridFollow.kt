@@ -26,9 +26,20 @@ import kotlin.math.sign
  * scrolled once focus had landed, and a tile past the edge isn't laid out, so a held direction stalled there. Here
  * the scroll follows where the highlight is going ([SlotFocus.want]), retargeted every frame, so a repeat arriving
  * mid-glide just moves the goal; the tile it names takes the focus as soon as it is laid out ([SlotFocus.pending]).
+ * No held repeat goes on past a tile that isn't yet (slotKey): the grid never glides away from the highlight.
  * Plain arithmetic below, the composable at the end.
  */
 internal object GridFollow {
+    /** How long a held direction waits for a tile before it steps on, in ms: many times what a glide takes to bring one. */
+    const val WAIT_MS = 300L
+
+    /**
+     * Whether a held direction waits for the tile it is on its way to: one still in the grid ([there]) and not laid out yet
+     * ([placed]). Only the glide brings it: once that has [ended] without it (a finger on the grid), or it began [since] so
+     * many ms ago, the next step goes on and begins another, or the highlight would stand still for the rest of the hold.
+     */
+    fun waits(there: Boolean, placed: Boolean, ended: Boolean, since: Long): Boolean = there && !placed && !ended && since < WAIT_MS
+
     /** How quickly the glide closes the distance left, per second (exponential: about 95% in 0.11 s). */
     const val RATE = 28f
     /** The glide never crawls: at least this many px a frame, until it is there. */
@@ -111,6 +122,16 @@ internal object SlotNav {
         val o = owners.getOrElse(c) { -1 }.let { if (it >= 0) it else c }
         return SlotMove.To(o, c)
     }
+
+    /**
+     * Whether a held direction rests rather than go on to cell [to], [dLine] lines on: every line from there on has empty
+     * spots only ([empty]). A press of its own still goes there, to put something in one.
+     */
+    fun restsBefore(to: Int, dLine: Int, lanes: Int, size: Int, empty: (Int) -> Boolean): Boolean {
+        if (dLine <= 0) return false
+        val l = lanes.coerceAtLeast(1)
+        return (to / l * l until size).all(empty)
+    }
 }
 
 /**
@@ -137,7 +158,7 @@ internal fun FollowSlots(
     LaunchedEffect(nav, state) {
         // A glide per change of target; one running reads the newest target every frame, so a repeat arriving
         // mid-glide only moves its goal (the flow hands over the latest once it ends, which finds nothing to do).
-        snapshotFlow { nav.want }.drop(1).collect { glide(state, nav) { now } }
+        snapshotFlow { nav.want }.drop(1).collect { glide(state, nav) { now }; nav.endedFor = nav.want }
     }
 }
 

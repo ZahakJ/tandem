@@ -14,10 +14,13 @@ import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.JournalDays
 import io.github.zahakj.tandem.data.StatSpan
-import io.github.zahakj.tandem.data.StatsStories
+import io.github.zahakj.tandem.data.StatTimes
 import io.github.zahakj.tandem.data.Store
 import org.junit.After
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +29,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 /** One made-up history, and the time played that Play next, the Journal, Trophies and every page of Stats say of it. */
@@ -65,18 +69,45 @@ class PlayTotalsTest {
         JournalData.clock = null; JournalData.weekStart = null; Libraries.all = null
     }
 
-    private fun allSay(seconds: Long, inSessions: Long = seconds) {
+    /** Stats is worked out again only when the play data says something else, and opens on what is known. */
+    @Test fun statsIsGatheredWhenItChanges() {
         StatsData.gather()
+        val v = StatsData.version
+        val mounts = StatsData.mounts
+        StatsData.gather(); StatsData.ready()
+        runBlocking { StatsData.refresh() }
+        Store.update("gba/not in the library.zip") { it.copy(playCount = 0) }
+        runBlocking { StatsData.refresh() }
+        assertEquals("nothing new", v, StatsData.version)
+        assertSame(mounts, StatsData.mounts)
+
+        played(owl, at(23, 9), 30)
+        StatsData.ready()
+        assertSame("the page opens on what is known", mounts, StatsData.mounts)
+        runBlocking { StatsData.refresh() }
+        assertEquals("and has the new sitting a moment later", v + 1, StatsData.version)
+        assertEquals(210 * 60L, StatsData.mounts.days.sumOf { it.seconds })
+
+        // Hidden since: never on the page, not even as it opens.
+        Store.update(coral.key) { it.copy(hidden = true) }
+        StatsData.ready()
+        assertEquals(setOf(owl.key), StatsData.perGame.keys)
+        assertEquals(listOf(owl.key), StatsText.time(StatTimes.back(StatSpan.Week, 0, today, DayOfWeek.MONDAY)).hills.map { it.key })
+        assertTrue(StatsData.games.none { it.key == coral.key })
+    }
+
+    private fun allSay(seconds: Long, inSessions: Long = seconds) {
+        JournalData.gather(); StatsData.gather()
         assertEquals("the rule", seconds, PlayFacts.total().all)
         assertEquals("Stats, all time", seconds, StatsText.all().hills.sumOf { it.amount })
         assertEquals("Stats, by system", seconds, StatsText.systems().hills.sumOf { it.amount })
         assertEquals("Trophies", seconds, Trophies.facts().totalSeconds)
-        assertEquals("the Journal, beside its name", seconds, JournalData.total)
-        assertEquals("the Journal's sessions", inSessions, JournalData.seconds)
+        // The Journal is of sittings only: time without one is in Stats, and in no day.
+        assertEquals("the Journal, beside its month", inSessions, JournalData.month(YearMonth.from(today)).seconds)
         assertEquals("the Journal, day by day", inSessions, JournalData.days.values.sumOf { it.seconds })
-        assertEquals("the Journal, by game", inSessions, JournalData.games.sumOf { it.seconds })
-        assertEquals("Stats, the last 30 days", inSessions, StatsText.days().hills.sumOf { it.amount })
-        for (s in StatSpan.entries) assertEquals("Stats, $s", inSessions, StatsText.span(s).hills.sumOf { it.amount })
+        assertEquals("the Journal, by game", inSessions, JournalData.days.values.sumOf { d -> d.games.sumOf { d.of(it) } })
+        for (s in StatSpan.entries) assertEquals("Stats, $s", inSessions, StatsText.time(StatTimes.back(s, 0, today, DayOfWeek.MONDAY)).hills.sumOf { it.amount })
+        assertEquals("Stats, its mountains", inSessions, StatsData.mounts.days.sumOf { it.seconds })
     }
 
     @Test fun twoGamesInADayAndASittingOverMidnight() {
@@ -84,7 +115,6 @@ class PlayTotalsTest {
         // A sitting is all of the day it began on, on every page.
         assertEquals(75 * 60L, JournalData.days.getValue(LocalDate.of(2026, 12, 22)).seconds)
         assertEquals(null, JournalData.days[today])
-        assertEquals(listOf(105 * 60L, 75 * 60L, 0L), StatsStories.lastDays(HomeStore.sessions, 3, today, zone).map { it.second })
         assertEquals(setOf(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 22)), JournalDays.byDay(HomeStore.sessions, zone).keys)
     }
 
@@ -92,9 +122,28 @@ class PlayTotalsTest {
     @Test fun aSittingStillOpen() {
         Store.update(kite.key) { Sessions.opened(it, at(23, 9)) }
         allSay(180 * 60L)
-        assertEquals("last played follows the start", at(23, 9), PlayFacts.lastPlayed(Libraries.games.first { it.key == kite.key }))
+        assertEquals("last played follows the start", at(23, 9), lastPlayed(kite))
         played(kite, at(23, 9), 30)
         allSay(210 * 60L)
+    }
+
+    private fun lastPlayed(g: Game) = PlayFacts.lastPlayed(Libraries.games.first { it.key == g.key })
+    private fun open(g: Game, start: Long) { Store.update(g.key) { Sessions.opened(it, start) }; HomeStore.start(g.key, start) }
+
+    /** Picked up again two hours after the sitting before: last played is now, not then, also once Tandem starts anew. */
+    @Test fun anOpenSittingSoonAfterTheLast() {
+        assertEquals("the sitting over midnight, by its start", at(22, 23, 30), lastPlayed(coral))
+        open(coral, at(23, 3))
+        assertEquals(at(23, 3), lastPlayed(coral))
+        HomeStore.flush(); HomeStore.reload()
+        assertEquals("read back", at(23, 3), lastPlayed(coral))
+        allSay(180 * 60L)
+        played(coral, at(23, 3), 20)
+        assertEquals("ended", at(23, 3), lastPlayed(coral))
+        HomeStore.editSessions { l -> l.filterNot { it.k == coral.key && it.s == at(23, 3) } }
+        assertEquals("deleted by hand: the one before", at(22, 23, 30), lastPlayed(coral))
+        open(coral, at(23, 8)); open(owl, at(23, 9))
+        assertEquals("another game started since", at(23, 9), lastPlayed(owl))
     }
 
     /** Time brought from another frontend: in the whole, and in no session. */
@@ -108,5 +157,17 @@ class PlayTotalsTest {
         Store.update(gone.key) { GameMeta(title = "Brick Harbor") }
         played(gone, at(21, 9), 121)
         allSay(301 * 60L)
+    }
+
+    /** Deleted with its history kept, a game takes nothing with it: not the time it was brought from elsewhere with either. */
+    @Test fun aDeletedGameKeepsTheTimeItCameWith() {
+        Store.update(coral.key) { it.copy(playSeconds = it.playSeconds + 121 * 60) }
+        Store.update(kite.key) { it.copy(playSeconds = 50 * 60, playCount = 3) } // brought in, never played here
+        allSay(351 * 60L, inSessions = 180 * 60L)
+        DeleteGame.forget(coral, keepStats = true); DeleteGame.forget(kite, keepStats = true)
+        allSay(351 * 60L, inSessions = 180 * 60L)
+        // Deleted with its history, it is gone from all of them.
+        DeleteGame.forget(owl, keepStats = false)
+        allSay(311 * 60L, inSessions = 140 * 60L)
     }
 }

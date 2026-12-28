@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.travels
 import io.github.zahakj.tandem.Privacy
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -66,10 +67,10 @@ import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, onShown: (() -> Unit)? = null) {
     val art = Libraries.of(game)?.box(game)
-    Box(modifier.fillMaxSize()) {
-        GameCover(game, fill = fill, only = only, least = least)
+    Box(modifier.travels("g:${game.key}", game = true).fillMaxSize()) {
+        GameCover(game, fill = fill, only = only, least = least, still = still, onShown = onShown)
         // The icon out of the game's own file has no title on it, as box art has.
         if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(game)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.

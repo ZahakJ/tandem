@@ -13,8 +13,8 @@
     <string name="menus_game_play">العب</string>
     <string name="menus_game_unfavorite">أزل من المفضّلة</string>
     <string name="menus_game_favorite">أضف إلى المفضّلة</string>
-    <string name="menus_game_upnext_remove">أزل من «على الدور»</string>
-    <string name="menus_game_upnext_add">أضف إلى «على الدور»</string>
+    <string name="menus_game_upnext_remove">أزلها من قائمتك</string>
+    <string name="menus_game_upnext_add">أضفها إلى قائمتك</string>
     <string name="menus_game_unpin_home">أزل من الرئيسية</string>
     <string name="menus_game_pin_home">ثبّت في الرئيسية</string>
     <string name="menus_game_native">ابنِ نسخة مُحسَّنة</string>
@@ -181,31 +181,6 @@
     <string name="menus_keyboard_paste">لصق</string>
     <string name="menus_keyboard_nothing_copied">لا شيء منسوخ بعد</string>
 
-    <string name="menus_time_short_under">أقل من 1\u00A0د</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="zero">%1$d\u00A0د</item>
-        <item quantity="one">%1$d\u00A0د</item>
-        <item quantity="two">%1$d\u00A0د</item>
-        <item quantity="few">%1$d\u00A0د</item>
-        <item quantity="many">%1$d\u00A0د</item>
-        <item quantity="other">%1$d\u00A0د</item>
-    </plurals>
-    <plurals name="menus_time_short_hours">
-        <item quantity="zero">%1$d\u00A0س %2$d\u00A0د</item>
-        <item quantity="one">%1$d\u00A0س %2$d\u00A0د</item>
-        <item quantity="two">%1$d\u00A0س %2$d\u00A0د</item>
-        <item quantity="few">%1$d\u00A0س %2$d\u00A0د</item>
-        <item quantity="many">%1$d\u00A0س %2$d\u00A0د</item>
-        <item quantity="other">%1$d\u00A0س %2$d\u00A0د</item>
-    </plurals>
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="zero">%1$d\u00A0س</item>
-        <item quantity="one">%1$d\u00A0س</item>
-        <item quantity="two">%1$d\u00A0س</item>
-        <item quantity="few">%1$d\u00A0س</item>
-        <item quantity="many">%1$d\u00A0س</item>
-        <item quantity="other">%1$d\u00A0س</item>
-    </plurals>
     <string name="menus_time_long_under">أقل من دقيقة</string>
     <plurals name="menus_time_long_minutes">
         <item quantity="zero">%1$d دقيقة</item>

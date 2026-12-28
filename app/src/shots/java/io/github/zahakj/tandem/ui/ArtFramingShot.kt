@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -30,6 +33,8 @@ import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.ArtFrame
 import io.github.zahakj.tandem.data.ArtScreen
 import io.github.zahakj.tandem.data.IconGridStore
@@ -317,10 +322,19 @@ class ArtFramingShot {
         assertNull("and offers nothing", ArtFraming.offered)
     }
 
-    private fun chips() = rule.onAllNodesWithTag("adjust-chip", useUnmergedTree = true).fetchSemanticsNodes().size
-    private fun tapChip() { rule.onNodeWithTag("adjust-chip", useUnmergedTree = true).performTouchInput { click() }; settle(2500) }
+    /** Where "R2 Adjust" is said: on the picture with [one] screen, with two in the lower one's row and nowhere else. */
+    private fun offers(one: Boolean): List<Int> {
+        if (one) return rule.onAllNodesWithTag("adjust-chip", useUnmergedTree = true).fetchSemanticsNodes().indices.toList()
+        assertEquals("no chip on the picture too", 0, rule.onAllNodesWithTag("adjust-chip", useUnmergedTree = true).fetchSemanticsNodes().size)
+        val said = rule.onAllNodes(adjusts, useUnmergedTree = true).fetchSemanticsNodes()
+        return said.indices.filter { said[it].layoutInfo.isPlaced }.onEach { assertTrue("said on the lower screen", said[it].boundsInRoot.left >= 960f) }
+    }
+    private val adjusts get() = hasText(Tx.s(R.string.frame_adjust)) and hasAnyAncestor(hasTestTag("button-hint"))
+    private fun tapOffer(one: Boolean) {
+        (if (one) rule.onNodeWithTag("adjust-chip", useUnmergedTree = true) else rule.onAllNodes(adjusts, useUnmergedTree = true)[offers(false).single()]).performTouchInput { click() }; settle(2500)
+    }
 
-    /** "R2 Adjust" on the big preview and on the highlighted wallpaper: a finger opens it, and it is there only when R2 does something. */
+    /** "R2 Adjust" for the big preview and for the highlighted wallpaper: a finger opens it, and it is there only when R2 does something. */
     private fun plain(lang: String, one: Boolean) {
         ScreenRoles.hasBottom = !one
         try {
@@ -329,8 +343,8 @@ class ArtFramingShot {
             for (s in if (one) listOf(ArtScreen.Top) else ArtScreen.entries) {
                 rule.runOnUiThread { GameEditor.edit(game); GameEditor.section = GameEditSection.Art; ScreenArtUi.openScreen(game, s) }; settle(3000)
                 picture("chip-${s.name.lowercase()}-$n")
-                assertEquals("on the preview", 1, chips())
-                tapChip()
+                assertEquals("on the preview", 1, offers(one).size)
+                tapOffer(one)
                 assertTrue("a finger opens it", ArtFraming.open)
                 rule.runOnUiThread { ArtFraming.cancel() }; settle(800)
                 rule.runOnUiThread { GameEditor.close() }; settle(800)
@@ -348,8 +362,8 @@ class ArtFramingShot {
             rule.runOnUiThread { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }; settle(1500)
             rule.runOnUiThread { ChoicePicker.open(row!!) }; settle(2500)
             picture("chip-walls-$n")
-            assertEquals("on the highlighted wallpaper alone", 1, chips())
-            tapChip()
+            assertEquals("on the highlighted wallpaper alone", 1, offers(one).size)
+            tapOffer(one)
             assertTrue("a finger opens it, and doesn't choose the card", ArtFraming.open && ChoicePicker.row != null)
             rule.runOnUiThread { ArtFraming.cancel(); ChoicePicker.close() }; settle(1000)
             Store.updateSettings { it.copy(look = it.look.copy(wallTop = "hero")) }; settle(1000)
@@ -359,7 +373,7 @@ class ArtFramingShot {
             rule.runOnUiThread { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }; settle(1500)
             rule.runOnUiThread { ChoicePicker.open(drawn) }; settle(2000)
             picture("chip-drawn-$n")
-            assertEquals("nothing to adjust, nothing said", 0, chips()); assertNull(ArtFraming.offered)
+            assertEquals("nothing to adjust, nothing said", 0, offers(one).size); assertNull(ArtFraming.offered)
             rule.runOnUiThread { ChoicePicker.close() }; settle(500)
         } finally {
             ScreenRoles.hasBottom = true
@@ -372,6 +386,23 @@ class ArtFramingShot {
     @Test fun plainArabic() = plain("ar", one = false)
     @Test fun plainOneScreen() = plain("en", one = true)
     @Test fun plainOneScreenArabic() = plain("ar", one = true)
+
+    /** Screens swapped: said once then too, wherever it stands. */
+    @Test fun plainSwapped() {
+        ScreenRoles.bottomShowing = true
+        try {
+            start("en", swapped = true)
+            for (s in ArtScreen.entries) {
+                rule.runOnUiThread { GameEditor.edit(game); GameEditor.section = GameEditSection.Art; ScreenArtUi.openScreen(game, s) }; settle(3000)
+                picture("chip-swapped-${s.name.lowercase()}")
+                assertEquals("${s.name}, swapped", 1, rule.onAllNodes(adjusts, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced })
+                rule.runOnUiThread { GameEditor.close() }; settle(800)
+            }
+        } finally {
+            ScreenRoles.bottomShowing = false
+            Store.updateSettings { it.copy(look = it.look.copy(swapScreens = false)) }
+        }
+    }
 
     /** Screens swapped: each screen's frame stays with the screen, whichever of the two shows the library. */
     @Test fun swapped() {

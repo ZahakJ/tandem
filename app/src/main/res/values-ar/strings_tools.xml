@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tab">الأدوات</string>
+    <string name="tools_change">غيّر التخطيط</string>
+    <string name="tools_draft">مسودة</string>
+    <string name="tools_as_it_was">كما كان</string>
+    <string name="tools_layout">التخطيط</string>
+    <string name="tools_layout_windows">ثلاث نوافذ</string>
+    <string name="tools_layout_one">واحدة تلو الأخرى</string>
+    <string name="tools_lengths">المدد</string>
+    <string name="tools_lengths_evening">20 دقيقة، ساعة إلى ساعتين، السهرة</string>
+    <string name="tools_lengths_short">10 دقائق، 30 دقيقة، ساعة</string>
+    <string name="tools_reasons">الأسباب</string>
+    <string name="tools_shown">ظاهرة</string>
+    <string name="tools_hidden">مخفية</string>
+    <string name="tools_from">الاقتراحات من</string>
+    <string name="tools_from_all">كل الألعاب</string>
+    <string name="tools_from_started">بدأتها</string>
+    <string name="tools_from_fresh">لم تبدأها</string>
+    <string name="tools_row">تخطيط «لعبتك التالية»</string>
+    <string name="tools_row_help">تخطيط صفحة «لعبتك التالية».</string>
+    <string name="tools_look_has">تخطيطات الأدوات</string>
+    <string name="tools_look_ask">هل تريد استخدام تخطيطات أدواته أيضًا؟</string>
+    <string name="tools_look_yes">استخدم تخطيطات الأدوات</string>
+    <string name="tools_look_no">الإطلالة فقط</string>
+    <string name="tools_look_left">متروك لعدم وجوده في هذا الإصدار: %1$s</string>
+    <string name="tools_layout_month">الشهر</string>
+    <string name="tools_layout_day">اليوم</string>
+    <string name="tools_layout_played">أيام اللعب</string>
+    <string name="tools_day_shows">يعرض اليوم</string>
+    <string name="tools_day_main">اللعبة الرئيسية</string>
+    <string name="tools_day_every">كل الألعاب</string>
+    <string name="tools_note_marks">علامات الملاحظات</string>
+    <string name="tools_week">بداية الأسبوع</string>
+    <string name="tools_week_region">حسب المنطقة</string>
+    <string name="tools_layout_range">سلسلة الجبال</string>
+    <string name="tools_layout_hills">التلال</string>
+    <string name="tools_layout_hours">الساعات</string>
+    <string name="tools_opens">تفتح على</string>
+    <string name="tools_before">المدة السابقة</string>
+</resources>

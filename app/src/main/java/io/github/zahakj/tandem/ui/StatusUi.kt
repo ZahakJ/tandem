@@ -100,7 +100,7 @@ object StatusUi {
         val s = g.meta.shownStatus
         return MenuAction(
             "status", Tx.s(R.string.screens_status), Glyph.Trophy, s?.color ?: Palette.Sky, value = s?.chip ?: Tx.s(R.string.screens_status_none),
-            help = Tx.s(R.string.screens_status_help),
+            help = Tx.s(R.string.screens_status_help), opens = true,
         ) { open() }
     }
 
@@ -149,7 +149,7 @@ fun playProgress(m: io.github.zahakj.tandem.data.GameMeta): String? {
     if (m.playSeconds < 60) return null
     val s = m.playStatus
     val main = m.timeToBeat?.main?.takeIf { it > 0 && s != GameStatus.Endless && s?.beaten != true }
-    val played = formatPlayTime(m.playSeconds)
+    val played = formatPlayLong(m.playSeconds)
     return main?.let { Tx.s(R.string.screens_status_progress, played, io.github.zahakj.tandem.data.TimeToBeat.hours(it)) } ?: played
 }
 

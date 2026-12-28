@@ -60,7 +60,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /*
  * Editing play sessions from the Journal: Y on a session opens its menu (edit length, change
@@ -167,8 +166,8 @@ internal fun SessionArt(key: String, game: Game?) {
 
 private val zone: ZoneId get() = ZoneId.systemDefault()
 private fun at(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(zone)
-// Made when used, in the language of the moment.
-private val timeFormat get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Lang.locale)
+/** The time of day as the handheld writes it, 12 or 24 hours. */
+private fun ZonedDateTime.clock(): String = Tx.time(java.util.Date(toInstant().toEpochMilli()))
 
 /** The session popups, drawn over the Journal. */
 @Composable
@@ -188,7 +187,7 @@ private fun SessionHeader(s: PlaySession, game: Game?) {
             // A second calendar's date on a smaller line of its own: the first is full with the time and length.
             val (day, day2) = Dates.lines(s.s, DateKind.SessionDay)
             Text(
-                Tx.s(R.string.stats_session_header, day, at(s.s).format(timeFormat), formatPlayLong(s.d)),
+                Tx.s(R.string.stats_session_header, day, at(s.s).clock(), formatPlayLong(s.d)),
                 style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (day2 != null) Text(day2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -220,7 +219,7 @@ private fun SessionMenu() {
                 MenuRow(Tx.s(R.string.stats_session_edit_length), formatPlayLong(cur.d), "length", r, target, Palette.Mint) {
                     PlaySessions.menuFor = null; FocusMemory.forget(LENGTH); PlaySessions.lengthFor = cur
                 }
-                MenuRow(Tx.s(R.string.stats_session_change_date), Tx.s(R.string.stats_session_when, Dates.main(cur.s, DateKind.DayMonth), at(cur.s).format(timeFormat)), "date", r, target, Palette.Sky) {
+                MenuRow(Tx.s(R.string.stats_session_change_date), Tx.s(R.string.stats_session_when, Dates.main(cur.s, DateKind.DayMonth), at(cur.s).clock()), "date", r, target, Palette.Sky) {
                     PlaySessions.menuFor = null; FocusMemory.forget(DATE); PlaySessions.dateFor = cur
                 }
                 if (merge != null) MenuRow(Tx.s(R.string.stats_session_merge), Tx.s(R.string.stats_session_merge_adds, formatPlayLong(merge.d)), "merge", r, target, Palette.Butter) {
@@ -234,7 +233,7 @@ private fun SessionMenu() {
                     PlaySessions.close()
                 }
             }
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                 ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
             }
@@ -271,11 +270,11 @@ private fun LengthEditor() {
             StepCard(Tx.s(R.string.stats_session_length), formatPlayLong(seconds), Palette.Mint, Modifier.takesFocus(LENGTH, "value", target == "value"), { step(it) }) {
                 ValueTrack(lengthFraction(seconds), Palette.Mint, start = Tx.s(R.string.stats_session_one_min), end = Tx.s(R.string.stats_session_one_day))
             }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(8.dp, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("◀▶", Tx.s(R.string.stats_session_one_min))
-                ButtonHint("L1", "")
-                ButtonHint("R1", Tx.s(R.string.stats_session_ten_min))
+                PairHint("L1", "R1", Tx.s(R.string.stats_session_ten_min), Palette.Text)
+                // Cancel is on the card; the lower screen says its button too.
+                if (!hintsHere()) ButtonHint("B", Tx.s(R.string.stats_session_cancel), Palette.Lavender)
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
                 PillButton(Tx.s(R.string.stats_session_cancel), Palette.Lavender, Modifier.takesFocus(LENGTH, "cancel", target == "cancel")) { PlaySessions.close() }
@@ -331,21 +330,22 @@ private fun DateEditor() {
                     if (day2 != null) Text(day2, Modifier.fillMaxWidth().padding(bottom = 4.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     WeekStrip(t, Palette.Sky)
                 }
-                StepCard(Tx.s(R.string.stats_session_time), t.format(timeFormat), Palette.Mint, Modifier.takesFocus(DATE, "time", target == "time"), { step("time", it, false) }, { row = "time" }) {
+                StepCard(Tx.s(R.string.stats_session_time), t.clock(), Palette.Mint, Modifier.takesFocus(DATE, "time", target == "time"), { step("time", it, false) }, { row = "time" }) {
                     ValueTrack((t.hour * 60 + t.minute) / 1440f, Palette.Mint, start = Tx.s(R.string.stats_session_midnight), end = Tx.s(R.string.stats_session_midnight))
                 }
             }
-            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(0.dp, Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("◀▶", Tx.s(R.string.stats_session_change))
-                ButtonHint("L1", "")
-                ButtonHint("R1", if (row == "day") Tx.s(R.string.stats_session_a_week) else Tx.s(R.string.stats_session_an_hour))
+                PairHint("L1", "R1", if (row == "day") Tx.s(R.string.stats_session_a_week) else Tx.s(R.string.stats_session_an_hour), Palette.Text)
+                // Cancel is on the card; the lower screen says its button too.
+                if (!hintsHere()) ButtonHint("B", Tx.s(R.string.stats_session_cancel), Palette.Lavender)
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
                 PillButton(Tx.s(R.string.stats_session_cancel), Palette.Lavender, Modifier.takesFocus(DATE, "cancel", target == "cancel")) { PlaySessions.close() }
                 PillButton(Tx.s(R.string.stats_session_save), Palette.Mint, Modifier.takesFocus(DATE, "save", target == "save")) {
                     if (start != cur.s) {
                         PlaySessions.moveTo(cur, start)
-                        Toasts.show(Tx.s(R.string.stats_session_moved, Dates.text(start, DateKind.SessionDay), at(start).format(timeFormat)))
+                        Toasts.show(Tx.s(R.string.stats_session_moved, Dates.text(start, DateKind.SessionDay), at(start).clock()))
                     }
                     PlaySessions.close()
                 }
@@ -367,13 +367,13 @@ private fun StepCard(label: String, value: String, color: Color, modifier: Modif
             if (e.type == KeyEventType.KeyDown) onStep(d)
             true
         },
-        glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus, onClick = {},
+        glow = color, shape = ButtonShape, lifts = false, onFocus = onFocus, onClick = {},
     ) { focused ->
         Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("‹", Modifier.clickable { onStep(-1) }.padding(horizontal = 10.dp), style = MaterialTheme.typography.titleLarge, color = if (focused) color else Palette.Muted)
-                Text(value, Modifier.width(170.dp), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                Box(Modifier.width(170.dp), contentAlignment = Alignment.Center) { OneLine(value, MaterialTheme.typography.titleMedium, color = color, textAlign = TextAlign.Center) }
                 Text("›", Modifier.clickable { onStep(1) }.padding(horizontal = 10.dp), style = MaterialTheme.typography.titleLarge, color = if (focused) color else Palette.Muted)
             }
             Spacer(Modifier.height(6.dp))

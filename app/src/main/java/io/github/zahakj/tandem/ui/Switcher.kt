@@ -179,7 +179,7 @@ private fun RunningGame.detail(): String {
     val played = RunningGames.sessionSeconds(this)
     return when {
         g == null -> Tx.s(if (game == null) R.string.home_running_outside else R.string.home_running_running)
-        played != null && played > 0 -> Tx.s(R.string.home_running_played, g.platform.shortName, formatPlayTime(played))
+        played != null && played > 0 -> Tx.s(R.string.home_running_played, g.platform.shortName, formatPlayLong(played))
         else -> Tx.s(R.string.home_running_app, g.platform.shortName, appName)
     }
 }
@@ -304,7 +304,7 @@ fun GameSwitcher() {
                 if (showing) { LiveDot(size = 10.dp); Spacer(Modifier.width(12.dp)) }
                 Text(Tx.s(R.string.home_running_title), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
                 Spacer(Modifier.width(10.dp))
-                if (showing) Pill(Tx.p(R.plurals.home_running_open, list.size), Palette.Mint)
+                if (showing) Text(Tx.p(R.plurals.home_running_open, list.size), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
                 Spacer(Modifier.weight(1f))
                 // Close all is an action of the panel, in its header, not a tile in the row of games. Up reaches it.
                 if (showing) CloseAllButton(
@@ -389,7 +389,7 @@ private fun CloseAllButton(armed: Boolean, modifier: Modifier, onClick: () -> Un
     FocusCard(
         modifier.height(36.dp),
         glow = peach,
-        shape = RoundedCornerShape(50),
+        shape = ButtonShape,
         lifts = false,
         onFocus = { Panels.focusedRunning = null },
         onClick = onClick,
@@ -631,7 +631,7 @@ fun NowPlayingBanner(modifier: Modifier = Modifier) {
         val game = shown.game ?: return@AnimatedVisibility
         Row(
             // The running game's own colour, deepened, not a dark band.
-            Modifier.padding(NowPlayingBannerMargin).clip(RoundedCornerShape(50)).background(androidx.compose.ui.graphics.lerp(Palette.forName(game.platform.id), Palette.NightDeep, 0.78f).copy(alpha = 0.92f))
+            Modifier.padding(NowPlayingBannerMargin).clip(BarShape).background(androidx.compose.ui.graphics.lerp(Palette.forName(game.platform.id), Palette.NightDeep, 0.78f).copy(alpha = 0.92f))
                 .swallowTaps { Host.activity?.let { RunningGames.resume(it, shown) } }
                 .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -688,7 +688,6 @@ private fun TopChip(label: String, color: Color, live: Boolean = false, onClick:
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val mine = remember { booleanArrayOf(false) }
-    val job = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val chip = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.DisposableEffect(Unit) {
         TopBarFocus.chip(chip, true)
@@ -701,16 +700,11 @@ private fun TopChip(label: String, color: Color, live: Boolean = false, onClick:
             .onFocusChanged { if (it.hasFocus != mine[0]) { mine[0] = it.hasFocus; TopBarFocus.hold(mine, it.hasFocus) } }
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionDown) return@onPreviewKeyEvent false
-                // On the release, so the page that takes the focus never gets half a key press (Spotlight's rail
-                // moved on the release it was handed); a press whose release never comes here still goes down.
-                when (e.type) {
-                    KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) { job[0]?.cancel(); job[0] = scope.launch { kotlinx.coroutines.delay(300); TopBarFocus.down(focus, view.rootView) } }
-                    KeyEventType.KeyUp -> { job[0]?.cancel(); job[0] = null; scope.launch { TopBarFocus.down(focus, view.rootView) } }
-                }
+                if (e.type == KeyEventType.KeyDown && TopBarFocus.press.leaves(e.nativeKeyEvent.repeatCount)) scope.launch { TopBarFocus.down(focus, view.rootView) }
                 true
             },
         glow = color,
-        shape = RoundedCornerShape(50),
+        shape = ButtonShape,
         // Held like a screen's item, so the page under it doesn't take the focus back when it changes (the games view
         // switched from here), until Down hands it back.
         onFocus = { Selection.current = Selected.Home; FocusMemory.hold(Nav.route.key, "topbar", true) },

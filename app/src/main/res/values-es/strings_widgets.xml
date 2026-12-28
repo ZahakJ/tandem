@@ -32,8 +32,8 @@
     <string name="widgets_achievements_needs">Primero inicia sesión en RetroAchievements en Ajustes</string>
     <string name="widgets_pip">Pip</string>
     <string name="widgets_pip_blurb">Tu pequeño compañero. Pip se fija en la hora y en tu racha.</string>
-    <string name="widgets_upnext">A continuación</string>
-    <string name="widgets_upnext_blurb">Tu lista de juegos para jugar después. Y sobre cualquier juego › Agregar a A continuación.</string>
+    <string name="widgets_upnext">Tu lista</string>
+    <string name="widgets_upnext_blurb">Tus próximos juegos, en tu orden.</string>
     <string name="widgets_sysmon">Monitor del sistema</string>
     <string name="widgets_sysmon_blurb">Memoria libre, temperatura de la CPU (cuando Android la comparte) y tiempo encendido. A abre Sistema › Memoria.</string>
     <string name="widgets_apps">Accesos a apps</string>
@@ -91,12 +91,12 @@
     <string name="widgets_act_choose_dock">Elegir apps del dock</string>
     <string name="widgets_move_hint">Muévelo con la cruceta y presiona A</string>
     <string name="widgets_moved">Movido ✓</string>
-    <string name="widgets_upnext_removed">Quitado de A continuación</string>
-    <string name="widgets_upnext_added">Agregado a A continuación ✓</string>
-    <string name="widgets_upnext_ask">Agregar a A continuación: un juego o una nota</string>
+    <string name="widgets_upnext_removed">Quitado de tu lista</string>
+    <string name="widgets_upnext_added">Agregado a tu lista ✓</string>
+    <string name="widgets_upnext_ask">Agregar a tu lista: un juego o una nota</string>
     <string name="widgets_upnext_already">%1$s ya está en la lista</string>
     <string name="widgets_upnext_added_game">%1$s agregado ✓</string>
-    <string name="widgets_upnext_added_note">Nota agregada a A continuación ✓</string>
+    <string name="widgets_upnext_added_note">Nota agregada a tu lista ✓</string>
     <string name="widgets_upnext_edit_note">Editar nota (vacía la quita)</string>
     <string name="widgets_title">Widgets</string>
     <string name="widgets_settings">Widgets</string>
@@ -153,7 +153,7 @@
     <string name="widgets_np_resume">▶ Continuar</string>
     <string name="widgets_np_paused_in">● EN PAUSA EN %1$s</string>
     <string name="widgets_np_more">+%1$d más</string>
-    <string name="widgets_strip_add_upnext">Agregar a A continuación</string>
+    <string name="widgets_strip_add_upnext">Agregar a tu lista</string>
     <string name="widgets_strip_add_first">+ Agrega tu primer juego</string>
     <string name="widgets_strip_add">+ Agregar</string>
     <string name="widgets_continue_empty">Nada jugado todavía</string>
@@ -163,8 +163,8 @@
     <string name="widgets_recent_new">Nuevo</string>
     <string name="widgets_no_games">Aún no hay juegos</string>
     <string name="widgets_recent_empty_detail">Elige tu carpeta de juegos en Ajustes › Biblioteca y arte › Carpetas de juegos</string>
-    <string name="widgets_upnext_empty">Nada a continuación</string>
-    <string name="widgets_upnext_empty_detail">Y sobre un juego › Agregar a A continuación</string>
+    <string name="widgets_upnext_empty">Nada en tu lista</string>
+    <string name="widgets_upnext_empty_detail">Y sobre un juego › Agregar a tu lista</string>
     <string name="widgets_random_none">Todavía no hay de dónde elegir</string>
     <string name="widgets_random_nothing">No hay de dónde elegir</string>
     <string name="widgets_random_how_about">🎲 ¿Qué tal…</string>

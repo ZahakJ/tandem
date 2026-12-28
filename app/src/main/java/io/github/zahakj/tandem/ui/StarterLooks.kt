@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -125,22 +126,21 @@ internal fun Look.withArt(artSet: String?, iconStyle: String?): Look = when {
 
 /** A look of Tandem's own as a card in Get a look: its live miniature, its name, and a dot while it is worn. */
 @Composable
-fun StarterCard(s: StarterLook, focus: Modifier, onFocus: () -> Unit) {
+fun StarterCard(s: StarterLook, focus: Modifier, shape: Float = 16f / 9f, onFocus: () -> Unit) {
     val now = Store.allSettings.look
     val spec = s.spec(now)
     val worn = StarterLooks.wearing == s.id
     FocusCard(Modifier.fillMaxWidth().then(focus), glow = spec.accent, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = { StarterLooks.press(s) }) { focused ->
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
-            ThemeMiniature(s.change(now), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), moving = focused, tile = 34.dp, spec = spec)
+            ThemeMiniature(s.change(now), Modifier.fillMaxWidth().aspectRatio(shape).clip(RoundedCornerShape(12.dp)), moving = focused, tile = 34.dp, spec = spec)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (worn) Box(Modifier.size(9.dp).clip(CircleShape).background(spec.accent))
             }
-            Text(
-                Tx.s(if (worn) R.string.discover_starter_worn else R.string.discover_starter_kind),
-                Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelMedium, color = if (worn) Palette.textOn(spec.accent) else Palette.Muted, maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            OneLine(
+                Tx.s(if (worn) R.string.discover_starter_worn else R.string.discover_starter_kind), MaterialTheme.typography.labelMedium,
+                Modifier.padding(horizontal = 4.dp), if (worn) Palette.textOn(spec.accent) else Palette.Muted,
             )
         }
     }
@@ -152,12 +152,17 @@ fun StarterDetails(s: StarterLook) {
     val now = Store.allSettings.look
     val spec = s.spec(now)
     Column(Modifier.fillMaxSize()) {
-        ThemeMiniature(s.change(now), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 52.dp, spec = spec)
+        // The words have their room first: on a low screen the picture is flatter rather than their last line cut.
+        BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+            ThemeMiniature(s.change(now), Modifier.fillMaxWidth().height(minOf(maxWidth * 9 / 16, maxHeight)).clip(RoundedCornerShape(16.dp)), moving = true, tile = if (oneNarrow) 38.dp else 52.dp, spec = spec)
+        }
         Spacer(Modifier.height(12.dp))
         Text(s.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(Tx.s(R.string.discover_starter_kind), style = MaterialTheme.typography.titleSmall, color = Palette.textOn(spec.accent, Palette.Card.copy(alpha = 0.72f)), maxLines = 1)
         Spacer(Modifier.height(8.dp))
         Text(s.blurb, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+        // The narrowest screen has room for what it is; what A does is said at the foot.
+        if (oneNarrow) return@Column
         Spacer(Modifier.height(8.dp))
         Text(Tx.s(ScreenRoles.words(R.string.discover_starter_try, R.string.discover_starter_try_one)), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
     }

@@ -2,13 +2,11 @@
 <!-- Stats & trophies and the trophies themselves. Japanese. See docs/i18n/glossary-ja.md. -->
 <resources>
 
-    <string name="stats_overview_empty">何か遊んだら、ここで数えておきますね。記録はすべてこの端末の中だけです</string>
 
     <string name="stats_tile_streak">連続プレイ</string>
     <plurals name="stats_tile_streak_days">
         <item quantity="other">%1$d日</item>
     </plurals>
-    <string name="stats_tile_sessions">プレイ回数</string>
 
     <string name="stats_by_system">機種別</string>
 
@@ -29,9 +27,9 @@
     <string name="stats_export_saved">play-stats.csvとplay-sessions.csvをROMs/tandemに保存しました</string>
     <string name="stats_export_failed">ROMs/tandemに書きこめませんでした</string>
 
-    <string name="stats_library_empty">どのゲームでも Y › ステータス で積みゲーにしたり、クリア済みにしたりできます。ライブラリがここで自然と整理されていきます</string>
+    <string name="stats_library_none">ステータスのあるゲームはまだありません。</string>
+    <string name="stats_library_empty">ゲームの上で Y › ステータス を選ぶと、積みゲーやクリア済みにできます。</string>
     <string name="stats_library_playing_latest">最新：%1$s</string>
-    <string name="stats_library_shelf_beaten">クリア済みとコンプリート</string>
     <string name="stats_library_shelf_top">高評価のゲーム</string>
     <string name="stats_library_just_started">始めたばかり</string>
     <string name="stats_ago_today">今日</string>

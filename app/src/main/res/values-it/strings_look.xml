@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian (italiano, tu). Words and tone: docs/i18n/glossary-it.md. -->
+<resources>
+    <string name="look_row_marquee">Insegna</string>
+    <string name="look_row_panorama">Panorama</string>
+    <string name="look_row_name_help">L\'aspetto del nome dell\'icona scelta.</string>
+    <string name="look_row_name_at">Posizione del nome</string>
+    <string name="look_row_name_at_help">Dove stanno il nome e le sue informazioni.</string>
+    <string name="look_row_words">Nome e informazioni</string>
+    <string name="look_row_words_name">Nome</string>
+    <string name="look_row_above">Sopra le icone</string>
+    <string name="look_row_above_help">Scegli cosa appare sopra la fila.</string>
+    <string name="look_row_under">Sotto le icone</string>
+    <string name="look_row_under_help">Scegli cosa appare sotto la fila.</string>
+    <string name="look_row_banner">Banner di un gioco</string>
+    <string name="look_row_covers_help">La grandezza delle copertine dei giochi.</string>
+</resources>

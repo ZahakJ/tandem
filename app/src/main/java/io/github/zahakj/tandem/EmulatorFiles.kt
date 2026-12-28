@@ -9,8 +9,8 @@ import kotlinx.serialization.json.Json
 data class EmulatorFile(val version: String, val name: String, val url: String, val size: Long = 0, val sha256: String? = null)
 
 /**
- * Reads what GitHub and libretro's server answer, and picks the file for this handheld. An address is never taken as
- * it comes: only the emulator's own releases ([own]) and, from there, GitHub's file servers ([trusted]).
+ * Reads what GitHub, a maker's own server and libretro's answer, and picks the file for this handheld. An address is never taken as
+ * it comes: only the emulator's own releases ([own]) and, from there, the makers' file servers ([trusted]).
  */
 object EmulatorFiles {
     private const val LIBRETRO = "https://buildbot.libretro.com/stable/"
@@ -25,31 +25,62 @@ object EmulatorFiles {
     /** Where to ask what is newest, in turn: the latest release, then the last few, where the latest is for something else. */
     fun questions(from: EmulatorSource): List<String> = when {
         from.github != null -> "https://api.github.com/repos/${from.github}/releases".let { if (from.tag != null) listOf("$it/tags/${from.tag}") else listOf("$it/latest", "$it?per_page=15") }
+        from.forge != null -> "https://${from.forge.host}/api/v1/repos/${from.forge.repo}/releases".let { listOf("$it/latest", "$it?limit=15") }
+        from.site != null -> listOf(from.site.page)
         from.libretro != null -> listOf(LIBRETRO)
         else -> emptyList()
     }
 
     /** The host a file comes from, to show. */
-    fun site(from: EmulatorSource): String? = when { from.github != null -> "github.com"; from.libretro != null -> "libretro.com"; else -> null }
+    fun site(from: EmulatorSource): String? = when { from.github != null -> "github.com"; from.libretro != null -> "libretro.com"; from.forge != null -> from.forge.host; from.site != null -> java.net.URI(from.site.page).host.removePrefix("www.").removePrefix("downloads."); else -> null }
 
-    /** The newest finished release's file for [h] in [answer]; null when there is none. */
-    fun newest(from: EmulatorSource, answer: String, h: Handheld): EmulatorFile? = runCatching {
+    /** The newest finished release's file for [h] in [answer], which [at] gave; null when there is none. */
+    fun newest(from: EmulatorSource, answer: String, h: Handheld, at: String = ""): EmulatorFile? = runCatching {
         if (from.libretro != null) return@runCatching libretro(from, answer)
+        if (from.site != null) return@runCatching site(from, answer, h, at)
         val all = answer.trimStart().let { if (it.startsWith("[")) json.decodeFromString<List<Release>>(it) else listOf(json.decodeFromString<Release>(it)) }
         all.filter { !it.draft && !it.prerelease }.firstNotNullOfOrNull { r ->
             val a = pick(from, h) { p -> r.assets.firstOrNull { p.name.matches(it.name) && own(from, it.url) } } ?: return@firstNotNullOfOrNull null
             // A release that is always the newest build has no number: its day says which it is.
             val version = if (from.tag != null) r.published.orEmpty().take(10) else version(r.tag)
-            EmulatorFile(version, a.name, a.url, a.size.coerceAtLeast(0), a.digest?.removePrefix("sha256:")?.lowercase()?.takeIf { it.matches(SHA) })
+            // A server that says neither size nor checksum: the ones of the release that was looked at hold for that release.
+            val seen = if (from.forge != null && r.tag == from.checked) from.assets.firstOrNull { it.file == a.name } else null
+            EmulatorFile(version, a.name, a.url, a.size.coerceAtLeast(0).takeIf { it > 0 } ?: seen?.size ?: 0, a.digest?.removePrefix("sha256:")?.lowercase()?.takeIf { it.matches(SHA) } ?: seen?.sha256)
         }
     }.getOrNull()
+
+    /** Whole addresses of files a page names, and names alone, which lie beside a list. */
+    private val NAMED = Regex("""["'>]([^"'<>\s]+\.apk)(?=["'<])""")
+    private val FOLDER = Regex("""href="(\d+(?:\.\d+)+)/"""")
+
+    private fun site(from: EmulatorSource, page: String, h: Handheld, at: String): EmulatorFile? {
+        val home = from.site!!.files
+        val all = NAMED.findAll(page).map { it.groupValues[1] }.map { if ("/" in it) it else at + it }.filter { own(from, it) }.map { it to it.substring(home.length).split('/') }.filter { it.second.size == 2 }.toList()
+        return pick(from, h) { p ->
+            all.mapNotNull { (url, way) -> p.name.matchEntire(way[1])?.let { m -> EmulatorFile(version(way[0], m), way[1], url).let { f -> if (way[0] == from.checked && way[1] == p.file) f.copy(size = p.size, sha256 = p.sha256) else f } } }
+                .maxWithOrNull { a, b -> Releases.compare(a.version, b.version).takeIf { it != 0 } ?: a.version.compareTo(b.version) }
+        }
+    }
+
+    /** What the file's own name says ("scummvm-2026.4.1-…"), else its release's folder ("2_0_2"). */
+    private fun version(folder: String, name: MatchResult): String = name.groupValues.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: version(folder.replace('_', '.'))
+
+    /** What [question] leads to: [get] answers an address. A list of folders is asked once more. */
+    fun ask(from: EmulatorSource, question: String, h: Handheld, get: (String) -> String): EmulatorFile? {
+        val answer = get(question)
+        return newest(from, answer, h, question) ?: further(from, answer)?.let { newest(from, get(it), h, it) }
+    }
+
+    /** Where to look next when [answer] is a list of releases' folders and no files: into the newest. */
+    fun further(from: EmulatorSource, answer: String): String? =
+        if (from.site == null || from.site.page != from.site.files) null else FOLDER.findAll(answer).map { it.groupValues[1] }.maxWithOrNull(Releases::compare)?.let { "${from.site.files}$it/" }
 
     /** The release that was looked at when the list was made. */
     fun checked(from: EmulatorSource, h: Handheld): EmulatorFile? = when {
         from.checked == null -> null
         from.libretro != null -> EmulatorFile(from.checked, from.libretro, "$LIBRETRO${from.checked}/android/${from.libretro}", from.size)
         else -> pick(from, h) { it.takeIf { a -> a.file != null } }?.let { a ->
-            EmulatorFile(if (from.tag != null) "" else version(from.checked), a.file!!, "https://github.com/${from.github}/releases/download/${from.checked}/${a.file}", a.size, a.sha256)
+            EmulatorFile(if (from.tag != null) "" else if (from.site != null) version(from.checked, a.name.matchEntire(a.file!!)!!) else version(from.checked), a.file!!, "${home(from)}${from.checked}/${a.file}", a.size, a.sha256)
         }
     }
 
@@ -64,13 +95,19 @@ object EmulatorFiles {
 
     private fun version(tag: String): String = tag.trim().removePrefix("v")
 
-    fun own(from: EmulatorSource, url: String): Boolean = from.github != null && url.startsWith("https://github.com/${from.github}/releases/download/", ignoreCase = true) && ".." !in url
+    /** Where the files of its releases lie, a folder for each. */
+    private fun home(from: EmulatorSource): String? = from.github?.let { "https://github.com/$it/releases/download/" } ?: from.forge?.files ?: from.site?.files
+
+    fun own(from: EmulatorSource, url: String): Boolean = home(from)?.let { url.startsWith(it, ignoreCase = true) && ".." !in url } == true
+
+    /** The makers' servers besides GitHub's: named here, so the list of emulators can't add one. */
+    private val HOSTS = setOf("github.com", "api.github.com", "buildbot.libretro.com", "git.eden-emu.dev", "stable.eden-emu.dev", "dolphin-emu.org", "dl.dolphin-emu.org", "www.ppsspp.org", "downloads.scummvm.org", "easyrpg.org")
 
     /** Where a download may lead: https, at the makers' own hosts. */
     fun trusted(url: String): Boolean = runCatching {
         val u = java.net.URI(url)
         val host = u.host.orEmpty().lowercase()
-        u.scheme.equals("https", true) && u.userInfo == null && (host == "github.com" || host == "api.github.com" || host.endsWith(".githubusercontent.com") || host == "buildbot.libretro.com")
+        u.scheme.equals("https", true) && u.userInfo == null && (host in HOSTS || host.endsWith(".githubusercontent.com"))
     }.getOrDefault(false)
 
     private val SHA = Regex("[0-9a-f]{64}")

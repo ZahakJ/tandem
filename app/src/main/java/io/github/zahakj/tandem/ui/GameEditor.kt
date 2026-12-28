@@ -327,7 +327,7 @@ private fun ArtChooserPanel() {
                 if (screen == null) CHOOSER_KINDS.forEach { k ->
                     val on = k == kind
                     FocusCard(
-                        Modifier.padding(horizontal = 4.dp).height(34.dp), glow = Palette.Lavender, shape = RoundedCornerShape(17.dp),
+                        Modifier.padding(horizontal = 4.dp).height(34.dp), glow = Palette.Lavender, shape = ButtonShape,
                         onClick = { kind = k },
                     ) {
                         Box(Modifier.fillMaxHeight().background(if (on) Palette.Lavender else Palette.CardHigh).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
@@ -487,9 +487,8 @@ private fun ClearMediaPanel() {
     val scope = rememberCoroutineScope()
     OverlayPanel(info != null, onClose = { if (!busy) GameEditor.close() }) {
         val (n, bytes) = shown ?: return@OverlayPanel
-        Column(
-            Modifier.width(470.dp).background(Palette.Card, RoundedCornerShape(26.dp)).padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+        PopupWithHints(info != null, hints = { AskHints() }) { PanelSurface(Modifier.width(470.dp)) { Column(
+            Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Pip(64.dp, mood = 2)
             Text(Tx.s(R.string.library_clear_title), style = MaterialTheme.typography.titleLarge)
@@ -498,7 +497,7 @@ private fun ClearMediaPanel() {
                 style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(6.dp))
-            Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            RowButtons(Modifier.padding(top = 8.dp)) {
                 PillButton(Tx.s(R.string.library_clear_keep), Palette.Mint, Modifier.remembersFocus("clearmedia", "keep", true)) { if (!busy) GameEditor.close() }
                 HoldButton(Tx.s(if (busy) R.string.library_clear_clearing else R.string.library_clear_clear), Palette.Peach, Modifier.remembersFocus("clearmedia", "clear", false), hint = holdHint(Tx.s(R.string.library_clear_hold))) {
                     if (busy) return@HoldButton
@@ -512,6 +511,6 @@ private fun ClearMediaPanel() {
                     }
                 }
             }
-        }
+        } } }
     }
 }

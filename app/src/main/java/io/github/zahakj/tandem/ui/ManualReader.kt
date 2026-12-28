@@ -391,7 +391,7 @@ fun CompanionManualPanel(info: CompanionInfo) {
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val state = if (doc != null) remember(doc) { ReaderState(info.key, doc.pageCount) } else null
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TouchChip(Tx.s(R.string.screens_back_companion), Palette.Lavender) { CompanionManual.hide() }
+            TapButton(Tx.s(R.string.screens_back_companion)) { CompanionManual.hide() }
             Text(
                 (doc as? ManualDoc.Text)?.pages?.getOrNull(state?.page ?: 0)?.title ?: file?.name ?: Tx.s(R.string.apps_manual_title),
                 Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -400,7 +400,7 @@ fun CompanionManualPanel(info: CompanionInfo) {
                 val text = doc is ManualDoc.Text
                 val zoom = if (text) (if (state.zoomed) R.string.apps_manual_smaller else R.string.apps_manual_larger)
                 else (if (state.zoomed) R.string.apps_manual_fit_page else R.string.apps_manual_fit_width)
-                TouchChip(Tx.s(zoom), Palette.Mint) {
+                TapButton(Tx.s(zoom)) {
                     state.zoomed = !state.zoomed
                 }
             }
@@ -430,12 +430,4 @@ fun CompanionManualPanel(info: CompanionInfo) {
             )
         }
     }
-}
-
-@Composable
-private fun TouchChip(text: String, color: Color, onTap: () -> Unit) {
-    Box(
-        Modifier.height(40.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).clickable(onClick = onTap).padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1) }
 }

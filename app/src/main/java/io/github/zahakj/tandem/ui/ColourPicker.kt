@@ -281,19 +281,18 @@ fun ColourPickerOverlay() {
                         // The colour it was, small, then the one it would be, with its code.
                         Box(Modifier.size(42.dp).clip(CircleShape).background(a.start).border(1.dp, Palette.Text.copy(alpha = 0.18f), CircleShape))
                         Box(
-                            Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(c).border(1.dp, Palette.Text.copy(alpha = 0.18f), RoundedCornerShape(21.dp)),
+                            Modifier.weight(1f).height(42.dp).clip(ButtonShape).background(c).border(1.dp, Palette.Text.copy(alpha = 0.18f), ButtonShape),
                             contentAlignment = Alignment.Center,
                         ) { Text(c.toHex(), style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Ltr), color = readableOn(c), maxLines = 1) }
                     }
                     ButtonHint("X", Tx.s(R.string.look_colour_code), Palette.Butter, onClick = { ColourPicker.type() })
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            HintRow(0.dp, Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint, onClick = { ColourPicker.keep() })
                 ButtonHint("B", Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, onClick = { ColourPicker.cancel() })
                 Spacer(Modifier.weight(1f))
-                ButtonHint("L1", "", Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value - ColourMath.SHADE) })
-                ButtonHint("R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
+                PairHint("L1", "R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onA = { ColourPicker.shade(ColourPicker.value - ColourMath.SHADE) }, onB = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
             }
         }
         }
@@ -306,9 +305,8 @@ internal fun ColourHints() {
     ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint, onClick = { ColourPicker.keep() })
     ButtonHint("B", Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, onClick = { ColourPicker.cancel() })
     ButtonHint("X", Tx.s(R.string.look_colour_code), Palette.Butter, onClick = { ColourPicker.type() })
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        ButtonHint("L1", "", Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value - ColourMath.SHADE) })
-        ButtonHint("R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
+    HintRow(0.dp, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        PairHint("L1", "R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onA = { ColourPicker.shade(ColourPicker.value - ColourMath.SHADE) }, onB = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
     }
 }
 

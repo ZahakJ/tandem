@@ -11,7 +11,7 @@ default: <kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** put
 <kbd>L1</kbd> and <kbd>R1</kbd> switch between the three tabs: Memory, Storage and **Monitor**, [Tandem Monitor](monitor.md) (the real frame rate and what holds a game back). The bottom screen shows the highlighted app or file, or a
 breakdown of the whole tab; on Monitor, a live glance at free memory, the apps holding the most and free storage.
 
-System sees other apps through [Shizuku](resume.md), the same way Resume does. Without it, Memory shows only Tandem and
+System sees other apps through [device access](resume.md), the same way Resume does. Without it, Memory shows only Tandem and
 Storage can't measure apps and emulator data; both say so.
 
 ## Memory

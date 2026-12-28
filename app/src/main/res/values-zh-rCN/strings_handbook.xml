@@ -2,9 +2,6 @@
 <resources>
     <string name="handbook_title">玩家手册</string>
     <string name="handbook_blurb">Tandem 的完整指南，随手就能翻</string>
-    <plurals name="handbook_pages">
-        <item quantity="other">%1$d 页</item>
-    </plurals>
     <string name="handbook_search">搜索手册</string>
     <string name="handbook_search_none">还没有关于“%1$s”的内容，换个词试试。</string>
     <plurals name="handbook_hits">

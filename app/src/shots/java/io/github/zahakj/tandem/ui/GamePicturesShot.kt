@@ -24,13 +24,16 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.Platforms
+import io.github.zahakj.tandem.data.ArtHome
 import io.github.zahakj.tandem.data.ArtOrigin
 import io.github.zahakj.tandem.data.ArtScreen
 import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.IconGridStore
+import io.github.zahakj.tandem.data.Media
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.ScreenArt
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.inside.GamePictures
 import io.github.zahakj.tandem.inside.InsideGame
 import io.github.zahakj.tandem.inside.MadeUp
@@ -69,6 +72,8 @@ class GamePicturesShot {
         File(dir, "$save.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
+
+    private var artRow: SettingRow? = null
 
     private fun argb(c: Long) = c.toInt()
 
@@ -141,6 +146,7 @@ class GamePicturesShot {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(if (bottomAlone) 369f / 160f else 369f / 320f, 1f), LocalLibraryGuest provides true) {
+                artRow = ArtPlaceUi.placeRow()
                 if (bottomAlone) {
                     Themes.Driver()
                     SwapStage(ScreenSlot.Bottom) { TandemTheme { BottomContent() } }
@@ -248,4 +254,46 @@ class GamePicturesShot {
 
     @Test fun settingsEnglish() = settings("en")
     @Test fun settingsArabic() = settings("ar")
+
+    /** Save art to: the page with each choice, its picker, and what is asked when there is art to move. */
+    private fun artPlace(lang: String) {
+        val volume = ArtHome.volumeOf
+        start(lang, "grid")
+        look()
+        Media.init(ApplicationProvider.getApplicationContext())
+        val card = "/storage/1234-ABCD"
+        val cards = ArtPlaceUi.cards
+        ArtHome.volumeOf = { null }
+        ArtPlaceUi.cards = { listOf(File(card)) }
+        SystemPrefs.update { it.copy(roots = listOf("$card/Games"), artPlace = "", artPlaces = emptyList()) }
+        try {
+            FocusMemory.remember(Route.SettingsPage("library").key, rowKey("Artwork & accounts", "Save art to"))
+            rule.runOnUiThread { Nav.goNow(Route.SettingsPage("library")) }
+            settle(3000)
+            picture("artplace-1-roms-$lang")
+            rule.runOnUiThread { ChoicePicker.open(artRow!!) }
+            settle(2000)
+            picture("artplace-6-first-$lang")
+            rule.runOnUiThread { ChoicePicker.close() }
+            for (g in Libraries.games) Media.save(g, MediaKind.Box, MadeUp.png(256, 256, drawn(256, 256, 0xFF20A4F3, 0xFFFF3366)))
+            rule.runOnUiThread { ArtPlaceUi.choose("$card/Art") }
+            settle(3000)
+            picture("artplace-3-ask-$lang")
+            rule.runOnUiThread { Confirm.back() }
+            settle(1500)
+            picture("artplace-4-card-$lang")
+            rule.runOnUiThread { ArtPlaceUi.choose(ArtHome.WITH_GAMES) }
+            settle(2000)
+            rule.runOnUiThread { Confirm.close() }
+            settle(1500)
+            picture("artplace-5-games-$lang")
+            rule.runOnUiThread { ChoicePicker.open(artRow!!) }
+            settle(2000)
+            picture("artplace-2-picker-$lang")
+            rule.runOnUiThread { ChoicePicker.close() }
+        } finally { ArtHome.volumeOf = volume; ArtPlaceUi.cards = cards; SystemPrefs.update { it.copy(roots = emptyList(), artPlace = "", artPlaces = emptyList()) } }
+    }
+
+    @Test fun artPlaceEnglish() = artPlace("en")
+    @Test fun artPlaceArabic() = artPlace("ar")
 }

@@ -20,8 +20,8 @@
     <string name="menus_game_unfavorite">Retirer des favoris</string>
     <string name="menus_game_favorite">Ajouter aux favoris</string>
     <!-- Up next: the list of games to play next. -->
-    <string name="menus_game_upnext_remove">Retirer des prochains jeux</string>
-    <string name="menus_game_upnext_add">Ajouter aux prochains jeux</string>
+    <string name="menus_game_upnext_remove">Retirer de ta liste</string>
+    <string name="menus_game_upnext_add">Ajouter à ta liste</string>
     <!-- Home: the home screen's grid of tiles. -->
     <string name="menus_game_unpin_home">Retirer de l’accueil</string>
     <string name="menus_game_pin_home">Épingler à l’accueil</string>
@@ -207,21 +207,6 @@
     <string name="menus_keyboard_paste">Coller</string>
     <string name="menus_keyboard_nothing_copied">Rien à coller pour l’instant</string>
 
-    <!-- Play time, short, in pills and stats: "45m", "2h 5m". -->
-    <string name="menus_time_short_under">moins d’1 min</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="other">%1$d min</item>
-    </plurals>
-    <!-- %1$d hours and %2$d minutes. -->
-    <plurals name="menus_time_short_hours">
-        <item quantity="one">%1$d h %2$d</item>
-        <item quantity="other">%1$d h %2$d</item>
-    </plurals>
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="one">%1$d h</item>
-        <item quantity="other">%1$d h</item>
-    </plurals>
     <!-- Play time in words: "45 min", "2 h", "2 h 5 min". -->
     <string name="menus_time_long_under">moins d’une minute</string>
     <plurals name="menus_time_long_minutes">

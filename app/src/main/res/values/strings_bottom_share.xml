@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing what the bottom screen shows during a game (BottomShareScreens.kt).
+     Keys start with bottom_share_. Short: a label, at most one short sentence. -->
+<resources>
+    <!-- The Y menu's row, and the heading of the panel it opens. -->
+    <string name="bottom_share_title">Share</string>
+    <!-- The panel's two lists: what the file holds, and what never leaves the handheld. -->
+    <string name="bottom_share_in">Goes into the file</string>
+    <string name="bottom_share_out">Stays here</string>
+    <string name="bottom_share_out_short">Games, notes and accounts stay here</string>
+    <string name="bottom_share_out_games">Games and their names</string>
+    <string name="bottom_share_out_notes">Notes and play time</string>
+    <string name="bottom_share_out_apps">Apps on your buttons</string>
+    <string name="bottom_share_out_accounts">Accounts and keys</string>
+    <string name="bottom_share_out_device">Anything about this device</string>
+    <!-- One line each in the lists. %1$s is the look's name. -->
+    <string name="bottom_share_look">Look: %1$s</string>
+    <string name="bottom_share_ground">Background</string>
+    <plurals name="bottom_share_page">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="bottom_share_piece">
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
+    </plurals>
+    <plurals name="bottom_share_own">
+        <item quantity="one">%1$d of your own pieces</item>
+        <item quantity="other">%1$d of your own pieces</item>
+    </plurals>
+    <plurals name="bottom_share_picture">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="bottom_share_gif">
+        <item quantity="one">%1$d GIF</item>
+        <item quantity="other">%1$d GIFs</item>
+    </plurals>
+    <plurals name="bottom_share_move">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
+    <!-- The tiles: ways to send it, and how much goes. -->
+    <string name="bottom_share_save">Save</string>
+    <string name="bottom_share_save_as">Folder</string>
+    <string name="bottom_share_qr">QR code</string>
+    <string name="bottom_share_gallery">Gallery</string>
+    <string name="bottom_share_less">Only the look</string>
+    <string name="bottom_share_what">What goes</string>
+    <string name="bottom_share_scan">Scan with a phone camera to open this</string>
+    <!-- Under the picture. -->
+    <string name="bottom_share_card">Drawn by Tandem. Not a picture of your screen.</string>
+    <!-- What kind of thing it is, before its name. -->
+    <string name="bottom_share_kind_setup">Setup</string>
+    <string name="bottom_share_kind_look">Look</string>
+    <string name="bottom_share_kind_piece">Piece</string>
+    <string name="bottom_share_kind_move">Motion</string>
+    <string name="bottom_share_typed">Names and words you typed</string>
+    <string name="bottom_share_pages">Look at pages</string>
+    <string name="bottom_share_pages_at">%1$s of %2$d</string>
+    <plurals name="bottom_share_whole">
+        <item quantity="one">The whole GIF goes</item>
+        <item quantity="other">%1$d GIFs go whole</item>
+    </plurals>
+</resources>

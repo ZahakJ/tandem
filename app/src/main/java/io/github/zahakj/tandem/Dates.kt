@@ -47,7 +47,7 @@ class DateKind(
          */
         fun skeleton(skeleton: String, weekday: TextStyle?, year: Boolean, day: Boolean = true) =
             DateKind(weekday, if (year) YearShown.Always else YearShown.Never, day) {
-                java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Lang.locale, skeleton), Lang.locale)
+                java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Lang.regional, skeleton), Lang.regional)
                     .format(java.util.Date(it.toInstant().toEpochMilli()))
             }
 
@@ -67,6 +67,10 @@ class DateKind(
         val MonthYear = skeleton("yMMM", null, year = true, day = false)
         /** "21 November 2025": a day of another year on its Journal page. */
         val JournalDate = skeleton("dMMMMy", null, year = true)
+        /** "Thursday, December 24, 2025": a day of another year, over its sittings. */
+        val JournalDay = skeleton("EEEEdMMMMy", TextStyle.FULL, year = true)
+        /** "2026": the year under the month's name. */
+        val JournalYear = skeleton("y", null, year = true, day = false)
         /** "November 2026": the month over the Journal's calendar. */
         val JournalMonth = skeleton("yMMMM", null, year = true)
         /** "Sat 21 Nov": the clock widget. */

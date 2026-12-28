@@ -28,14 +28,13 @@ Any other emulator or build works too, once Tandem knows how to start it: see [S
 
 ## Install Tandem
 
-Install the APK from [GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest) or through Obtainium, open it, and go through the two [first-launch steps](getting-started.md#first-launch).
+Install the APK from [GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest) or through Obtainium, open it, and answer the few [first-launch questions](getting-started.md#first-launch).
 
 ## The bottom screen
 
 Tandem draws on both screens: the library on top, details for the highlighted item below. The bottom screen never takes input focus, so the controller keeps driving the library.
 
-![The bottom screen with nothing highlighted: a big clock and the date straight on the wallpaper, with the last game played (or the number of games ready) under them.](../../site/assets/screenshots/home-bottom.webp "Nothing highlighted: the clock")
-![The bottom screen while Pokémon Emerald still runs in the background: its art and logo, Playing and the time in the corner, its chips, and A Resume, Y Close and X Search.](../../site/assets/screenshots/game-bottom.webp "A running game, ready to resume")
+![The bottom screen with nothing highlighted: a big clock, the date and the last game played, here in the Coral theme.](../../site/assets/screenshots/guide/coral-bottom.webp "Nothing highlighted: the clock")
 
 ### While you play
 
@@ -44,11 +43,11 @@ What the bottom screen does while a game runs on top. Tandem keeps it in one of 
 | Style | What you get |
 | --- | --- |
 | **Game art** (the default) | The game's art slowly drifting, its logo, this session's time and total play time. After a minute without a touch it dims and shifts a few pixels now and then against burn-in. Tap to wake it. |
-| **Tandem companion** | Pip playing along (its face says how the game runs), the game's name, session time and **Close game**, the Monitor card, the tools, a short row of your apps with **All apps** and **Choose** at its end, and brightness, volume and Wi-Fi. An app you tap opens on the bottom screen. |
+| **Tandem companion** | Pip playing along (its face says how the game runs), the game's name, session time and **Close game**, the Monitor card, the tools, a short row of your apps with **All apps** and **Choose** at its end, and brightness, volume and Wi-Fi. An app you tap opens on the bottom screen. You can also choose another setup or build your own: see [In game](themes.md#in-game). |
 | **Screen off** | Black and still from the moment the game starts: the biggest battery saving the bottom screen can give you. Tap it and the game art lights up for a minute (with its **Game** and **Companion** tabs), then it goes dark again by itself. That first tap only wakes it, so you never press a button by accident. |
 | **Leave to emulator** | Tandem stays off the bottom screen. The default for 3DS and DS, whose emulators use both screens. Wii U gets Game art, since Cemu leaves the bottom screen empty. |
 
-![The Game art style while Pokémon Emerald runs: the game's art and logo, GBA and Playing chips with this session's time, the total play time, and the Game and Companion tabs at the top.](../../site/assets/screenshots/ingame-art.webp "Game art, the default while you play")
+![The Game art style while a game runs: its art and name, the Switch and Playing chips with this session's time and the frame rate, the total play time, and the Game and Companion tabs at the top.](../../site/assets/screenshots/guide/fps-pill.webp "Game art, the default while you play")
 
 You can choose the style at three levels; the game's choice beats the system's, which beats the setting:
 
@@ -69,7 +68,7 @@ on the app row chooses its apps (as its **Choose** tile does). The Monitor is it
 Apps from the companion (Discord, say) open on the bottom screen; over a custom Peanuts Native build its second screen steps aside for them
 until you pick **Game** again. See [the middle button](monitor.md#the-middle-button).
 
-![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card; under This game, Screenshot, Clip, Notes and Achievements; under Apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
+![The Companion tab in its Classic setup while a made-up game runs: Pip, the game's name, its time and Close game; under This game, Monitor, Screenshot, Clip and Notes; under Apps, two apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
 
 **Off after**, next to it, turns any style dark after 1, 2, 5 or 10 minutes without a touch on the bottom screen (Never, the default, keeps the dimmed art or companion up all game long). With Screen off it is also how long a tap lights the screen.
 
@@ -89,7 +88,7 @@ The Thor's lower panel is an OLED, so black pixels are off pixels, and nothing i
 
 Android 13 has no way to turn one built-in screen off while the other stays on (both sit in one power group, and `cmd display` can only set the main screen's brightness), and a window's own brightness setting is one value for every screen on this Android version, so using it on the bottom screen would dim the game. On an OLED a black pixel costs the same at any brightness, so nothing is lost.
 
-The first time a Screen off panel comes up with Shizuku running, Tandem writes what `dumpsys display` says about the bottom screen (its power group, state and brightness) and any display-related settings keys to `adb logcat -s Tandem`, in case AYN's own second-screen switch turns out to be reachable that way.
+The first time a Screen off panel comes up with device access on, Tandem writes what `dumpsys display` says about the bottom screen (its power group, state and brightness) and any display-related settings keys to `adb logcat -s Tandem`, in case AYN's own second-screen switch turns out to be reachable that way.
 
 </details>
 
@@ -97,7 +96,7 @@ The first time a Screen off panel comes up with Shizuku running, Tandem writes w
 
 The companion's tools, under **This game** (from the Game art style, its **Companion** tab reaches them):
 
-- **Screenshot** (needs [Shizuku](resume.md)) saves the game's screen to `ROMs/screenshots/`, where the Gallery shows it, and copies it to the clipboard to paste into a chat. A small card with a thumbnail says so at the top of the bottom screen for a moment, never over the game; **Settings › Two screens › Companion & captures › Capture notice** turns it off (a capture that fails still says why).
+- **Screenshot** (needs [device access](resume.md)) saves the game's screen to `ROMs/screenshots/`, where the Gallery shows it, and copies it to the clipboard to paste into a chat. A small card with a thumbnail says so at the top of the bottom screen for a moment, never over the game; **Settings › Two screens › Companion & captures › Capture notice** turns it off (a capture that fails still says why).
 - **Clip** records the next 15 seconds of the game's screen and sound, and your voice unless **Settings › Two screens › Companion & captures › Voice in clips** is off; tap it again to stop sooner. Clips go to `ROMs/clips/` and play, with sound, in the Gallery, which can also share a picture or clip through Android's share sheet.
 - **Notes** opens the game's notebook, by touch, with screenshots straight into a note, sketches, checklists and glossaries. See [Notes](notes.md).
 - **Manual**, when the game has a manual or guide in `ROMs/manuals` (or one picked in its edit screen). It shows the manual on the bottom screen, page by page, under the game. Tap the sides of a page to turn, the middle to zoom, and the bar under it to jump; the page you were on is remembered for next time. See [Manuals and guides](library.md#manuals-and-guides).
@@ -129,7 +128,7 @@ The Deck never dims or goes dark while it is up, whatever **Off after** says, so
 <details>
 <summary>Direct or Shell, and games that ignore the Deck</summary>
 
-With Shizuku, the chip at the top says how the keys reach the game:
+With device access, the chip at the top says how the keys reach the game:
 
 - **Direct** puts them straight into Android's input service, in a few milliseconds, and the pointer follows your finger.
 - **Shell** means Android kept Tandem from that service, so each key is an `input` command instead: a key takes a moment to land, held keys don't repeat, and the pointer on the game's screen doesn't move; a tap clicks where the pad's blue mark points instead.
@@ -146,13 +145,13 @@ Either way the controller stays with the game. A game that reads the keyboard an
 <details>
 <summary>Allowing Immersion mode</summary>
 
-It needs Tandem allowed under Android's Do Not Disturb access. Letting Pip show your notifications already counts. Otherwise, with Shizuku, Tandem allows itself the first time a game starts (or when you press <kbd>A</kbd> on the setting); without either, the setting opens Android's list for you.
+It needs Tandem allowed under Android's Do Not Disturb access. Letting Pip show your notifications already counts. Otherwise, with device access, Tandem allows itself the first time a game starts (or when you press <kbd>A</kbd> on the setting); without either, the setting opens Android's list for you.
 
 </details>
 
 #### Touch and the Home button
 
-The bottom screen answers touch; the controller stays with the game until the middle button hands it to the companion. Tapping an app gives that app the controls until you touch the game's screen again, as Android always does. **Close game**, in the game's header, needs Shizuku and asks for a second tap.
+The bottom screen answers touch; the controller stays with the game until the middle button hands it to the companion. Tapping an app gives that app the controls until you touch the game's screen again, as Android always does. **Close game**, in the game's header, needs device access and asks for a second tap.
 
 With an app open on the bottom screen over the game, <kbd>Home</kbd> brings the game and its companion back without pausing the game; press it again for Tandem. From the game itself, <kbd>Home</kbd> goes to Tandem.
 
@@ -165,7 +164,7 @@ When Tandem is your Home app, it also fills the bottom screen when nothing else 
 - With an app in front on the top screen: that app's icon and name, clock, battery and **Back to Tandem**.
 - Otherwise: the clock and Pip over a still of your bottom-screen wallpaper.
 
-It dims after a minute and never takes the controller. With Shizuku it also notices apps opened from Recents or a notification.
+It dims after a minute and never takes the controller. With device access it also notices apps opened from Recents or a notification.
 
 Android's own launcher is still there when you want it: **All apps › Android home** opens Android's Home screen on top, and the **Android apps** button opens Android's app list below. Choosing another Home app gives Android back its usual bottom screen.
 
@@ -218,8 +217,6 @@ Prefer Shizuku? Then:
 > [!IMPORTANT]
 > Shizuku stops when the Thor restarts; start it again after a reboot. Until then, games simply start fresh.
 
-![The Resume page after pressing Home mid-game: a large Continue card for Pokémon Emerald with Resume and Close, beside the system icons.](../../site/assets/screenshots/resume.webp "Home mid-game lands on the Resume page")
-
 ## Controls
 
 The essentials; the full table is in the [controller reference](controls.md).
@@ -232,7 +229,7 @@ The essentials; the full table is in the [controller reference](controls.md).
 | <kbd>X</kbd> | Search (a few home layouts use it for their own thing) |
 | <kbd>Y</kbd> | Options |
 | <kbd>Start</kbd> | The Start panel (Settings is in it) |
-| <kbd>Select</kbd> | [Play next](library.md#play-next): an idea for what to play now. Hold it for the game switcher |
+| <kbd>Select</kbd> | [Play next](library.md#play-next): a game for the time you have. Hold it for the game switcher |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | On Home, the layout's pages, tabs or sections; inside a system, bigger or smaller cards |
 
 Tandem follows whatever Android reports as A and B; if they feel swapped, check the device's controller layout option.

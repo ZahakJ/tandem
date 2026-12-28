@@ -376,8 +376,11 @@ private fun MemoryOverview(modifier: Modifier) {
                 Fact(Tx.s(R.string.system_mem_cache), m?.let { size(it.reclaimable) } ?: "–", Palette.Lavender, Modifier.weight(1f))
                 Fact(Tx.s(R.string.system_mem_swap), m?.let { if (it.swapTotal > 0) size(it.swapUsed) else Tx.s(R.string.system_mem_swap_none) } ?: "–", Palette.Butter, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(12.dp))
-            MemoryShortcuts()
+            // With one screen they are at the page's foot (SystemFoot).
+            if (!ScreenRoles.alone) {
+                Spacer(Modifier.height(12.dp))
+                MemoryShortcuts()
+            }
         }
     }
 }
@@ -388,17 +391,25 @@ private fun MemoryOverview(modifier: Modifier) {
  */
 @Composable
 private fun MemoryShortcuts() {
-    val ctx = LocalContext.current
     val bulk = MemoryPage.bulk
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
-            !MemoryPage.privileged -> ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askAccess(ctx) })
+            !MemoryPage.privileged -> MemoryHint()
             // Nothing is said before it is known.
             MemoryPage.rows == null -> Text("", style = MaterialTheme.typography.labelMedium)
             bulk.isEmpty() -> Text(Tx.s(R.string.system_mem_bulk_button_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            else -> ButtonHint("X", Tx.p(R.plurals.system_mem_bulk_button, bulk.size, bulk.size), Palette.Peach, onClick = { MemoryPage.closeBackground(ctx) })
+            else -> MemoryHint()
         }
     }
+}
+
+/** What X does on the page; nothing while there is nothing for it to do. */
+@Composable
+internal fun MemoryHint() {
+    val ctx = LocalContext.current
+    val n = MemoryPage.bulk.size
+    if (!MemoryPage.privileged) ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askAccess(ctx) })
+    else if (MemoryPage.rows != null && n > 0) ButtonHint("X", Tx.p(R.plurals.system_mem_bulk_button, n, n), Palette.Peach, onClick = { MemoryPage.closeBackground(ctx) })
 }
 
 /** Used memory over the last minute: a soft area under a line, newest on the end side. */
@@ -470,8 +481,8 @@ internal fun ShizukuNote(text: String) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.Sky.copy(alpha = 0.14f)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlyphChip(Glyph.Shield, Palette.Sky, 30.dp)
-        Spacer(Modifier.width(10.dp))
+        // On a narrow screen the words have the whole width.
+        if (!oneNarrow) { GlyphChip(Glyph.Shield, Palette.Sky, 30.dp); Spacer(Modifier.width(10.dp)) }
         Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
     }
 }
@@ -495,7 +506,7 @@ private fun MemoryRow(r: MemRow, share: Float, modifier: Modifier, onClick: () -
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(11.dp))) { MemoryArt(r) }
             Column(Modifier.weight(1f).padding(start = 11.dp, end = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OneLine(r.title, MaterialTheme.typography.titleSmall, Modifier.weight(1f, fill = false))
                     if (r.guard != MemoryMap.Guard.Ok) {
                         Spacer(Modifier.width(5.dp))
                         Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.Lock, Palette.Muted) }
@@ -565,7 +576,7 @@ private fun MemoryBreakdown() {
         Part(Tx.s(R.string.system_mem_part_cache), m.reclaimable, Palette.Lavender),
         Part(Tx.s(R.string.system_mem_part_free), m.free, Palette.Mint),
     )
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().wholeInItsRoom(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(Tx.s(R.string.system_mem_breakdown), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(12.dp))
         Donut(parts, Modifier.size(230.dp), stroke = 26.dp) {
@@ -593,7 +604,7 @@ private fun MemoryDetails(r: MemRow) {
         withContext(Dispatchers.IO) { MemoryProbe.pss(ctx, r.key) }?.let { MemoryPage.pss[r.key] = it }
     }
     val color = MemoryPage.stateColor(r.app.state)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().wholeInItsRoom()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(92.dp).clip(RoundedCornerShape(22.dp))) { MemoryArt(r) }
             Spacer(Modifier.width(16.dp))
@@ -633,14 +644,14 @@ private fun MemoryDetails(r: MemRow) {
         Spacer(Modifier.height(14.dp))
         Text(Tx.p(R.plurals.system_mem_processes, r.app.processes.size, r.app.processes.size), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1)
         Spacer(Modifier.height(4.dp))
-        for (p in r.app.processes.take(5)) {
+        for (p in r.app.processes.take(3)) {
             Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 val name = if (r.app.pkg != MemoryMap.NATIVE && p.name.startsWith(r.app.pkg + ":")) ":" + p.name.substringAfter(':') else p.name.substringAfterLast('/')
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(size(p.rss), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
             }
         }
-        if (r.app.processes.size > 5) Text(Tx.p(R.plurals.system_mem_more_processes, r.app.processes.size - 5, r.app.processes.size - 5), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
+        if (r.app.processes.size > 3) Text(Tx.p(R.plurals.system_mem_more_processes, r.app.processes.size - 3, r.app.processes.size - 3), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (r.guard != MemoryMap.Guard.Ok) {
             Row(

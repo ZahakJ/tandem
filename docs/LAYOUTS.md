@@ -126,7 +126,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 ### Shelves, Icon grid, Orbit
 
 Unchanged in v2 apart from the shared rules: Shelves is the physical-collection home (and opens folders on a shelf
-by default only here), the icon grid is the arrangeable launcher (with one row, the chosen icon stands still and the row slides: Showcase, Lineup or Classic), Orbit the toy ring.
+by default only here), the icon grid is the arrangeable launcher (with one row, the chosen icon stands still and the row slides: Showcase, Lineup, Marquee, Panorama or Classic; what stands above and below it is yours to choose), Orbit the toy ring.
 
 ## The design system
 

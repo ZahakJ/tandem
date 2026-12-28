@@ -123,15 +123,18 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         // From where the ring is drawn now, unless it was gone (the highlight came from the dock, say): then it
         // appears on the tile, never flying in from somewhere far.
         val from = was?.takeIf { there && shown.value > 0.05f && rail == null }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
-        val velocity = lag.velocity
-        val start = if (from == null) Rect.Zero else Rect(from.left - to.left, from.top - to.top, from.right - to.right, from.bottom - to.bottom)
+        // Held, a press comes every few frames: on its usual spring the ring was a whole row behind all the way, between
+        // two rows in most frames. It is quick then, and without the swing, so that it is round the tile.
+        val held = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { io.github.zahakj.tandem.Selection.held }
+        val velocity = if (held) Rect.Zero else lag.velocity
+        val start = if (from == null) Rect.Zero else startOf(from, to, held)
         // Drawn from where it is at once; the spring takes over when its coroutine runs (a frame drawn in between
         // would show the ring on the new tile for an instant).
         pending = start
         scope.launch {
             lag.snapTo(start)
             if (pending === start) pending = null
-            if (from != null) lag.animateTo(Rect.Zero, spring(0.75f, 900f), initialVelocity = velocity)
+            if (from != null) lag.animateTo(Rect.Zero, if (held) spring(1f, 10_000f) else spring(0.75f, 900f), initialVelocity = velocity)
         }
         scope.launch { shown.animateTo(1f, Motion.timed(90)) }
     }
@@ -192,6 +195,18 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     }
 
     companion object {
+        /** How much of its way a ring still has before it in a held step's first frame. */
+        private const val HELD_START = 0.3f
+
+        /**
+         * How far off [to] the ring starts, coming from [from]. A [held] step's first frame is most of the way there already: a
+         * whole row off, with the rows moving under it, the ring was round no icon.
+         */
+        internal fun startOf(from: Rect, to: Rect, held: Boolean): Rect {
+            val part = if (held) HELD_START else 1f
+            return Rect((from.left - to.left) * part, (from.top - to.top) * part, (from.right - to.right) * part, (from.bottom - to.bottom) * part)
+        }
+
         /** The travelling highlight is wanted: its setting on, motion not reduced, the theme animating. */
         val wanted: Boolean
             get() = Store.settings.look.highlightTravel && !Store.settings.reduceMotion && Motion.style != AnimationStyle.Off

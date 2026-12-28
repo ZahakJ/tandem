@@ -17,7 +17,7 @@ class DetailsFollowTest {
     private val a = Selected.App("a")
     private val b = Selected.App("b")
 
-    @Before fun fresh() { Selection.holding(false); Selection.current = Selected.Home; ShadowLooper.idleMainLooper() }
+    @Before fun fresh() { Selection.holding(false); Selection.current = Selected.Home; ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS) }
 
     private fun later(s: Selected) = Selection.follow(later = true) { Selection.current = s }
 
@@ -75,6 +75,29 @@ class DetailsFollowTest {
         assertEquals(true, Selection.caught)
         later(a)
         assertEquals(false, Selection.caught)
+    }
+
+    /** Tapped fast it is the same run: names and small pictures, and one change of details at the end of it. */
+    @Test fun quickTapsPassByToo() {
+        val said = ArrayList<String>()
+        fun tap(name: String) = Selection.follow(later = true, pass = { Selection.Passing(name, "", null, androidx.compose.ui.graphics.Color.Red) }) { said += name }
+        fun wait(ms: Long) = ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS)
+        tap("A"); assertEquals("one press: no card", null, Selection.passing)
+        wait(90); tap("B"); assertEquals("B", Selection.passing?.title)
+        wait(90); tap("C"); assertEquals("C", Selection.passing?.title)
+        wait(Selection.SETTLE_MS + 10)
+        assertEquals(listOf("A", "C"), said)
+        assertEquals(null, Selection.passing)
+        wait(500); tap("D"); assertEquals("after a rest, a press of its own", null, Selection.passing)
+    }
+
+    @Test fun aQuickTapNeverComesBackOverSomethingElse() {
+        later(Selected.App("before"))
+        ShadowLooper.idleMainLooper(90, java.util.concurrent.TimeUnit.MILLISECONDS)
+        later(a)
+        Selection.current = b
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        assertEquals(b, Selection.current)
     }
 
     /** The last-played card and the dock: on a press as the tiles, held at once and never overtaken by what came before. */

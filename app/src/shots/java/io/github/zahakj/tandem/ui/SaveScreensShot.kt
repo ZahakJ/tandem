@@ -218,7 +218,9 @@ class SaveScreensShot {
         open(tag)
         val g = games[2]; val plan = io.github.zahakj.tandem.Launcher.Plan(g, g.platform.allPlayers.first(), null, null, false)
         fun now() = LaunchFx.problem as? io.github.zahakj.tandem.LaunchProblem.HalfSave
-        val ok = android.view.KeyEvent.KEYCODE_DPAD_CENTER; val next = if (tag == "ar") android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+        val ok = android.view.KeyEvent.KEYCODE_DPAD_CENTER
+        // The answers stand one under the other.
+        val next = android.view.KeyEvent.KEYCODE_DPAD_DOWN
         try {
             for (access in listOf(false, true)) {
                 rule.runOnUiThread { LaunchFx.problem = io.github.zahakj.tandem.LaunchProblem.HalfSave(g, plan, access) }; settle()
@@ -226,7 +228,8 @@ class SaveScreensShot {
                 if (!access) { rule.runOnUiThread { LaunchFx.problem = null }; settle() }
             }
             press(next); settle(400); press(ok); settle()
-            assertTrue("told first", now()!!.sure); assertFalse(LaunchFx.busy); save("half-sure")
+            assertEquals("no game starts before the second question", null, LaunchFx.playing)
+            assertTrue("told first: ${LaunchFx.problem}, at ${Nav.route}", now()?.sure == true); assertFalse(LaunchFx.busy); save("half-sure")
             // The same button again is "not now": nothing starts by pressing on.
             press(ok); settle(); assertNull(LaunchFx.problem); assertFalse(LaunchFx.busy)
             rule.runOnUiThread { LaunchFx.problem = io.github.zahakj.tandem.LaunchProblem.HalfSave(g, plan, true, sure = true) }; settle()

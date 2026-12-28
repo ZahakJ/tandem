@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -59,7 +58,7 @@ internal fun CoverShapeCards(platformId: String?, focus: @Composable (String) ->
         val across = if (maxWidth / choices.size >= 100.dp) choices.size else 2
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             choices.chunked(across).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().shownWhole(row.size), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { shape ->
                         ShapeCard(shape?.label ?: Tx.s(R.string.scrape_shape_rest), shape ?: everywhere, shape == chosen, Modifier.weight(1f).then(focus(coverShapeKey(shape)))) { pick(shape) }
                     }
@@ -78,7 +77,7 @@ internal fun coverShapeKey(shape: CoverShape?): String = "shape:${shape?.name ?:
 @Composable
 private fun ShapeCard(label: String, shape: CoverShape, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val color = Palette.Mint
-    FocusCard(modifier.height(118.dp), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onClick = onClick) {
+    FocusCard(modifier.height(98.dp + 20.dp * textRoom), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onClick = onClick) {
         Column(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(color.copy(alpha = if (on) 0.24f else 0.06f), color.copy(alpha = if (on) 0.06f else 0.02f))))
@@ -86,12 +85,11 @@ private fun ShapeCard(label: String, shape: CoverShape, on: Boolean, modifier: M
         ) {
             Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(11.dp)).background(Palette.NightDeep.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp)) { covers(shape) }
+                // On the picture, so the name has the card's whole width.
+                if (on) TickBadge(true, color, Modifier.align(Alignment.TopEnd).padding(4.dp), size = 18.dp)
             }
             Spacer(Modifier.height(6.dp))
-            Row(Modifier.height(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (on) TickBadge(true, color, size = 18.dp)
-            }
+            ShrinkToFit(Modifier.fillMaxWidth().height(20.dp * textRoom), alignment = Alignment.CenterStart) { Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
         }
     }
 }

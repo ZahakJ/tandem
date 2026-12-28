@@ -84,39 +84,13 @@ object Emulators {
         }
     }
 
-    private val OBTAINIUM = listOf("dev.imranr.obtainium", "dev.imranr.obtainium.fdroid")
-
     /**
-     * Opens the place to get [spec]'s emulator. A GitHub (or Codeberg/GitLab) releases page goes to Obtainium when it is
-     * installed, so it keeps the emulator updated; otherwise the page opens in the browser. Without a page, the Play
-     * Store listing for the package is used.
+     * Opens the web address the person gave [spec]'s emulator in their own platforms.json; false when there is none.
+     * Tandem's own emulators are never sent anywhere: it gets them itself (EmulatorGets.kt).
      */
-    fun openStore(ctx: Context, spec: LaunchSpec): Boolean {
-        val page = spec.store
-        // One that Tandem knows no place for.
-        if (page == LaunchSpec.NO_STORE) return false
-        val tries = buildList {
-            if (page != null) {
-                val obtainium = OBTAINIUM.firstOrNull { isInstalled(it) }
-                val trackable = listOf("github.com", "codeberg.org", "gitlab.com").any { page.contains(it) }
-                // Obtainium's documented "add app" link: obtainium://add/<url>.
-                if (obtainium != null && trackable) add(Intent(Intent.ACTION_VIEW, Uri.parse("obtainium://add/$page")))
-                add(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
-            } else {
-                add(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${spec.packageName}")))
-                add(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${spec.packageName}")))
-            }
-        }
-        for (intent in tries) {
-            try {
-                ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                return true
-            } catch (e: ActivityNotFoundException) {
-                Log.i("Tandem", "Nothing opens ${intent.data}")
-            } catch (e: SecurityException) {
-                Log.w("Tandem", "Not allowed to open ${intent.data}", e)
-            }
-        }
-        return false
+    fun openOwnPlace(ctx: Context, spec: LaunchSpec): Boolean {
+        val page = spec.ownPlace ?: return false
+        return runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { Log.i("Tandem", "Nothing opens the page given for an emulator") }.isSuccess
     }
 }

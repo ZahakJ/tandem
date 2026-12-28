@@ -37,7 +37,7 @@ object SteamStore {
     var account by mutableStateOf(SteamAccount())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         initIn(ctx.applicationContext.filesDir)
     }
@@ -58,6 +58,7 @@ object SteamStore {
     }
 
     fun update(change: (SteamAccount) -> SteamAccount) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(account).also { account = it } }
         save(dir ?: return, snapshot)
     }

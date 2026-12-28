@@ -42,7 +42,7 @@
     <string name="share_part_motion">الحركة والتمييز</string>
 
     <string name="share_qr_no_link">لا رابط بعد</string>
-    <string name="share_qr_no_link_body">رمز QR يحتاج رابطًا يشير إليه. شارك إطلالتك في المعرض أولًا؛ وحين تُضاف، يشير رمز QR إلى صفحتها. وحتى ذلك الحين، أرسل ملف ‎.tandem نفسه.</string>
+    <string name="share_qr_no_link_body">شاركها في المعرض أولًا، فرمز QR يفتح صفحتها هناك.</string>
     <string name="share_qr_scan">امسحه بكاميرا الهاتف لتفتح هذه الإطلالة</string>
     <string name="share_form_qr_title">نموذج المشاركة</string>
 
@@ -99,13 +99,14 @@
     <string name="share_change_sounds">أصوات «%1$s»</string>
     <string name="share_change_motion">الحركة</string>
     <string name="share_preview_keeps">ألعابك وأزرارك وحساباتك تبقى كما هي.</string>
-    <string name="share_preview_use">استخدم هذه الإطلالة</string>
+    <string name="share_preview_use">استخدام</string>
     <string name="share_preview_cancel">ليس الآن</string>
     <string name="share_applied">«%1$s» تزيّن Tandem الآن</string>
 
     <string name="share_error_not_a_look">هذه ليست إطلالة Tandem</string>
     <string name="share_error_newer">هذه الإطلالة تحتاج Tandem أحدث: حدّثه أولًا</string>
     <string name="share_error_too_big">هذه الإطلالة أكبر من أن تكون آمنة</string>
+    <string name="share_error_too_much">في هذا الملف أكثر مما يُسمح به</string>
     <string name="share_error_bad_file">في هذه الإطلالة ملفات لا مكان لها في إطلالة</string>
     <string name="share_error_bad_picture">إحدى صورها ليست صورة حقيقية</string>
     <string name="share_error_big_picture">إحدى صورها كبيرة جدًا</string>
@@ -115,4 +116,6 @@
     <string name="share_error_offline">تعذّر الوصول. هل أنت متصل بالإنترنت؟</string>
     <string name="share_error_https">روابط https://‎ فقط</string>
     <string name="share_error_local">روابط الإنترنت فقط، لا روابط هذا الجهاز أو شبكتك</string>
+    <string name="share_preview_one">الجزء الخاص بالشاشة السفلية لا يُستخدم هنا.</string>
+    <string name="share_preview_other">الشاشة السفلية تأخذ الألوان فقط.</string>
 </resources>

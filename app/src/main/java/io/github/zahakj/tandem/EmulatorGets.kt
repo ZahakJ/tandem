@@ -37,19 +37,32 @@ import java.util.concurrent.atomic.AtomicBoolean
 /*
  * Getting emulators, always because someone pressed it: first what is newest at each one's own maker ([EmulatorGets.look]),
  * shown with its size, and after one yes the files come one after another ([EmulatorQueue]). Each is checked against its
- * maker's certificate, and Android asks before it installs any. Tandem never installs one silently, never replaces one
- * that is there, and keeps no file once it is in. The rest open at the Play Store, or in Obtainium.
+ * maker's certificate, and Android asks before it installs any. Tandem never installs one silently, updates one that is
+ * there only when asked and only when it is signed by the same maker, and keeps no file once it is in. Nobody is sent to
+ * a shop for one.
  */
 
-/** Where an emulator is got from. */
-enum class GetVia { Tandem, Play, Obtainium, Page }
+/** Who brings an emulator: Tandem itself, or in a build that installs nothing (BuildConfig.SELF_UPDATE off) the person, from its maker's website. */
+enum class GetVia { Tandem, Page }
 
-/** One emulator of the list to say yes to; [file] only when Tandem fetches it. */
-data class GetItem(val app: EmulatorApp, val systems: List<String>, val via: GetVia, val file: EmulatorFile?)
+/** One emulator of the list to say yes to; [file] only when Tandem fetches it. [update]: it is installed; [current]: and as new as its maker's. */
+data class GetItem(val app: EmulatorApp, val systems: List<String>, val via: GetVia, val file: EmulatorFile?, val update: Boolean = false, val current: Boolean = false)
 
 /** Opens an emulator's file at its maker's, following only to hosts of theirs. [at] is another address in tests. */
 class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
-    fun open(url: String, from: Long, mark: String?): GetAnswer {
+    fun open(url: String, from: Long, mark: String?): GetAnswer = ask(url, from, mark, "GET")
+
+    /** How big the file at [url] is, 0 when its server doesn't say. The file itself is not fetched, not even its start. */
+    fun size(url: String): Long {
+        for (how in listOf("HEAD", "GET")) ask(url, 0, null, how, body = false).use {
+            if (it.code in 200..299 && (it.length >= 0 || how == "GET")) return it.length.coerceAtLeast(0)
+            // Some servers only know the one way of asking.
+            if (how == "GET" || it.code !in 200..299 && it.code !in REFUSE_HEAD) throw IOException("HTTP ${it.code}")
+        }
+        return 0
+    }
+
+    private fun ask(url: String, from: Long, mark: String?, how: String, body: Boolean = true): GetAnswer {
         var to = url
         repeat(6) {
             NetGate.check()
@@ -58,6 +71,7 @@ class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
             c.instanceFollowRedirects = false
+            c.requestMethod = how
             c.setRequestProperty("User-Agent", Net.AGENT)
             c.setRequestProperty("Accept-Encoding", "identity")
             if (from > 0 && mark != null) { c.setRequestProperty("Range", "bytes=$from-"); c.setRequestProperty("If-Range", mark) }
@@ -71,15 +85,16 @@ class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
             val start = if (code == 206) c.getHeaderField("Content-Range")?.let { Regex("""bytes (\d+)-""").find(it) }?.groupValues?.get(1)?.toLongOrNull() ?: -1 else 0
             // Only a strong mark says that two parts are of one file.
             val etag = c.getHeaderField("ETag")?.takeIf { !it.startsWith("W/") }
-            return GetAnswer(code, start, c.contentLengthLong, etag ?: mark.takeIf { code == 206 }, if (code in 200..299) c.inputStream else null) { c.disconnect() }
+            return GetAnswer(code, start, c.contentLengthLong, etag ?: mark.takeIf { code == 206 }, if (body && code in 200..299) c.inputStream else null) { c.disconnect() }
         }
         throw IOException("too many turns")
     }
+
+    private companion object { val REFUSE_HEAD = setOf(403, 405, 501) }
 }
 
 object EmulatorGets {
     private const val FRESH_MS = 60 * 60_000L
-    private const val PLAY = "com.android.vending"
     private val main by lazy { Handler(Looper.getMainLooper()) }
     @Volatile private var app: Context? = null
     private var queue: EmulatorQueue? = null
@@ -138,7 +153,7 @@ object EmulatorGets {
         val a = ctx.applicationContext
         app = a
         if (queue != null || !(state(a).isFile || files(a).isDirectory)) return
-        Thread({ val q = queue(a); q.tidy(); noticed(a) }, "tandem-emulators").start()
+        Thread({ val q = queue(a); q.forget(); q.tidy(); noticed(a) }, "tandem-emulators").start()
     }
 
     private fun hold(ctx: Context): GetHold? = when {
@@ -171,19 +186,29 @@ object EmulatorGets {
     private val known = HashMap<String, Pair<Long, EmulatorFile>>()
     @Volatile private var quietUntil = 0L
 
-    fun hasObtainium(): Boolean = OBTAINIUM.any(Emulators::isInstalled)
-    internal val OBTAINIUM = listOf("dev.imranr.obtainium", "dev.imranr.obtainium.fdroid")
-    fun hasPlay(): Boolean = Emulators.isInstalled(PLAY)
+    /** How [a] comes. Every emulator of the list has a file at its maker's, so it is the same for all. */
+    fun via(@Suppress("UNUSED_PARAMETER") a: EmulatorApp, fetches: Boolean = BuildConfig.SELF_UPDATE): GetVia = if (fetches) GetVia.Tandem else GetVia.Page
 
-    /** How [a] comes: by Tandem itself where its maker has a file, else from the store, else its maker's page. */
-    fun via(a: EmulatorApp): GetVia = when {
-        a.from.direct && BuildConfig.SELF_UPDATE -> GetVia.Tandem
-        a.from.play != null && hasPlay() -> GetVia.Play
-        else -> GetVia.Page
+    /** The installed [a] is signed by its maker, as the file Tandem would fetch is: only then that one can go over it. */
+    fun sameMaker(ctx: Context, a: EmulatorApp): Boolean = runCatching {
+        val i = ctx.packageManager.getPackageInfo(a.pkg, PackageManager.GET_SIGNING_CERTIFICATES)
+        sameMaker(a, i.signingInfo?.apkContentsSigners.orEmpty().map { Releases.sha256(it.toByteArray()) }.toSet())
+    }.getOrDefault(false)
+
+    internal fun sameMaker(a: EmulatorApp, installed: Set<String>): Boolean = a.certs.isNotEmpty() && installed == a.certs
+
+    /** Whether version [installed] is [theirs] or newer. One that is told by its day alone never is: nobody can say. */
+    internal fun current(installed: String?, theirs: String): Boolean {
+        val a = installed?.trim()?.removePrefix("v")?.substringBefore(' ') ?: return false
+        if (theirs.isEmpty() || a == theirs) return theirs.isNotEmpty()
+        val plain = Regex("\\d+(\\.\\d+)*")
+        return a.matches(plain) && theirs.matches(plain) && Releases.compare(a, theirs) >= 0
     }
 
-    /** Asks each maker what is newest and makes the list to say yes to. Without an answer it is the release Tandem's list was checked with. */
-    fun look(ctx: Context, picks: List<Pick>) {
+    private fun versionOf(ctx: Context, pkg: String): String? = runCatching { ctx.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull()
+
+    /** Asks each maker what is newest and makes the list to say yes to. Without an answer it is the release Tandem's list was checked with. [update]: for ones that are installed. */
+    fun look(ctx: Context, picks: List<Pick>, update: Boolean = false) {
         if (looking || picks.isEmpty()) return
         val a = ctx.applicationContext
         app = a
@@ -192,13 +217,15 @@ object EmulatorGets {
         Thread({
             val pool = Executors.newFixedThreadPool(4)
             val items = try {
-                pool.invokeAll(picks.filter { !Emulators.isInstalled(it.app.pkg) }.map { p ->
+                pool.invokeAll(picks.filter { Emulators.isInstalled(it.app.pkg) == update }.map { p ->
                     Callable {
                         val via = via(p.app)
                         val file = if (via == GetVia.Tandem) newest(p.app, h) else null
-                        GetItem(p.app, p.systems, if (via == GetVia.Tandem && file == null) (if (p.app.from.play != null && hasPlay()) GetVia.Play else GetVia.Page) else via, file)
+                        // No file for this handheld at all: there is nothing to offer.
+                        if (via == GetVia.Tandem && file == null) null
+                        else GetItem(p.app, p.systems, via, file, update, update && file != null && current(versionOf(a, p.app.pkg), file.version))
                     }
-                }).map { it.get() }
+                }).mapNotNull { it.get() }
             } finally { pool.shutdown() }
             main.post { if (looking) { looking = false; offer = items } }
         }, "tandem-emulators-look").start()
@@ -209,9 +236,9 @@ object EmulatorGets {
         val now = SystemClock.elapsedRealtime()
         synchronized(known) { known[e.id]?.takeIf { now - it.first < FRESH_MS } }?.let { return it.second }
         val found = if (NetGate.closed || (e.from.github != null && now < quietUntil)) null else EmulatorFiles.questions(e.from).firstNotNullOfOrNull { q ->
-            try { EmulatorFiles.newest(e.from, String(Net.bytes(q, maxBytes = 4 shl 20)), h) } catch (t: IOException) {
+            try { EmulatorFiles.ask(e.from, q, h) { String(Net.bytes(it, maxBytes = 4 shl 20)) }?.let(::sized) } catch (t: IOException) {
                 // GitHub answers 60 questions an hour: then the checked release will do, and nobody has to hear of it.
-                if (LibretroHost.refused(t)) quietUntil = now + 15 * 60_000L
+                if (e.from.github != null && LibretroHost.refused(t)) quietUntil = now + 15 * 60_000L
                 Log.i("Tandem", "${e.id}: ${t.message}")
                 null
             }
@@ -220,23 +247,22 @@ object EmulatorGets {
         return found ?: EmulatorFiles.checked(e.from, h)
     }
 
-    fun withdraw() { looking = false; offer = null }
+    /** Where the maker's page doesn't say how big [f] is, its server does. One that isn't there is no answer. */
+    private fun sized(f: EmulatorFile): EmulatorFile =
+        if (f.size > 0) f else f.copy(size = EmulatorHttp().size(f.url))
 
-    /** Everything of the list that Obtainium can follow goes there instead, or back. */
-    fun byObtainium(on: Boolean) {
-        offer = offer?.map { i -> if (i.app.from.github == null || !BuildConfig.SELF_UPDATE) i else i.copy(via = if (on) GetVia.Obtainium else GetVia.Tandem) }
-    }
+    fun withdraw() { looking = false; offer = null }
 
     // --- Getting ---
 
     /** The yes to the list, but for those [without]. [anyway]: also over mobile data, this once. */
     fun start(ctx: Context, anyway: Boolean, without: Set<String> = emptySet()) {
-        val items = offer?.filter { it.app.id !in without } ?: return
+        val items = offer?.filter { it.app.id !in without && !it.current } ?: return
         val q = queue(ctx)
         anyNetwork = anyway
         others = items.filter { it.via != GetVia.Tandem }
         landed = emptySet()
-        q.add(items.filter { it.via == GetVia.Tandem }.map { GetJob(it.app.id, it.systems, it.file!!) })
+        q.add(items.filter { it.via == GetVia.Tandem }.map { GetJob(it.app.id, it.systems, it.file!!, update = it.update) })
         jobs = q.jobs
         offer = null
         kick()
@@ -246,7 +272,12 @@ object EmulatorGets {
     fun resume(ctx: Context) { queue(ctx).resume(); kick() }
     fun useAnyNetwork() { anyNetwork = true; kick() }
     fun again(id: String) { queue?.again(id); kick() }
+    /** Each that didn't come and may still. */
+    fun againAll() { queue?.let { q -> q.jobs.filter { it.trouble?.again == true }.forEach { q.again(it.id) } }; kick() }
     fun remove(id: String) { queue?.remove(id); others = others.filter { it.app.id != id } }
+
+    /** Its page is opened: a file somebody paused days ago is let go; what it is of is offered again. */
+    fun visited() { queue?.let { q -> Thread({ q.forget() }, "tandem-emulators").start() } }
 
     /** The page is left, or its list is done with: what is over goes. */
     fun clear() {
@@ -318,6 +349,14 @@ object EmulatorGets {
 
     @Volatile private var session = -1
 
+    /** Whoever showed what is being got is gone; a file that waits for Android's question is spoken of once. */
+    fun left(ctx: Context) {
+        watched = false
+        val q = queue ?: return
+        if (!busy && !q.pending && q.jobs.any { it.stage == GetStage.Ready }) said(ctx.applicationContext)
+        if (over) clear()
+    }
+
     /** Android's question for the next one that is here, one at a time; only while its page is on the screen. */
     fun installNext(ctx: Context) {
         val q = queue ?: return
@@ -331,7 +370,10 @@ object EmulatorGets {
         val q = queue ?: return
         val a = ctx.applicationContext
         val e = EmulatorPicks.load(a).app(id) ?: return
-        if (Emulators.isInstalled(e.pkg)) { noticed(a); return }
+        if (Emulators.isInstalled(e.pkg)) {
+            if (q.jobs.none { it.id == id && it.update }) { noticed(a); return }
+            if (!sameMaker(a, e)) { q.failed(id, GetTrouble.Elsewhere); return }
+        }
         if (!a.packageManager.canRequestPackageInstalls()) { needsAllow = true; return }
         needsAllow = false
         q.asking(id)
@@ -345,7 +387,10 @@ object EmulatorGets {
 
     @Synchronized private fun hand(ctx: Context, id: String, pkg: String, apk: File) {
         val installer = ctx.packageManager.packageInstaller
-        if (session >= 0) runCatching { installer.abandonSession(session) }
+        // Forgotten before it is given up: what Android says to that is no answer to the question that comes now.
+        val old = session
+        session = -1
+        if (old >= 0) runCatching { installer.abandonSession(old) }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(pkg)
             setSize(apk.length())
@@ -381,16 +426,16 @@ object EmulatorGets {
 
     private fun finish(ctx: Context, id: String) {
         val q = queue(ctx)
-        val systems = q.jobs.firstOrNull { it.id == id }?.systems ?: return
+        val j = q.jobs.firstOrNull { it.id == id } ?: return
         q.done(id)
-        settle(ctx, id, systems)
+        if (!j.update) settle(ctx, id, j.systems)
     }
 
     /** The installed apps changed: one that was waited for may be in, wherever it came from. Off the main thread. */
     fun noticed(ctx: Context) {
         val q = queue
         val picks = EmulatorPicks.load(ctx)
-        q?.jobs?.filter { it.stage != GetStage.Done && it.stage != GetStage.Asking && picks.app(it.id)?.pkg?.let(Emulators::isInstalled) == true }?.forEach { finish(ctx, it.id) }
+        q?.jobs?.filter { !it.update && it.stage != GetStage.Done && it.stage != GetStage.Asking && picks.app(it.id)?.pkg?.let(Emulators::isInstalled) == true }?.forEach { finish(ctx, it.id) }
         val now = others.filter { it.app.id !in landed && Emulators.isInstalled(it.app.pkg) }
         if (now.isEmpty()) return
         main.post { landed = landed + now.map { it.app.id } }
@@ -400,6 +445,7 @@ object EmulatorGets {
     /** The systems it was got for play in it, unless something was chosen for them. */
     private fun settle(ctx: Context, id: String, systems: List<String>) {
         val app = EmulatorPicks.load(ctx).app(id) ?: return
+        if (id == EmulatorPicks.RETROARCH) CoreSteps.got(ctx, systems)
         main.post {
             val known = Libraries.all.orEmpty().associate { it.platform.id to it.platform }
             for (s in systems) {
@@ -418,18 +464,11 @@ object EmulatorGets {
     /** Android's own page where Tandem is allowed to ask for installs. */
     fun allow(ctx: Context): Boolean = open(ctx, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
 
-    /** Opens the place [i] comes from; false when nothing on this handheld can. */
-    fun openPlace(ctx: Context, i: GetItem): Boolean {
-        val e = i.app
-        val listing = "details?id=${e.from.play ?: e.pkg}"
-        val page = e.page ?: e.from.github?.let { "https://github.com/$it/releases" } ?: "https://play.google.com/store/apps/$listing"
-        return when (i.via) {
-            GetVia.Play -> open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("market://$listing")).setPackage(PLAY)) || open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(page)))
-            // Obtainium's documented "add app" link.
-            GetVia.Obtainium -> open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("obtainium://add/https://github.com/${e.from.github}")))
-            else -> open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(page)))
-        }
-    }
+    /** The website of [e]'s maker, where its files are. */
+    internal fun pageOf(e: EmulatorApp): String? = e.page ?: e.from.github?.let { "https://github.com/$it/releases" }
+
+    /** Opens the maker's website of [i], in a build that fetches nothing itself; false when nothing on this handheld can. */
+    fun openPlace(ctx: Context, i: GetItem): Boolean = pageOf(i.app)?.let { open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(it))) } == true
 
     private fun open(ctx: Context, i: Intent): Boolean = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 
@@ -451,12 +490,14 @@ class EmulatorInstallReceiver : BroadcastReceiver() {
         }
         @Suppress("DEPRECATION") val question = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
         val from = MainActivity.live?.get() ?: context
-        if (question == null || runCatching { from.startActivity(question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure)
+        // One that was left without an answer goes: Android would bring that dead one up again instead of this.
+        if (question == null || runCatching { from.startActivity(question.addFlags(ASKED)) }.isFailure)
             EmulatorGets.answered(context.applicationContext, id, session, PackageInstaller.STATUS_FAILURE)
     }
 
     companion object {
         const val ID = "id"
         const val SESSION = "session"
+        private const val ASKED = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
     }
 }

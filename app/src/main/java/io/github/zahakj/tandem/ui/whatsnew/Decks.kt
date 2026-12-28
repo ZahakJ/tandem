@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -176,5 +176,22 @@ private val deck0160 = Deck(
         Slide("keep", R.string.whatsnew_0160_keep_title, R.string.whatsnew_0160_keep_body, R.string.whatsnew_0160_keep_short, Glyph.Box, Tint.Butter, 0) { ArchiveSavesVisual() },
         Slide("places", R.string.whatsnew_0160_places_title, R.string.whatsnew_0160_places_body, R.string.whatsnew_0160_places_short, Glyph.Trophy, Tint.Sky, 1) { PlacesVisual() },
         Slide("quiet", R.string.whatsnew_0160_quiet_title, R.string.whatsnew_0160_quiet_body, R.string.whatsnew_0160_quiet_short, Glyph.Moon, Tint.Lavender, 0) { QuietVisual() },
+    ),
+)
+
+/**
+ * 0.17: the new setup and its light, bottom screens of your own, emulators from their makers, the four tools' layouts, the
+ * screensavers, sharing a setup, and where downloaded art is kept. Pictures in Visuals017.kt.
+ */
+private val deck0170 = Deck(
+    "0.17.0", R.string.whatsnew_0170_tagline,
+    listOf(
+        Slide("setup", R.string.whatsnew_0170_setup_title, R.string.whatsnew_0170_setup_body, R.string.whatsnew_0170_setup_short, Glyph.Sparkle, Tint.Lavender, 1) { NewSetupVisual() },
+        Slide("lower", R.string.whatsnew_0170_lower_title, R.string.whatsnew_0170_lower_body, R.string.whatsnew_0170_lower_short, Glyph.BottomScreen, Tint.Peach, 1) { LowerScreensVisual() },
+        Slide("emu", R.string.whatsnew_0170_emu_title, R.string.whatsnew_0170_emu_body, R.string.whatsnew_0170_emu_short, Glyph.Download, Tint.Mint, 0) { MakersVisual() },
+        Slide("tools", R.string.whatsnew_0170_tools_title, R.string.whatsnew_0170_tools_body, R.string.whatsnew_0170_tools_short, Glyph.Trophy, Tint.Butter, 1) { ToolsVisual() },
+        Slide("savers", R.string.whatsnew_0170_savers_title, R.string.whatsnew_0170_savers_body, R.string.whatsnew_0170_savers_short, Glyph.Screensaver, Tint.Lavender, 0) { SaversVisual() },
+        Slide("share", R.string.whatsnew_0170_share_title, R.string.whatsnew_0170_share_body, R.string.whatsnew_0170_share_short, Glyph.Share, Tint.Sky, 1) { SendVisual() },
+        Slide("artplace", R.string.whatsnew_0170_artplace_title, R.string.whatsnew_0170_artplace_body, R.string.whatsnew_0170_artplace_short, Glyph.Drive, Tint.Peach, 0) { ArtPlacesVisual() },
     ),
 )

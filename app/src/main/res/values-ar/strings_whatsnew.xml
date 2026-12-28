@@ -260,4 +260,27 @@
     <string name="whatsnew_0160_quiet_title">هدوء تام في النوم</string>
     <string name="whatsnew_0160_quiet_body">تتوقف الموسيقى والساعات والفيديوهات حين ينام الجهاز. ومقطوعات جديدة: Cloud وLamp وShore.</string>
     <string name="whatsnew_0160_quiet_short">النوم والموسيقى</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">بداية جديدة على ذوقك</string>
+    <string name="whatsnew_0170_setup_title">بداية جديدة</string>
+    <string name="whatsnew_0170_setup_body">نقطة ضوء تفتح Tandem، ثم يسألك سؤالًا واحدًا في كل مرة.</string>
+    <string name="whatsnew_0170_setup_short">الإعداد الجديد</string>
+    <string name="whatsnew_0170_lower_title">شاشات سفلية من صنعك</string>
+    <string name="whatsnew_0170_lower_body">إن كان لجهازك شاشتان، فاصنع الصفحات التي تظهر تحت لعبتك، أو اختر واحدة جاهزة.</string>
+    <string name="whatsnew_0170_lower_short">الشاشات السفلية</string>
+    <string name="whatsnew_0170_emu_title">محاكيات من مطوّريها</string>
+    <string name="whatsnew_0170_emu_body">معظمها يُنزَّل الآن داخل Tandem مباشرة، وكل واحد من مطوّره.</string>
+    <string name="whatsnew_0170_emu_short">المحاكيات</string>
+    <string name="whatsnew_0170_tools_title">أربع أدوات بتخطيطات جديدة</string>
+    <string name="whatsnew_0170_tools_body">للجوائز واليوميات والإحصاءات و«لعبتك التالية» تخطيطات جديدة: اضغط Y ثم «غيّر التخطيط».</string>
+    <string name="whatsnew_0170_tools_short">تخطيط الأدوات</string>
+    <string name="whatsnew_0170_savers_title">خمس شاشات توقف</string>
+    <string name="whatsnew_0170_savers_body">اختر واحدة من الإعدادات › اللعب، أو اتركها متوقفة.</string>
+    <string name="whatsnew_0170_savers_short">شاشات التوقف</string>
+    <string name="whatsnew_0170_share_title">شارك تجهيزك</string>
+    <string name="whatsnew_0170_share_body">لجهازك شاشتان؟ أرسل صفحات شاشتك السفلية في ملف، واعرف ما في داخل أي ملف قبل أن تستخدمه.</string>
+    <string name="whatsnew_0170_share_short">المشاركة</string>
+    <string name="whatsnew_0170_artplace_title">صورك حيث تريد</string>
+    <string name="whatsnew_0170_artplace_body">احفظ الصور المنزّلة على بطاقة SD أو مع ألعابك أو في أي مجلد.</string>
+    <string name="whatsnew_0170_artplace_short">مكان الصور</string>
 </resources>

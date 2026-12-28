@@ -48,18 +48,18 @@ C’est ici que tu choisis l’émulateur de chaque système, que tu actives ou 
 
 **Paramètres › Bibliothèque et visuels › Systèmes et émulateurs** affiche tous les systèmes que Tandem connaît sous forme de grille de vignettes, chacune avec l’image du système (celle de ton pack d’icônes, comme sur l’accueil, ou le dessin de la console par Tandem), son nom et son nombre de jeux, avec l’icône de l’émulateur qui le fait tourner à côté du compteur. Dans son coin s’affiche **Sans émulateur**, **Désactivé** ou **En bas** quand c’est le cas.
 
-- **Onglets.** Trois onglets en haut les répartissent, chacun avec son compteur : **Dans ta bibliothèque** (les systèmes avec des jeux), **Désactivés** et **Autres systèmes** (aucun de leurs jeux trouvé pour l’instant ; ajoute un dossier pour commencer). <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un onglet à l’autre.
+- **Onglets.** Trois onglets en haut les répartissent : **Dans ta bibliothèque** (les systèmes avec des jeux), **Désactivés** et **Autres systèmes** (aucun de leurs jeux trouvé pour l’instant ; ajoute un dossier pour commencer). <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un onglet à l’autre.
 - **Ordre.** Les systèmes avec le plus de jeux passent en premier ; à égalité, ils sont rangés par fabricant, pour que les systèmes d’un même fabricant restent ensemble.
 - **Recherche.** <kbd>X</kbd> (ou le champ de recherche) cherche par nom, nom court ou fabricant : « sega », « gba », « Sony ».
 
-![Systèmes et émulateurs : un champ de recherche et les onglets Dans ta bibliothèque, Désactivés et Autres systèmes avec leurs compteurs, au-dessus des vignettes de systèmes (Super Nintendo, Nintendo Switch, Game Boy Advance et PlayStation 2), chacune avec son image, son nom et son nombre de jeux, puis l’icône de son émulateur ou la mention Sans émulateur.](../../site/assets/screenshots/guide/systems-emulators.webp "Systèmes et émulateurs")
+![Systèmes et émulateurs : un champ de recherche et les onglets Dans ta bibliothèque, Désactivés et Autres systèmes, au-dessus des vignettes de systèmes (Super Nintendo, Nintendo Switch, Game Boy Advance et PlayStation 2), chacune avec son image, son nom et son nombre de jeux, puis l’icône de son émulateur ou la mention Sans émulateur.](../../../../site/assets/screenshots/guide/systems-emulators.webp "Systèmes et émulateurs")
 
 <kbd>A</kbd> sur un système ouvre sa page, avec son image par-dessus sa bannière :
 
 | Élément | Ce qu’il fait |
 | --- | --- |
 | Afficher dans la bibliothèque | Un interrupteur : activé (par défaut) ou désactivé. Un système désactivé disparaît de la bibliothèque, jeux compris, et attend sous **Désactivés** que tu le réactives |
-| Émulateurs | Tous les émulateurs capables de faire tourner le système, en cartes avec leurs icônes, les installés d’abord : **Par défaut** (coché) sur celui utilisé, **Installé** sur un autre (<kbd>A</kbd> en fait l’émulateur par défaut), **L’obtenir** sur un émulateur pas installé (ouvre Obtainium pour une version GitHub si tu l’as, sinon le Play Store) |
+| Émulateurs | Tous les émulateurs capables de faire tourner le système, en cartes avec leurs icônes, les installés d’abord : **Par défaut** (coché) sur celui utilisé, **Installé** sur un autre (<kbd>A</kbd> en fait l’émulateur par défaut), **L’obtenir** sur un émulateur pas installé (Tandem le télécharge chez ses créateurs). Un émulateur qui n’existe que dans une boutique apparaît une fois installé |
 | Démarrer les jeux sur | **Écran du haut** (par défaut) ou **Écran du bas**, deux cartes avec un petit dessin des écrans, pour les jeux de ce système. Le réglage **Démarrer sur** d’un jeu (<kbd>Y</kbd> › **Modifier** › **Lancement**) passe avant |
 | Écran du bas pendant le jeu | Ce qu’affiche l’écran du bas pendant que les jeux de ce système tournent, une carte par choix : Visuels du jeu, Acolyte Tandem, Écran éteint, Laisser à l’émulateur (et le Deck pour les jeux PC). Suit **Paramètres › Deux écrans › Pendant le jeu** tant que tu ne choisis pas ; la 3DS et la DS sont réglées par défaut sur Laisser à l’émulateur |
 | Dossiers | Les dossiers du système qui existent, en cartes : **Intégré** pour les noms habituels, **Ajouté** sur un dossier que tu as ajouté (<kbd>A</kbd> le retire, avec Annuler). Les noms habituels pas encore présents se partagent une carte **Cherche aussi dans** |
@@ -69,26 +69,26 @@ C’est ici que tu choisis l’émulateur de chaque système, que tu actives ou 
 
 Un jeu peut toujours utiliser un autre émulateur que celui de son système : <kbd>Y</kbd> dessus › **Modifier** › **Lancement** › **Émulateur**.
 
-![La page de la Nintendo DS : l’image du système, son fabricant et son nombre de jeux avec l’interrupteur Afficher dans la bibliothèque, puis les émulateurs par quatre : WatermelonDS en premier, coché par défaut, deux cœurs RetroArch marqués Installé, et melonDS et DraStic avec L’obtenir.](../../site/assets/screenshots/guide/system-page.webp "La page d’un système")
+![La page de la Nintendo DS : l’image du système, son fabricant et son nombre de jeux avec l’interrupteur Afficher dans la bibliothèque, puis les émulateurs par quatre : WatermelonDS en premier, coché par défaut, deux cœurs RetroArch marqués Installé, et melonDS avec L’obtenir.](../../../../site/assets/screenshots/guide/system-page.webp "La page d’un système")
 
 ## Obtenir des émulateurs
 
 **Paramètres › Bibliothèque et visuels › Obtenir des émulateurs** suggère un émulateur pour chaque système qui n’en a pas, et la première configuration pose la même question. Un jeu que rien ne peut lancer mène droit à son système ici.
 
-![Obtenir des émulateurs : une carte par système, avec l’émulateur suggéré et une coche, au-dessus du bouton Obtenir.](../../../../site/assets/screenshots/guide/get-emulators.webp "Obtenir des émulateurs")
+![Obtenir des émulateurs : une ligne par système avec l’émulateur suggéré et sa taille, RetroArch pour cinq systèmes à la fois, et en dessous le bouton pour obtenir 9 émulateurs, 503 Mo en tout.](../../../../site/assets/screenshots/guide/get-emulators.webp "Obtenir des émulateurs")
 
-1. **Choisis.** Chaque carte est un émulateur et les systèmes qu’il couvre. <kbd>A</kbd> montre les autres, chacun avec une ligne sur ce qu’il fait bien, ou **Ne pas l’obtenir**. S’il risque d’être trop lourd pour ta console, c’est écrit et il n’est pas coché.
-2. **Regarde la liste.** **Obtenir** demande à chaque créateur sa dernière version terminée, et la montre avec sa taille et sa provenance. Rien n’est encore téléchargé. <kbd>A</kbd> sur une carte l’écarte.
+1. **Choisis.** Chaque ligne est un système et l’émulateur qu’il aurait. ◀ / ▶ le changent, et <kbd>A</kbd> les montre tous avec leur taille. Une phrase sous la liste dit ce que chacun fait bien. **Aucun** laisse le système tel quel, et c’est déjà choisi si l’émulateur risque d’être trop lourd pour ta console.
+2. **Regarde la liste.** **Obtenir** demande à chaque créateur sa dernière version terminée, et la montre avec sa taille et sa provenance. Rien n’est encore téléchargé. <kbd>A</kbd> sur une ligne l’écarte.
 3. **Télécharge.** Ils arrivent l’un après l’autre, avec **Pause** et **Reprendre**, et tu peux continuer pendant ce temps. Si l’un échoue, les autres continuent.
 4. **Installe.** Android te demande pour chacun. La première fois, il demande aussi si Tandem peut installer des applis.
 
 Ensuite, le système se joue dans son nouvel émulateur, sauf si tu en avais déjà choisi un.
 
-- **D’où ils viennent.** Seulement de leurs créateurs : leurs versions sur GitHub, le serveur de RetroArch ou le Play Store. Certains s’ouvrent dans le Play Store, et le bouton dit combien. Avec Obtainium installé, **Utiliser Obtainium** lui confie ceux de GitHub et il les tient à jour.
+- **D’où ils viennent.** Directement de leurs créateurs : leurs versions sur GitHub ou leur propre site. Tandem les télécharge lui-même et ne t’envoie jamais dans une boutique.
 - **Ce qui est vérifié.** Chaque fichier doit être entier et signé par ses créateurs. Sinon il est supprimé, et Tandem dit pourquoi.
-- **Données mobiles.** Les téléchargements attendent le Wi-Fi, sauf si tu choisis **Utiliser les données mobiles**. En mode privé, rien n’est téléchargé.
-- **Ce que tu as reste.** Un émulateur installé n’est jamais remplacé, et Tandem ne garde aucun fichier après l’installation.
-- **RetroArch** télécharge ses cœurs lui-même : ouvre **Main Menu › Online Updater › Core Downloader**. Tandem te dit lesquels il te faut.
+- **Données mobiles.** Les téléchargements attendent le Wi-Fi, sauf si tu choisis **Données mobiles**. En mode privé, rien n’est téléchargé.
+- **Ce que tu as reste.** Quand un jeu ne s’ouvre pas, **Mettre à jour** apporte la nouvelle version de son émulateur, si le tien est signé par ses créateurs. Celui d’une boutique a une autre signature : Tandem n’y touche pas, et il se met à jour là d’où il vient. Tandem ne garde aucun fichier après l’installation.
+- **RetroArch** a besoin d’un cœur pour chaque système. Tandem te dit lesquels il te faut, avec un bouton qui ouvre RetroArch. Là, choisis **Charger un cœur**, puis **Télécharger un cœur**, puis chacun de ces noms.
 
 Les émulateurs peuvent demander des fichiers de ta propre console. Tandem n’en fournit aucun.
 
@@ -187,7 +187,7 @@ Chaque entrée de `players` décrit comment lancer un émulateur.
 | `data`, `type` | Non | Des modèles pour les données et le type MIME de l’intent, pour les émulateurs qui veulent autre chose que le fichier du jeu (`gamenative://run?appid={file.id}`, par exemple). |
 | `categories` | Non | Les catégories d’intent à ajouter. |
 | `byExtension` | Non | Des changements pour un type de fichier : un objet par extension (ou `dir` pour les jeux qui sont des dossiers) avec ses propres `action`, `game`, `data` ou `extras`. GameNative s’en sert pour envoyer `game_source` selon l’extension. |
-| `store` | Non | Où obtenir l’émulateur. Une page de versions GitHub s’ouvre dans Obtainium s’il est installé ; sinon, le Play Store. `none` s’il n’y a nulle part où t’envoyer. |
+| `store` | Non | La page web de l’émulateur. Pour un émulateur que tu ajoutes, ou une adresse que tu changes, **L’obtenir** l’ouvre quand Tandem ne peut pas le télécharger lui-même. |
 | `note` | Non | Une remarque pour qui modifie le fichier ; Tandem l’ignore. |
 
 > [!TIP]
@@ -213,7 +213,7 @@ Le champ `game` prend l’une de ces formes :
 <details>
 <summary>Pourquoi les liens de contenu ont besoin d’un dossier de jeux choisi</summary>
 
-Un lien de contenu pointe dans le dossier de jeux que tu as choisi (au premier lancement, ou dans **Paramètres › Bibliothèque et visuels › Dossiers de jeux**), et Tandem donne à l’émulateur l’accès à ce seul fichier. C’est pour ça que la deuxième étape de configuration compte pour les émulateurs qui utilisent `data` ou `extra-uri`.
+Un lien de contenu pointe dans le dossier de jeux que tu as choisi (au premier lancement, ou dans **Paramètres › Bibliothèque et visuels › Dossiers de jeux**), et Tandem donne à l’émulateur l’accès à ce seul fichier. C’est pour ça que le choix du dossier dans la configuration compte pour les émulateurs qui utilisent `data` ou `extra-uri`.
 
 </details>
 

@@ -28,14 +28,13 @@ N’importe quel autre émulateur ou variante marche aussi, dès que Tandem sait
 
 ## Installer Tandem
 
-Installe l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest) sur GitHub ou via Obtainium, ouvre-le, et suis les deux [étapes du premier lancement](getting-started.md#first-launch).
+Installe l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest) sur GitHub ou via Obtainium, ouvre-le, et réponds aux quelques [questions du premier lancement](getting-started.md#first-launch).
 
 ## L’écran du bas
 
 Tandem dessine sur les deux écrans : la bibliothèque en haut, les infos de l’élément sélectionné en bas. L’écran du bas ne prend jamais la main, donc la manette continue de piloter la bibliothèque.
 
-![L’écran du bas sans rien de sélectionné : Pip, l’heure, un petit mot, le nombre de jeux prêts à jouer et le dernier jeu lancé.](../../site/assets/screenshots/home-bottom.webp "Rien de sélectionné : Pip te salue")
-![L’écran du bas pendant que Pokémon Émeraude tourne encore en arrière-plan : ses visuels et son logo, En jeu et l’heure dans le coin, ses pastilles, et A Reprendre, Y Fermer et X Rechercher.](../../site/assets/screenshots/game-bottom.webp "Un jeu lancé, prêt à reprendre")
+![L’écran du bas sans rien de sélectionné : une grande horloge, la date et le dernier jeu lancé, ici avec le thème Corail.](../../../../site/assets/screenshots/guide/coral-bottom.webp "Rien de sélectionné : l’horloge")
 
 ### Pendant que tu joues
 
@@ -44,11 +43,11 @@ Ce que fait l’écran du bas pendant qu’un jeu tourne en haut. Tandem le gard
 | Style | Ce que tu obtiens |
 | --- | --- |
 | **Visuels du jeu** (par défaut) | Les visuels du jeu qui dérivent lentement, son logo, le temps de cette session et le temps de jeu total. Après une minute sans toucher l’écran, il s’assombrit et se décale de quelques pixels de temps en temps contre le marquage. Touche-le pour le réveiller. |
-| **Acolyte Tandem** | Pip qui joue avec toi (son visage dit comment tourne le jeu), le nom du jeu, le temps de session et **Fermer le jeu**, la carte Moniteur, les outils, une courte rangée de tes applis avec **Toutes les applis** et **Choisir** au bout, et la luminosité, le volume et le Wi-Fi. Une appli que tu touches s’ouvre sur l’écran du bas. |
+| **Acolyte Tandem** | Pip qui joue avec toi (son visage dit comment tourne le jeu), le nom du jeu, le temps de session et **Fermer le jeu**, la carte Moniteur, les outils, une courte rangée de tes applis avec **Toutes les applis** et **Choisir** au bout, et la luminosité, le volume et le Wi-Fi. Une appli que tu touches s’ouvre sur l’écran du bas. Tu peux aussi choisir une autre config ou créer la tienne : voir [En jeu](themes.md#in-game). |
 | **Écran éteint** | Noir et immobile dès le lancement du jeu : la plus grosse économie de batterie que l’écran du bas puisse t’offrir. Touche-le et les visuels du jeu s’allument une minute (avec leurs onglets **Jeu** et **Acolyte**), puis il se rendort tout seul. Ce premier toucher ne fait que le réveiller, donc tu n’appuies jamais sur un bouton par accident. |
 | **Laisser à l’émulateur** | Tandem ne touche pas à l’écran du bas. C’est le choix par défaut pour la 3DS et la DS, dont les émulateurs utilisent les deux écrans. La Wii U a droit aux Visuels du jeu, puisque Cemu laisse l’écran du bas vide. |
 
-![Le style Visuels du jeu pendant une partie de Pokémon Émeraude : les visuels et le logo du jeu, les pastilles GBA et En jeu avec le temps de cette session, le temps de jeu total, et les onglets Jeu et Acolyte en haut.](../../site/assets/screenshots/ingame-art.webp "Visuels du jeu, le style par défaut en jeu")
+![Le style Visuels du jeu pendant une partie : le visuel et le nom du jeu, les pastilles Switch et En jeu avec le temps de cette session et les IPS, le temps de jeu total, et les onglets Jeu et Acolyte en haut.](../../../../site/assets/screenshots/guide/fps-pill.webp "Visuels du jeu, le style par défaut en jeu")
 
 Tu peux choisir le style à trois niveaux ; le choix du jeu l’emporte sur celui du système, qui l’emporte sur le paramètre :
 
@@ -69,7 +68,7 @@ le jeu (en deux fois) et sur la rangée d’applis choisit ses applis (comme sa 
 Les applis ouvertes depuis l’acolyte (Discord, par exemple) s’affichent sur l’écran du bas ; par-dessus Peanuts+, son
 second écran s’efface pour elles jusqu’à ce que tu choisisses à nouveau **Jeu**. Voir [le bouton central](monitor.md#the-middle-button).
 
-![L’onglet Acolyte pendant une partie de Pokémon Émeraude : Pip, le nom du jeu, son temps et Fermer le jeu, la carte Moniteur ; sous Ce jeu, Capture, Clip, Notes et Succès ; sous Applis, Toutes les applis et Choisir ; et la luminosité, le volume et le Wi-Fi en bas.](../../site/assets/screenshots/guide/companion-panel-game.webp "L’acolyte")
+![L’onglet Acolyte dans sa configuration classique, avec un jeu imaginaire en cours : Pip, le nom du jeu, son temps et Fermer le jeu ; sous Ce jeu, Moniteur, Capture, Clip et Notes ; sous Applis, deux applis, Toutes les applis et Choisir ; et la luminosité, le volume et le Wi-Fi en bas.](../../../../site/assets/screenshots/guide/companion-panel-game.webp "L’acolyte")
 
 **Éteindre après**, juste à côté, éteint n’importe quel style après 1, 2, 5 ou 10 minutes sans toucher l’écran du bas (Jamais, le choix par défaut, garde les visuels assombris ou l’acolyte affichés toute la partie). Avec Écran éteint, c’est aussi la durée pendant laquelle un toucher rallume l’écran.
 
@@ -89,7 +88,7 @@ La dalle du bas de la Thor est un OLED : des pixels noirs sont des pixels étei
 
 Android 13 ne permet pas d’éteindre un écran intégré pendant que l’autre reste allumé (les deux sont dans le même groupe d’alimentation, et `cmd display` ne peut régler que la luminosité de l’écran principal), et le réglage de luminosité propre à une fenêtre est une seule valeur pour tous les écrans sur cette version d’Android : s’en servir sur l’écran du bas assombrirait le jeu. Sur un OLED, un pixel noir coûte la même chose à n’importe quelle luminosité, donc on ne perd rien.
 
-La première fois qu’un panneau Écran éteint s’affiche avec Shizuku en marche, Tandem écrit ce que `dumpsys display` dit de l’écran du bas (son groupe d’alimentation, son état et sa luminosité) et les clés de réglages liées à l’affichage dans `adb logcat -s Tandem`, au cas où l’interrupteur de second écran d’AYN serait accessible par là.
+La première fois qu’un panneau Écran éteint s’affiche avec l’accès à l’appareil activé, Tandem écrit ce que `dumpsys display` dit de l’écran du bas (son groupe d’alimentation, son état et sa luminosité) et les clés de réglages liées à l’affichage dans `adb logcat -s Tandem`, au cas où l’interrupteur de second écran d’AYN serait accessible par là.
 
 </details>
 
@@ -97,7 +96,7 @@ La première fois qu’un panneau Écran éteint s’affiche avec Shizuku en mar
 
 Les outils de l’acolyte, sous **Ce jeu** (depuis le style Visuels du jeu, son onglet **Acolyte** y mène) :
 
-- **Capture** (demande [Shizuku](resume.md)) enregistre l’écran du jeu dans `ROMs/screenshots/`, où la Galerie l’affiche, et la copie dans le presse-papiers pour la coller dans une discussion. Une petite carte avec une miniature le signale un instant en haut de l’écran du bas, jamais par-dessus le jeu ; **Paramètres › Deux écrans › Acolyte et captures › Avis de capture** la désactive (une capture ratée dit toujours pourquoi).
+- **Capture** (demande [l’accès à l’appareil](resume.md)) enregistre l’écran du jeu dans `ROMs/screenshots/`, où la Galerie l’affiche, et la copie dans le presse-papiers pour la coller dans une discussion. Une petite carte avec une miniature le signale un instant en haut de l’écran du bas, jamais par-dessus le jeu ; **Paramètres › Deux écrans › Acolyte et captures › Avis de capture** la désactive (une capture ratée dit toujours pourquoi).
 - **Clip** enregistre les 15 secondes suivantes de l’image et du son du jeu, et ta voix sauf si **Paramètres › Deux écrans › Acolyte et captures › Ta voix dans les clips** est désactivé ; touche-le à nouveau pour arrêter plus tôt. Les clips vont dans `ROMs/clips/` et se lisent, avec le son, dans la Galerie, qui peut aussi partager une image ou un clip via le menu de partage d’Android.
 - **Notes** ouvre le carnet du jeu, au tactile, avec les captures d’écran directement dans une note, des croquis, des listes à cocher et des glossaires. Voir [Notes](notes.md).
 - **Notice**, quand le jeu a une notice ou un guide dans `ROMs/manuals` (ou un choisi dans son écran de modification). La notice s’affiche sur l’écran du bas, page par page, sous le jeu. Touche les bords d’une page pour la tourner, le milieu pour zoomer, et la barre en dessous pour sauter ; la page où tu en étais est mémorisée pour la prochaine fois. Voir [Notices et guides](library.md#manuals-and-guides).
@@ -129,7 +128,7 @@ Le Deck ne s’assombrit ni ne s’éteint jamais tant qu’il est affiché, quo
 <details>
 <summary>Direct ou Shell, et les jeux qui ignorent le Deck</summary>
 
-Avec Shizuku, la pastille du haut indique comment les touches arrivent au jeu :
+Avec l’accès à l’appareil, la pastille du haut indique comment les touches arrivent au jeu :
 
 - **Direct** les envoie directement au service de saisie d’Android, en quelques millisecondes, et le pointeur suit ton doigt.
 - **Shell** veut dire qu’Android a refusé ce service à Tandem, donc chaque touche passe par une commande `input` : une touche met un instant à arriver, les touches maintenues ne se répètent pas, et le pointeur ne bouge pas sur l’écran du jeu ; un toucher clique là où pointe la marque bleue du pavé.
@@ -146,13 +145,13 @@ Dans les deux cas, la manette reste au jeu. Un jeu qui lit le clavier et la sour
 <details>
 <summary>Autoriser le Mode immersion</summary>
 
-Il faut que Tandem soit autorisé dans l’accès Ne pas déranger d’Android. Laisser Pip afficher tes notifications compte déjà. Sinon, avec Shizuku, Tandem s’autorise lui-même au premier lancement d’un jeu (ou quand tu appuies sur <kbd>A</kbd> sur le paramètre) ; sans l’un ni l’autre, le paramètre t’ouvre la liste d’Android.
+Il faut que Tandem soit autorisé dans l’accès Ne pas déranger d’Android. Laisser Pip afficher tes notifications compte déjà. Sinon, avec l’accès à l’appareil, Tandem s’autorise lui-même au premier lancement d’un jeu (ou quand tu appuies sur <kbd>A</kbd> sur le paramètre) ; sans l’un ni l’autre, le paramètre t’ouvre la liste d’Android.
 
 </details>
 
 #### Le tactile et le bouton Home
 
-L’écran du bas répond au toucher ; la manette reste au jeu jusqu’à ce que le bouton central la passe à l’acolyte. Toucher une appli lui donne les commandes jusqu’à ce que tu touches à nouveau l’écran du jeu, comme toujours sous Android. **Fermer le jeu**, dans l’en-tête du jeu, demande Shizuku et un second toucher.
+L’écran du bas répond au toucher ; la manette reste au jeu jusqu’à ce que le bouton central la passe à l’acolyte. Toucher une appli lui donne les commandes jusqu’à ce que tu touches à nouveau l’écran du jeu, comme toujours sous Android. **Fermer le jeu**, dans l’en-tête du jeu, demande l’accès à l’appareil et un second toucher.
 
 Avec une appli ouverte sur l’écran du bas par-dessus le jeu, <kbd>Home</kbd> ramène le jeu et son acolyte sans mettre le jeu en pause ; rappuie pour aller dans Tandem. Depuis le jeu lui-même, <kbd>Home</kbd> va dans Tandem.
 
@@ -165,7 +164,7 @@ Quand Tandem est ton appli d’écran d’accueil, il remplit aussi l’écran d
 - Avec une appli au premier plan sur l’écran du haut : l’icône et le nom de cette appli, l’horloge, la batterie et **Retour à Tandem**.
 - Sinon : l’horloge et Pip sur une image fixe de ton fond d’écran du bas.
 
-Il s’assombrit au bout d’une minute et ne prend jamais la manette. Avec Shizuku, il repère aussi les applis ouvertes depuis les applis récentes ou une notification.
+Il s’assombrit au bout d’une minute et ne prend jamais la manette. Avec l’accès à l’appareil, il repère aussi les applis ouvertes depuis les applis récentes ou une notification.
 
 Le lanceur d’Android est toujours là si tu en as besoin : **Toutes les applis › Accueil Android** ouvre l’écran d’accueil d’Android en haut, et le bouton **Applis Android** ouvre la liste d’applis d’Android en bas. Choisir une autre appli d’écran d’accueil rend à Android son écran du bas habituel.
 
@@ -218,8 +217,6 @@ Tu préfères Shizuku ? Alors :
 > [!IMPORTANT]
 > Shizuku s’arrête quand la Thor redémarre ; relance-le après chaque redémarrage. D’ici là, les jeux démarrent simplement depuis le début.
 
-![La page Reprendre après un appui sur Home en pleine partie : une grande carte Continuer pour Pokémon Émeraude avec Reprendre et Fermer, à côté des icônes des systèmes.](../../site/assets/screenshots/resume.webp "Home en pleine partie mène à la page Reprendre")
-
 ## Commandes
 
 L’essentiel ; le tableau complet est dans la [référence des commandes](controls.md).
@@ -232,7 +229,7 @@ L’essentiel ; le tableau complet est dans la [référence des commandes](cont
 | <kbd>X</kbd> | Rechercher (quelques dispositions de l’accueil s’en servent pour autre chose) |
 | <kbd>Y</kbd> | Options |
 | <kbd>Start</kbd> | Le panneau Start (les Paramètres sont dedans) |
-| <kbd>Select</kbd> | [À jouer](library.md#play-next) : une idée de jeu pour maintenant. Maintiens-le pour le sélecteur de jeux |
+| <kbd>Select</kbd> | [À jouer](library.md#play-next) : un jeu pour le temps que tu as. Maintiens-le pour le sélecteur de jeux |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Sur l’accueil, les pages, onglets ou sections de la disposition ; dans un système, des cartes plus grandes ou plus petites |
 
 Tandem suit ce qu’Android annonce comme A et B ; s’ils te semblent inversés, vérifie l’option de disposition de manette de l’appareil.

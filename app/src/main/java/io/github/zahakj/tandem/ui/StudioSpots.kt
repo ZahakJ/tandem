@@ -177,7 +177,7 @@ private suspend fun homeShot(): Studio.Shot? {
     val slot = StudioShots.slot
     val key = wallpaperKey(slot, Store.settings.look.wallTop, Store.settings.look.wallBottom, Themes.live)
     val wall = if (key.startsWith("file:") && isVideoKey(key)) null
-    else ActionMenu.wallpapers[slot]?.let { l -> kotlinx.coroutines.withTimeoutOrNull(250) { runCatching { l.toImageBitmap() }.getOrNull() } }
+    else ActionMenu.wallpapers[slot]?.let { l -> kotlinx.coroutines.withTimeoutOrNull(250) { runCatching { l.picture() }.getOrNull() } }
     return withContext(Dispatchers.Default) {
         runCatching {
             val w = (home.width / 2).coerceAtLeast(1)
@@ -370,7 +370,7 @@ fun Modifier.studioShrink(): Modifier {
     // Left the screen while it moved (a route change takes the home away): nothing is kept.
     DisposableEffect(now) { onDispose { now.moving = false; now.faded = false } }
     DisposableEffect(own, slot) {
-        val take: suspend () -> androidx.compose.ui.graphics.ImageBitmap = { own.toImageBitmap() }
+        val take: suspend () -> androidx.compose.ui.graphics.ImageBitmap = { own.picture() }
         StudioShots.take = take
         StudioShots.slot = slot
         onDispose { if (StudioShots.take === take) StudioShots.take = null }
@@ -646,7 +646,7 @@ private fun BoxScope.StudioWord(round: Boolean = false) {
         else -> Studio.tryingName?.let { Tx.s(R.string.studio_trying_name, it) }
     } ?: return
     // A tab that rises from the screen's lower edge; under a home that stands free, a label of its own.
-    val shape = if (round) RoundedCornerShape(50) else RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
+    val shape = if (round) BarShape else RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
     Text(
         word,
         Modifier.align(Alignment.BottomCenter).height(WordTab).testTag(StudioStep.BESIDE)
@@ -835,7 +835,7 @@ private val RailGap = 8.dp
  */
 @Composable
 internal fun StudioRail(modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(50)
+    val shape = BarShape
     val accent = Palette.Accent
     Row(
         modifier.clip(shape).background(Palette.Card.copy(alpha = 1f)).border(1.dp, accent.copy(alpha = 0.4f), shape).padding(5.dp),

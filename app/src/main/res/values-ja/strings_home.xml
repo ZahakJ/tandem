@@ -205,7 +205,6 @@
     <string name="home_spotlight_hint_resume">再開</string>
     <string name="home_spotlight_hint_play">遊ぶ</string>
     <string name="home_spotlight_hint_open">開く</string>
-    <string name="home_spotlight_hint_menu">メニュー</string>
     <string name="home_spotlight_hint_less">たたむ</string>
     <string name="home_spotlight_hint_more">続きを読む</string>
     <string name="home_story_read">続きを読む</string>
@@ -279,7 +278,6 @@
         <item quantity="other">%1$d本のゲーム情報を引き継ぎました ✨</item>
     </plurals>
     <string name="home_favourite_needs_game">お気に入りにするゲームを選んでください</string>
-    <string name="home_surprise">「%1$s」はいかがですか？</string>
 
     <string name="home_crumb_games">ゲーム</string>
     <string name="home_crumb_genres">ジャンル</string>
@@ -297,17 +295,6 @@
     <string name="home_crumb_manual">説明書</string>
     <string name="home_splash_gathering">ゲームを集めています…</string>
 
-    <string name="home_setup_hi">こんにちは、ピップです！</string>
-    <string name="home_setup_lets_find">さっそくゲームを探しましょう！</string>
-    <string name="home_setup_files">ゲームを読みこむ</string>
-    <string name="home_setup_files_detail">すべてのファイルへのアクセスを許可してください。ゲームとアートワークを探しに行けるようになります。</string>
-    <string name="home_setup_tree">ゲームのフォルダを選ぶ</string>
-    <string name="home_setup_tree_detail">ゲームが入っているフォルダ（並び方は自由）を選んで、「このフォルダを使用」をタップしてください。ROMsフォルダでも大丈夫です。エミュレーターによっては、この方法で共有したゲームしか開けません。</string>
-    <string name="home_setup_step_one_first">先にステップ1を済ませてください</string>
-    <string name="home_setup_shizuku">ゲームの再開（お好みで）</string>
-    <string name="home_setup_shizuku_detail">Shizukuでぼくを許可してもらえれば、中断したところからそのままゲームに戻れます。</string>
-    <string name="home_setup_done">完了 ✓</string>
-    <string name="home_setup_todo">設定する</string>
 
     <string name="home_dock_removed">ドックから外しました</string>
     <string name="home_dock_added">ドックに追加しました ★</string>
@@ -364,10 +351,21 @@
     </plurals>
     <string name="home_play_dock_help">ドックに置くアプリと、その順番を選びます。</string>
     <string name="home_play_screensaver">スクリーンセーバー</string>
-    <string name="home_play_screensaver_help">スクリーンセーバーが始まるまでの時間を選びます。</string>
+    <string name="home_play_screensaver_help">表示中はバッテリーを少し使います。</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="other">%1$d分後</item>
     </plurals>
+    <string name="home_saver_page_help">だれも遊んでいないときの画面。</string>
+    <string name="home_saver_style">スタイル</string>
+    <string name="home_saver_covers">ただようカバー</string>
+    <string name="home_saver_art">大きなアート</string>
+    <string name="home_saver_lake">ランタンの湖</string>
+    <string name="home_saver_wall">カバーの壁</string>
+    <string name="home_saver_clock">時計</string>
+    <string name="home_saver_shuffle">シャッフル</string>
+    <string name="home_saver_dark">黒い画面</string>
+    <string name="home_saver_starts">開始</string>
+    <string name="home_saver_ends">消灯</string>
     <string name="home_play_freeze">スリープ中は一時停止</string>
     <string name="home_play_needs_root">root版Shizukuが必要</string>
     <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。</string>

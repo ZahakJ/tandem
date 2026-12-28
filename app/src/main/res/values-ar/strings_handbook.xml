@@ -2,14 +2,6 @@
 <resources>
     <string name="handbook_title">الدليل</string>
     <string name="handbook_blurb">دليل Tandem كاملًا، هنا بين يديك</string>
-    <plurals name="handbook_pages">
-        <item quantity="zero">لا صفحات</item>
-        <item quantity="one">صفحة واحدة</item>
-        <item quantity="two">صفحتان</item>
-        <item quantity="few">%1$d صفحات</item>
-        <item quantity="many">%1$d صفحة</item>
-        <item quantity="other">%1$d صفحة</item>
-    </plurals>
     <string name="handbook_search">ابحث في الدليل</string>
     <string name="handbook_search_none">لا شيء عن «%1$s» بعد. جرّب كلمة أخرى.</string>
     <plurals name="handbook_hits">

@@ -19,7 +19,7 @@ Estes funcionam em quase todas as telas.
 | <kbd>R3</kbd> (clique no analógico direito) | Ler a história inteira do jogo destacado, onde só parte dela aparece (veja [Histórias longas](#long-stories)). Seu portátil não tem R3? Toque na história, ou dê a **Ler a história** outro botão em [Remapear botões](#rebinding-buttons) |
 | <kbd>Start</kbd> (toque) | O painel do Start (veja [O painel do Start](#the-start-panel)); nas Configurações, fecha as Configurações |
 | <kbd>Start</kbd> (segurar) | Configurações rápidas: brilho, volume, Wi-Fi, Economia de bateria e afins |
-| <kbd>Select</kbd> (toque) | [Próximo jogo](library.md#play-next): uma ideia do que jogar agora, com o motivo. Aperte de novo lá para Surpreenda-me: um rolo de capas gira por um segundo e para em outra ideia. Com **Reduzir movimento**, ele pula direto |
+| <kbd>Select</kbd> (toque) | [Próximo jogo](library.md#play-next): um jogo para o tempo que você tem, com os motivos. Aperte de novo lá para Surpreenda-me: um rolo de capas gira por um segundo e para em outra ideia. Com **Reduzir movimento**, ele pula direto |
 | <kbd>Select</kbd> (segurar), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Seletor de jogos](#the-game-switcher): todos os jogos em execução, para retomar ou fechar |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | O próximo movimento maior que o do direcional. No Início, as páginas, abas ou seções de cada layout (veja [L1 e R1 no Início](#l1-and-r1-on-home)); dentro de um sistema, coleção ou gênero, cartões maiores ou menores na grade e um salto longo nas outras exibições (veja [L1 e R1 nas pastas](#l1-and-r1-in-folders)); nas Configurações, a página anterior ou a próxima. Na grade de ícones: ícones maiores ou menores. Segurado sozinho por um momento, continua andando, quatro passos por segundo |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Em uma lista de jogos, a letra anterior ou a próxima (ou ano, nota); em outras listas e grades longas, uma página acima ou abaixo (no início, <kbd>R2</kbd> abre o painel lateral; na grade de ícones <kbd>L2</kbd> mostra a faixa Jogados recentemente, e no cartão Continuar dela os dois passam pelos seus últimos jogos; no anel da Órbita, na linha do Palco e na lista da Biblioteca eles dão o salto maior, veja [L1 e R1 no Início](#l1-and-r1-on-home)) |
@@ -74,10 +74,10 @@ As dicas de botões moram na tela de baixo, numa pílula suave no canto: seja o 
 
 **Configurações › Controles › Dicas de botões** escolhe como elas aparecem:
 
-- **Ícones** (o padrão): um desenhinho do lado do botão. A lupa é buscar, duas setas (uma pra cima, outra pra baixo) trocam as telas, três tracinhos abrem um menu, uma lupa com um mais dá zoom, um X fecha. Uma dica cujo sentido muda (a próxima exibição, Retomar) fica com as palavras.
-- **Palavras**: cada dica escrita por extenso.
+- **Ícones** (o padrão): um desenhinho do lado do botão. A lupa é buscar, duas setas (uma pra cima, outra pra baixo) trocam as telas, três tracinhos abrem um menu e uma lupa com um mais dá zoom. Uma dica cujo sentido muda (a próxima exibição, Retomar) fica com as palavras.
+- **Palavras**: cada dica escrita por extenso; o desenhinho só aparece onde a palavra não cabe.
 
-Um leitor de tela fala as palavras de qualquer jeito. Quer um lembrete lá em cima também? **Configurações › Controles › Dicas no canto** (desligado no começo) põe um pequenininho num canto da tela de cima.
+Um leitor de tela fala as palavras de qualquer jeito.
 
 ### Histórias longas
 
@@ -173,13 +173,13 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 
 Temas, sons e música ficam em **Configurações › Do seu jeito** e **Configurações › Som e música**, e no app **Temas**.
 
-![O painel Start aberto pela esquerda, com o Pip ao lado: primeiro Do seu jeito e depois o resto, com Ferramentas e Configurações.](../../site/assets/screenshots/start-panel.webp "O painel do Start")
+![O painel Start aberto pela esquerda, com o Pip ao lado: primeiro Do seu jeito e depois o resto, com Ferramentas e Configurações.](../../../../site/assets/screenshots/start-panel.webp "O painel do Start")
 
 ### Ferramentas
 
 <kbd>Start</kbd> › **Ferramentas** é a casa de todos os apps do próprio Tandem, então cada um fica a dois toques mesmo com a barra do sistema desligada: a **Plaza** (com quantas pessoas novas há, ou "Esbarrão desligado"; não no modo privado), **Estatísticas**, **Troféus**, **Diário**, **Galeria** e **A seguir**, depois **Arquivos**, **Notas**, **Teste de controle**, **Temas** e o **Guia**.
 
-![Start › Ferramentas: os apps do Tandem em uma lista, com a Loja e a Plaza.](../../site/assets/screenshots/guide/start-tools.webp "Start › Ferramentas")
+![Start › Ferramentas: os apps do Tandem em uma lista, com a Loja e a Plaza.](../../../../site/assets/screenshots/guide/start-tools.webp "Start › Ferramentas")
 
 Assim a primeira página do painel do Start fica curtinha: lugares para ir e jeitos de arrumar o início. Os widgets se editam onde estão (<kbd>Y</kbd> em um deles) ou em **Configurações › Do seu jeito › Widgets › Personalizar widgets**.
 
@@ -215,14 +215,14 @@ Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Ferramentas
 
 Aperte <kbd>▲</kbd> no alto de uma página para chegar à barra, <kbd>◀</kbd> / <kbd>▶</kbd> para andar por ela e <kbd>▼</kbd> para voltar à página, no que você tinha destacado ali.
 
-Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos como botões redondos, cada um com sua cor, e Configurações se não estiver no dock. Um ponto ou um número em um deles avisa que tem novidade ali. O botão destacado mostra o nome e a linha ao vivo no caminho (**Tandem › Estatísticas**), e a outra tela mostra uma prévia: sua semana, os últimos troféus, as capturas mais novas. <kbd>A</kbd> abre, <kbd>Y</kbd> mostra o menu dele. **Configurações › Do seu jeito › Barra superior › Barra do sistema** desliga a barra, e os blocos voltam para a grade de ícones.
+Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, Estatísticas, Troféus, Diário, Galeria e Próximo jogo como botões redondos, cada um com sua cor, e Configurações se não estiver no dock. Um ponto ou um número em um deles avisa que tem novidade ali. O botão destacado mostra o nome e a linha ao vivo no caminho (**Tandem › Estatísticas**), e a outra tela mostra uma prévia: sua semana, os últimos troféus, as capturas mais novas. <kbd>A</kbd> abre, <kbd>Y</kbd> mostra o menu dele. **Configurações › Do seu jeito › Barra superior › Barra do sistema** desliga a barra, e os blocos voltam para a grade de ícones.
 
-A prévia é um cartão ao vivo desse botão. **Estatísticas**: hoje num anel que enche rumo a um dia normal, a semana em barras e o jogo mais jogado. **Troféus**: quantos você tem, por metal, os três últimos e o que está mais perto. **Diário**: uma faixa do seu dia, de meia-noite a meia-noite, e as sessões. **Galeria**: suas capturas mais novas. **Próximos**: o próximo jogo sobre a arte dele e a fila depois. **Plaza**: quem você encontrou. **Configurações**: as páginas. Toque em qualquer coisa no cartão para abrir ali mesmo: uma sessão abre o Diário nela, uma captura a Galeria nela, uma página essa página das Configurações.
+A prévia é um cartão ao vivo desse botão. **Estatísticas**: esta semana no layout escolhido para Estatísticas, seus dias seguidos e o jogo mais jogado. **Troféus**: quantos você tem, por metal, os três últimos e o que está mais perto. **Diário**: uma faixa do seu dia, de meia-noite a meia-noite, e as sessões. **Galeria**: suas capturas mais novas. **Próximo jogo**: o próximo jogo sobre a arte dele e a fila depois. **Plaza**: quem você encontrou. **Configurações**: as páginas. Toque em qualquer coisa no cartão para abrir ali mesmo: uma sessão abre o Diário nela, uma captura a Galeria nela, uma página essa página das Configurações.
 
-![O Destaque com a barra do sistema: botões redondos no meio da barra superior, com Estatísticas destacado.](../../site/assets/screenshots/guide/system-bar.webp "Tela superior: a barra do sistema, com Estatísticas destacado")
-![A tela de baixo no mesmo momento: uma prévia de Estatísticas, com o tempo jogado na semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
+![O Destaque com a barra do sistema: botões redondos no meio da barra superior, com Estatísticas destacado.](../../../../site/assets/screenshots/guide/system-bar.webp "Tela superior: a barra do sistema, com Estatísticas destacado")
+![A tela de baixo no mesmo momento: uma prévia de Estatísticas, com o tempo jogado na semana.](../../../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
 
-![A barra superior sobre os jogos de um sistema: Tandem › Nintendo DS à esquerda, o botão da exibição Estante, Wi-Fi, Bluetooth, a bateria e o relógio à direita, sobre os jogos de DS em uma estante.](../../site/assets/screenshots/guide/top-bar.webp "A barra superior")
+![A barra superior sobre os jogos de um sistema: Tandem › Nintendo DS à esquerda, o botão da exibição Estante, Wi-Fi, Bluetooth, a bateria e o relógio à direita, sobre os jogos de DS em uma estante.](../../../../site/assets/screenshots/guide/top-bar.webp "A barra superior")
 
 ## O seletor de jogos
 
@@ -243,7 +243,7 @@ As chaves do dispositivo, nada que leve você a outro lugar. Segure <kbd>Start</
 
 Brilho e volume, depois blocos de Wi-Fi, Bluetooth, Avião, Controle, Discord, Economia de bateria, Modo privado, Protetor de tela e as configurações do Android. Veja [Todas as configurações › Configurações rápidas](settings.md#quick-settings) para saber o que cada um faz.
 
-![O painel lateral do R2 com as configurações rápidas: controles de Brilho e Volume, depois blocos de Wi-Fi e Bluetooth (os dois ativados, tingidos com as suas cores), Avião, Controle, Discord (aparecendo), Economia de bateria, Modo privado, Protetor de tela e Android, cada um com o estado embaixo do nome.](../../site/assets/screenshots/guide/quick-settings.webp "Configurações rápidas")
+![As configurações rápidas sobre a tela inicial: controles de Brilho e Volume, depois blocos de Wi-Fi (conectado, tingido com a sua cor), Bluetooth, Avião, Economia de bateria, Modo privado, Protetor de tela e Android, cada um com o estado embaixo do nome.](../../../../site/assets/screenshots/guide/quick-settings.webp "Configurações rápidas")
 
 ### Listas de Wi-Fi e Bluetooth
 
@@ -262,11 +262,11 @@ Os blocos mostram a situação num relance: tingidos de cor, com um visto e o no
 
 <kbd>X</kbd> procura de novo, <kbd>B</kbd> volta aos blocos. A tela inferior mostra em tamanho grande a rede ou o dispositivo destacado: o sinal como um medidor com uma palavra e uma porcentagem, depois a banda e o canal, a segurança, os pontos de acesso, ou, em um dispositivo, o tipo, a bateria e o endereço. O Tandem só procura enquanto uma lista está aberta, e as animações só rodam enquanto há uma aberta e algo em andamento.
 
-![A lista de Wi-Fi: um radar ao lado do título, a rede em que você está como um cartão com sinal, banda, velocidade e endereço IP; um campo de busca e o botão de ordenação (Sinal) acima da lista, uma linha por rede, da mais forte para a mais fraca: em Suas redes, o ponto de acesso salvo de um celular; em Por perto, uma rede de 6 GHz e a rede aberta de um café em duas bandas.](../../site/assets/screenshots/guide/wifi-list.webp "Segure A em Wi-Fi (uma ilustração: as redes são inventadas)")
+![A lista de Wi-Fi: um radar ao lado do título, a rede em que você está como um cartão com sinal, banda, velocidade e endereço IP; um campo de busca e o botão de ordenação (Sinal) acima da lista, uma linha por rede, da mais forte para a mais fraca: em Suas redes, o ponto de acesso salvo de um celular; em Por perto, uma rede de 6 GHz e a rede aberta de um café em duas bandas.](../../../../site/assets/screenshots/guide/wifi-list.webp "Segure A em Wi-Fi (uma ilustração: as redes são inventadas)")
 
-![A lista de Bluetooth: a contagem de dispositivos conectados, pareados e por perto ao lado da lista, um campo de busca e o botão de ordenação acima dela; um controle conectado (bateria 80%) e fones (55%), depois um controle pareado.](../../site/assets/screenshots/guide/bluetooth-list.webp "Segure A em Bluetooth (uma ilustração: os dispositivos são inventados)")
+![A lista de Bluetooth: a contagem de dispositivos conectados, pareados e por perto ao lado da lista, um campo de busca e o botão de ordenação acima dela; um controle conectado (bateria 80%) e fones (55%), depois um controle pareado.](../../../../site/assets/screenshots/guide/bluetooth-list.webp "Segure A em Bluetooth (uma ilustração: os dispositivos são inventados)")
 
-> A lista de Wi-Fi precisa de [acesso ao dispositivo](resume.md): o Android não deixa um app comum buscar redes nem se conectar a elas (não sem acesso à localização, que o Tandem nunca pede). Sem ele, a lista mostra a rede em que você está e abre o painel de Wi-Fi do Android para escolher outra. O Bluetooth funciona sem o Shizuku, mas, na maioria dos portáteis, o Android reserva para si conectar, desconectar e esquecer um dispositivo pareado: quando isso acontece, o Tandem abre as configurações de Bluetooth do Android.
+> A lista de Wi-Fi precisa de [acesso ao dispositivo](resume.md): o Android não deixa um app comum buscar redes nem se conectar a elas (não sem acesso à localização, que o Tandem nunca pede). Sem ele, a lista mostra a rede em que você está e abre o painel de Wi-Fi do Android para escolher outra. O Bluetooth funciona sem o acesso ao dispositivo, mas, na maioria dos portáteis, o Android reserva para si conectar, desconectar e esquecer um dispositivo pareado: quando isso acontece, o Tandem abre as configurações de Bluetooth do Android.
 
 ### Wi-Fi e Bluetooth nas pílulas de status
 
@@ -279,7 +279,7 @@ A barra superior e a pílula de status da tela inferior (ao lado da hora e da ba
 - As notificações são agrupadas por app, o app mais recente primeiro, com o ícone e o nome do app uma vez acima dos cartões.
 - <kbd>A</kbd> abre uma notificação. <kbd>Y</kbd> limpa a destacada (o cartão dela diz **Y Limpar**); ela sai deslizando e o cursor vai para a próxima. **Limpar tudo** limpa todas as que podem ser limpas.
 - Os avisos que o Android mantém enquanto algo está ligado (transferência de arquivos por USB, depuração USB, um serviço em execução) não podem ser limpos, então ficam à parte, como pequenos selos em **No dispositivo**; <kbd>A</kbd> ainda abre um deles. O Pip só conta os que você pode limpar.
-- Na primeira vez, um cartão pede **Deixe o Pip mostrar suas notificações**: <kbd>A</kbd> autoriza o Tandem na hora com o Shizuku, ou abre a página **Acesso a notificações** do Android.
+- Na primeira vez, um cartão pede **Deixe o Pip mostrar suas notificações**: <kbd>A</kbd> autoriza o Tandem na hora com o acesso ao dispositivo, ou abre a página **Acesso a notificações** do Android.
 - No modo privado, cada cartão mostra só o app e a hora, nunca o que a notificação diz.
 
 > [!NOTE]
@@ -326,7 +326,7 @@ No Monitor (no companheiro, ou na janela própria fora de um jogo):
 
 A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Jogando › Painel do Monitor › Mostrar primeiro no jogo** faz cair no Monitor em vez do companheiro; **Configurações › Jogando › Painel do Monitor** devolve o botão ao painel da AYN.
 
-**Botões de volume.** Eles aumentam ou diminuem as duas telas juntas: o jogo em cima e tudo o que toca na tela de baixo, o companheiro e o Monitor inclusive. Para deixar uma tela mais alta que a outra, ajuste os dois controles de volume em **Controles** no Monitor; os botões mantêm essa diferença. A tela de baixo acompanha pelo [Shizuku](resume.md) e, durante um jogo, pelo serviço de acessibilidade do Tandem.
+**Botões de volume.** Eles aumentam ou diminuem as duas telas juntas: o jogo em cima e tudo o que toca na tela de baixo, o companheiro e o Monitor inclusive. Para deixar uma tela mais alta que a outra, ajuste os dois controles de volume em **Controles** no Monitor; os botões mantêm essa diferença. A tela de baixo acompanha pelo [acesso ao dispositivo](resume.md) e, durante um jogo, pelo serviço de acessibilidade do Tandem.
 
 ## Um botão para o Monitor
 
@@ -424,7 +424,7 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 
 **Em um jogo:** o que você faz com ele, e **Editar** para tudo o que você muda nele. Sem página Mais.
 
-- Jogar (ou Retomar), Fechar jogo (enquanto ele roda), Favoritar, Status (Na fila, Jogando, Zerado, Completo, Na gaveta, Sem fim, um seu ou nenhum; veja [Status do jogo](library.md#game-status)), Sua nota, Adicionar aos Próximos.
+- Jogar (ou Retomar), Fechar jogo (enquanto ele roda), Favoritar, Status (Na fila, Jogando, Zerado, Completo, Na gaveta, Sem fim, um seu ou nenhum; veja [Status do jogo](library.md#game-status)), Sua nota, Adicionar à sua lista.
 - Em um jogo do quadro [Esta semana](library.md#this-week): Outras opções para esta fileira e Não sugerir este (tira de Esta semana de vez; **Configurações › Jogando › Redefinir sugestões** traz de volta). Jogou em outro lugar? Ponha o **Status** em **Zerado**: nenhum tempo de jogo inventado, e Esta semana segue em frente.
 - Notas, Manual (só quando o jogo tem um; veja [Manuais e guias](library.md#manuals-and-guides)), Conquistas (jogos da Steam e do RetroAchievements, depois de entrar na conta; veja [RetroAchievements](library.md#retroachievements)).
 - Emulador (só quando há escolha, ou em um jogo de Switch 2: o nome e o que ele faz ali; <kbd>A</kbd> abre o [seletor de emulador](library.md#choosing-an-emulator)).
@@ -540,7 +540,7 @@ As mudanças que tiram algo ou movem várias coisas podem ser desfeitas. Depois 
 
 Remover, ocultar, mover, excluir uma pasta, tirar de uma pasta, Arrumar, ordenar a grade do início, uma importação do Cocoon, e remover ou redimensionar um widget.
 
-Ocultar ou reexibir um jogo, pasta ou sistema, favoritar e tirar um jogo dos Próximos também não perguntam nada: a mensagem deles oferece Desfazer do mesmo jeito. Um jogo oculto some de vista, então, depois dos 6 segundos, <kbd>Start</kbd> › **Ocultos** é o caminho de volta.
+Ocultar ou reexibir um jogo, pasta ou sistema, favoritar e tirar um jogo da sua lista também não perguntam nada: a mensagem deles oferece Desfazer do mesmo jeito. Um jogo oculto some de vista, então, depois dos 6 segundos, <kbd>Start</kbd> › **Ocultos** é o caminho de volta.
 
 </details>
 
@@ -593,14 +593,14 @@ O Tandem dá um toque bem leve com o motor do portátil a cada vez que o cursor 
 
 ## Apps embutidos
 
-Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Troféus, Diário, Galeria, Próximos) e todos por <kbd>Start</kbd> › **Ferramentas**, que também tem Arquivos, Notas, Teste de controle, Temas, o Guia. Qualquer um deles também pode ficar na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o coloca lá, <kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** o tira):
+Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Troféus, Diário, Galeria, Próximo jogo) e todos por <kbd>Start</kbd> › **Ferramentas**, que também tem Arquivos, Notas, Teste de controle, Temas, o Guia. Qualquer um deles também pode ficar na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o coloca lá, <kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** o tira):
 
 | App | Botões |
 | --- | --- |
 | Galeria | A tela de cima mostra em tamanho grande a captura ou o clipe destacado; a outra tela é o navegador, uma linha do tempo agrupada por dia e por jogo. O direcional move, <kbd>L1</kbd> / <kbd>R1</kbd> pulam entre grupos e <kbd>L2</kbd> / <kbd>R2</kbd> entre dias (ou arraste a barra de datas). <kbd>A</kbd> amplia (o direcional explora a imagem) ou toca um clipe com som. <kbd>X</kbd> abre os álbuns: Tudo, Neste dia, Favoritos, Capturas, Clipes, um por jogo e um por sistema. <kbd>Y</kbd> tem Favoritar, Compartilhar, Apresentação, Usar como papel de parede, Usar como arte do jogo, Selecionar várias e Excluir. <kbd>Select</kbd> (ou segurar <kbd>A</kbd>) seleciona várias: <kbd>A</kbd> marca uma, <kbd>X</kbd> o grupo todo, <kbd>Y</kbd> compartilha, favorita ou exclui, <kbd>B</kbd> termina |
-| Diário | Cada dia é uma página: a data, quanto você jogou, sua nota e o que aconteceu em ordem (sessões, imagens que você tirou, troféus que ganhou). A outra tela tem o mês como calendário, e cada dia jogado leva o seu jogo: <kbd>◀</kbd> <kbd>▶</kbd> mudam o dia e <kbd>A</kbd> entra nele, onde <kbd>A</kbd> escreve a nota de uma sessão. **Jogos** lista seus jogos por tempo jogado (<kbd>A</kbd> escreve a nota do jogo) e **Notas**, as sessões com nota. <kbd>Y</kbd> (**Mais**) tem **Editar esta sessão** (a duração, o dia e a hora, juntar, excluir), **Nota do jogo**, **Dar nota**, **Exportar estatísticas de jogo** (dois arquivos CSV em ROMs/tandem) e **Limpar todas as sessões**. <kbd>L1</kbd> e <kbd>R1</kbd> levam a Próximo jogo e Troféus |
+| Diário | O mês como calendário na tela de cima: cada dia jogado leva a capa do jogo que você mais jogou, **+2** diz que houve mais dois e um lápis marca um dia com nota. A outra tela tem o dia: as sessões, quanto durou cada uma e as notas. O direcional anda pelos dias e <kbd>L1</kbd> <kbd>R1</kbd> mudam o mês. <kbd>A</kbd> entra no dia, onde <kbd>A</kbd> em uma sessão abre o jogo, em uma nota escreve nela e <kbd>X</kbd> abre os troféus do jogo. <kbd>Y</kbd> (**Mais**) tem **Editar esta sessão** (a duração, o dia e a hora, juntar, excluir), **Nota do jogo**, **Dar nota**, **Só este jogo** (os dias em que você jogou), **Mudar layout** (O mês, O dia ou Dias jogados), **Exportar estatísticas** (dois arquivos CSV em ROMs/tandem) e **Limpar todas as sessões** |
 | Notas | <kbd>A</kbd> abre um caderno, uma nota ou a parte destacada de uma nota, <kbd>X</kbd> adiciona, <kbd>Y</kbd> tem as opções, <kbd>Select</kbd> busca; o desenho tem botões próprios (veja [Notas](notes.md)) |
-| Próximos | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> adiciona um jogo ou uma nota, <kbd>Y</kbd> remove, <kbd>Select</kbd> limpa os jogos já jogados |
+| Próximo jogo | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> deixa uma ideia de lado, <kbd>Y</kbd> tem a sua lista e **Mudar layout**, <kbd>Select</kbd> é Surpreenda-me |
 | Arquivos | <kbd>A</kbd> abre uma pasta, <kbd>Y</kbd> exclui o arquivo ou a pasta depois de confirmar, <kbd>B</kbd> sobe uma pasta |
 | Sistema | <kbd>L1</kbd> / <kbd>R1</kbd> Memória ou Armazenamento. Memória: <kbd>A</kbd> traz um app de volta, <kbd>Y</kbd> o fecha (duas vezes), <kbd>X</kbd> fecha os apps em segundo plano. Armazenamento: <kbd>A</kbd> abre, <kbd>X</kbd> ordena, <kbd>Y</kbd> tem Excluir, <kbd>Select</kbd> mede de novo (veja [Sistema](system.md)) |
 | Teste de controle | Cada botão e analógico se acende quando você o aperta; segure <kbd>B</kbd> para sair |
@@ -650,7 +650,7 @@ Os resultados aparecem à direita enquanto você digita. A busca ignora maiúscu
 
 Os **filtros** ficam em uma linha acima dos resultados: **Sistema**, **Gênero**, **Ano** (uma década), **Nota** (de 2 a 5 estrelas para cima), **Sua nota**, **Status**, **Jogado** (jogado ou nunca jogado) e **Favoritos**. Eles estreitam o que você digitou e, sem nada digitado, percorrem a biblioteca inteira (“plataformas de SNES nunca jogados”). A contagem embaixo dos resultados é o total de achados. **Limpar filtros**, no fim da linha quando há algum definido, volta todos para Qualquer. Eles ficam como você deixou até o Tandem fechar, e funcionam só no portátil. Significam o mesmo que as mesmas regras em uma [pasta inteligente](library.md#smart-folders).
 
-![A busca com “la” digitado no teclado QWERTY e os jogos encontrados ao lado.](../../site/assets/screenshots/search.webp "Busca: o teclado ao lado dos resultados")
+![A busca com “la” digitado no teclado QWERTY e os jogos encontrados ao lado.](../../../../site/assets/screenshots/search.webp "Busca: o teclado ao lado dos resultados")
 
 ## Digitar texto
 
@@ -693,9 +693,9 @@ Todas as configurações, com o padrão, estão em [Todas as configurações](se
 O Estúdio veste a sua própria tela inicial (veja [Todas as configurações](settings.md#make-it-yours)). Sua tela inicial fica na tela dela com as partes marcadas; a outra tela mostra as opções em imagens.
 
 ![Do seu jeito: a tela inicial em cima e, abaixo dela, uma barra com as partes, com a de layout e ícones escolhida.](../../../../site/assets/screenshots/guide/studio.webp "Do seu jeito")
-![A tela de baixo do Do seu jeito: cinco abas no alto e os ajustes da parte escolhida em cartões.](../../../../site/assets/screenshots/guide/studio-bottom.webp "As opções, na outra tela")
+![A tela de baixo do Do seu jeito: seis abas no alto e os ajustes da parte escolhida em cartões.](../../../../site/assets/screenshots/guide/studio-bottom.webp "As opções, na outra tela")
 ![Do seu jeito na tela superior: o seu próprio início, aqui o carrossel com Coral Quest na frente, como vai ficar.](../../../../site/assets/screenshots/guide/studio-discover.webp "Do seu jeito: seu início continua na tela superior")
-![Descobrir na tela inferior: as abas Descobrir, Partes, Meus setups, Ajuste fino e Compartilhar, depois Temas com Coral grande no palco e a descrição, e embaixo uma faixa de temas com Coral destacado.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Descobrir, na tela inferior")
+![Descobrir na tela inferior: as abas Descobrir, Partes, Meus setups, Ferramentas, Ajuste fino e Compartilhar, depois Temas com Coral grande no palco e a descrição, e embaixo uma faixa de temas com Coral destacado.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Descobrir, na tela inferior")
 ![Partes, em layout e ícones: Layout inicial no palco com um pequeno desenho do carrossel, e embaixo Layout inicial, Abrir pastas e Pacote de ícones, cada um com o seu valor.](../../../../site/assets/screenshots/guide/studio-part-bottom.webp "Partes")
 ![Meus setups: Salvar este setup no palco, que guarda o seu início como está com um nome, e embaixo os setups prontos.](../../../../site/assets/screenshots/guide/studio-setups-bottom.webp "Meus setups")
 ![Ajuste fino: Grossura do cursor no palco com três blocos, o do meio com o cursor, e embaixo seis ajustes, cada um com o seu valor.](../../../../site/assets/screenshots/guide/studio-tune-bottom.webp "Ajuste fino")

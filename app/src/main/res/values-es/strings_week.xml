@@ -8,9 +8,9 @@
     <string name="week_none_action">Ajustes</string>
     <string name="week_header_of">Semana del %1$s</string>
     <string name="week_hint_reroll">Volver a sortear</string>
-    <string name="week_reroll_upnext">A continuación es tu propia lista: X vuelve a sortear las otras filas</string>
+    <string name="week_reroll_upnext">Esta fila es tu propia lista: X vuelve a sortear las otras filas</string>
     <string name="week_reroll_none">Esas son todas las elecciones de esta fila esta semana</string>
-    <string name="week_tag_upnext">A continuación</string>
+    <string name="week_tag_upnext">Tu lista</string>
     <string name="week_tag_pick">Elección de la semana</string>
     <string name="week_tag_resume">Retómalo</string>
     <string name="week_tag_almost">Casi listo</string>
@@ -22,7 +22,7 @@
     <string name="week_tag_new">Nuevo</string>
     <string name="week_tag_genre">Tu género</string>
     <string name="week_tag_explore">Algo diferente</string>
-    <string name="week_slot_upnext">A continuación</string>
+    <string name="week_slot_upnext">Tu lista</string>
     <string name="week_slot_pick">Elección de la semana</string>
     <string name="week_slot_resume">Sigue donde lo dejaste</string>
     <string name="week_slot_almost">Casi listo</string>

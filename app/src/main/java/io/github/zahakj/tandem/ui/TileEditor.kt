@@ -313,55 +313,23 @@ private fun LogoThumb(item: GridItem, h: Dp) {
 }
 
 @Composable
-private fun EditorHeader(item: GridItem, sections: List<EditSection>) {
-  BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // Too little room for the name beside the sections (a narrow screen, long section names): the sections have the
-    // line, and the preview under them carries the name.
-    val narrow = oneNarrow || maxWidth < NameBesideTabs
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlyphChip(Glyph.Pencil, Palette.Lavender, 30.dp)
-        Spacer(Modifier.width(10.dp))
-        if (!narrow || sections.size <= 1) Column(Modifier.weight(1f)) {
-            Text(Tx.s(R.string.grid_edit_heading, item.type), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Beside the sections there is little room: a long name goes down a size and onto a second line before a letter is lost.
-            ShrinkText(item.title, MaterialTheme.typography.titleLarge.forNames().copy(lineHeight = 22.sp), maxLines = 2, minScale = 0.6f)
-        }
-        if (sections.size > 1 && narrow) {
-            // The sections have the line, all of them whole; the preview below says which one it is.
-            FitHints(Modifier.weight(1f)) {
-                ButtonHint("L1", "", Palette.Muted)
-                SectionTabs(sections)
-                ButtonHint("R1", "", Palette.Muted)
-            }
-            Spacer(Modifier.width(10.dp))
-        } else if (sections.size > 1) {
-            ButtonHint("L1", "", Palette.Muted)
-            Spacer(Modifier.width(6.dp))
-            SectionTabs(sections)
-            Spacer(Modifier.width(6.dp))
-            ButtonHint("R1", "", Palette.Muted)
-            Spacer(Modifier.width(14.dp))
-        }
-        ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender)
-    }
-  }
-}
-
-/** The least width of the edit screen at which a tile's name still has a place beside the sections. */
-private val NameBesideTabs = 640.dp
+private fun EditorHeader(item: GridItem, sections: List<EditSection>) = EditorTop(
+    Palette.Lavender, Tx.s(R.string.grid_edit_heading, item.type), item.title,
+    tabs = if (sections.size > 1) { { SectionTabs(sections) } } else null,
+)
 
 /** The sections as small pills, the one shown filled; its pill glides to the next with L1 / R1. */
 @Composable
 private fun SectionTabs(sections: List<EditSection>) {
     Row(
-        Modifier.background(Palette.CardHigh, RoundedCornerShape(50)).padding(3.dp),
+        Modifier.background(Palette.CardHigh, BarShape).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         for (s in sections) {
             val on = s == TileEditor.section
             val fill by animateColorAsState(if (on) sectionColor(s).copy(alpha = 0.32f) else Color.Transparent, Motion.fade(160), label = "tab")
             Box(
-                Modifier.background(fill, RoundedCornerShape(50)).swallowTaps { TileEditor.section = s; TileEditor.chosen = true; Sounds.page() }
+                Modifier.background(fill, ButtonShape).swallowTaps { TileEditor.section = s; TileEditor.chosen = true; Sounds.page() }
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
                 Text(
@@ -455,7 +423,7 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
             if (own != null) {
                 Spacer(Modifier.height(6.dp))
                 Row(
-                    Modifier.background(Palette.Lavender.copy(alpha = 0.2f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
+                    Modifier.background(Palette.Lavender.copy(alpha = 0.2f), MarkShape).padding(horizontal = 10.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     GlyphIcon(Glyph.Corners, Palette.Lavender, Modifier.size(12.dp))
@@ -516,7 +484,7 @@ private fun OtherScreen(item: GridItem, modifier: Modifier) {
                     Spacer(Modifier.height(5.dp))
                     Text(
                         item.title,
-                        Modifier.widthIn(max = side * 1.05f).background(Palette.Card.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 1.dp),
+                        Modifier.widthIn(max = side * 1.05f).background(Palette.Card.copy(alpha = 0.7f), MarkShape).padding(horizontal = 8.dp, vertical = 1.dp),
                         style = MaterialTheme.typography.labelSmall, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

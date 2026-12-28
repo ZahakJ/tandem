@@ -19,7 +19,7 @@ Cette page part des réglages par défaut : boutons placés comme sur une manet
 | <kbd>R3</kbd> (clic du stick droit) | Lit toute l’histoire du jeu sélectionné, partout où elle n’apparaît qu’en partie (voir [Longues histoires](#long-stories)). Pas de R3 sur ta console ? Touche l’histoire, ou donne un autre bouton à **Lire l’histoire** dans [Réassigner les boutons](#rebinding-buttons) |
 | <kbd>Start</kbd> (appui) | Le panneau Start (voir [Le panneau Start](#the-start-panel)) ; dans les Paramètres, les ferme |
 | <kbd>Start</kbd> (maintenu) | Les réglages rapides : luminosité, volume, Wi-Fi, Économiseur de batterie et compagnie |
-| <kbd>Select</kbd> (appui) | [À jouer](library.md#play-next) : une idée de jeu pour maintenant, avec sa raison. Appuie encore là-bas pour Surprends-moi : un rouleau de jaquettes tourne une seconde et s’arrête sur une autre idée. Avec **Réduire les animations**, il y va directement |
+| <kbd>Select</kbd> (appui) | [À jouer](library.md#play-next) : un jeu pour le temps que tu as, avec ses raisons. Appuie encore là-bas pour Surprends-moi : un rouleau de jaquettes tourne une seconde et s’arrête sur une autre idée. Avec **Réduire les animations**, il y va directement |
 | <kbd>Select</kbd> (maintenu), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Le sélecteur de jeux ](#the-game-switcher): tous les jeux lancés, pour les reprendre ou les fermer |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Un cran au-dessus de la croix. Sur l’accueil, les pages, onglets ou rubriques de chaque disposition (voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) ; dans un système, une collection ou un genre, des cartes plus grandes ou plus petites en grille, et un grand saut dans les autres vues (voir [L1 et R1 dans les dossiers](#l1-and-r1-in-folders)) ; dans les Paramètres, la page d’avant ou d’après. Sur la grille d’icônes : des icônes plus grandes ou plus petites. Maintenu seul un instant, il continue, quatre crans par seconde |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Dans une liste de jeux, la lettre (ou l’année, la note) d’avant ou d’après ; dans les autres longues listes et grilles, une page plus haut ou plus bas (sur l’accueil, <kbd>R2</kbd> ouvre le panneau latéral ; sur la grille d’icônes, <kbd>L2</kbd> affiche le bandeau Joués récemment, et sur sa carte Continuer les deux font défiler tes derniers jeux ; sur l’anneau d’Orbite, la rangée de Scène et la liste de Bibliothèque, ils font le grand saut, voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) |
@@ -74,10 +74,10 @@ L’aide des boutons vit sur l’écran du bas, dans une pastille douce posée d
 
 **Paramètres › Commandes › Aide des boutons** choisit comment elle se lit :
 
-- **Icônes** (par défaut) : un petit dessin à côté du bouton. Une loupe pour chercher, deux flèches (une vers le haut, une vers le bas) pour échanger les écrans, trois traits pour un menu, une loupe avec un plus pour zoomer, une croix pour fermer. Une aide dont le sens change (la vue suivante, Reprendre) garde ses mots.
-- **Mots** : chaque aide écrite en toutes lettres.
+- **Icônes** (par défaut) : un petit dessin à côté du bouton. Une loupe pour chercher, deux flèches (une vers le haut, une vers le bas) pour échanger les écrans, trois traits pour un menu et une loupe avec un plus pour zoomer. Une aide dont le sens change (la vue suivante, Reprendre) garde ses mots.
+- **Mots** : chaque aide écrite en toutes lettres ; le petit dessin ne sert que là où le mot ne tient pas.
 
-Un lecteur d’écran dit les mots dans tous les cas. Envie d’un rappel en haut aussi ? **Paramètres › Commandes › Aide dans le coin** (désactivée au départ) en pose un petit dans un coin de l’écran du haut.
+Un lecteur d’écran dit les mots dans tous les cas.
 
 ### Longues histoires
 
@@ -173,13 +173,13 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 
 Les thèmes, les sons et la musique sont dans **Paramètres › À ta façon** et **Paramètres › Son et musique**, et dans l’appli **Thèmes**.
 
-![Le panneau Start ouvert depuis la gauche, Pip à côté : À ta façon en premier, puis le reste, dont Outils et Paramètres.](../../site/assets/screenshots/start-panel.webp "Le panneau Start")
+![Le panneau Start ouvert depuis la gauche, Pip à côté : À ta façon en premier, puis le reste, dont Outils et Paramètres.](../../../../site/assets/screenshots/start-panel.webp "Le panneau Start")
 
 ### Outils
 
 <kbd>Start</kbd> › **Outils** est la maison de toutes les applis de Tandem : chacune reste à deux appuis, même barre système désactivée. La **Place** (avec le nombre de nouvelles personnes, ou « Bump est désactivé » ; pas en mode privé), **Stats**, **Trophées**, **Journal**, **Galerie** et **À suivre**, puis **Fichiers**, **Notes**, **Test manette**, **Thèmes** et le **Guide**.
 
-![Start › Outils : les applis de Tandem en liste, dont la Boutique et la Place.](../../site/assets/screenshots/guide/start-tools.webp "Start › Outils")
+![Start › Outils : les applis de Tandem en liste, dont la Boutique et la Place.](../../../../site/assets/screenshots/guide/start-tools.webp "Start › Outils")
 
 La première page du panneau Start reste ainsi courte : des endroits où aller, et de quoi arranger l’accueil. Les widgets se modifient là où ils sont (<kbd>Y</kbd> dessus) ou dans **Paramètres › À ta façon › Widgets › Personnaliser les widgets**.
 
@@ -215,14 +215,14 @@ Stats et Réglages sont désactivés au départ : <kbd>Start</kbd> › **Outils
 
 Appuie sur <kbd>▲</kbd> en haut d’une page pour atteindre la barre, sur <kbd>◀</kbd> / <kbd>▶</kbd> pour t’y déplacer, et sur <kbd>▼</kbd> pour revenir à la page, sur ce que tu y avais sélectionné.
 
-Sur l’accueil, la **barre système** se place au milieu de la barre du haut : la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux en boutons ronds, chacun de sa couleur, et les Paramètres s’ils ne sont pas dans le dock. Un point ou un chiffre sur l’un d’eux signale du nouveau. Le bouton en surbrillance affiche son nom et sa ligne en direct dans le chemin (**Tandem › Stats**), et l’autre écran en montre l’aperçu : ta semaine, les derniers trophées, les dernières captures. <kbd>A</kbd> l’ouvre, <kbd>Y</kbd> ouvre son menu. **Paramètres › À ta façon › Barre du haut › Barre système** la désactive, et leurs tuiles reviennent sur la grille d’icônes.
+Sur l’accueil, la **barre système** se place au milieu de la barre du haut : la Place, les Stats, les Trophées, le Journal, la Galerie et À jouer en boutons ronds, chacun de sa couleur, et les Paramètres s’ils ne sont pas dans le dock. Un point ou un chiffre sur l’un d’eux signale du nouveau. Le bouton en surbrillance affiche son nom et sa ligne en direct dans le chemin (**Tandem › Stats**), et l’autre écran en montre l’aperçu : ta semaine, les derniers trophées, les dernières captures. <kbd>A</kbd> l’ouvre, <kbd>Y</kbd> ouvre son menu. **Paramètres › À ta façon › Barre du haut › Barre système** la désactive, et leurs tuiles reviennent sur la grille d’icônes.
 
-L’aperçu est une carte en direct de ce bouton. **Stats** : aujourd’hui en anneau qui se remplit vers une journée type, la semaine en barres et le jeu le plus joué. **Trophées** : combien tu en as, par métal, les trois derniers et celui qui est à portée de main. **Journal** : un ruban de ta journée, de minuit à minuit, et ses sessions. **Galerie** : tes dernières captures. **Prochains jeux** : le suivant sur son illustration et la file qui suit. **Place** : les gens croisés. **Paramètres** : leurs pages. Touche n’importe quoi sur la carte pour l’ouvrir pile là : une session ouvre le Journal dessus, une capture la Galerie dessus, une page cette page des Paramètres.
+L’aperçu est une carte en direct de ce bouton. **Stats** : cette semaine dans la disposition choisie pour les Stats, tes jours d’affilée et le jeu le plus joué. **Trophées** : combien tu en as, par métal, les trois derniers et celui qui est à portée de main. **Journal** : un ruban de ta journée, de minuit à minuit, et ses sessions. **Galerie** : tes dernières captures. **À jouer** : le suivant sur son illustration et la file qui suit. **Place** : les gens croisés. **Paramètres** : leurs pages. Touche n’importe quoi sur la carte pour l’ouvrir pile là : une session ouvre le Journal dessus, une capture la Galerie dessus, une page cette page des Paramètres.
 
-![Vedette avec la barre système : des boutons ronds au milieu de la barre du haut, Stats sélectionné.](../../site/assets/screenshots/guide/system-bar.webp "Écran du haut : la barre système, Stats en surbrillance")
-![L’écran du bas au même moment : un aperçu des Stats, avec le temps de jeu de la semaine.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Écran du bas : son aperçu")
+![Vedette avec la barre système : des boutons ronds au milieu de la barre du haut, Stats sélectionné.](../../../../site/assets/screenshots/guide/system-bar.webp "Écran du haut : la barre système, Stats en surbrillance")
+![L’écran du bas au même moment : un aperçu des Stats, avec le temps de jeu de la semaine.](../../../../site/assets/screenshots/guide/system-bar-bottom.webp "Écran du bas : son aperçu")
 
-![La barre du haut au-dessus des jeux d’un système : Tandem › Nintendo DS à gauche, l’étiquette de la vue Étagère, le Wi-Fi, le Bluetooth, la batterie et l’horloge à droite, au-dessus des jeux DS rangés sur une étagère.](../../site/assets/screenshots/guide/top-bar.webp "La barre du haut")
+![La barre du haut au-dessus des jeux d’un système : Tandem › Nintendo DS à gauche, l’étiquette de la vue Étagère, le Wi-Fi, le Bluetooth, la batterie et l’horloge à droite, au-dessus des jeux DS rangés sur une étagère.](../../../../site/assets/screenshots/guide/top-bar.webp "La barre du haut")
 
 ## Le sélecteur de jeux
 
@@ -243,7 +243,7 @@ Les réglages de l’appareil, et rien qui t’emmène ailleurs. Maintiens <kbd>
 
 La luminosité et le volume, puis des raccourcis pour Wi-Fi, Bluetooth, Mode Avion, Manette, Discord, Économiseur de batterie, Mode privé, Économiseur d’écran et les paramètres d’Android. Voir [Tous les paramètres › Réglages rapides](settings.md#quick-settings) pour le rôle de chacun.
 
-![Le panneau latéral de R2 avec les réglages rapides : curseurs Luminosité et Volume, puis les raccourcis Wi-Fi et Bluetooth (tous deux activés, teintés de leur couleur), Mode Avion, Manette, Discord (Visible), Économiseur de batterie, Mode privé, Économiseur d’écran et Android, chacun avec son état sous son nom.](../../site/assets/screenshots/guide/quick-settings.webp "Réglages rapides")
+![Les réglages rapides par-dessus l’accueil : curseurs Luminosité et Volume, puis les raccourcis Wi-Fi (connecté, teinté de sa couleur), Bluetooth, Mode Avion, Économiseur de batterie, Mode privé, Économiseur d’écran et Android, chacun avec son état sous son nom.](../../../../site/assets/screenshots/guide/quick-settings.webp "Réglages rapides")
 
 ### Listes Wi-Fi et Bluetooth
 
@@ -262,11 +262,11 @@ Les raccourcis te disent où tu en es d’un coup d’œil : teintés de couleu
 
 <kbd>X</kbd> relance la recherche, <kbd>B</kbd> revient aux raccourcis. L’écran du bas montre en grand le réseau ou l’appareil sélectionné : son signal en jauge avec un mot et un pourcentage, puis sa bande et son canal, sa sécurité, ses points d’accès, ou pour un appareil son type, sa batterie et son adresse. Tandem ne cherche que quand une liste est ouverte, et les animations ne tournent que quand une liste est ouverte et que quelque chose est en cours.
 
-![La liste Wi-Fi : un radar à côté du titre, le réseau où tu es en carte avec son signal, sa bande, son débit et son adresse IP ; un champ de recherche et le bouton de tri (Signal) au-dessus de la liste, une ligne par réseau, du plus fort au plus faible : sous Tes réseaux, un partage de connexion de téléphone enregistré, sous À proximité, un réseau 6 GHz et le réseau ouvert d’un café sur deux bandes.](../../site/assets/screenshots/guide/wifi-list.webp "A maintenu sur Wi-Fi (une illustration : les réseaux sont inventés)")
+![La liste Wi-Fi : un radar à côté du titre, le réseau où tu es en carte avec son signal, sa bande, son débit et son adresse IP ; un champ de recherche et le bouton de tri (Signal) au-dessus de la liste, une ligne par réseau, du plus fort au plus faible : sous Tes réseaux, un partage de connexion de téléphone enregistré, sous À proximité, un réseau 6 GHz et le réseau ouvert d’un café sur deux bandes.](../../../../site/assets/screenshots/guide/wifi-list.webp "A maintenu sur Wi-Fi (une illustration : les réseaux sont inventés)")
 
-![La liste Bluetooth : le nombre d’appareils connectés, associés et à proximité à côté de la liste, un champ de recherche et le bouton de tri au-dessus ; une manette connectée (batterie à 80 %) et un casque (55 %), puis une manette associée.](../../site/assets/screenshots/guide/bluetooth-list.webp "A maintenu sur Bluetooth (une illustration : les appareils sont inventés)")
+![La liste Bluetooth : le nombre d’appareils connectés, associés et à proximité à côté de la liste, un champ de recherche et le bouton de tri au-dessus ; une manette connectée (batterie à 80 %) et un casque (55 %), puis une manette associée.](../../../../site/assets/screenshots/guide/bluetooth-list.webp "A maintenu sur Bluetooth (une illustration : les appareils sont inventés)")
 
-> La liste Wi-Fi a besoin de [l’accès à l’appareil](resume.md) : Android ne laisse pas une appli ordinaire chercher ni rejoindre des réseaux (pas sans accès à la position, que Tandem ne demande jamais). Sans lui, la liste montre le réseau où tu es et ouvre le panneau Wi-Fi d’Android pour en choisir un autre. Le Bluetooth marche sans Shizuku, mais sur la plupart des consoles, Android se réserve la connexion, la déconnexion et l’oubli d’un appareil associé : dans ce cas, Tandem ouvre pour ça les paramètres Bluetooth d’Android.
+> La liste Wi-Fi a besoin de [l’accès à l’appareil](resume.md) : Android ne laisse pas une appli ordinaire chercher ni rejoindre des réseaux (pas sans accès à la position, que Tandem ne demande jamais). Sans lui, la liste montre le réseau où tu es et ouvre le panneau Wi-Fi d’Android pour en choisir un autre. Le Bluetooth marche sans l’accès à l’appareil, mais sur la plupart des consoles, Android se réserve la connexion, la déconnexion et l’oubli d’un appareil associé : dans ce cas, Tandem ouvre pour ça les paramètres Bluetooth d’Android.
 
 ### Wi-Fi et Bluetooth dans les pastilles d’état
 
@@ -279,7 +279,7 @@ La barre du haut et la pastille d’état de l’écran du bas (à côté de l�
 - Les notifications sont regroupées par appli, la plus récente en premier, avec l’icône et le nom de l’appli une seule fois au-dessus de ses cartes.
 - <kbd>A</kbd> ouvre une notification. <kbd>Y</kbd> efface celle qui est sélectionnée (sa carte indique **Y Effacer**) ; elle s’en va en glissant et le curseur passe à la suivante. **Tout effacer** efface toutes celles qui peuvent l’être.
 - Les avis qu’Android garde affichés tant que quelque chose est actif (transfert de fichiers USB, débogage USB, un service en cours) ne peuvent pas être effacés : ils se rangent à part, en petites étiquettes sous **Sur l’appareil** ; <kbd>A</kbd> en ouvre toujours un. Pip ne compte que ceux que tu peux effacer.
-- La première fois, une carte te demande de **Laisser Pip afficher tes notifications** : <kbd>A</kbd> autorise Tandem directement avec Shizuku, ou ouvre la page **Accès aux notifications** d’Android.
+- La première fois, une carte te demande de **Laisser Pip afficher tes notifications** : <kbd>A</kbd> autorise Tandem directement avec l’accès à l’appareil, ou ouvre la page **Accès aux notifications** d’Android.
 - En mode privé, chaque carte n’affiche que l’appli et l’heure, jamais le contenu de la notification.
 
 > [!NOTE]
@@ -326,7 +326,7 @@ Sur le Moniteur (dans l’acolyte, ou dans sa propre fenêtre hors d’un jeu) 
 
 La barre du Moniteur : **Acolyte** (pendant un jeu), **Écrans** (chaque appui passe aux deux écrans, au bas seul, au haut seul) et **Réglages**. **Paramètres › En jeu › Panneau du moniteur › Affiché d’abord en jeu** te fait arriver sur le Moniteur plutôt que sur l’acolyte ; **Paramètres › En jeu › Panneau du moniteur** rend le bouton au panneau d’AYN.
 
-**Touches de volume.** Elles montent ou baissent les deux écrans ensemble : le jeu en haut et tout ce qui joue sur l’écran du bas, l’acolyte et le Moniteur compris. Pour qu’un écran soit plus fort que l’autre, règle les deux curseurs de volume dans les **Réglages** du Moniteur ; les touches gardent cet écart. L’écran du bas suit grâce à [Shizuku](resume.md) et, pendant un jeu, au service d’accessibilité de Tandem.
+**Touches de volume.** Elles montent ou baissent les deux écrans ensemble : le jeu en haut et tout ce qui joue sur l’écran du bas, l’acolyte et le Moniteur compris. Pour qu’un écran soit plus fort que l’autre, règle les deux curseurs de volume dans les **Réglages** du Moniteur ; les touches gardent cet écart. L’écran du bas suit grâce à [l’accès à l’appareil](resume.md) et, pendant un jeu, au service d’accessibilité de Tandem.
 
 ## Un bouton pour le Moniteur
 
@@ -424,7 +424,7 @@ La vibration reste dans la console. Tant qu’une manette joue à la place de l�
 
 **Sur un jeu :** ce que tu en fais, et **Modifier** pour tout ce que tu y changes. Pas de page Plus.
 
-- Jouer (ou Reprendre), Fermer le jeu (s’il tourne), Ajouter aux favoris, Statut (À jouer, En cours, Terminé, Complété, En pause, Sans fin, un des tiens ou aucun ; voir [Statut des jeux](library.md#game-status)), Ta note, Ajouter aux prochains jeux.
+- Jouer (ou Reprendre), Fermer le jeu (s’il tourne), Ajouter aux favoris, Statut (À jouer, En cours, Terminé, Complété, En pause, Sans fin, un des tiens ou aucun ; voir [Statut des jeux](library.md#game-status)), Ta note, Ajouter à ta liste.
 - Sur un jeu du tableau [Cette semaine](library.md#this-week) : Autres choix pour cette rangée, et Ne plus le proposer (le retire de Cette semaine pour de bon ; **Paramètres › En jeu › Réinitialiser les suggestions** le fait revenir). Tu l’as fini ailleurs ? Mets son **Statut** sur **Terminé** : aucun temps de jeu inventé, et Cette semaine passe à autre chose.
 - Notes, Notice (seulement si le jeu en a une ; voir [Notices et guides](library.md#manuals-and-guides)), Succès (jeux Steam et RetroAchievements, une fois connecté ; voir [RetroAchievements](library.md#retroachievements)).
 - Émulateur (seulement s’il y a le choix, ou pour un jeu Switch 2 : son nom et ce qu’il y fait ; <kbd>A</kbd> ouvre le [choix de l’émulateur](library.md#choosing-an-emulator)).
@@ -540,7 +540,7 @@ Les changements qui retirent quelque chose ou en déplacent plusieurs peuvent s�
 
 Retirer, masquer, déplacer, supprimer un dossier, sortir d’un dossier, Ranger, trier la grille d’accueil, un import Cocoon, et retirer ou redimensionner un widget.
 
-Masquer ou réafficher un jeu, un dossier ou un système, ajouter aux favoris et retirer un jeu des prochains jeux ne demandent rien non plus : leur message propose d’annuler de la même façon. Un jeu masqué disparaît de la vue : passé les 6 secondes, c’est <kbd>Start</kbd> › **Masqués** qui le fait revenir.
+Masquer ou réafficher un jeu, un dossier ou un système, ajouter aux favoris et retirer un jeu de ta liste ne demandent rien non plus : leur message propose d’annuler de la même façon. Un jeu masqué disparaît de la vue : passé les 6 secondes, c’est <kbd>Start</kbd> › **Masqués** qui le fait revenir.
 
 </details>
 
@@ -593,14 +593,14 @@ Tandem donne un tout petit tic avec le moteur de la console à chaque déplaceme
 
 ## Applis intégrées
 
-Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trophées, Journal, Galerie, Prochains jeux) et toutes depuis <kbd>Start</kbd> › **Outils**, qui a aussi Fichiers, Notes, Test manette, Thèmes, le Guide. Chacune peut aussi se poser sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** l’y place, <kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** l’enlève) :
+Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trophées, Journal, Galerie, À jouer) et toutes depuis <kbd>Start</kbd> › **Outils**, qui a aussi Fichiers, Notes, Test manette, Thèmes, le Guide. Chacune peut aussi se poser sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** l’y place, <kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** l’enlève) :
 
 | Appli | Boutons |
 | --- | --- |
 | Galerie | L’écran du haut montre en grand la capture ou le clip en surbrillance ; l’autre écran sert à parcourir, une frise rangée par jour et par jeu. La croix se déplace, <kbd>L1</kbd> / <kbd>R1</kbd> sautent d’un groupe à l’autre et <kbd>L2</kbd> / <kbd>R2</kbd> d’un jour à l’autre (ou fais glisser la barre des dates). <kbd>A</kbd> zoome (la croix se balade dans l’image) ou lit un clip avec le son. <kbd>X</kbd> ouvre les albums : Tout, Ce jour-là, Favoris, Captures, Clips, un par jeu et un par système. <kbd>Y</kbd> propose Ajouter aux favoris, Partager, Diaporama, Mettre en fond d’écran, En faire une image du jeu, Sélection multiple et Supprimer. <kbd>Select</kbd> (ou <kbd>A</kbd> maintenu) lance la sélection multiple : <kbd>A</kbd> en coche une, <kbd>X</kbd> tout le groupe, <kbd>Y</kbd> les partage, les met en favoris ou les supprime, <kbd>B</kbd> arrête |
-| Journal | Un jour, une page : sa date, combien de temps tu as joué, ta note et ce qui s’est passé dans l’ordre (sessions, images prises, trophées gagnés). L’autre écran montre le mois en calendrier, chaque jour joué portant son jeu : <kbd>◀</kbd> <kbd>▶</kbd> changent de jour et <kbd>A</kbd> y entre, où <kbd>A</kbd> écrit la note d’une session. **Jeux** liste tes jeux par temps de jeu (<kbd>A</kbd> écrit la note du jeu) et **Notes** les sessions qui ont une note. <kbd>Y</kbd> (**Plus**) propose **Modifier cette session** (sa durée, son jour et son heure, la fusionner, la supprimer), **Note du jeu**, **Noter**, **Exporter les stats de jeu** (deux fichiers CSV dans ROMs/tandem) et **Effacer toutes les sessions**. <kbd>L1</kbd> et <kbd>R1</kbd> mènent à À jouer et aux Trophées |
+| Journal | Le mois en calendrier sur l’écran du haut : chaque jour joué porte la jaquette du jeu auquel tu as le plus joué, **+2** dit qu’il y en a eu deux autres et un crayon marque un jour avec une note. L’autre écran montre le jour : ses sessions, la durée de chacune et ses notes. La croix passe d’un jour à l’autre et <kbd>L1</kbd> <kbd>R1</kbd> changent de mois. <kbd>A</kbd> entre dans le jour, où <kbd>A</kbd> sur une session ouvre son jeu, sur une note permet d’y écrire, et <kbd>X</kbd> ouvre les trophées du jeu. <kbd>Y</kbd> (**Plus**) propose **Modifier cette session** (sa durée, son jour et son heure, la fusionner, la supprimer), **Note du jeu**, **Noter**, **Ce jeu seulement** (les jours où tu y as joué), **Changer la disposition** (Le mois, Le jour ou Jours joués), **Exporter les stats de jeu** (deux fichiers CSV dans ROMs/tandem) et **Effacer toutes les sessions** |
 | Notes | <kbd>A</kbd> ouvre un carnet, une note ou la partie sélectionnée d’une note, <kbd>X</kbd> ajoute, <kbd>Y</kbd> donne les options, <kbd>Select</kbd> cherche ; le dessin a ses propres boutons (voir [Notes](notes.md)) |
-| Prochains jeux | <kbd>A</kbd> lance (ou modifie une note), <kbd>X</kbd> ajoute un jeu ou une note, <kbd>Y</kbd> retire, <kbd>Select</kbd> enlève les jeux déjà joués |
+| À jouer | <kbd>A</kbd> lance (ou modifie une note), <kbd>X</kbd> met une idée de côté, <kbd>Y</kbd> a ta liste et **Changer la disposition**, <kbd>Select</kbd>, c’est Surprends-moi |
 | Fichiers | <kbd>A</kbd> ouvre un dossier, <kbd>Y</kbd> supprime le fichier ou le dossier après confirmation, <kbd>B</kbd> remonte d’un dossier |
 | Système | <kbd>L1</kbd> / <kbd>R1</kbd> Mémoire ou Stockage. Mémoire : <kbd>A</kbd> ramène une appli, <kbd>Y</kbd> la ferme (en deux fois), <kbd>X</kbd> ferme les applis en arrière-plan. Stockage : <kbd>A</kbd> ouvre, <kbd>X</kbd> trie, <kbd>Y</kbd> propose Supprimer, <kbd>Select</kbd> remesure (voir [Système](system.md)) |
 | Test manette | Chaque bouton et chaque stick s’allume quand tu appuies dessus ; maintiens <kbd>B</kbd> pour sortir |
@@ -650,7 +650,7 @@ Les résultats s’affichent à droite à mesure que tu tapes. La recherche igno
 
 **Les filtres** s’alignent au-dessus des résultats : **Système**, **Genre**, **Année** (une décennie), **Note** (2 à 5 étoiles et plus), **Ta note**, **Statut**, **Joué** (joué ou jamais joué) et **Favoris**. Ils affinent ce que tu as tapé, et sans rien de tapé, ils parcourent toute la bibliothèque (« unplayed SNES platformers »). Le nombre sous les résultats compte toutes les correspondances. **Effacer les filtres**, au bout de la rangée dès qu’un filtre est actif, les remet tous sur Tous. Ils restent tels que tu les as laissés jusqu’à la fermeture de Tandem, et tout se passe sur la console. Ils veulent dire la même chose que les règles d’un [dossier intelligent](library.md#smart-folders).
 
-![La recherche avec « la » tapé sur le clavier, et les jeux correspondants à côté.](../../site/assets/screenshots/search.webp "Rechercher : le clavier à côté des résultats")
+![La recherche avec « la » tapé sur le clavier, et les jeux correspondants à côté.](../../../../site/assets/screenshots/search.webp "Rechercher : le clavier à côté des résultats")
 
 ## Saisie de texte
 
@@ -693,9 +693,9 @@ Chaque paramètre, avec sa valeur par défaut, se trouve dans [Tous les paramèt
 Le Studio habille ton propre accueil (voir [Tous les paramètres](settings.md#make-it-yours)). Ton accueil reste sur son écran, ses éléments repérés dessus ; l’autre écran montre les choix en images.
 
 ![À ta façon : l’accueil sur l’écran du haut et, dessous, une barre de ses éléments, celui de la disposition et des icônes choisi.](../../../../site/assets/screenshots/guide/studio.webp "À ta façon")
-![L’écran du bas d’À ta façon : cinq onglets en haut, et les réglages de l’élément choisi en cartes.](../../../../site/assets/screenshots/guide/studio-bottom.webp "Les choix, sur l’autre écran")
+![L’écran du bas d’À ta façon : six onglets en haut, et les réglages de l’élément choisi en cartes.](../../../../site/assets/screenshots/guide/studio-bottom.webp "Les choix, sur l’autre écran")
 ![À ta façon sur l’écran du haut : ton propre accueil, ici le carrousel avec Coral Quest devant, tel qu’il sera.](../../../../site/assets/screenshots/guide/studio-discover.webp "À ta façon : ton accueil reste sur l’écran du haut")
-![Découvrir sur l’écran du bas : les onglets Découvrir, Éléments, Mes configs, Peaufiner et Partager, puis Thèmes avec Corail en grand sur la scène et sa description, et une bande de thèmes en dessous, Corail sélectionné.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Découvrir, sur l’écran du bas")
+![Découvrir sur l’écran du bas : les onglets Découvrir, Éléments, Mes configs, Outils, Peaufiner et Partager, puis Thèmes avec Corail en grand sur la scène et sa description, et une bande de thèmes en dessous, Corail sélectionné.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Découvrir, sur l’écran du bas")
 ![Éléments, dans disposition et icônes : Disposition de l’accueil sur la scène avec un petit dessin du carrousel, et en dessous Disposition de l’accueil, Ouvrir les dossiers et Pack d’icônes, chacun avec sa valeur.](../../../../site/assets/screenshots/guide/studio-part-bottom.webp "Éléments")
 ![Mes configs : Enregistrer cette config sur la scène, qui garde ton accueil tel qu’il est sous un nom, et en dessous les configs toutes prêtes.](../../../../site/assets/screenshots/guide/studio-setups-bottom.webp "Mes configs")
 ![Peaufiner : Épaisseur du curseur sur la scène avec trois vignettes, celle du milieu entourée, et en dessous six réglages, chacun avec sa valeur.](../../../../site/assets/screenshots/guide/studio-tune-bottom.webp "Peaufiner")

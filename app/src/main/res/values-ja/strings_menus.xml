@@ -13,8 +13,8 @@
     <string name="menus_game_play">遊ぶ</string>
     <string name="menus_game_unfavorite">お気に入りから外す</string>
     <string name="menus_game_favorite">お気に入りに追加</string>
-    <string name="menus_game_upnext_remove">「次に遊ぶ」から外す</string>
-    <string name="menus_game_upnext_add">「次に遊ぶ」に追加</string>
+    <string name="menus_game_upnext_remove">リストから外す</string>
+    <string name="menus_game_upnext_add">リストに追加</string>
     <string name="menus_game_unpin_home">ホームのピン留めを外す</string>
     <string name="menus_game_pin_home">ホームにピン留め</string>
     <string name="menus_game_native">ネイティブ版をビルド</string>
@@ -155,7 +155,7 @@
     <string name="menus_search_play">遊ぶ</string>
     <string name="menus_search_go_to">そこへ移動</string>
     <string name="menus_search_options">オプション</string>
-    <string name="menus_search_keys">キー</string>
+    <string name="menus_search_keys">キーボード</string>
 
     <string name="menus_keyboard_space">スペース</string>
     <string name="menus_keyboard_done">完了</string>
@@ -166,16 +166,6 @@
     <string name="menus_keyboard_paste">貼り付け</string>
     <string name="menus_keyboard_nothing_copied">コピーしたものがまだありません</string>
 
-    <string name="menus_time_short_under">1分未満</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="other">%1$d分</item>
-    </plurals>
-    <plurals name="menus_time_short_hours">
-        <item quantity="other">%1$d時間%2$d分</item>
-    </plurals>
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="other">%1$d時間</item>
-    </plurals>
     <string name="menus_time_long_under">1分未満</string>
     <plurals name="menus_time_long_minutes">
         <item quantity="other">%1$d分</item>

@@ -28,12 +28,19 @@ internal object ScrapeMarks {
 
     /** No source had [kind] for [gameKey] lately. */
     fun missed(gameKey: String, kind: MediaKind): Boolean {
-        val f = file(gameKey, kind, "miss") ?: return false
-        val age = System.currentTimeMillis() - f.lastModified()
-        return f.isFile && age in 0 until missLifetime
+        return fresh(file(gameKey, kind, "miss"))
     }
 
+    private fun fresh(f: File?): Boolean = f != null && f.isFile && System.currentTimeMillis() - f.lastModified() in 0 until missLifetime
+
     fun miss(gameKey: String, kind: MediaKind) = touch(file(gameKey, kind, "miss"))
+
+    /** [source] had nothing by a hack's own name ([HackName]) lately: only the usual names are asked for again. */
+    fun hackMissed(gameKey: String, source: ScrapeSource): Boolean = fresh(hackFile(gameKey, source))
+
+    fun missHack(gameKey: String, source: ScrapeSource) = touch(hackFile(gameKey, source))
+
+    private fun hackFile(gameKey: String, source: ScrapeSource): File? = dir?.let { File(it, "${digest(gameKey)}.${source.name}.hackmiss") }
 
     fun found(gameKey: String, kind: MediaKind) { file(gameKey, kind, "miss")?.delete() }
 

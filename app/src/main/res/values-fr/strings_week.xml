@@ -7,10 +7,10 @@
     <string name="week_none_action">Paramètres</string>
     <string name="week_header_of">Semaine du %1$s</string>
     <string name="week_hint_reroll">Relancer</string>
-    <string name="week_reroll_upnext">« Prochains jeux » est ta liste à toi : X relance les autres rangées</string>
+    <string name="week_reroll_upnext">Cette rangée est ta liste à toi : X relance les autres rangées</string>
     <string name="week_reroll_none">Cette rangée a déjà tout montré cette semaine</string>
 
-    <string name="week_tag_upnext">Prochains jeux</string>
+    <string name="week_tag_upnext">Ta liste</string>
     <string name="week_tag_pick">Choix de la semaine</string>
     <string name="week_tag_resume">À reprendre</string>
     <string name="week_tag_almost">Presque fini</string>
@@ -23,7 +23,7 @@
     <string name="week_tag_genre">Ton genre</string>
     <string name="week_tag_explore">Autre chose</string>
 
-    <string name="week_slot_upnext">Prochains jeux</string>
+    <string name="week_slot_upnext">Ta liste</string>
     <string name="week_slot_pick">Le choix de la semaine</string>
     <string name="week_slot_resume">Reprends là où tu t’étais arrêté</string>
     <string name="week_slot_almost">Presque fini</string>
@@ -41,12 +41,12 @@
     <string name="week_why_waiting">Dans ta pile « À jouer » depuis %1$s. C’est peut-être sa semaine.</string>
     <string name="week_why_queued">Tu l’as mis dans tes prochains jeux.</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="one">Lancé pour la dernière fois hier. On s’y remet ?</item>
-        <item quantity="other">Lancé pour la dernière fois il y a %1$d jours. On s’y remet ?</item>
+        <item quantity="one">Dernière partie hier. On s’y remet ?</item>
+        <item quantity="other">Dernière partie il y a %1$d jours. On s’y remet ?</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="one">Lancé pour la dernière fois il y a une semaine. On s’y remet ?</item>
-        <item quantity="other">Lancé pour la dernière fois il y a %1$d semaines. On s’y remet ?</item>
+        <item quantity="one">Dernière partie il y a une semaine. On s’y remet ?</item>
+        <item quantity="other">Dernière partie il y a %1$d semaines. On s’y remet ?</item>
     </plurals>
     <string name="week_why_time_left">Il reste environ %1$s d’après HowLongToBeat.</string>
     <plurals name="week_why_ach_left">

@@ -51,7 +51,6 @@ class AccessShot {
         ChoicePicker.close()
         ScreenRoles.hasBottom = true
         Store.updateSettings { it.copy(welcomeDone = true) }
-        Welcome.step = 0
     }
 
     private fun shoot(name: String, tag: String, on: On, way: Access.Way? = null, state: Handheld.State = Handheld.State.Off, offered: Boolean = true, page: String = this.page, row: String = "Playing/Device access", text: Float = 1f, open: () -> Unit = {}) {
@@ -71,7 +70,6 @@ class AccessShot {
                     Box(Modifier.requiredSize((on.w * 160f / on.dpi).dp, (on.h * 160f / on.dpi).dp).background(Palette.Night)) {
                         if (Store.settings.welcomeDone) Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SettingsPage(page) }
                         ChoicePickerOverlay()
-                        WelcomeOverlay()
                         ConfirmOverlay()
                     }
                 }
@@ -118,7 +116,6 @@ class AccessShot {
     private val page = "play"
     private val cards: () -> Unit = { PictureStage.row(page, "Playing/Device access")!!.let(ChoicePicker::open) }
     private val question: () -> Unit = { askHandheld(rule.activity) }
-    private val welcome: () -> Unit = { Store.updateSettings { it.copy(welcomeDone = false) }; Welcome.step = 3 }
 
     @Test fun thorEn() = shoot("page", "en", On.Thor)
     @Test fun duoAr() = shoot("page", "ar", On.Duo)
@@ -139,13 +136,6 @@ class AccessShot {
     @Test fun askPtOne() = shoot("ask", "pt-BR", On.One, open = question)
     @Test fun askZhOne() = shoot("ask", "zh-CN", On.One, open = question)
     @Test fun askFr() = shoot("ask", "fr", On.Thor, open = question)
-    @Test fun welcomeEsOne() = shoot("welcome", "es", On.One, open = welcome)
-    @Test fun welcomeEn() = shoot("welcome", "en", On.Thor, open = welcome)
-    @Test fun welcomeAr() = shoot("welcome", "ar", On.Duo, open = welcome)
-    @Test fun welcomeJaDuo() = shoot("welcome", "ja", On.Duo, open = welcome)
-    @Test fun welcomeFrThor() = shoot("welcome", "fr", On.Thor, open = welcome)
-    @Test fun welcomePtThor() = shoot("welcome", "pt-BR", On.Thor, open = welcome)
-    @Test fun welcomeFrOne() = shoot("welcome", "fr", On.One, open = welcome)
     private fun sleep(tag: String) = shoot("sleep", tag, On.One, Access.Way.Handheld, Handheld.State.On, page = "play/perf", row = "Performance & sleep/Pause games in sleep", text = 1.3f)
     @Test fun sleepEn() = sleep("en")
     @Test fun sleepAr() = sleep("ar")
@@ -154,5 +144,4 @@ class AccessShot {
     @Test fun sleepJa() = sleep("ja")
     @Test fun sleepPt() = sleep("pt-BR")
     @Test fun sleepZh() = sleep("zh-CN")
-    @Test fun welcomeWithout() = shoot("welcome-shizuku", "en", On.Duo, offered = false, open = welcome)
 }

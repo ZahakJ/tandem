@@ -242,6 +242,13 @@ private val SwitchScenes: Map<String, @Composable (Boolean) -> Unit> = mapOf(
     "Show GameNative games" to { on -> AddedGames(on) },
     "Pictures from games" to { on -> TilesScene(List(8) { Tile(it, mark = Glyph.Image.takeIf { _ -> on && it % 3 == 1 }, bare = !on && it % 3 == 1) }) },
     "Show what's new" to { on -> TilesOr(on, Glyph.Gift) },
+    "Watch game folders" to { on -> WatchScene(on) },
+    "Emulators from ES-DE" to { on -> EsDeScene(on) },
+    "Also when Tandem isn't Home" to { on -> MiddleAwayScene(on) },
+    "Voice in clips" to { on -> ClipVoiceScene(on) },
+    // A new version found: Tandem says so by itself.
+    "Check automatically" to { on -> Box(Modifier.fillMaxSize()) { TilesScene(List(8) { Tile(it) }); if (on) Notice(Glyph.Download, Modifier.align(Alignment.TopCenter).padding(top = 12.dp)) } },
+    "Monitor's own cost" to { on -> OwnCostScene(on) },
     "Switch off AYN's panel" to { on -> OverGame { if (!on) SidePanelSketch() } },
 )
 
@@ -302,7 +309,7 @@ internal fun CompanionScene(on: Boolean) {
 
 @Composable
 private fun FpsPill(modifier: Modifier) {
-    Box(modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 5.dp)) {
+    Box(modifier.clip(ButtonShape).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 5.dp)) {
         Text("60 fps", style = MaterialTheme.typography.labelLarge, color = Palette.Mint, maxLines = 1) // tx-ok: a reading, as the Monitor shows it
     }
 }
@@ -401,6 +408,19 @@ private fun FlipScene(on: Boolean) = MiniScreen { t, u ->
     miniTile(t, x, y, w, h, 0, 7 * u)
     miniRing(t, x, y, w, h, 7 * u, u)
     if (on) for (i in 0 until 3) drawCircle(if (i == 0) t.text else t.muted, 2 * u, Offset(size.width / 2 + (i - 1) * 8 * u, 86 * u), alpha = if (i == 0) 1f else 0.5f)
+}
+
+/** The Monitor's cards, and under them the line with what it uses itself. */
+@Composable
+private fun OwnCostScene(on: Boolean) = Column(Modifier.fillMaxSize().background(Palette.NightDeep)) {
+    Box(Modifier.fillMaxWidth().weight(1f)) { MonitorScene(-1, true) }
+    Row(Modifier.fillMaxWidth().fillMaxHeight(0.24f).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!on) return@Row
+        GlyphIcon(Glyph.Bug, Palette.Sky, Modifier.size(20.dp))
+        Spacer(Modifier.width(9.dp))
+        ShrinkText("Tandem Monitor", MaterialTheme.typography.labelLarge, Modifier.weight(1f), maxLines = 1, color = Palette.Text) // tx-ok: a name
+        Text(pct(0.01f), style = MaterialTheme.typography.labelLarge, color = Palette.Sky, maxLines = 1)
+    }
 }
 
 /** Tandem Monitor's six cards in brief, card [card] lit, or only its place left with it off. */

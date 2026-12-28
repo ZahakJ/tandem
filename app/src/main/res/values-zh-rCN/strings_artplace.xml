@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Library and art › Save art to: where downloaded pictures and videos are kept, and moving them. -->
+<resources>
+    <string name="artplace_title">图片保存到</string>
+    <string name="artplace_help">下载的图片和视频存放的位置。</string>
+    <string name="artplace_games">和游戏放在一起</string>
+    <string name="artplace_games_detail">与游戏在同一存储</string>
+    <string name="artplace_pick">选择文件夹…</string>
+    <string name="artplace_move">移动已下载的图片</string>
+    <string name="artplace_move_help">把 Tandem 下载的内容移到新位置，其他应用的图片不动。</string>
+    <string name="artplace_move_yes">移动</string>
+    <string name="artplace_stop">停止</string>
+    <string name="artplace_now">正在移动…</string>
+    <string name="artplace_moving">%1$d / %2$d</string>
+    <string name="artplace_ask">要把已下载的图片也移过去吗？</string>
+    <string name="artplace_wait">请先等图片移动完</string>
+    <string name="artplace_no_room">那里空间不够，还差 %1$s</string>
+    <string name="artplace_card_gone">卡已取出</string>
+    <string name="artplace_card_out">卡已取出，放回后再开始</string>
+    <string name="artplace_full">存储空间已满，其余的留在原处</string>
+    <string name="artplace_stopped">已停止，其余的留在原处</string>
+    <string name="artplace_done_some">已移动 %1$d 个，%2$d 个留在原处</string>
+    <string name="artplace_scrape_waits">SD 卡已取出，放回后会继续</string>
+    <plurals name="artplace_ask_detail">
+        <item quantity="other">%1$d 个文件，%2$s。其他应用的图片留在原处。</item>
+    </plurals>
+    <plurals name="artplace_done">
+        <item quantity="other">已移动 %1$d 个文件</item>
+    </plurals>
+    <string name="artplace_same">图片已经在那里了</string>
+    <string name="artplace_nested">其中一个文件夹在另一个里面。图片会留在原处</string>
+</resources>

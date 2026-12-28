@@ -48,6 +48,10 @@ data class SystemsData(
      * GameFinder). Their document links sit in [trees].
      */
     val roots: List<String> = emptyList(),
+    /** Where art and videos are saved ([ArtHome]): blank is the ROMs folder, "games" each game's own folder, else a path. */
+    val artPlace: String = "",
+    /** The folders [artPlace] was before, where art may still be. */
+    val artPlaces: List<String> = emptyList(),
     /** Games installed in DroidDeck join the Windows system on their own (AppLibraries.kt). */
     val droidDeck: Boolean = true,
     /** Games installed in GameNative join the Windows system on their own (AppLibraries.kt). */
@@ -65,7 +69,7 @@ object SystemPrefs {
     var data by mutableStateOf(SystemsData())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (file != null) return
         synchronized(this) {
             if (file != null) return
@@ -85,6 +89,7 @@ object SystemPrefs {
     fun config(id: String): SystemConfig = data.systems[id] ?: SystemConfig()
 
     fun update(change: (SystemsData) -> SystemsData) {
+        Stores.app?.let(::init)
         synchronized(this) { data = change(data) }
         val snapshot = data
         val target = file ?: return

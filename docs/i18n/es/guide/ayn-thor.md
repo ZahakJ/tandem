@@ -1,6 +1,6 @@
 # Configurar la AYN Thor
 
-La AYN Thor es una consola de tipo concha, con una pantalla de arriba de 1920×1080 y una pantalla táctil de 1080×1240 abajo. Esta página explica cómo dejarla lista desde cero con los emuladores que Tandem ya conoce.
+La AYN Thor es una consola plegable, con una pantalla de arriba de 1920×1080 y una pantalla táctil de 1080×1240 abajo. Esta página explica cómo dejarla lista desde cero con los emuladores que Tandem ya conoce.
 
 > [!TIP]
 > ¿Ya usas otro frontend en la Thor? Salta a [Emuladores en la Thor](#emulators-on-the-thor) y [La pantalla de abajo](#the-bottom-screen).
@@ -28,14 +28,13 @@ Cualquier otro emulador o versión también funciona, en cuanto Tandem sepa cóm
 
 ## Instalar Tandem
 
-Instala el APK desde [GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest) o con Obtainium, ábrelo y sigue los dos [pasos del primer inicio](getting-started.md#first-launch).
+Instala el APK desde [GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest) o con Obtainium, ábrelo y responde las pocas [preguntas del primer inicio](getting-started.md#first-launch).
 
 ## La pantalla de abajo
 
 Tandem dibuja en las dos pantallas: la biblioteca arriba y, abajo, los detalles de lo que tengas resaltado. La pantalla de abajo nunca se queda con el foco, así que el mando sigue manejando la biblioteca.
 
-![La pantalla de abajo sin nada resaltado: Pip, la hora, un saludo, la cantidad de juegos listos para jugar y el último juego que jugaste.](../../site/assets/screenshots/home-bottom.webp "Nada resaltado: el saludo de Pip")
-![La pantalla de abajo mientras Pokémon Emerald sigue abierto en segundo plano: su arte y su logo, Jugando y el tiempo en la esquina, sus chips, y A Continuar, Y Cerrar y X Buscar.](../../site/assets/screenshots/game-bottom.webp "Un juego abierto, listo para continuar")
+![La pantalla de abajo sin nada resaltado: un reloj grande, la fecha y el último juego que jugaste, aquí con el tema Coral.](../../../../site/assets/screenshots/guide/coral-bottom.webp "Nada resaltado: el reloj")
 
 ### Mientras juegas
 
@@ -44,11 +43,11 @@ Qué hace la pantalla de abajo mientras un juego corre arriba. Tandem la mantien
 | Estilo | Lo que obtienes |
 | --- | --- |
 | **Arte del juego** (el predeterminado) | El arte del juego flotando despacio, su logo, el tiempo de esta sesión y el tiempo total de juego. Tras un minuto sin que la toques se atenúa y se corre unos píxeles de vez en cuando para evitar marcas en la pantalla. Tócala para despertarla. |
-| **Compañero de Tandem** | Pip jugando contigo (su cara dice cómo va el juego), el nombre del juego, el tiempo de sesión y **Cerrar juego**, la tarjeta del Monitor, las herramientas, una fila corta de tus apps con **Todas las apps** y **Elegir** al final, y brillo, volumen y Wi-Fi. Una app que tocas se abre en la pantalla de abajo. |
+| **Compañero de Tandem** | Pip jugando contigo (su cara dice cómo va el juego), el nombre del juego, el tiempo de sesión y **Cerrar juego**, la tarjeta del Monitor, las herramientas, una fila corta de tus apps con **Todas las apps** y **Elegir** al final, y brillo, volumen y Wi-Fi. Una app que tocas se abre en la pantalla de abajo. También puedes elegir otra configuración o armar la tuya: mira [En el juego](themes.md#in-game). |
 | **Pantalla apagada** | Negra y quieta desde que empieza el juego: el mayor ahorro de batería que te puede dar la pantalla de abajo. Tócala y el arte del juego se enciende un minuto (con sus pestañas **Juego** y **Compañero**), y luego vuelve a oscurecerse sola. Ese primer toque solo la despierta, así nunca presionas un botón sin querer. |
 | **Dejar al emulador** | Tandem no toca la pantalla de abajo. Es lo predeterminado en 3DS y DS, cuyos emuladores usan ambas pantallas. Wii U usa Arte del juego, porque Cemu deja vacía la pantalla de abajo. |
 
-![El estilo Arte del juego mientras corre Pokémon Emerald: el arte y el logo del juego, los chips GBA y Jugando con el tiempo de esta sesión, el tiempo total de juego, y las pestañas Juego y Compañero arriba.](../../site/assets/screenshots/ingame-art.webp "Arte del juego, lo predeterminado mientras juegas")
+![El estilo Arte del juego mientras corre un juego: su arte y su nombre, los chips Switch y Jugando con el tiempo de esta sesión y los fps, el tiempo total de juego, y las pestañas Juego y Compañero arriba.](../../../../site/assets/screenshots/guide/fps-pill.webp "Arte del juego, lo predeterminado mientras juegas")
 
 Puedes elegir el estilo en tres niveles; lo que elige el juego le gana a lo del sistema, que le gana al ajuste:
 
@@ -70,7 +69,7 @@ Monitor es su tarjeta; su botón **Compañero** (o <kbd>B</kbd>) te trae de vuel
 Las apps del compañero (Discord, por ejemplo) se abren en la pantalla de abajo; sobre Peanuts+, su segunda pantalla se
 hace a un lado para ellas hasta que vuelves a elegir **Juego**. Mira [el botón central](monitor.md#the-middle-button).
 
-![La pestaña Compañero mientras corre Pokémon Emerald: Pip, el nombre del juego, su tiempo y Cerrar juego, la tarjeta del Monitor; en Este juego, Captura, Clip, Notas y Logros; en Apps, Todas las apps y Elegir; y brillo, volumen y Wi-Fi abajo.](../../site/assets/screenshots/guide/companion-panel-game.webp "El compañero")
+![La pestaña Compañero en su configuración clásica mientras corre un juego inventado: Pip, el nombre del juego, su tiempo y Cerrar juego; en Este juego, Monitor, Captura, Clip y Notas; en Apps, dos apps, Todas las apps y Elegir; y brillo, volumen y Wi-Fi abajo.](../../../../site/assets/screenshots/guide/companion-panel-game.webp "El compañero")
 
 **Apagar después de**, justo al lado, oscurece cualquier estilo tras 1, 2, 5 o 10 minutos sin tocar la pantalla de abajo (Nunca, lo predeterminado, deja el arte atenuado o el compañero visibles todo el juego). Con Pantalla apagada, también es cuánto tiempo se enciende la pantalla con un toque.
 
@@ -90,7 +89,7 @@ El panel de abajo de la Thor es OLED, así que un píxel negro es un píxel apag
 
 Android 13 no tiene forma de apagar una pantalla integrada mientras la otra sigue encendida (las dos están en el mismo grupo de energía, y `cmd display` solo puede fijar el brillo de la pantalla principal), y el ajuste de brillo propio de una ventana es un único valor para todas las pantallas en esta versión de Android, así que usarlo en la pantalla de abajo atenuaría el juego. En una OLED, un píxel negro cuesta lo mismo con cualquier brillo, así que no se pierde nada.
 
-La primera vez que aparece un panel de Pantalla apagada con Shizuku en marcha, Tandem escribe en `adb logcat -s Tandem` lo que dice `dumpsys display` sobre la pantalla de abajo (su grupo de energía, su estado y su brillo) y cualquier clave de ajustes relacionada con la pantalla, por si el interruptor de segunda pantalla de AYN resulta alcanzable por ahí.
+La primera vez que aparece un panel de Pantalla apagada con el acceso al dispositivo activado, Tandem escribe en `adb logcat -s Tandem` lo que dice `dumpsys display` sobre la pantalla de abajo (su grupo de energía, su estado y su brillo) y cualquier clave de ajustes relacionada con la pantalla, por si el interruptor de segunda pantalla de AYN resulta alcanzable por ahí.
 
 </details>
 
@@ -98,7 +97,7 @@ La primera vez que aparece un panel de Pantalla apagada con Shizuku en marcha, T
 
 Las herramientas del compañero, en **Este juego** (desde el estilo Arte del juego, su pestaña **Compañero** te lleva a ellas):
 
-- **Captura** (requiere [Shizuku](resume.md)) guarda la pantalla del juego en `ROMs/screenshots/`, donde la muestra la Galería, y la copia al portapapeles para pegarla en un chat. Una tarjetita con una miniatura te lo dice por un momento arriba en la pantalla de abajo, nunca sobre el juego; **Ajustes › Dos pantallas › Compañero y capturas › Aviso de captura** la desactiva (una captura que falla igual dice por qué).
+- **Captura** (requiere [acceso al dispositivo](resume.md)) guarda la pantalla del juego en `ROMs/screenshots/`, donde la muestra la Galería, y la copia al portapapeles para pegarla en un chat. Una tarjetita con una miniatura te lo dice por un momento arriba en la pantalla de abajo, nunca sobre el juego; **Ajustes › Dos pantallas › Compañero y capturas › Aviso de captura** la desactiva (una captura que falla igual dice por qué).
 - **Clip** graba los siguientes 15 segundos de la imagen y el sonido del juego, y tu voz, a menos que **Ajustes › Dos pantallas › Compañero y capturas › Voz en los clips** esté desactivado; tócalo otra vez para parar antes. Los clips van a `ROMs/clips/` y se reproducen, con sonido, en la Galería, que también puede compartir una imagen o un clip con el menú para compartir de Android.
 - **Notas** abre el cuaderno del juego, con el táctil, con capturas directo a una nota, dibujos, listas de tareas y glosarios. Mira [Notas](notes.md).
 - **Manual**, cuando el juego tiene un manual o una guía en `ROMs/manuals` (o uno elegido en su pantalla de edición). Muestra el manual en la pantalla de abajo, página por página, bajo el juego. Toca los lados de una página para pasarla, el centro para hacer zoom y la barra de abajo para saltar; la página donde ibas se recuerda para la próxima vez. Mira [Manuales y guías](library.md#manuals-and-guides).
@@ -130,7 +129,7 @@ El Deck nunca se atenúa ni se oscurece mientras está a la vista, diga lo que d
 <details>
 <summary>Directo o Shell, y juegos que ignoran el Deck</summary>
 
-Con Shizuku, el chip de arriba dice cómo llegan las teclas al juego:
+Con acceso al dispositivo, el chip de arriba dice cómo llegan las teclas al juego:
 
 - **Directo** las mete directo en el servicio de entrada de Android, en unos pocos milisegundos, y el puntero sigue tu dedo.
 - **Shell** quiere decir que Android no dejó a Tandem entrar en ese servicio, así que cada tecla es un comando `input`: una tecla tarda un momento en llegar, las teclas mantenidas no se repiten y el puntero en la pantalla del juego no se mueve; un toque hace clic donde apunta la marca azul del pad.
@@ -147,13 +146,13 @@ En ambos casos el mando se queda con el juego. Un juego que lee el teclado y el 
 <details>
 <summary>Permitir el Modo inmersión</summary>
 
-Necesita que Tandem tenga permiso en el acceso a No interrumpir de Android. Si dejaste que Pip muestre tus notificaciones, ya cuenta. Si no, con Shizuku, Tandem se da el permiso la primera vez que inicia un juego (o cuando presionas <kbd>A</kbd> en el ajuste); sin ninguno de los dos, el ajuste te abre la lista de Android.
+Necesita que Tandem tenga permiso en el acceso a No interrumpir de Android. Si dejaste que Pip muestre tus notificaciones, ya cuenta. Si no, con acceso al dispositivo, Tandem se da el permiso la primera vez que inicia un juego (o cuando presionas <kbd>A</kbd> en el ajuste); sin ninguno de los dos, el ajuste te abre la lista de Android.
 
 </details>
 
 #### El táctil y el botón Home
 
-La pantalla de abajo responde al táctil; el mando se queda con el juego hasta que el botón central se lo pasa al compañero. Tocar una app le da los controles a esa app hasta que vuelves a tocar la pantalla del juego, como siempre hace Android. **Cerrar juego**, en la cabecera del juego, requiere Shizuku y pide un segundo toque.
+La pantalla de abajo responde al táctil; el mando se queda con el juego hasta que el botón central se lo pasa al compañero. Tocar una app le da los controles a esa app hasta que vuelves a tocar la pantalla del juego, como siempre hace Android. **Cerrar juego**, en la cabecera del juego, requiere acceso al dispositivo y pide un segundo toque.
 
 Con una app abierta en la pantalla de abajo sobre el juego, <kbd>Home</kbd> trae de vuelta el juego y su compañero sin pausar el juego; presiónalo otra vez para ir a Tandem. Desde el propio juego, <kbd>Home</kbd> va a Tandem.
 
@@ -166,7 +165,7 @@ Cuando Tandem es tu app de inicio, también llena la pantalla de abajo cuando no
 - Con una app al frente en la pantalla de arriba: el ícono y el nombre de esa app, el reloj, la batería y **Volver a Tandem**.
 - Si no: el reloj y Pip sobre una imagen fija de tu fondo de la pantalla de abajo.
 
-Se atenúa después de un minuto y nunca se queda con el mando. Con Shizuku, también se da cuenta de las apps abiertas desde Recientes o desde una notificación.
+Se atenúa después de un minuto y nunca se queda con el mando. Con acceso al dispositivo, también se da cuenta de las apps abiertas desde Recientes o desde una notificación.
 
 El launcher de Android sigue ahí cuando lo quieras: **Todas las apps › Inicio de Android** abre la pantalla de inicio de Android arriba, y el botón **Apps de Android** abre la lista de apps de Android abajo. Si eliges otra app de inicio, Android recupera su pantalla de abajo de siempre.
 
@@ -219,8 +218,6 @@ Los números que muestra el panel de AYN vienen del emulador, que puede contar f
 > [!IMPORTANT]
 > Shizuku se detiene cuando la Thor se reinicia; vuelve a iniciarlo después de reiniciar. Hasta entonces, los juegos simplemente empiezan de cero.
 
-![La página Continuar después de presionar Home a mitad del juego: una gran tarjeta Continuar de Pokémon Emerald con Continuar y Cerrar, junto a los íconos de sistemas.](../../site/assets/screenshots/resume.webp "Home a mitad del juego te lleva a la página Continuar")
-
 ## Controles
 
 Lo esencial; la tabla completa está en la [referencia de controles](controls.md).
@@ -233,7 +230,7 @@ Lo esencial; la tabla completa está en la [referencia de controles](controls.md
 | <kbd>X</kbd> | Buscar (algunos diseños del inicio lo usan para lo suyo) |
 | <kbd>Y</kbd> | Opciones |
 | <kbd>Start</kbd> | El panel Start (ahí están los Ajustes) |
-| <kbd>Select</kbd> | [Siguiente partida](library.md#play-next): una idea de a qué jugar ahora. Mantenlo pulsado para el selector de juegos |
+| <kbd>Select</kbd> | [Siguiente partida](library.md#play-next): un juego para el tiempo que tienes. Mantenlo pulsado para el selector de juegos |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | En el inicio, las páginas, pestañas o secciones del diseño; dentro de un sistema, tarjetas más grandes o más pequeñas |
 
 Tandem sigue lo que Android reporte como A y B; si los sientes invertidos, revisa la opción de distribución del mando del dispositivo.

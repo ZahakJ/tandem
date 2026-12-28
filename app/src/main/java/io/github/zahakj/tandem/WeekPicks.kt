@@ -11,7 +11,7 @@ import io.github.zahakj.tandem.data.WeekPick
 import io.github.zahakj.tandem.data.WeekSlot
 import io.github.zahakj.tandem.data.WeekState
 import io.github.zahakj.tandem.data.WeekStore
-import io.github.zahakj.tandem.data.WidgetStore
+import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.ui.Palette
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +74,7 @@ object ThisWeek {
 
     /** What a board is good for: see [Memo]. Read on the main thread (or wherever the board is asked for). */
     private fun keyOf(state: WeekState, now: Long): List<Any?> =
-        listOf(Libraries.all, Store.meta, Privacy.view, state, WidgetStore.config.upNext, WeekBoard.weekOf(now, zone()))
+        listOf(Libraries.all, Store.meta, Privacy.view, state, PlayNextStore.list, WeekBoard.weekOf(now, zone()))
 
     /** The library and the details are big: the same object or not. The rest are small values. */
     private fun same(a: List<Any?>, b: List<Any?>): Boolean =

@@ -10,7 +10,7 @@ Tandem can download box art, logos, hero art, screenshots and game details for y
 Two sources work with no sign-up at all, and between them they cover most libraries.
 
 - **LaunchBox** is a big free games database with box art, logos, fanart, screenshots and details, strong for modern systems (Switch, Wii U, Vita, PC) as well as classic ones. Tandem downloads its index once and looks your games up on the handheld itself, so **nothing about your games is sent anywhere**. If you come from Cocoon, whose scraper works with no setup, this is Tandem's closest equivalent.
-- **libretro thumbnails** is always ready. It is great for classic systems and has nothing for Switch, Wii U or PC games.
+- **libretro** is always ready. It is great for classic systems and has nothing for Switch, Wii U or PC games.
 
 ![Set up sources: a tile for each art source, in the order they are asked, with what it needs and what it gives.](../../site/assets/screenshots/guide/set-up-sources.webp "Settings › Library & art › Set up sources")
 
@@ -19,8 +19,6 @@ Two sources work with no sign-up at all, and between them they cover most librar
 3. Press <kbd>A</kbd> on **Download (105 MB)**, then **Download** in the question. Wi-Fi is better; on a metered connection the question says so. Pip says "LaunchBox is ready: … games ✨" when it's done. Only your systems are kept.
 4. Optional: **Test** looks up one well-known game on the device and shows ✓ with what it found.
 5. **Done**, then <kbd>B</kbd> to close the list. Back on Library & art, press <kbd>A</kbd> on **Scrape library**, and on the scrape screen press <kbd>A</kbd> on **Start scraping**.
-
-![LaunchBox's card: No account needed with its two notes on the left; what it gives, what it sends and how many games are on this device on the right; and the Turn off, Download again, Test and Done buttons.](../../site/assets/screenshots/guide/launchbox-card.webp "The LaunchBox card")
 
 You can also skip step 3: when you start a scrape and LaunchBox hasn't been downloaded, Tandem asks **Download LaunchBox's games database?** with **Download & scrape** (download it, then scrape) or **Skip LaunchBox** (scrape with the other sources).
 
@@ -43,9 +41,6 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 3. On the scrape screen, **Games** says **All systems**: press <kbd>◀</kbd> / <kbd>▶</kbd> until it says **Nintendo Switch**. The right side says something like "40 games to check · 12 without box art yet", and under it the sources that will be asked (with no keys, `LaunchBox › libretro`).
 4. Leave **Mode** on **Fill in what's missing** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **not found** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
 5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit** › **Art**).
-
-![The scrape card on the bottom screen while a scrape runs: Finding art…, 196 of 198, the source being asked and the time left, with Pause and Cancel.](../../site/assets/screenshots/guide/scrape-running.webp "A scrape under way")
-![The scrape card at the foot of the bottom screen after a scrape: New art for 5 games · details for 173, with the found, details, missing, failed and complete counts.](../../site/assets/screenshots/guide/scrape-done.webp "A finished scrape on the bottom screen")
 
 ## Better coverage with free keys (optional)
 
@@ -77,7 +72,7 @@ Community-made covers, hero art and logos, matched by title. Great for PC and Sw
 
 No browser on the handheld? Get the key on a computer or phone, then <kbd>A</kbd> on **API key** and type it on the on-screen keyboard. If you copied it some other way, <kbd>R1</kbd> on the keyboard pastes it.
 
-![SteamGridDB's card: Free account and the three steps to get a key on the left, what it gives and sends on the right, the API key field showing Not set, and Turn off, Test and Done.](../../site/assets/screenshots/guide/steamgriddb-card.webp "The SteamGridDB card")
+![SteamGridDB's card: Free account and the three steps to get a key on the left, what it gives and sends on the right, the API key field showing Not set, and Turn off, Get a key, Test and Done.](../../site/assets/screenshots/guide/steamgriddb-card.webp "The SteamGridDB card")
 
 ### ScreenScraper (optional, needs developer credentials)
 
@@ -105,7 +100,7 @@ How long a game takes: main story, main + extras and 100 %, shown on the bottom 
 
 One popup holds every source: turn them on and off, add keys, test them and choose the order they're asked in.
 
-**Settings › Library & art › Set up sources** opens the **Set up sources** popup (the first-run welcome has the same sources as its Artwork & details step). The same sources are also in the scrape screen, under **Sources**.
+**Settings › Library & art › Set up sources** opens the **Set up sources** popup. The same sources are also in the scrape screen, under **Sources**.
 
 | In the list | What it does |
 | --- | --- |
@@ -288,5 +283,6 @@ Find what you're seeing in the left column; the right one says why and what to d
 | "Details need LaunchBox, ScreenScraper or IGDB turned on" | libretro, SteamGridDB and HowLongToBeat give no descriptions |
 | "Nothing new this time" | In **Fill in what's missing** a game that already has its art and details is skipped. Use **Redo everything**, or **Find art** for one |
 | A game you edited keeps its old art or name | You locked it by editing it, and scrapes never replace what you picked. Use <kbd>X</kbd> on the field in **Edit › Details** to unlock it |
+| A fan-made game (a rom hack, a mod) has the original's name or cover | Tandem looks for a fan-made game's own name and pictures first, read from its file name, as in `Star Drift (Night Tracks)`. Scrape again with **Redo everything**. Where no source has its cover, the original's may stay: choose another with **Pick a picture** |
 | Some games are skipped | Hidden games are never sent anywhere. Unhide the game to scrape it |
 | **Not found** for a game | No source knew the title. Rename it in **Edit › Details** to its proper name and **Find art**, or **Pick a picture** on its box art tile |

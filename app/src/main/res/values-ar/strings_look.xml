@@ -211,8 +211,6 @@
     <string name="look_home_open_folders_popup">منبثقة</string>
     <string name="look_home_now_playing">قيد اللعب الآن</string>
     <string name="look_home_now_playing_help">يعرض اللعبة الجارية أعلى الصفحة الرئيسية.</string>
-    <string name="look_corner_hints">تلميحات الزاوية</string>
-    <string name="look_corner_hints_help">يعرض تلميحات الأزرار في زاوية الشاشة العلوية.</string>
 
     <string name="look_dock_apps">شريط التطبيقات</string>
     <string name="look_dock_apps_help">يُبقي تطبيقاتك المفضلة على الصفحة الرئيسية.</string>
@@ -373,14 +371,12 @@
     <string name="look_layout_spotlight_help">صورة اللعبة المحددة تملأ الشاشة.</string>
 
     <string name="look_hints_play">العب</string>
-    <string name="look_hints_open">فتح</string>
     <string name="look_hints_options">خيارات</string>
     <string name="look_hints_search">بحث</string>
-    <string name="look_hints_menu">القائمة</string>
 
     <string name="look_packs_import_folder">استيراد مجلد</string>
     <string name="look_packs_import_folder_detail">مجلد حزمة</string>
-    <string name="look_packs_import_zip">استيراد .zip</string>
+    <string name="look_packs_import_zip">استيراد \u200B\u200E.zip</string>
     <string name="look_packs_import_zip_detail">حزمة مضغوطة</string>
     <string name="look_packs_reload">ابحث مجددًا</string>
     <string name="look_packs_reload_detail">حزم جديدة؟</string>
@@ -411,7 +407,7 @@
     <string name="look_packs_by_version">من صنع %1$s · v%2$s</string>
     <string name="look_packs_stored">محفوظة في ROMs/tandem/themes/%1$s</string>
     <string name="look_packs_stored_cocoon">ثبّتها Cocoon في ROMs/themes/%1$s. وTandem يقرؤها فقط.</string>
-    <string name="look_packs_help">الحزم تأتي بالألوان والخلفيات والصور لكل منصّة. يقرأ Tandem حزمه الخاصة والحزم بصيغة Cocoon. وتحتفظ الحزم بحقوق أصحابها؛ شاركها كما يطلب صانعوها، من فضلك.</string>
+    <string name="look_packs_help">ألوان وخلفيات وصور لكل منصّة، بصيغة Tandem أو Cocoon. وتحتفظ الحزمة باسم صاحبها؛ شاركها كما يطلب.</string>
 
     <string name="look_packs_use">استخدم هذه السمة</string>
     <string name="look_packs_icons_stop">أوقف استخدام أيقوناتها</string>
@@ -438,7 +434,7 @@
     <string name="look_packs_removed">أُزيلت %1$s</string>
     <string name="look_packs_remove_failed">تعذّرت إزالة هذه الحزمة</string>
     <string name="look_packs_add">أضف حزم سمات</string>
-    <string name="look_packs_add_detail">استورد مجلدًا أو .zip</string>
+    <string name="look_packs_add_detail">استورد مجلدًا أو \u200E.zip</string>
     <string name="look_packs_manage">إدارة الحزم</string>
 
     <string name="look_import_cant_open">تعذّر فتح هذا الملف</string>
@@ -484,70 +480,10 @@
     </plurals>
     <string name="look_start_gathering">أجمع ألعابك…</string>
 
-    <string name="look_welcome_skip_all">تخطَّ الكل</string>
+    <!-- The buttons that move on in Get your emulators, and what the first setup's language line is called. -->
     <string name="look_welcome_next">التالي</string>
     <string name="look_welcome_skip_now">تخطَّ الآن</string>
-    <string name="look_welcome_not_now">ليس الآن</string>
     <string name="look_welcome_language">بأي لغة نتحدّث؟</string>
-    <string name="look_welcome_language_detail">يتحدّث بها Tandem على الشاشتين. ويمكنك تغييرها متى شئت من الإعدادات › Tandem › اللغة.</string>
-    <string name="look_welcome_language_detail_one">يمكنك تغييرها متى شئت من الإعدادات › Tandem › اللغة.</string>
-    <string name="look_welcome_home">أهلًا! أي رئيسية تشبهك؟</string>
-    <string name="look_welcome_home_cocoon">وجدت ملفات Cocoon على هذا الجهاز، لذا وضعت شبكة الأيقونات أولًا. ويمكنك تغيير ذلك متى شئت من الإعدادات.</string>
-    <string name="look_welcome_home_detail">اختر واحدة لتبدأ بها. وفي «اجعلها على ذوقك» المزيد، متى شئت.</string>
-    <string name="look_welcome_cocoon">وجدت أغراضك من Cocoon</string>
-    <string name="look_welcome_cocoon_detail">لا حاجة إلى النسخ: يقرؤها Tandem حيث يحفظها Cocoon، ولا يغيّرها أبدًا.</string>
-    <string name="look_welcome_cocoon_backup">نسختك الاحتياطية من Cocoon بتاريخ %1$s: الرئيسية نفسها والشريط نفسه والسمة نفسها بضغطة واحدة</string>
-    <plurals name="look_welcome_cocoon_themes">
-        <item quantity="zero">لا حزم سمات: %2$s</item>
-        <item quantity="one">حزمة سمة واحدة: %2$s</item>
-        <item quantity="two">حزمتا سمات: %2$s</item>
-        <item quantity="few">%1$d حزم سمات: %2$s</item>
-        <item quantity="many">%1$d حزمة سمات: %2$s</item>
-        <item quantity="other">%1$d حزمة سمات: %2$s</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_icons">
-        <item quantity="zero">لا حزم أيقونات للمنصّات والمجموعات</item>
-        <item quantity="one">حزمة أيقونات واحدة للمنصّات والمجموعات، تُستخدم تلقائيًا</item>
-        <item quantity="two">حزمتا أيقونات للمنصّات والمجموعات، تُستخدمان تلقائيًا</item>
-        <item quantity="few">%1$d حزم أيقونات للمنصّات والمجموعات، تُستخدم تلقائيًا</item>
-        <item quantity="many">%1$d حزمة أيقونات للمنصّات والمجموعات، تُستخدم تلقائيًا</item>
-        <item quantity="other">%1$d حزمة أيقونات للمنصّات والمجموعات، تُستخدم تلقائيًا</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_platforms">
-        <item quantity="zero">لا ملفات منصّات</item>
-        <item quantity="one">ملف منصّات واحد: محاكياته جاهزة في «المنصّات»</item>
-        <item quantity="two">ملفا منصّات: محاكياتهما جاهزة في «المنصّات»</item>
-        <item quantity="few">%1$d ملفات منصّات: محاكياتها جاهزة في «المنصّات»</item>
-        <item quantity="many">%1$d ملف منصّات: محاكياتها جاهزة في «المنصّات»</item>
-        <item quantity="other">%1$d ملف منصّات: محاكياتها جاهزة في «المنصّات»</item>
-    </plurals>
-    <string name="look_welcome_cocoon_gamelists">أسماء الألعاب وأوصافها وصورها من قوائم Cocoon تنتقل وحدها</string>
-    <string name="look_welcome_cocoon_bring">انقل إعداداتي من Cocoon</string>
-    <string name="look_welcome_cocoon_bringing">جارٍ النقل…</string>
-    <string name="look_welcome_cocoon_wear">ارتدِ %1$s</string>
-    <string name="look_welcome_cocoon_keep">أبقِ هذه السمة</string>
-    <string name="look_welcome_art">الصور والتفاصيل</string>
-    <string name="look_welcome_art_detail">لا يحتاج LaunchBox وlibretro إلى حساب. ويضيف SteamGridDB المزيد بمفتاح مجاني.</string>
-    <string name="look_welcome_art_launchbox">نزّل LaunchBox (%1$d MB، عبر Wi-Fi)</string>
-    <string name="look_welcome_resume">أكمل من حيث توقفت تمامًا</string>
-    <string name="look_welcome_resume_ready">الاستئناف جاهز</string>
-    <string name="look_welcome_resume_ready_detail">اختيار لعبة ما زالت مفتوحة يعيدها كما هي بدل أن يبدأها من جديد.</string>
-    <string name="look_welcome_resume_allow_detail">اسمح لـ Tandem في Shizuku، وستعود اللعبة التي ما زالت تعمل كما تركتها، مع مبدّل الألعاب (Select مطوّلًا) للتنقّل بينها.</string>
-    <string name="look_welcome_resume_start_detail">حين يعمل تطبيق Shizuku، يستطيع Tandem إعادة لعبة ما زالت مفتوحة بدل أن يبدأها من جديد. شغّل Shizuku، ثم اسمح لـ Tandem.</string>
-    <string name="look_welcome_resume_allow">اسمح في Shizuku</string>
-    <string name="look_welcome_resume_how">كيف أشغّل Shizuku؟</string>
-    <string name="look_welcome_homescreen">هل تجعل Tandem شاشتك الرئيسية؟</string>
-    <string name="look_welcome_homescreen_is">Tandem هو شاشتك الرئيسية</string>
-    <string name="look_welcome_homescreen_detail">اضغط Home من أي مكان لتعود إلى هنا، ولعبتك الجارية على بُعد زر واحد. تطبيقاتك تبقى في الشريط. ويمكنك التراجع متى شئت من الإعدادات.</string>
-    <string name="look_welcome_homescreen_make">اجعله شاشتي الرئيسية</string>
-    <string name="look_welcome_home_set">صار Tandem شاشتك الرئيسية ✨</string>
-    <string name="look_welcome_done">كل شيء جاهز. هيا نلعب!</string>
-    <string name="look_welcome_done_detail">أربعة أزرار تستحق أن تعرفها، أينما كنت:</string>
-    <string name="look_welcome_done_y">خيارات لأي شيء</string>
-    <string name="look_welcome_done_x_swap">يبدّل الشاشتين في الرئيسية، ويبحث في غيرها</string>
-    <string name="look_welcome_done_start">لوحة Start والإعدادات داخلها (مطوّلًا: الإعدادات السريعة)</string>
-    <string name="look_welcome_done_select">فاجئني (مطوّلًا: مبدّل الألعاب)</string>
-    <string name="look_welcome_play">هيا نلعب</string>
 
     <string name="look_preset_on">«%1$s» قيد الاستخدام. اضغط A عليها مرة أخرى للتراجع</string>
     <string name="look_preset_undone">عاد كل شيء كما كان</string>
@@ -684,6 +620,9 @@
     <string name="look_row_help">اختر شكل صف الأيقونات الواحد.</string>
     <string name="look_row_showcase">واجهة العرض</string>
     <string name="look_row_lineup">الطابور</string>
+    <!-- The one-row looks and places (marquee to banner): to be read by a native speaker. -->
+    <string name="look_row_marquee">لوحة السينما</string>
+    <string name="look_row_panorama">بانوراما</string>
     <string name="look_row_classic">كلاسيكي</string>
     <string name="look_row_own">من تصميمك</string>
     <string name="look_row_place">الأيقونة المختارة</string>
@@ -703,19 +642,26 @@
     <string name="look_row_gap_normal">عادية</string>
     <string name="look_row_gap_wide">متباعدة</string>
     <string name="look_row_name">الاسم تحت الصف</string>
-    <string name="look_row_name_help">اسم الأيقونة المختارة تحت الصف.</string>
+    <string name="look_row_name_help">شكل اسم الأيقونة المختارة.</string>
     <string name="look_row_name_large">كبير</string>
     <string name="look_row_name_small">صغير</string>
     <string name="look_row_name_logo">الشعار</string>
     <string name="look_row_none">لا شيء</string>
+    <string name="look_row_name_at">مكان الاسم</string>
+    <string name="look_row_name_at_help">أين يظهر الاسم ومعلوماته.</string>
+    <string name="look_row_words">الاسم والمعلومات</string>
+    <string name="look_row_words_name">الاسم</string>
     <string name="look_row_facts">سطر المعلومات</string>
     <string name="look_row_facts_help">يعرض عدد الألعاب ووقت اللعب وآخر مرة لعبت.</string>
-    <string name="look_row_under">تحت الصف</string>
-    <string name="look_row_under_help">اختر ما يظهر تحت الاسم.</string>
+    <string name="look_row_above">فوق الأيقونات</string>
+    <string name="look_row_above_help">اختر ما يظهر فوق الصف.</string>
+    <string name="look_row_under">تحت الأيقونات</string>
+    <string name="look_row_under_help">اختر ما يظهر تحت الصف.</string>
     <string name="look_row_under_inside">المحتوى</string>
     <string name="look_row_under_facts">المعلومات بخط كبير</string>
+    <string name="look_row_banner">لافتة لعبة</string>
     <string name="look_row_covers">أغلفة الصف</string>
-    <string name="look_row_covers_help">حجم الأغلفة تحت الصف.</string>
+    <string name="look_row_covers_help">حجم أغلفة الألعاب.</string>
     <string name="look_row_art">صورة اللعبة خلف الصف</string>
     <string name="look_row_art_help">صورة اللعبة تملأ الشاشة خلف الأيقونات.</string>
     <string name="look_row_glow_here">اللون على شاشة الشبكة</string>
@@ -733,7 +679,4 @@
     <string name="look_row_offer_text">«واجهة العرض» تجعل اختيارك نجم الشاشة.</string>
     <string name="look_row_offer_try">جرّب واجهة العرض</string>
     <string name="look_row_offer_keep">أبقِ الحالي</string>
-    <string name="look_welcome_panel">اختر لوحتك</string>
-    <string name="look_welcome_panel_detail">السرعة والحرارة وأزرار سريعة وأنت تلعب. غيّرها متى شئت من الإعدادات.</string>
-    <string name="look_welcome_use_shizuku">استخدم Shizuku</string>
 </resources>

@@ -89,6 +89,8 @@ class Hub(ctx: Context, private val host: HubHost) {
     var game by mutableStateOf<Pair<String, String>?>(null)
     /** A short line: what a switch just did. Cleared by the panel after a few seconds. */
     var note by mutableStateOf<String?>(null)
+    /** Which of Home's rows of buttons the page drawn has ("chips", "bar"): the highlight skips a row that isn't there. */
+    var shows by mutableStateOf(setOf("chips", "bar"))
     /** The panel has the controller (opened by the middle button): the highlight shows. */
     var controller by mutableStateOf(false)
 
@@ -133,7 +135,7 @@ class Hub(ctx: Context, private val host: HubHost) {
 
     /** The rows of things to highlight, top to bottom. */
     fun rows(): List<List<HubItem>> = when (section) {
-        HubSection.Home -> listOfNotNull(chips().takeIf { it.isNotEmpty() }, bar())
+        HubSection.Home -> listOfNotNull(chips().takeIf { it.isNotEmpty() && "chips" in shows }, bar().takeIf { "bar" in shows })
         HubSection.Controls -> buildList {
             add(quick().map { HubItem.Quick(it) })
             // The levels are drawn two to a line (top and bottom screen); the highlight goes through them in reading order.

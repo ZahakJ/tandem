@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
@@ -96,7 +97,7 @@ internal fun fitsOnRow(options: List<Pair<String, String>>): Boolean =
 internal fun labelWidth(s: String): Int = s.sumOf { if (CjkBreaks.isCjk(it)) 2 else 1 }
 
 /**
- * [labels] side by side in a rounded track, the [selected] one lit by a pill that slides to it. [onPick] makes each
+ * [labels] side by side in a track, the [selected] one lit by a block that slides to it. [onPick] makes each
  * option tappable; the D-pad is the row's (see [SegmentRow], SettingRowCard). Given a width, the options share it;
  * without one each gets the width of the longest (within what the row leaves), so the track sits at the end of a row.
  * With [art], each option is a small picture of itself instead of its name (a ring's thickness, a corner, a shape),
@@ -124,7 +125,7 @@ fun SegmentTrack(
                 val ink by animateColorAsState(if (i == selected) Palette.OnAccent else Palette.Text.copy(alpha = 0.78f), Motion.fade(160), label = "segment-ink")
                 Box(
                     Modifier.fillMaxHeight()
-                        .then(if (onPick != null) Modifier.clip(RoundedCornerShape(50)).clickable(remember { MutableInteractionSource() }, null) { pick?.invoke(i) } else Modifier)
+                        .then(if (onPick != null) Modifier.clip(ButtonShape).clickable(remember { MutableInteractionSource() }, null) { pick?.invoke(i) } else Modifier)
                         .padding(horizontal = if (art != null) 7.dp else 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -134,7 +135,7 @@ fun SegmentTrack(
             }
         },
         // The pill is drawn, so its glide doesn't recompose the labels.
-        modifier = modifier.height(TrackHeight).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.1f)).padding(3.dp)
+        modifier = modifier.height(TrackHeight).clip(BarShape).background(color.copy(alpha = 0.1f)).padding(3.dp)
             .drawBehind {
                 if (!lit || starts[n] == 0) return@drawBehind
                 val i = at.toInt().coerceIn(0, n - 1)
@@ -143,10 +144,11 @@ fun SegmentTrack(
                 val x = starts[i] + (starts[j] - starts[i]) * f
                 val w = (starts[i + 1] - starts[i]) + ((starts[j + 1] - starts[j]) - (starts[i + 1] - starts[i])) * f
                 // Options run from the start side, so in right to left the first is on the right and the pill with it.
-                mirroredInRtl { drawRoundRect(color, Offset(x, 0f), Size(w, size.height), CornerRadius(size.height / 2)) }
+                mirroredInRtl { drawRoundRect(color, Offset(x, 0f), Size(w, size.height), CornerRadius(AnswerCorner.toPx())) }
             },
     ) { measurables, constraints ->
-        val h = constraints.maxHeight
+        // Asked how wide it would like to be, nobody says how tall it may get.
+        val h = if (constraints.hasBoundedHeight) constraints.maxHeight else TrackHeight.roundToPx()
         val naturals = measurables.map { it.maxIntrinsicWidth(h) }
         val natural = naturals.max()
         val room = if (constraints.hasBoundedWidth) constraints.maxWidth else natural * n
@@ -224,7 +226,7 @@ fun SwitchCard(label: String, detail: String?, on: Boolean, color: Color, modifi
             }
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = linesOf(2), overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
             Toggle(on, color)
@@ -266,7 +268,7 @@ fun PickRow(
             // The name keeps its side of the row: a long value (a system's whole name) takes two lines on its own side.
             Column(Modifier.weight(1f).testTag("pick-label")) {
                 Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
             // A row that does something ([acts]) says how much in a word or two and leaves the rest to its name.
@@ -293,8 +295,8 @@ fun ValueTrack(
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (themed != null) {
             Box(
-                Modifier.clip(RoundedCornerShape(50))
-                    .then(if (themed) Modifier.background(color) else Modifier.border(1.dp, Palette.Muted.copy(alpha = 0.5f), RoundedCornerShape(50)))
+                Modifier.clip(MarkShape)
+                    .then(if (themed) Modifier.background(color) else Modifier.border(1.dp, Palette.Muted.copy(alpha = 0.5f), MarkShape))
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             ) { Text(Tx.s(R.string.settings_slider_theme), style = MaterialTheme.typography.labelMedium, color = if (themed) Palette.OnAccent else Palette.Muted, maxLines = 1) }
             Spacer(Modifier.width(8.dp))
@@ -389,7 +391,7 @@ fun <T> ChoicePopup(
             val cards = (columns * (if (pictures) 196 else 176)).dp
             val width = maxOf(cards, MinPicker).coerceAtMost(maxWidth)
             val now = list.firstOrNull { it.value == selected }?.label
-            PanelSurface(Modifier.width(width).heightIn(max = maxHeight)) {
+            PanelSurface(Modifier.width(width).heightIn(max = maxHeight), buttons = { AskHints() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     glyph?.let { GlyphChip(it, color, 40.dp); Spacer(Modifier.width(12.dp)) }
                     Column(Modifier.weight(1f)) {
@@ -397,17 +399,20 @@ fun <T> ChoicePopup(
                         if (now != null) Text(Tx.s(R.string.settings_picker_now, now), style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    Spacer(Modifier.width(12.dp))
-                    ButtonHint("A", Tx.s(R.string.common_choose), color)
-                    Spacer(Modifier.width(12.dp))
-                    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+                    if (!ScreenRoles.alone) {
+                        Spacer(Modifier.width(12.dp))
+                        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                        Spacer(Modifier.width(12.dp))
+                        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 // The space left under the title, so picture cards can be sized to fit it.
                 BoxWithConstraints(Modifier.weight(1f, fill = false).widthIn(max = cards).align(Alignment.CenterHorizontally)) {
-                    val gap = 10.dp
+                    val gap = 14.dp
                     val rows = (count + columns - 1) / columns
-                    val tileH = if (!pictures) (if (details) 78.dp else 56.dp) else {
+                    // Two lines of name over two of detail, also where Android's text is set larger.
+                    val tileH = if (!pictures) (if (details) 78.dp else 56.dp) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f) else {
                         val band = if (details) 50.dp else 34.dp
                         val cardW = (maxWidth - FocusRoomSide * 2 - gap * (columns - 1)) / columns
                         val ideal = cardW / 1.6f + band + 6.dp
@@ -415,6 +420,14 @@ fun <T> ChoicePopup(
                         // Never so small the picture stops reading; past that the grid scrolls instead.
                         minOf(ideal, fit).coerceAtLeast(band + 64.dp)
                     }
+                    // Room for the tick only in a menu that has one, and one size of letters for all the names.
+                    val tick = if (list.any { it.value == selected }) TileTick else 0.dp
+                    // An icon takes its room from its own tile's name only: most often that is the one with the plus.
+                    val room = (maxWidth - FocusRoomSide * 2 - gap * (columns - 1)) / columns - rowIconInset - TileEnd
+                    val names = if (pictures) TileNames(1f, emptySet()) else tileNames(
+                        list.map { it.label to room - tick - (if (it.glyph != null) TileIcon + TileIconGap else 0.dp) } + listOfNotNull(extra?.let { it.first to room - TileIcon - TileIconGap }),
+                        MaterialTheme.typography.titleSmall,
+                    )
                     val grid = rememberLazyGridState()
                     KeepInView(grid, keys.indexOf(target))
                     LazyVerticalGrid(
@@ -426,14 +439,14 @@ fun <T> ChoicePopup(
                             ChoiceTile(
                                 c.label, c.detail, c.glyph, c.art, c.value == selected, color, pictures,
                                 Modifier.height(tileH).takesFocus(route, "c:$i", target == "c:$i"),
-                                adjust = adjust?.takeIf { it.first == c.value }?.second, onFocus = { onFocus?.invoke(c) },
+                                adjust = adjust?.takeIf { it.first == c.value }?.second, onFocus = { onFocus?.invoke(c) }, names = names, tick = tick,
                             ) { onPick(c.value); Sounds.toggle(); onClose() }
                         }
                         if (extra != null) item(key = EXTRA_KEY) {
                             ChoiceTile(
                                 extra.first, null, Glyph.Plus.takeIf { !pictures }, if (pictures) ({ ExtraArt(color) }) else null, false, color, pictures,
                                 Modifier.height(tileH).takesFocus(route, EXTRA_KEY, target == EXTRA_KEY),
-                                onFocus = { onFocus?.invoke(null) },
+                                onFocus = { onFocus?.invoke(null) }, names = names, tick = 0.dp,
                             ) { onClose(); extra.second() }
                         }
                     }
@@ -446,14 +459,15 @@ fun <T> ChoicePopup(
 /**
  * One option in a [ChoicePopup]. In a popup with [pictures], the picture fills the top of the card and the name sits
  * under it; otherwise the icon sits beside the name. The one in use ([on]) is tinted deeper, its name in the colour,
- * with a tick in the corner.
+ * with a tick in the corner. It keeps its size under the highlight, which stands clear of the tiles beside it.
  */
 @Composable
 private fun ChoiceTile(
     label: String, detail: String?, glyph: Glyph?, art: (@Composable () -> Unit)?, on: Boolean, color: Color, pictures: Boolean,
-    modifier: Modifier, adjust: (() -> Unit)? = null, onFocus: () -> Unit, onClick: () -> Unit,
+    modifier: Modifier, adjust: (() -> Unit)? = null, onFocus: () -> Unit, names: TileNames, tick: Dp, onClick: () -> Unit,
 ) {
-    FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), onFocus = onFocus, onClick = onClick) {
+    // It grows little, so the highlighted card stays clear of the ones beside it.
+    FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), onFocus = onFocus, growth = 6.dp, onClick = onClick) {
         Box(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(color.copy(alpha = if (on) 0.3f else 0.1f), color.copy(alpha = if (on) 0.1f else 0.03f)))),
@@ -476,19 +490,20 @@ private fun ChoiceTile(
                     if (detail != null) ShrinkToFit(Modifier.fillMaxWidth()) { Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, textAlign = TextAlign.Center) }
                 }
             } else {
-                Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = TileEnd), verticalAlignment = Alignment.CenterVertically) {
                     if (glyph != null) {
-                        GlyphChip(glyph, color, size = 30.dp, round = true)
-                        Spacer(Modifier.width(8.dp))
+                        GlyphChip(glyph, color, size = TileIcon, round = true)
+                        Spacer(Modifier.width(TileIconGap))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(label, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = if (detail == null) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        val name = MaterialTheme.typography.titleSmall
+                        Text(label, Modifier.testTag("choice-name"), style = name.scaled(names.by), color = ink, maxLines = if (label in names.long) 1 else 2, softWrap = label !in names.long, overflow = TextOverflow.Ellipsis)
                         if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    Spacer(Modifier.width(24.dp))
+                    Spacer(Modifier.width(tick))
                 }
             }
-            if (on) TickBadge(true, color, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 20.dp)
+            if (on) TickBadge(true, color, Modifier.align(Alignment.TopEnd).padding(if (pictures) 12.dp else 6.dp), size = 20.dp)
         }
     }
 }
@@ -545,7 +560,7 @@ fun ChoicePickerOverlay() {
             Selection.current = if (c != null) Selected.Setting(r.label, c.label, r.help, r.color, Tx.s(R.string.common_choose))
             else Selected.Setting(r.label, r.pickerExtra?.first.orEmpty(), r.help, r.color, Tx.s(R.string.settings_a_open))
         },
-    ) { id -> if (id != r.selected) r.pick?.invoke(id) }
+    ) { id -> if (id != r.selected || r.pickAgain) r.pick?.invoke(id) }
 }
 /**
  * Something switched on and off that has a picture, as a tile: the picture ([art], or [glyph] on a chip), its
@@ -587,19 +602,19 @@ fun PictureToggle(
  * icon, its name over two lines on it, and a tick. Off, it fades back.
  */
 @Composable
-fun TickCard(label: String, detail: String?, on: Boolean, glyph: Glyph, color: Color, modifier: Modifier, onFocus: () -> Unit = {}, onClick: () -> Unit) {
+fun TickCard(label: String, detail: String?, on: Boolean, glyph: Glyph, color: Color, modifier: Modifier, lines: Int = 2, onFocus: () -> Unit = {}, onClick: () -> Unit) {
     FocusCard(modifier, glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(color.copy(alpha = if (on) 0.22f else 0.06f), color.copy(alpha = if (on) 0.06f else 0.02f))))
-                .padding(start = rowIconInset, end = 10.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = rowIconInset, end = 10.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GlyphChip(glyph, if (on) color else Palette.Muted, size = 38.dp, round = true)
+            GlyphChip(glyph, if (on) color else Palette.Muted, size = if (oneNarrow) 30.dp else 38.dp, round = true)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).graphicsLayer { alpha = if (on) 1f else 0.7f }) {
                 Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = lines, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
             TickBadge(on, color)
@@ -610,7 +625,7 @@ fun TickCard(label: String, detail: String?, on: Boolean, glyph: Glyph, color: C
 /** A compact on/off chip with a check, for short words without pictures (kinds of details). */
 @Composable
 fun TickChip(label: String, on: Boolean, color: Color, modifier: Modifier, note: String? = null, onFocus: () -> Unit = {}, onClick: () -> Unit) {
-    FocusCard(modifier.height(40.dp), glow = color, shape = RoundedCornerShape(50), lifts = false, onFocus = onFocus, onClick = onClick) {
+    FocusCard(modifier.height(40.dp), glow = color, shape = ButtonShape, lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(
             Modifier.fillMaxSize().background(color.copy(alpha = if (on) 0.2f else 0.06f)).padding(start = 6.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -624,3 +639,42 @@ fun TickChip(label: String, on: Boolean, color: Color, modifier: Modifier, note:
         }
     }
 }
+
+/** What stands beside a name on its tile: the icon before it, and the room for the tick and the edge after it. */
+private val TileIcon = 30.dp
+private val TileIconGap = 8.dp
+private val TileTick = 24.dp
+private val TileEnd = 10.dp
+
+/**
+ * The largest size, of the whole one, at which every name stands whole in two lines of its own room, with no word broken
+ * inside. Tandem's own words are kept short enough (MenuTilesShot has the fullest menus); a folder's name may not fit,
+ * and is then one line with its end left off: the others don't shrink for it.
+ */
+@Composable
+private fun tileNames(names: List<Pair<String, Dp>>, style: androidx.compose.ui.text.TextStyle): TileNames {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(0)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    return remember(names, style, density, measurer) {
+        fun fits(name: String, room: Dp, by: Float): Boolean {
+            val st = style.scaled(by)
+            val px = with(density) { room.roundToPx() }.coerceAtLeast(1)
+            // Chinese and Japanese break anywhere, as they should.
+            val words = name.split(' ', '\u200B').filter { w -> w.isNotEmpty() && w.all { it.code < 0x2E80 } }
+            return words.all { measurer.measure(it, st, maxLines = 1, softWrap = false).size.width <= px } &&
+                !measurer.measure(name, st, maxLines = 2, constraints = Constraints(maxWidth = px)).hasVisualOverflow
+        }
+        val (sized, long) = names.partition { (name, room) -> fits(name, room, LeastLetters) }
+        val by = generateSequence(1f) { it - 0.05f }.takeWhile { it > LeastLetters }.firstOrNull { by -> sized.all { (name, room) -> fits(name, room, by) } } ?: LeastLetters
+        TileNames(by, long.mapTo(HashSet()) { it.first })
+    }
+}
+
+/** How large a menu's names are, of their whole size, and the ones too [long] for their tile at any size. */
+private class TileNames(val by: Float, val long: Set<String>)
+
+private const val LeastLetters = 0.72f
+
+/** Letters and the space between them alike: that space alone, left as it was, made a word too wide again. */
+private fun androidx.compose.ui.text.TextStyle.scaled(by: Float): androidx.compose.ui.text.TextStyle =
+    if (by == 1f) this else copy(fontSize = fontSize * by, letterSpacing = if (letterSpacing.isSpecified) letterSpacing * by else letterSpacing)

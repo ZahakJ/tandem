@@ -80,13 +80,13 @@ Dibujar sobre una captura o una imagen conserva la original tal como estaba: la 
 
 En la pantalla de abajo, **Notas** muestra las notas del juego con el táctil, para que el juego se quede con el mando.
 
-- **+ Captura** crea una nota nueva con una captura del juego, tomada en ese momento; dentro de una nota, **+ Captura** le agrega una. Toca la captura para encerrar la pista en un círculo o recortarla. Esto requiere [Shizuku](resume.md), igual que el botón Captura del compañero.
+- **+ Captura** crea una nota nueva con una captura del juego, tomada en ese momento; dentro de una nota, **+ Captura** le agrega una. Toca la captura para encerrar la pista en un círculo o recortarla. Esto requiere [acceso al dispositivo](resume.md), igual que el botón Captura del compañero.
 - **+ Nota**, **+ Lista**, **+ Glosario** y **+ Boceto** empiezan notas; dentro de una nota, **+ Texto**, **+ Elemento**, **+ Entrada** y **+ Boceto** le agregan cosas.
 - **Toca** un texto para editarlo, un elemento de lista para marcarlo, una imagen para dibujarle encima. En un glosario, toca un símbolo para dibujarlo y un significado para escribirlo (mantén presionada una celda para lo otro). Mantén presionada cualquier parte para ver **Arriba**, **Abajo**, **Borrar** y más.
 - Toca el nombre de la nota para renombrarla. **‹** retrocede un paso; **‹ Compañero** vuelve al compañero.
 
 > [!NOTE]
-> Al escribir aparece el teclado de Android, que necesita el mando mientras está en pantalla. Cuando terminas, Tandem le devuelve el mando al juego (con Shizuku; sin él, toca la pantalla del juego).
+> Al escribir aparece el teclado de Android, que necesita el mando mientras está en pantalla. Cuando terminas, Tandem le devuelve el mando al juego (con acceso al dispositivo; sin él, toca la pantalla del juego).
 
 La pantalla de abajo no se atenúa mientras las notas están abiertas.
 

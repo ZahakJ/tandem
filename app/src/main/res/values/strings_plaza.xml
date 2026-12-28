@@ -105,8 +105,6 @@
     <string name="plaza_status_private">Resting in private mode</string>
     <string name="plaza_status_old">Needs Android 12 or newer</string>
     <string name="plaza_status_no_bt">No Bluetooth on this handheld</string>
-    <string name="plaza_empty_off">Turn on Bump and meet other Tandems as you go about your day.</string>
-    <string name="plaza_empty_off_action">Set up Bump</string>
     <string name="plaza_empty_new">No one new since you last looked.</string>
     <string name="plaza_empty_new_action">Show everyone</string>
     <string name="plaza_private_title">The Plaza is resting</string>

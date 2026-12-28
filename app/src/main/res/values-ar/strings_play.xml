@@ -48,7 +48,6 @@
     <string name="play_clip_recording">جارٍ تسجيل مقطع</string>
     <string name="play_launch_bottom">الشاشة السفلية ↓</string>
     <string name="play_problem_get">احصل على %1$s</string>
-    <string name="play_problem_no_store">تعذّر فتح متجر لـ %1$s</string>
     <string name="play_problem_systems">المنصّات</string>
     <string name="play_problem_pick_other">اختر محاكيًا آخر</string>
     <string name="play_problem_update">حدّث %1$s</string>
@@ -60,7 +59,7 @@
     <string name="play_problem_not_installed">%1$s غير مثبّت</string>
     <string name="play_problem_not_installed_text">أشغّل ألعاب %2$s بـ %1$s. احصل عليه، وافتحه مرة لإعداده، ثم اضغط A على %3$s مجددًا.</string>
     <string name="play_problem_core_missing">نواة %1$s في RetroArch غير مثبّتة</string>
-    <string name="play_problem_core_missing_text">أشغّل ألعاب %2$s بـ RetroArch على نواة %1$s. RetroArch مثبّت، لكن هذه النواة لم تُنزَّل بعد. نزّلها من هناك، ثم اضغط A على %3$s مجددًا.</string>
+    <string name="play_problem_core_missing_text">1. افتح RetroArch واختر «إعداد نواة».\n2. اختر «تنزيل نواة».\n3. اختر التي في اسمها %1$s.\n4. ارجع إلى هنا واضغط A على %2$s مجددًا.</string>
     <string name="play_problem_open_retroarch">افتح RetroArch</string>
     <string name="play_problem_no_emulator">لا محاكي لـ %1$s بعد</string>
     <string name="play_problem_no_emulator_text">أضف واحدًا في ROMs/tandem/platforms.json، أو ضع ملف منصّات من Cocoon في ROMs/platforms.</string>

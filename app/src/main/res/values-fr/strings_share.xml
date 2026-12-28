@@ -12,7 +12,7 @@
     <string name="share_name">Nom</string>
     <string name="share_author">Créé par</string>
     <string name="share_author_ask">Ton nom (facultatif)</string>
-    <string name="share_author_none">Personne pour l’instant</string>
+    <string name="share_author_none">Pas encore</string>
     <string name="share_description">Description</string>
     <string name="share_description_none">Aucune</string>
 
@@ -42,7 +42,7 @@
     <string name="share_part_motion">les animations et la surbrillance</string>
 
     <string name="share_qr_no_link">Pas encore de lien</string>
-    <string name="share_qr_no_link_body">Un QR code a besoin d’un lien vers lequel pointer. Partage d’abord ton look dans la galerie ; une fois dedans, le QR pointe vers sa page. D’ici là, envoie directement le fichier .tandem.</string>
+    <string name="share_qr_no_link_body">Partage-le d’abord dans la galerie : le code QR ouvre sa page.</string>
     <string name="share_qr_scan">Scanne avec l’appareil photo d’un téléphone pour ouvrir ce look</string>
     <string name="share_form_qr_title">Formulaire de partage</string>
 
@@ -102,6 +102,7 @@
     <string name="share_error_not_a_look">Ce n’est pas un look Tandem</string>
     <string name="share_error_newer">Ce look demande un Tandem plus récent : fais la mise à jour d’abord</string>
     <string name="share_error_too_big">Ce look est trop lourd pour être sûr</string>
+    <string name="share_error_too_much">Ce fichier contient trop de choses</string>
     <string name="share_error_bad_file">Ce look contient des fichiers qu’un look ne peut pas avoir</string>
     <string name="share_error_bad_picture">Une de ses images n’en est pas vraiment une</string>
     <string name="share_error_big_picture">Une de ses images est bien trop grande</string>
@@ -111,4 +112,6 @@
     <string name="share_error_offline">Impossible de l’atteindre. Tu es en ligne ?</string>
     <string name="share_error_https">Uniquement des liens https://</string>
     <string name="share_error_local">Uniquement des liens vers Internet, pas vers cet appareil ni ton réseau</string>
+    <string name="share_preview_one">La partie pour l’écran du bas ne sert pas ici.</string>
+    <string name="share_preview_other">L’écran du bas ne prend que les couleurs.</string>
 </resources>

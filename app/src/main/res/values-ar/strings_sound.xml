@@ -19,7 +19,6 @@
     <string name="sound_volume_help">اضبط ارتفاع الأصوات.</string>
     <string name="sound_pip_voice">صوت بيب</string>
     <string name="sound_pip_voice_help">يدندن بيب حين يكون لديه ما يقوله.</string>
-    <string name="sound_pip_hello">أهلًا! أنا بيب!</string>
 
     <string name="sound_music">الموسيقى</string>
     <string name="sound_music_folder">موسيقاي</string>

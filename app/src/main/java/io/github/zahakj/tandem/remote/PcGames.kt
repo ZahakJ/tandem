@@ -509,7 +509,7 @@ object PcGames {
         val all = gamesOf(platforms) ?: return libs
         twins = Twins.of(libs, all)
         return Blend.libraries(libs, platforms, all, twins + same, show) { p ->
-            ArtIndex(p.artIds, quick, roots, esde = { io.github.zahakj.tandem.data.EsDe.of(p, emptyList(), roots, quick) })
+            ArtIndex(p.artIds, quick, roots, esde = { io.github.zahakj.tandem.data.EsDe.of(p, emptyList(), io.github.zahakj.tandem.data.ArtHome.all(), quick) })
         }
     }
 

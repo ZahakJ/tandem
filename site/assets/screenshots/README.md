@@ -1,57 +1,55 @@
 # Screenshots
 
-Real captures from an AYN Thor (top screen 1920×1080, bottom 1240×1080), used by
-the landing page (`site/index.html`) and the README. They are WebP, resized to
-1600 px wide (top screen) or 1000 px wide (bottom screen), about 2 MB in all.
+Real captures from two-screen handhelds (top screen 1920×1080), and pictures the picture tests draw. Used by
+the landing page (`site/index.html`), the README and the guide. They are WebP, resized to 1600 px wide (top
+screen) or 1000 px wide (bottom screen).
 
 | File | Screen | What it shows |
 | --- | --- | --- |
-| `spotlight.webp` | Top | The Spotlight home on The Legend of Zelda: The Wind Waker HD, Wii U group (README grid) |
 | `spotlight-bottom.webp` | Bottom | The bottom screen on 10-in-1: Arcade Collection (3DS), beside the site's hero picture |
-| `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
-| `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
-| `demo.avif` | Top | A 24-second tour for the README at 60 fps: Console's Continue and the 3DS's world, Carousel, Library, Spotlight. Animated AVIF; 1230 wide, 8-bit and tagged sRGB, because browsers play a bigger or 10-bit one at half speed |
+| `demo.avif` | Top | A 27-second tour for the README at 60 fps, with made-up games: Console and a system's world, Carousel, Library, Spotlight, Orbit. Animated AVIF; 1230 wide, 8-bit and tagged sRGB, because browsers play a bigger or 10-bit one at half speed |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
-| `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front (README grid) |
 | `icon-grid.webp` | Top | The Icon grid home with the made-up library, Super Nintendo highlighted (same picture as `home-top.webp`) |
 | `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
 | `case.webp` | Top | The DS folder in Case view |
 | `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards (the site now shows `guide/carousel.webp`) |
-| `companion.webp` | Bottom | The companion while Captain Toad runs, on a 16:9 card (README grid) |
-| `monitor.webp` | Bottom | Tandem Monitor during a game, on a 16:9 card (README grid) |
+| `companion.webp` | Bottom | The Cosy setup while a made-up game runs, on a 16:9 card (README, landing page) |
+| `monitor.webp` | Bottom | Tandem Monitor for a made-up game, on a 16:9 card (MonitorHubShot render; README, landing page) |
 | `home-top.webp` | Top | Home, icon grid layout, made-up library, Super Nintendo highlighted, the system bar above (getting-started guide) |
 | `home-bottom-system.webp` | Bottom | The same moment: Super Nintendo with its game count and play time (getting-started guide) |
-| `home-bottom.webp` | Bottom | Pip's greeting, clock and Last played, with nothing highlighted |
-| `game-bottom.webp` | Bottom | Console with Pokémon Emerald still running in the background: Playing and the time, **A Resume**, **Y Close** |
-| `game-art-bottom.webp` | Bottom | A highlighted game's hero art and logo |
-| `folder-bottom.webp` | Bottom | A highlighted folder with a fan of its covers |
-| `ingame-art.webp` | Bottom | The Game art style while Pokémon Emerald runs, with the Game and Companion tabs |
-| `system-grid.webp` | Top | A system opened, with genre folders first (library guide) |
 | `search.webp` | Top | Search with four letters typed |
-| `resume.webp` | Top | The Resume card after pressing Home mid-game |
 | `settings.webp` | Top | Settings home: eight tiles with live sketches |
-| `this-week.webp` | Top | The This week board as a page, Pick of the week highlighted |
 | `plaza.webp` | Top | The Plaza (the Dock) at dusk with made-up visitors, Bump on |
 | `plaza-bottom.webp` | Bottom | A visitor's card in the Plaza: Duo, name, greeting, games |
-| `start-panel.webp` | Top | The Start panel on Tools, Pip beside it |
-| `guide/start-tools.webp` | Top | Start › Tools, Stats highlighted (private mode on, so no Plaza row) |
+| `start-panel.webp` | Top | The Start panel, All apps highlighted, Pip beside it |
+| `guide/start-tools.webp` | Top | Start › Tools, Back highlighted, Bump off |
 | `guide/widget-gallery.webp` | Top | The widget gallery (Start › New › Widget…), Storage highlighted |
-| `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
-| `screensaver.webp` | Top | The screensaver |
+| `quick-radios.webp` | Top | Quick settings (hold Start) over the home with made-up games: Wi-Fi connected, Bluetooth off |
+| `screensaver.webp` | Top | The Covers screensaver: covers round the clock, Pip asleep |
+| `opening.avif` | Both | The first setup's opening at 60 fps, 7.7 seconds, the two screens one above the other. It starts and ends on the name, so it loops without a seam and never starts black (README, landing page) |
+| `opening.webp` | Both | Its first frame: behind the film while it loads, for browsers without AVIF and for reduced motion |
+| `own-bottom.webp` | Bottom | Three setups of the bottom screen side by side: Desk, Night and Tuner (README, landing page) |
+| `art-places.webp` |  | Drawn by Tandem: art going to an SD card, the games' folder or a folder you pick (landing page) |
+| `tour-console.webp` | Top | Console on Continue, Thunder Pass highlighted (also the site's hero), made-up games |
+| `tour-world.webp` | Top | The Super Nintendo's own world on the Console, made-up games |
+| `tour-carousel.webp` | Top | Carousel on the Recent reel, made-up games |
+| `tour-spotlight.webp` | Top | Spotlight on Meadow Makers, made-up games |
+| `tour-library.webp` | Top | Library with a game's art and story beside the list, made-up games |
+| `tour-stage.webp` | Top | Stage on Continue, made-up games |
+| `tour-orbit.webp` | Top | Orbit, the Super Nintendo in front, made-up games |
+| `tour-console-bottom.webp` | Bottom | The same moment as `tour-console.webp` (the site's hero) |
 
 ### `guide/`: the user guide's shots
 
 | File | Screen | What it shows |
 | --- | --- | --- |
-| `guide/welcome-home.webp` | Top | The welcome's first step, four homes |
-| `guide/welcome-art.webp` | Top | The welcome's Artwork & details step |
+| `guide/setup-layout.webp` | Top | The first setup, choosing a layout: the home itself |
+| `guide/setup-layout-bottom.webp` | Bottom | The same, the question |
+| `guide/setup-layout-one.webp` | Top | The same on one screen |
 | `guide/settings-home.webp` | Top | Settings, its eight tiles |
 | `guide/settings-library-art.webp` | Top | Library & art with Set up sources highlighted |
 | `guide/set-up-sources.webp` | Top | Set up sources on All art (ArtChoiceShot render) |
-| `guide/launchbox-card.webp` | Top | LaunchBox's source card |
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
-| `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
-| `guide/scrape-done.webp` | Bottom | The scrape card after a scrape |
 | `guide/game-menu.webp` | Top | Y on a game (Coral Quest, made up) |
 | `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
 | `guide/system-bar-bottom.webp` | Bottom | The same moment: the Stats preview |
@@ -61,20 +59,19 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
 | `guide/system-memory.webp` | Top | System, the Memory tab |
 | `guide/system-storage.webp` | Top | System, the Storage tab |
-| `guide/system-monitor.webp` | Top | System, the Monitor tab: a smooth game, no monitor crash (a render from `app/src/shots`, GuidePrivacyShot) |
-| `guide/system-monitor-bottom.webp` | Bottom | System's Monitor tab, the bottom screen: memory, the apps holding the most and storage |
-| `guide/monitor-bottom.webp` | Bottom | Tandem Monitor in the companion while Pokémon Emerald runs |
-| `guide/monitor-controls.webp` | Bottom | The Monitor's Controls page during a game |
-| `guide/console.webp` | Top | The Console home on Continue: tabs, the focal game over its art, the row, every tile one size |
-| `guide/console-world.webp` | Top | The Nintendo 3DS's world on the Console: its name, own tabs and row |
-| `guide/carousel.webp` | Top | Carousel, the cinema: one box in the middle of the Recent reel, the reels above |
-| `guide/carousel-back.webp` | Top | Carousel with the box turned round to its back |
-| `guide/library.webp` | Top | Library in Most played order: filters, the list with each game's play time, the pane |
-| `guide/spotlight-layout.webp` | Top | Spotlight: big rail cover with its whole name, the words on the art |
-| `guide/stage.webp` | Top | Stage on the 3DS page after Find landed on a game |
-| `guide/stage-find.webp` | Top | X on Stage: Find in Nintendo 3DS with "mar" typed |
+| `guide/system-monitor.webp` | Top | System, the Monitor tab: a made-up reading, no monitor crash (a render from `app/src/shots`, GuidePrivacyShot) |
+| `guide/monitor-bottom.webp` | Bottom | Tandem Monitor on a made-up game, drawn (MonitorHubShot) |
+| `guide/monitor-controls.webp` | Bottom | The Monitor's Controls page, drawn (MonitorHubShot) |
+| `guide/console.webp` | Top | Console on Continue, made-up games |
+| `guide/console-world.webp` | Top | The Super Nintendo's world on the Console, made-up games |
+| `guide/carousel.webp` | Top | Carousel on the Recent reel, Lantern Bay's box in the middle |
+| `guide/carousel-back.webp` | Top | Carousel with Comet Courier's box turned round |
+| `guide/library.webp` | Top | Library: filters, the list with play time, Drift Island beside it |
+| `guide/spotlight-layout.webp` | Top | Spotlight on Meadow Makers |
+| `guide/stage.webp` | Top | Stage on Continue |
+| `guide/stage-find.webp` | Top | X on Stage: Find in Super Nintendo with "la" typed, made-up games |
 | `guide/monitor-shortcut.webp` | Top | Settings › Playing › Monitor panel on a Retroid Pocket Duo, Both chosen (a render from `app/src/shots`, PanelChoiceShot; captioned as an illustration) |
-| `guide/fps-pill.webp` | Bottom | Frame rate while playing: the 59 fps tag on Pokémon Emerald's art |
+| `guide/fps-pill.webp` | Bottom | Game art with the frame rate among its tags, a made-up game, drawn (CompanionFpsShot) |
 | `guide/monitor-peanuts-ar.webp` | Bottom | The monitor in Arabic for a made-up Peanuts Native game (MonitorHubShot render; captioned as an illustration) |
 | `guide/wifi-list.webp` | Top | Hold A on Wi-Fi, with made-up networks (RadiosShot render, flattened onto the panel colour; captioned as an illustration) |
 | `guide/bluetooth-list.webp` | Top | Hold A on Bluetooth, with made-up devices (RadiosShot render, flattened; captioned as an illustration) |
@@ -95,14 +92,14 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/one-row.webp`, `guide/one-row-bottom.webp` | Both | The icon grid as one row with Showcase, Super Nintendo in the middle (en, ar) |
 | `guide/archive.webp` | Top | Edit game on Reset & delete, Archive… highlighted |
 | `guide/coral.webp`, `guide/coral-bottom.webp` | Top, bottom | The icon grid wearing Coral, and the clock over the lake |
-| `guide/game-details-bottom.webp` | Bottom | A highlighted game's details (Captain Toad: Treasure Tracker, 3DS) |
-| `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |
-| `guide/this-week.webp` | Top | This week as a page, a card in the first row highlighted |
-| `guide/this-week-bottom.webp` | Bottom | A This week pick (Super Mario 3D Land, Pick it back up) |
+| `guide/game-details-bottom.webp` | Bottom | A highlighted game's details (Thunder Pass, made up) |
+| `guide/this-week.webp` | Top | The This week board, made-up games |
+| `guide/this-week-bottom.webp` | Bottom | A pick on it (Drift Island) |
 | `guide/play-next.webp`, `guide/play-next-bottom.webp` | Top, bottom | Play next: one idea in full art, and the choices of time and kind |
-| `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal on a day, and the month wearing its games |
-| `guide/trophies.webp`, `guide/trophies-bottom.webp` | Top, bottom | Trophies: the closest one large, and the list |
+| `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal: the month wearing its games, and the day with its sessions |
+| `guide/trophies.webp`, `guide/trophies-bottom.webp` | Top, bottom | Trophies: the cabinet with a shelf for each game, and the list of the game in view |
 | `guide/stats-hills.webp`, `guide/stats-hills-bottom.webp` | Top, bottom | Stats: the week as a range of hills, and its games (also FEATURES) |
+| `guide/screensaver-lake.webp` | Top | The Lake screensaver: covers as lanterns over the water |
 
 The eight pictures of Play next, the Journal, Trophies and Stats are not captures: the picture tests draw them at the
 Thor's own size with a made-up library (`StatsShot.guidePictures`, run with `-Ptandem.shots`), and they are only
@@ -113,8 +110,7 @@ resized, to 1600 and 1000 px wide like the rest.
 | `guide/handbook-home.webp` | Top | The Handbook's home |
 | `guide/handbook-page.webp` | Top | Every setting, opened with Learn more on Swap A and B |
 | `guide/handbook-bottom.webp` | Bottom | The bottom screen while reading: the page's contents |
-| `guide/console-running.webp` | Top | Console with Pokémon Emerald still running |
-| `guide/companion-panel-game.webp` | Bottom | The companion's Companion tab while Pokémon Emerald runs |
+| `guide/companion-panel-game.webp` | Bottom | The Companion tab in its Classic setup, a made-up game, drawn (CompanionPanelShot) |
 | `guide/about-updates.webp` | Top | Settings › Tandem › Updates |
 | `guide/handbook-arabic.webp` | Top | The Handbook's own page in Arabic, right to left |
 
@@ -181,7 +177,7 @@ Then convert to WebP:
 
 ```sh
 magick top.png -alpha off -resize 1600x -strip -quality 82 home-top.webp
-magick bottom.png -alpha off -resize 1000x -strip -quality 82 home-bottom.webp
+magick bottom.png -alpha off -resize 1000x -strip -quality 82 home-bottom-system.webp
 ```
 
 ## In other languages
@@ -191,11 +187,10 @@ A picture retaken with Tandem in another language goes in a folder named after t
 English picture everywhere else, so the pages keep the English paths. Take it the same way, at the same size as the
 English one (`HandbookDocTest` checks), with Tandem's language set in Settings › Tandem › Language.
 
-`ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: the ones that need a game
-running in front (`game-bottom`, `resume`, `ingame-art`, `guide/console-running`, `guide/companion-panel-game`,
-`guide/monitor-bottom`, `guide/monitor-controls`, `guide/fps-pill`), an update on offer (`guide/update-popup`,
-`guide/update-start-row`), a scrape running (`guide/scrape-running`, `guide/scrape-done`), Quick settings
-(`guide/quick-settings`), `game-art-bottom` (no words on it) and the three that already show Arabic.
+`ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: the layouts (`guide/console`,
+`guide/console-world`, `guide/carousel`, `guide/carousel-back`, `guide/library`, `guide/spotlight-layout`, `guide/stage`),
+`guide/game-details-bottom`, `guide/this-week`, `guide/this-week-bottom`, an update on offer (`guide/update-start-row`), Quick settings (`guide/quick-settings`) and the
+three that already show Arabic.
 
 ## Also used by
 

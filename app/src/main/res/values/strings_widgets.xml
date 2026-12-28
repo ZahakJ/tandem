@@ -39,8 +39,8 @@
     <!-- Pip is the mascot's name: keep it. -->
     <string name="widgets_pip">Pip</string>
     <string name="widgets_pip_blurb">Your little companion. Pip notices the time and your streak.</string>
-    <string name="widgets_upnext">Up next</string>
-    <string name="widgets_upnext_blurb">Your list of games to play next. Y on any game › Add to Up next.</string>
+    <string name="widgets_upnext">Your list</string>
+    <string name="widgets_upnext_blurb">Your games to play next, in your order.</string>
     <string name="widgets_sysmon">System monitor</string>
     <string name="widgets_sysmon_blurb">Free memory, CPU temperature (when Android shares it) and uptime. A opens System › Memory.</string>
     <string name="widgets_apps">App shortcuts</string>
@@ -106,14 +106,14 @@
     <string name="widgets_move_hint">Move it with the D-pad, then press A</string>
     <string name="widgets_moved">Moved ✓</string>
     <!-- Up next (Y on a game › Add to Up next). Shown with Undo. -->
-    <string name="widgets_upnext_removed">Removed from Up next</string>
-    <string name="widgets_upnext_added">Added to Up next ✓</string>
+    <string name="widgets_upnext_removed">Taken off your list</string>
+    <string name="widgets_upnext_added">Added to your list ✓</string>
     <!-- The keyboard's title. -->
-    <string name="widgets_upnext_ask">Add to Up next: a game name or a note</string>
+    <string name="widgets_upnext_ask">Add to your list: a game name or a note</string>
     <!-- %1$s is a game. -->
     <string name="widgets_upnext_already">%1$s is already on the list</string>
     <string name="widgets_upnext_added_game">Added %1$s ✓</string>
-    <string name="widgets_upnext_added_note">Added a note to Up next ✓</string>
+    <string name="widgets_upnext_added_note">Added a note to your list ✓</string>
     <string name="widgets_upnext_edit_note">Edit note (empty removes it)</string>
     <!-- The title over the widget row on the home screen. -->
     <string name="widgets_title">Widgets</string>
@@ -197,7 +197,7 @@
     <string name="widgets_np_more">+%1$d more</string>
 
     <!-- Game strips (Continue playing, Favorites, Recently added, Up next). -->
-    <string name="widgets_strip_add_upnext">Add to Up next</string>
+    <string name="widgets_strip_add_upnext">Add to your list</string>
     <string name="widgets_strip_add_first">+ Add your first game</string>
     <string name="widgets_strip_add">+ Add</string>
     <string name="widgets_continue_empty">Nothing played yet</string>
@@ -208,8 +208,8 @@
     <string name="widgets_recent_new">New</string>
     <string name="widgets_no_games">No games yet</string>
     <string name="widgets_recent_empty_detail">Pick your games folder in Settings › Library &amp; art › Game folders</string>
-    <string name="widgets_upnext_empty">Nothing up next</string>
-    <string name="widgets_upnext_empty_detail">Y on a game › Add to Up next</string>
+    <string name="widgets_upnext_empty">Nothing on your list</string>
+    <string name="widgets_upnext_empty_detail">Y on a game › Add to your list</string>
 
     <!-- Surprise me. -->
     <string name="widgets_random_none">Nothing to pick from yet</string>

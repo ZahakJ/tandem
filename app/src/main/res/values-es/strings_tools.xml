@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tab">Herramientas</string>
+    <string name="tools_change">Cambiar diseño</string>
+    <string name="tools_draft">Borrador</string>
+    <string name="tools_as_it_was">Como estaba</string>
+    <string name="tools_layout">Diseño</string>
+    <string name="tools_layout_windows">Tres ventanas</string>
+    <string name="tools_layout_one">De uno en uno</string>
+    <string name="tools_lengths">Duraciones</string>
+    <string name="tools_lengths_evening">20 min, 1 a 2 h, noche</string>
+    <string name="tools_lengths_short">10 min, 30 min, 1 h</string>
+    <string name="tools_reasons">Motivos</string>
+    <string name="tools_shown">Visibles</string>
+    <string name="tools_hidden">Ocultos</string>
+    <string name="tools_from">Ideas de</string>
+    <string name="tools_from_all">Todos los juegos</string>
+    <string name="tools_from_started">Empezados</string>
+    <string name="tools_from_fresh">Sin empezar</string>
+    <string name="tools_row">Diseño de Siguiente partida</string>
+    <string name="tools_row_help">El diseño de Siguiente partida.</string>
+    <string name="tools_look_has">diseños de herramientas</string>
+    <string name="tools_look_ask">¿Usar también sus diseños de herramientas?</string>
+    <string name="tools_look_yes">Usar esos diseños</string>
+    <string name="tools_look_no">Solo el look</string>
+    <string name="tools_look_left">Se omite, no está en esta versión: %1$s</string>
+    <string name="tools_layout_month">El mes</string>
+    <string name="tools_layout_day">El día</string>
+    <string name="tools_layout_played">Días jugados</string>
+    <string name="tools_day_shows">Un día muestra</string>
+    <string name="tools_day_main">Juego principal</string>
+    <string name="tools_day_every">Todos los juegos</string>
+    <string name="tools_note_marks">Marcas de nota</string>
+    <string name="tools_week">La semana empieza</string>
+    <string name="tools_week_region">Según la región</string>
+    <string name="tools_layout_range">La cordillera</string>
+    <string name="tools_layout_hills">Las colinas</string>
+    <string name="tools_layout_hours">Las horas</string>
+    <string name="tools_opens">Se abre en</string>
+    <string name="tools_before">Periodo anterior</string>
+</resources>

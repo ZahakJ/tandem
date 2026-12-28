@@ -59,7 +59,8 @@ import kotlin.math.roundToInt
 private val ChoiceScenes: Map<String, @Composable (String) -> Unit> = mapOf(
     "Hold Back to move" to { v -> MoveScene(apps = v != "off", games = v == "games") },
     "Off after" to { v -> WaitScene(v.toIntOrNull() ?: 0, 10, saver = false) },
-    "Screensaver" to { v -> WaitScene(v.toIntOrNull() ?: 0, 30, saver = true) },
+    "Screensaver starts" to { v -> WaitScene(v.toIntOrNull() ?: 0, 30, saver = true) },
+    "Screensaver goes dark" to { v -> WaitScene(v.toIntOrNull() ?: 0, 60, saver = false) },
     "X button" to { v -> XButtonScene(v) },
     "Button prompts" to { v -> PromptsScene(v) },
     "Feel each move" to { v -> FeelScene(when (v) { Feel.LIGHT -> 1; Feel.FIRM -> 3; else -> 0 }) },
@@ -122,7 +123,7 @@ internal fun SettingRow.pictured(): SettingRow {
 // --- Screens ----------------------------------------------------------------------------------------------------------
 
 /** A small screen at [at]: its glass, with [fill] in it. */
-private fun DrawScope.glass(t: ThemeSpec, at: Offset, sz: Size, u: Float, fill: DrawScope.() -> Unit = {}) {
+internal fun DrawScope.glass(t: ThemeSpec, at: Offset, sz: Size, u: Float, fill: DrawScope.() -> Unit = {}) {
     drawRoundRect(t.backgroundDeep, at, sz, CornerRadius(4 * u))
     fill()
     drawRoundRect(t.muted.copy(alpha = 0.6f), at, sz, CornerRadius(4 * u), style = Stroke(0.9f * u))
@@ -184,7 +185,7 @@ private fun MoveScene(apps: Boolean, games: Boolean) = MiniScreen(mirror = false
 }
 
 /** [g] centred on [at], [side] across. */
-private fun DrawScope.glyph(g: Glyph, c: Color, at: Offset, side: Float) =
+internal fun DrawScope.glyph(g: Glyph, c: Color, at: Offset, side: Float) =
     inset(at.x - side / 2, at.y - side / 2, size.width - at.x - side / 2, size.height - at.y - side / 2) { drawGlyph(g, c) }
 
 private fun DrawScope.arrowDown(c: Color, from: Offset, long: Float, u: Float) {
@@ -303,7 +304,7 @@ private fun SortScene(order: SortOrder) {
     LinesScene(games.mapIndexed { i, g ->
         Line(g.name, g.hue, when (order) {
             SortOrder.Name -> g.name.take(1)
-            SortOrder.MostPlayed -> formatPlayTime(g.hours * 3600L)
+            SortOrder.MostPlayed -> formatPlayLong(g.hours * 3600L)
             SortOrder.Year -> "${g.year}"
             SortOrder.Rating -> "★ ${g.stars}"
             SortOrder.MyRating -> "★ ${RatingUi.stars(g.mine)}"
@@ -316,21 +317,28 @@ private fun SortScene(order: SortOrder) {
 private class Line(val name: String, val hue: Int, val value: String = "", val glyph: Glyph? = null)
 
 @Composable
-private fun LinesScene(lines: List<Line>) = Column(
-    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))).padding(horizontal = 12.dp, vertical = 9.dp),
-    verticalArrangement = Arrangement.spacedBy(5.dp),
-) {
-    val accents = Themes.live.accents
-    for (l in lines) Row(
-        Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(9.dp)).background(Palette.Card).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically,
+private fun LinesScene(lines: List<Line>) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Names as tall as their line has room for: whole, whatever the size of the picture and of the text.
+    val full = MaterialTheme.typography.labelLarge
+    val room = (maxHeight - 18.dp - 5.dp * (lines.size - 1)) / lines.size * 0.62f
+    val fits = with(LocalDensity.current) { minOf(full.fontSize.toPx(), room.toPx()).toSp() }
+    val style = full.copy(fontSize = fits, lineHeight = fits * 1.4f)
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))).padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.fillMaxHeight(0.66f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(accents[l.hue % accents.size]))
-        Spacer(Modifier.width(8.dp))
-        // Every name at one size: one too long for its line ends in "…", never against its value.
-        Text(l.name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        if (l.glyph != null || l.value.isNotEmpty()) Spacer(Modifier.width(8.dp))
-        if (l.glyph != null) GlyphIcon(l.glyph, Palette.Butter, Modifier.size(18.dp))
-        else if (l.value.isNotEmpty()) Text(l.value, style = MaterialTheme.typography.labelLarge, color = Palette.Butter, maxLines = 1)
+        val accents = Themes.live.accents
+        for (l in lines) Row(
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(9.dp)).background(Palette.Card).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.fillMaxHeight(0.66f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(accents[l.hue % accents.size]))
+            Spacer(Modifier.width(8.dp))
+            // Every name at one size: one too long for its line ends in "…", never against its value.
+            Text(l.name, Modifier.weight(1f), style = style, color = Palette.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (l.glyph != null || l.value.isNotEmpty()) Spacer(Modifier.width(8.dp))
+            if (l.glyph != null) GlyphIcon(l.glyph, Palette.Butter, Modifier.size(18.dp))
+            else if (l.value.isNotEmpty()) Text(l.value, style = style, color = Palette.Butter, maxLines = 1)
+        }
     }
 }
 

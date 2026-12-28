@@ -92,6 +92,24 @@ class MonitorShot {
         return gpuBound().copy(frames = stats, graph = ms, low1 = 57f, verdict = Verdicts.judge(VerdictIn(true, stats, gpuBusy = 61)))
     }
 
+    /** On pace as a whole, with [late] frames among them that took two refreshes. */
+    private fun nearlySmooth(late: Int): Snapshot {
+        val ms = FloatArray(170) { if (it > 20 && it % 25 == 0 && it / 25 <= late) 33.333f else 16.6667f }
+        val stats = FrameMath.stats(ms, 16.6667f)!!
+        return gpuBound().copy(frames = stats, graph = ms, low1 = 41f, gpuBusy = 61, verdict = Verdicts.judge(VerdictIn(true, stats, gpuBusy = 61)))
+    }
+
+    /** The word over the graph is what its bars show: a single late one raises no alarm, more than one is not smooth. */
+    @Test fun bottomLateBars() {
+        for (n in listOf(0, 1)) org.junit.Assert.assertEquals(io.github.zahakj.tandem.monitor.VerdictKind.Smooth, verdictSeen(nearlySmooth(n)).kind)
+        val s = nearlySmooth(5)
+        org.junit.Assert.assertEquals("as a whole", io.github.zahakj.tandem.monitor.VerdictKind.Smooth, s.verdict.kind)
+        org.junit.Assert.assertEquals(io.github.zahakj.tandem.monitor.VerdictKind.Uneven, verdictSeen(s).kind)
+        org.junit.Assert.assertEquals("made-up frames among them", io.github.zahakj.tandem.monitor.VerdictKind.Smooth, verdictSeen(s.copy(peanuts = frameGen().peanuts)).kind)
+        bottom("en", "monitor-late-bars", s)
+    }
+    @Test fun bottomOneLateBar() = bottom("en", "monitor-one-late-bar", nearlySmooth(1))
+
     private fun content(screen: @androidx.compose.runtime.Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {

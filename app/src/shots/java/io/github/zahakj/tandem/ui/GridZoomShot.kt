@@ -54,7 +54,7 @@ class GridZoomShot {
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
-        repeat(ms / 16) { frame(); if (it % 6 == 0) Thread.sleep(8) }
+        repeat(ms / 16) { frame(); if (it % 6 == 0) io.github.zahakj.tandem.rest(8) }
     }
 
     private fun frame() {
@@ -162,7 +162,9 @@ class GridZoomShot {
             for ((k, r) in was) if (seen(r) && k !in now) wrong += "frame $f: $k gone from $r"
             for ((k, r) in now) if (seen(r) && k !in was) wrong += "frame $f: $k comes up at $r"
             val v = now.mapNotNull { (k, r) -> was[k]?.let { k to r.center - it.center } }.toMap()
-            for ((k, d) in v) if (seen(now[k]!!)) {
+            // One made a frame ago, out of sight, has no speed to compare with yet: it was on its way before it was there. It may come in as fast as the others go.
+            val fast = v.filterKeys { it in speed }.values.maxOfOrNull { it.getDistance() } ?: 0f
+            for ((k, d) in v) if (seen(now[k]!!) && (f == 0 || k in speed || seen(was[k]!!) || d.getDistance() > fast * 1.1f + 8f)) {
                 val jerk = (d - (speed[k] ?: Offset.Zero)).getDistance()
                 if (jerk > 20f) leaps += Triple(f, k, jerk)
             }

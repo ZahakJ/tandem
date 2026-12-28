@@ -49,6 +49,7 @@ object VolumeKeys {
 
     /** A key on its way to Android: a volume press is followed on the bottom screen. Never keeps the key. */
     fun onKey(ctx: Context, e: KeyEvent) {
+        if (e.keyCode == KeyEvent.KEYCODE_VOLUME_UP || e.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || e.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) io.github.zahakj.tandem.ui.Music.volumeKey()
         val dir = DualVolume.direction(e.keyCode)
         if (dir == 0) return
         if (e.action == KeyEvent.ACTION_UP || e.isCanceled) { synchronized(lock) { held.remove(e.keyCode) }; return }

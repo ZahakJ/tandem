@@ -39,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * The words in the icon grid's strip (the highlighted item's name, the battery and the clock) over wallpapers that
+ * The words in the icon grid's strip (the highlighted item's name, the battery and the clock; with one screen the zoom hint too) over wallpapers that
  * are close to the words' own colour: a light theme's dark words on a dark picture and on a dark video, a dark theme's
  * light words on a bright picture. Each is read from the picture taken: the ink of the words against what is around
  * them has to keep a contrast a person can read. The strips go to `gridink/`.
@@ -54,7 +54,7 @@ class GridInkShot {
     private val read = ArrayList<String>()
     private val videos = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
-    @After fun tidy() { Charge.sample = null; WallpaperSurfaces.standIn = null }
+    @After fun tidy() { ScreenRoles.hasBottom = true; Charge.sample = null; WallpaperSurfaces.standIn = null }
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
@@ -107,7 +107,11 @@ class GridInkShot {
         fun walk(n: SemanticsNode) {
             if (!n.layoutInfo.isPlaced) return
             val said = n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
-            val r = n.boundsInRoot
+            // A line of words is as wide as its place (the name's reaches to the readouts): only the words themselves count.
+            val r = n.boundsInRoot.let { b ->
+                val l = ArrayList<androidx.compose.ui.text.TextLayoutResult>().also { n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.firstOrNull()
+                if (l == null || l.lineCount != 1) b else b.copy(left = b.left + l.getLineLeft(0), right = minOf(b.right, b.left + l.getLineRight(0)))
+            }
             if (!said.isNullOrBlank() && r.width > 1f && r.height > 1f && r.bottom <= high + 2 && r.width < 900f) out += said to r
             n.children.forEach { walk(it) }
         }
@@ -156,16 +160,31 @@ class GridInkShot {
             Triple("plain-oled", "oled", null),
         )
         val strips = ArrayList<Bitmap>()
-        for ((name, theme, wall) in cases) {
-            Store.updateSettings { it.copy(look = it.look.copy(theme = theme, accent = null, wallTop = wall?.let { w -> "file:$w" } ?: "theme")) }
+        // With two screens the zoom hint is on the other one; with one it stands before the battery, read there on the hardest two.
+        val hard = setOf("forest-light-theme", "busy")
+        // The hint as it comes, a magnifier between its buttons, and in words.
+        for ((case, one, words) in cases.map { Triple(it, false, false) } + cases.filter { it.first in hard }.flatMap { listOf(Triple(it, true, false), Triple(it, true, true)) }) {
+            val (base, theme, wall) = case
+            val name = if (one) "$base-one-screen" + (if (words) "-words" else "") else base
+            ScreenRoles.hasBottom = !one
+            Store.updateSettings { it.copy(look = it.look.copy(theme = theme, accent = null, hintStyle = if (words) "words" else "icons", wallTop = wall?.let { w -> "file:$w" } ?: "theme")) }
             settle(5000)
             val b = SettingsClarityShot.picture(rule.activity)
             val seen = words()
-            if (seen.size < 3) wrong += "$name: only ${seen.map { it.first }} in the strip"
-            for ((said, r) in seen) {
+            val said = seen.map { it.first }
+            val clock = said.filter { Regex("\\d+:\\d\\d.*").matches(it) }
+            val due = listOf("Comet Courier") + (if (!one) emptyList() else if (words) listOf("L1", "Zoom", "R1") else listOf("L1", "R1")) + "64%"
+            if (clock.size != 1 || (said - clock.toSet()).sorted() != due.sorted())
+                wrong += "$name: $said in the strip, not the name, the battery and the clock" + if (one) " with the zoom hint" else ""
+            // The magnifier is no word: it is what stands between the two buttons.
+            val l1 = seen.firstOrNull { it.first == "L1" }?.second; val r1 = seen.firstOrNull { it.first == "R1" }?.second
+            val sign = if (one && !words && l1 != null && r1 != null) listOf("the magnifier" to l1.copy(left = l1.right + 14f, right = r1.left - 14f)) else emptyList()
+            if (one && !words && sign.none { it.second.width > 20f }) wrong += "$name: no magnifier between the buttons, $sign"
+            for ((word, r) in seen + sign) {
                 val c = contrast(b, r)
-                read += "$name\t$said\t${"%.1f".format(c)}"
-                if (c < 4.5f) wrong += "$name: \"$said\" reads at ${"%.1f".format(c)} to 1"
+                read += "$name\t$word\t${"%.1f".format(c)}"
+                // A picture needs 3 to 1 (WCAG 1.4.11), words 4.5 (1.4.3).
+                if (c < if (word == "the magnifier") 3f else 4.5f) wrong += "$name: \"$word\" reads at ${"%.1f".format(c)} to 1"
             }
             File(dir, "$name.png").outputStream().use { o -> Bitmap.createBitmap(b, 0, 0, 1920, 1080).let { top -> top.compress(Bitmap.CompressFormat.PNG, 100, o); top.recycle() } }
             val s = Bitmap.createBitmap(1920, 110, Bitmap.Config.ARGB_8888)

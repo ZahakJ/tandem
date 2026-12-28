@@ -291,4 +291,27 @@
     <string name="whatsnew_0160_quiet_title">Quiet while it sleeps</string>
     <string name="whatsnew_0160_quiet_body">Music, clocks and videos stop when the handheld sleeps. New songs: Cloud, Lamp and Shore.</string>
     <string name="whatsnew_0160_quiet_short">Sleep and songs</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">A fresh start, your way</string>
+    <string name="whatsnew_0170_setup_title">A new setup</string>
+    <string name="whatsnew_0170_setup_body">A point of light opens Tandem, then it asks one thing at a time.</string>
+    <string name="whatsnew_0170_setup_short">New setup</string>
+    <string name="whatsnew_0170_lower_title">Your own bottom screens</string>
+    <string name="whatsnew_0170_lower_body">With two screens, build the pages you see under a game, or pick a ready one.</string>
+    <string name="whatsnew_0170_lower_short">Bottom screens</string>
+    <string name="whatsnew_0170_emu_title">Emulators from their makers</string>
+    <string name="whatsnew_0170_emu_body">Most now download right in Tandem, each from its own maker.</string>
+    <string name="whatsnew_0170_emu_short">Emulators</string>
+    <string name="whatsnew_0170_tools_title">Four tools, your layouts</string>
+    <string name="whatsnew_0170_tools_body">Trophies, Journal, Stats and Play next have new layouts: press Y, then Change layout.</string>
+    <string name="whatsnew_0170_tools_short">Tool layouts</string>
+    <string name="whatsnew_0170_savers_title">Five screensavers</string>
+    <string name="whatsnew_0170_savers_body">Pick one in Settings › Playing, or leave it off.</string>
+    <string name="whatsnew_0170_savers_short">Screensavers</string>
+    <string name="whatsnew_0170_share_title">Share your setup</string>
+    <string name="whatsnew_0170_share_body">Two screens? Send your bottom pages as a file, and see what’s inside one before you use it.</string>
+    <string name="whatsnew_0170_share_short">Sharing</string>
+    <string name="whatsnew_0170_artplace_title">Art where you want it</string>
+    <string name="whatsnew_0170_artplace_body">Keep downloaded art on the SD card, with your games or in any folder.</string>
+    <string name="whatsnew_0170_artplace_short">Place for art</string>
 </resources>

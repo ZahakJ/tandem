@@ -3,7 +3,6 @@
      See docs/i18n/glossary-ar.md. -->
 <resources>
 
-    <string name="stats_overview_empty">العب شيئًا وسأحسب لك هنا، وكل شيء يبقى على هذا الجهاز</string>
 
     <string name="stats_tile_streak">السلسلة</string>
     <plurals name="stats_tile_streak_days">
@@ -14,7 +13,6 @@
         <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d يوم</item>
     </plurals>
-    <string name="stats_tile_sessions">الجلسات</string>
 
     <string name="stats_by_system">حسب المنصّة</string>
 
@@ -45,9 +43,9 @@
     <string name="stats_export_saved">حُفظ play-stats.csv وplay-sessions.csv في ROMs/tandem</string>
     <string name="stats_export_failed">تعذّرت الكتابة في ROMs/tandem</string>
 
-    <string name="stats_library_empty">Y › الحالة على أي لعبة يضعها في قائمة الانتظار، أو يعلّمها «أنهيتها». وهنا تترتّب مكتبتك وحدها</string>
+    <string name="stats_library_none">لا لعبة لها حالة بعد.</string>
+    <string name="stats_library_empty">Y › الحالة على لعبة يضعها في قائمة الانتظار أو يعلّمها «أنهيتها».</string>
     <string name="stats_library_playing_latest">الأحدث: %1$s</string>
-    <string name="stats_library_shelf_beaten">أنهيتها أو أكملتها</string>
     <string name="stats_library_shelf_top">الأعلى تقييمًا عندك</string>
     <string name="stats_library_just_started">بدأت للتو</string>
     <string name="stats_ago_today">اليوم</string>

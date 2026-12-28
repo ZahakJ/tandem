@@ -99,13 +99,11 @@ private fun StyleCard(style: CoverStyle, on: Boolean, ready: Boolean, modifier: 
                     val left = (size.width - w * n - gap * (n - 1)) / 2f
                     for (i in 0 until n) styled(MIXED[i].takeIf { style == CoverStyle.Any } ?: style, i, Offset(left + (w + gap) * i, (size.height - h) / 2f), Size(w, h), measurer)
                 }
+                // On the picture, so the name has the card's whole width.
+                if (on) TickBadge(true, color, Modifier.align(Alignment.TopEnd).padding(4.dp), size = 18.dp)
             }
             Spacer(Modifier.height(6.dp))
-            Row(Modifier.height(20.dp * textRoom), verticalAlignment = Alignment.CenterVertically) {
-                ShrinkToFit(Modifier.weight(1f), alignment = Alignment.CenterStart) { Text(style.label, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
-                if (on) Spacer(Modifier.width(5.dp))
-                if (on) TickBadge(true, color, size = 18.dp)
-            }
+            ShrinkToFit(Modifier.fillMaxWidth().height(20.dp * textRoom), alignment = Alignment.CenterStart) { Text(style.label, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
         }
     }
 }

@@ -44,19 +44,20 @@
 
     <!-- Backups (Backup.kt): what a backup holds, a name and a line on it. -->
     <string name="data_backup_games">Données de jeu</string>
-    <string name="data_backup_games_blurb">Favoris, infos, statuts, notes, temps de jeu, sessions, journal et dossiers masqués</string>
+    <string name="data_backup_games_blurb">Favoris, infos, temps, journal et dossiers masqués</string>
     <string name="data_backup_look">Apparence</string>
     <string name="data_backup_look_blurb">Thème, couleurs, fonds d’écran, sons et animations</string>
     <string name="data_backup_layout">Disposition et dossiers</string>
     <string name="data_backup_layout_blurb">Grille d’icônes, dossiers, dock et widgets</string>
     <string name="data_backup_systems">Systèmes et émulateurs</string>
-    <string name="data_backup_systems_blurb">Choix d’émulateurs, dossiers des systèmes, manettes et scraping</string>
+    <string name="data_backup_systems_blurb">Émulateurs, dossiers, manettes et scraping</string>
     <!-- How a restore went, joined with " · ". %1$s lists what: "Restored Look, Layout & folders". -->
     <string name="data_backup_restored">Restauré : %1$s</string>
     <!-- %1$s is what, %2$s why: "Game data failed: couldn't read library.json". -->
     <string name="data_backup_failed">%1$s : échec (%2$s)</string>
     <string name="data_backup_missing">%1$s : absent de cette sauvegarde</string>
     <string name="data_backup_nothing">Rien à restaurer</string>
+    <string name="data_backup_pictures_missing">Certaines images de l’écran du bas ne sont pas revenues. Réessaie.</string>
     <!-- %1$s is a folder's or a file's name. -->
     <string name="data_backup_cant_write_to">Impossible d’écrire dans %1$s</string>
     <string name="data_backup_cant_finish">Impossible de terminer la sauvegarde</string>
@@ -108,7 +109,7 @@
     <!-- %1$s is what it was made before: "Before Quick look". -->
     <string name="data_backup_before">Avant %1$s</string>
     <string name="data_backup_back_up">Sauvegarder</string>
-    <string name="data_backup_back_up_detail">Une nouvelle sauvegarde dans ROMs/tandem/backup sur cet appareil. Les anciennes restent.</string>
+    <string name="data_backup_back_up_detail">Une nouvelle sauvegarde dans ROMs/tandem/backup. Les anciennes restent.</string>
     <string name="data_backup_keys">Clés de compte et identifiants</string>
     <string name="data_backup_keys_detail">Scraping, RetroAchievements et Steam. Les autres applis peuvent lire le dossier de sauvegarde.</string>
     <string name="data_backup_cancel">Annuler</string>

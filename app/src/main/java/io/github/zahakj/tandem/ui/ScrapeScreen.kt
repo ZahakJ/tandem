@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -83,6 +84,7 @@ import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.Region
 import io.github.zahakj.tandem.data.RunState
 import io.github.zahakj.tandem.data.ArtGroup
+import io.github.zahakj.tandem.data.ArtMove
 import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.CoverStyle
 import io.github.zahakj.tandem.data.ScrapeConfig
@@ -170,7 +172,7 @@ fun scopeLabel(scope: ScrapeScope): String = when (scope) {
     is ScrapeScope.One -> Libraries.games.firstOrNull { it.key == scope.key }?.title ?: Tx.s(R.string.scrape_scope_one)
 }
 
-private fun formatBytes(b: Long): String = when {
+internal fun formatBytes(b: Long): String = when {
     b < 1024 * 1024 -> Tx.s(R.string.scrape_size_kb, (b / 1024).toInt())
     b < 1024L * 1024 * 1024 -> Tx.s(R.string.scrape_size_mb, String.format(Lang.locale, "%.1f", b / 1048576.0))
     else -> Tx.s(R.string.scrape_size_gb, String.format(Lang.locale, "%.2f", b / 1073741824.0))
@@ -280,19 +282,19 @@ private fun ArtTile(label: String, detail: String, on: Boolean, color: Color, gl
                 TickBadge(on, color, Modifier.align(Alignment.TopEnd).padding(5.dp))
             }
             Spacer(Modifier.height(6.dp))
-            Text(label, style = MaterialTheme.typography.titleSmall, color = if (on) Palette.Text else Palette.Text.copy(alpha = 0.7f), maxLines = 1)
+            FitText(label, MaterialTheme.typography.titleSmall, color = if (on) Palette.Text else Palette.Text.copy(alpha = 0.7f), minScale = 0.7f)
             Text(detail, Modifier.height(30.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2)
         }
     }
 }
 
 /**
- * A kind of game details as a chip sized to its words, with a tick; [needs] is a small badge for a source it
- * still needs.
+ * A kind of game details as a chip sized to its words, with a tick; [needs]: the source it still needs, in a
+ * few words.
  */
 @Composable
 private fun DetailChip(label: String, on: Boolean, color: Color, needs: String?, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.height(40.dp), glow = color, shape = RoundedCornerShape(50), lifts = false, onClick = onClick) {
+    FocusCard(modifier.height(40.dp), glow = color, shape = ButtonShape, lifts = false, onClick = onClick) {
         Row(
             Modifier.fillMaxHeight().background(color.copy(alpha = if (on) 0.2f else 0.06f)).padding(start = 6.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -302,10 +304,7 @@ private fun DetailChip(label: String, on: Boolean, color: Color, needs: String?,
             Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) Palette.Text else Palette.Text.copy(alpha = 0.7f), maxLines = 1, softWrap = false)
             if (needs != null) {
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    needs, Modifier.clip(RoundedCornerShape(50)).background(Palette.Peach.copy(alpha = 0.2f)).padding(horizontal = 7.dp, vertical = 2.dp),
-                    style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 1, softWrap = false,
-                )
+                Text(needs, style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -595,34 +594,19 @@ private fun ScrapeSetup() {
             )
             Spacer(Modifier.height(16.dp))
             val canStart = (p?.games ?: 0) > 0 && cfg.active.isNotEmpty()
-            FocusCard(
-                Modifier.width(210.dp).height(54.dp).remembersFocus(route, "start", true),
-                glow = Palette.Mint, shape = RoundedCornerShape(27.dp),
-                onClick = {
-                    when {
-                        p == null -> Unit
-                        p.games == 0 -> Toasts.show(Tx.s(R.string.scrape_setup_none))
-                        cfg.active.isEmpty() -> Toasts.show(Tx.s(R.string.scrape_setup_want_source))
-                        else -> ScrapeUi.start(scope, Scraper.options()) { ScrapeUi.toBackground() }
-                    }
-                },
-            ) {
-                Box(
-                    Modifier.fillMaxSize().background(
-                        if (canStart) Brush.horizontalGradient(listOf(Palette.Mint, Palette.Sky)) else Brush.horizontalGradient(listOf(Palette.CardHigh, Palette.CardHigh)),
-                    ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ShrinkToFit(Modifier.padding(horizontal = 16.dp)) {
-                        Text(Tx.s(R.string.scrape_setup_start), style = MaterialTheme.typography.titleLarge, color = if (canStart) Palette.NightDeep else Palette.Muted, maxLines = 1)
-                    }
+            RowButton(Answer(Tx.s(R.string.scrape_setup_start)), Modifier.width(210.dp).alpha(if (canStart) 1f else 0.5f).remembersFocus(route, "start", true), wide = true) {
+                when {
+                    p == null -> Unit
+                    p.games == 0 -> Toasts.show(Tx.s(R.string.scrape_setup_none))
+                    cfg.active.isEmpty() -> Toasts.show(Tx.s(R.string.scrape_setup_want_source))
+                    else -> ScrapeUi.start(scope, Scraper.options()) { ScrapeUi.toBackground() }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Text(
                 Tx.s(if (ScrapeUi.hasCard) R.string.scrape_setup_leave_card else R.string.scrape_setup_leave),
                 Modifier.background(l.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
-                style = if (room < 320.dp) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center)
+                style = if (room < 400.dp) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center)
         }
         }
     }
@@ -672,7 +656,7 @@ private fun SourcesCard(modifier: Modifier) {
                 )
                 Spacer(Modifier.width(10.dp))
                 Box(
-                    Modifier.height(30.dp).clip(RoundedCornerShape(50)).background(Palette.Butter).padding(horizontal = 14.dp),
+                    Modifier.height(30.dp).clip(ButtonShape).background(Palette.Butter).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(Tx.s(R.string.scrape_sources_set_up), style = MaterialTheme.typography.labelLarge, color = Palette.OnAccent, maxLines = 1) }
             }
@@ -684,13 +668,13 @@ private fun SourcesCard(modifier: Modifier) {
                     val (status, color) = sourceStatus(s, cfg)
                     val on = cfg.isOn(s)
                     Row(
-                        Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = if (on) 0.16f else 0.07f))
+                        Modifier.clip(RoundedCornerShape(10.dp)).background(color.copy(alpha = if (on) 0.16f else 0.07f))
                             .padding(start = 4.dp, end = 10.dp, top = 3.dp, bottom = 3.dp).graphicsLayer { alpha = if (on) 1f else 0.6f },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SourceChip(s, 24.dp, on)
                         Spacer(Modifier.width(6.dp))
-                        Text("${i + 1}. ${if (s == ScrapeSource.Libretro) "libretro" else s.label}", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("${i + 1}. ${s.label}", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                         Spacer(Modifier.width(6.dp))
                         Text(status, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
                     }
@@ -787,7 +771,8 @@ private fun ScrapeProgress(run: ScrapeRun) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(run.recent, key = { it.file.path }) { f -> FoundCover(f) }
+                        // By game: two formats of one game share the picture's file, and a key there twice closes Tandem.
+                        items(run.recent, key = { it.key }) { f -> FoundCover(f) }
                     }
                 }
             }
@@ -876,24 +861,10 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * A rounded button: a FocusCard with a word on it. Highlighted, it grows around its centre without lifting, so a row
- * of them stays in line. With [fill] it takes the width it is given (a share of a row) with the word centred, and
- * a word too long for it shrinks a little instead of being cut. [filled] paints it in its colour, for the one button
- * of a row that does the obvious next thing.
- */
+/** A button with a word on it ([RowButton]). With [fill] it takes the width it is given, a share of a row. */
 @Composable
 fun PillButton(text: String, color: Color, modifier: Modifier, fill: Boolean = false, filled: Boolean = false, onClick: () -> Unit) {
-    val ink = if (filled) Palette.OnAccent else color
-    FocusCard(modifier.height(42.dp), glow = color, shape = RoundedCornerShape(21.dp), lifts = false, onClick = onClick) {
-        Box(
-            (if (fill) Modifier.fillMaxSize() else Modifier.fillMaxHeight()).background(if (filled) color else color.copy(alpha = 0.22f)).padding(horizontal = 16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (fill) ShrinkToFit { Text(text, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1) }
-            else FitText(text, MaterialTheme.typography.titleSmall, color = ink)
-        }
-    }
+    if (fill) RowButton(Answer(text), modifier, color, wide = true, onClick = onClick) else RowButton(Answer(text), modifier, color, onClick = onClick)
 }
 
 /** A newly found cover that pops in with a little bounce. */
@@ -932,7 +903,7 @@ fun ScrapeBadge(show: Boolean) {
     val run = Scraper.run?.takeIf { show && !it.finished } ?: return
     // Top right, clear of the corner hints; a toast there covers it only for a moment.
     Box(Modifier.fillMaxSize().padding(14.dp), contentAlignment = Alignment.TopEnd) {
-        Pill(pillText(run), Palette.Butter, Modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.85f)))
+        Pill(pillText(run), Palette.Butter, Modifier.clip(MarkShape).background(Palette.Card.copy(alpha = 0.85f)))
     }
 }
 
@@ -1036,10 +1007,10 @@ private fun ScrapeCardBody(run: ScrapeRun, modifier: Modifier = Modifier) {
                 Count(Palette.Lavender, Tx.p(R.plurals.scrape_card_complete, run.upToDate))
             }
             if (!run.finished) {
-                CardButton(Tx.s(if (run.held) R.string.scrape_run_resume else R.string.scrape_run_pause), Palette.Butter) { Scraper.togglePause() }
-                CardButton(Tx.s(R.string.scrape_card_cancel), Palette.Peach) { Scraper.cancel() }
+                TapButton(Tx.s(if (run.held) R.string.scrape_run_resume else R.string.scrape_run_pause)) { Sounds.confirm(); Scraper.togglePause() }
+                TapButton(Tx.s(R.string.scrape_card_cancel)) { Sounds.confirm(); Scraper.cancel() }
             } else {
-                CardButton(Tx.s(R.string.common_close), Palette.Mint) { ScrapeCardState.closed = run }
+                TapButton(Tx.s(R.string.common_close)) { Sounds.confirm(); ScrapeCardState.closed = run }
             }
         }
         // Why a source was skipped, say; one line so the card keeps its size.
@@ -1054,16 +1025,6 @@ private fun Count(color: Color, text: String) {
         Spacer(Modifier.width(5.dp))
         Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
-}
-
-/** A tappable pill on the card (the details screen takes touches, never the controller's focus). */
-@Composable
-private fun CardButton(text: String, color: Color, onTap: () -> Unit) {
-    Box(
-        Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(color.copy(alpha = 0.22f))
-            .swallowTaps { Sounds.confirm(); onTap() }.padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = color) }
 }
 
 /**
@@ -1126,7 +1087,8 @@ private object MediaSizeCache {
 fun scrapingSettings(): SettingSection {
     val s = ScrapeConfig.settings
     // Every Settings page composes this row (for search and summaries), so the folder walk is done once per change.
-    val sizeKey = listOf(Scraper.run?.state, GameEditor.clearCount)
+    val sizeKey = listOf(Scraper.run?.state, GameEditor.clearCount, ArtMove.running)
+    val move = ArtPlaceUi.look(sizeKey)
     val size by produceState(MediaSizeCache.value.takeIf { MediaSizeCache.key == sizeKey }, sizeKey) {
         if (MediaSizeCache.key == sizeKey && MediaSizeCache.value != null) return@produceState
         value = withContext(Dispatchers.IO) { Scraper.downloadedSize() }
@@ -1135,7 +1097,7 @@ fun scrapingSettings(): SettingSection {
     }
     return SettingSection(en = "Artwork & details",
         title = Tx.s(R.string.scrape_settings_title),
-        rows = listOf(
+        rows = listOfNotNull(
             SettingRow(
                 Tx.s(R.string.scrape_settings_scrape),
                 Scraper.run?.takeIf { !it.finished }?.let { "${it.done}/${it.total}" } ?: Tx.s(R.string.scrape_settings_scrape_value),
@@ -1156,6 +1118,8 @@ fun scrapingSettings(): SettingSection {
                 Store.updateSettings { it.copy(gamePictures = on) }
                 io.github.zahakj.tandem.inside.GamePictures.switched()
             }.copy(keywords = "icon banner covers without internet offline rom built in embedded unscraped"),
+            ArtPlaceUi.placeRow(),
+            move,
             SettingRow(
                 Tx.s(R.string.scrape_settings_clear),
                 size?.let { (n, b) -> if (n == 0) Tx.s(R.string.scrape_settings_clear_none) else Tx.p(R.plurals.scrape_settings_clear_files, n, n, formatBytes(b)) } ?: "…",
@@ -1165,6 +1129,7 @@ fun scrapingSettings(): SettingSection {
             ) {
                 when {
                     Scraper.running -> Toasts.show(Tx.s(R.string.scrape_settings_wait))
+                    ArtMove.running -> Toasts.show(Tx.s(R.string.artplace_wait))
                     size?.first == 0 -> Toasts.show(Tx.s(R.string.scrape_settings_nothing))
                     else -> GameEditor.confirmClear(size)
                 }

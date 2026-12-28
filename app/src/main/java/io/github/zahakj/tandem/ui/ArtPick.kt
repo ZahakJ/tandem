@@ -83,6 +83,18 @@ object ArtPick {
         details.keys.removeAll { it.startsWith("$path:") }
     }
 
+    /** What was worked out for the pictures at the old paths of [to] holds at their new ones: they are the same files. */
+    fun moved(to: Map<String, String>) {
+        for (kept in listOf(choices, latest)) for ((k, c) in kept.entries.toList()) {
+            val parts = k.split('|')
+            if (parts.any(to::containsKey)) kept[parts.joinToString("|") { to[it] ?: it }] = to[c.file.path]?.let { Choice(File(it), c.kind, c.align, c.width, c.height) } ?: c
+        }
+        fun <T : Any> again(kept: ConcurrentHashMap<String, T>) {
+            for ((k, v) in kept.entries.toList()) { val path = k.substringBeforeLast(':'); to[path]?.let { kept[it + k.substring(path.length)] = v } }
+        }
+        again(sizes); again(aligns); again(details)
+    }
+
     /** Works out the best picture for a [w] x [h] px screen. Reads files: call it off the main thread. */
     fun choose(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
@@ -138,6 +150,24 @@ object ArtPick {
         aligns[k] = a
         return a
     }
+
+    /**
+     * Where a picture drawn in the shape [aspect] has to go for a window [part] as wide to show its busiest stretch:
+     * -1 all the way left, 1 all the way right, 0 where it is. Reads what [cropAlignment] reads.
+     */
+    fun slide(f: File, aspect: Float, part: Float): Float = runCatching {
+        ArtFit.slide(size(f)?.aspect ?: return 0f, aspect, part, across(cropAlignment(f, aspect)), across(cropAlignment(f, aspect * part)))
+    }.getOrDefault(0f)
+
+    /** [slide] when it is already known, without reading anything. */
+    fun knownSlide(f: File, aspect: Float, part: Float): Float? {
+        val own = cachedAspect(f) ?: return null
+        return ArtFit.slide(own, aspect, part, across(knownAlignment(f, aspect) ?: return null), across(knownAlignment(f, aspect * part) ?: return null))
+    }
+
+    /** An alignment's place across, -1 left to 1 right. */
+    private fun across(a: Alignment): Float =
+        a.align(androidx.compose.ui.unit.IntSize.Zero, androidx.compose.ui.unit.IntSize(2000, 0), androidx.compose.ui.unit.LayoutDirection.Ltr).x / 1000f - 1f
 
     /** How much there is to see in each column and row of a picture's thumbnail: enough to crop it to any shape without reading it again. */
     private class Detail(val cols: FloatArray, val rows: FloatArray)
@@ -241,6 +271,19 @@ object ArtPick {
 object ArtFit {
     /** Enlarged more than this, a picture looks soft: on the bottom screen it is shown whole instead of cropped. */
     const val SOFT = 1.5f
+
+    /**
+     * A picture of shape [own] cropped to [aspect] with its middle at [at] (-1..1 of the room there is), behind a window
+     * [part] as wide over its middle: how far it goes, -1..1 of the room it has, for the window to show what a crop to
+     * the window's own shape at [seen] would have in its middle.
+     */
+    fun slide(own: Float, aspect: Float, part: Float, at: Float, seen: Float): Float {
+        if (part >= 1f || own <= 0f || aspect <= 0f) return 0f
+        val shown = minOf(1f, aspect / own)
+        val left = (1f - shown) * (1f + at) / 2f
+        val middle = 0.5f + seen * (1f - minOf(1f, aspect * part / own)) / 2f
+        return ((0.5f - (middle - left) / shown) / ((1f - part) / 2f)).coerceIn(-1f, 1f)
+    }
 
     /** How far an [sw] x [sh] px picture is enlarged to cover a [w] x [h] px space (under 1: it is shrunk). */
     fun coverZoom(sw: Int, sh: Int, w: Int, h: Int): Float =

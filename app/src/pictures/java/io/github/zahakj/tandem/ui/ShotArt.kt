@@ -34,7 +34,10 @@ object ShotArt {
             Kind.Play -> gameplay(c, w.toFloat(), h.toFloat(), tint, seed)
             Kind.Logo -> logo(c, w.toFloat(), h.toFloat(), tint, title)
         }
-        file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Several test processes draw the same picture into one folder: it is put in place whole, never read half written.
+        val part = File.createTempFile("art", ".part", file.parentFile)
+        part.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         return file.path
     }
 

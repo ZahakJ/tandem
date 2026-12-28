@@ -13,7 +13,7 @@
         <item quantity="one">Obtener %1$d emulador · %2$s</item>
         <item quantity="other">Obtener %1$d emuladores · %2$s</item>
     </plurals>
-    <!-- The same when they all come from the Play Store. -->
+    <!-- The same in a build of Tandem that downloads none itself. -->
     <plurals name="getemu_get_store">
         <item quantity="one">Obtener %1$d emulador</item>
         <item quantity="other">Obtener %1$d emuladores</item>
@@ -23,33 +23,19 @@
     <!-- Before the small icons of systems without a good emulator for Android. -->
     <string name="getemu_none">Aún sin un buen emulador</string>
     <string name="getemu_files">Los emuladores pueden pedir archivos de tu propia consola.</string>
-    <string name="getemu_heavy">Puede ser muy pesado</string>
-    <!-- %1$d GB of memory. -->
-    <string name="getemu_slow">Mejor con %1$d GB de RAM</string>
-    <string name="getemu_skip_one">No obtener</string>
     <!-- The title over the choices for one system: "Nintendo DS". -->
     <string name="getemu_choose">Un emulador para %1$s</string>
     <string name="getemu_suggested">Sugerido</string>
-    <!-- Over small system icons, each opens its own choices. -->
-    <string name="getemu_other_for">Otro para</string>
     <!-- One line on what an emulator is good for. -->
-    <string name="getemu_why_most">Corre bien la mayoría de los juegos</string>
-    <string name="getemu_why_one_app">Una sola app para muchos sistemas</string>
-    <string name="getemu_why_two_screens">Hecho para dos pantallas</string>
-    <string name="getemu_why_steady">Simple y estable</string>
-    <string name="getemu_why_early">Recién empieza: algunos juegos no corren</string>
-    <string name="getemu_why_native">Convierte cada juego en su propia app</string>
     <string name="getemu_why_pc_stores">Tus juegos de Steam, Epic y GOG</string>
     <string name="getemu_why_pc_files">Corre juegos de Windows que copiaste</string>
     <string name="getemu_looking">Buscando las versiones más nuevas…</string>
     <string name="getemu_list">¿Obtener estos?</string>
+    <string name="getemu_list_one">¿Obtener este?</string>
     <string name="getemu_list_detail">Android te pregunta antes de instalar cada uno.</string>
     <string name="getemu_download">Descargar · %1$s</string>
     <string name="getemu_go">Continuar</string>
-    <string name="getemu_play">Play Store</string>
     <string name="getemu_page">Su propio sitio web</string>
-    <string name="getemu_use_obtainium">Usar Obtainium</string>
-    <string name="getemu_use_here">Descargar aquí</string>
     <string name="getemu_room">Primero libera %1$s</string>
     <string name="getemu_offline">No hay internet</string>
     <string name="getemu_private">El modo privado está activado</string>
@@ -69,21 +55,22 @@
     <string name="getemu_st_ready">Listo para instalar</string>
     <string name="getemu_st_asking">Android te pregunta</string>
     <string name="getemu_st_done">Instalado</string>
-    <string name="getemu_no_away">Su servidor no responde</string>
-    <string name="getemu_no_gone">El archivo ya no está</string>
-    <string name="getemu_no_room">No hay espacio suficiente</string>
-    <string name="getemu_no_damaged">El archivo llegó dañado</string>
-    <string name="getemu_no_key">No lleva la firma de sus creadores</string>
-    <string name="getemu_no_other">Es otra app</string>
-    <string name="getemu_no_android">Necesita un Android más nuevo</string>
-    <string name="getemu_no_declined">No se instaló</string>
-    <string name="getemu_no_refused">Android no lo instaló</string>
+    <string name="getemu_no_away">Su servidor no responde. Inténtalo más tarde.</string>
+    <string name="getemu_no_gone">El archivo ya no está. Inténtalo más tarde.</string>
+    <string name="getemu_no_room">No hay espacio suficiente. Libera un poco y reintenta.</string>
+    <string name="getemu_no_damaged">El archivo llegó dañado. Inténtalo de nuevo.</string>
+    <string name="getemu_no_key">Este archivo no es de sus creadores. Elige otro emulador en Sistemas.</string>
+    <string name="getemu_no_other">El archivo trae otra app. Elige otro emulador en Sistemas.</string>
+    <string name="getemu_no_android">Necesita un Android más nuevo. Elige otro emulador en Sistemas.</string>
+    <string name="getemu_no_declined">Aún no se instaló. Reintenta si lo quieres.</string>
+    <string name="getemu_no_refused">Android no lo instaló. Inténtalo de nuevo.</string>
     <string name="getemu_allow">Android quiere saber si Tandem puede instalar apps</string>
     <string name="getemu_allow_yes">Permitir</string>
-    <string name="getemu_open_play">Abrir Play Store</string>
     <string name="getemu_open_page">Abrir su sitio web</string>
-    <string name="getemu_open_obtainium">Abrir Obtainium</string>
-    <string name="getemu_cores">En RetroArch, descarga estos núcleos: %1$s</string>
+    <string name="getemu_over_cores">Un paso más para RetroArch</string>
+    <string name="getemu_cores_why">Necesita un complemento, llamado núcleo, para cada sistema.</string>
+    <string name="getemu_cores">1. Abre RetroArch y elige «Cargar núcleo».\n2. Elige «Descargar núcleo».\n3. Elige cada uno de estos:\n%1$s</string>
+    <string name="getemu_cores_back">4. Vuelve aquí y juega.</string>
     <string name="getemu_note">Descargando un emulador</string>
     <string name="getemu_all_here">Tus emuladores están listos para instalar</string>
     <string name="getemu_row">Obtener emuladores</string>
@@ -91,10 +78,6 @@
     <string name="getemu_row_ready">Todo listo</string>
     <string name="getemu_problem">Obtener un emulador</string>
     <string name="getemu_problem_text">Obtén uno y presiona A otra vez sobre %1$s.</string>
-    <plurals name="getemu_in_play">
-        <item quantity="one">%1$d se abre en Play Store</item>
-        <item quantity="other">%1$d se abren en Play Store</item>
-    </plurals>
     <plurals name="getemu_on_page">
         <item quantity="one">%1$d se abre en su sitio web</item>
         <item quantity="other">%1$d se abren en sus sitios web</item>
@@ -103,4 +86,8 @@
         <item quantity="one">%1$d sistema necesita uno</item>
         <item quantity="other">%1$d sistemas necesitan uno</item>
     </plurals>
+    <string name="getemu_cant_open">No se pudo abrir %1$s</string>
+    <string name="getemu_current">Ya tienes la versión más nueva.</string>
+    <string name="getemu_elsewhere">Se instaló desde otro lugar. Actualízalo allí.</string>
+    <string name="getemu_pick_other">Elige otro emulador en Sistemas.</string>
 </resources>

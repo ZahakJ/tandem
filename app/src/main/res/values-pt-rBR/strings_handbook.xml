@@ -3,10 +3,6 @@
 <resources>
     <string name="handbook_title">Guia</string>
     <string name="handbook_blurb">O guia completo do Tandem, bem aqui</string>
-    <plurals name="handbook_pages">
-        <item quantity="one">%1$d página</item>
-        <item quantity="other">%1$d páginas</item>
-    </plurals>
     <string name="handbook_search">Buscar no Guia</string>
     <string name="handbook_search_none">Nada sobre “%1$s” ainda. Tente outra palavra.</string>
     <plurals name="handbook_hits">

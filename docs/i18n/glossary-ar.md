@@ -134,7 +134,6 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Button prompts | رموز الأزرار | |
 | Rebind buttons | إعادة تعيين الأزرار | |
 | Swap screens | تبديل الشاشتين | |
-| Corner hints | تلميحات الزاوية | |
 | Top bar | الشريط العلوي | |
 | Deck (keyboard + trackpad on the bottom screen) | لوحة اللمس | It is a touch keyboard and trackpad: say so |
 | Connected controllers | أذرع التحكّم المتصلة | "ذراع تحكّم" is the usual Arabic for a gamepad |

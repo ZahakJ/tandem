@@ -578,6 +578,7 @@ private fun editRows(
             it.copy(title = null, description = null, genres = emptyList(), developer = null, publisher = null, year = null, players = null, rating = null,
                 lockedFields = it.lockedFields - DETAIL_FIELDS)
         }
+        io.github.zahakj.tandem.data.Store.forgetKept()
         Undo.offer(Tx.s(R.string.library_gedit_reset_details_done, name)) {
             Store.update(g.key) { cur ->
                 cur.copy(title = before.title, description = before.description, genres = before.genres, developer = before.developer, publisher = before.publisher,
@@ -585,7 +586,7 @@ private fun editRows(
             }
         }
     })
-    if (meta.everPlayed) add(MenuAction("reset", Tx.s(R.string.menus_game_reset), Glyph.Refresh, Palette.Peach, value = if (meta.playSeconds >= 60) formatPlayTime(meta.playSeconds) else null,
+    if (meta.everPlayed) add(MenuAction("reset", Tx.s(R.string.menus_game_reset), Glyph.Refresh, Palette.Peach, value = if (meta.playSeconds >= 60) formatPlayLong(meta.playSeconds) else null,
         help = Tx.s(R.string.menus_game_reset_help)) {
         Confirm.hold({ Tx.s(R.string.menus_game_reset_title) }, { Tx.s(R.string.menus_game_reset_detail, g.title) }, { Tx.s(R.string.menus_game_reset_yes) }) {
             Store.update(g.key) { it.copy(playSeconds = 0, playCount = 0, lastPlayed = 0) }
@@ -609,52 +610,86 @@ private fun editRows(
 // --- Header and preview --------------------------------------------------------------------------------------------
 
 @Composable
-private fun EditHeader(g: Game, sections: List<GameEditSection>, saving: Boolean) {
-    val narrow = oneNarrow
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlyphChip(Glyph.Pencil, Palette.Butter, 30.dp)
-        Spacer(Modifier.width(10.dp))
-        if (!narrow || sections.size <= 1) Column(Modifier.weight(1f)) {
-            Text(Tx.s(R.string.library_gedit_heading), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(g.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (saving) { Pill(Tx.s(R.string.library_art_saving), Palette.Butter); Spacer(Modifier.width(10.dp)) }
-        if (sections.size > 1 && narrow) {
-            // The sections have the line, all of them whole; the preview below says which one it is.
-            FitHints(Modifier.weight(1f)) {
-                ButtonHint("L1", "", Palette.Muted)
-                Tabs(sections)
-                ButtonHint("R1", "", Palette.Muted)
+private fun EditHeader(g: Game, sections: List<GameEditSection>, saving: Boolean) = EditorTop(
+    Palette.Butter, Tx.s(R.string.library_gedit_heading), g.title, onDone = { GameEditor.close() },
+    note = if (saving) { { Pill(Tx.s(R.string.library_art_saving), Palette.Butter) } } else null,
+    tabs = if (sections.size > 1) { { Tabs(sections) } } else null,
+)
+
+/**
+ * The top of the edit screens (a game's, a tile's): what is edited, its sections between L1 and R1, and Done. In one
+ * line where the name has room beside the sections; else the sections go under it, and the name keeps its place.
+ */
+@Composable
+internal fun EditorTop(
+    color: Color, heading: String, title: String, onDone: (() -> Unit)? = null,
+    note: (@Composable () -> Unit)? = null, tabs: (@Composable () -> Unit)? = null,
+) {
+    val name = MaterialTheme.typography.titleLarge.forNames()
+    val done = @Composable { ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender, onClick = onDone) }
+    // Above there is no room to say it; the lower screen's row has it.
+    if (!hintsHere()) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    val oneLine = @Composable {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            GlyphChip(Glyph.Pencil, color, 30.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                Text(heading, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = name, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.width(10.dp))
-        } else if (sections.size > 1) {
-            ButtonHint("L1", "", Palette.Muted)
-            Spacer(Modifier.width(6.dp))
-            Tabs(sections)
-            Spacer(Modifier.width(6.dp))
-            ButtonHint("R1", "", Palette.Muted)
-            Spacer(Modifier.width(14.dp))
+            if (note != null) { note(); Spacer(Modifier.width(10.dp)) }
+            if (tabs != null) {
+                ButtonHint("L1", "", Palette.Muted)
+                Spacer(Modifier.width(6.dp))
+                tabs()
+                Spacer(Modifier.width(6.dp))
+                ButtonHint("R1", "", Palette.Muted)
+                Spacer(Modifier.width(14.dp))
+            }
+            done()
         }
-        ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender, onClick = { GameEditor.close() })
     }
+    val twoLines = @Composable {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                GlyphChip(Glyph.Pencil, color, 26.dp)
+                FitText(title, name, Modifier.weight(1f).padding(horizontal = 10.dp), minScale = 0.65f)
+                if (note != null) { note(); Spacer(Modifier.width(10.dp)) }
+                done()
+            }
+            if (tabs != null) {
+                Spacer(Modifier.height(6.dp))
+                // One piece, so both buttons stand as far from the sections.
+                FitHints {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ButtonHint("L1", "", Palette.Muted)
+                        tabs()
+                        ButtonHint("R1", "", Palette.Muted)
+                    }
+                }
+            }
+        }
+    }
+    val room = Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp)
+    if (tabs == null) Box(room) { oneLine() } else FirstThatFits(room, oneLine, twoLines)
 }
 
 /** The sections as small pills, the one shown filled with its colour; a tap shows another. */
 @Composable
 private fun Tabs(sections: List<GameEditSection>) {
     Row(
-        Modifier.background(Palette.CardHigh, RoundedCornerShape(50)).padding(3.dp),
+        Modifier.background(Palette.CardHigh, BarShape).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         for (s in sections) {
             val on = s == GameEditor.section
             val fill by animateColorAsState(if (on) sectionColor(s).copy(alpha = 0.32f) else Color.Transparent, Motion.fade(160), label = "tab")
             Box(
-                Modifier.widthIn(max = 116.dp).background(fill, RoundedCornerShape(50))
+                Modifier.background(fill, ButtonShape)
                     .swallowTaps { ActionMenu.choosing = null; GameEditor.page = null; GameEditor.section = s; Sounds.page() }
                     .padding(horizontal = 11.dp, vertical = 4.dp),
             ) {
-                FitText(Tx.s(s.label), MaterialTheme.typography.labelMedium, color = if (on) Palette.Text else Palette.Muted)
+                // All in one size: where they are too wide together, the header makes the whole line smaller.
+                Text(Tx.s(s.label), style = MaterialTheme.typography.labelMedium, color = if (on) Palette.Text else Palette.Muted, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -832,7 +867,7 @@ private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (onBack != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
-        if (blurb != null) Text(blurb, Modifier.padding(start = 14.dp, end = 8.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (blurb != null) ShrinkText(blurb, MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), color = Palette.Muted)
         head?.invoke()
         // It opens at the highlighted row: only moves made after that glide.
         val pad = with(LocalDensity.current) { 40.dp.toPx() }
@@ -975,7 +1010,8 @@ private fun rememberFindState(g: Game, art: GameArtFiles): FindState {
     val (pill, pillColor) = when {
         busy -> Tx.s(R.string.library_gedit_find_busy_pill) to Palette.Mint
         nothing -> Tx.s(R.string.library_gedit_find_none_pill) to Palette.Peach
-        missing.isNotEmpty() -> Tx.p(R.plurals.library_gedit_missing, missing.size) to Palette.Peach
+        // The line under the name says what is missing.
+        missing.isNotEmpty() -> "" to Palette.Peach
         art.shrunk.isNotEmpty() && result == null -> Tx.s(R.string.library_gedit_find_sharper_pill) to Palette.Butter
         else -> Tx.s(R.string.library_gedit_find_all_pill) to Palette.Mint
     }
@@ -1004,26 +1040,17 @@ private fun findSteps(g: Game, s: FindState, tools: EditTools): List<MenuAction>
     }
 }
 
-/** The next steps as a row of pills under the card, with a line naming the sources that aren't set up. */
+/** The next steps as a row of buttons under the card, with a line naming the sources that aren't set up. */
 @Composable
 private fun FindSteps(steps: List<MenuAction>, setupNote: String?, route: String, target: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Two to a row, so every label shows whole.
         for (pair in steps.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (a in pair) {
-                FocusCard(
-                    Modifier.weight(1f).height(40.dp).takesFocus(route, a.id, target == a.id), glow = a.color, shape = RoundedCornerShape(20.dp),
+                RowButton(
+                    Answer(a.label, icon = a.glyph?.let { g -> { GlyphIcon(g, a.color, Modifier.size(it * 0.6f)) } }), Modifier.weight(1f).takesFocus(route, a.id, target == a.id), a.color, wide = true,
                     onFocus = { GameEditor.focusedRow = a.id }, onClick = a.onClick,
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().background(a.color.copy(alpha = 0.14f)).padding(start = rowIconInset, end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        a.glyph?.let { GlyphIcon(it, a.color, Modifier.size(16.dp)) }
-                        Spacer(Modifier.width(7.dp))
-                        FitText(a.label, MaterialTheme.typography.labelLarge, Modifier.weight(1f))
-                    }
-                }
+                )
             }
         }
         if (setupNote != null) Text(
@@ -1058,8 +1085,7 @@ private fun FindArtCard(g: Game, s: FindState, modifier: Modifier) {
                     ShrinkText(s.line, MaterialTheme.typography.bodySmall, Modifier.fillMaxWidth(), maxLines = 2, minScale = 0.8f, color = Palette.Text.copy(alpha = 0.78f))
                     if (s.note != null) Text(s.note, style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.width(8.dp))
-                Pill(s.pill, s.pillColor)
+                if (s.pill.isNotEmpty()) { Spacer(Modifier.width(8.dp)); Pill(s.pill, s.pillColor) }
             }
             // While it looks: a bar along the card's foot, filling when there is a measure (the LaunchBox download).
             if (s.busy) FindBar(s.progress, Modifier.fillMaxWidth().height(3.dp))
@@ -1098,22 +1124,22 @@ private fun SlotTile(k: MediaKind, art: GameArtFiles, modifier: Modifier, onClic
                 SlotPicture(k, file, Modifier.fillMaxSize())
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlyphIcon(slotGlyph(k), color, Modifier.size(12.dp))
+                // In a narrow tile the words would leave the name no room: a pin says it is yours, a plus that it is missing.
+                val yours = k in art.locked && file != null
+                val missing = file == null && k in GameEditPlan.CORE
+                when {
+                    oneNarrow && yours -> GlyphIcon(Glyph.Pin, Palette.Butter, Modifier.size(12.dp))
+                    oneNarrow && missing -> GlyphIcon(Glyph.Plus, color, Modifier.size(12.dp))
+                    else -> GlyphIcon(slotGlyph(k), color, Modifier.size(12.dp))
+                }
                 Spacer(Modifier.width(5.dp))
                 FitText(slotLabel(k), MaterialTheme.typography.labelMedium, Modifier.weight(1f))
-                when {
-                    k in art.locked && file != null -> SmallTag(Tx.s(R.string.library_gedit_slot_yours), Palette.Butter)
-                    file == null && k in GameEditPlan.CORE -> SmallTag(Tx.s(R.string.library_gedit_slot_missing), Palette.Peach)
+                if (!oneNarrow) when {
+                    yours -> FitText(Tx.s(R.string.library_gedit_slot_yours), MaterialTheme.typography.labelSmall, Modifier.padding(start = 5.dp), color = Palette.Butter)
+                    missing -> FitText(Tx.s(R.string.library_gedit_slot_missing), MaterialTheme.typography.labelSmall, Modifier.padding(start = 5.dp), color = Palette.Peach)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SmallTag(text: String, color: Color) {
-    Box(Modifier.background(color.copy(alpha = 0.2f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp)) {
-        FitText(text, MaterialTheme.typography.labelSmall, color = color)
     }
 }
 

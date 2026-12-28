@@ -1,6 +1,10 @@
-# A "Share a look" issue: download its attached file, check it the way Tandem does, and open a pull request that adds
-# it under looks/<id>/. A maintainer reviews the pull request (the rules: original or licensed art, nothing from
-# commercial games, family-friendly) and merges it; index.yml then puts it in index.json.
+# A "Share a look" issue: download its attached file, check it the way Tandem does, write it again from what was
+# checked, and open a pull request that adds it under looks/<id>/. A maintainer reviews the pull request (the rules:
+# original or licensed art, nothing from commercial games, family-friendly) and merges it; index.yml then puts it in
+# index.json.
+#
+# Two jobs: the one that opens the submitted file can only read, the one that pushes never opens it. Once the pull
+# request is open an edited issue changes nothing: a maintainer puts the label "check again" on it to run this again.
 #
 # The issue's text is untrusted: it only ever reaches the scripts as a file or an environment variable, never inside
 # a ${{ }} in a run: line.
@@ -8,59 +12,113 @@ name: Look submission
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, labeled]
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
-  group: look-issue-${{ github.event.issue.number }}
+  # A label that isn't ours must not stop a check that is under way.
+  group: look-issue-${{ github.event.issue.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'check again' && '-other' || '' }}
   cancel-in-progress: true
 
 jobs:
-  intake:
-    if: contains(github.event.issue.labels.*.name, 'look') && github.event.issue.state == 'open'
+  check:
+    if: contains(github.event.issue.labels.*.name, 'look') && github.event.issue.state == 'open' && (github.event.action != 'labeled' || github.event.label.name == 'check again')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      open: ${{ steps.open.outputs.open }}
+      passed: ${{ steps.check.outcome == 'success' }}
     steps:
+      - name: Is its pull request open already?
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          n=$(gh pr list --head "look/issue-$ISSUE" --state open --json number --jq length)
+          if [ "$ACTION" != labeled ] && [ "$n" != 0 ]; then echo "open=yes" >> "$GITHUB_OUTPUT"; else echo "open=no" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/checkout@v4
+        if: steps.open.outputs.open == 'no'
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
+        if: steps.open.outputs.open == 'no'
         with:
           python-version: "3.12"
 
       - name: Check the look
         id: check
+        if: steps.open.outputs.open == 'no'
         env:
           BODY: ${{ github.event.issue.body }}
           ISSUE: ${{ github.event.issue.number }}
           SUBMITTER: ${{ github.event.issue.user.login }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          mkdir -p "$RUNNER_TEMP/look"
           printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
-          python3 scripts/gallery.py intake --body "$RUNNER_TEMP/body.md" --issue "$ISSUE" --submitter "$SUBMITTER" --report "$RUNNER_TEMP/report.md"
+          python3 scripts/gallery.py intake --body "$RUNNER_TEMP/body.md" --issue "$ISSUE" --submitter "$SUBMITTER" --report "$RUNNER_TEMP/look/report.md" --pull "$RUNNER_TEMP/look/pull.md" --out "$RUNNER_TEMP/look"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.open.outputs.open == 'no'
+        with:
+          name: look
+          path: ${{ runner.temp }}/look
+
+  add:
+    needs: check
+    if: always() && (needs.check.result == 'success' || needs.check.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - name: Say that it waits for a maintainer
+        if: needs.check.outputs.open == 'yes'
+        run: gh issue comment "$ISSUE" --body "The pull request for this look is open already, so the edit changes nothing there. Ask here for another check, and a maintainer will start it."
+
+      - uses: actions/checkout@v4
+        if: needs.check.outputs.open != 'yes'
+
+      - uses: actions/download-artifact@v4
+        if: needs.check.outputs.open != 'yes'
+        with:
+          name: look
+          path: ${{ runner.temp }}/look
 
       - name: Open a pull request
+        if: needs.check.outputs.passed == 'true'
+        id: take
         env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ github.event.issue.number }}
-          LOOK_ID: ${{ steps.check.outputs.id }}
-          LOOK_NAME: ${{ steps.check.outputs.name }}
+          ACTION: ${{ github.event.action }}
         run: |
           branch="look/issue-$ISSUE"
+          # Asked once more, right before anything is pushed: one opened meanwhile stays as it is.
+          if [ "$ACTION" != labeled ] && [ "$(gh pr list --head "$branch" --state open --json number --jq length)" != 0 ]; then echo "its pull request is open already"; exit 1; fi
+          python3 scripts/gallery.py take "$RUNNER_TEMP/look/looks"
+          look=$(ls "$RUNNER_TEMP/look/looks")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add looks
-          git commit -m "looks: add $LOOK_ID (#$ISSUE)"
+          git add "looks/$look"
+          git commit -m "looks: add $look (#$ISSUE)"
           git push --force origin "$branch"
-          body="Adds **$LOOK_NAME** from #$ISSUE. Checked by the intake workflow. Before merging, look at its pictures: original or properly licensed art only, nothing from commercial games, family-friendly. Closes #$ISSUE."
-          gh pr create --head "$branch" --title "Add look: $LOOK_NAME" --body "$body" || gh pr edit "$branch" --title "Add look: $LOOK_NAME" --body "$body"
+          gh pr create --head "$branch" --title "Add look: $look" --body-file "$RUNNER_TEMP/look/pull.md" || gh pr edit "$branch" --title "Add look: $look" --body-file "$RUNNER_TEMP/look/pull.md"
 
       - name: Reply on the issue
-        if: always() && steps.check.conclusion != 'skipped'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ github.event.issue.number }}
+        if: always() && needs.check.outputs.open != 'yes' && steps.take.outcome != 'failure'
         run: |
-          if [ -f "$RUNNER_TEMP/report.md" ]; then gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/report.md"; fi
+          if [ -f "$RUNNER_TEMP/look/report.md" ]; then gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/look/report.md"; fi
+          gh issue edit "$ISSUE" --remove-label "check again" || true

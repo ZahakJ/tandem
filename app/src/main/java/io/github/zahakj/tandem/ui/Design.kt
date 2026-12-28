@@ -38,6 +38,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,6 +53,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.layout.layoutId
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -313,17 +315,17 @@ private fun pipFrames(onPopup: Boolean): kotlin.coroutines.CoroutineContext =
 /**
  * Pip, Tandem's mascot: a tiny two-screen handheld with a face. It bobs gently and blinks now and then.
  * [mood] changes its expression: 0 = happy, 1 = excited (sparkly eyes), 2 = sleepy, 3 = worried (raised brows, a
- * small frown).
+ * small frown). Not [alive], it is a mark: no blink, no glance.
  */
 @Composable
-fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean = true) {
+fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean = true, alive: Boolean = true) {
     // Pip reacts: a glance the way you move, a happy hop when a game starts, sleepy eyes in the small hours.
     // A Pip on a hidden screen (a kept screen, the top bar while it's away) doesn't glance: its animation would still
     // make the whole window draw again. Nor does one on a screen behind a popup: the popup blurs that screen, and
     // every frame of a glance there meant blurring the whole screen again.
     val layer = LocalLayer.current
     val behindPopup = !LocalInScreensaver.current && (layer == null || layer is KeptLayer) && (Layers.top != null || Nav.overlayOpen)
-    val awake = rememberResumed() && !behindPopup
+    val awake = rememberResumed() && !behindPopup && alive
     val onPopup = layer != null && layer !is KeptLayer && Layers.isOpen(layer)
     // Glances and blinks run on AmbientFrames: on every frame while Tandem is in use, on the ambient clock's ticks once
     // idle, so they never add frames of their own between the idle motion's.
@@ -335,11 +337,11 @@ fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean 
     LaunchedEffect(toY) { kotlinx.coroutines.withContext(pipFrames(onPopup)) { lookY.animateTo(toY, androidx.compose.animation.core.spring(0.6f, 400f)) } }
     val hop = remember { Animatable(0f) }
     LaunchedEffect(PipMind.cheers) {
-        if (PipMind.cheers == 0 || Themes.still) return@LaunchedEffect
+        if (PipMind.cheers == 0 || Themes.still || !alive) return@LaunchedEffect
         hop.snapTo(0f); hop.animateTo(1f, tween(170)); hop.animateTo(0f, androidx.compose.animation.core.spring(0.35f, 300f))
     }
     val night = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 1..5 }
-    @Suppress("NAME_SHADOWING") val mood = if (mood == 0 && night) 2 else mood
+    @Suppress("NAME_SHADOWING") val mood = if (mood == 0 && night && alive) 2 else mood
     // The bob runs on the shared ambient clock's "lively" time (Ambient.kt): read only in the layer below, and it
     // rests once Tandem has been idle for a while (blinks and glances carry on).
     val bobbing = rememberAmbient(bounce && !Themes.still, livelyOnly = true)
@@ -503,17 +505,23 @@ fun FocusCard(
     bare: Boolean = false,
     /** What it stands for is going away (a game being closed): it sinks, dims and lets go of its highlight. */
     going: Boolean = false,
+    /** The most it gets wider by: less where its neighbors are near. */
+    growth: Dp = MaxFocusGrowth,
+    /** Given, the card has no look of its own, its content draws it (RowButton.kt); this says while it is pressed. */
+    held: MutableState<Boolean>? = null,
     onClick: () -> Unit,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val theme = Themes.live
     val glowColor = Palette.highlightFor(glow)
     val interaction = remember { MutableInteractionSource() }
-    val held by interaction.collectIsFocusedAsState()
+    val has by interaction.collectIsFocusedAsState()
     val drawnLit = LocalDrawnLit.current
     val me = remember { Any() }
-    val focused = rememberLit(me, held || drawnLit)
-    var pressed by remember { mutableStateOf(false) }
+    val focused = rememberLit(me, has || drawnLit)
+    val plain = held != null
+    val press = remember { mutableStateOf(false) }
+    var pressed by held ?: press
     val requester = remember { FocusRequester() }
     // Set in the same focus callback as onFocus, so a long press knows when the screen has seen the new highlight.
     val hasFocus = remember { booleanArrayOf(false) }
@@ -542,7 +550,7 @@ fun FocusCard(
         onDispose { PageFocus.remove(token) }
     }
     val density = LocalDensity.current
-    val growPx = with(density) { MaxFocusGrowth.toPx() }
+    val growPx = with(density) { growth.toPx() }
     val focusScale = theme.focusScale
     // How far the card has grown: 0 at rest, 1 highlighted, -1 pressed. The scale itself depends on the card's width
     // (wide cards grow less) and is worked out in the graphics layer from the laid-out size. (Keeping the width in
@@ -552,6 +560,12 @@ fun FocusCard(
     )
     val lift = animateFloatAsState(if (focused && !going) 1f else 0f, Motion.lit(focused && !going, Motion.soft()), label = "card-lift")
     val dim = animateFloatAsState(if (going) 1f else 0f, Motion.timed(280), label = "card-leaving")
+    // On the home's grid a check from outside may ask what the layer below holds (SizeWatch.kt). Nothing here reads it.
+    val asked = LocalSeen.current
+    if (asked != null) androidx.compose.runtime.DisposableEffect(asked, focusScale, growPx) {
+        asked.layers = { "grown %.2f, lifted %.2f, growth %.2f with %.0f px of room".format(java.util.Locale.ROOT, grow.value, lift.value, focusScale, growPx) }
+        onDispose { asked.layers = null }
+    }
     // A soft band of light sweeps across the card once each time it's highlighted.
     val shine = remember { Animatable(1f) }
     LaunchedEffect(focused) {
@@ -580,7 +594,7 @@ fun FocusCard(
         modifier
             .liftOrigin(shape = shape, lit = me, seen = { r ->
                 // Zoomed and raised, as the layer below draws it.
-                val s = focusZoom(r.width, growPx, focusScale, density.density) - 1f
+                val s = if (plain) 0f else focusZoom(r.width, growPx, focusScale, density.density) - 1f
                 androidx.compose.ui.geometry.Rect(r.left - r.width * s / 2, r.top - r.height * s / 2 - liftDp * density.density, r.right + r.width * s / 2, r.bottom + r.height * s / 2 - liftDp * density.density)
             })
             // A press whose release never arrived (focus moved away mid-press) must not leave the card squished.
@@ -636,8 +650,9 @@ fun FocusCard(
                 )
             }
             .graphicsLayer {
-                val l = lift.value
-                val g = grow.value
+                val l = if (plain) 0f else lift.value
+                // One that draws itself is pressed in its own way.
+                val g = if (plain) 0f else grow.value
                 val maxScale = focusZoom(size.width, growPx, focusScale, this.density)
                 val s = if (g >= 0f) 1f + g * (maxScale - 1f) else 1f + g * 0.05f
                 scaleX = s; scaleY = s
@@ -646,7 +661,7 @@ fun FocusCard(
                 clip = false
             }
             // Inside the lift, so the shadow rises and grows with the card; only outside it (issue #56).
-            .outerShadow(shape, { (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
+            .then(if (plain) Modifier else Modifier.outerShadow(shape, { (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
             .drawWithCache {
                 // Shapes and brushes are built once per size or colour change, never per frame.
                 val edge = shape.createOutline(size, layoutDirection, this)
@@ -696,7 +711,7 @@ fun FocusCard(
                     }
                 }
             }
-            .clip(shape),
+            .clip(shape)),
     ) { CompositionLocalProvider(LocalInFocusCard provides true) { content(focused) } }
 }
 
@@ -734,6 +749,9 @@ fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, s
     }
 }
 
+/** The row of hints this is in has no room for every word ([KeyHintBar], [FitHints]). */
+internal val LocalTightHints = androidx.compose.runtime.compositionLocalOf { false }
+
 /**
  * A round controller-button badge with a label, e.g. (A) Play. Follows the chosen button prompt style.
  *
@@ -744,9 +762,17 @@ fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, s
  */
 @Composable
 fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null) {
-    // An everyday hint ([glyph]: search, swap, menu, zoom) shows a small picture in place of its word, unless the
-    // Button hints setting asks for words; a screen reader still hears the word.
-    val pictured = glyph != null && label.isNotEmpty() && Store.settings.look.hintStyle != "words"
+    // With the details on the lower screen that screen says the buttons (KeyHints.Scope). A bare button with no word
+    // marks the thing it stands beside (L1 and R1 at the ends of a row of tabs) and stays there.
+    val below = LocalHintSink.current
+    if (below != null && label.isNotEmpty()) {
+        below.Say(button) { ButtonHint(button, label, color, onClick, tappable, glyph = glyph) }
+        return
+    }
+    // An everyday hint ([glyph]: search, swap, menu, zoom) shows a small picture in place of its word. Where the Button
+    // hints setting asks for words it is the word, and the picture only in a row with no room for that. A screen reader
+    // hears the word either way.
+    val pictured = glyph != null && label.isNotEmpty() && (LocalTightHints.current || Store.settings.look.hintStyle != "words")
     val press = remember(button) { HintPress.of(button) }
     val active = tappable && !LocalInFocusCard.current && (onClick != null || press != null)
     val own by rememberUpdatedState(onClick)
@@ -776,7 +802,9 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
         }
     // Said as the button it is on now ("L3: Search"), not as the command's name.
     val said = if (pictured) Modifier.semantics(mergeDescendants = true) { contentDescription = "${Prompts.commandOf(button)?.let { Prompts.words(it) } ?: button}: $label" } else Modifier
-    Row(touch.then(said), verticalAlignment = Alignment.CenterVertically) {
+    // Told to a row that has to give way (FitHints).
+    val part = if (label.isEmpty()) HintPart.Leads else if (button == "B") HintPart.Stays else null
+    Row(touch.then(said).then(if (part != null) Modifier.layoutId(part) else Modifier).then(if (label.isNotEmpty()) Modifier.testTag("button-hint") else Modifier), verticalAlignment = Alignment.CenterVertically) {
         if (button == "◀▶" || button == "▲▼") {
             DpadGlyph(horizontal = button == "◀▶", color = color)
         } else {
@@ -838,8 +866,8 @@ private fun DpadGlyph(horizontal: Boolean, color: Color) {
 }
 
 /**
- * The four corner radii, small to large: chips and small covers, rows and tiles, cards, panels and popups. Pills
- * (fully round ends) are RoundedCornerShape(50). Components move onto these one at a time.
+ * The four corner radii, small to large: chips and small covers, rows and tiles, cards, panels and popups. What is
+ * pressed has [ButtonShape] and what holds a few of those [BarShape]. Components move onto these one at a time.
  */
 object Radius {
     val S = 10.dp
@@ -848,19 +876,45 @@ object Radius {
     val XL = 24.dp
 }
 
-/** The one pill for a row of button hints over a screen: the theme's card, nearly opaque, round ends. */
+/**
+ * Two buttons that do one thing either way (L1 R1: the page before, the next), said together as [label]: side by side
+ * in the row they stand in, or as one hint of the lower screen's.
+ */
+@Composable
+fun PairHint(a: String, b: String, label: String, color: Color = Palette.Lavender, onA: (() -> Unit)? = null, onB: (() -> Unit)? = null, tapA: Boolean = true) {
+    val both = @Composable { ButtonHint(a, "", color, onA, tapA); ButtonHint(b, label, color, onB) }
+    val below = LocalHintSink.current ?: return both()
+    below.Say("$a $b") { Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { both() } }
+}
+
+/** Whether button hints are drawn where they are written ([KeyHints.Scope]): a card or a strip that holds nothing else isn't drawn without them. */
+@Composable
+internal fun hintsHere(): Boolean = LocalHintSink.current == null
+
+/** The hints along the foot of a card, [top] under what is on it; where the lower screen says them, nothing is left here, their room neither. */
+@Composable
+internal fun HintRow(top: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(14.dp), content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    if (hintsHere()) Row(Modifier.padding(top = top).then(modifier), horizontalArrangement, Alignment.CenterVertically, content) else HintScope.content()
+}
+
+/** The one strip for a row of button hints over a screen: the theme's card, nearly opaque. */
 @Composable
 fun HintPill(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    // Said by the lower screen: no empty strip is left here.
+    LocalHintSink.current?.let { sink -> sink.Say(null, content); return }
     Row(
-        modifier.testTag("hint-pill").awayUnderKeys().heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+        modifier.testTag("hint-pill").awayUnderKeys().heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), BarShape).padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = content,
     )
 }
 
-/** A small rounded tag, used for genres, years and counts. */
+/** A small mark's shape (a state, a count, a tag): the corners of a tile. */
+val MarkShape = RoundedCornerShape(5.dp)
+
+/** A small tag, used for genres, years and counts. A value or state beside a label is plain words ([ValueChip]). */
 @Composable
 fun Pill(text: String, color: Color = Palette.Lavender, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).padding(horizontal = 9.dp, vertical = 3.dp),
+        modifier.clip(MarkShape).background(color.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 3.dp),
     ) { FitText(text, MaterialTheme.typography.labelMedium, color = color) }
 }

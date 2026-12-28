@@ -69,7 +69,7 @@ object Trophies {
         val games = Libraries.games.filter { !Privacy.isHidden(it) }
         val sessions = HomeStore.sessions.filter { !Privacy.isHiddenKey(it.k) }
         // The time played by the rule every page has (PlayFacts), over what the trophies may see.
-        return TrophyFacts(games.map { it.meta }, sessions, games.size, total = PlayFacts.total(games.associate { it.key to it.meta.playSeconds }, sessions).all)
+        return TrophyFacts(games.map { it.meta }, sessions, games.size, total = PlayFacts.total(PlayFacts.perGame { !Privacy.isHiddenKey(it) }, sessions).all)
     }
 
     /**
@@ -91,6 +91,8 @@ object Trophies {
             ExtrasStore.updateTrophies { r -> r.copy(unlocked = r.unlocked + fresh.associate { it.id to now }) }
             if (first) fresh = emptyList()
         }) {
+            // Kept all the same while the goals are off: turned on, every one has its day.
+            if (!TrophyChoices.goals) return@inBackground
             val t = fresh.maxByOrNull { it.tier.ordinal } ?: return@inBackground
             Sounds.goodNews()
             val more = fresh.size - 1

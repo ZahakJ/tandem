@@ -164,7 +164,7 @@ fun soundSettings(trackCount: Int): SettingSection {
         )) + listOfNotNull(
             // Pip hums with the UI sounds, so only while they are on.
             toggle(Tx.s(R.string.sound_pip_voice), Glyph.Heart, Palette.Lavender, Tx.s(R.string.sound_pip_voice_help), look.pipVoice,
-                preview = { PipVoicePreview(look.pipVoice) }, en = "Pip's voice") { on -> updateLook { it.copy(pipVoice = on) } }.takeIf { look.sounds },
+                look = { v -> PipVoiceScene(v, speaks = v && look.pipVoice) }, en = "Pip's voice") { on -> updateLook { it.copy(pipVoice = on) } }.takeIf { look.sounds },
             choice(
                 Tx.s(R.string.sound_music), Glyph.Music, Palette.Peach,
                 helpUnless(themeMusic, Tx.s(R.string.sound_music_help)),
@@ -175,8 +175,8 @@ fun soundSettings(trackCount: Int): SettingSection {
                     if (trackCount == 0) mapOf("folder" to Tx.s(R.string.sound_music_folder_add)) else emptyMap(),
                 en = "Music",
             ) { v -> setMusic(v) }.copy(
-                // Off, there is no song to show: the options instead.
-                preview = nowCard.takeIf { look.music }, onLeft = { stepMusic(-1) }, onRight = { stepMusic(1) },
+                // Off, there is no song to show: a flat line, as on its card.
+                preview = if (look.music) nowCard else ({ Box(Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(18.dp))) { MusicChoiceArt("off") } }), onLeft = { stepMusic(-1) }, onRight = { stepMusic(1) },
                 keywords = "music from soundtrack bgm background folder songs built-in cloud lamp shore lagoon plaza terrace calm ambient grooves mute quiet"),
         ) + listOfNotNull(
             number(
@@ -312,6 +312,12 @@ private fun SoundPackPreview(pack: SoundPack?, play: Boolean) {
     if (play && pack != null) LaunchedEffect(pack) { delay(260); Sounds.preview(pack) }
     // Only the lit pack moves, and it holds its frame once Tandem has settled.
     val t by rememberIdleLoop(2400, still = pack == null || Themes.still)
+    // A small screen has room for one, large enough to see; its name is over it.
+    if (oneNarrow) {
+        val color = pack?.let { packColor(it) } ?: return
+        Canvas(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.18f)).padding(horizontal = 12.dp, vertical = 10.dp)) { drawPackWave(pack, color, if (Themes.still) 0f else t) }
+        return
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Two to a row, so all of them fit the panel at their own size.
         for (pair in SoundPack.entries.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (p in pair) {
@@ -364,22 +370,6 @@ private fun DrawScope.drawPackWave(p: SoundPack, color: Color, phase: Float) {
     drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
 }
 
-@Composable
-private fun PipVoicePreview(on: Boolean) {
-    LaunchedEffect(on) { if (on) { delay(300); Sounds.pipSays("Hi! I'm Pip, nice to meet you!") } } // tx-ok: never shown, it only shapes the babble
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Pip(84.dp, mood = if (on) 1 else 0)
-        Spacer(Modifier.height(8.dp))
-        // The same words either way: its voice is what comes and goes.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Text(Tx.s(R.string.sound_pip_hello), style = MaterialTheme.typography.titleSmall)
-            }
-            GlyphChip(if (on) Glyph.Volume else Glyph.Close, if (on) Palette.Lavender else Palette.Muted, 30.dp)
-        }
-    }
-}
-
 // --- Now playing ---------------------------------------------------------------------------------------------------
 
 /** A mini now-playing card: mood art, the track's name and where it comes from, and visualizer bars. */
@@ -401,6 +391,8 @@ fun NowPlayingCard(modifier: Modifier = Modifier) {
             MoodArt(id, Modifier.fillMaxSize())
             Visualizer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(44.dp).padding(horizontal = 14.dp, vertical = 8.dp))
         }
+        // A small panel has room for the picture alone; the song is the row's own value.
+        if (oneNarrow) return@Column
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

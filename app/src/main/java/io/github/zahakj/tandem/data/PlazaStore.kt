@@ -26,7 +26,7 @@ object PlazaStore {
     var data by mutableStateOf(PlazaData())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         dir = ctx.applicationContext.filesDir
         reload()
@@ -41,6 +41,7 @@ object PlazaStore {
 
     /** Changes the data; safe from any thread (the radio's results arrive on its own). */
     fun update(change: (PlazaData) -> PlazaData) {
+        Stores.app?.let(::init)
         val (before, snapshot) = synchronized(this) { data.let { b -> b to change(b).also { data = it } } }
         if (snapshot == before) return
         val d = dir ?: return

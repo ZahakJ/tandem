@@ -197,6 +197,11 @@ fun Motion.turn(side: Int = 0, wide: Boolean = false): ContentTransform {
     return enter togetherWith fadeOut(tween(turnOutMs, easing = LinearEasing))
 }
 
+/** One picture for another in the same place: the new one over the old one, which goes once it is nearly covered. */
+fun Motion.over(): ContentTransform =
+    if (turnInMs == 0) EnterTransition.None togetherWith ExitTransition.None
+    else (fadeIn(tween(110, easing = LinearOutSlowInEasing)) togetherWith fadeOut(tween(70, 80, LinearEasing))).apply { targetContentZIndex = 1f }
+
 /**
  * The pages of a change from [turn]'s front to [to], but for those [kept] composed elsewhere. A page coming stays the
  * same one as it takes the front: what it has loaded, its scrolling and its highlight go with it. (An `if` around the

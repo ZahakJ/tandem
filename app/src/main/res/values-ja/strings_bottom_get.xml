@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_get_more">もっと入手</string>
+    <string name="bottom_get_inside">中身</string>
+    <string name="bottom_get_checked">確認しました。選ぶまで何も変わりません。</string>
+    <string name="bottom_get_stays">今のセットはマイセットに残ります。元に戻せます。</string>
+    <string name="bottom_get_undo">元に戻せます。</string>
+    <plurals name="bottom_get_own">
+        <item quantity="other">オリジナルピース%1$d個</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="other">ピース%1$d個は入りません</item>
+    </plurals>
+    <string name="bottom_get_lost_part">一部は入りません</string>
+    <string name="bottom_get_newer">新しいTandemで作られています</string>
+    <string name="bottom_get_update">Tandemを更新すると全部入ります</string>
+    <string name="bottom_get_use">使う</string>
+    <string name="bottom_get_use_all">全部</string>
+    <string name="bottom_get_use_piece">今のページに置く</string>
+    <string name="bottom_get_look">ルックだけ</string>
+    <string name="bottom_get_look_detail">ピースはそのまま</string>
+    <string name="bottom_get_keep">とっておく</string>
+    <string name="bottom_get_keep_detail">マイアイテムへ</string>
+    <string name="bottom_get_no">やめておく</string>
+    <string name="bottom_get_no_detail">何も残りません</string>
+    <string name="bottom_get_no_change">何も変わりません</string>
+    <string name="bottom_get_had">すでに持っています</string>
+    <string name="bottom_get_on">「%1$s」にしました</string>
+    <string name="bottom_get_kept">「%1$s」をマイアイテムに入れました</string>
+    <string name="bottom_get_full">マイアイテムに入れました。空いているページがありません。</string>
+    <string name="bottom_get_no_backup">バックアップを作れませんでした。何も変わっていません。</string>
+    <string name="bottom_get_one">2つ目の画面にだけ表示されます</string>
+    <string name="bottom_get_colours">色を使う</string>
+    <string name="bottom_get_colours_detail">ホームで</string>
+    <string name="bottom_get_colours_on">「%1$s」の色にしました</string>
+</resources>

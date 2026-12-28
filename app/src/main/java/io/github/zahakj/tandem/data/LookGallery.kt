@@ -38,6 +38,8 @@ data class GalleryEntry(
     val tags: List<String> = emptyList(),
     /** When it was added, "2026-11-22". */
     val added: String = "",
+    /** What of the bottom screen it has ([io.github.zahakj.tandem.bottom.BottomShare.HOLDS]); none for a look of the home. */
+    val holds: List<String> = emptyList(),
 ) {
     /** False when it needs a newer Tandem than this one. */
     val supported: Boolean get() = version <= LookFile.VERSION
@@ -87,6 +89,7 @@ object GalleryIndex {
             preview = e.preview.takeIf { PREVIEW.matches(it) && it.startsWith("looks/${e.id}/") }.orEmpty(),
             sha256 = e.sha256.lowercase(), tags = e.tags.map { it.lowercase() }.filter { TAG.matches(it) }.distinct().take(8),
             added = e.added.takeIf { Regex("\\d{4}-\\d{2}-\\d{2}").matches(it) }.orEmpty(),
+            holds = e.holds.filter { it in io.github.zahakj.tandem.bottom.BottomShare.HOLDS }.distinct(),
         )
     }
 
@@ -94,11 +97,11 @@ object GalleryIndex {
     fun tags(entries: List<GalleryEntry>): List<String> =
         entries.flatMap { it.tags }.groupingBy { it }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }
 
-    /** The looks matching [query] (in the name, author, description or tags; every word must match) and [tag]. */
-    fun search(entries: List<GalleryEntry>, query: String, tag: String?): List<GalleryEntry> {
+    /** The looks matching [query] (in the name, author, description or tags; every word must match) and [tag]; [inGame] keeps only what is for the bottom screen, or only the rest. */
+    fun search(entries: List<GalleryEntry>, query: String, tag: String?, inGame: Boolean? = null): List<GalleryEntry> {
         val words = query.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
         return entries.filter { e ->
-            (tag == null || tag in e.tags) && words.all { w ->
+            (inGame == null || inGame == e.holds.isNotEmpty()) && (tag == null || tag in e.tags) && words.all { w ->
                 e.name.lowercase().contains(w) || e.author.lowercase().contains(w) || e.description.lowercase().contains(w) || e.tags.any { it.contains(w) }
             }
         }

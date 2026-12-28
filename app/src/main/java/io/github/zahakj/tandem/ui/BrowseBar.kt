@@ -37,7 +37,7 @@ val BrowseBarHeight = 44.dp
  */
 @Composable
 fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> Unit, button: String = "X", onClick: () -> Unit) {
-    val shape = RoundedCornerShape(BrowseBarHeight / 2)
+    val shape = ButtonShape
     FocusCard(modifier.height(BrowseBarHeight), glow = Palette.Sky, shape = shape, lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(
             Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.35f)).border(1.5.dp, Palette.Sky.copy(alpha = if (query.isEmpty()) 0.2f else 0.55f), shape)
@@ -53,22 +53,16 @@ fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> 
 }
 
 /**
- * One filter tab: [label] and its [count] in a bubble, filled in [color] while [selected]. Tabs act on A, not on
+ * One filter tab: its [label], filled in [color] while [selected]. Tabs act on A, not on
  * focus, so moving along them to the grid never changes what the grid shows.
  */
 @Composable
-fun FilterTab(label: String, count: Int, color: Color, selected: Boolean, modifier: Modifier, onFocus: () -> Unit = {}, onClick: () -> Unit) {
+fun FilterTab(label: String, color: Color, selected: Boolean, modifier: Modifier, onFocus: () -> Unit = {}, onClick: () -> Unit) {
     val back by animateColorAsState(if (selected) color else color.copy(alpha = 0.14f), Motion.fade(180), label = "tab-back")
     val ink = if (selected) Palette.OnAccent else color
-    FocusCard(modifier.height(BrowseBarHeight), glow = color, shape = RoundedCornerShape(BrowseBarHeight / 2), lifts = false, onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxHeight().background(back).padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    FocusCard(modifier.height(BrowseBarHeight), glow = color, shape = ButtonShape, lifts = false, onFocus = onFocus, onClick = onClick) {
+        Row(Modifier.fillMaxHeight().background(back).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1)
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.height(30.dp).background(if (selected) Palette.OnAccent.copy(alpha = 0.18f) else color.copy(alpha = 0.18f), RoundedCornerShape(15.dp))
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text("$count", style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1) }
         }
     }
 }

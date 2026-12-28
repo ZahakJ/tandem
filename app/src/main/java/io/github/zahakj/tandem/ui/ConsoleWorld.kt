@@ -148,7 +148,7 @@ private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color:
     val recent = (listOfNotNull(running) + games.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }).distinctBy { it.key }.take(12)
         .map { entry(ConsoleWorld.RECENT, it, playedAgo(it.meta.lastPlayed)) }
     val top = games.filter { it.meta.playSeconds >= 60 }.sortedByDescending { it.meta.playSeconds }.take(12)
-        .map { entry(ConsoleWorld.TOP, it, formatPlayTime(it.meta.playSeconds)) }
+        .map { entry(ConsoleWorld.TOP, it, formatPlayLong(it.meta.playSeconds)) }
     val all = games.sortedBy { it.title.lowercase() }.map { entry(ConsoleWorld.ALL, it, lib.platform.name) }
     val id = lib.platform.id
     val more = buildList {

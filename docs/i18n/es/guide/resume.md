@@ -54,7 +54,7 @@ Tandem inicia un pequeño ayudante propio que solo hace una lista fija de cosas 
 
 Continuar es el motivo principal, pero una vez que está en marcha Shizuku o el acceso propio de la consola, otras funciones también lo usan. Sin él, cada una simplemente no está disponible (su ajuste dice **Requiere acceso al dispositivo**), y todo lo demás funciona.
 
-| Función | Sin Shizuku |
+| Función | Sin acceso al dispositivo |
 | --- | --- |
 | [Continuar](#what-resume-does), la insignia **● Abierto**, el selector de juegos | Los juegos arrancan de nuevo |
 | **Cerrar el juego anterior**, **Preguntar antes de cerrar**, **Cerrar juego** en el compañero | Tandem nunca cierra juegos |
@@ -67,7 +67,7 @@ Continuar es el motivo principal, pero una vez que está en marcha Shizuku o el 
 | Los íconos de Wi-Fi, Bluetooth y Modo avión se cambian ahí mismo en Ajustes rápidos | Los íconos abren la página de ajustes de Android |
 | Darse a sí mismo el acceso a notificaciones y el acceso a No interrumpir | Los das tú en los ajustes de Android |
 | Instalar una actualización de Tandem sin preguntar | Android te pide confirmar |
-| Darse a sí mismo el permiso de control de Eden Duo para el botón **Pantalla del juego** | Tandem no puede dárselo solo |
+| Darse a sí mismo el permiso de control de Eden Duo para el botón **Pantalla del juego** (requiere Shizuku) | Tandem no puede dárselo solo |
 | [Peanuts Native](switch.md#peanuts-native): juegos de Switch nativos y **Compilar versión nativa** | Los juegos de Switch se juegan en Eden Duo o Eden |
 | **Cerrarla con el juego**, en la app complementaria de un juego | La app se queda abierta |
 | **Juegos ocultos sin conexión** ([modo privado](privacy.md#private-mode)) | No disponible |
@@ -119,7 +119,7 @@ Antes de cerrar un juego que inició, Tandem pregunta. Si un juego que Tandem in
 | **Cancelar** (<kbd>B</kbd>) | Vuelve a la biblioteca. |
 | **No volver a preguntar** (<kbd>Y</kbd>) | Deja de preguntar. Esta vez no se cierra nada; presiona <kbd>A</kbd> otra vez para iniciar. |
 
-Esto aplica donde sea que inicies un juego: cuadrículas, búsqueda, colecciones, A continuación, el panel Start, el selector de juegos y los widgets. **Ajustes › Al jugar › Al jugar › Preguntar antes de cerrar** trae la pregunta de vuelta o la desactiva.
+Esto aplica donde sea que inicies un juego: cuadrículas, búsqueda, colecciones, Siguiente partida, el panel Start, el selector de juegos y los widgets. **Ajustes › Al jugar › Al jugar › Preguntar antes de cerrar** trae la pregunta de vuelta o la desactiva.
 
 <details>
 <summary>Cuándo Tandem cierra sin preguntar</summary>

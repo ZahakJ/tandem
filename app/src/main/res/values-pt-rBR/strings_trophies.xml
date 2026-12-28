@@ -1,30 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="trophies_near">Ao alcance</string>
-    <string name="trophies_locked">Ainda não ganho</string>
     <string name="trophies_earned">Ganho</string>
     <string name="trophies_earned_on">Ganho em %1$s</string>
     <string name="trophies_view_closest">Mais perto</string>
     <string name="trophies_view_all">Todos</string>
-    <string name="trophies_view_locked">Bloqueados</string>
     <string name="trophies_view_missable">Dá para perder</string>
-    <string name="trophies_from_everywhere">Tudo</string>
     <string name="trophies_to_go">Faltam %1$s</string>
     <string name="trophies_best">Melhor: %1$s</string>
-    <string name="trophies_so_far">%1$s até agora</string>
     <string name="trophies_have_it">%1$d%% têm</string>
     <string name="trophies_have_it_under">Menos de 1%% têm</string>
     <string name="trophies_players_have">%1$d%% dos jogadores têm</string>
     <string name="trophies_players_under">Menos de 1%% dos jogadores têm</string>
-    <string name="trophies_hint_next">Próximo</string>
     <string name="trophies_more">Mais</string>
-    <string name="trophies_view_finished">Terminados</string>
-    <string name="trophies_none_finished">Nenhum jogo terminado ainda.</string>
-    <string name="trophies_shelf_first">Sua primeira medalha fica aqui.</string>
     <string name="trophies_softcore">%1$d softcore</string>
     <string name="trophies_none">Nada por aqui.</string>
     <string name="trophies_none_missable">Nada dá para perder aqui.</string>
-    <string name="trophies_none_locked">Tudo ganho. Mandou bem!</string>
     <plurals name="trophies_points">
         <item quantity="one">%1$d ponto</item>
         <item quantity="many">%1$d pontos</item>
@@ -35,14 +26,50 @@
         <item quantity="many">Faltam %1$d</item>
         <item quantity="other">Faltam %1$d</item>
     </plurals>
-    <plurals name="trophies_left_in">
-        <item quantity="one">Falta %1$d em %2$s</item>
-        <item quantity="many">Faltam %1$d em %2$s</item>
-        <item quantity="other">Faltam %1$d em %2$s</item>
-    </plurals>
     <plurals name="trophies_count_to_go">
         <item quantity="one">Falta %1$d</item>
         <item quantity="many">Faltam %1$d</item>
         <item quantity="other">Faltam %1$d</item>
     </plurals>
+    <string name="trophies_all_earned">Tudo ganho</string>
+    <string name="trophies_days">Dias</string>
+    <string name="trophies_hint_shelf">Mostrar</string>
+    <string name="trophies_secret">Troféu secreto</string>
+    <string name="trophies_secret_how">O jogo esconde até você ganhar.</string>
+    <string name="trophies_goals">Metas do Tandem</string>
+    <string name="trophies_none_earned">Nenhum ganho ainda.</string>
+    <string name="trophies_none_locked">Tudo ganho.</string>
+    <string name="trophies_looking">Procurando troféus…</string>
+    <string name="trophies_empty">Nenhum troféu ainda</string>
+    <string name="trophies_empty_how">Os jogos com troféus aparecem aqui quando você joga.</string>
+    <string name="trophies_sign_in">Nenhuma conta conectada</string>
+    <string name="trophies_sign_in_how">Conecte o RetroAchievements ou o Steam para ver seus troféus.</string>
+    <string name="trophies_new">Troféu ganho: %1$s</string>
+    <plurals name="trophies_games">
+        <item quantity="one">%1$d jogo</item>
+        <item quantity="many">%1$d jogos</item>
+        <item quantity="other">%1$d jogos</item>
+    </plurals>
+    <plurals name="trophies_new_many">
+        <item quantity="one">%1$d troféu ganho em %2$s</item>
+        <item quantity="many">%1$d troféus ganhos em %2$s</item>
+        <item quantity="other">%1$d troféus ganhos em %2$s</item>
+    </plurals>
+    <string name="trophies_next_closest">Os próximos</string>
+    <string name="trophies_any_game">Em qualquer jogo</string>
+    <plurals name="trophies_this_week">
+        <item quantity="one">%1$d nesta semana</item>
+        <item quantity="many">%1$d nesta semana</item>
+        <item quantity="other">%1$d nesta semana</item>
+    </plurals>
+    <string name="trophies_shelves_by">Ordem das prateleiras</string>
+    <string name="trophies_by_played">Último jogado</string>
+    <string name="trophies_by_earned">Mais ganhos</string>
+    <string name="trophies_by_nearest">Mais perto</string>
+    <string name="trophies_secrets">Troféus secretos</string>
+    <string name="trophies_layout_cabinet">A vitrine</string>
+    <string name="trophies_layout_latest">Últimos</string>
+    <string name="trophies_from">Origem</string>
+    <string name="trophies_from_everywhere">Tudo</string>
+    <string name="trophies_finished_games">Jogos zerados</string>
 </resources>

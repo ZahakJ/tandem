@@ -53,9 +53,39 @@ class Hit(
     val soundbiteMissing: Boolean = false,
     /** The covers to look through for one of a shape, best first; the ordinary ones unless the source can ask for more. */
     val covers: (suspend (CoverShape) -> List<RankedUrl>)? = null,
+    /** What the source calls the game it found; null when it doesn't say. */
+    val title: String? = details.name,
     val media: suspend (MediaKind) -> List<RankedUrl>,
 ) {
     suspend fun covers(shape: CoverShape): List<RankedUrl> = covers?.invoke(shape) ?: media(MediaKind.Box)
+}
+
+/**
+ * [types] from the sources in [order], each from the first that has it. For a hack ([own]) the sources that have the
+ * hack itself come first; those that know its original then say what the two share, which is never the name nor the
+ * text. When no source has the hack, all of it comes as for any other game.
+ */
+internal suspend fun detailsFrom(order: List<ScrapeSource>, types: Collection<MetaType>, own: HackName?, took: (MetaType, ScrapeSource) -> Unit = { _, _ -> }, hitOf: suspend (ScrapeSource) -> Hit?): Details {
+    var details = Details()
+    val filled = HashSet<MetaType>()
+    var hackKnown = false
+    suspend fun fill(hack: HackName?, types: Collection<MetaType>) {
+        for (s in order) {
+            if (types.all { it in filled }) break
+            val want = types.filter { it !in filled && it in s.details }
+            if (want.isEmpty()) continue
+            val h = hitOf(s) ?: continue
+            if (hack != null) {
+                // A source that doesn't say what it found hasn't said that it has the hack.
+                if (h.title == null || hack.isOriginal(h.title)) continue
+                hackKnown = true
+            }
+            for (t in want) if (h.details.has(t)) { details = details.with(t, h.details); filled += t; took(t, s) }
+        }
+    }
+    own?.let { fill(it, types) }
+    fill(null, if (hackKnown) types.filter { it != MetaType.Name && it != MetaType.Description } else types)
+    return details
 }
 
 fun SsGame.toDetails() = Details(name, description, genres, developer, publisher, year, players, rating)
@@ -193,6 +223,9 @@ internal class RunSources(
     private fun namesOf(game: Game, found: String?): List<String> =
         options.searchName?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: game.searchTitles(found)
 
+    /** [game]'s own name when it is a hack, unless a name was typed for this run. */
+    fun hackOf(game: Game): HackName? = if (options.searchName.isNullOrBlank()) HackName.of(game) else null
+
     /**
      * True when [src] is really asked about [game] in this run: it is set up and covers the game's system. Libretro
      * and LaunchBox only know the systems they list; the others search by name.
@@ -213,6 +246,11 @@ internal class RunSources(
         val region = options.region
         val chain = RegionChain.of(region)
         val names = namesOf(game, found)
+        val own = hackOf(game)
+        val mark = ScrapeMarks.key(game)
+        val hack = if (own != null && options.mode != ScrapeMode.Refresh && ScrapeMarks.hackMissed(mark, src)) own.askedBefore() else own
+        /* Only an answer says that a source hasn't the hack: a failed one throws before this, and one not asked for it says nothing. */
+        fun <T : Any> T?.noted(name: (T) -> String?): T? = also { t -> if (own != null && hack === own && (t == null || own.isOriginal(name(t)))) ScrapeMarks.missHack(mark, src) }
         /* Sources that say nothing about a picture's region rank it as World's. */
         fun neutral(urls: List<String>) = urls.map { RankedUrl(it, chain.neutral, "") }
         return when (src) {
@@ -237,7 +275,7 @@ internal class RunSources(
                 val s = ss ?: return null
                 val info = guarded(src, ssGate, 300, game, null) {
                     // Stay polite: ScreenScraper is run by volunteers.
-                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, names)
+                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, names, hack).noted { it.name }
                 } ?: return null
                 val covers: suspend (CoverShape) -> List<RankedUrl> = { ScreenScraper.candidates(info, MediaKind.Box, region).take(3).map { RankedUrl(it.url, it.rank ?: chain.neutral, it.note) } }
                 Hit(info.toDetails(), covers = covers) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.let { RankedUrl(it.url, ScreenScraper.rankOf(it.region, chain), it.region) }) }
@@ -245,19 +283,19 @@ internal class RunSources(
             ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails(), covers = { lb.shaped(region) }) { k -> lb.ranked(k, region) } }
             ScrapeSource.Igdb -> {
                 val i = igdb ?: return null
-                val g = guarded(src, igdbGate, 260, game, null) { i.find(names, game) } ?: return null
+                val g = guarded(src, igdbGate, 260, game, null) { i.find(names, game, hack).noted { it.name } } ?: return null
                 Hit(g.toDetails()) { k -> neutral(g.urls(k)) }
             }
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
-                val id = guarded(src, sgdbGate, 0, game, null) { s.find(names)?.first } ?: return null
+                val (id, title) = guarded(src, sgdbGate, 0, game, null) { s.find(names, hack).noted { it.second } } ?: return null
                 // The covers can be asked for more than once: for their style, their shape and then as they come.
                 val answers = HashMap<Pair<MediaKind, CoverShape>, List<RankedUrl>>()
                 suspend fun pictures(k: MediaKind, only: CoverShape) = answers[k to only]
                     ?: guarded(src, sgdbGate, 0, game, k) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds), only, options.coverStyle) }
                         ?.map { RankedUrl(it.url, chain.neutral, "", it.languageRank, it.width, it.height, it.styled) }
                         ?.also { answers[k to only] = it }.orEmpty()
-                Hit(Details(), covers = { pictures(MediaKind.Box, it) }) { k -> pictures(k, CoverShape.Box) }
+                Hit(Details(), title = title, covers = { pictures(MediaKind.Box, it) }) { k -> pictures(k, CoverShape.Box) }
             }
             ScrapeSource.Libretro -> {
                 suspend fun best(k: MediaKind) = listOfNotNull(guarded(src, null, 0, game, k) { libretro.findRanked(game, k, region) })
@@ -266,7 +304,8 @@ internal class RunSources(
                     guarded(src, null, 0, game, MediaKind.Box) { libretro.candidates(game, MediaKind.Box, region) }.orEmpty().take(3)
                         .map { RankedUrl(it.url, it.rank ?: chain.neutral, it.note, it.languageRank) }.ifEmpty { best(MediaKind.Box) }
                 }
-                Hit(Details(), covers = covers) { k -> if (!libretro.supports(k)) emptyList() else best(k) }
+                // Its pictures are named after the released games.
+                Hit(Details(), title = game.searchTitle, covers = covers) { k -> if (!libretro.supports(k)) emptyList() else best(k) }
             }
             ScrapeSource.Hltb -> {
                 val h = hltb ?: return null
@@ -279,7 +318,8 @@ internal class RunSources(
     companion object {
         /** LaunchBox queries for [games]: [name] when one was typed, their titles, file titles and cleaned file names. */
         fun launchBoxQueries(games: List<Game>, name: String? = null): List<LbQuery> = games.filter { !Privacy.isHidden(it) }.mapNotNull { g ->
-            lbQuery(g, (listOfNotNull(name?.takeIf { it.isNotBlank() }) + g.lookupNames).distinct())
+            val typed = name?.takeIf { it.isNotBlank() }
+            lbQuery(g, (listOfNotNull(typed) + g.lookupNames).distinct(), hack = if (typed == null) HackName.of(g) else null)
         }
     }
 }

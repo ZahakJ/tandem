@@ -42,7 +42,7 @@
     <string name="share_part_motion">动效和高亮</string>
 
     <string name="share_qr_no_link">还没有链接</string>
-    <string name="share_qr_no_link_body">二维码需要一个指向的链接。先把风格分享到画廊；收录之后，二维码就会指向它的页面。在那之前，直接发送 .tandem 文件就好。</string>
+    <string name="share_qr_no_link_body">请先分享到画廊，二维码会打开它在那里的页面。</string>
     <string name="share_qr_scan">用手机相机扫一扫，打开这套风格</string>
     <string name="share_form_qr_title">分享表单</string>
 
@@ -101,6 +101,7 @@
     <string name="share_error_not_a_look">这不是 Tandem 风格文件</string>
     <string name="share_error_newer">这套风格需要更新版的 Tandem，请先更新</string>
     <string name="share_error_too_big">这套风格太大了，不安全</string>
+    <string name="share_error_too_much">文件里的内容太多了</string>
     <string name="share_error_bad_file">这套风格里有不该有的文件</string>
     <string name="share_error_bad_picture">其中一张图片不是真正的图片</string>
     <string name="share_error_big_picture">其中一张图片太大了</string>
@@ -110,4 +111,6 @@
     <string name="share_error_offline">连接不上。联网了吗？</string>
     <string name="share_error_https">只支持 https:// 链接</string>
     <string name="share_error_local">只支持互联网上的链接，不支持本机或你所在网络的地址</string>
+    <string name="share_preview_one">下屏的部分在这里不会使用。</string>
+    <string name="share_preview_other">下屏只会更换配色。</string>
 </resources>

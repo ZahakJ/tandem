@@ -1,0 +1,10 @@
+Tandem 0.17.0
+- A new setup, one question at a time.
+- Two screens: build your own bottom screen for games.
+- Emulators come from their makers.
+- New Trophies, Journal, Stats and Play next.
+- Five screensavers, off until you pick one.
+- Keep downloaded art on the SD card.
+- Button hints as icons, or in words if you like.
+- Fixed: if a download finished just as Tandem was starting, Tandem could close or, rarely, lose favorites and play time.
+Thanks CruxisMithos and Gheovgos!

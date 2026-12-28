@@ -57,7 +57,7 @@ as they are there.
 | Screensaver | Salvapantallas | |
 | Wallpaper | Fondo | |
 | Back up / Restore | Respaldar / Restaurar | |
-| Language / System default | Idioma / Predeterminado del sistema | |
+| Language / System default | Idioma / Idioma del sistema | |
 | Auto-rotate | Rotación automática | |
 | Refresh rate | Frecuencia de refresco | |
 | Do Not Disturb | No interrumpir | Android ES |

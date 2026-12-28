@@ -267,7 +267,7 @@ fun AppIconChooser() {
                 runCatching {
                     (ThemePacks.packs.map { it.art } + ThemePacks.assetPacks.map { it.art })
                         .flatMap { it.icons() }.distinctBy { it.second.path }
-                        .sortedBy { it.first.lowercase() }.take(400).map { PackIcon(it.first, it.second) }
+                        .sortedBy { it.first.lowercase() }.map { PackIcon(it.first, it.second) }
                 }.getOrDefault(emptyList())
             }
         }

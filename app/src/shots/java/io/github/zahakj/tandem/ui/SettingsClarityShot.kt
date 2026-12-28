@@ -80,7 +80,6 @@ class SettingsClarityShot {
                 }
             }
         }
-        val view = rule.activity.window.decorView
         fun now(id: String) = rows.firstOrNull { it.first == id }?.second
         for ((layout, hour) in listOf("grid" to 9, "grid" to 21, "shelves" to 21)) {
             setHour(hour)
@@ -93,8 +92,10 @@ class SettingsClarityShot {
                 rule.runOnUiThread { take++ }
                 Snapshot.sendApplyNotifications()
                 rule.mainClock.advanceTimeBy(1000)
-                val bmp = Bitmap.createBitmap(692, 761, Bitmap.Config.ARGB_8888)
-                view.draw(android.graphics.Canvas(bmp))
+                // As the screen draws it: a picture can be a hardware bitmap (the light behind What's new), which a plain canvas refuses.
+                val whole = picture(rule.activity)
+                val bmp = Bitmap.createBitmap(whole, 0, 0, 692, 761)
+                whole.recycle()
                 File(out, "${name(id.substringBefore("__"))}__${name(id.substringAfter("__"))}__${name(value)}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
             fun change(what: () -> Unit) {
@@ -144,6 +145,31 @@ class SettingsClarityShot {
             }
             File(out, "rows.txt").writeText(log.toString())
         }
+    }
+
+    /** Pictures the walk above can't bring up: each screensaver, art on a card or in a chosen folder, and My music with a song in it. */
+    @Test fun stills() {
+        start(rule.activity)
+        twoScreens()
+        File(Music.dir, "Evening Walk.mp3").apply { parentFile?.mkdirs() }.writeBytes(ByteArray(8))
+        Store.updateSettings { it.copy(look = it.look.copy(music = true, myMusic = true)) }
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                TandemTheme {
+                    val all = Saver.entries.map { it.id } + Saver.SHUFFLE + io.github.zahakj.tandem.SaverRule.DARK
+                    Column(Modifier.fillMaxSize().background(Palette.Card)) {
+                        for (row in (all.map<String, @androidx.compose.runtime.Composable () -> Unit> { { SaverStill(it) } } +
+                            listOf({ ArtPlaceScene("", false) }, { ArtPlaceScene(io.github.zahakj.tandem.data.ArtHome.WITH_GAMES, false) }, { ArtPlaceScene("/storage/1234-ABCD/Tandem", true) }, { NowPlayingCard() })).chunked(4))
+                            androidx.compose.foundation.layout.Row { for (p in row) Box(Modifier.width(230.dp).height(170.dp)) { Box(Modifier.width(220.dp).height(if (p === row.last()) 165.dp else 137.dp)) { p() } } }
+                    }
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1000)
+        val bmp = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { rule.activity.window.decorView.draw(android.graphics.Canvas(bmp)) }
+        File(dir, "stills.png").apply { parentFile?.mkdirs() }.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     /** What people type for a setting, in each language: `search.txt` lists what search finds first. */

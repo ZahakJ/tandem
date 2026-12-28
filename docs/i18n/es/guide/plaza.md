@@ -25,7 +25,7 @@ teléfono como una consola.
 
 ## Yo: tu Duo
 
-![Yo en la pestaña Cabeza: tu Duo a la izquierda sobre un pequeño escenario iluminado al atardecer, y a la derecha filas del mismo Duo con cada forma de cabeza, color de casco, marco de la pantalla y acabado.](../../site/assets/screenshots/guide/me-editor.webp "Yo, en la pestaña Cabeza")
+![Yo en la pestaña Cabeza: tu Duo a la izquierda sobre un pequeño escenario iluminado al atardecer, y a la derecha filas del mismo Duo con cada forma de cabeza, color de casco, marco de la pantalla y acabado.](../../../../site/assets/screenshots/guide/me-editor.webp "Yo, en la pestaña Cabeza")
 
 En la Plaza todos son un **Duo**, los personajitos propios de Tandem, hechos como tu consola y como el ícono de
 Tandem: dos pantallas redondeadas, una **cabeza** y un **cuerpo**, unidas por una bisagra. En la cara de cristal oscuro
@@ -84,8 +84,8 @@ Los juegos ocultos nunca van en una tarjeta, aunque hayas elegido uno como favor
 
 ## La Plaza
 
-![La Plaza al atardecer: un muelle redondo que flota sobre un mar de nubes, torres de nubes e islotes flotantes en el horizonte, la torre del Faro en el centro con las dos pantallas de Pip como linterna, guirnaldas de luces de las farolas a la torre, Duos aquí y allá con su reflejo en el piso, una constelación en el cielo, la tarjeta del Duo resaltado y una fila de fichas con nombres abajo.](../../site/assets/screenshots/guide/plaza.webp "La Plaza")
-![La pantalla de abajo en la Plaza: la vista desde el borde del muelle hacia las nubes, con el Duo resaltado sobre una pequeña plataforma flotante, su saludo, su nombre, su juego favorito y cuántas veces se cruzaron.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
+![La Plaza al atardecer: un muelle redondo que flota sobre un mar de nubes, torres de nubes e islotes flotantes en el horizonte, la torre del Faro en el centro con las dos pantallas de Pip como linterna, guirnaldas de luces de las farolas a la torre, Duos aquí y allá con su reflejo en el piso, una constelación en el cielo, la tarjeta del Duo resaltado y una fila de fichas con nombres abajo.](../../../../site/assets/screenshots/guide/plaza.webp "La Plaza")
+![La pantalla de abajo en la Plaza: la vista desde el borde del muelle hacia las nubes, con el Duo resaltado sobre una pequeña plataforma flotante, su saludo, su nombre, su juego favorito y cuántas veces se cruzaron.](../../../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
 
 Todas las personas con las que te cruzaste, reunidas en **el muelle**: una terraza redonda que flota muy por encima de
 un mar de nubes, con torres de nubes en el horizonte, islotes que pasan flotando y, al fondo, **el Faro**, una torre

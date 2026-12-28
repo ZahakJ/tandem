@@ -2,10 +2,10 @@ Tandem 0.16.2
 - No more crash when fetching art for a big library.
 - Art follows your source order; choose a cover style.
 - Art chosen for one screen stays on that screen.
-- A held button no longer presses on the next page.
-- B closes the Start panel before a folder.
+- Holding a button no longer presses on the next page.
+- B closes the Start panel first, not the folder under it.
 - The highlight no longer shows over the top bar.
-- Big libraries: smoother zoom, far less memory.
+- Zooming a big library is smoother.
 - One row: a cleaner top, and app names in the dock.
 - Edit shows a game's file and folder.
 Thanks CruxisMithos and Gheovgos!

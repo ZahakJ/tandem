@@ -40,8 +40,9 @@ around their center without lifting, so a row of them stays in line. So:
 - Content that can outgrow the panel goes in a scrolling container with `Modifier.weight(1f, fill = false)` (or
   `PopupRoom`'s `maxHeight`), `fadingEdges`, highlight room and `KeepInView`. The Y game menu is the model.
 - Option rows (`MenuRow` in popups, `ActionRow` in Y menus) are 42 dp pills: an icon chip, the label, and the value
-  as a chip (`ValueChip`). A value that Left and Right step through shows ◂ ▸ (`onSide`, `MenuAction.step`); A
-  still goes to the next one. Groups of rows get a `SectionTitle`.
+  in plain colored words (`ValueChip`). A value that Left and Right step through shows ◂ ▸ (`onSide`, `MenuAction.step`); A
+  still goes to the next one. A row whose value is chosen on a page of its own shows › (`children`, `choices`,
+  `MenuAction.opens`). Groups of rows get a `SectionTitle`.
 - Y menus (`ActionMenuHost`) are composed in the app root (App.kt), never inside a screen: the screen is blurred
   while a menu is open, and a menu inside it blurs too, leaving only the dim. `LocalBehindMenus` makes a debug build
   fail fast. Every row a Y menu opens on gets at least one action, so there is always something highlighted.
@@ -51,6 +52,8 @@ around their center without lifting, so a row of them stays in line. So:
 - At least `TextInset` (12 dp) between a container edge and its text; 16–22 dp on screens.
 - Every `Text` in a fixed-size place has `maxLines` and `overflow = TextOverflow.Ellipsis`.
 - Long help and details ellipsize or scroll; they never push button hints off a panel.
+- Round ends are for what can be pressed. A mark (a state, a count, a tag) is plain colored words beside a label, or
+  `Pill` with a tile's corners (`MarkShape`) where it stands by itself or on a picture (`darkChip(MarkShape)`).
 - Pills hold one line. Text that can wrap goes in a rounded rectangle.
 - Rows of buttons that can grow use `FlowRow`. A fixed set of buttons across a popup shares its width equally
   (`PillButton(fill = true)` with `Modifier.weight(1f)`), 10 dp apart; keys and logins are labeled fields above
@@ -108,7 +111,7 @@ Touch does what the controller does, through the same code (helpers in `ui/Touch
 
 - **Entries take two taps.** An entry is a thing in a list, grid, shelf or dock that shows its details when
   highlighted: games, systems, collections, apps, icon grid tiles, the Recently played strip, the Resume page,
-  Gallery, Files, Up next, Journal and Stats rows. The first tap highlights it (the other screen shows it); a tap
+  Gallery, Files, Play next, Journal and Stats rows. The first tap highlights it (the other screen shows it); a tap
   on the highlighted entry opens it. Mark them `FocusCard(entry = true)`; a tile that draws its own focusable box
   uses `Modifier.touchEntry()` before its `focusable()`.
 - **The other screen's panels act on the first tap.** A system bar button's panel (ui/ToolPanels.kt) has no
@@ -143,7 +146,7 @@ One pattern everywhere (ui/HoldConfirm.kt):
   `Confirm.hold(...)` for a small popup that opens on the held button.
 - **Needs a choice** (delete a folder: keep its contents or delete it all): a popup or menu page with the choices;
   the destructive choice is the hold control.
-- **Can be undone** (hide, unhide, favorite, take off Up next, grid changes): no question. Do it, then say so with
+- **Can be undone** (hide, unhide, favorite, take off your list, grid changes): no question. Do it, then say so with
   `Undo.offer(label) { revert }` (or `GridUndoUi.run` on the grid): a toast with Undo on Select or a tap, for 6 s.
 - Plain questions that aren't about losing anything (download a database, close a running game first) stay
   `Confirm.ask`. Closing a running game keeps its press-twice prompt (X or Y twice). Where a `CloseHint` (ui/LiveGame.kt) shows the game, the hint itself asks (Again to close, with the time left running out under it) and no toast does.

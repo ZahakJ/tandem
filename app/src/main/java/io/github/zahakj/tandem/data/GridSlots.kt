@@ -15,8 +15,14 @@ package io.github.zahakj.tandem.data
 object GridSlots {
     const val EMPTY = ""
 
-    /** The most slots a grid keeps: 200 columns of 5 rows, more than anyone fills. */
-    const val MAX = 1000
+    /**
+     * How far past its last tile something can be put by hand. A grid itself has no most: it had one (1000 slots), and a
+     * library larger than that lost the rest of its icons.
+     */
+    const val BEYOND = 1000
+
+    /** The slots of [slots] something can be put in by hand. */
+    private fun reach(slots: List<String>): IntRange = 0 until slots.size + BEYOND
 
     /** A multi-cell item in slot terms: [lines] along the scroll and [lanes] across it. */
     data class Extent(val lines: Int, val lanes: Int) {
@@ -51,7 +57,6 @@ object GridSlots {
         val out = ArrayList<Int>(lines * e.lanes)
         for (dl in 0 until lines) for (dk in 0 until e.lanes) {
             val c = (line + dl) * l + lane + dk
-            if (c >= MAX) return null
             out.add(c)
         }
         return out
@@ -99,19 +104,27 @@ object GridSlots {
         if (left.isEmpty()) return slots
         for ((from, k) in left) {
             val e = extentOf(ext, k, lanes)
-            var at = from
-            while (at < MAX) {
-                val c = cells(at, lanes, e, page)
-                if (c != null && c.none { it in taken }) {
-                    taken.addAll(c)
-                    while (out.size <= at) out.add(EMPTY)
-                    out[at] = k
-                    break
-                }
-                at++
-            }
+            val c = room(from, lanes, e, page) { it in taken }
+            taken.addAll(c)
+            while (out.size <= c[0]) out.add(EMPTY)
+            out[c[0]] = k
         }
         return trim(out)
+    }
+
+    /**
+     * The cells an item of extent [e] gets: the first from slot [from] on where none is [taken]. There always are some,
+     * so nothing is ever left out: no item is wider than the grid or longer than a page here, and the lines after the
+     * last taken cell are empty.
+     */
+    private inline fun room(from: Int, lanes: Int, e: Extent, page: Int, taken: (Int) -> Boolean): List<Int> {
+        val fit = Extent(e.lines.coerceAtLeast(1), e.lanes.coerceIn(1, lanes.coerceAtLeast(1)))
+        var at = from.coerceAtLeast(0)
+        while (true) {
+            val c = cells(at, lanes, fit, page)
+            if (c != null && c.none { taken(it) }) return c
+            at++
+        }
     }
 
     /** A slot whose owner shows no tile ([present] given) and is one cell: a gap that can be built over. */
@@ -131,14 +144,7 @@ object GridSlots {
     /** The first slot from [from] on where an item of extent [e] fits (it may be past the end). */
     fun firstFit(slots: List<String>, lanes: Int, ext: Map<String, Extent>, from: Int, e: Extent = ONE, present: Set<String>? = null, page: Int = 0): Int {
         val own = owners(slots, lanes, ext, page)
-        val need = Extent(e.lines, e.lanes.coerceIn(1, lanes.coerceAtLeast(1)))
-        var at = from.coerceAtLeast(0)
-        while (at < MAX) {
-            val c = cells(at, lanes, need, page)
-            if (c != null && c.all { x -> own.getOrElse(x) { -1 }.let { o -> o < 0 || weak(slots, o, ext, lanes, present) } }) return at
-            at++
-        }
-        return MAX
+        return room(from, lanes, e, page) { x -> own.getOrElse(x) { -1 }.let { o -> o >= 0 && !weak(slots, o, ext, lanes, present) } }[0]
     }
 
     /**
@@ -164,7 +170,7 @@ object GridSlots {
                 line += dLine; lane += dLane
                 if (line < 0 || lane !in 0 until l) return null
                 to = line * l + lane
-                if (to >= MAX) return null
+                if (to !in reach(slots)) return null
             } while (wide(owner(to)))
             grow(to)
             out[from] = out[to]
@@ -211,7 +217,7 @@ object GridSlots {
     fun swapInto(slots: List<String>, lanes: Int, ext: Map<String, Extent>, key: String, at: Int, present: Set<String>? = null, page: Int = 0): List<String>? {
         val l = lanes.coerceAtLeast(1)
         val from = slots.indexOf(key)
-        if (from < 0 || at !in 0 until MAX) return null
+        if (from < 0 || at !in reach(slots)) return null
         val e = extentOf(ext, key, l)
         val new = cells(at, l, e, page) ?: return null
         if (from == at) return slots
@@ -258,11 +264,11 @@ object GridSlots {
         var left = times.coerceAtLeast(1)
         var found: Pair<Int, List<String>>? = null
         var tries = 0
-        while (left > 0 && tries++ < 4 * MAX / l) {
+        while (left > 0 && tries++ < 4 * (base.size + BEYOND)) {
             line += dLine; lane += dLane
             if (line < 0 || lane !in 0 until l) break
             cell = line * l + lane
-            if (cell >= MAX) break
+            if (cell !in reach(base)) break
             val o = own.getOrElse(cell) { -1 }
             val target = if (single && o >= 0 && o != start && !extentOf(ext, base[o], l).single) o else cell
             if (target == last) continue
@@ -352,11 +358,11 @@ object GridSlots {
 
     /**
      * [key] put in slot [at]. A key already elsewhere in [slots] leaves a gap there; a key not on the grid that held
-     * the slot gives it up.
+     * the slot gives it up. Out of reach, it goes after the last tile.
      */
     fun putAt(slots: List<String>, key: String, at: Int): List<String> {
         val out = slots.map { if (it == key) EMPTY else it }.toMutableList()
-        if (at !in 0 until MAX) return trim(out + key)
+        if (at !in reach(slots)) return trim(out) + key
         while (out.size <= at) out.add(EMPTY)
         out[at] = key
         return trim(out)
@@ -405,7 +411,7 @@ object GridSlots {
 
     /** Swaps slots [from] and [to] (a tile into a gap leaves a gap behind). */
     fun move(slots: List<String>, from: Int, to: Int): List<String> {
-        if (from == to || from !in slots.indices || to !in 0 until MAX) return slots
+        if (from == to || from !in slots.indices || to !in reach(slots)) return slots
         val out = slots.toMutableList()
         while (out.size <= to) out.add(EMPTY)
         val k = out[from]
@@ -437,17 +443,10 @@ object GridSlots {
         var start = 0
         for (k in keys) {
             val e = extentOf(ext, k, lanes)
-            var at = start
-            while (at < MAX) {
-                val c = cells(at, lanes, e, page)
-                if (c != null && c.none { it in taken }) {
-                    taken.addAll(c)
-                    while (out.size <= at) out.add(EMPTY)
-                    out[at] = k
-                    break
-                }
-                at++
-            }
+            val c = room(start, lanes, e, page) { it in taken }
+            taken.addAll(c)
+            while (out.size <= c[0]) out.add(EMPTY)
+            out[c[0]] = k
             while (start in taken) start++
         }
         return trim(out)
@@ -464,6 +463,6 @@ object GridSlots {
         if (ext.isNotEmpty()) for ((i, k) in t.withIndex()) if (k.isNotEmpty()) ext[k]?.let { used = maxOf(used, i / l + it.lines) }
         var lines = maxOf(used + minEmpty, atLeast)
         if (page > 0) lines = (lines + page - 1) / page * page
-        return (lines * l).coerceAtMost(MAX / l * l)
+        return lines * l
     }
 }

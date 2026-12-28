@@ -5,10 +5,12 @@ Tandem keeps your library and play history on your device. There are no analytic
 **When it goes online.** Only for these, and each one sends only what it needs:
 
 - **Scraping** artwork and details, only when you start it (for the whole library, a system, or one game), from the sources you leave switched on: LaunchBox, libretro thumbnails, ScreenScraper, IGDB, SteamGridDB, HowLongToBeat and iiDB. The last five are off until you add your own keys or switch them on.
+- **Getting an emulator,** only when you ask for one: from its maker's releases or website, which see your IP address and which file it is.
+- **Your own PC,** only after you connect it: Tandem talks to the address you gave it, to list your games, get the ones you choose and, if you turn that on, keep your saves there with this device's name from Android's settings, or its model if it has none.
 - **RetroAchievements** and **Steam achievements,** only after you sign in with your own username or account and API key.
 - **Discord status,** only after you connect your Discord account, and only while a game plays.
 - **Get a look,** the community gallery, when you open it, and a shared look's file after you say yes.
-- **The update check,** once a day while Tandem is open, and the download when you press Update. **Check automatically**, next to Updates in Settings › Play & system, turns the daily check off.
+- **The update check,** once a day while Tandem is open, and the download when you press Update. **Settings › Tandem › Updates › Check automatically** turns the daily check off.
 - **Steam's store pictures** for a Steam shortcut in your library that has no art yet: only the game's Steam app id is sent.
 
 Private mode stops all of them.
@@ -23,6 +25,6 @@ Private mode stops all of them.
 - **Your settings,** journal notes, and the keys for the services you set up, next to it.
 - **Downloaded artwork** in `ROMs/downloaded_media/`, where it stays yours (and other frontends can use it).
 
-**Settings › Data & about › Back up Tandem** copies your library and settings as JSON to `ROMs/tandem/backup/` so you can read, keep or move them. Uninstalling Tandem deletes its private storage but not that backup.
+**Settings › Tandem › Your data › Back up** copies your library and settings as JSON to `ROMs/tandem/backup/` so you can read, keep or move them. Uninstalling Tandem deletes its private storage but not that backup.
 
 The full version, with every service and exactly what it receives, is the [Privacy and scraping](docs/guide/privacy.md) page of the documentation, and the technical detail is in [docs/PRIVACY.md](docs/PRIVACY.md).

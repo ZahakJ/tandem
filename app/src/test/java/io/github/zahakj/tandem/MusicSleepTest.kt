@@ -44,7 +44,8 @@ class MusicSleepTest {
         org.robolectric.util.ReflectionHelpers.setField(c, "mDisplay", app.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(0))
     }
 
-    private fun shown(c: ActivityController<MainActivity>) { onScreen(c.get()); c.create().start().resume(); Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, look = it.look.copy(music = true)) }; Music.resume(c.get()) }
+    /** Set before the window opens: a new Tandem begins with its opening, which has a sound of its own. */
+    private fun shown(c: ActivityController<MainActivity>) { Store.init(app); Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, look = it.look.copy(music = true)) }; onScreen(c.get()); c.create().start().resume(); Music.resume(c.get()) }
     private fun power(on: Boolean) {
         shadowOf(app.getSystemService(Context.POWER_SERVICE) as PowerManager).turnScreenOn(on)
         app.sendBroadcast(Intent(if (on) Intent.ACTION_SCREEN_ON else Intent.ACTION_SCREEN_OFF))

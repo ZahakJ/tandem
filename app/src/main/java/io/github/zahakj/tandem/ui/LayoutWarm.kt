@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import kotlinx.coroutines.delay
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -56,6 +57,12 @@ object LayoutWarm {
 
     fun clear() {
         if (ids.isNotEmpty()) ids = emptyList()
+    }
+
+    /** Lets them go one at a time once what came with the press has settled: all in one frame, that press waited for it. */
+    suspend fun letGo() {
+        delay(600)
+        while (ids.isNotEmpty()) { ids = ids.dropLast(1); delay(60) }
     }
 }
 

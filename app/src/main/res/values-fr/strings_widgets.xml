@@ -39,8 +39,8 @@
     <!-- Pip is the mascot's name: keep it. -->
     <string name="widgets_pip">Pip</string>
     <string name="widgets_pip_blurb">Ton petit compagnon. Pip remarque l’heure et ta série.</string>
-    <string name="widgets_upnext">Prochains jeux</string>
-    <string name="widgets_upnext_blurb">Ta liste des jeux à lancer bientôt. Y sur un jeu › Ajouter aux prochains jeux.</string>
+    <string name="widgets_upnext">Ta liste</string>
+    <string name="widgets_upnext_blurb">Tes prochains jeux, dans ton ordre.</string>
     <string name="widgets_sysmon">Moniteur système</string>
     <string name="widgets_sysmon_blurb">Mémoire libre, température du CPU (quand Android la donne) et temps d’activité. A ouvre Système › Mémoire.</string>
     <string name="widgets_apps">Raccourcis d’applis</string>
@@ -106,14 +106,14 @@
     <string name="widgets_move_hint">Déplace-le avec la croix, puis appuie sur A</string>
     <string name="widgets_moved">Déplacé ✓</string>
     <!-- Up next (Y on a game › Add to Up next). Shown with Undo. -->
-    <string name="widgets_upnext_removed">Retiré des prochains jeux</string>
-    <string name="widgets_upnext_added">Ajouté aux prochains jeux ✓</string>
+    <string name="widgets_upnext_removed">Retiré de ta liste</string>
+    <string name="widgets_upnext_added">Ajouté à ta liste ✓</string>
     <!-- The keyboard's title. -->
-    <string name="widgets_upnext_ask">Ajouter aux prochains jeux : un nom de jeu ou une note</string>
+    <string name="widgets_upnext_ask">Ajouter à ta liste : un nom de jeu ou une note</string>
     <!-- %1$s is a game. -->
     <string name="widgets_upnext_already">%1$s est déjà dans la liste</string>
     <string name="widgets_upnext_added_game">%1$s ajouté ✓</string>
-    <string name="widgets_upnext_added_note">Note ajoutée aux prochains jeux ✓</string>
+    <string name="widgets_upnext_added_note">Note ajoutée à ta liste ✓</string>
     <string name="widgets_upnext_edit_note">Modifier la note (vide pour la retirer)</string>
     <!-- The title over the widget row on the home screen. -->
     <string name="widgets_title">Widgets</string>
@@ -197,7 +197,7 @@
     <string name="widgets_np_more">+%1$d autres</string>
 
     <!-- Game strips (Continue playing, Favorites, Recently added, Up next). -->
-    <string name="widgets_strip_add_upnext">Ajouter aux prochains jeux</string>
+    <string name="widgets_strip_add_upnext">Ajouter à ta liste</string>
     <string name="widgets_strip_add_first">+ Ajoute ton premier jeu</string>
     <string name="widgets_strip_add">+ Ajouter</string>
     <string name="widgets_continue_empty">Rien de joué pour l’instant</string>
@@ -208,8 +208,8 @@
     <string name="widgets_recent_new">Nouveau</string>
     <string name="widgets_no_games">Pas encore de jeux</string>
     <string name="widgets_recent_empty_detail">Choisis ton dossier de jeux dans Paramètres › Bibliothèque et visuels › Dossiers de jeux</string>
-    <string name="widgets_upnext_empty">Rien de prévu</string>
-    <string name="widgets_upnext_empty_detail">Y sur un jeu › Ajouter aux prochains jeux</string>
+    <string name="widgets_upnext_empty">Ta liste est vide</string>
+    <string name="widgets_upnext_empty_detail">Y sur un jeu › Ajouter à ta liste</string>
 
     <!-- Surprise me. -->
     <string name="widgets_random_none">Rien où piocher pour l’instant</string>

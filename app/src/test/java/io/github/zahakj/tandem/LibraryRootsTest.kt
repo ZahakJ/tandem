@@ -119,9 +119,9 @@ class LibraryRootsTest {
         assertEquals(emptyMap<String, LibraryRoots.Shadowed>(), s)
     }
 
-    @Test fun artIsLookedUpInTheGamesOwnRootThenTheRomsFolder() {
-        assertEquals(listOf("/storage/1234-ABCD/Games", roms), LibraryRoots.artOrder("/storage/1234-ABCD/Games", roms))
-        assertEquals(listOf(roms), LibraryRoots.artOrder(null, roms))
-        assertEquals(listOf(roms), LibraryRoots.artOrder("$roms/", roms))
+    @Test fun aCardIsKnownByItsTop() {
+        assertEquals("/storage/1234-ABCD", LibraryRoots.volume("/storage/1234-ABCD/Games"))
+        assertEquals("/storage/1234-ABCD", LibraryRoots.volume("/storage/1234-ABCD"))
+        for (p in listOf(roms, "/storage/self/primary/ROMs", "/data/x")) assertEquals(null, LibraryRoots.volume(p))
     }
 }

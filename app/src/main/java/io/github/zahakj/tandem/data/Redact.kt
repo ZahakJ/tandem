@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.data
 
+import io.github.zahakj.tandem.GameFinder
+
 /**
  * Takes what a bug report must never carry out of a log line or a summary: secrets ([Redactor.secrets]: account
  * keys, passwords, tokens and user names Tandem knows, written out wherever they appear), the names of hidden games
@@ -13,18 +15,21 @@ class Redactor(
     hidden: Collection<String> = emptyList(),
     safeNames: Collection<String> = emptyList(),
     games: Collection<String> = emptyList(),
+    /** Every game's names, for [crash]. */
+    titles: Collection<String> = emptyList(),
 ) {
     private val secrets = secrets.map { it.trim() }.filter { it.length >= 3 }.distinct().sortedByDescending { it.length }
     private val hidden = hidden.map { it.trim() }.filter { it.length >= 2 }.distinct().sortedByDescending { it.length }
     /** Every game's key ("psx/Game (USA).chd") and file name: a log line that names one says which game it is. */
-    private val games = games.map { it.trim() }.filter { it.length >= 3 }.distinct().sortedByDescending { it.length }
+    private val games = Names(games)
+    private val titles = Names(titles)
     private val safe = (SAFE + safeNames.map { it.lowercase() }).toSet()
 
     fun line(text: String): String {
         var t = text
         for (s in secrets) t = t.replace(s, SECRET, ignoreCase = true)
         for (h in hidden) t = t.replace(h, HIDDEN, ignoreCase = true)
-        for (g in games) t = t.replace(g, GAME, ignoreCase = true)
+        t = games.outOf(t, GAME)
         t = FILE_URI.replace(t) { m -> m.groupValues[1] + path(m.groupValues[2]) }
         t = CONTENT.replace(t) { m -> m.groupValues[1] + "/" + REDACTED }
         t = DOC_ID.replace(t) { m -> m.groupValues[1] + path("/" + m.groupValues[2]).drop(1) }
@@ -38,6 +43,23 @@ class Redactor(
         t = PATH.replace(t) { m -> path(m.value) }
         t = TOKEN.replace(t, REDACTED)
         return t
+    }
+
+    /**
+     * [line] for what a crash says: its words may hold a game's name alone, so those go too, and so does anything
+     * between quotes that reads like a name. Lines that only say where in the code it was are left to [line].
+     */
+    fun crash(text: String): String {
+        val t = line(text)
+        if (FRAME.containsMatchIn(t)) return t
+        return QUOTED.replace(titles.outOf(t, GAME, words = true)) { m ->
+            val said = m.value
+            val mark = said.first()
+            val closed = said.length > 1 && said.last() == (if (mark == '“') '”' else mark)
+            val inside = said.substring(1, said.length - if (closed) 1 else 0)
+            // A quote never closed was cut off, perhaps in the middle of a name.
+            if (PLACEHOLDER.matches(inside) || closed && !NAMELIKE.containsMatchIn(inside)) said else mark + TEXT + if (closed) said.last() else ""
+        }
     }
 
     fun text(text: String): String = text.lineSequence().joinToString("\n") { line(it) }
@@ -64,6 +86,24 @@ class Redactor(
         const val SECRET = "<secret>"
         const val HIDDEN = "<hidden game>"
         const val GAME = "<game>"
+        const val TEXT = "<text>"
+
+        /** The names of every game [meta] holds details of, whether it is in the library now or not. */
+        fun names(meta: Map<String, GameMeta>): List<String> =
+            meta.flatMap { (k, m) -> k.substringAfter('/').let { f -> listOfNotNull(f.substringBeforeLast('.'), GameFinder.cleanTitle(f.substringBeforeLast('.')), m.title) } }
+
+        /** A line of a stack trace, by itself or in a log. */
+        private val FRAME = Regex("""(?:^|: )\s*at (?:[\w$<>/-]+\.){2,}[\w$<>-]+\([^()]*\)\s*$""")
+        /**
+         * Each quote with the one that closes it, or the end of the line. All are taken in turn, also those that stay:
+         * else the end of one and the start of the next would pass for a pair. An apostrophe inside a word is no quote,
+         * and as one can also end a word, a single quote reaches to the last that could close it.
+         */
+        private val QUOTED = Regex(""""[^"]*(?:"|$)|“[^”]*(?:”|$)|(?<![\p{L}\p{N}])'(?:.*'(?![\p{L}\p{N}])|.*$)""")
+        /** A space or a letter beyond English: what is between the quotes reads like a name. */
+        private val NAMELIKE = Regex("""[\s\x{80}-\x{10ffff}]""")
+        /** What stands for something already taken out. */
+        private val PLACEHOLDER = Regex("""<[a-z ]+>""")
 
         /** Folder and file names that are Android's, Tandem's or a frontend's, never a person's or a game's. */
         val SAFE = setOf(
@@ -95,8 +135,8 @@ class Redactor(
         private val PATH = Regex("""(?<![\w.:/])/(?:[^/:"'<>|,;=\n]+/)*[^/:"'<>|,;=\n]*""")
         private val EXT = Regex("""\.([A-Za-z0-9]{1,5})(?![A-Za-z0-9])""")
         private val VOLUME = Regex("""[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}""")
-        /** Long runs of letters and digits mixed (keys, tokens, hashes): 24 characters or more, with a digit and a letter. */
-        private val TOKEN = Regex("""\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{24,}\b""")
+        /** Long runs of letters and digits mixed (keys, tokens, hashes): 24 characters or more, with a digit and a letter; not the names R8 gives to lambdas. */
+        private val TOKEN = Regex("""\b(?!ExternalSyntheticLambda\d+\b)(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{24,}\b""")
     }
 }
 
@@ -110,5 +150,26 @@ object ReportLog {
     fun ours(lines: List<String>): List<String> = lines.filter { l ->
         val tag = tagOf(l) ?: return@filter false
         tag.startsWith("Tandem") || tag == "AndroidRuntime"
+    }
+}
+
+/** Names to look for in a text, tens of thousands of them, by how they begin: each place in the text is looked at once. */
+private class Names(all: Collection<String>) {
+    private val byStart = all.map { it.trim() }.filter { it.length >= 3 }.distinct().groupBy { start(it, 0) }.mapValues { (_, l) -> l.sortedByDescending { it.length } }
+
+    private fun start(s: String, i: Int): Long = (s[i].lowercaseChar().code.toLong() shl 32) or (s[i + 1].lowercaseChar().code.toLong() shl 16) or s[i + 2].lowercaseChar().code.toLong()
+
+    /** [text] with [mark] for every name, the longest first; with [words] only where it is a word of its own ("Ico" isn't in "Unicode"). */
+    fun outOf(text: String, mark: String, words: Boolean = false): String {
+        if (byStart.isEmpty()) return text
+        val out = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            val hit = if (i + 3 > text.length || (words && i > 0 && text[i - 1].isLetterOrDigit())) null else byStart[start(text, i)]?.firstOrNull { n ->
+                text.regionMatches(i, n, 0, n.length, ignoreCase = true) && !(words && i + n.length < text.length && text[i + n.length].isLetterOrDigit())
+            }
+            if (hit == null) out.append(text[i++]) else { out.append(mark); i += hit.length }
+        }
+        return out.toString()
     }
 }

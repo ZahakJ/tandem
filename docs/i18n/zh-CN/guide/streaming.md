@@ -174,7 +174,7 @@ python3 -c "import zlib,ctypes,sys; print(abs(ctypes.c_int32(zlib.crc32(sys.argv
 
 这些文件总是用 Moonlight 打开：不管平台的模拟器是哪个，都不会拿 GameNative、DroidDeck 或 Winlator 来打开它们。图片和其他游戏一样：刮削，或者把和文件同名的图片复制到 `ROMs/downloaded_media/windows/`（见 [Windows 和 Steam 游戏](library.md#windows-and-steam-games)）。
 
-**在串流里打字**。串流游戏运行时，游戏助手工具里的 **Deck** 会给你一套键盘和触控板（需要 Shizuku）：输入密码、发一句聊天，或者移动 PC 的指针，都不用 Moonlight 自带的屏幕键盘。见 [Deck](ayn-thor.md#the-deck)。如果 Moonlight 设成了捕获鼠标，它的指针可能不理 Deck；用普通鼠标模式就行。
+**在串流里打字**。串流游戏运行时，游戏助手工具里的 **Deck** 会给你一套键盘和触控板（需要设备权限）：输入密码、发一句聊天，或者移动 PC 的指针，都不用 Moonlight 自带的屏幕键盘。见 [Deck](ayn-thor.md#the-deck)。如果 Moonlight 设成了捕获鼠标，它的指针可能不理 Deck；用普通鼠标模式就行。
 
 > [!TIP]
 > **离开再回来**。在 Moonlight 的设置里打开 **Picture-in-picture**（画中画）。这样按 <kbd>Home</kbd> 时，串流会缩成一个小窗口并保持连接，而不是直接断开；在 Tandem 里的这款游戏上按 <kbd>A</kbd>（[继续游戏](resume.md)）就能立刻把它放大回来。不开的话，<kbd>Home</kbd> 会断开连接，回来时要重新连接。

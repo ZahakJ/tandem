@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -144,24 +143,26 @@ object Gallery {
         "Pictures/Winlator" to "Winlator", "melonDS/screenshots" to "melonDS", "Pictures/Vita3K" to "Vita3K",
     )
     private val IMAGE = setOf("png", "jpg", "jpeg", "webp", "mp4")
-    private const val MAX = 3000
 
-    /** Scans every folder (blocking: call off the main thread). Newest first. */
-    fun scan(): List<Shot> {
-        val root = Environment.getExternalStorageDirectory()
-        val out = ArrayList<Pair<File, String>>()
+    /** The shared storage the folders are looked for in; the test app's own folder where it is measured. */
+    internal var storage: () -> File = { Environment.getExternalStorageDirectory() }
+
+    /** Scans every folder (blocking: call off the main thread). Newest first; the [most] newest, or every one. */
+    fun scan(most: Int = Int.MAX_VALUE): List<Shot> {
+        val root = storage()
+        val out = ArrayList<Triple<File, Long, String>>()
         val seen = HashSet<String>()
         for ((rel, label) in FOLDERS) {
             val dir = File(root, rel)
             if (!dir.isDirectory) continue
             dir.walkTopDown().maxDepth(3).filter { it.isFile && it.extension.lowercase() in IMAGE && !it.name.startsWith(".") }.forEach { f ->
-                if (out.size < MAX && seen.add(f.canonicalPath)) out += f to label
+                if (seen.add(f.canonicalPath)) out += Triple(f, f.lastModified(), label)
             }
         }
         // Matched against every game, so screenshots of hidden games can be left out too (unless they are showing).
         val matcher = Matcher(Libraries.games)
-        return out.map { (f, label) -> Shot(f, f.lastModified(), label, matcher.match(f)) }
-            .filter { it.game == null || io.github.zahakj.tandem.Privacy.canShow(it.game) }.sortedByDescending { it.time }
+        return out.sortedByDescending { it.second }.asSequence().map { (f, time, label) -> Shot(f, time, label, matcher.match(f)) }
+            .filter { it.game == null || io.github.zahakj.tandem.Privacy.canShow(it.game) }.take(most).toList()
     }
 
     /** Matches a screenshot's name (or its folder's) to a game: the longest game title or file name it starts with. */
@@ -1222,8 +1223,8 @@ internal fun androidx.compose.foundation.layout.RowScope.GalleryHints() {
             if (s != null) ButtonHint("A", Tx.s(if (s.video) R.string.apps_gallery_play else R.string.apps_gallery_zoom), Palette.Mint)
             ButtonHint("X", Tx.s(R.string.apps_gallery_albums), Palette.Sky)
             if (s != null) ButtonHint("Y", Tx.s(R.string.apps_gallery_options), Palette.Butter, glyph = Glyph.Menu)
-            ButtonHint("L1", "", Palette.Lavender, tappable = false)
-            ButtonHint("R1", Tx.s(R.string.apps_gallery_groups), Palette.Lavender, onClick = { GalleryUi.jumpGroup(1) })
+            PairHint("L1", "R1", Tx.s(R.string.apps_gallery_groups), Palette.Lavender, onB = { GalleryUi.jumpGroup(1) }, tapA = false)
+            if (ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
     }
 }
@@ -1237,7 +1238,7 @@ internal fun androidx.compose.foundation.layout.RowScope.GalleryHints() {
 private fun Timeline(color: Color) {
     val view = GalleryUi.view
     val at = GalleryUi.at()
-    val state = rememberLazyGridState()
+    val state = rememberGridState()
     val ringNow = auraRing(color)
     val ring = remember(ringNow) { { ringNow.value } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -1416,7 +1417,7 @@ private fun Scrubber(modifier: Modifier, view: GalleryView, at: Int) {
         AnimatedVisibility(bubble, Modifier.align(Alignment.TopEnd).offset(x = (-26).dp, y = y - 2.dp), enter = fadeIn(Motion.fade(120)), exit = fadeOut(Motion.fade(260))) {
             val s = view.shots.getOrNull(at)
             if (s != null) Text(
-                GalleryText.day(s.time), Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 5.dp),
+                GalleryText.day(s.time), Modifier.clip(MarkShape).background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 5.dp),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), maxLines = 1,
             )
         }
@@ -1432,7 +1433,7 @@ private fun Scrubber(modifier: Modifier, view: GalleryView, at: Int) {
 private fun AlbumWall(color: Color) {
     val (list, sections) = GalleryUi.albums
     val at = GalleryUi.albumIndex()
-    val state = rememberLazyGridState()
+    val state = rememberGridState()
     val ringNow = auraRing(color)
     val ring = remember(ringNow) { { ringNow.value } }
     val si = GalleryTimeline.sectionAt(sections, at)

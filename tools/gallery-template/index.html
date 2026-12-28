@@ -38,6 +38,8 @@
     by.className = "muted";
     by.textContent = look.author ? `by ${look.author}` : "";
     a.append(name, by);
+    const holds = { "bottom-setup": "Bottom screen: setup", "bottom-theme": "Bottom screen: look", "bottom-piece": "Bottom screen: piece", "bottom-move": "Bottom screen: move" }[(look.holds || [])[0]];
+    if (holds) { const kind = document.createElement("span"); kind.className = "muted"; kind.textContent = holds; a.append(kind); }
     li.append(a);
     list.append(li);
   }

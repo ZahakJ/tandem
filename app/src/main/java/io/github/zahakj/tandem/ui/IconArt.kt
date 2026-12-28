@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import io.github.zahakj.tandem.ui.setup.HomeTravel
+import io.github.zahakj.tandem.ui.setup.travels
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.FolderStyle
@@ -213,6 +215,45 @@ object Images {
         android.os.Handler(android.os.Looper.getMainLooper()).post { stamps[file.path] = stampOf(file.path) + 1 }
     }
 
+    /**
+     * The same pictures are at other paths now ([to], by the old ones): what is known of each and what is in memory
+     * counts there too, so a picture on the screen stays where it is instead of going and coming back.
+     */
+    fun moved(to: Map<String, String>) {
+        ArtPick.moved(to)
+        val cache = runCatching { app?.let { coil.Coil.imageLoader(it).memoryCache } }.getOrNull() ?: return
+        val saves = HashMap<String, Int>()
+        for (key in cache.keys) {
+            val (before, path, after) = pathIn(key.key, to) ?: continue
+            val new = to.getValue(path)
+            val was = stampOf(path)
+            // Saved over a different number of times: a count neither has had yet.
+            val now = saves.getOrPut(new) { if (was == stampOf(new)) was else maxOf(was, stampOf(new)) + 1 }
+            val said = STAMP.find(after) ?: continue
+            if (said.groupValues[2] != "$was") continue
+            val tail = after.replaceRange(said.groups[2]!!.range, "$now")
+            cache[key]?.let { cache[coil.memory.MemoryCache.Key(before + new + tail, key.extras)] = it }
+        }
+        saves.filter { stampOf(it.key) != it.value }.takeIf { it.isNotEmpty() }?.let(stamps::putAll)
+    }
+
+    /** The save count in what follows the path in a key: "#2", "@2", ":600x900#2", ":2:small". */
+    private val STAMP = Regex("""([#@:])(\d+)(?::small)?$""")
+    private val KINDS = listOf("sized:", "cover:", "blur:", "framed:", "")
+
+    /** [key] as what comes before the one of [paths] in it, that path, and what comes after; null when it names none. */
+    internal fun pathIn(key: String, paths: Map<String, *>): Triple<String, String, String>? {
+        val before = KINDS.first(key::startsWith)
+        var end = key.length
+        while (end > before.length) {
+            end = key.lastIndexOfAny(charArrayOf('#', '@', ':'), end - 1)
+            if (end <= before.length) return null
+            val path = key.substring(before.length, end)
+            if (path in paths) return Triple(before, path, key.substring(end))
+        }
+        return null
+    }
+
     private fun sizedKeys(path: String) = "sized:$path#"
 
     /** What [sizedRequest] keeps the picture at [path] under: another key once a new picture is saved there. */
@@ -236,7 +277,7 @@ object Images {
                         (result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { io.github.zahakj.tandem.MemoryRest.picture(it.allocationByteCount.toLong()) }
                     }
                 })
-                .components { add(OfflineImages); add(coil.decode.VideoFrameDecoder.Factory()) }
+                .components { add(OfflineImages); add(io.github.zahakj.tandem.data.CardLeaving.Pictures); add(coil.decode.VideoFrameDecoder.Factory()) }
                 .build()
         }
     }
@@ -271,12 +312,24 @@ fun sizedRequest(ctx: android.content.Context, file: File, px: Int): ImageReques
  */
 @Composable
 fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f) {
-    Box(modifier.fillMaxSize()) {
+    // While the first setup tries layouts, a tile that is on both travels between them.
+    val mark = if (!HomeTravel.watching) Modifier else when (art) {
+        is TileArt.Drawn -> Modifier.travels("s:${art.platformId}")
+        is TileArt.Machine -> Modifier.travels("s:${art.platformId}")
+        is TileArt.GameBox -> Modifier.travels("g:${art.game.key}", game = true)
+        is TileArt.Tandem -> Modifier.travels("t:${art.icon}")
+        is TileArt.App -> Modifier.travels("a:${art.pkg}")
+        else -> Modifier
+    }
+    Box(modifier.then(mark).fillMaxSize()) {
         when (art) {
-            is TileArt.Picture -> AsyncImage(
-                rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                onLoading = { ArtLoads.begin() }, onSuccess = { ArtLoads.end() }, onError = { ArtLoads.end() },
-            )
+            is TileArt.Picture -> {
+                val load = rememberArtLoad()
+                AsyncImage(
+                    rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    onLoading = { load.begin() }, onSuccess = { load.end() }, onError = { load.end() },
+                )
+            }
             is TileArt.Monogram -> Monogram(art.text, art.color, size)
             is TileArt.Drawn -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 DrawnIcon(art.label, Devices.of(art.platformId), Palette.forName(art.platformId), minOf(maxWidth, maxHeight), system = art.platformId, subject = art.subject)

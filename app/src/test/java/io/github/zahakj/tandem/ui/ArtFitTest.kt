@@ -94,4 +94,16 @@ class ArtFitTest {
         assertEquals(-1, pick(Triple(key, 0, 0)))
         assertEquals(-1, pick())
     }
+
+    @Test fun aSlimWindowShowsWhatIsWorthSeeing() {
+        // As wide as the picture: the middle needs nothing, a subject at the right edge needs all the room to the left.
+        assertEquals(0f, ArtFit.slide(1.8f, 1.8f, 0.6f, 0f, 0f), 0.001f)
+        assertEquals(-1f, ArtFit.slide(1.8f, 1.8f, 0.6f, 0f, 1f), 0.001f)
+        assertEquals(1f, ArtFit.slide(1.8f, 1.8f, 0.6f, 0f, -1f), 0.001f)
+        // A banner twice as wide, already cropped to its right end: the same end again.
+        assertEquals(-1f, ArtFit.slide(3.6f, 1.8f, 0.6f, 1f, 1f), 0.001f)
+        // Taller than the window: nothing beyond its sides, so nothing to slide for.
+        assertEquals(0f, ArtFit.slide(0.7f, 1.8f, 0.6f, 0f, 0f), 0.001f)
+        assertEquals(0f, ArtFit.slide(1.8f, 1.8f, 1f, 0f, 1f), 0.001f)
+    }
 }

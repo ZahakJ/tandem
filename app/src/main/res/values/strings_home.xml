@@ -269,7 +269,6 @@
     <string name="home_spotlight_hint_resume">Resume</string>
     <string name="home_spotlight_hint_play">Play</string>
     <string name="home_spotlight_hint_open">Open</string>
-    <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Less</string>
     <string name="home_spotlight_hint_more">More</string>
     <string name="home_story_read">Read more</string>
@@ -367,7 +366,6 @@
     </plurals>
     <string name="home_favourite_needs_game">Highlight a game to favorite it</string>
     <!-- Surprise me: a game picked at random, %1$s is its name. -->
-    <string name="home_surprise">How about %1$s?</string>
 
     <!-- The top bar's path to the page that is open, its parts joined with › . Each is one page's name. -->
     <string name="home_crumb_games">Games</string>
@@ -387,20 +385,6 @@
     <string name="home_crumb_manual">Manual</string>
     <string name="home_splash_gathering">Gathering your games…</string>
 
-    <!-- The first-run setup screen. Pip is the mascot's name. -->
-    <string name="home_setup_hi">Hi, I\'m Pip!</string>
-    <string name="home_setup_lets_find">Let\'s find your games.</string>
-    <!-- Steps: a number or a symbol is shown before each title. -->
-    <string name="home_setup_files">Read your games</string>
-    <string name="home_setup_files_detail">Allow access to all files, so I can look through your games and their artwork.</string>
-    <string name="home_setup_tree">Pick your games folder</string>
-    <!-- "Use this folder" is the button in Android's folder picker: write it as Android does in your language. -->
-    <string name="home_setup_tree_detail">Pick the folder your games are in, laid out any way, and tap \"Use this folder\". ROMs works too. Some emulators only open games shared this way.</string>
-    <string name="home_setup_step_one_first">Step 1 first, then this one</string>
-    <string name="home_setup_shizuku">Resume games (optional)</string>
-    <string name="home_setup_shizuku_detail">Allow me in Shizuku, so I can bring a game back right where you left it.</string>
-    <string name="home_setup_done">Done ✓</string>
-    <string name="home_setup_todo">Set up</string>
 
     <!-- The dock (a row of apps on some home layouts) and opening apps. Keep the star. -->
     <string name="home_dock_removed">Removed from the dock</string>
@@ -468,12 +452,25 @@
     </plurals>
     <string name="home_play_dock_help">Pick which apps sit on the dock and in what order.</string>
     <string name="home_play_screensaver">Screensaver</string>
-    <string name="home_play_screensaver_help">Choose when the screensaver starts.</string>
+    <string name="home_play_screensaver_help">Uses some battery while it plays.</string>
     <!-- A screensaver option: it starts after this many minutes without a button press. -->
     <plurals name="home_play_screensaver_after">
         <item quantity="one">After %1$d min</item>
         <item quantity="other">After %1$d min</item>
     </plurals>
+    <!-- Settings › Playing › Screensaver: which one, by name. "Starts" is followed by "After 2 min". -->
+    <string name="home_saver_page_help">What your screens show when nobody plays.</string>
+    <string name="home_saver_style">Style</string>
+    <string name="home_saver_covers">Drifting covers</string>
+    <string name="home_saver_art">Big art</string>
+    <string name="home_saver_lake">Lantern lake</string>
+    <string name="home_saver_wall">Cover wall</string>
+    <string name="home_saver_clock">Clock</string>
+    <string name="home_saver_shuffle">Shuffle</string>
+    <string name="home_saver_dark">Dark screen</string>
+    <string name="home_saver_starts">Starts</string>
+    <!-- When the screensaver stops and the screen goes dark: "Goes dark, After 10 min". -->
+    <string name="home_saver_ends">Goes dark</string>
     <string name="home_play_freeze">Pause in sleep</string>
     <string name="home_play_needs_root">Needs root Shizuku</string>
     <string name="home_play_freeze_help">Pause open games while the screen is off.</string>

@@ -78,6 +78,8 @@ class OtherHandheldsTest {
             SettingsPlan.pages.values.flatten().flatMap { it.main }.map { it.label }.filter { SettingsPlan.offered(it, oneScreen, second, single) }.toSet()
         val all = rows(oneScreen = false, second = true, single = false)
         assertTrue(all.containsAll(SettingsPlan.twoScreens + "Single screen"))
+        // The bottom screen during a game is chosen on Screens, and only with such a screen.
+        assertTrue("In game" in SettingsPlan.twoScreens && "In game" in all)
         assertEquals(all - SettingsPlan.twoScreens - "Single screen", rows(oneScreen = true, second = false, single = false))
         // A display that takes only apps: where they start is still a question.
         assertEquals(all - SettingsPlan.twoScreens + SettingsPlan.startsOn, rows(oneScreen = true, second = true, single = false))

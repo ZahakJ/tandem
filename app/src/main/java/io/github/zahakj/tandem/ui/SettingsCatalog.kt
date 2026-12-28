@@ -23,6 +23,7 @@ import io.github.zahakj.tandem.data.ControllerStore
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
+import kotlinx.coroutines.flow.collectLatest
 
 /*
  * How Settings is organised.
@@ -145,8 +146,8 @@ object SettingsPlan {
     /** Rows that do nothing while only the top screen is in use (Single screen, or a handheld with one). */
     val twoScreens = setOf(
         "Swap screens", "Apps open on", "Hold Back to move", "Other screen", "Style", "Bottom screen when idle",
-        "Bottom screen while playing", "Off after", "Companion apps", "Name card", "Frame rate while playing",
-        "Middle button opens", "Monitor screen", "X button", "Corner hints", "controls/deck",
+        "Bottom screen while playing", "In game", "Off after", "Companion apps", "Name card", "Frame rate while playing",
+        "Middle button opens", "Monitor screen", "X button", "controls/deck",
         // Captures are taken from beside the game, on the other screen.
         "Voice in clips", "Capture notice", "screens/companion",
     )
@@ -192,6 +193,7 @@ object SettingsPlan {
         Sub("library/esde", "library", "ES-DE", R.string.settings_sub_esde, Glyph.FileIn, R.string.settings_sub_esde_help),
         Sub("library/gamenative", "library", "GameNative", R.string.settings_sub_gamenative, Glyph.Monitor, R.string.settings_sub_gamenative_help),
         Sub("play/perf", "play", "Performance & sleep", R.string.settings_sub_perf, Glyph.MoonBolt, R.string.settings_sub_perf_help),
+        Sub("play/saver", "play", "Screensaver", R.string.home_play_screensaver, Glyph.Screensaver, R.string.home_saver_page_help),
         Sub("screens/companion", "screens", "Companion & captures", R.string.settings_sub_companion, Glyph.Pip, R.string.settings_sub_companion_help),
         Sub("screens/monitor", "screens", "Tandem Monitor", R.string.monitor_title, Glyph.Monitor, R.string.monitor_sub_help),
         Sub("play/privacy", "tandem", "Privacy & hidden", R.string.settings_sub_privacy, Glyph.Shield, R.string.settings_sub_privacy_help),
@@ -228,8 +230,7 @@ object SettingsPlan {
         "controls" to listOf(
             Group(
                 "Buttons", R.string.settings_group_buttons,
-                p("Controls", "Swap A and B", "Swap X and Y", "Feel each move") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Button prompts", "Button hints") +
-                    p("Layout", "Corner hints"),
+                p("Controls", "Swap A and B", "Swap X and Y", "Feel each move") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Button prompts", "Button hints"),
                 // Replaced with the live bindings when the page is built (buttonsNote).
                 note = R.string.settings_group_buttons_note,
             ),
@@ -241,7 +242,7 @@ object SettingsPlan {
                 p("Library", "Rescan games") + p("Game folders", "Game folders") + link("library/pc") + p("Systems & launching", "Systems and emulators", "Get emulators") + link("library/sort") +
                     p("Systems & launching", "Android apps") + p("Game folders", "Watch game folders") + link("library/droiddeck") + link("library/gamenative") + link("library/esde"),
             ),
-            Group("Artwork & accounts", R.string.settings_group_artwork_accounts, p("Artwork & details", "Scrape library", "Set up sources", "Pictures from games") + link("library/accounts") + p("Artwork & details", "Clear downloaded media")),
+            Group("Artwork & accounts", R.string.settings_group_artwork_accounts, p("Artwork & details", "Scrape library", "Set up sources", "Pictures from games") + link("library/accounts") + p("Artwork & details", "Save art to", "Move downloaded art", "Clear downloaded media")),
         ),
         "play" to listOf(
             Group(
@@ -249,7 +250,7 @@ object SettingsPlan {
                 link("play/perf") + link("controls/middle") + p("About", "Device access") + p("Home & play", "Close previous game", "Ask before closing a game", "Immersion mode") +
                     p("Systems & launching", "Launch animation"),
             ),
-            Group("Between games", R.string.settings_group_between, p("Home & play", "Screensaver") + p("This week", "Weekly picks", "Ideas at once", "Reset suggestions") + grid("Extras", "Flip through recent games")),
+            Group("Between games", R.string.settings_group_between, link("play/saver") + p("This week", "Weekly picks", "Play next layout", "Reset suggestions") + grid("Extras", "Flip through recent games")),
         ),
         "tandem" to listOf(
             Group(
@@ -257,10 +258,10 @@ object SettingsPlan {
                 link("play/updates") + link("play/privacy") + link("play/data"),
             ),
             Group("Language", R.string.settings_group_language, p("Language", "Language", "Calendar")),
-            Group("More", R.string.settings_group_more, p("About", "Handbook") + link("play/pass") + p("Home & play", "Use Tandem as the Home screen") + link("play/dev") + p("About", "Send a bug report")),
+            Group("More", R.string.settings_group_more, p("About", "Handbook") + link("play/pass") + p("Home & play", "Use Tandem as the Home screen") + p("About", "Run setup again") + link("play/dev") + p("About", "Send a bug report")),
         ),
         "screens/companion" to listOf(
-            Group("Companion & captures", R.string.settings_sub_companion, p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
+            Group("Companion & captures", R.string.settings_sub_companion, p("Screen off", "In game", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
         ),
         "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Name card"))),
         "controls/middle" to listOf(
@@ -284,6 +285,7 @@ object SettingsPlan {
         "library/sort" to listOf(Group("Sorting & discs", R.string.settings_sub_sort, p("Library", "Sort games by", "Favorites first", "Ignore The and A", "Make playlists"))),
         "library/esde" to listOf(Group("ES-DE", R.string.settings_sub_esde, p("Systems & launching", "Emulators from ES-DE", "Read ES-DE again"))),
         "library/gamenative" to listOf(Group("GameNative", R.string.settings_sub_gamenative, p("GameNative", "GameNative library", "Show GameNative games"))),
+        "play/saver" to listOf(Group("Screensaver", R.string.home_play_screensaver, p("Home & play", "Screensaver", "Screensaver style", "Screensaver starts", "Screensaver goes dark"))),
         "play/perf" to listOf(
             Group(
                 "Performance & sleep", R.string.settings_group_perf_sleep,
@@ -360,14 +362,14 @@ object SettingsPlan {
         "Continue ribbon" to Glyph.Ribbon, "Spotlight rail" to Glyph.Rail, "Spotlight backdrop" to Glyph.Backdrop,
         "Spotlight motion" to Glyph.Motion, "Stage holds" to Glyph.Stage, "Stage cover size" to Glyph.Resize,
         "Stage backdrop" to Glyph.Backdrop, "Home rows" to Glyph.Rows, "System tiles" to Glyph.Tiles, "Open folders" to Glyph.FolderOpen,
-        "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver,
+        "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver, "Screensaver style" to Glyph.Covers, "Screensaver starts" to Glyph.Clock, "Screensaver goes dark" to Glyph.Moon,
         "One row" to Glyph.Rows, "Chosen icon" to Glyph.Highlight, "Chosen icon size" to Glyph.Resize, "Icons beside it" to Glyph.Layers, "Row spacing" to Glyph.Spacing,
-        "Row name" to Glyph.Text, "Row facts" to Glyph.Tag, "Under the row" to Glyph.Covers, "Row covers" to Glyph.CardShape, "Art behind the row" to Glyph.Image,
+        "Row name" to Glyph.Text, "Row facts" to Glyph.Tag, "Name position" to Glyph.Layers, "Above the icons" to Glyph.DockTop, "Below the icons" to Glyph.Covers, "Row covers" to Glyph.CardShape, "Art behind the row" to Glyph.Image,
         "Color on the grid's screen" to Glyph.TopScreen, "Color on the other screen" to Glyph.BottomScreen, "Beside one row" to Glyph.BottomDetails,
         "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
         "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
         "Games view" to Glyph.Views, "Systems open on" to Glyph.Home, "Continue row" to Glyph.History, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
-        "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Ideas at once" to Glyph.Covers, "Reset suggestions" to Glyph.Undo,
+        "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Play next layout" to Glyph.Covers, "Reset suggestions" to Glyph.Undo,
         "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle, "Bar buttons" to Glyph.Drop, "Bar icons" to Glyph.Checklist,
         "Zoom hint" to Glyph.Zoom, "Game counts" to Glyph.Dots9, "X and Y buttons" to Glyph.Buttons,
         "Auto-hide dock" to Glyph.EyeOff, "Customize widgets" to Glyph.Widgets, "Widgets on the home screen" to Glyph.Home,
@@ -375,7 +377,7 @@ object SettingsPlan {
         // Two screens
         "Single screen" to Glyph.OneScreen, "Swap screens" to Glyph.Swap, "Apps open on" to Glyph.OpenOn,
         "Hold Back to move" to Glyph.HoldButton, "Auto-rotate" to Glyph.Rotate, "Other screen" to Glyph.BottomDetails,
-        "Style" to Glyph.BottomDetails, "Bottom screen when idle" to Glyph.BottomWidgets, "Bottom screen while playing" to Glyph.BottomOff,
+        "Style" to Glyph.BottomDetails, "Bottom screen when idle" to Glyph.BottomWidgets, "Bottom screen while playing" to Glyph.BottomOff, "In game" to Glyph.GamepadSpark,
         "Off after" to Glyph.Timer, "Voice in clips" to Glyph.Mic, "Companion apps" to Glyph.Grid, "Capture notice" to Glyph.Image,
         "Video snaps" to Glyph.Video, "Moving art" to Glyph.Pan, "Logo size" to Glyph.TextSize, "Name card" to Glyph.WideCard,
         // Sound & music
@@ -385,7 +387,7 @@ object SettingsPlan {
         "Game soundbites" to Glyph.Play, "Soundbite volume" to Glyph.Speaker,
         // Controls
         "Button prompts" to Glyph.Buttons, "Button hints" to Glyph.Menu, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
-        "Rebind buttons" to Glyph.Rebind, "Feel each move" to Glyph.Vibrate, "Corner hints" to Glyph.CornerHint,
+        "Rebind buttons" to Glyph.Rebind, "Feel each move" to Glyph.Vibrate,
         "Controller in games" to Glyph.Plug, "Always use a connected pad" to Glyph.Link,
         "Controller Home button" to Glyph.HomeButton, "Hold the Home button" to Glyph.HoldButton,
         "Trackpad sensitivity" to Glyph.Trackpad, "Default layout" to Glyph.Keyboard, "Key sounds" to Glyph.Volume, "Key haptics" to Glyph.Vibrate,
@@ -395,7 +397,7 @@ object SettingsPlan {
         "PC games in the library" to Glyph.Cloud, "Find covers" to Glyph.Image, "Save games to" to Glyph.FileIn, "Saves on your PC" to Glyph.Save, "Disconnect your PC" to Glyph.Unlink,
         "Game folders" to Glyph.Folder, "Rescan games" to Glyph.Refresh, "Watch game folders" to Glyph.Eye,
         "Systems and emulators" to Glyph.Handheld, "Get emulators" to Glyph.Plus, "Emulators from ES-DE" to Glyph.FileIn, "Read ES-DE again" to Glyph.Refresh, "Android apps" to Glyph.Robot, "Scrape library" to Glyph.FetchArt,
-        "Set up sources" to Glyph.Sources, "Pictures from games" to Glyph.Image, "Clear downloaded media" to Glyph.Trash,
+        "Set up sources" to Glyph.Sources, "Pictures from games" to Glyph.Image, "Save art to" to Glyph.Drive, "Move downloaded art" to Glyph.Swap, "Clear downloaded media" to Glyph.Trash,
         "Account" to Glyph.Trophy, "Show achievements" to Glyph.Medal, "Look up games again" to Glyph.Search,
         "RetroAchievements/Sign out" to Glyph.SignOut,
         "Steam Web API key" to Glyph.Key, "Steam account" to Glyph.Person, "Look up achievements" to Glyph.Refresh,
@@ -416,7 +418,7 @@ object SettingsPlan {
         "Back up" to Glyph.Save, "Restore" to Glyph.Restore, "Import my Cocoon setup" to Glyph.Download, "Undo Cocoon import" to Glyph.Undo,
         "Import details" to Glyph.FileIn, "Export play stats" to Glyph.Export,
         "Updates" to Glyph.Update, "About Tandem" to Glyph.Info, "What's new" to Glyph.Gift, "Show what's new" to Glyph.Megaphone,
-        "Check automatically" to Glyph.Refresh, "Send a bug report" to Glyph.Bug,
+        "Check automatically" to Glyph.Refresh, "Send a bug report" to Glyph.Bug, "Run setup again" to Glyph.Restore,
         "Frame timing overlay" to Glyph.Chart, "Tour every theme" to Glyph.Theme, "Handbook" to Glyph.Handbook,
         "Bump" to Glyph.Bump, "Bump while playing" to Glyph.GamepadSpark, "Edit Me" to Glyph.FacePencil, "What others see" to Glyph.CardEye,
         "Open the Plaza" to Glyph.Fountain, "Blocked people" to Glyph.PersonOff, "Clear Plaza" to Glyph.Trash, "Bump ID" to Glyph.Fingerprint,
@@ -465,7 +467,6 @@ private val Synonyms = mapOf(
     "X button" to "swap search screens",
     "Clock" to "time 24 hour",
     "Battery" to "percentage percent charge charging power icon",
-    "Corner hints" to "game switcher quick settings hold select start",
 )
 
 /** The words people type for these rows, in the language in use: not in their names. */
@@ -589,6 +590,7 @@ private fun subSummary(id: String, rows: List<SettingRow>): String {
             "Discord ✓".takeIf { DiscordPresence.available && DiscordPresence.linked },
         ).joinParts().ifEmpty { Tx.s(R.string.settings_sub_accounts_none) }
         "library/pc" -> pcGamesSummary()
+        "play/saver" -> value("Screensaver style") ?: Tx.s(R.string.common_off)
         "library/droiddeck" -> row("DroidDeck library")?.value
         "library/esde" -> row("Emulators from ES-DE")?.value
         "library/gamenative" -> row("GameNative library")?.value
@@ -621,17 +623,58 @@ object StudioCatalog {
 /**
  * Builds the catalog for [SharedCatalog] in a scope of its own, so it is built again only when something it reads
  * changes: [SettingsScreen] recomposing for its own reasons (its focus, a page opening over it) then hands the open page
- * the same catalog, and the page doesn't recompose. Written while composing, before the screen reads it. A zoom of the
- * grid changes a setting too: the catalog waits until the tiles are at rest, so it takes no time from their first frame.
+ * the same catalog, and the page doesn't recompose. Written while composing, before the screen reads it.
+ *
+ * It takes about 30 ms and is composed while Settings is closed too. So the one change that comes in the middle of a movement,
+ * the grid's zoom, reaches it only at rest ([RestedLook]). The rows themselves are never left out for it: they would forget
+ * what they loaded, load it again once back, and by that ask for the next build, for as long as the device lies there.
  */
 @Composable
 fun CatalogSource() {
-    val zooms = IconGrid.zooms
-    var built by remember { androidx.compose.runtime.mutableIntStateOf(zooms) }
-    if (built == zooms || SharedCatalog.latest == null) SharedCatalog.latest = settingsCatalog()
-    if (built != zooms) androidx.compose.runtime.LaunchedEffect(zooms) { kotlinx.coroutines.delay(700); built = zooms }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SharedCatalog.latest = null } }
+    SharedCatalog.latest = settingsCatalog()
+    androidx.compose.runtime.LaunchedEffect(Unit) { RestedLook.follow() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SharedCatalog.latest = null; RestedLook.live() } }
 }
+
+/**
+ * The look for what closed Settings keeps composed: every change at once, except how many icons the grid shows, which follows
+ * when nobody has pressed anything for a moment, or as soon as Settings (or the search) opens.
+ */
+internal object RestedLook {
+    /** [shown]: the rows the grid shows where they are left to it (rows 0). They change as it is zoomed too. */
+    private data class Zoom(val rows: Int, val shown: Int, val below: Int, val across: Int)
+    private fun zoomOf(l: io.github.zahakj.tandem.data.Look) = Zoom(l.gridRows, if (l.gridRows > 0) 0 else GridScale.shown, l.gridRowsBelow, l.gridAcross)
+    /** Null: nothing rests, the look as it is (Settings isn't composed, as while the Studio is open). */
+    private var rested by androidx.compose.runtime.mutableStateOf<Zoom?>(null)
+
+    private val state = androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+        val now = Store.allSettings.look
+        val z = rested
+        if (z == null || wanted()) now else now.copy(gridRows = z.rows, gridRowsBelow = z.below, gridAcross = z.across)
+    }
+    val look: io.github.zahakj.tandem.data.Look get() = state.value
+
+    private val shown = androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+        val z = rested
+        if (z == null || z.rows > 0 || wanted()) GridScale.shown else z.shown
+    }
+
+    /** [look] with the rows there are where they are left to the grid, for the scale to say where it stands. */
+    fun counted(look: io.github.zahakj.tandem.data.Look): io.github.zahakj.tandem.data.Look =
+        if (look.gridRows > 0 || GridScale.vertical(look) || IconGrid.onBottom) look else look.copy(gridRows = shown.value)
+
+    suspend fun follow() = androidx.compose.runtime.snapshotFlow { zoomOf(Store.allSettings.look) }.collectLatest { z ->
+        if (rested != null) do kotlinx.coroutines.delay(REST_MS) while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last < REST_MS)
+        rested = z
+    }
+
+    fun live() { rested = null }
+
+    private const val REST_MS = 1500L
+}
+
+/** Whether something on a screen shows the catalog: Settings, one of its pages, or the search over them. */
+private fun wanted(): Boolean = Nav.route is Route.SettingsPage || Nav.route == Route.Settings || SettingsSearch.open
 
 /** [settingsCatalog], from the first Settings screen when it is composed ([SharedCatalog]). */
 @Composable

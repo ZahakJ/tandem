@@ -250,7 +250,7 @@ private fun bytes(ctx: Context, b: Long): String = Tx.size(b)
 
 /** Minutes as "0m", "45m", "2h" or "2h 5m". */
 internal fun hm(minutes: Long): String =
-    if (minutes < 1) Tx.p(R.plurals.menus_time_short_minutes, 0) else formatPlayTime(minutes * 60)
+    if (minutes < 1) Tx.p(R.plurals.menus_time_long_minutes, 0) else formatPlayLong(minutes * 60)
 
 /** Play time for widgets: "0m", "under 1m", "45m", "2h 5m". */
 private fun shortPlay(seconds: Long): String = when {
@@ -406,7 +406,7 @@ private fun EmptyNote(icon: String, title: String, detail: String?, color: Color
 @Composable
 private fun Chip(text: String, color: Color, selected: Boolean, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(50))
+        modifier.clip(ButtonShape)
             .background(if (selected) color else color.copy(alpha = 0.18f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
@@ -890,7 +890,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                 // The art fades into the card's own tint where the name sits (a mask, not a dark band), and the name
                 // carries a soft shadow.
                 Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(game) }
-                if (w >= 96.dp) Pill(Tx.s(R.string.widgets_np_running), Palette.Mint, Modifier.align(Alignment.TopStart).padding(6.dp).darkChip())
+                if (w >= 96.dp) Pill(Tx.s(R.string.widgets_np_running), Palette.Mint, Modifier.align(Alignment.TopStart).padding(6.dp).darkChip(MarkShape))
                 // The name only where it fits whole words; on the smallest cells the art says it.
                 if (w >= 64.dp && h >= 44.dp) ShrinkText(game.title, MaterialTheme.typography.labelLarge.forNames().onArtInk(), Modifier.align(Alignment.BottomStart).padding(pad), maxLines = 2, minScale = 0.8f)
                 return@WidgetCard
@@ -1040,7 +1040,7 @@ private fun GameStrip(
                                             if (it.done) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(Palette.Mint, Palette.NightDeep, 0.7f).copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
                                                 Text("✓", style = MaterialTheme.typography.headlineSmall, color = Palette.Mint)
                                             }
-                                            if (tile >= 60.dp) it.badge?.let { b -> Pill(b, Palette.Sky, Modifier.align(Alignment.BottomStart).padding(3.dp).darkChip()) }
+                                            if (tile >= 60.dp) it.badge?.let { b -> Pill(b, Palette.Sky, Modifier.align(Alignment.BottomStart).padding(3.dp).darkChip(MarkShape)) }
                                         }
                                     } else {
                                         Box(
@@ -1075,7 +1075,7 @@ private fun StripArt(it: StripItem) {
 private fun UpNextWidget(s: WidgetScope, m: Modifier) {
     val ctx = LocalContext.current
     val hidePlayed = s.opt("played") == "hide"
-    val entries = io.github.zahakj.tandem.data.WidgetStore.config.upNext
+    val entries = io.github.zahakj.tandem.data.PlayNextStore.list
     val items = remember(entries, Store.meta, Libraries.all, Privacy.view, hidePlayed) {
         UpNext.shown().map { (e, g) -> StripItem("${e.key}|${e.note}|${e.added}", g, g?.title ?: e.note.orEmpty(), UpNext.played(e, g)) }
             .filter { !(hidePlayed && it.done) }

@@ -178,7 +178,7 @@ private fun Caption(label: String, inUse: Boolean, color: Color, modifier: Modif
         ShrinkText(label, MaterialTheme.typography.titleSmall, Modifier.weight(1f, fill = false), maxLines = 1, minScale = 0.6f, color = if (inUse) color else Palette.Text)
         if (inUse) {
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.clip(RoundedCornerShape(50)).background(color).padding(horizontal = 7.dp, vertical = 1.dp)) {
+            Box(Modifier.clip(MarkShape).background(color).padding(horizontal = 7.dp, vertical = 1.dp)) {
                 Text(Tx.s(R.string.settings_showcase_in_use), style = MaterialTheme.typography.labelMedium, color = Palette.OnAccent, maxLines = 1)
             }
         }

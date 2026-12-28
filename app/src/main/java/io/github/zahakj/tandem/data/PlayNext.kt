@@ -5,58 +5,79 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /*
- * Play next: a short line of ideas for what to play now, one at a time, each with a reason. Worked out on the device
- * from what Tandem already knows; pure Kotlin, no Android and no network. The page (PlayNextUi.kt) only draws what
- * comes out of here, whichever way it draws it.
+ * Play next: what to play now, for each length of time there is. Worked out on the device from what Tandem already
+ * knows; pure Kotlin, no Android and no network. The page (PlayNextUi.kt) only draws what comes out of here.
  *
+ * - Every length has a line of ideas of its own, and no game is in two of them: another length is another game.
+ * - A game is said to fit a length only on proof ([PlayNext.fit]): its own sittings, or a known length and how far in.
+ *   One proven not to fit is offered for it only when nothing else is left, the nearest first, and it says how long it
+ *   is instead ([PlaySay.Closest]). Without proof its genre, system and story only move it up or down,
+ *   and the page says that the length is not known.
  * - A reason is only ever built from the facts that prove it: no average without three sittings, no "left" without
  *   a known length, no "days ago" without a last play. With nothing to say, less is said.
- * - The time chosen decides by a game's own sittings; without them by the length of its story, and by its genre and
- *   system. Those two are a guess: they move a game up or down and are never said.
- * - Each time leads with a game of its own, while the library has another that suits it.
- * - Two ideas in a row never lead with the same kind of reason while another is left.
- * - A game set aside with "Not now" stays away for a few days. Hidden games never take part.
+ * - A game on your list is on your list, and never among the ideas as well. A game set aside with "Not now" stays away for a few days.
+ *   Hidden games never take part.
  */
 
-/** How long there is to play: any time, about twenty minutes, an hour or two, the whole evening. */
-enum class PlaySpan(val id: String) {
-    Any("any"), Short("short"), Hours("hours"), Evening("evening");
+/**
+ * A length of time to play. [sittings]: seconds of an average sitting that prove a game fits it. [story]: seconds left
+ * of a main story that prove it can be finished in it; less than that is over too soon to fill it.
+ */
+enum class PlaySpan(val id: String, val sittings: IntRange, val story: IntRange) {
+    Any("any", IntRange.EMPTY, IntRange.EMPTY),
+    Short("short", 1..25 * 60, 1..30 * 60), Hours("hours", 25 * 60 + 1..2 * 3600, 30 * 60 + 1..2 * 3600), Evening("evening", 90 * 60..24 * 3600, 90 * 60..5 * 3600),
+    Ten("ten", 1..15 * 60, 1..15 * 60), Half("half", 15 * 60 + 1..40 * 60, 15 * 60 + 1..40 * 60), Hour("hour", 40 * 60 + 1..90 * 60, 40 * 60 + 1..75 * 60);
 
     companion object {
         fun of(id: String?): PlaySpan = entries.firstOrNull { it.id == id } ?: Any
     }
 }
 
-/** What an idea is: a game to carry on with, one never started, or one that is soon finished. */
-enum class PlayKind(val id: String) {
-    Carry("carry"), Fresh("fresh"), Quick("quick");
+/** The three lengths asked for. */
+enum class PlayLengths(val id: String, val spans: List<PlaySpan>) {
+    Evening("evening", listOf(PlaySpan.Short, PlaySpan.Hours, PlaySpan.Evening)), Short("short", listOf(PlaySpan.Ten, PlaySpan.Half, PlaySpan.Hour));
 
     companion object {
-        fun of(id: String?): PlayKind? = entries.firstOrNull { it.id == id }
+        fun of(id: String?): PlayLengths = entries.firstOrNull { it.id == id } ?: Evening
     }
 }
+
+/** Which games may be suggested. Your list is yours: it shows whatever this says. */
+enum class PlayFrom(val id: String) {
+    All("all"), Started("started"), Fresh("fresh");
+
+    companion object {
+        fun of(id: String?): PlayFrom = entries.firstOrNull { it.id == id } ?: All
+    }
+}
+
+/** What a game is to you: one to carry on with, one nearly done, one never started, one finished (only on your list). */
+enum class PlayKind { Carry, Near, Fresh, Done }
+
+/** Whether a game fits a length: proven, proven not to, or nothing to prove it by. */
+enum class PlayFit { Yes, No, Unknown }
 
 /** A game as Play next sees it: the board's game and how many times it was started here ([plays]). */
 data class PlayGame(val game: WeekGame, val plays: Int = 0) {
     val started: Boolean get() = game.playSeconds > 0 || plays > 0 || game.lastPlayed > 0
     /** Seconds of an average sitting; 0 until [PlayNext.SITTINGS] sittings have been counted. */
     val sitting: Int = if (plays >= PlayNext.SITTINGS && game.playSeconds > 0) (game.playSeconds / plays).toInt() else 0
+    /** Seconds of the main story still to play; 0 when its length isn't known or there is nothing left to speak of. */
+    val left: Int = if (game.ttbMain > 0 && game.gameStatus != GameStatus.Endless) (game.ttbMain - game.playSeconds).coerceAtLeast(0).toInt().let { if (it >= PlayNext.LEFT_LEAST) it else 0 } else 0
 }
 
-/** One half of a reason: values only, worded by the page in the language of the moment. */
+/** One reason: values only, worded by the page in the language of the moment. */
 sealed interface PlaySay {
     /** Last played [days] calendar days ago (0: today). */
     data class Last(val days: Int) : PlaySay
     /** Started here, with no record of when. */
     data object Begun : PlaySay
-    /** About [seconds] of the main story left, by the game's stored length. */
-    data class Left(val seconds: Int) : PlaySay
+    /** About [seconds] of the main story's [whole] left, by the game's stored length. */
+    data class Left(val seconds: Int, val whole: Int) : PlaySay
     /** A sitting with this game runs about [seconds], over at least [PlayNext.SITTINGS] of them. */
     data class Sittings(val seconds: Int) : PlaySay
     /** [left] trophies short of all of them. */
     data class Trophies(val left: Int) : PlaySay
-    /** On your own list. */
-    data object Queued : PlaySay
     /** Never started. */
     data object Unstarted : PlaySay
     /** Same series as [finished], which was finished. */
@@ -69,33 +90,59 @@ sealed interface PlaySay {
     data class Waiting(val since: Long) : PlaySay
     /** The main story is about [seconds] long in all. */
     data class Whole(val seconds: Int) : PlaySay
+    /** Fits no better than this, and nothing else does: about [seconds], [aTime] for a sitting or else for what is left of its story. */
+    data class Closest(val seconds: Int, val aTime: Boolean) : PlaySay
+    /** Finished. */
+    data object Finished : PlaySay
 }
 
 /**
- * An idea: the game, what kind of idea it is and up to two things to say about it. [fits]: the chosen time is proven
- * to fit by the game's own sittings. [played] and [whole] (seconds) are both set only when a length is known and not
- * yet reached, for the line that shows how far along it is.
+ * An idea: the game, what it is to you and up to two reasons, the more particular first ("Never started" before what
+ * goes with it). [fits] and [misses]: the lengths it is proven to fit and proven not to. [known]: there is something to
+ * go by at all. [off]: for the lengths it misses, by how many seconds. [played] and [whole] (seconds) are both set only when a length is known and not yet reached.
  */
-data class PlayIdea(val key: String, val kind: PlayKind, val says: List<PlaySay>, val fits: Boolean = false, val played: Long = 0, val whole: Int = 0) {
-    /** What the reason leads with: the more particular of its halves. */
-    val lead: PlaySay? get() = says.lastOrNull()
+data class PlayIdea(
+    val key: String, val kind: PlayKind, val says: List<PlaySay>, val fits: Set<PlaySpan> = emptySet(), val misses: Set<PlaySpan> = emptySet(),
+    val known: Boolean = false, val played: Long = 0, val whole: Int = 0, val off: Map<PlaySpan, Int> = emptyMap(),
+) {
+    fun fit(span: PlaySpan): PlayFit = if (span in fits) PlayFit.Yes else if (span in misses) PlayFit.No else PlayFit.Unknown
+    /** The reason that tells this idea from the next. */
+    val lead: PlaySay? get() = says.firstOrNull { it != PlaySay.Unstarted && it !is PlaySay.Last } ?: says.firstOrNull()
 }
 
-/** What to say beside, or instead of, the ideas. */
+/** Why a length (or the whole page) has no idea. */
 enum class PlayNote {
     /** No game in the library (that may be shown). */
     NoGames,
-    /** Games, but none played yet: the ideas are places to start. */
-    NoHistory,
-    /** The chosen time and kind leave nothing. */
+    /** Every game left is proven not to fit this length, or the choices leave none. */
     NothingFits,
+    /** The other lengths have the games there are. */
+    NoMore,
+    /** Every game that could be one is on your list already. */
+    OnList,
     /** Every idea was set aside for now. */
     AllSetAside,
 }
 
-data class PlayIdeas(val ideas: List<PlayIdea>, val note: PlayNote? = null) {
+/**
+ * Everything Play next shows at once. [lines]: the ideas for each length, the first of them in its window; no game is
+ * in two. [any]: the best ideas whatever the length. [listed]: the games of your own list, by key. [notes]: why a
+ * length has none. [learning]: no game has been played often enough yet to know how long you play it.
+ */
+class PlayBoard(
+    val spans: List<PlaySpan>, val lines: Map<PlaySpan, List<PlayIdea>>, val any: List<PlayIdea>, val listed: Map<String, PlayIdea>,
+    private val notes: Map<PlaySpan, PlayNote>, val learning: Boolean,
+) {
+    fun line(span: PlaySpan): List<PlayIdea> = if (span == PlaySpan.Any) any else lines[span].orEmpty()
+    fun lead(span: PlaySpan): PlayIdea? = line(span).firstOrNull()
+    fun note(span: PlaySpan): PlayNote? = notes[span]
+
+    /** The ideas under your list, for [span]: its own line first, then the others, and those that don't fit it last, the nearest first. Never a game on your list. */
+    fun ideas(span: PlaySpan): List<PlayIdea> =
+        (line(span) + any).distinctBy { it.key }.let { all -> if (span == PlaySpan.Any) all else all.sortedBy { it.off[span] ?: 0 } }
+
     companion object {
-        val Empty = PlayIdeas(emptyList(), PlayNote.NoGames)
+        val Empty = PlayBoard(PlayLengths.Evening.spans, emptyMap(), emptyList(), emptyMap(), (PlaySpan.entries).associateWith { PlayNote.NoGames }, true)
     }
 }
 
@@ -108,20 +155,13 @@ object PlayNext {
     const val SITTINGS = 3
     /** Days a game stays away after "Not now". */
     const val NOT_NOW_DAYS = 3
-    /** Ideas in a line. */
+    /** Ideas whatever the length, and for each length. */
     const val MOST = 12
-    /** A sitting this long or shorter is proven to fit twenty minutes; one longer than [SHORT_MISS] proven not to. */
-    const val SHORT_FIT = 25 * MINUTE
-    const val SHORT_MISS = 45 * MINUTE
-    /** A sitting from [HOURS_LEAST] to this is proven to fit an hour or two. */
-    const val HOURS_FIT = 2 * HOUR
-    const val HOURS_LEAST = 30 * MINUTE
-    /** A sitting this long or longer is proven to fill an evening. */
-    const val EVENING_LEAST = 90 * MINUTE
+    const val EACH = 5
     /** "Left" is said from this much; below it the game is as good as done. */
     const val LEFT_LEAST = 20 * MINUTE
-    /** Quick to finish: this much of the main story, whole or left. */
-    const val QUICK_MOST = 3 * HOUR
+    /** Nearly done: no more than this left, and at least half of it played. */
+    const val NEAR_MOST = 3 * HOUR
     /** "Trophies left" is said up to this many. */
     const val TROPHIES_NEAR = 5
     /** "Added" is said for this many days. */
@@ -142,37 +182,33 @@ object PlayNext {
 
     // ------------------------------------------------------------------------------------------- what suits a time
 
-    /** Whether [sitting], an average of at least [SITTINGS], proves that a game fits [span]. */
-    internal fun fits(sitting: Int, span: PlaySpan): Boolean = when (span) {
-        PlaySpan.Any -> false
-        PlaySpan.Short -> sitting in 1..SHORT_FIT
-        PlaySpan.Hours -> sitting in HOURS_LEAST..HOURS_FIT
-        PlaySpan.Evening -> sitting >= EVENING_LEAST
-    }
-
     /**
-     * How well a game suits [span], from -1 (badly) by way of 0 (nothing to go by) to 1. Its own sittings decide.
-     * Without them it is a guess: from [story], the seconds of its main story still to play (0: not known), and from
-     * its genre and system.
+     * Whether [p] fits [span], and how that is known. Its own sittings decide. Without them, what is left of its story:
+     * that can be finished in the time, or is over too soon for it; a longer story says nothing about one sitting.
      */
-    internal fun suits(p: PlayGame, story: Int, span: PlaySpan): Double = when {
-        span == PlaySpan.Any -> 0.0
-        p.sitting > 0 -> bySitting(p.sitting, span)
-        else -> (0.7 * byStory(story, span) + 0.5 * byKind(p.game, span)).coerceIn(-1.0, 1.0)
+    fun fit(p: PlayGame, span: PlaySpan): PlayFit = when {
+        span == PlaySpan.Any -> PlayFit.Unknown
+        p.sitting > 0 -> if (p.sitting in span.sittings) PlayFit.Yes else PlayFit.No
+        p.left <= 0 || p.left > span.story.last -> PlayFit.Unknown
+        p.left in span.story -> PlayFit.Yes
+        else -> PlayFit.No
     }
 
-    private fun bySitting(s: Int, span: PlaySpan): Double = when {
-        fits(s, span) -> 1.0
-        span == PlaySpan.Short -> if (s <= SHORT_MISS) 0.2 else -1.0
-        span == PlaySpan.Hours -> if (s < HOURS_LEAST) -0.3 else if (s <= 3 * HOUR) 0.1 else -0.6
-        else -> if (s >= SHORT_MISS) 0.2 else -0.7
+    /** By how many seconds [p], proven not to fit [span], misses it. */
+    private fun off(p: PlayGame, span: PlaySpan): Int {
+        val (long, fits) = if (p.sitting > 0) p.sitting to span.sittings else p.left to span.story
+        return if (long < fits.first) fits.first - long else (long - fits.last).coerceAtLeast(1)
     }
+
+    /** For a game with nothing proven: how well its genre, system and story suit [span], from -1 to 1. A guess, never said. */
+    internal fun suits(p: PlayGame, span: PlaySpan): Double =
+        if (span == PlaySpan.Any) 0.0 else (0.7 * byStory(p.left, span) + 0.5 * byKind(p.game, span)).coerceIn(-1.0, 1.0)
 
     private fun byStory(s: Int, span: PlaySpan): Double = when {
         s <= 0 -> 0.0
-        span == PlaySpan.Short -> if (s <= 30 * MINUTE) 1.0 else if (s <= HOUR) 0.4 else if (s <= 3 * HOUR) 0.0 else if (s <= 10 * HOUR) -0.3 else -0.8
-        span == PlaySpan.Hours -> if (s <= 2 * HOUR) 1.0 else if (s <= 3 * HOUR) 0.5 else if (s <= 10 * HOUR) 0.2 else -0.1
-        else -> if (s < HOUR) -0.8 else if (s <= 2 * HOUR) -0.2 else if (s <= 6 * HOUR) 0.8 else 0.5
+        span == PlaySpan.Short || span == PlaySpan.Ten || span == PlaySpan.Half -> if (s <= HOUR) 0.4 else if (s <= 3 * HOUR) 0.0 else if (s <= 10 * HOUR) -0.3 else -0.8
+        span == PlaySpan.Hours || span == PlaySpan.Hour -> if (s <= 3 * HOUR) 0.5 else if (s <= 10 * HOUR) 0.2 else -0.1
+        else -> if (s <= 6 * HOUR) 0.8 else 0.5
     }
 
     // Genre buckets (Genres.kt) that are mostly played in short goes, in those or for an hour or two, for an hour or two, and at length.
@@ -207,176 +243,184 @@ object PlayNext {
         return if (kinds.isEmpty()) system else 0.7 * kinds.average() + 0.3 * system
     }
 
-    private fun of(span: PlaySpan, short: Double, hours: Double, evening: Double) =
-        when (span) { PlaySpan.Short -> short; PlaySpan.Hours -> hours; PlaySpan.Evening -> evening; PlaySpan.Any -> 0.0 }
+    private fun of(span: PlaySpan, short: Double, hours: Double, evening: Double) = when (span) {
+        PlaySpan.Short, PlaySpan.Ten, PlaySpan.Half -> short
+        PlaySpan.Hours, PlaySpan.Hour -> hours
+        PlaySpan.Evening -> evening
+        PlaySpan.Any -> 0.0
+    }
 
-    // ------------------------------------------------------------------------------------------- the line
+    // ------------------------------------------------------------------------------------------- the board
 
-    /** An idea, how it ranks among its kind, and how well it suits the time ([suits]). */
-    private class Cand(val idea: PlayIdea, val score: Double, val suits: Double)
+    /** A game with its idea and how it ranks whatever the time. */
+    private class Cand(val game: PlayGame, val idea: PlayIdea, val score: Double)
 
-    /** Below this a game doesn't suit the time, and leads only when nothing else does. */
+    /** Below this a game with nothing proven doesn't suit the time, and leads only when nothing else does. */
     private const val SUITS_LEAST = -0.1
-    /** How far down a game goes that was shown for another time. */
-    private const val SHOWN = 40.0
 
     /**
-     * The line of ideas. [games]: the library; [list]: your own list's game keys, in order; [notNow]: games set aside
-     * and until when; [notForMe]: games never to suggest. [kind] null: a bit of each. [shown]: games just shown for
-     * another time, which go down and lead only when nothing else suits.
+     * The whole page. [games]: the library; [list]: your own list's game keys, in order; [notNow]: games set aside and
+     * until when; [notForMe]: games never to suggest.
      */
-    fun ideas(
-        games: List<PlayGame>, now: Long, zone: ZoneId, span: PlaySpan = PlaySpan.Any, kind: PlayKind? = null,
+    fun board(
+        games: List<PlayGame>, now: Long, zone: ZoneId, lengths: PlayLengths = PlayLengths.Evening, from: PlayFrom = PlayFrom.All,
         list: List<String> = emptyList(), notNow: Map<String, Long> = emptyMap(), notForMe: Set<String> = emptySet(),
-        shown: Set<String> = emptySet(),
-    ): PlayIdeas {
+    ): PlayBoard {
+        val spans = lengths.spans
         val visible = games.filter { !it.game.hidden }
-        if (visible.isEmpty()) return PlayIdeas.Empty
-        val aside = notNow.filterValues { it > now }.keys
-        val pool = visible.filter { it.game.key !in notForMe && !it.game.beaten && it.game.gameStatus != GameStatus.Shelved }
-        val open = pool.filter { it.game.key !in aside }
-        val queued = list.toSet()
         // Finished games, newest first: what "same series" and "same maker" point back to.
         val finished = visible.filter { it.game.beaten }.sortedWith(compareByDescending<PlayGame> { maxOf(it.game.finishedAt, it.game.statusAt) }.thenBy { it.game.key })
         val bySeries = HashMap<String, PlayGame>()
         val byMaker = HashMap<String, PlayGame>()
         for (f in finished) { f.game.series?.let { bySeries.putIfAbsent(it, f) }; f.game.studio?.let { byMaker.putIfAbsent(it, f) } }
 
-        fun carry(p: PlayGame, span: PlaySpan): Cand? {
-            val g = p.game
-            if (!p.started) return null
-            // Proven too long for twenty minutes: not offered for them.
-            if (span == PlaySpan.Short && p.sitting > SHORT_MISS) return null
-            val days = if (g.lastPlayed > 0) daysBetween(g.lastPlayed, now, zone) else null
-            val left = if (g.ttbMain > 0 && g.gameStatus != GameStatus.Endless) (g.ttbMain - g.playSeconds).coerceAtLeast(0).toInt() else 0
-            val trophies = if (g.achEarned >= 0 && g.achTotal > 0) g.achTotal - g.achEarned else 0
-            val fits = fits(p.sitting, span)
-            val second = when {
-                fits -> PlaySay.Sittings(p.sitting)
-                left >= LEFT_LEAST -> PlaySay.Left(left)
-                trophies in 1..TROPHIES_NEAR -> PlaySay.Trophies(trophies)
-                p.sitting >= 5 * MINUTE -> PlaySay.Sittings(p.sitting)
-                else -> null
-            }
-            val says = listOfNotNull(days?.let { PlaySay.Last(it) }, second).ifEmpty { listOf(PlaySay.Begun) }
-            val suits = suits(p, left, span)
-            // With a time chosen, what suits it counts for more than what was played last.
-            val ago = (days ?: 90).coerceAtMost(90)
-            var score = if (span == PlaySpan.Any) 100.0 - ago else 40.0 - 40.0 * ago / 90 + 60 * suits
-            if (g.gameStatus == GameStatus.Playing) score += 15
-            if (left in LEFT_LEAST..QUICK_MOST) score += 10
-            if (g.key in queued) score += 20
-            val bar = left > 0
-            return Cand(PlayIdea(g.key, PlayKind.Carry, says, fits, if (bar) g.playSeconds else 0, if (bar) g.ttbMain else 0), score, suits)
+        fun idea(p: PlayGame, kind: PlayKind, says: List<PlaySay>): PlayIdea {
+            val by = spans.groupBy { fit(p, it) }
+            val bar = p.started && p.left > 0
+            return PlayIdea(
+                p.game.key, kind, says.take(2), by[PlayFit.Yes].orEmpty().toSet(), by[PlayFit.No].orEmpty().toSet(),
+                known = p.sitting > 0 || p.left > 0, played = if (bar) p.game.playSeconds else 0, whole = if (bar) p.game.ttbMain else 0,
+                off = by[PlayFit.No].orEmpty().associateWith { off(p, it) },
+            )
         }
 
-        fun fresh(p: PlayGame, span: PlaySpan): Cand? {
+        fun carry(p: PlayGame): Cand {
             val g = p.game
-            if (p.started) return null
+            val days = if (g.lastPlayed > 0) daysBetween(g.lastPlayed, now, zone) else null
+            val near = p.left in 1..NEAR_MOST && g.playSeconds * 2 >= g.ttbMain
+            val trophies = if (g.achEarned >= 0 && g.achTotal > 0) g.achTotal - g.achEarned else 0
+            val what = when {
+                // Nearly done says why; otherwise how long you play it comes first, being about you.
+                near -> PlaySay.Left(p.left, g.ttbMain)
+                p.sitting >= 5 * MINUTE -> PlaySay.Sittings(p.sitting)
+                p.left > 0 -> PlaySay.Left(p.left, g.ttbMain)
+                trophies in 1..TROPHIES_NEAR -> PlaySay.Trophies(trophies)
+                else -> null
+            }
+            var score = 100.0 - (days ?: 90).coerceAtMost(90)
+            if (g.gameStatus == GameStatus.Playing) score += 15
+            if (near) score += 10
+            return Cand(p, idea(p, if (near) PlayKind.Near else PlayKind.Carry, listOfNotNull(what, days?.let { PlaySay.Last(it) }).ifEmpty { listOf(PlaySay.Begun) }), score)
+        }
+
+        fun fresh(p: PlayGame): Cand {
+            val g = p.game
             val series = if (bySeries.isEmpty()) null else g.series?.let { bySeries[it] }
             val maker = g.studio?.let { byMaker[it] }
             val added = if (g.firstSeen > 0) daysBetween(g.firstSeen, now, zone) else null
-            val story = if (g.gameStatus == GameStatus.Endless) 0 else g.ttbMain
-            // The length is said where it is why the game suits the time.
-            val whole = if (byStory(story, span) >= 0.5) listOf(PlaySay.Whole(story)) else emptyList()
-            val (says, bonus) = when {
-                g.key in queued -> listOf(PlaySay.Queued) to 50.0
-                series != null -> listOf(PlaySay.Unstarted, PlaySay.Series(series.game.title)) to 30.0
-                maker != null -> listOf(PlaySay.Unstarted, PlaySay.Maker(maker.game.title)) to 25.0
-                added != null && added <= ADDED_DAYS -> listOf(PlaySay.Added(added)) + whole to 20.0
-                added != null && added >= WAITING_DAYS -> listOf(PlaySay.Waiting(g.firstSeen)) + whole to 10.0
-                else -> listOf(PlaySay.Unstarted) + whole to 0.0
+            val whole = if (p.left > 0) PlaySay.Whole(p.left) else null
+            val (why, bonus) = when {
+                series != null -> PlaySay.Series(series.game.title) to 30.0
+                maker != null -> PlaySay.Maker(maker.game.title) to 25.0
+                added != null && added <= ADDED_DAYS -> (whole ?: PlaySay.Added(added)) to 20.0
+                added != null && added >= WAITING_DAYS -> (whole ?: PlaySay.Waiting(g.firstSeen)) to 10.0
+                else -> whole to 0.0
             }
-            val suits = suits(p, story, span)
-            val score = 50 * suits + bonus + 30.0 * (g.rating ?: 0.5f).coerceIn(0f, 1f) + (if (g.favorite) 10 else 0) + (if (g.gameStatus == GameStatus.Backlog) 5 else 0)
-            return Cand(PlayIdea(g.key, PlayKind.Fresh, says), score, suits)
+            var score = bonus + 30.0 * (g.rating ?: 0.5f).coerceIn(0f, 1f) + (if (g.favorite) 10 else 0) + (if (g.gameStatus == GameStatus.Backlog) 5 else 0)
+            return Cand(p, idea(p, PlayKind.Fresh, listOfNotNull(PlaySay.Unstarted, why)), score)
         }
 
-        fun quick(p: PlayGame, span: PlaySpan): Cand? {
-            val g = p.game
-            if (g.ttbMain <= 0 || g.gameStatus == GameStatus.Endless) return null
-            if (span == PlaySpan.Short && p.sitting > SHORT_MISS) return null
-            val left = (g.ttbMain - g.playSeconds).coerceAtLeast(0).toInt()
-            val suits = suits(p, left, span)
-            val more = 40 * suits + 20.0 * (g.rating ?: 0.5f).coerceIn(0f, 1f)
-            if (!p.started) {
-                if (g.ttbMain > QUICK_MOST) return null
-                return Cand(PlayIdea(g.key, PlayKind.Quick, listOf(PlaySay.Whole(g.ttbMain))), 60.0 - 10.0 * g.ttbMain / HOUR + more, suits)
-            }
-            if (left !in LEFT_LEAST..QUICK_MOST) return null
-            val days = if (g.lastPlayed > 0) daysBetween(g.lastPlayed, now, zone) else null
-            return Cand(PlayIdea(g.key, PlayKind.Quick, listOfNotNull(days?.let { PlaySay.Last(it) }, PlaySay.Left(left)), played = g.playSeconds, whole = g.ttbMain), 70.0 - 10.0 * left / HOUR + more, suits)
-        }
+        fun cand(p: PlayGame) = if (p.started) carry(p) else fresh(p)
+        val byKey = visible.associateBy { it.game.key }
+        val listed = LinkedHashMap<String, PlayIdea>()
+        for (k in list) byKey[k]?.let { p -> listed[k] = if (p.game.beaten) idea(p, PlayKind.Done, listOf(PlaySay.Finished)) else cand(p).idea }
 
-        /** Every kind's games for [span], best first. [elsewhere]: what other times show. */
-        fun rows(from: List<PlayGame>, span: PlaySpan, elsewhere: Set<String>): List<List<Cand>> {
-            fun ranked(make: (PlayGame, PlaySpan) -> Cand?): List<Cand> {
-                fun rank(c: Cand) = if (c.idea.key in elsewhere) c.score - SHOWN else c.score
-                return from.mapNotNull { make(it, span) }.sortedWith(compareByDescending(::rank).thenBy { it.idea.key })
-            }
-            return when (kind) {
-                PlayKind.Carry -> listOf(ranked(::carry))
-                PlayKind.Fresh -> listOf(ranked(::fresh))
-                PlayKind.Quick -> listOf(ranked(::quick))
-                null -> listOf(ranked(::carry), ranked(::fresh), ranked(::quick))
-            }
+        val aside = notNow.filterValues { it > now }.keys
+        val queued = list.toSet()
+        val pool = visible.filter {
+            it.game.key !in queued && it.game.key !in notForMe && !it.game.beaten && it.game.gameStatus != GameStatus.Shelved &&
+                when (from) { PlayFrom.All -> true; PlayFrom.Started -> it.started; PlayFrom.Fresh -> !it.started }
         }
+        val open = pool.filter { it.game.key !in aside }.map(::cand).sortedWith(compareByDescending<Cand> { it.score }.thenBy { it.idea.key })
 
-        /** What each time leads with: a game that suits it and no other time has, as far as there are such games. */
-        fun leads(from: List<PlayGame>): Map<PlaySpan, String> {
-            val spans = PlaySpan.entries
-            // As many to choose from as there are times: one of them is always left.
-            val suiting = spans.map { s -> rows(from, s, emptySet()).asSequence().flatten().filter { it.suits >= SUITS_LEAST }.map { it.idea.key }.distinct().take(spans.size).toList() }
-            fun give(i: Int, taken: Map<PlaySpan, String>): Map<PlaySpan, String> {
-                if (i == spans.size) return taken
-                val ways = suiting[i].filter { it !in taken.values }.map { give(i + 1, taken + (spans[i] to it)) } + give(i + 1, taken)
-                return ways.maxBy { it.size }
+        val lines = nearest(spans, open, share(spans, open))
+        // Whatever the length: the best to carry on with and the best never started, in turn.
+        val (fresh, begun) = open.partition { it.idea.kind == PlayKind.Fresh }
+        val any = ArrayList<PlayIdea>()
+        for (i in 0 until MOST) { begun.getOrNull(i)?.let { any += it.idea }; fresh.getOrNull(i)?.let { any += it.idea } }
+        val notes = (spans + PlaySpan.Any).associateWith { s ->
+            when {
+                (if (s == PlaySpan.Any) any else lines.getValue(s)).isNotEmpty() -> null
+                visible.isEmpty() -> PlayNote.NoGames
+                open.isEmpty() -> if (pool.isNotEmpty()) PlayNote.AllSetAside else if (listed.isNotEmpty()) PlayNote.OnList else PlayNote.NothingFits
+                open.any { it.idea.fit(s) != PlayFit.No } -> PlayNote.NoMore
+                else -> PlayNote.NothingFits
             }
-            // With no time chosen it is the best there is, whatever the times have.
-            return give(1, suiting[0].take(1).associateBy { PlaySpan.Any })
         }
-
-        fun line(from: List<PlayGame>): List<PlayIdea> {
-            val leads = if (span == PlaySpan.Any) emptyMap() else leads(from)
-            val elsewhere = shown + (leads - span).values
-            val made = rows(from, span, elsewhere)
-            val all = made.asSequence().flatten()
-            val first = (all.firstOrNull { it.idea.key == leads[span] && it.idea.key !in shown }
-                ?: all.firstOrNull { it.suits >= SUITS_LEAST && it.idea.key !in elsewhere }
-                ?: all.firstOrNull { it.suits >= SUITS_LEAST } ?: all.firstOrNull() ?: return emptyList()).idea
-            // A bit of each: the best of every kind in turn, a game once. What doesn't suit the time comes after all that does.
-            val out = arrayListOf(first)
-            val seen = hashSetOf(first.key)
-            fun inTurn(rows: List<List<PlayIdea>>) {
-                val at = IntArray(rows.size)
-                // The first one's own kind has had its turn.
-                var had = rows.indexOfFirst { r -> r.any { it === first } }
-                while (out.size < MOST) {
-                    var took = false
-                    for (r in rows.indices) {
-                        if (r == had) { had = -1; took = true; continue }
-                        while (at[r] < rows[r].size && rows[r][at[r]].key in seen) at[r]++
-                        if (at[r] < rows[r].size && out.size < MOST) { val i = rows[r][at[r]++]; seen += i.key; out += i; took = true }
-                    }
-                    if (!took) break
-                }
-            }
-            inTurn(made.map { r -> r.filter { it.suits >= SUITS_LEAST }.map { it.idea } })
-            val suiting = apart(out)
-            out.clear(); out += suiting
-            inTurn(made.map { r -> r.filter { it.suits < SUITS_LEAST }.map { it.idea } })
-            return out
-        }
-
-        val ideas = line(open)
-        val note = when {
-            ideas.isEmpty() && line(pool).isNotEmpty() -> PlayNote.AllSetAside
-            ideas.isEmpty() -> if (span != PlaySpan.Any || kind != null) PlayNote.NothingFits else PlayNote.NoGames
-            visible.none { it.started || it.game.beaten } -> PlayNote.NoHistory
-            else -> null
-        }
-        return PlayIdeas(ideas, note)
+        return PlayBoard(
+            spans, lines, apart(any.take(MOST)), listed, notes.mapNotNull { (s, n) -> n?.let { s to it } }.toMap(), learning = visible.none { it.sitting > 0 },
+        )
     }
+
+    /**
+     * Deals [open] (best first) out to [spans], a game to each in turn, so no game is in two lines. Each turn fills as
+     * many lengths as it can; among the ways to do that it takes the one with the most proven fits, then the best games.
+     * After the first turn only games that fit, or at least suit, are dealt: a line may be shorter than another.
+     */
+    private fun share(spans: List<PlaySpan>, open: List<Cand>): Map<PlaySpan, List<PlayIdea>> {
+        class Way(val cand: Cand, val rank: Int, val score: Double)
+        val ways = spans.map { s ->
+            open.mapNotNull { c ->
+                when (c.idea.fit(s)) {
+                    PlayFit.No -> null
+                    PlayFit.Yes -> Way(c, 0, c.score)
+                    PlayFit.Unknown -> suits(c.game, s).let { Way(c, if (it >= SUITS_LEAST) 1 else 2, c.score / 2 + 50 * it) }
+                }
+            }.sortedWith(compareBy<Way> { it.rank }.thenByDescending { it.score }.thenBy { it.cand.idea.key })
+        }
+        val out = spans.associateWith { ArrayList<PlayIdea>() }
+        val taken = HashSet<String>()
+        for (turn in 0 until EACH) {
+            // As many to choose from as there are lengths: one of them is always left.
+            val tops = ways.map { w -> w.asSequence().filter { it.cand.idea.key !in taken && (turn == 0 || it.rank < 2) }.take(spans.size).toList() }
+            var best: List<Way?> = emptyList()
+            var bestWorth: Triple<Int, Int, Double>? = null
+            fun give(i: Int, got: List<Way?>) {
+                if (i == spans.size) {
+                    val full = got.filterNotNull()
+                    val worth = Triple(full.size, -full.sumOf { it.rank }, full.sumOf { it.score })
+                    if (bestWorth == null || compareValuesBy(worth, bestWorth!!, { it.first }, { it.second }, { it.third }) > 0) { bestWorth = worth; best = got }
+                    return
+                }
+                for (w in tops[i]) if (got.none { it?.cand === w.cand }) give(i + 1, got + w)
+                give(i + 1, got + null)
+            }
+            give(0, emptyList())
+            if (best.all { it == null }) break
+            best.forEachIndexed { i, w -> if (w != null) { out.getValue(spans[i]) += w.cand.idea; taken += w.cand.idea.key } }
+        }
+        return out
+    }
+
+    /**
+     * [lines] with the nearest games in the lengths that nothing fits: such a length says what comes closest rather than
+     * stand empty. The first of another length stays there, so no game leads two; one from further down its line may come.
+     */
+    private fun nearest(spans: List<PlaySpan>, open: List<Cand>, lines: Map<PlaySpan, List<PlayIdea>>): Map<PlaySpan, List<PlayIdea>> {
+        val out = LinkedHashMap(lines)
+        for (s in spans) {
+            if (out.getValue(s).isNotEmpty()) continue
+            val leads = out.values.mapNotNull { it.firstOrNull()?.key }
+            val near = open.filter { it.idea.fit(s) == PlayFit.No && it.idea.key !in leads }.sortedBy { it.idea.off[s] ?: 0 }
+            val first = near.firstOrNull() ?: continue
+            for ((other, line) in out.entries.toList()) out[other] = line.filter { it.key != first.idea.key }
+            val taken = out.values.flatten().map { it.key }.toSet()
+            val how = first.game.let { if (it.sitting > 0) PlaySay.Closest(it.sitting, true) else PlaySay.Closest(it.left, false) }
+            out[s] = listOf(first.telling(how)) + near.drop(1).filter { it.idea.key !in taken }.take(EACH - 1).map { it.telling(length(it.game)) }
+        }
+        return out
+    }
+
+    /** How long [p] is, by what proves it: its sittings, or else what is left of its story. */
+    private fun length(p: PlayGame): PlaySay = when {
+        p.sitting > 0 -> PlaySay.Sittings(p.sitting)
+        p.game.playSeconds > 0 -> PlaySay.Left(p.left, p.game.ttbMain)
+        else -> PlaySay.Whole(p.left)
+    }
+
+    /** The idea saying [how] long it is, first unless it says so already: one that doesn't fit never passes for one that does. */
+    private fun Cand.telling(how: PlaySay): PlayIdea =
+        if (how in idea.says) idea else idea.copy(says = (listOf(how) + idea.says.filter { it !is PlaySay.Sittings && it !is PlaySay.Left && it !is PlaySay.Whole }).take(2))
 
     /** [ideas] with no two in a row leading with the same kind of reason, while another is left to put between them. */
     internal fun apart(ideas: List<PlayIdea>): List<PlayIdea> {

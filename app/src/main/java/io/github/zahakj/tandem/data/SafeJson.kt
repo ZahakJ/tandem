@@ -20,7 +20,7 @@ import java.util.IdentityHashMap
 object SafeJson {
     enum class Outcome { Missing, Read, Repaired, Broken }
 
-    class Loaded<T>(val value: T?, val outcome: Outcome)
+    class Loaded<T>(val value: T?, val outcome: Outcome, /** False: it should have been set aside and could not be, so it must not be written over yet. */ val kept: Boolean = true)
 
     private val tolerant = IdentityHashMap<Json, Json>()
 
@@ -32,11 +32,11 @@ object SafeJson {
     /** Reads [file]; [Loaded.value] is null when it is missing or nothing in it could be read. */
     fun <T> load(file: File, ser: KSerializer<T>, json: Json): Loaded<T> {
         if (!file.isFile) return Loaded(null, Outcome.Missing)
-        val text = runCatching { file.readText() }.getOrElse { keepCopy(file); return Loaded<T>(null, Outcome.Broken) }
+        val text = runCatching { file.readText() }.getOrElse { return Loaded<T>(null, Outcome.Broken, keepCopy(file)) }
         val (value, outcome) = decodeWithOutcome(text, ser, json)
         if (outcome == Outcome.Repaired || outcome == Outcome.Broken) {
             runCatching { android.util.Log.w("Tandem", "${file.name}: ${outcome.name.lowercase()}, kept a copy") }
-            keepCopy(file)
+            return Loaded(value, outcome, keepCopy(file))
         }
         return Loaded(value, outcome)
     }
@@ -164,14 +164,29 @@ object SafeJson {
         return text.substring(0, cut) + closers
     }
 
-    /** Keeps the file as it is under "<name>.broken-<time>" (once per content), before a store writes over it. */
-    private fun keepCopy(file: File) {
-        runCatching {
-            val bytes = file.readBytes()
-            val dir = file.parentFile ?: return
-            val prefix = file.name + ".broken-"
-            val same = dir.listFiles().orEmpty().any { it.name.startsWith(prefix) && it.length() == bytes.size.toLong() && it.readBytes().contentEquals(bytes) }
-            if (!same) File(dir, prefix + System.currentTimeMillis()).writeBytes(bytes)
+    /** How a copy is written; tests stand in for a full card. */
+    internal var write: (File, ByteArray) -> Unit = { f, b -> f.writeBytes(b) }
+
+    /** Keeps the file as it is under "<name>.broken-<time>" (once per content), before a store writes over it. False when that failed. */
+    internal fun keepCopy(file: File): Boolean = runCatching {
+        val bytes = file.readBytes()
+        val dir = file.parentFile ?: return false
+        val prefix = file.name + ".broken-"
+        val same = dir.listFiles().orEmpty().any { it.name.startsWith(prefix) && it.length() == bytes.size.toLong() && it.readBytes().contentEquals(bytes) }
+        if (!same) {
+            val to = File(dir, prefix + System.currentTimeMillis())
+            // Half a copy is none.
+            runCatching { write(to, bytes) }.onFailure { to.delete(); throw it }
         }
+    }.isSuccess
+
+    /** How a file is moved; tests stand in for storage that refuses. */
+    internal var move: (File, File) -> Boolean = { from, to -> from.renameTo(to) }
+
+    /** Moves [file] to "<name>.broken-<time>" as it is, never over an earlier one; false when that failed. */
+    internal fun setAside(file: File): Boolean {
+        if (!file.exists()) return true
+        val now = System.currentTimeMillis()
+        return move(file, generateSequence(now) { it + 1 }.map { File(file.path + ".broken-" + it) }.first { !it.exists() })
     }
 }

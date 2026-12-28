@@ -7,10 +7,10 @@
     <string name="week_none_action">الإعدادات</string>
     <string name="week_header_of">أسبوع %1$s</string>
     <string name="week_hint_reroll">أعِد السحب</string>
-    <string name="week_reroll_upnext">«على الدور» قائمتك أنت: زر X يعيد السحب في الصفوف الأخرى</string>
+    <string name="week_reroll_upnext">هذا الصف قائمتك أنت: زر X يعيد السحب في الصفوف الأخرى</string>
     <string name="week_reroll_none">هذا كل ما في هذا الصف هذا الأسبوع</string>
 
-    <string name="week_tag_upnext">على الدور</string>
+    <string name="week_tag_upnext">قائمتك</string>
     <string name="week_tag_pick">اختيار الأسبوع</string>
     <string name="week_tag_resume">عُد إليها</string>
     <string name="week_tag_almost">اقتربت من النهاية</string>
@@ -23,7 +23,7 @@
     <string name="week_tag_genre">نوعك المفضّل</string>
     <string name="week_tag_explore">شيء مختلف</string>
 
-    <string name="week_slot_upnext">على الدور</string>
+    <string name="week_slot_upnext">قائمتك</string>
     <string name="week_slot_pick">اختيار الأسبوع</string>
     <string name="week_slot_resume">أكمل من حيث توقفت</string>
     <string name="week_slot_almost">اقتربت من النهاية</string>

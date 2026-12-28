@@ -42,7 +42,7 @@
     <string name="share_part_motion">動きとハイライト</string>
 
     <string name="share_qr_no_link">リンクがまだありません</string>
-    <string name="share_qr_no_link_body">QRコードには行き先のリンクが必要です。先にスタイルをギャラリーにシェアしてください。掲載されたら、QRがそのページを指します。それまでは.tandemファイルを直接送ってください。</string>
+    <string name="share_qr_no_link_body">先にギャラリーにシェアしてください。QRコードはそのページを開きます。</string>
     <string name="share_qr_scan">スマホのカメラで読み取ってこのスタイルを開く</string>
     <string name="share_form_qr_title">シェア用フォーム</string>
 
@@ -101,6 +101,7 @@
     <string name="share_error_not_a_look">Tandemのスタイルではありません</string>
     <string name="share_error_newer">このスタイルには新しいTandemが必要です。先にアップデートしてください</string>
     <string name="share_error_too_big">このスタイルは大きすぎて安全ではありません</string>
+    <string name="share_error_too_much">ファイルの中身が多すぎます</string>
     <string name="share_error_bad_file">スタイルに入るはずのないファイルが含まれています</string>
     <string name="share_error_bad_picture">画像のひとつが本物の画像ではありません</string>
     <string name="share_error_big_picture">画像のひとつが大きすぎます</string>
@@ -110,4 +111,6 @@
     <string name="share_error_offline">接続できませんでした。オンラインですか？</string>
     <string name="share_error_https">https://のリンクだけです</string>
     <string name="share_error_local">インターネット上のリンクだけです。この端末や自宅のネットワークのリンクは使えません</string>
+    <string name="share_preview_one">下画面の分は、この本体では使いません。</string>
+    <string name="share_preview_other">下画面は色だけが変わります。</string>
 </resources>

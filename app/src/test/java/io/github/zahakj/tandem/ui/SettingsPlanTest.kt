@@ -105,9 +105,10 @@ class SettingsPlanTest {
                 // About Tandem stands in for Updates in builds without the updater, so never both.
                 groups.flatMap { it.main }.filter { it.label != "About Tandem" }.count { pk -> SettingsPlan.shows(pk.layout, layout) }
             }
-            // Library & art has four more: where games come from is six rows of links (PC games, DroidDeck, GameNative, ES-DE…),
+            // Library & art has six more: where art is saved, a row to move it that is there only while there is any to move,
+            // where games come from is six rows of links (PC games, DroidDeck, GameNative, ES-DE…),
             // the pictures in the games' own files are a switch beside the sources, and getting emulators opens a page.
-            val limit = if (id == "library") 16 else 12
+            val limit = if (id == "library") 18 else 12
             assertTrue("$id shows $most rows; keep pages to twelve at most", most <= limit)
         }
     }

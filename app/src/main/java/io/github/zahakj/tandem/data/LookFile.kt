@@ -21,10 +21,12 @@ import java.util.zip.ZipOutputStream
  *
  *   look.json                          what this file is ([LookManifest]): name, author, the look settings
  *   theme.json                         the theme, in Tandem's pack format: colours, shape, motion, wallpapers
+ *   .tools.json                        the layouts of the tools, when they are not the defaults ([ToolsJson])
  *   preview.png                        a picture of the look, for galleries
  *   wallpapers/top.webp, bottom.webp   the wallpapers, when they are pictures
  *   systems/<id>/icon|hero|logo.png    system art, when the look uses a pack's art
  *   collections/<kind>/icon|hero.png   collection art (favorites, most_played, newly_added, recent)
+ *   .bottom.json, bottom/pictures/   the bottom screen during a game: a setup, a look or a piece (bottom/BottomShare.kt)
  *
  * Because it is a pack, the old way in (Theme packs › Import a .zip) still installs it as a theme. Share my look
  * also applies `look.json`: the layout, highlight, sound pack and the rest.
@@ -119,6 +121,12 @@ data class SharedLook(
     val soundtrack: String? = null,
 ) {
     /** This look over [look]: the fields it has replace [look]'s, the rest stay. Call on a [sanitized] look. */
+    /** Made where there is one screen: without what a bottom screen shows, which its maker never saw. It then stays as it is where there are two. */
+    fun ofOneScreen(): SharedLook = copy(wallBottom = null, bottomMode = null)
+
+    /** It says something for a bottom screen. */
+    val hasBottomScreen: Boolean get() = wallBottom != null || bottomMode != null
+
     fun applyTo(look: Look): Look = applyFields(look).let { l -> gameView?.let(l::withView) ?: l }
 
     private fun applyFields(look: Look): Look = look.copy(
@@ -383,6 +391,8 @@ data class LookManifest(
     val app: String = "",
     /** What it changes, ids of [LookPart]. */
     val parts: List<String> = emptyList(),
+    /** What else is in the file: [TOOLS], and what the bottom screen gets from it ([io.github.zahakj.tandem.bottom.BottomShare.HOLDS]). */
+    val holds: List<String> = emptyList(),
     val look: SharedLook = SharedLook(),
 ) {
     /** Names and text trimmed to size, without control characters; the look [SharedLook.sanitized]. */
@@ -390,10 +400,14 @@ data class LookManifest(
         name = clean(name, 60), author = clean(author, 40), description = clean(description, 300, lines = true),
         created = created.takeIf { DATE.matches(it) }.orEmpty(), app = clean(app, 20),
         parts = parts.filter { p -> LookPart.entries.any { it.id == p } }.distinct(),
+        holds = holds.filter { it in HOLDS }.distinct(),
         look = look.sanitized(),
     )
 
     companion object {
+        /** The layouts of the tools ([LookFile.TOOLS]). */
+        const val TOOLS = "tools"
+        private val HOLDS = io.github.zahakj.tandem.bottom.BottomShare.HOLDS + TOOLS
         private val DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
 
         fun clean(s: String, max: Int, lines: Boolean = false): String =
@@ -410,7 +424,7 @@ enum class LookPart(val id: String) {
 }
 
 /** Why a file couldn't be read. The UI says it in words. */
-enum class LookProblem { NotALook, NewerVersion, TooBig, TooManyFiles, BadPath, BadImage, ImageTooLarge, BadJson, Unreadable, Mismatch }
+enum class LookProblem { NotALook, NewerVersion, TooBig, TooManyFiles, BadPath, BadImage, ImageTooLarge, BadJson, Unreadable, Mismatch, /** More pages, pieces, pictures or words than one file may hold. */ TooMuch }
 
 class LookFileException(val problem: LookProblem, message: String? = null) : IOException(message ?: problem.name)
 
@@ -421,6 +435,11 @@ object LookFile {
     const val EXTENSION = "tandem"
     const val MANIFEST = "look.json"
     const val THEME = "theme.json"
+    const val BOTTOM = "bottom.json"
+    /** The dot is on purpose: a Tandem from before the tools' layouts skips such a name, and refuses any other it doesn't know. */
+    const val TOOLS = ".tools.json"
+    /** The same without the dot, for a file put together by hand. */
+    const val TOOLS_PLAIN = "tools.json"
 
     /** The whole file, as downloaded or picked. */
     const val MAX_FILE = 24L shl 20
@@ -435,15 +454,24 @@ object LookFile {
 
     private const val IMAGE = "(png|jpg|jpeg|webp)"
     private val ALLOWED = listOf(
-        Regex("look\\.json"), Regex("theme\\.json"),
+        Regex("look\\.json"), Regex("theme\\.json"), Regex("\\.?tools\\.json"),
         Regex("preview\\.$IMAGE"),
         Regex("wallpapers/(top|bottom)\\.$IMAGE"),
         Regex("systems/[a-z0-9_]{1,48}/(icon|hero|logo)\\.$IMAGE"),
         Regex("collections/(favorites|most_played|newly_added|recent)/(icon|hero)\\.$IMAGE"),
+        Regex("bottom\\.json"), Regex("bottom/pictures/[1-9][0-9]?\\.$IMAGE"),
     )
 
     /** True for a path a `.tandem` file may hold. Nothing else is written or read. */
     fun allowed(path: String): Boolean = ALLOWED.any { it.matches(path) }
+
+    /** The bottom screen's own files, which are named with a dot in the zip: Tandem up to 0.16.0 steps over those and opens the rest. */
+    private fun bottom(path: String): Boolean = path == BOTTOM || path.startsWith("bottom/pictures/")
+
+    private fun dotted(path: String): String = path.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" } + "." + path.substringAfterLast('/')
+
+    /** Where the bottom screen's picture [n] goes. */
+    fun bottomPicture(n: Int): String = "bottom/pictures/$n.webp"
 
     /**
      * True for a picture on the handheld that never goes into a look, whatever it would be called there: system art
@@ -469,24 +497,34 @@ object LookFile {
 
     /**
      * Writes a `.tandem` file: [manifest], [themeJson] and [files] (path in the file to its source). Throws for a
-     * path [allowed] doesn't name: only allow-listed things are ever written.
+     * path [allowed] doesn't name: only allow-listed things are ever written. [tools]: the layouts of the tools to
+     * put in; none while they are all the defaults.
      */
-    fun write(out: OutputStream, manifest: LookManifest, themeJson: String, files: Map<String, File>) {
-        for (path in files.keys) require(allowed(path) && path != MANIFEST && path != THEME) { "not allowed in a look: $path" }
+    fun write(out: OutputStream, manifest: LookManifest, themeJson: String, files: Map<String, File>, tools: ToolsState? = null, bottom: JsonObject? = null) {
+        for (path in files.keys) require(allowed(path) && path !in setOf(MANIFEST, THEME, BOTTOM, TOOLS, TOOLS_PLAIN)) { "not allowed in a look: $path" }
         ZipOutputStream(out.buffered()).use { zip ->
             fun put(path: String, bytes: ByteArray) {
-                zip.putNextEntry(ZipEntry(path).apply { time = ENTRY_TIME })
+                zip.putNextEntry(ZipEntry(if (bottom(path)) dotted(path) else path).apply { time = ENTRY_TIME })
                 zip.write(bytes)
                 zip.closeEntry()
             }
-            put(MANIFEST, encode(manifest).toByteArray())
+            val shared = tools?.takeIf { it.travels }
+            put(MANIFEST, encode(manifest.copy(holds = manifest.holds - LookManifest.TOOLS + listOfNotNull(LookManifest.TOOLS.takeIf { shared != null }))).toByteArray())
             put(THEME, themeJson.toByteArray())
+            bottom?.let { put(BOTTOM, it.toString().toByteArray()) }
+            shared?.let { put(TOOLS, ToolsJson.encode(it, share = true).toByteArray()) }
             for ((path, f) in files.toSortedMap()) put(path, f.readBytes())
         }
     }
 
     /** A `.tandem` unpacked into [dir], checked. */
-    class Unpacked(val dir: File, val manifest: LookManifest, val theme: JsonObject) {
+    class Unpacked(
+        val dir: File, val manifest: LookManifest, val theme: JsonObject,
+        /** What it has for the bottom screen, read and within its limits; null for a look of the home. */
+        val bottom: io.github.zahakj.tandem.bottom.BottomShare.Content? = null,
+        /** The layouts of the tools, and what of them this version leaves out; null when there are none in it. */
+        val tools: ToolsJson.Read? = null,
+    ) {
         fun file(path: String): File = File(dir, path)
         /** Paths of the pictures in it. */
         val images: List<String> get() = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() != "json" }
@@ -497,7 +535,8 @@ object LookFile {
      * Unpacks [input] into [dir] (which must be empty or missing) and checks everything: at most [MAX_FILE] read,
      * [MAX_ENTRIES] files, [MAX_UNPACKED] in all, only [allowed] paths (no `..`, no absolute paths, no links),
      * JSON under [MAX_JSON], pictures under [MAX_IMAGE] that really are PNG, JPEG or WebP no bigger than
-     * [MAX_SIDE], and a `look.json` of this format and a version this Tandem knows. [checkImage] can look closer
+     * [MAX_SIDE], and a `look.json` of this format and a version this Tandem knows. The zip must be one zip and nothing
+     * else ([ZipShape]), so whoever checked it before saw the same files. [checkImage] can look closer
      * (Android decodes the bounds). On any failure [dir] is deleted and a [LookFileException] says why.
      */
     fun read(input: InputStream, dir: File, checkImage: (File) -> Boolean = { true }): Unpacked {
@@ -508,14 +547,32 @@ object LookFile {
             var total = 0L
             var count = 0
             val seen = HashSet<String>()
-            ZipInputStream(Capped(input, MAX_FILE)).use { zip ->
-                while (true) {
-                    val e = zip.nextEntry ?: break
-                    val name = e.name
-                    if (name.contains('\\') || name.startsWith("/") || name.split('/').any { it == ".." || it == "." }) throw LookFileException(LookProblem.BadPath, name)
-                    if (e.isDirectory) continue
+            val bytes = input.use { Capped(it, MAX_FILE).readBytes() }
+            if (bytes.size < 4 || bytes[0] != 'P'.code.toByte() || bytes[1] != 'K'.code.toByte()) throw LookFileException(LookProblem.NotALook)
+            // Cut short, two zips in one, or something hidden before, between or after its files.
+            val listed = ZipShape.of(bytes) ?: throw LookFileException(LookProblem.Unreadable, "not one whole zip")
+            if (listed.size > MAX_ENTRIES) throw LookFileException(LookProblem.TooManyFiles)
+            ZipInputStream(bytes.inputStream()).use { zip ->
+                for (said in listed) {
+                    val e = zip.nextEntry
+                    if (e == null || e.name != said.name) throw LookFileException(LookProblem.Unreadable, "not as listed")
+                    val raw = e.name
+                    val name = raw.replace("/.", "/").removePrefix(".").takeIf { bottom(it) } ?: raw
+                    if (raw.contains('\\') || raw.startsWith("/") || raw.split('/').any { it == ".." || it == "." }) throw LookFileException(LookProblem.BadPath, raw)
+                    if (e.isDirectory) {
+                        // A folder is a name and nothing more: read here, never unpacked by the way.
+                        if (said.size != 0L || zip.read() >= 0) throw LookFileException(LookProblem.BadPath, raw)
+                        if (++count > MAX_ENTRIES) throw LookFileException(LookProblem.TooManyFiles)
+                        continue
+                    }
                     // Clutter some zip tools add: skipped, never written.
-                    if (name.startsWith("__MACOSX/") || name.substringAfterLast('/').startsWith(".")) continue
+                    if (name.startsWith("__MACOSX/") || name != TOOLS && name.substringAfterLast('/').startsWith(".")) {
+                        // Counted all the same: a small file can unpack to a great deal of nothing.
+                        if (++count > MAX_ENTRIES) throw LookFileException(LookProblem.TooManyFiles)
+                        val buf = ByteArray(32 * 1024)
+                        while (true) { val r = zip.read(buf); if (r < 0) break; total += r; if (total > MAX_UNPACKED) throw LookFileException(LookProblem.TooBig) }
+                        continue
+                    }
                     if (!allowed(name) || !seen.add(name)) throw LookFileException(LookProblem.BadPath, name)
                     if (++count > MAX_ENTRIES) throw LookFileException(LookProblem.TooManyFiles)
                     val out = File(base, name)
@@ -535,10 +592,11 @@ object LookFile {
                         }
                     }
                 }
+                if (zip.nextEntry != null) throw LookFileException(LookProblem.Unreadable, "not as listed")
             }
             val manifestFile = File(base, MANIFEST)
             if (!manifestFile.isFile) throw LookFileException(LookProblem.NotALook)
-            val raw = runCatching { json.parseToJsonElement(manifestFile.readText()) as JsonObject }.getOrElse { throw LookFileException(LookProblem.BadJson) }
+            val raw = runCatching { parse(manifestFile) as JsonObject }.getOrElse { throw LookFileException(LookProblem.BadJson) }
             if ((raw["format"] as? JsonPrimitive)?.content != FORMAT) throw LookFileException(LookProblem.NotALook)
             val version = (raw["version"] as? JsonPrimitive)?.content?.toIntOrNull() ?: throw LookFileException(LookProblem.NotALook)
             if (version > VERSION) throw LookFileException(LookProblem.NewerVersion)
@@ -546,11 +604,21 @@ object LookFile {
             val manifest = runCatching { json.decodeFromJsonElement(LookManifest.serializer(), raw) }.getOrElse { throw LookFileException(LookProblem.BadJson) }.sanitized()
             val themeFile = File(base, THEME)
             if (!themeFile.isFile) throw LookFileException(LookProblem.NotALook)
-            val theme = runCatching { json.parseToJsonElement(themeFile.readText()) as JsonObject }.getOrElse { throw LookFileException(LookProblem.BadJson) }
-            // Write the cleaned manifest back, so what is installed is what was checked.
-            manifestFile.writeText(encode(manifest))
-            val unpacked = Unpacked(base, manifest, theme)
-            for (path in unpacked.images) {
+            val theme = runCatching { parse(themeFile) as JsonObject }.getOrElse { throw LookFileException(LookProblem.BadJson) }
+            val plain = File(base, TOOLS_PLAIN)
+            val toolsFile = File(base, TOOLS).also { if (plain.isFile && (it.isFile || !plain.renameTo(it))) plain.delete() }
+            // A file for the bottom screen has no tools of the home in it: its card would say nothing of them.
+            if (File(base, BOTTOM).isFile) toolsFile.delete()
+            val tools = if (!toolsFile.isFile) null else {
+                runCatching { parse(toolsFile) }.getOrElse { throw LookFileException(LookProblem.BadJson) }
+                ToolsJson.decode(toolsFile.readText(), share = true) ?: throw LookFileException(LookProblem.BadJson)
+            }
+            // Write the cleaned files back, so what is installed is what was checked.
+            val checked = manifest.copy(holds = manifest.holds - LookManifest.TOOLS + listOfNotNull(LookManifest.TOOLS.takeIf { tools != null }))
+            manifestFile.writeText(encode(checked))
+            tools?.let { toolsFile.writeText(ToolsJson.encode(it.state, share = true)) }
+            val moving = HashMap<String, Boolean>()
+            for (path in Unpacked(base, checked, theme).images) {
                 val f = File(base, path)
                 val size = ImageSniff.size(f) ?: throw LookFileException(LookProblem.BadImage, path)
                 if (!ImageSniff.matches(size.type, f.extension)) throw LookFileException(LookProblem.BadImage, path)
@@ -558,8 +626,23 @@ object LookFile {
                     throw LookFileException(LookProblem.ImageTooLarge, path)
                 }
                 if (!checkImage(f)) throw LookFileException(LookProblem.BadImage, path)
+                if (bottom(path)) {
+                    // One number, one picture; a moving one is short, small and made of nothing but its frames.
+                    val moves = size.type == "webp" && f.inputStream().use { s -> ByteArray(21).let { head -> s.read(head) == 21 && WebpAnim.moves(head) } }
+                    if (moving.put(f.nameWithoutExtension, moves) != null) throw LookFileException(LookProblem.BadPath, path)
+                    if (moves) {
+                        val m = WebpAnim.read(f.readBytes()) ?: throw LookFileException(LookProblem.BadImage, path)
+                        if (m.width > MOVING_SIDE || m.height > MOVING_SIDE || m.ms > MOVING_MS || m.frames.size > MOVING_FRAMES) throw LookFileException(LookProblem.ImageTooLarge, path)
+                        f.writeBytes(WebpAnim.write(m))
+                    }
+                }
             }
-            return unpacked
+            val bottomFile = File(base, BOTTOM)
+            val content = if (!bottomFile.isFile) null else {
+                val text = runCatching { parse(bottomFile) as JsonObject }.getOrElse { throw LookFileException(LookProblem.BadJson) }
+                io.github.zahakj.tandem.bottom.BottomShare.read(text, theme, moving)
+            }
+            return Unpacked(base, checked, theme, content, tools)
         } catch (e: Exception) {
             dir.deleteRecursively()
             throw when (e) {
@@ -568,6 +651,31 @@ object LookFile {
                 else -> LookFileException(LookProblem.Unreadable, e.message)
             }
         }
+    }
+
+    /** A moving picture of the bottom screen: its longest side, how long it runs (eight seconds and a rounding), and its frames at twelve a second. */
+    const val MOVING_SIDE = 320
+    const val MOVING_MS = 8_100
+    const val MOVING_FRAMES = 97
+
+    /** Deeper than any file of ours goes; a file of nothing but brackets would run the reader out of room. */
+    private const val MAX_DEPTH = 24
+
+    private fun parse(f: File): kotlinx.serialization.json.JsonElement {
+        val text = f.readText()
+        var depth = 0
+        var words = false
+        var i = 0
+        while (i < text.length) {
+            when (text[i]) {
+                '\\' -> if (words) i++
+                '"' -> words = !words
+                '{', '[' -> if (!words && ++depth > MAX_DEPTH) throw LookFileException(LookProblem.BadJson)
+                '}', ']' -> if (!words) depth--
+            }
+            i++
+        }
+        return json.parseToJsonElement(text)
     }
 
     /** The file's SHA-256, lowercase hex. */

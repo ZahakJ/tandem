@@ -33,7 +33,6 @@
     <string name="scrape_mode_refresh_detail">全部重新获取并替换，你亲自选过或改过的除外</string>
     <string name="scrape_mode_line">%1$s：%2$s</string>
 
-    <string name="scrape_source_libretro">libretro 缩略图</string>
     <string name="scrape_source_ss_gives">按文件本身匹配：封面、标志、背景图、截图、视频和资料</string>
     <string name="scrape_source_lb_gives">一个庞大的免费游戏数据库，保存在本机：封面、标志、背景图、截图和资料</string>
     <string name="scrape_source_igdb_gives">Twitch 的游戏数据库：封面、美术图、截图和资料，新游戏尤其全</string>

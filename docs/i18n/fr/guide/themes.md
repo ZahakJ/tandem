@@ -94,8 +94,7 @@ Si disponibles, l’image et le logo du jeu sélectionné s’affichent. Appuyez
 
 La grille d’icônes, c’est l’accueil qui ressemble le plus au menu d’une console : de grandes vignettes que tu ranges toi-même.
 
-![La grille d’icônes dans le thème par défaut Nuit pastel : des icônes de systèmes arrondies sur trois rangées et un dock avec les applis de Tandem.](../../site/assets/screenshots/home-top.webp "La grille d’icônes en Nuit pastel, le thème par défaut")
-![La carte titre de Super Mario 3D Land sur l’écran du bas : le visuel du jeu sur tout l’écran, son logo devant.](../../site/assets/screenshots/game-art-bottom.webp "La carte titre du jeu sélectionné sur l’autre écran")
+![La grille d’icônes dans le thème par défaut Nuit pastel : des icônes de systèmes arrondies sur trois rangées et un dock avec les applis de Tandem.](../../../../site/assets/screenshots/home-top.webp "La grille d’icônes en Nuit pastel, le thème par défaut")
 
 - **Taille :** **Taille des icônes** (de 5 à 9 par ligne). <kbd>L1</kbd> / <kbd>R1</kbd> la changent directement sur la grille, et <kbd>L1</kbd> au-delà de la plus grande fixe le nombre de rangées, de 1 à 5 (de 1 à 3 sur l’écran du bas).
 - **Défilement** horizontal, par pages, ou vertical ; plus l’arrondi des icônes (de Net à Cercle, en direct ; une vignette peut garder le sien, voir [Coins](controls.md#corners)), l’espace entre les icônes et les noms sous les icônes.
@@ -153,7 +152,7 @@ Vedette, c’est l’accueil calme, où le jeu passe avant tout : le visuel du 
 - **Le côté du jeu** occupe le reste de l’écran. Son logo (ou son nom) se dresse sur le visuel, avec jusqu’à trois de ses captures à côté. En dessous, le texte est posé à même le visuel, qui s’assombrit et se fond doucement dans le fond du thème un peu au-dessus du début du texte (sur un thème clair, il pâlit) : tout reste lisible, quelle que soit l’image. On y trouve une ligne d’infos discrète (système, année, note), son histoire avec ses **infos** à côté (ses genres, développeur, éditeur, joueurs, chacun en entier), et ce que tu y as joué : temps, dernière partie, sessions, statut et succès, selon ce qu’il y a. Les boutons et le temps de jeu tiennent toujours ; une longue histoire leur cède des lignes. Un jeu sans histoire explique comment en obtenir une.
 - **L’écran du bas** appartient aussi au jeu : son visuel remplit l’écran, avec son logo, une ligne d’infos, son temps de jeu et sa description.
 
-![Vedette sur Blue Prince, dans le groupe PC : le bandeau de jaquettes à gauche avec celle sélectionnée en grand et nommée, le visuel derrière, et sur le visuel lui-même son logo, deux captures, une ligne d’infos, l’histoire, les infos et le temps de jeu.](../../site/assets/screenshots/guide/spotlight-layout.webp "Vedette")
+![Vedette sur Meadow Makers : le bandeau de jaquettes à gauche avec celle sélectionnée en grand et nommée, son visuel derrière et, dessus, son logo, son histoire, ses détails et son temps de jeu.](../../../../site/assets/screenshots/guide/spotlight-layout.webp "Vedette")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un groupe à l’autre : chaque système qui a des jeux, puis les collections (Joués récemment, avec ton dernier jeu en haut, Favoris, Les plus joués et les tiennes), puis Applis, celles de Tandem et de ton dock. Un jeu encore ouvert a un point menthe sur sa jaquette et affiche Reprendre.
 
@@ -193,9 +192,9 @@ Scène est horizontale dans les deux sens : chaque groupe est une page à part,
 - **Le bandeau** de noms courts en haut montre où tu en es parmi les pages ; le nom du groupe et sa taille sont en bas à gauche, ce que font <kbd>A</kbd> et <kbd>Y</kbd> en bas à droite.
 - **L’écran du bas** montre le jeu comme sur toutes les dispositions ; quand tu tournes la page, il affiche d’abord un instant la carte du groupe.
 
-![Scène sur la page Nintendo 3DS : le bandeau des groupes en haut, le logo et les infos de Captain Toad: Treasure Tracker sur son visuel, une rangée de jaquettes 3DS, et A Jouer, Y Options, X Trouver.](../../site/assets/screenshots/guide/stage.webp "Scène")
+![Scène sur Continuer : le bandeau des groupes en haut, le logo et les infos de Meadow Makers sur son visuel, une rangée de jaquettes et le dock.](../../../../site/assets/screenshots/guide/stage.webp "Scène")
 
-![Trouver sur la page Super Nintendo de Scène : « la » tapé au clavier et, à côté, seulement les jeux de ce système.](../../site/assets/screenshots/guide/stage-find.webp "X sur Scène : Trouver dans Super Nintendo")
+![Trouver sur la page Super Nintendo de Scène : « la » tapé au clavier et, à côté, seulement les jeux de ce système.](../../../../site/assets/screenshots/guide/stage-find.webp "X sur Scène : Trouver dans Super Nintendo")
 
 | Touche | Action |
 | --- | --- |
@@ -207,7 +206,7 @@ Scène est horizontale dans les deux sens : chaque groupe est une page à part,
 | <kbd>A</kbd> | Joue (ou reprend), ouvre **Tout voir** ou l’appli |
 | <kbd>Y</kbd> | Le menu du jeu ; sur un jeu lancé, appuie deux fois pour le fermer |
 | <kbd>B</kbd> | Retour à la première jaquette ; de là, à Continuer |
-| <kbd>Select</kbd> | À jouer : une idée de jeu pour maintenant |
+| <kbd>Select</kbd> | À jouer : un jeu pour le temps que tu as |
 | <kbd>X</kbd> | **Trouver** sur cette page : le clavier de recherche et les filtres, sur les jeux de cette page seulement ; <kbd>A</kbd> sur un résultat t’y emmène ici au lieu de le lancer (avec **Paramètres › Commandes › Bouton X** sur **Inverser partout**, il inverse les écrans) |
 
 **Réglages de Scène.** Trois lignes de **Paramètres › À ta façon** la façonnent quand Scène est active : **Pages de la Scène** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement), **Taille des jaquettes** (petite, moyenne, grande ; <kbd>L2</kbd> / <kbd>R2</kbd> quand tu essaies les dispositions depuis <kbd>Start</kbd>) et **Fond de la Scène** (le visuel, la jaquette floutée, ou la couleur du thème). Au doigt, glisse sur le côté pour tourner la page, touche une jaquette pour la sélectionner et encore pour jouer, touche un nom dans le bandeau pour y aller. Avec **Réduire les animations**, les pages passent en fondu au lieu de glisser.
@@ -220,9 +219,9 @@ Carrousel, c’est le cinéma : un jeu à la fois. Son visuel principal remplit
 - **Le dos de la boîte.** <kbd>X</kbd> retourne la boîte : son histoire, son année, son créateur, ses genres et ses joueurs, deux captures et ce que tu y as joué. <kbd>X</kbd> ou <kbd>B</kbd> la remet à l’endroit ; passer à un autre jeu aussi. Une longue histoire défile toute seule au dos, et <kbd>R3</kbd> ou un appui dessus la lit en entier.
 - <kbd>A</kbd> lance le jeu, <kbd>Y</kbd> ouvre ses options, <kbd>▼</kbd> rejoint le dock.
 
-![Carrousel sur la bobine Récents : la boîte de Mario Kart 8 au milieu, les boîtes de chaque côté qui se détournent, son visuel derrière, les bobines Récents, Tous les jeux et les systèmes au-dessus, son logo et ses infos en dessous.](../../site/assets/screenshots/guide/carousel.webp "Carrousel")
+![Carrousel sur la bobine Récents : la boîte de Lantern Bay au centre, celles des côtés qui se détournent, son visuel derrière, les bobines Récents, Tous les jeux et les systèmes au-dessus, son logo et ses infos en dessous.](../../../../site/assets/screenshots/guide/carousel.webp "Carrousel")
 
-![Carrousel avec la boîte retournée : le nom, les infos, l’histoire, une capture et le temps de jeu au dos, et X Face avant.](../../site/assets/screenshots/guide/carousel-back.webp "Le dos de la boîte")
+![Carrousel avec la boîte de Comet Courier retournée : son nom, ses infos, son histoire et le temps de jeu au dos.](../../../../site/assets/screenshots/guide/carousel-back.webp "Le dos de la boîte")
 
 ### Bibliothèque
 
@@ -233,7 +232,7 @@ Bibliothèque, c’est la vue des pros, pour les grosses collections : tous tes
 - <kbd>L2</kbd> / <kbd>R2</kbd> sautent à la lettre d’avant ou d’après (par nom ; par dix jeux dans les autres ordres). <kbd>X</kbd> te laisse taper pour trouver un jeu parmi ceux affichés, et <kbd>A</kbd> sur un résultat t’y emmène dans la liste.
 - **Le panneau** à côté de la liste montre le jeu sélectionné : son visuel et son logo, son système, son année, son créateur, ses genres et ses joueurs, son histoire (qui défile toute seule quand elle est longue ; <kbd>R3</kbd> ou un appui la lit en entier) et ce que tu y as joué.
 
-![Bibliothèque triée par Les plus joués : 192 jeux, les puces de filtre, une liste de jeux qui finissent chacun par leur temps de jeu, et le visuel, les infos et l’histoire de Chants of Sennaar à côté.](../../site/assets/screenshots/guide/library.webp "Bibliothèque")
+![Bibliothèque : les filtres en haut, une liste de jeux avec leur temps de jeu, et à côté le visuel, les infos et l’histoire de Drift Island.](../../../../site/assets/screenshots/guide/library.webp "Bibliothèque")
 
 ### Console
 
@@ -245,13 +244,11 @@ Console est un tableau de bord. Des onglets en haut nomment les sections de l’
 
 **Un jeu encore lancé** t’accueille. Quand tu reviens sur Tandem, tu atterris sur sa carte, la première de Continuer (ou la première de Récents dans le monde de son système, quand ce monde est ouvert), et elle montre qu’il tourne : un point menthe qui pulse sur la carte et à côté de l’onglet Continuer, et à la place des infos, **En pleine partie** avec le temps depuis lequel il est ouvert, qui défile, et l’émulateur qui le fait tourner. Dessous, ses deux boutons : <kbd>A</kbd> **Reprendre** le ramène tout de suite, <kbd>Y</kbd> **Fermer le jeu** le ferme. La fermeture demande confirmation une fois, dans le bouton lui-même : le premier <kbd>Y</kbd> le change en **Encore pour fermer** avec une ligne qui se vide en quatre secondes, et la carte affiche **On ferme ?** ; un second <kbd>Y</kbd> dans ce délai ferme le jeu, tout le reste le laisse tranquille. Les deux boutons se touchent aussi au doigt. Un appui long sur la carte ouvre les options du jeu (avec **Fermer le jeu** sous Reprendre), jamais Fermer. L’écran du bas montre la même chose : l’image du jeu avec **En jeu** et le temps, et <kbd>Y</kbd> Fermer, qui demande de la même façon.
 
-![Console avec Pokémon Émeraude encore lancé : En pleine partie, 4:53 de jeu dans RetroArch, A Reprendre et Y Fermer le jeu dans la bannière, un point à côté de Continuer et ▶ 1 ouvert dans la barre du haut.](../../site/assets/screenshots/guide/console-running.webp "Un jeu encore lancé")
-
 **Les mondes des systèmes.** <kbd>A</kbd> sur un système transforme toute la Console en monde de ce système : le sol prend la couleur du système, son visuel remplit le fond, son logo (ou son nom) trône en haut de l’écran, et les onglets deviennent les siens : **Récents**, **Les plus joués**, **Tous les jeux** et **Plus** (ses dossiers, **Options du système** avec l’émulateur, et **Tous les jeux, en page**). <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’un à l’autre, <kbd>B</kbd> revient à Systèmes sur le même système. Un monde s’ouvre sur **Récents** dès que tu y as joué ; **Paramètres › À ta façon › Jeux › Les systèmes s’ouvrent sur** le fait ouvrir sur **Tous les jeux**, ou **Là où je m’étais arrêté** (l’onglet où tu étais la dernière fois). Continuer reste sur la Console elle-même, tous systèmes confondus. Pour ouvrir plutôt les systèmes en page, règle **Vue des jeux** sur une autre vue quand Console est ta disposition.
 
-![Le monde de la Nintendo 3DS sur Console : son nom en haut, ses onglets Récents, Les plus joués, Tous les jeux et Plus, le logo et les infos de Captain Toad: Treasure Tracker sur son visuel, une rangée de jaquettes 3DS, et B Systèmes.](../../site/assets/screenshots/guide/console-world.webp "Le monde d’un système")
+![Le monde de la Super Nintendo sur Console : son nom en haut, ses onglets Récents, Les plus joués, Tous les jeux et Plus, le logo et les infos de Comet Courier sur son visuel, et une rangée de ses jeux.](../../../../site/assets/screenshots/guide/console-world.webp "Le monde d’un système")
 
-![Console sur Continuer : les onglets en haut, le logo et les infos de Captain Toad: Treasure Tracker sur son visuel, une rangée de jeux récents sur 3DS, Wii U, PC et DS, toutes les jaquettes de la même taille, et le dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console sur Continuer : les onglets en haut, le logo et les infos de Thunder Pass sur son visuel, une rangée de jeux récents, toutes les jaquettes de la même taille, et le dock.](../../../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Relooking des dossiers
 
@@ -327,9 +324,39 @@ Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir e
 
 - **Enregistrer cette config** garde l’accueil tel qu’il est : la disposition, le thème et tous les réglages d’apparence, les fonds d’écran, les icônes (visuels des systèmes et pack d’icônes d’applis), le style de l’autre écran, le dock (ses applis, et s’il s’affiche) et les widgets. Donne-lui un nom ou garde celui proposé.
 - **Tes configs.** <kbd>A</kbd> demande, puis l’enfile ; <kbd>X</kbd> enregistre, <kbd>Y</kbd> annule. **Gérer**, dans cette question, enregistre par-dessus ou la supprime. Un point marque celle en cours.
-- **Points de départ** : les quatre accueils de l’écran de bienvenue, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
+- **Points de départ** : les quatre accueils de la première configuration, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
 
 Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et ne partent pas dans un look partagé. La recherche les trouve par leur nom.
+
+## En jeu
+
+Ce que l’écran du bas montre pendant que tu joues, c’est toi qui le construis. **Paramètres › Deux écrans › Acolyte et captures › En jeu** l’ouvre, et <kbd>L1</kbd> / <kbd>R1</kbd> font défiler ses cinq onglets :
+
+![En jeu sur l’écran du haut : cinq onglets (Mes configs, Pièces, Styles, Mouvement et Mes créations), la config Race night en grand avec une image, le temps de jeu, une horloge et le jeu, et d’autres à côté.](../../../../site/assets/screenshots/guide/ingame-setups.webp "En jeu : tes configs")
+
+- **Mes configs** : des écrans du bas complets, prêts à servir. <kbd>A</kbd> en met une.
+- **Pièces** : déplace, redimensionne et ajoute ce qu’il y a sur la page : une horloge, tes notes, des trophées, les images par seconde ou une pièce faite par toi.
+- **Styles** : les couleurs, les bords, les lettres et le fond.
+- **Mouvement** : comment les pages arrivent et partent, avec des mouvements que tu peux créer.
+- **Mes créations** : ce que tu as fait ou reçu des autres.
+
+Chaque changement se voit tout de suite. Il reste quand tu appuies sur <kbd>X</kbd>, **Enregistrer**.
+
+### Partager depuis En jeu
+
+**Donner.** Appuie sur <kbd>Y</kbd> sur une config, ou sur un style, une pièce ou un mouvement à toi, et choisis **Partager**. Tout tient dans un seul fichier `.tandem`, envoyé comme [un look](#sharing-looks). Pour une config, **Juste le style** n’envoie que ses couleurs et son fond. La carte dit ce qui part dans le fichier et ce qui reste ici : tes jeux, tes notes, ton temps de jeu, tes applis et tes comptes ne partent jamais. Les noms et les mots que tu y as écrits partent avec, et la carte les montre ; d’une image, seulement la partie que tu vois.
+
+**Recevoir.** **En trouver**, dans Mes créations, ouvre **Trouver un look**, où ces fichiers s’ouvrent aussi. La carte montre ce qu’il y a dedans, et l’écran du bas le montre en taille réelle. Rien ne change avant ton choix :
+
+![La carte de la config de quelqu’un, Race night par Mossfern : son image, ce qu’elle contient et quatre choix : Utiliser, Juste le style, Garder et Pas maintenant.](../../../../site/assets/screenshots/guide/ingame-share.webp "Une config partagée")
+
+- **Utiliser** le met en place. Une pièce va sur ta page, un mouvement entre tes pages.
+- **Juste le style** prend ses couleurs et son fond, et garde tes pièces.
+- **Garder** le range dans Mes créations pour plus tard. Un style garde son fond.
+
+**Annuler** (<kbd>Select</kbd>) remet tout comme avant. Si le fichier a été fait avec un Tandem plus récent, les pièces que le tien ne connaît pas sont laissées de côté, et la carte dit combien.
+
+**Un seul écran.** Tandem prend les couleurs, et la carte dit ce qui n’est visible que sur un deuxième écran.
 
 ## Partager des looks
 

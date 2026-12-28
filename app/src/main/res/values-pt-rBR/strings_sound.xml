@@ -16,7 +16,6 @@
     <string name="sound_volume_help">Ajuste a altura dos sons.</string>
     <string name="sound_pip_voice">Voz do Pip</string>
     <string name="sound_pip_voice_help">O Pip cantarola quando tem algo a dizer.</string>
-    <string name="sound_pip_hello">Oi! Eu sou o Pip!</string>
     <string name="sound_music">Música</string>
     <string name="sound_music_folder">Minhas músicas</string>
     <string name="sound_music_folder_empty">Antes, adicione músicas em ROMs/tandem/music</string>

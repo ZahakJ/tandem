@@ -81,7 +81,9 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -91,6 +93,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -333,7 +336,7 @@ private fun HomeView(lang: String, active: Boolean) {
             else -> false
         }
     }
-    ToolScaffold(app, index?.let { Tx.p(R.plurals.handbook_pages, it.pages, it.pages) }, hints = {
+    ToolScaffold(app, null, hints = {
         HintStack {
             ButtonHint("A", Tx.s(R.string.handbook_read), Palette.Mint)
             ButtonHint("X", Tx.s(R.string.handbook_search_hint), Palette.Sky)
@@ -347,15 +350,16 @@ private fun HomeView(lang: String, active: Boolean) {
         }
         val last = Handbook.Places.last?.takeIf { s -> index.sections.any { sec -> sec.entries.any { it.slug == s } } }
         val lastEntry = last?.let { s -> index.sections.firstNotNullOfOrNull { sec -> sec.entries.firstOrNull { it.slug == s } } }
-        // One list item per row of cards, three across.
+        // One list item per row of cards, three across; two on a narrow screen, where a name needs the room.
+        val across = if (oneNarrow) 2 else 3
         class HomeRow(val key: String, val section: HandbookMd.Section?, val sectionEn: String?, val cards: List<HandbookMd.Entry>)
-        val rows = remember(index, last) {
+        val rows = remember(index, last, across) {
             val out = ArrayList<HomeRow>()
             out += HomeRow("search", null, null, emptyList())
             if (lastEntry != null) out += HomeRow("continue", null, null, listOf(lastEntry))
             index.sections.forEachIndexed { i, s ->
                 val en = index.en.getOrNull(i)?.title ?: s.title
-                s.entries.chunked(3).forEachIndexed { k, chunk -> out += HomeRow("sec:$i:$k", if (k == 0) s else null, en, chunk) }
+                s.entries.chunked(across).forEachIndexed { k, chunk -> out += HomeRow("sec:$i:$k", if (k == 0) s else null, en, chunk) }
             }
             out
         }
@@ -373,9 +377,9 @@ private fun HomeView(lang: String, active: Boolean) {
                     r.key == "continue" -> ContinueCard(r.cards[0], index.sectionEn(r.cards[0].slug), Modifier.takesFocus(HOME, "continue", target == "continue"))
                     else -> Column {
                         if (r.section != null) SectionHeader(sectionName(r.sectionEn ?: "", r.section.title), r.sectionEn)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for (e in r.cards) PageCard(e, r.sectionEn, Modifier.weight(1f).takesFocus(HOME, "page:${e.slug}", target == "page:${e.slug}"))
-                            repeat(3 - r.cards.size) { Spacer(Modifier.weight(1f)) }
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            for (e in r.cards) PageCard(e, r.sectionEn, Modifier.weight(1f).fillMaxHeight().takesFocus(HOME, "page:${e.slug}", target == "page:${e.slug}"))
+                            repeat(across - r.cards.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -398,7 +402,7 @@ private fun SectionHeader(title: String, en: String?) {
 
 @Composable
 private fun SearchBar(modifier: Modifier, query: String, onClick: () -> Unit) {
-    FocusCard(modifier.fillMaxWidth().height(46.dp), glow = Palette.Sky, shape = RoundedCornerShape(23.dp), onFocus = { Selection.current = Selected.Home }, onClick = onClick) {
+    FocusCard(modifier.fillMaxWidth().height(46.dp), glow = Palette.Sky, shape = ButtonShape, onFocus = { Selection.current = Selected.Home }, onClick = onClick) {
         Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(20.dp)) { GlyphIcon(Glyph.Search, Palette.Sky) }
             Spacer(Modifier.width(10.dp))
@@ -430,13 +434,13 @@ private fun ContinueCard(e: HandbookMd.Entry, sectionEn: String?, modifier: Modi
 @Composable
 private fun PageCard(e: HandbookMd.Entry, sectionEn: String?, modifier: Modifier) {
     val tint = sectionTint(sectionEn)
-    FocusCard(modifier.height(98.dp), glow = tint, shape = RoundedCornerShape(18.dp), entry = true, onClick = { HandbookUi.go(e.slug, null) }) {
+    FocusCard(modifier.heightIn(min = 98.dp), glow = tint, shape = RoundedCornerShape(18.dp), entry = true, onClick = { HandbookUi.go(e.slug, null) }) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(5.dp).background(tint.copy(alpha = 0.85f)))
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text(e.title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, lineHeight = 18.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(e.title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, lineHeight = 18.sp), maxLines = linesOf(2), overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(3.dp))
-                Text(e.summary, style = MaterialTheme.typography.bodySmall.copy(lineHeight = 14.sp), color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(e.summary, style = MaterialTheme.typography.bodySmall.copy(lineHeight = 14.sp), color = Palette.Muted, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -526,8 +530,8 @@ private fun SearchHit(h: HbSearch.Hit, sectionEn: String?, modifier: Modifier) {
 private sealed interface HbPart {
     data object Hero : HbPart
     data class Block(val block: HbBlock, val index: Int) : HbPart
-    data class Head(val table: HbBlock.Table, val weights: List<Float>) : HbPart
-    data class TableRow(val table: HbBlock.Table, val row: Int, val weights: List<Float>, val block: Int) : HbPart
+    data class Head(val table: HbBlock.Table) : HbPart
+    data class TableRow(val table: HbBlock.Table, val row: Int, val block: Int) : HbPart
 }
 
 /** Something on the page ◀▶ can pick and A opens: a link, a fold or a picture, in the item it is drawn in. */
@@ -549,9 +553,8 @@ private class HbReader(val page: HbPage) {
             blockItem[i] = out.size
             when (b) {
                 is HbBlock.Table -> {
-                    val w = weights(b)
-                    out += HbPart.Head(b, w)
-                    b.rows.indices.forEach { r -> out += HbPart.TableRow(b, r, w, i) }
+                    out += HbPart.Head(b)
+                    b.rows.indices.forEach { r -> out += HbPart.TableRow(b, r, i) }
                 }
                 else -> {
                     if (b is HbBlock.Heading) anchors[b.id] = out.size
@@ -787,7 +790,7 @@ private fun PageView(slug: String, lang: String, active: Boolean) {
     }
 
     val pageDirection = if (page.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-    Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 10.dp, bottom = 6.dp)) {
+    Column(Modifier.fillMaxSize()) { Row(Modifier.fillMaxWidth().weight(1f).padding(start = 22.dp, end = 10.dp, bottom = 6.dp)) {
         PageSide(page, sectionEn, tint, state, reader, cursor, Modifier.width(178.dp).fillMaxHeight())
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f).fillMaxHeight().padding(top = 6.dp).clip(RoundedCornerShape(22.dp)).background(Palette.Card.copy(alpha = 0.78f))) {
@@ -816,24 +819,31 @@ private fun PageView(slug: String, lang: String, active: Boolean) {
                     }
                     true
                 }.focusable()
+                val measurer = rememberTextMeasurer(0)
+                val style = tableStyle()
+                val density = LocalDensity.current
+                BoxWithConstraints { val width = maxWidth - 44.dp
+                val tables = remember(reader, width, density, style) { HbTables(measurer, density, style, width) }
                 LazyColumn(
                     reading.fadingEdges(state), state = state,
                     contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 48.dp),
                 ) {
                     itemsIndexed(reader.parts, key = { i, _ -> i }) { i, p ->
-                        val look = HbLook(tint, cursor?.takeIf { it.item == i }, open, aspects, ::follow) { activate(it) }
+                        val look = HbLook(tint, cursor?.takeIf { it.item == i }, open, aspects, tables, ::follow) { activate(it) }
                         Flashing(flash == i, tint) {
                             when (p) {
                                 HbPart.Hero -> Hero(page, sectionEn, tint, look)
                                 is HbPart.Block -> Box(Modifier.padding(vertical = blockGap(p.block))) { BlockView(p.block, look, i) }
-                                is HbPart.Head -> TableHead(p.table, p.weights, tint, look)
-                                is HbPart.TableRow -> TableRowView(p.table, p.row, p.weights, tint, look, last = p.row == p.table.rows.lastIndex)
+                                is HbPart.Head -> TableHead(p.table, tables.of(p.table), tint, look)
+                                is HbPart.TableRow -> TableRowView(p.table, p.row, tables.of(p.table), tint, look)
                             }
                         }
                     }
-                }
+                } }
             }
         }
+    }
+        if (ScreenRoles.alone) OwnFoot { PageHints(cursor) }
     }
 }
 
@@ -843,6 +853,7 @@ private class HbLook(
     val cursor: HbTarget?,
     val open: Set<Int>,
     val aspects: Map<String, Float>,
+    val tables: HbTables,
     val follow: (HbLink) -> Unit,
     val activate: (HbTarget) -> Unit,
 )
@@ -866,18 +877,15 @@ private fun Flashing(on: Boolean, tint: Color, content: @Composable () -> Unit) 
 
 /** A side card's hints, one per line, 10 dp apart so neither the chips nor their touch targets meet. */
 @Composable
-private fun HintStack(content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+private fun HintStack(content: @Composable () -> Unit) {
+    // With one screen they are a row along the foot ([OwnFoot]), which places each by itself.
+    if (ScreenRoles.alone) content() else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
 }
 
 /** Two buttons that do the same thing either way (L1 R1, L2 R2), each pressed by its own chip, then the label. */
 @Composable
-private fun PairHint(a: String, b: String, label: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        ButtonHint(a, "", color)
-        Spacer(Modifier.width(6.dp))
-        ButtonHint(b, label, color)
-    }
+private fun PairRow(a: String, b: String, label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { PairHint(a, b, label, color) }
 }
 
 /** The buttons the side leaves out, under the contents: found where Start already took you. */
@@ -887,7 +895,7 @@ private fun MoreButtons(modifier: Modifier = Modifier) {
     val dual = !ScreenRoles.oneScreen
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ButtonHint("▲▼", Tx.s(R.string.handbook_scroll), Palette.Sky)
-        PairHint("L2", "R2", Tx.s(R.string.handbook_screen_jump), Palette.Butter)
+        PairRow("L2", "R2", Tx.s(R.string.handbook_screen_jump), Palette.Butter)
         ButtonHint("X", Tx.s(R.string.handbook_search_hint), Palette.Sky)
         if (dual) ButtonHint("Select", Tx.s(if (HandbookUi.bottomPicture) R.string.handbook_bottom_contents else R.string.handbook_bottom_picture), Palette.Lavender)
     }
@@ -917,33 +925,38 @@ private fun PageSide(page: HbPage, sectionEn: String?, tint: Color, state: LazyL
             Spacer(Modifier.height(4.dp))
             Text(Tx.p(R.plurals.handbook_minutes, page.minutes, page.minutes), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1)
         }
+        if (ScreenRoles.alone) return@Column
         Spacer(Modifier.weight(1f))
         // Four hints: picking (or what A does with the pick), turning, the contents, back. The rest wait under the contents.
-        LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) {
-            HintStack {
-                if (cursor == null) ButtonHint("◀▶", Tx.s(R.string.handbook_pick), Palette.Sky)
-                else ButtonHint(
-                    "A", Tx.s(
-                        when {
-                            cursor.fold >= 0 -> R.string.handbook_fold
-                            cursor.image != null -> R.string.handbook_show_picture
-                            else -> R.string.handbook_follow
-                        },
-                    ), Palette.Mint,
-                )
-                PairHint("L1", "R1", Tx.s(R.string.handbook_turn), Palette.Butter)
-                ButtonHint("Start", Tx.s(R.string.handbook_contents), Palette.Peach)
-                ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-            }
-        }
+        // Said by the lower screen: no empty panel is left here.
+        if (hintsHere()) LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) {
+            HintStack { PageHints(cursor) }
+        } else PageHints(cursor)
     }
+}
+
+@Composable
+private fun PageHints(cursor: HbTarget?) {
+    if (cursor == null) ButtonHint("◀▶", Tx.s(R.string.handbook_pick), Palette.Sky)
+    else ButtonHint(
+        "A", Tx.s(
+            when {
+                cursor.fold >= 0 -> R.string.handbook_fold
+                cursor.image != null -> R.string.handbook_show_picture
+                else -> R.string.handbook_follow
+            },
+        ), Palette.Mint,
+    )
+    PairRow("L1", "R1", Tx.s(R.string.handbook_turn), Palette.Butter)
+    ButtonHint("Start", Tx.s(R.string.handbook_contents), Palette.Peach)
+    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 
 @Composable
 private fun Hero(page: HbPage, sectionEn: String?, tint: Color, look: HbLook) {
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.2f)).padding(horizontal = 10.dp, vertical = 3.dp)) {
+            Box(Modifier.clip(MarkShape).background(tint.copy(alpha = 0.2f)).padding(horizontal = 10.dp, vertical = 3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(14.dp)) { GlyphIcon(sectionGlyph(sectionEn), Palette.readable(tint)) }
                     if (sectionEn != null) {
@@ -1012,9 +1025,9 @@ private fun BlockView(b: HbBlock, look: HbLook, item: Int) {
             )
         }
         is HbBlock.Table -> Column {
-            val w = HbReader.weights(b)
-            TableHead(b, w, look.tint, look)
-            b.rows.indices.forEach { TableRowView(b, it, w, look.tint, look, it == b.rows.lastIndex) }
+            val columns = look.tables.of(b, inside = true)
+            TableHead(b, columns, look.tint, look)
+            b.rows.indices.forEach { TableRowView(b, it, columns, look.tint, look) }
         }
         is HbBlock.Shots -> Shots(b, look, item)
         is HbBlock.Fold -> Fold(b, look, item)
@@ -1066,8 +1079,77 @@ private fun Fold(b: HbBlock.Fold, look: HbLook, item: Int) {
 
 // --- Tables ------------------------------------------------------------------------------------------------------------
 
+/** A cell's text. */
 @Composable
-private fun TableHead(t: HbBlock.Table, weights: List<Float>, tint: Color, look: HbLook) {
+private fun tableStyle(): TextStyle = Reading.copy(fontSize = 13.sp, lineHeight = 19.sp)
+
+/** The column that names the row: beside the group it is in, in the wide tables. */
+private fun nameColumn(t: HbBlock.Table): Int = if (t.head.size >= 4) 1 else 0
+
+/** How a table stands in the room there is: its columns beside each other, or [stacked], each row's cells under each other. */
+private class HbColumns(val weights: List<Float>, val stacked: Boolean)
+
+/**
+ * Every table's columns on a page [width] wide. A column is at least as wide as the longest word in it, so no word is
+ * broken in the middle; where that leaves the columns too little, the table stacks them. Worked out as a table comes
+ * into view, once.
+ */
+private class HbTables(private val measurer: TextMeasurer, private val density: Density, private val style: TextStyle, private val width: Dp) {
+    private val known = java.util.IdentityHashMap<HbBlock.Table, HbColumns>()
+
+    /** [inside] a fold, a note or a list, where a table is always asked for as such. */
+    fun of(t: HbBlock.Table, inside: Boolean = false): HbColumns = known.getOrPut(t) { columns(t, (width - (if (inside) 52.dp else 0.dp)).value - 12f) }
+
+    private fun columns(t: HbBlock.Table, room: Float): HbColumns {
+        val least = t.head.indices.map { k -> longest(t, k) + 12f }
+        if (t.head.size > 1 && least.sum() > room * 0.75f) return HbColumns(emptyList(), stacked = true)
+        // By how much each says, except those that need more for their longest word.
+        val say = HbReader.weights(t)
+        val set = HashSet<Int>()
+        while (true) {
+            val left = room - set.sumOf { least[it].toDouble() }.toFloat()
+            val of = say.indices.filter { it !in set }.sumOf { say[it].toDouble() }.toFloat()
+            val short = say.indices.filter { it !in set && left * say[it] / of < least[it] }
+            if (short.isEmpty()) return HbColumns(say.indices.map { if (it in set) least[it] else left * say[it] / of }, stacked = false)
+            set += short
+        }
+    }
+
+    /** The width in dp of the longest word in column [k], its head's too, and a little for the mark after it. */
+    private fun longest(t: HbBlock.Table, k: Int): Float {
+        val words = HashMap<String, TextStyle>()
+        var most = 0f
+        fun take(cell: List<Inl>, base: TextStyle) {
+            for (x in cell) when (x) {
+                is Inl.Text -> {
+                    val st = when {
+                        x.style and HbStyle.CODE != 0 -> base.copy(fontFamily = FontFamily.Monospace, fontSize = base.fontSize * 0.9f)
+                        x.style and HbStyle.BOLD != 0 -> base.copy(fontWeight = FontWeight.ExtraBold)
+                        else -> base
+                    }
+                    for (w in x.text.split(Breaks)) if (w.isNotEmpty()) words[whole(w)] = st
+                }
+                is Inl.Key -> most = maxOf(most, keyWidth(x.name) * with(density) { base.fontSize.toDp() }.value)
+                else -> Unit
+            }
+        }
+        take(t.head[k], style.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+        for (r in t.rows) r.getOrNull(k)?.let { take(it, if (k == nameColumn(t)) style.copy(fontWeight = FontWeight.Bold) else style) }
+        for ((w, st) in words.entries.sortedByDescending { it.key.length }.take(6)) most = maxOf(most, with(density) { measurer.measure(w, st, maxLines = 1).size.width.toDp() }.value)
+        return most + 6f
+    }
+
+    /** What of [w] has to stay on one line: a few signs where a line may end after any, and never a whole address. */
+    private fun whole(w: String): String = if (w.any { it.code >= 0x2E80 }) w.take(4) else w.take(26)
+
+    private companion object { val Breaks = Regex("[\\s/\\-\u2013\u2014\u2026]+") }
+}
+
+@Composable
+private fun TableHead(t: HbBlock.Table, columns: HbColumns, tint: Color, look: HbLook) {
+    // Stacked, each cell says itself what it is.
+    if (columns.stacked) { Spacer(Modifier.height(6.dp)); return }
+    val weights = columns.weights
     Row(
         Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).background(tint.copy(alpha = 0.22f))
             .padding(horizontal = 6.dp, vertical = 7.dp),
@@ -1081,19 +1163,43 @@ private fun TableHead(t: HbBlock.Table, weights: List<Float>, tint: Color, look:
 }
 
 @Composable
-private fun TableRowView(t: HbBlock.Table, r: Int, weights: List<Float>, tint: Color, look: HbLook, last: Boolean) {
-    val shape = if (last) RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp) else RoundedCornerShape(0.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = if (last) 8.dp else 0.dp).clip(shape)
-            .background(if (r % 2 == 0) Palette.NightDeep.copy(alpha = 0.22f) else Palette.NightDeep.copy(alpha = 0.1f))
-            .padding(horizontal = 6.dp, vertical = 7.dp),
-    ) {
+private fun TableRowView(t: HbBlock.Table, r: Int, columns: HbColumns, tint: Color, look: HbLook) {
+    val last = r == t.rows.lastIndex
+    val top = if (columns.stacked && r == 0) 12.dp else 0.dp
+    val foot = if (last) 12.dp else 0.dp
+    val ground = Modifier.fillMaxWidth().padding(bottom = if (last) 8.dp else 0.dp).clip(RoundedCornerShape(top, top, foot, foot))
+        .background(if (r % 2 == 0) Palette.NightDeep.copy(alpha = 0.22f) else Palette.NightDeep.copy(alpha = 0.1f))
+    if (columns.stacked) { StackedRow(t, r, tint, look, ground); return }
+    val weights = columns.weights
+    Row(ground.padding(horizontal = 6.dp, vertical = 7.dp)) {
         t.rows[r].forEachIndexed { k, cell ->
             Box(Modifier.weight(weights[k]).padding(horizontal = 6.dp)) {
                 // The setting's name reads as a name; the rest as text.
-                val style = Reading.copy(fontSize = 13.sp, lineHeight = 19.sp, textAlign = cellAlign(t.align.getOrNull(k)))
-                val name = if (t.head.size >= 4) 1 else 0
+                val style = tableStyle().copy(textAlign = cellAlign(t.align.getOrNull(k)))
+                val name = nameColumn(t)
                 RichText(cell, when (k) { name -> style.copy(fontWeight = FontWeight.Bold); 0 -> style.copy(color = Palette.Muted); else -> style }, look)
+            }
+        }
+    }
+}
+
+/** A row with its cells under each other: the group and the name, then the short ones with what they are, then what it says. */
+@Composable
+private fun StackedRow(t: HbBlock.Table, r: Int, tint: Color, look: HbLook, modifier: Modifier) = Column(
+    modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
+) {
+    val style = tableStyle()
+    val name = nameColumn(t)
+    t.rows[r].forEachIndexed { k, cell ->
+        if (HandbookMd.plain(cell).isBlank() && cell.none { it is Inl.Key }) return@forEachIndexed
+        when {
+            k == name -> RichText(cell, style.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), look)
+            k < name -> RichText(cell, style.copy(fontSize = 12.sp, lineHeight = 16.sp, color = Palette.readable(tint)), look)
+            // A sentence needs no word before it.
+            k == t.head.lastIndex && t.rows.any { HandbookMd.plain(it.getOrNull(k).orEmpty()).length > 24 } -> RichText(cell, style, look)
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RichText(t.head[k], style.copy(color = Palette.Muted), look, Modifier.alignByBaseline())
+                RichText(cell, style, look, Modifier.weight(1f).alignByBaseline())
             }
         }
     }
@@ -1328,7 +1434,7 @@ private fun openWeb(ctx: android.content.Context, url: String) {
 @Composable
 fun HandbookBottomView() {
     val page = HandbookUi.page
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().aboveTheButtons(own = 14.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (page == null) {
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -1359,7 +1465,7 @@ fun HandbookBottomView() {
 @Composable
 private fun BottomChip(text: String, on: Boolean, color: Color, onTap: () -> Unit) {
     Box(
-        Modifier.height(36.dp).clip(RoundedCornerShape(50)).background(if (on) color.copy(alpha = 0.32f) else color.copy(alpha = 0.1f)).clickable(onClick = onTap)
+        Modifier.height(36.dp).clip(ButtonShape).background(if (on) color.copy(alpha = 0.32f) else color.copy(alpha = 0.1f)).clickable(onClick = onTap)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) Palette.Text else Palette.readable(color), maxLines = 1) }

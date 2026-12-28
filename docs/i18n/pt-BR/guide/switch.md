@@ -73,8 +73,6 @@ O Peanuts Native constrói um jogo de Switch a partir da sua cópia, uma vez, no
 
 Nenhuma linha aparece para um jogo sem perfil no Peanuts. O andamento também aparece no app do Peanuts.
 
-![A tela inferior com um jogo de Switch compilado pelo Peanuts Native em destaque: a arte, o logo e o selo ⚡ Nativo.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Um jogo que o Peanuts Native compilou")
-
 **A tela inferior.** O Peanuts Native desenha ele mesmo a segunda tela do jogo quando traz um companheiro para ele, então o Tandem deixa a tela inferior para ele (o estilo **Deixar com o emulador**). Em um jogo compilado sem companheiro, a tela inferior mostra a Arte do jogo do Tandem, como em qualquer outro. <kbd>Y</kbd> › **Editar** › **Jogar** › **Tela inferior ao jogar** muda isso por jogo.
 
 <details>
@@ -117,7 +115,7 @@ Quando copia, o Pip diz **Continuado a partir do seu save do Eden Duo** ou **Con
 <details>
 <summary>Por que precisa de root</summary>
 
-Os dois saves ficam em pastas privadas de outros apps, e um save precisa manter o dono e o rótulo SELinux, senão o jogo o considera corrompido; por isso a cópia roda como root (`su`) pelo Shizuku.
+Os dois saves ficam em pastas privadas de outros apps, e um save precisa manter o dono e o rótulo SELinux, senão o jogo o considera corrompido; por isso a cópia roda como root, pelo acesso do próprio portátil ou pelo Shizuku.
 
 </details>
 

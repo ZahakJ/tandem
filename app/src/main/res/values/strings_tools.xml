@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Change layout: the layouts and choices of Tandem's own tools. -->
+    <string name="tools_tab">Tools</string>
+    <string name="tools_change">Change layout</string>
+    <string name="tools_draft">Draft</string>
+    <string name="tools_as_it_was">As it was</string>
+    <string name="tools_layout">Layout</string>
+    <string name="tools_layout_windows">Three windows</string>
+    <string name="tools_layout_one">One at a time</string>
+    <string name="tools_lengths">Lengths</string>
+    <string name="tools_lengths_evening">20 min, 1 to 2 h, evening</string>
+    <string name="tools_lengths_short">10 min, 30 min, 1 h</string>
+    <string name="tools_reasons">Reasons</string>
+    <string name="tools_shown">Shown</string>
+    <string name="tools_hidden">Hidden</string>
+    <string name="tools_from">Ideas from</string>
+    <string name="tools_from_all">All games</string>
+    <string name="tools_from_started">Started</string>
+    <string name="tools_from_fresh">Not started</string>
+    <string name="tools_row">Play next layout</string>
+    <string name="tools_row_help">The layout of Play next.</string>
+    <string name="tools_look_has">tool layouts</string>
+    <string name="tools_look_ask">Also use its tool layouts?</string>
+    <string name="tools_look_yes">Use the tool layouts</string>
+    <string name="tools_look_no">Only the look</string>
+    <string name="tools_look_left">Left out, not in this version: %1$s</string>
+    <!-- The Journal: its three layouts and its choices. -->
+    <string name="tools_layout_month">The month</string>
+    <string name="tools_layout_day">The day</string>
+    <string name="tools_layout_played">Days played</string>
+    <string name="tools_day_shows">A day shows</string>
+    <string name="tools_day_main">Main game</string>
+    <string name="tools_day_every">All games</string>
+    <string name="tools_note_marks">Note marks</string>
+    <string name="tools_week">Week starts</string>
+    <string name="tools_week_region">By region</string>
+    <!-- Stats: its three layouts (mountains a day each, a hill for each game, each sitting at its hour) and its choices. -->
+    <string name="tools_layout_range">The range</string>
+    <string name="tools_layout_hills">The hills</string>
+    <string name="tools_layout_hours">The hours</string>
+    <string name="tools_opens">Opens on</string>
+    <string name="tools_before">The time before</string>
+</resources>

@@ -47,44 +47,6 @@ class FeatsTest {
         assertEquals(1f, g[0].progress, 0f)
     }
 
-    @Test fun closestShowsOneOfEachGameAndTheNearestFirst() {
-        val far = Feats.ofGame(FeatFrom.Retro, "snes/far", "Far", 100, (1..10).map { item("$it", holders = it) })
-        val nearly = Feats.ofGame(FeatFrom.Retro, "snes/near", "Near", 100, listOf(item("a", earned = true), item("b", earned = true), item("c", holders = 5), item("d", holders = 60)))
-        val all = far + nearly + trophy(96, 100) + trophy(100, 100)
-        val list = Feats.list(all, FeatView.Closest, null)
-        assertEquals(listOf("t:x", "r:snes/near:d", "r:snes/far:10"), list.map { it.key })
-        assertTrue(list.none { it.earned })
-    }
-
-    @Test fun aMissableOneLeadsItsGameWhenBothAreAsFar() {
-        val g = Feats.ofGame(FeatFrom.Retro, "snes/a", "A", 100, listOf(item("common", holders = 90), item("rare", holders = 2, missable = true)))
-        assertEquals("r:snes/a:rare", Feats.list(g, FeatView.Closest, null).single().key)
-    }
-
-    @Test fun allPutsTheEarnedFirstNewestFirst() {
-        val g = Feats.ofGame(FeatFrom.Retro, "snes/a", "A", 0, listOf(item("old", earned = true, at = 10), item("new", earned = true, at = 20), item("open")))
-        assertEquals(listOf("r:snes/a:new", "r:snes/a:old", "r:snes/a:open"), Feats.list(g, FeatView.All, null).map { it.key })
-    }
-
-    @Test fun lockedAndMissableKeepOnlyWhatTheySay() {
-        val g = Feats.ofGame(FeatFrom.Retro, "snes/a", "A", 0, listOf(item("1", earned = true, missable = true), item("2", missable = true), item("3")))
-        assertEquals(listOf("r:snes/a:2", "r:snes/a:3"), Feats.list(g, FeatView.Locked, null).map { it.key })
-        assertEquals(listOf("r:snes/a:2"), Feats.list(g, FeatView.Missable, null).map { it.key })
-    }
-
-    @Test fun aSourceShowsOnlyItsOwn() {
-        val all = Feats.ofGame(FeatFrom.Retro, "snes/a", "A", 0, listOf(item("1"))) + Feats.ofGame(FeatFrom.Steam, "steam/b", "B", 0, listOf(item("1"))) + trophy(1, 10)
-        assertEquals(listOf(FeatFrom.Steam), Feats.list(all, FeatView.All, FeatFrom.Steam).map { it.from })
-        assertEquals(3, Feats.list(all, FeatView.All, null).size)
-        assertTrue(Feats.list(emptyList(), FeatView.Closest, null).isEmpty())
-    }
-
-    @Test fun aCrownOnlyForAGameWithAllOfThem() {
-        val done = Feats.ofGame(FeatFrom.Retro, "snes/done", "D", 0, listOf(item("1", earned = true), item("2", earned = true)))
-        val open = Feats.ofGame(FeatFrom.Retro, "snes/open", "O", 0, listOf(item("1", earned = true), item("2")))
-        assertEquals(setOf("snes/done"), Feats.crowned(done + open + trophy(1, 1)))
-    }
-
     @Test fun tandemsTrophiesComeAcrossWithTheirCountAndDay() {
         val facts = TrophyFacts(listOf(GameMeta(playSeconds = 96 * 3600L, playCount = 3)), emptyList(), 1)
         val feats = Feats.tandem(TrophyList.withMaster, facts, mapOf("hour" to 5L)) { it.id to "" }
@@ -98,18 +60,13 @@ class FeatsTest {
         assertEquals(5L, feats.first { it.key == "t:hour" }.earnedAt)
     }
 
-    @Test fun finishedGamesAreAViewOfTheirOwnAndInNoOtherCount() {
-        val old = Feats.finished("snes/a", "Alder", "Finished", 1_000, completed = false)
-        val late = Feats.finished("snes/b", "Birch", "Completed", 2_000, completed = true)
-        val undated = Feats.finished("snes/c", "Cedar", "Finished", 0, completed = false)
-        val game = Feats.ofGame(FeatFrom.Retro, "snes/a", "Alder", 10, listOf(item("1", earned = true)))
-        val all = listOf(undated, old, late) + game + trophy(100, 100)
-        assertEquals(listOf("Birch", "Alder", "Cedar"), Feats.list(all, FeatView.Finished, null).map { it.title })
-        assertEquals("the source filter says nothing about finished games", 3, Feats.list(all, FeatView.Finished, FeatFrom.Steam).size)
-        for (v in listOf(FeatView.All, FeatView.Closest, FeatView.Locked, FeatView.Missable)) assertTrue(Feats.list(all, v, null).none { it.finished })
-        assertEquals(TrophyTier.Platinum, late.tier)
-        assertEquals(TrophyTier.Gold, old.tier)
-        assertEquals("a finished game alone crowns nothing", setOf("snes/a"), Feats.crowned(all))
-        assertTrue(Feats.crowned(listOf(late)).isEmpty())
+    @Test fun twoAlikeInEverythingStillHaveAKeyEach() {
+        // One title, one second, one id: what a service sent once and the page crashed on.
+        val twice = Feats.ofGame(FeatFrom.Retro, "snes/a", "A", 0, listOf(item("1", earned = true, at = 5), item("1", earned = true, at = 5), item("2")))
+        val all = Feats.unique(twice + twice)
+        assertEquals(6, all.size)
+        assertEquals(all.size, all.map { it.key }.toSet().size)
+        assertEquals("a first one keeps its own", "r:snes/a:1", all.first().key)
+        assertEquals(all.map { it.key }, Feats.unique(all).map { it.key })
     }
 }

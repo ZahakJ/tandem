@@ -6,8 +6,8 @@ import org.junit.Test
 
 /** What happens when the library on the bottom screen can't take a key (ScreenRoles.kt, BottomScreen.kt). */
 class ControlsGuardTest {
-    private fun decide(onBottom: Boolean = true, focused: Boolean = false, loaded: Boolean = true, scanning: Boolean = false, home: Boolean = true) =
-        ControlsGuard.decide(onBottom, focused, loaded, scanning, home)
+    private fun decide(onBottom: Boolean = true, focused: Boolean = false, loaded: Boolean = true, scanning: Boolean = false, home: Boolean = true, laid: Boolean = true) =
+        ControlsGuard.decide(onBottom, focused, loaded, scanning, home, laid)
 
     @Test fun focusedOrNotSwappedNeedsNothing() {
         assertEquals(Fix.None, decide(focused = true))
@@ -19,6 +19,13 @@ class ControlsGuardTest {
     @Test fun noLibraryAndNothingLoadingItLoadsIt() {
         assertEquals(Fix.Load, decide(loaded = false, scanning = false))
         assertEquals(Fix.Wait, decide(loaded = false, scanning = true))
+    }
+
+    /** The games are there before the first tile is: a slow start is waited for, not swapped away. */
+    @Test fun aLoadedHomeWithNothingDrawnYetIsWaitedFor() {
+        assertEquals(Fix.Wait, decide(laid = false))
+        assertEquals(Fix.None, decide(focused = true, laid = false))
+        assertEquals(Fix.None, decide(home = false, laid = false))
     }
 
     @Test fun aLoadedHomeThatCantTakeTheControlsSwapsBack() {

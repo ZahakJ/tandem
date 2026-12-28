@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Brazilian Portuguese. Stats and trophies. Play times ("3h 20m") are made elsewhere and passed in as %1$s. Date patterns are java.time letters, with literal words in single quotes. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
-    <string name="stats_overview_empty">Jogue algo e eu faço a contagem aqui, tudo neste dispositivo</string>
     <string name="stats_tile_streak">Sequência</string>
     <plurals name="stats_tile_streak_days">
         <item quantity="one">%1$d dia</item>
         <item quantity="other">%1$d dias</item>
     </plurals>
-    <string name="stats_tile_sessions">Sessões</string>
     <string name="stats_by_system">Por sistema</string>
     <string name="stats_today">Hoje</string>
     <string name="stats_sessions_empty">Toda vez que você joga, uma sessão aparece aqui</string>
@@ -24,9 +22,9 @@
     </plurals>
     <string name="stats_export_saved">play-stats.csv e play-sessions.csv salvos em ROMs/tandem</string>
     <string name="stats_export_failed">Não foi possível gravar em ROMs/tandem</string>
-    <string name="stats_library_empty">Y › Status em qualquer jogo o coloca na sua fila, ou o marca como zerado. A sua biblioteca se organiza aqui</string>
+    <string name="stats_library_none">Nenhum jogo tem status ainda.</string>
+    <string name="stats_library_empty">Y › Status em um jogo o coloca na sua fila ou o marca como zerado.</string>
     <string name="stats_library_playing_latest">último: %1$s</string>
-    <string name="stats_library_shelf_beaten">Zerados e completos</string>
     <string name="stats_library_shelf_top">Suas melhores notas</string>
     <string name="stats_library_just_started">acabou de começar</string>
     <string name="stats_ago_today">hoje</string>

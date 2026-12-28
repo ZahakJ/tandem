@@ -47,7 +47,6 @@
     <string name="play_clip_recording">クリップを録画中</string>
     <string name="play_launch_bottom">下画面 ↓</string>
     <string name="play_problem_get">%1$sを入手</string>
-    <string name="play_problem_no_store">%1$sのストアを開けませんでした</string>
     <string name="play_problem_systems">機種</string>
     <string name="play_problem_pick_other">別のエミュレーターを選ぶ</string>
     <string name="play_problem_update">%1$sをアップデート</string>
@@ -59,7 +58,7 @@
     <string name="play_problem_not_installed">%1$sがインストールされていません</string>
     <string name="play_problem_not_installed_text">%2$sのゲームは%1$sで遊びます。入手して一度開いて設定してから、もう一度「%3$s」でAを押してください。</string>
     <string name="play_problem_core_missing">RetroArchの%1$sコアがインストールされていません</string>
-    <string name="play_problem_core_missing_text">%2$sのゲームはRetroArchの%1$sコアで遊びます。RetroArchはインストール済みですが、このコアはまだダウンロードされていません。RetroArchでダウンロードしてから、もう一度「%3$s」でAを押してください。</string>
+    <string name="play_problem_core_missing_text">1. RetroArchで「コアをロード」を選びます。\n2. 「コアをダウンロード...」を選びます。\n3. 名前に「%1$s」が入ったものを選びます。\n4. 戻って「%2$s」でAを押します。</string>
     <string name="play_problem_open_retroarch">RetroArchを開く</string>
     <string name="play_problem_no_emulator">%1$s用のエミュレーターがまだありません</string>
     <string name="play_problem_no_emulator_text">ROMs/tandem/platforms.jsonに追加するか、CocoonのプラットフォームファイルをROMs/platformsに入れてください。</string>

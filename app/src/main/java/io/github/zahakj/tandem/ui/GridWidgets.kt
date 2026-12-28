@@ -314,19 +314,22 @@ internal fun Modifier.spill(w: Dp, h: Dp, bigW: Dp, bigH: Dp, dx: Dp = 0.dp, dy:
  * hooks; a moving widget wobbles like a tile.
  */
 @Composable
-internal fun GridWidgetCell(widget: Widget, span: GridSpan, tile: Dp, cell: Dp, gap: Dp, label: Dp, focus: Modifier, moving: Boolean, onFocus: () -> Unit, drag: Modifier = Modifier) {
+internal fun GridWidgetCell(widget: Widget, span: GridSpan, tile: Dp, cell: Dp, gap: Dp, label: Dp, focus: Modifier, moving: Boolean, onFocus: () -> Unit, drag: Modifier = Modifier, seen: SizeWatch.Seen? = null) {
     val w = tile * span.w + gap * (span.w - 1)
     val h = cell * span.h + gap * (span.h - 1) - label
     // Being moved, it rises a little off the grid and glides from cell to cell.
     val raise = androidx.compose.animation.core.animateFloatAsState(if (moving) 1f else 0f, Motion.move(), label = "widget-raise")
+    if (seen != null) androidx.compose.runtime.SideEffect { seen.raised = { raise.value } }
     Box(
         Modifier.spill(tile, cell, w, h).then(drag).graphicsLayer {
             val r = raise.value
             scaleX = 1f + 0.04f * r; scaleY = 1f + 0.04f * r
             translationY = -6f * density * r
-        },
+        }.sized(seen),
     ) {
-        WidgetView(widget, GridWidgets.sizeFor(span), focus.size(w, h), WidgetArea.Top, grid = true, onFocused = onFocus)
+        androidx.compose.runtime.CompositionLocalProvider(LocalSeen provides seen) {
+            WidgetView(widget, GridWidgets.sizeFor(span), focus.size(w, h), WidgetArea.Top, grid = true, onFocused = onFocus)
+        }
     }
 }
 

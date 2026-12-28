@@ -1,5 +1,20 @@
 package io.github.zahakj.tandem.ui
 
+import kotlinx.coroutines.CoroutineScope
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.Context
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.Animatable
@@ -296,75 +311,130 @@ private fun ProblemPanel() {
     OverlayPanel(current != null, onClose = close) {
         val p = shown ?: return@OverlayPanel
         val game = p.game
-        val text = if (p.getOne(ctx)) Tx.s(R.string.play_problem_no_emulator, game.platform.name) to Tx.s(R.string.getemu_problem_text, game.title) else describe(p)
-        Row(
-            Modifier.width(600.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Pip(96.dp, mood = 2)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text.first, style = MaterialTheme.typography.titleLarge)
-                Text(text.second, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-                Spacer(Modifier.height(4.dp))
-                val spot = LaunchFx.spot(p)
-                // Each with a key for focus (never the label, which is in the language of the moment).
-                val actions = buildList<Triple<String, String, () -> Unit>> {
-                    fun add(key: String, label: String, action: () -> Unit) = add(Triple(key, label, action))
-                    when (p) {
-                        is LaunchProblem.NoEmulator -> {
-                            val s = p.suggested
-                            if (s != null && RetroArchCores.needsDownload(s)) {
-                                add("open", Tx.s(R.string.play_problem_open_retroarch)) {
-                                    close(); if (!Emulators.openApp(ctx, s.packageName)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
-                                }
-                            } else if (p.getOne(ctx)) {
-                                add("emulators", Tx.s(R.string.getemu_problem)) { close(); EmulatorsUi.open(ctx, game.platform) }
-                            } else if (s != null) {
-                                add("get", Tx.s(R.string.play_problem_get, s.name)) {
-                                    close(); if (!Emulators.openStore(ctx, s)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
-                                }
+        val text = if (p.getOne(ctx)) Tx.s(R.string.play_problem_no_emulator, game.platform.name) to Tx.s(R.string.getemu_problem_text, game.title)
+            else if (p is LaunchProblem.NoEmulator && p.suggested?.let { !RetroArchCores.needsDownload(it) && !it.gettable(ctx) } == true) {
+                if (game.platform.players.isEmpty()) Tx.s(R.string.play_problem_no_emulator, game.platform.name) to Tx.s(R.string.play_problem_no_emulator_text)
+                else Tx.s(R.string.play_problem_not_installed, PlayerChoices.label(p.suggested)) to Tx.s(R.string.getemu_pick_other)
+            }
+            else describe(p)
+        val newer = remember(p, Emulators.installed) { (p as? LaunchProblem.WontOpen)?.let { EmulatorsUi.newer(ctx, it.spec) } }
+        ProblemCard(text.first, text.second, Tx.s(R.string.getemu_elsewhere).takeIf { newer == EmulatorsUi.Newer.There }) {
+            val spot = LaunchFx.spot(p)
+            // Each with a key for focus (never the label, which is in the language of the moment).
+            val actions = buildList<Triple<String, String, () -> Unit>> {
+                fun add(key: String, label: String, action: () -> Unit) = add(Triple(key, label, action))
+                when (p) {
+                    is LaunchProblem.NoEmulator -> {
+                        val s = p.suggested
+                        if (s != null && RetroArchCores.needsDownload(s)) {
+                            add("open", Tx.s(R.string.play_problem_open_retroarch)) {
+                                close(); if (!Emulators.openApp(ctx, s.packageName)) Toasts.show(Tx.s(R.string.getemu_cant_open, s.name))
                             }
-                            add("systems", Tx.s(R.string.play_problem_systems)) { close(); Nav.go(Route.Systems) }
-                        }
-                        is LaunchProblem.WontOpen -> {
-                            if (game.platform.players.size > 1) add("pick", Tx.s(R.string.play_problem_pick_other)) { close(); Nav.go(Route.Systems) }
-                            add("update", Tx.s(R.string.play_problem_update, PlayerChoices.label(p.spec))) { close(); Emulators.openStore(ctx, p.spec) }
-                        }
-                        is LaunchProblem.FileMissing -> add("rescan", Tx.s(R.string.play_problem_rescan)) { close(); scope.launch { reloadLibrary(ctx, announce = true) } }
-                        is LaunchProblem.AppMissing -> add("hide", Tx.s(R.string.play_problem_hide)) {
-                            close(); Store.update(game.key) { it.copy(hidden = true) }; Toasts.show(Tx.s(R.string.play_problem_hidden))
-                        }
-                        is LaunchProblem.BadShortcut, is LaunchProblem.Left -> {}
-                        is LaunchProblem.NotOffline -> add("anyway", Tx.s(R.string.play_problem_start_anyway)) {
-                            close(); io.github.zahakj.tandem.Offline.allowOnce(game); LaunchFx.play(ctx, p.plan)
-                        }
-                        is LaunchProblem.HalfSave -> if (p.sure) {
-                            add("not", Tx.s(R.string.home_explainer_not_now), close)
-                            add("start", Tx.s(R.string.play_problem_start_anyway)) { close(); LaunchFx.play(ctx, p.plan.onHalfSave()) }
-                        } else {
-                            if (p.access) add("access", Tx.s(R.string.settings_access)) { close(); openSetting("play", rowKey("Playing", "Device access")) }
-                            else add("again", Tx.s(R.string.shop_try_again)) { close(); LaunchFx.play(ctx, p.plan) }
-                            add("anyway", Tx.s(R.string.play_problem_start_anyway)) { LaunchFx.problem = p.copy(sure = true) }
-                        }
-                    }
-                    if ((p as? LaunchProblem.HalfSave)?.sure != true) add("ok", Tx.s(R.string.play_problem_ok), close)
-                }
-                // Wraps onto a second line rather than running off the panel with long emulator names.
-                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    actions.forEachIndexed { i, (key, label, action) ->
-                        val color = if (i == 0) Palette.Mint else Palette.Lavender
-                        FocusCard(Modifier.takesFocus(spot, key, i == 0), glow = color, shape = RoundedCornerShape(24.dp), lifts = false, onClick = action) {
-                            Box(Modifier.heightIn(min = 48.dp).background(if (i == 0) color else color.copy(alpha = 0.22f)).padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                Text(label, style = MaterialTheme.typography.titleMedium, color = if (i == 0) Palette.OnAccent else color, textAlign = TextAlign.Center)
+                        } else if (p.getOne(ctx)) {
+                            add("emulators", Tx.s(R.string.getemu_problem)) { close(); EmulatorsUi.open(ctx, game.platform) }
+                        } else if (s != null && s.gettable(ctx)) {
+                            add("get", Tx.s(R.string.play_problem_get, s.name)) {
+                                close(); if (!EmulatorsUi.get(ctx, s.packageName, game.platform.id) && !Emulators.openOwnPlace(ctx, s)) Toasts.show(Tx.s(R.string.getemu_cant_open, s.name))
                             }
                         }
+                        add("systems", Tx.s(R.string.play_problem_systems)) { close(); Nav.go(Route.Systems) }
+                    }
+                    is LaunchProblem.WontOpen -> {
+                        if (game.platform.players.size > 1) add("pick", Tx.s(R.string.play_problem_pick_other)) { close(); Nav.go(Route.Systems) }
+                        else add("systems", Tx.s(R.string.play_problem_systems)) { close(); Nav.go(Route.Systems) }
+                        if (newer == EmulatorsUi.Newer.Here) add("update", Tx.s(R.string.play_problem_update, PlayerChoices.label(p.spec))) { close(); EmulatorsUi.get(ctx, p.spec.packageName, game.platform.id, update = true) }
+                    }
+                    is LaunchProblem.FileMissing -> add("rescan", Tx.s(R.string.play_problem_rescan)) { close(); scope.launch { reloadLibrary(ctx, announce = true) } }
+                    is LaunchProblem.AppMissing -> add("hide", Tx.s(R.string.play_problem_hide)) {
+                        close(); Store.update(game.key) { it.copy(hidden = true) }; Toasts.show(Tx.s(R.string.play_problem_hidden))
+                    }
+                    is LaunchProblem.BadShortcut, is LaunchProblem.Left -> {}
+                    is LaunchProblem.NotOffline -> add("anyway", Tx.s(R.string.play_problem_start_anyway)) {
+                        close(); io.github.zahakj.tandem.Offline.allowOnce(game); LaunchFx.play(ctx, p.plan)
+                    }
+                    is LaunchProblem.HalfSave -> if (p.sure) {
+                        add("not", Tx.s(R.string.home_explainer_not_now), close)
+                        add("start", Tx.s(R.string.play_problem_start_anyway)) { close(); LaunchFx.play(ctx, p.plan.onHalfSave()) }
+                    } else {
+                        if (p.access) add("access", Tx.s(R.string.settings_access)) { close(); openSetting("play", rowKey("Playing", "Device access")) }
+                        else add("again", Tx.s(R.string.shop_try_again)) { close(); LaunchFx.play(ctx, p.plan) }
+                        add("anyway", Tx.s(R.string.play_problem_start_anyway)) { LaunchFx.problem = p.copy(sure = true) }
                     }
                 }
+                if ((p as? LaunchProblem.HalfSave)?.sure != true) add("ok", Tx.s(R.string.play_problem_ok), close)
+            }
+            RowButtons {
+                actions.forEachIndexed { i, (key, label, action) -> RowButton(Answer(label), LocalWordKeys.current(i == 0, i == actions.lastIndex).takesFocus(spot, key, i == 0), if (i == 0) Palette.Mint else Palette.Lavender, onClick = action) }
             }
         }
     }
+}
+
+/** Pip, what is the matter, and the [buttons] that help, which are always whole: on a small screen the words give way. [more] stands under the words. */
+@Composable
+internal fun ProblemCard(title: String, text: String, note: String? = null, mood: Int = 2, more: (@Composable () -> Unit)? = null, buttons: @Composable () -> Unit) = OnePlace {
+    val words = rememberCardWords()
+    Row(
+        Modifier.width(600.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // On a small screen with large words, the words need the room.
+        if (!ScreenRoles.alone || LocalDensity.current.fontScale <= 1.15f) {
+            Pip(if (more != null && ScreenRoles.alone) 60.dp else 96.dp, mood = mood)
+            Spacer(Modifier.width(16.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            // Where the whole card is drawn smaller already (OnePlace), its words may give less.
+            WholeWords(words, Modifier.weight(1f, fill = false), if (oneNarrow) 1.04f else 0.9f) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+                more?.invoke()
+                if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium, color = Palette.Butter)
+            }
+            Spacer(Modifier.height(4.dp))
+            CompositionLocalProvider(LocalWordKeys provides words.keys) { buttons() }
+            LocalCardFoot.current?.let { FitHints(Modifier.align(Alignment.CenterHorizontally)) { it() } }
+        }
+    }
+}
+
+/** What moves a card's words where they don't all fit, as on the sharing panels: Up from its first button, Down from its last. */
+internal class CardWords(val scroll: ScrollState, private val scope: CoroutineScope) {
+    var scrolls = false
+
+    val keys: (Boolean, Boolean) -> Modifier = { first, last -> Modifier.onPreviewKeyEvent { e ->
+        val by = when {
+            !scrolls -> 0
+            first && e.key == Key.DirectionUp && scroll.canScrollBackward -> -1
+            last && e.key == Key.DirectionDown && scroll.canScrollForward -> 1
+            else -> 0
+        }
+        if (by != 0 && e.type == KeyEventType.KeyDown) scope.launch { scroll.animateScrollTo((scroll.value + by * scroll.viewportSize * 2 / 3).coerceIn(0, scroll.maxValue)) }
+        by != 0
+    } }
+}
+
+@Composable
+internal fun rememberCardWords(): CardWords {
+    val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
+    return remember(scroll) { CardWords(scroll, scope) }
+}
+
+/** For the first and the last button of a card: the keys that move its words ([CardWords]). */
+internal val LocalWordKeys = staticCompositionLocalOf<(first: Boolean, last: Boolean) -> Modifier> { { _, _ -> Modifier } }
+
+/** Words one under the other, made a little smaller together until all of them show; never below [least] of the normal size, then they scroll. */
+@Composable
+internal fun WholeWords(on: CardWords, modifier: Modifier, least: Float = 0.9f, words: @Composable () -> Unit) = SubcomposeLayout(modifier) { room ->
+    val sizes = listOf(1f, 0.94f, 0.88f, 0.82f, 0.76f, 0.7f).filter { it == 1f || fontScale * it >= least }
+    val free = room.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+    @Composable fun All(k: Float, m: Modifier) = CompositionLocalProvider(LocalDensity provides Density(density, fontScale * k)) { Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) { words() } }
+    val whole = sizes.firstNotNullOfOrNull { k -> subcompose(k) { All(k, Modifier) }.first().measure(free).takeIf { it.height <= room.maxHeight } }
+    on.scrolls = whole == null
+    val it = whole
+        ?: subcompose("scrolls") { All(sizes.last(), Modifier.fadingEdges(on.scroll).verticalScroll(on.scroll)) }.first().measure(room.copy(minHeight = 0)) // tx-ok: an id
+    layout(it.width, it.height) { it.place(0, 0) }
 }
 
 /** Title and friendly explanation for a launch problem. */
@@ -375,7 +445,7 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
         is LaunchProblem.NoEmulator -> if (p.suggested != null) {
             if (RetroArchCores.needsDownload(p.suggested)) {
                 val core = RetroArchCores.coreName(p.suggested)
-                Tx.s(R.string.play_problem_core_missing, core) to Tx.s(R.string.play_problem_core_missing_text, core, system, game.title)
+                Tx.s(R.string.play_problem_core_missing, core) to Tx.s(R.string.play_problem_core_missing_text, core, game.title)
             } else {
                 Tx.s(R.string.play_problem_not_installed, PlayerChoices.label(p.suggested)) to Tx.s(R.string.play_problem_not_installed_text, PlayerChoices.label(p.suggested), system, game.title)
             }
@@ -395,6 +465,9 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
         is LaunchProblem.NotOffline -> Tx.s(R.string.play_problem_not_offline) to Tx.s(R.string.play_problem_not_offline_text)
     }
 }
+
+/** Tandem can get it, or the person's own list says where it is. */
+private fun io.github.zahakj.tandem.LaunchSpec.gettable(ctx: android.content.Context): Boolean = ownPlace != null || EmulatorsUi.gets(ctx, packageName)
 
 /** Nothing here plays its system, and Tandem can get something that does. */
 private fun LaunchProblem.getOne(ctx: android.content.Context): Boolean =

@@ -81,11 +81,15 @@ fun RowOfferOverlay() {
         }
         val now = Store.allSettings.look
         val target = rememberFocusTarget(RowOffer.ROUTE, listOf("keep", "try"))
-        PanelSurface(Modifier.width(600.dp)) {
+        PanelSurface(Modifier.width(600.dp), buttons = {
+            ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+            ButtonHint("B", Tx.s(R.string.look_row_offer_keep), Palette.Lavender)
+        }) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(Tx.s(R.string.look_row_offer_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(Tx.s(R.string.look_row_offer_text), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // A little smaller on a small screen, so its buttons have their room.
+                Row(Modifier.fillMaxWidth(if (oneNarrow) 0.76f else 1f).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     for ((row, name) in listOf(OneRow.CLASSIC to R.string.look_row_classic, OneRow.SHOWCASE to R.string.look_row_showcase)) {
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.M))) { OneRowPicture(row, now, other = false) }
@@ -93,7 +97,7 @@ fun RowOfferOverlay() {
                         }
                     }
                 }
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                RowButtons(Modifier.padding(top = 8.dp)) {
                     // It opens on Keep, so a stray A changes nothing.
                     PillButton(Tx.s(R.string.look_row_offer_keep), Palette.Lavender, Modifier.takesFocus(RowOffer.ROUTE, "keep", target == "keep")) { RowOffer.close(take = false) }
                     PillButton(Tx.s(R.string.look_row_offer_try), Palette.Mint, Modifier.takesFocus(RowOffer.ROUTE, "try", target == "try")) { RowOffer.close(take = true) }

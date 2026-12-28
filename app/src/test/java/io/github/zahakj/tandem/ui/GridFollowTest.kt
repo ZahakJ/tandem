@@ -27,6 +27,31 @@ class GridFollowTest {
     }
 
     @Test
+    fun aHeldStepsRingIsRoundItsIconFromTheFirstFrame() {
+        val was = androidx.compose.ui.geometry.Rect(0f, 0f, 100f, 100f)
+        val now = androidx.compose.ui.geometry.Rect(0f, 120f, 100f, 220f)
+        // A press: it travels all the way. Held: less than half an icon off, so it is never between two.
+        assertEquals(-120f, TravelRing.startOf(was, now, held = false).top, 0.001f)
+        assertTrue(TravelRing.startOf(was, now, held = true).top > -50f)
+    }
+
+    @Test
+    fun arrivingTheSameWayIsTheSameLayer() {
+        // Another layer each time would have everything with one composed again with its page.
+        assertEquals(androidx.compose.ui.Modifier.swapArrive(ScreenSlot.Top, 20f, 0f, 5f), androidx.compose.ui.Modifier.swapArrive(ScreenSlot.Top, 20f, 0f, 5f))
+    }
+
+    @Test
+    fun aHeldDirectionNeverWaitsForGood() {
+        assertTrue(GridFollow.waits(there = true, placed = false, ended = false, since = 60))
+        assertTrue(!GridFollow.waits(there = true, placed = true, ended = false, since = 60))
+        // The glide that was to bring it ended without it, it takes far too long, or the game left the grid.
+        assertTrue(!GridFollow.waits(there = true, placed = false, ended = true, since = 60))
+        assertTrue(!GridFollow.waits(there = true, placed = false, ended = false, since = GridFollow.WAIT_MS))
+        assertTrue(!GridFollow.waits(there = false, placed = false, ended = false, since = 60))
+    }
+
+    @Test
     fun roomShowsMostOfTheNextLine() {
         assertEquals(20f + 120f * 0.6f, GridFollow.room(10f, 100f, 20f), 0.001f)
         assertEquals(500f, GridFollow.room(500f, 100f, 20f), 0.001f)
@@ -133,5 +158,20 @@ class GridFollowTest {
         nav.left(SlotFocus.CARD)
         assertNull(nav.pending)
         assertEquals(SlotFocus.CARD, nav.want)
+    }
+
+    /** Held, the highlight stops at the last row with something in it; rows with gaps and what follows them it runs through. */
+    @Test
+    fun aHeldDirectionStopsAtTheLastRowWithSomethingInIt() {
+        // Three a row: a full one, an empty one, one with a single tile, then two of empty spots.
+        val keys = listOf("a", "b", "c", "", "", "", "", "d", "", "", "", "", "", "", "")
+        fun rests(to: Int, way: Int) = SlotNav.restsBefore(to, way, 3, keys.size) { keys[it].isEmpty() }
+        assertEquals(false, rests(4, 1))
+        assertEquals(false, rests(6, 1))
+        assertEquals(true, rests(9, 1))
+        assertEquals(true, rests(11, 1))
+        // Back up, and along the row, it never rests.
+        assertEquals(false, rests(9, -1))
+        assertEquals(false, rests(9, 0))
     }
 }

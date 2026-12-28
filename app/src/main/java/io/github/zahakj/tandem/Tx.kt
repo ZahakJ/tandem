@@ -185,6 +185,34 @@ object Lang {
         if (changed) revision.intValue++
     }
 
+    /** The handheld's region ("US"), whatever language Tandem speaks; "" when it has none. */
+    val region: String
+        get() {
+            revision.intValue
+            val list = if (::app.isInitialized) systemLocales() else LocaleList(Locale.getDefault())
+            return (0 until list.size()).firstNotNullOfOrNull { list[it].country.ifEmpty { null } }.orEmpty()
+        }
+
+    /**
+     * [locale] as the handheld's region writes it, for the order of a date: English picked in Tandem on a British
+     * handheld says "24 December" there. Only for a region of the same language; any other leaves the language's own order.
+     */
+    val regional: Locale
+        get() {
+            val l = locale
+            if (l.country.isNotEmpty() || !::app.isInitialized) return l
+            // Asking Android takes a call to another process, and a list of dates asks for every line: asked again only once
+            // its languages changed.
+            val now = LocaleList.getDefault()
+            regionalKept?.let { if (it.first == l && it.second == now) return it.third }
+            val list = systemLocales()
+            val same = (0 until list.size()).map { list[it] }.firstOrNull { it.language == l.language && it.country.isNotEmpty() }
+            val r = if (same == null) l else runCatching { Locale.Builder().setLocale(l).setRegion(same.country).build() }.getOrDefault(l)
+            regionalKept = Triple(l, now, r)
+            return r
+        }
+    @Volatile private var regionalKept: Triple<Locale, LocaleList, Locale>? = null
+
     /** Android's own languages, whatever Tandem's is. */
     private fun systemLocales(): LocaleList =
         if (Build.VERSION.SDK_INT >= 33) app.getSystemService(LocaleManager::class.java).systemLocales.takeUnless { it.isEmpty } ?: LocaleList.getAdjustedDefault()
@@ -277,12 +305,24 @@ object Tx {
                 },
             )
         }
-        if ('%' !in western) return western
+        if ('%' !in western) return measured(western)
         // A value given as an argument is already isolated ("\u2068…\u2069%", from [bidi]): the sign joins it inside one
         // left-to-right isolate, or it lands on the wrong side ("%…", "%1.2").
         val joined = ISOLATED_PERCENT.replace(western) { m -> "\u2066${m.groupValues[1]}${m.groupValues[2]}%\u2069" }
-        return PERCENT.replace(joined) { m -> "\u2066${m.value}\u2069" }
+        return measured(PERCENT.replace(joined) { m -> "\u2066${m.value}\u2069" })
     }
+
+    /**
+     * A figure and its unit are one left-to-right piece, alone ("60 Hz", "77°") or in a line ("الأسوأ 117 ms"): or the unit
+     * is read first ("Hz 60", "°77").
+     */
+    private fun measured(text: String): String =
+        if (MEASURED.matches(text)) "\u2066$text\u2069" else UNIT.replace(text) { "\u2066${it.value}\u2069" }
+
+    private const val FIGURE = "\\u2068?-?\\d[\\d.,]*\\u2069?"
+    private val MEASURED = Regex("""$FIGURE\s?[\p{IsLatin}/µ]+""")
+    // In a line only what is known to be a unit: a number may stand before a name as well.
+    private val UNIT = Regex("""(?<![\p{L}\d.,:\u2066\u2068])$FIGURE(?:\s?(?:[kMG]?Hz|[KMGT]B(?:/s)?|[kM]bps|ms|fps|mAh|mA|dBm|W|V)(?![\p{L}\d])|°C?)""")
 
     private val PERCENT = Regex("""(?<![\u2066\d.,])\d+(?:[.,]\d+)?\s?%""")
     private val ISOLATED_PERCENT = Regex("""\u2068([^\u2068\u2069\p{L}]*)\u2069(\s?)%""")
@@ -324,10 +364,14 @@ object Tx {
      * a [list], whose names are isolated one by one.
      */
     internal fun isolate(text: CharSequence): String {
-        if (text.startsWith("\u2068")) return text.toString()
+        // Already one: a value isolated before, or a figure with its unit from [rtlNumbers].
+        if (text.startsWith("\u2068") || text.startsWith("\u2066") && text.indexOf('\u2069') == text.lastIndex) return text.toString()
         val first = text.firstOrNull { it.isLetter() }?.let { Character.getDirectionality(it) }
         val rtl = first == Character.DIRECTIONALITY_RIGHT_TO_LEFT || first == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
-        return if (rtl) text.toString() else "\u2068$text\u2069"
+        // Android takes the direction of a first-strong isolate from its first character: one that begins with a digit and
+        // goes on ("16 GB", "9 / 24") is said to run left to right outright, or its unit is read first.
+        val figure = !rtl && text.firstOrNull()?.isDigit() == true && text.any { !it.isDigit() && it != '.' && it != ',' }
+        return if (rtl) text.toString() else if (figure) "\u2066$text\u2069" else "\u2068$text\u2069"
     }
 
     /**

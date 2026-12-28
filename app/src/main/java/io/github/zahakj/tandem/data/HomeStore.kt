@@ -23,6 +23,12 @@ data class HomeSettings(
     val showDock: Boolean = true,
     /** Minutes of no input before the screensaver; 0 = off. */
     val screensaverMinutes: Int = 0,
+    /** The minutes it goes back to when it is switched on again. */
+    val saverMinutesOn: Int = 2,
+    /** Which one: a [io.github.zahakj.tandem.ui.Saver]'s id, "shuffle", or "dark" for a black screen. */
+    val saver: String = "covers",
+    /** Minutes it plays before the screen goes dark. */
+    val saverRun: Int = 10,
     /** Hidden games can only be revealed with L1 + R1 + Select, and the Settings toggle is ignored. */
     val privateMode: Boolean = false,
     /** Games still open are frozen a minute after the screen goes off, so the handheld can really sleep (SleepFreeze.kt). */
@@ -62,6 +68,10 @@ data class PlaySession(val k: String, val s: Long, val d: Long) {
     val end: Long get() = s + d * 1000
 }
 
+/** Game [k] was started at [s]. */
+@Serializable
+data class PlayStart(val k: String, val s: Long)
+
 /** RetroAchievements sign-in and which RetroAchievements game each Tandem game matched (0 = no match). */
 @Serializable
 data class RaAccount(
@@ -92,10 +102,13 @@ object HomeStore {
         private set
     var ra by mutableStateOf(RaAccount())
         private set
+    /** The game started last and when, kept until another is: its sitting may still be open ([PlayHistory.lastStarted]). */
+    var started by mutableStateOf<PlayStart?>(null)
+        private set
     /** The RetroAchievements key is kept sealed in achievements.json ([SecretSeal]). */
     private val raSeal = SealedFields("achievements.json", setOf("key"))
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
@@ -107,25 +120,38 @@ object HomeStore {
         val d = dir ?: return
         val h = SafeJson.read<HomeSettings>(File(d, "home.json"), json) { HomeSettings() }
         val s = SafeJson.read<List<PlaySession>>(File(d, "sessions.json"), json) { emptyList() }
+        val st = File(d, "started.json").takeIf { it.exists() }?.let { f -> SafeJson.read<PlayStart?>(f, json) { null } }
         val opened = runCatching { raSeal.open(File(d, "achievements.json").readText()) }.getOrNull()
         val r = opened?.let { SafeJson.decode<RaAccount>(it.text, json) } ?: RaAccount()
-        synchronized(this) { settings = h; sessions = s; ra = r }
+        synchronized(this) { settings = h; sessions = s; ra = r; started = st }
         // A key from before it was sealed is sealed now, from what was just read.
         if (opened?.migrate == true) write("achievements.json") { raSeal.seal(json.encodeToString(r)) }
     }
 
     fun updateSettings(change: (HomeSettings) -> HomeSettings) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(settings).also { settings = it } }
         if (Draft.on) return
         write("home.json", json.encodeToString(snapshot))
     }
 
     fun updateRa(change: (RaAccount) -> RaAccount) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(ra).also { ra = it } }
         write("achievements.json") { raSeal.seal(json.encodeToString(snapshot)) }
     }
 
+    /** [key] was started at [at] (Sessions.start). */
+    fun start(key: String, at: Long) = keepStart(PlayStart(key, at))
+
+    private fun keepStart(s: PlayStart?) {
+        Stores.app?.let(::init)
+        synchronized(this) { started = s }
+        write("started.json") { json.encodeToString(s) }
+    }
+
     fun addSession(key: String, start: Long, seconds: Long) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) {
             val last = sessions.lastOrNull()
             val next = if (last != null && last.k == key && start - last.end in 0..MERGE_GAP_MS) {
@@ -143,12 +169,14 @@ object HomeStore {
      * discs that became one multi-disc game (Discs.kt). A match the new key already has stays.
      */
     fun rekey(moves: Map<String, String>) {
+        Stores.app?.let(::init)
         if (moves.isEmpty()) return
         val snapshot = synchronized(this) {
             if (sessions.none { it.k in moves }) null
             else sessions.map { s -> moves[s.k]?.let { s.copy(k = it) } ?: s }.also { sessions = it }
         }
         if (snapshot != null) write("sessions.json", json.encodeToString(snapshot))
+        started?.let { st -> moves[st.k]?.let { keepStart(st.copy(k = it)) } }
         if (ra.matches.keys.any { it in moves }) updateRa { r ->
             val kept = r.matches.filterKeys { it !in moves }.toMutableMap()
             for ((old, id) in r.matches) moves[old]?.let { kept.putIfAbsent(it, id) }
@@ -158,8 +186,11 @@ object HomeStore {
 
     /** Forgets a game's sessions, when its play history is reset. */
     fun forgetGame(key: String) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { sessions.filter { it.k != key }.also { sessions = it } }
         write("sessions.json", json.encodeToString(snapshot))
+        if (started?.k == key) keepStart(null)
+        Store.forgetKept()
     }
 
     /**
@@ -168,6 +199,7 @@ object HomeStore {
      * A game Tandem no longer keeps a record of (deleted without its stats) is left without one.
      */
     fun editSessions(change: (List<PlaySession>) -> List<PlaySession>) {
+        Stores.app?.let(::init)
         val (before, after) = synchronized(this) {
             val old = sessions
             old to PlayHistory.ordered(change(PlayHistory.ordered(old))).takeLast(MAX_SESSIONS).also { sessions = it }
@@ -177,7 +209,11 @@ object HomeStore {
         val old = before.groupBy { it.k }
         val now = after.groupBy { it.k }
         Store.updateAll(keys.associateWith { k -> { m: GameMeta -> PlayHistory.recompute(m, old[k].orEmpty(), now[k].orEmpty()) } })
+        Store.forgetKept()
     }
+
+    /** Waits for every write asked for so far (tests). */
+    internal fun flush() { writer.submit {}.get() }
 
     private fun write(name: String, text: String) = write(name) { text }
 

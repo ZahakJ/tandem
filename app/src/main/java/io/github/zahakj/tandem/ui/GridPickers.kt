@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -119,16 +120,17 @@ internal fun GamePickPanel() {
         val keys = remember(groups) { listOf("add") + groups.flatMap { (_, games) -> games.map { gameKey(it) } } }
         val focusTarget = rememberFocusTarget(PICK_ROUTE, keys)
         val grid = rememberLazyGridState()
+        val buttons: @Composable RowScope.() -> Unit = {
+            ButtonHint("A", Tx.s(R.string.grid_pick_hint_pick), Palette.Mint); Spacer(Modifier.width(10.dp))
+            ButtonHint("X", Tx.s(R.string.grid_pick_hint_search), Palette.Sky); Spacer(Modifier.width(10.dp))
+            ButtonHint("Start", Tx.s(R.string.grid_pick_hint_add), Palette.Butter)
+        }
         FolderSheet(
             Tx.s(R.string.grid_pick_title),
             if (picked.isEmpty()) groups.sumOf { it.second.size }.let { n -> if (q.isEmpty()) Tx.p(R.plurals.grid_games, n) else Tx.p(R.plurals.grid_pick_matching, n, n, query.trim()) }
             else Tx.p(R.plurals.grid_pick_picked, picked.size),
             Palette.Mint, onBack = close, art = TileArt.Symbol(Glyph.Cartridge, Palette.Mint),
-            actions = {
-                ButtonHint("A", Tx.s(R.string.grid_pick_hint_pick), Palette.Mint); Spacer(Modifier.width(10.dp))
-                ButtonHint("X", Tx.s(R.string.grid_pick_hint_search), Palette.Sky); Spacer(Modifier.width(10.dp))
-                ButtonHint("Start", Tx.s(R.string.grid_pick_hint_add), Palette.Butter)
-            },
+            actions = { if (!ScreenRoles.alone) buttons() }, foot = buttons,
         ) {
             PaddedScrolling {
                 LazyVerticalGrid(

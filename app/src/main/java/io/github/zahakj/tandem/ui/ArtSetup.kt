@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.focus.onFocusChanged
@@ -206,31 +208,55 @@ private fun groupGlyph(g: ArtGroup?) = when (g) {
 @Composable
 private fun OrderTabs(target: String?, glyphs: Boolean) {
     val cfg = ScrapeConfig.settings
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        (listOf(null) + ArtGroup.entries).forEach { g ->
-            val on = ArtSetup.group == g
-            val own = g != null && cfg.hasOwnOrder(g)
-            val color = if (own) Palette.Mint else Palette.Butter
-            FocusCard(
-                Modifier.weight(1f).height(46.dp * textRoom).takesFocus(WIZARD, groupKey(g), target == groupKey(g)), glow = color, shape = RoundedCornerShape(14.dp), lifts = false,
-                onFocus = { ArtSetup.highlighted = null }, onClick = { if (!on) { ArtSetup.group = g; Sounds.move() } },
-            ) {
-                Row(Modifier.fillMaxSize().background(color.copy(alpha = if (on) 0.28f else 0.07f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (glyphs) {
-                        GlyphIcon(groupGlyph(g), if (on || own) color else Palette.Muted, Modifier.size(16.dp))
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
-                            Text(g?.label ?: Tx.s(R.string.scrape_order_all), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+    val tabs = listOf(null) + ArtGroup.entries
+    val names = tabs.map { it?.label ?: Tx.s(R.string.scrape_order_all) }
+    val states = listOf(Tx.s(R.string.scrape_order_own), Tx.s(R.string.scrape_order_same))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = (maxWidth - TabGap * (tabs.size - 1)) / tabs.size - TabPad * 2 - if (glyphs) TabGlyph + TabGap else 0.dp
+        // The first has no second line, so its name may take two.
+        val nameStyle = oneSize(names.drop(1), MaterialTheme.typography.titleSmall, room)
+        val stateStyle = oneSize(states, MaterialTheme.typography.labelSmall, room)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TabGap)) {
+            tabs.forEachIndexed { i, g ->
+                val on = ArtSetup.group == g
+                val own = g != null && cfg.hasOwnOrder(g)
+                val color = if (own) Palette.Mint else Palette.Butter
+                FocusCard(
+                    Modifier.weight(1f).height(46.dp * textRoom).takesFocus(WIZARD, groupKey(g), target == groupKey(g)), glow = color, shape = RoundedCornerShape(14.dp), lifts = false,
+                    onFocus = { ArtSetup.highlighted = null }, onClick = { if (!on) { ArtSetup.group = g; Sounds.move() } },
+                ) {
+                    Row(Modifier.fillMaxSize().background(color.copy(alpha = if (on) 0.28f else 0.07f)).padding(horizontal = TabPad), verticalAlignment = Alignment.CenterVertically) {
+                        if (glyphs) {
+                            GlyphIcon(groupGlyph(g), if (on || own) color else Palette.Muted, Modifier.size(TabGlyph))
+                            Spacer(Modifier.width(TabGap))
                         }
-                        if (g != null) ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
-                            Text(Tx.s(if (own) R.string.scrape_order_own else R.string.scrape_order_same), style = MaterialTheme.typography.labelSmall, color = if (own) Palette.Mint else Palette.Muted, maxLines = 1)
+                        Column(Modifier.weight(1f)) {
+                            ShrinkText(names[i], nameStyle, Modifier.fillMaxWidth(), maxLines = if (g == null) 2 else 1)
+                            if (g != null) Text(states[if (own) 0 else 1], style = stateStyle, color = if (own) Palette.Mint else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
         }
+    }
+}
+
+private val TabGap = 8.dp
+private val TabPad = 10.dp
+private val TabGlyph = 16.dp
+
+/** [style] at the size the longest of [words] fits [room] in: words side by side that are all whole and all one size. */
+@Composable
+internal fun oneSize(words: List<String>, style: TextStyle, room: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(words, style, room, density) {
+        // Stepped down rather than worked out: the space between letters doesn't shrink with them.
+        val most = with(density) { room.toPx() } - 2f
+        fun at(part: Float) = style.copy(fontSize = style.fontSize * part)
+        var part = 1f
+        while (part > 0.5f && words.any { measurer.measure(it, at(part), softWrap = false, maxLines = 1, density = density).size.width > most }) part -= 0.03f
+        at(part)
     }
 }
 
@@ -359,6 +385,11 @@ private fun sourceColor(s: ScrapeSource): Color = when (s) {
     ScrapeSource.Hltb -> Palette.Accent
 }
 
+/** What a tile has beside its source's name: its padding, the icon and the gap after it. */
+private val TilePadding = 12.dp
+private val TileIcon = 38.dp
+private val TileIconGap = 10.dp
+
 /** A source's round icon chip, grey while it is off. */
 @Composable
 internal fun SourceChip(s: ScrapeSource, size: Dp, on: Boolean) =
@@ -370,24 +401,21 @@ private val TileGap = 12.dp
  * One source as a tile, tinted by its state: its icon, name, what it needs, two lines on what it gives (left out when [compact]), and its state. A opens its setup card.
  */
 @Composable
-fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, place: Int? = null, onFocus: () -> Unit = {}) {
+fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, place: Int? = null, name: TextStyle = MaterialTheme.typography.titleMedium, onFocus: () -> Unit = {}) {
     val (status, color) = sourceStatus(s)
     val on = ScrapeConfig.settings.isOn(s)
     FocusCard(modifier, glow = color, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = { ArtSetup.open(s) }) {
         Column(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0.04f))))
-                .padding(12.dp)
+                .padding(TilePadding)
                 .graphicsLayer { alpha = if (on) 1f else 0.7f },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SourceChip(s, 38.dp, on)
-                Spacer(Modifier.width(10.dp))
+                SourceChip(s, TileIcon, on)
+                Spacer(Modifier.width(TileIconGap))
                 Column(Modifier.weight(1f)) {
-                    // The whole name, always: a long one shrinks a little instead of being cut.
-                    ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
-                        Text(s.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    }
+                    Text(s.label, style = name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     OneLine(needs(s), MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 }
             }
@@ -400,7 +428,7 @@ fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, pl
             }
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Pill(status, color)
+                FitText(status, MaterialTheme.typography.labelLarge, color = color)
                 Spacer(Modifier.weight(1f))
                 if (place != null) Text("$place", style = MaterialTheme.typography.titleLarge, color = Palette.Text.copy(alpha = if (on) 0.75f else 0.4f), maxLines = 1)
             }
@@ -418,20 +446,25 @@ fun SourceGrid(
     sources: List<ScrapeSource>, columns: Int, tileHeight: Dp, route: String, target: String?,
     compact: Boolean = false, places: Boolean = false, onFocus: (ScrapeSource) -> Unit = {},
 ) {
-    // Tiles by place, not by source: keyed tiles kept their old places in the FlowRow when the order changed. A moved
-    // source takes the highlight to its new place through [target] instead.
-    FlowRow(
-        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TileGap),
-        verticalArrangement = Arrangement.spacedBy(TileGap), maxItemsInEachRow = columns,
-    ) {
-        sources.forEachIndexed { i, s ->
-            SourceTile(
-                s, Modifier.weight(1f).height(tileHeight).takesFocus(route, s.name, target == s.name),
-                compact, place = if (places) i + 1 else null, onFocus = { onFocus(s) },
-            )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Every name whole and all in one size: the one that fits the longest.
+        val room = (maxWidth - TileGap * (columns - 1)) / columns - TilePadding * 2 - TileIcon - TileIconGap
+        val name = oneSize(sources.map { it.label }, MaterialTheme.typography.titleMedium, room)
+        // Tiles by place, not by source: keyed tiles kept their old places in the FlowRow when the order changed. A moved
+        // source takes the highlight to its new place through [target] instead.
+        FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TileGap),
+            verticalArrangement = Arrangement.spacedBy(TileGap), maxItemsInEachRow = columns,
+        ) {
+            sources.forEachIndexed { i, s ->
+                SourceTile(
+                    s, Modifier.weight(1f).height(tileHeight).takesFocus(route, s.name, target == s.name),
+                    compact, place = if (places) i + 1 else null, name = name, onFocus = { onFocus(s) },
+                )
+            }
+            // A short last row keeps its tiles the size of the others.
+            repeat((columns - sources.size % columns) % columns) { Spacer(Modifier.weight(1f).height(tileHeight)) }
         }
-        // A short last row keeps its tiles the size of the others.
-        repeat((columns - sources.size % columns) % columns) { Spacer(Modifier.weight(1f).height(tileHeight)) }
     }
 }
 
@@ -478,7 +511,8 @@ fun ArtSetupOverlay() {
                 OrderTabs(target, glyphs = columns > 2)
                 Spacer(Modifier.height(4.dp))
                 // The padding is room for the highlighted tile to grow, which the scroll would clip.
-                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
+                val scroll = rememberScrollState()
+                Box(Modifier.weight(1f, fill = false).bleed(FocusRoomSide).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 10.dp)) {
                     SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp * textRoom, places = true) { ArtSetup.highlighted = it }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -486,12 +520,10 @@ fun ArtSetupOverlay() {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     ButtonHint("A", Tx.s(R.string.scrape_setup_hint_set_up), Palette.Mint)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ButtonHint("L1", "", Palette.Lavender)
-                        ButtonHint("R1", Tx.s(R.string.scrape_setup_hint_order), Palette.Lavender)
+                        PairHint("L1", "R1", Tx.s(R.string.scrape_setup_hint_order), Palette.Lavender)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ButtonHint("L2", "", Palette.Butter)
-                        ButtonHint("R2", Tx.s(R.string.scrape_order_hint_kind), Palette.Butter)
+                        PairHint("L2", "R2", Tx.s(R.string.scrape_order_hint_kind), Palette.Butter)
                     }
                     ButtonHint("B", Tx.s(R.string.scrape_setup_hint_done), Palette.Lavender)
                 }
@@ -628,7 +660,7 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(10.dp))
-                    Pill(status, color)
+                    FitText(status, MaterialTheme.typography.labelLarge, color = color)
                 }
                 Text(tagline(s), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -741,7 +773,7 @@ private fun WordsToFit(room: Int, least: Float = 0.64f, content: @Composable () 
     }
 }
 
-/** Whether it needs an account, as a coloured tag, then the steps in number bubbles (or the notes, with dots). */
+/** Whether it needs an account, in coloured words, then the steps in number bubbles (or the notes, with dots). */
 @Composable
 private fun HowTo(g: SourceGuide, modifier: Modifier) {
     val free = g.free
@@ -749,10 +781,7 @@ private fun HowTo(g: SourceGuide, modifier: Modifier) {
     Column(modifier) {
         // The note says it in a sentence, where there is one.
         if (g.note != null) Text(g.note, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
-        else Row(
-            Modifier.background(tone.copy(alpha = 0.16f), RoundedCornerShape(50)).padding(start = 9.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        else Row(verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(if (free) Glyph.Sparkle else Glyph.Key, tone, Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
             Text(g.account, style = MaterialTheme.typography.labelLarge, color = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)

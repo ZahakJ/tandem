@@ -82,7 +82,7 @@ object BuiltInApps {
         BuiltInApp("achievements", R.string.apps_achievements_title, R.string.apps_achievements_blurb, TIcon.Trophy, Color(0xFFE6B92E)) {
             TrophiesUi.show()
         },
-        BuiltInApp("upnext", R.string.apps_upnext_title, R.string.apps_upnext_blurb, TIcon.UpNext, Color(0xFF4F8CF2)) { Nav.go(Route.Tool("upnext")) },
+        BuiltInApp("upnext", R.string.apps_upnext_title, R.string.apps_upnext_blurb, TIcon.UpNext, Color(0xFF4F8CF2)) { PlayNextUi.show() },
         BuiltInApp("files", R.string.apps_files_title, R.string.apps_files_blurb, TIcon.Files, Color(0xFF7C8AA8)) { Nav.go(Route.Tool("files")) },
         BuiltInApp("pad", R.string.apps_pad_title, R.string.apps_pad_blurb, TIcon.Controller, Color(0xFF4FBF6A)) { Nav.go(Route.Tool("pad")) },
         // Memory and storage: what runs and what fills the handheld (SystemApp.kt). Off the home grid until put there.
@@ -105,7 +105,8 @@ fun ToolScreen(route: Route.Tool) {
     when (route.id) {
         "gallery" -> GalleryScreen()
         "notes" -> NotesScreen()
-        "upnext" -> UpNextScreen()
+        // Up next was a screen of its own; it is your list, on Play next.
+        "upnext" -> LaunchedEffect(Unit) { Nav.back(); PlayNextUi.showList() }
         "files" -> FilesScreen()
         "pad" -> ControllerTestScreen()
         SystemUi.ID -> SystemScreen()
@@ -124,18 +125,18 @@ fun toolActive(id: String): Boolean = Nav.route == Route.Tool(id) && !Nav.overla
 
 /**
  * The layout every built-in app shares: on the left its floating icon, name, a line about it, facts and button
- * hints; on the right its content. Fits the top screen with the top bar showing.
+ * hints; on the right its content. Fits the top screen with the top bar showing. With one screen the hints stand along the foot.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ToolScaffold(
     app: BuiltInApp,
     subtitle: String?,
-    hints: @Composable ColumnScope.() -> Unit,
+    hints: @Composable () -> Unit,
     sideWidth: Dp = 210.dp,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
-    Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 10.dp, bottom = 6.dp)) {
+    Column(Modifier.fillMaxSize()) { Row(Modifier.fillMaxWidth().weight(1f).padding(start = 22.dp, end = 10.dp, bottom = 6.dp)) {
         Column(Modifier.width(sideWidth).fillMaxHeight().padding(top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             // On a low screen the words need the room more than the icon does: smaller, or none with large text.
             val high = if (ScreenRoles.oneScreen) LocalConfiguration.current.screenHeightDp / textRoom else 999f
@@ -151,14 +152,17 @@ fun ToolScaffold(
                     Text(app.title, Modifier.riseIn(app.id, 0, 12.dp), style = MaterialTheme.typography.headlineSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (ScreenRoles.oneScreen) ShrinkText(app.blurb, MaterialTheme.typography.bodyMedium, Modifier.weight(1f, fill = false).riseIn(app.id, 1, 12.dp), maxLines = 8, minScale = 0.7f, color = l.muted)
                     else Text(app.blurb, Modifier.weight(1f, fill = false).riseIn(app.id, 1, 12.dp), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    if (subtitle != null) { Spacer(Modifier.height(6.dp)); Pill(subtitle, app.color) }
+                    if (subtitle != null) { Spacer(Modifier.height(6.dp)); Text(subtitle, style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = linesOf(1), overflow = TextOverflow.Ellipsis) }
                 }
             }
             // One hint a line with room between them, so the buttons never touch.
-            LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { hints() } }
+            // Said by the lower screen, they leave no empty card here.
+            if (!ScreenRoles.alone) if (!hintsHere()) hints() else LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { hints() } }
         }
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+    }
+        if (ScreenRoles.alone) OwnFoot { hints() }
     }
 }
 
@@ -187,70 +191,6 @@ fun ToolRow(
     }
 }
 
-// --- Up next ---------------------------------------------------------------------------------------------------
-
-/** The Up next list as a full screen: A plays (or edits a note), Y takes it off, X adds one. */
-@Composable
-fun UpNextScreen() {
-    val ctx = LocalContext.current
-    val app = BuiltInApps.byId("upnext")!!
-    val route = Route.Tool("upnext").key
-    val entries = remember(io.github.zahakj.tandem.data.WidgetStore.config, Libraries.all, io.github.zahakj.tandem.Privacy.view) { UpNext.shown() }
-    // Keyed by the entry itself (not its place), so after a removal the highlight goes to the neighbour.
-    val keys = entries.map { (e, _) -> "${e.added}:${e.key ?: e.note}" }
-    val target = rememberFocusTarget(route, keys)
-    // The last one taken off: the other screen lets go of it too.
-    LaunchedEffect(entries.isEmpty()) { if (entries.isEmpty()) Selection.current = Selected.Home }
-    InterceptButtons(toolActive("upnext")) { b ->
-        when (b) {
-            Button.X -> { UpNext.ask(); true }
-            Button.Y -> {
-                val i = keys.indexOf(FocusMemory.get(route))
-                entries.getOrNull(i)?.let { (e, g) -> UpNext.removeWithUndo(e, if (g != null) Tx.s(R.string.apps_upnext_took_off, g.title) else Tx.s(R.string.apps_upnext_took_off_note)) }
-                true
-            }
-            Button.Select -> { val n = UpNext.clearPlayed(); Toasts.show(if (n == 0) Tx.s(R.string.apps_upnext_none_played) else Tx.p(R.plurals.apps_upnext_cleared, n)); true }
-            else -> false
-        }
-    }
-    ToolScaffold(app, Tx.p(R.plurals.apps_upnext_entries, entries.size), hints = {
-        if (ScreenRoles.alone && entries.isEmpty()) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-        if (entries.isNotEmpty()) ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint)
-        ButtonHint("X", Tx.s(R.string.apps_upnext_add), Palette.Sky)
-        if (entries.isNotEmpty()) {
-            ButtonHint("Y", Tx.s(R.string.apps_upnext_remove), Palette.Peach)
-            ButtonHint("Select", Tx.s(R.string.apps_upnext_clear_played), Palette.Lavender)
-        }
-        if (ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-    }) {
-        if (entries.isEmpty()) {
-            EmptyNote(
-                Tx.s(R.string.apps_upnext_empty), Tx.s(R.string.apps_upnext_add_one),
-                Modifier.takesFocus(route, "empty", true), Modifier.align(Alignment.Center), mood = 0,
-            ) { UpNext.ask() }
-        } else {
-            val state = rememberRouteListState(route)
-            KeepInView(state, keys.indexOf(target))
-            LazyColumn(
-                Modifier.fillMaxSize().fadingEdges(state), state = state,
-                contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                itemsIndexed(entries, key = { i, _ -> keys[i] }) { i, (e, g) ->
-                    val played = UpNext.played(e, g)
-                    ToolRow(
-                        g?.title ?: e.note.orEmpty(), g?.platform?.name ?: Tx.s(R.string.apps_upnext_note), g?.let { SystemColors.of(it.platform.id) } ?: Palette.Butter,
-                        Modifier.takesFocus(route, keys[i], keys[i] == target), tag = if (played) Tx.s(R.string.apps_upnext_played) else "#${i + 1}",
-                        onFocus = { Selection.current = if (g != null) Selected.GameItem(g) else Selected.Home },
-                        onClick = { if (g != null) Launcher.launch(ctx, g) else UpNext.editNote(e) },
-                    ) {
-                        if (g != null) GameArt(g) else TandemIconTile(TIcon.Note, Palette.Butter)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** The chips a tool screen shows across its top (filters, groups), focusable with the D-pad. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -259,7 +199,7 @@ fun ToolChips(route: String, chips: List<Pair<String, String>>, selected: String
         for ((id, label) in chips) {
             val on = id == selected
             FocusCard(
-                Modifier.height(34.dp).takesFocus(route, "chip:$id", "chip:$id" == target), glow = color, shape = RoundedCornerShape(50),
+                Modifier.height(34.dp).takesFocus(route, "chip:$id", "chip:$id" == target), glow = color, shape = ButtonShape,
                 onFocus = onFocus, onClick = { onPick(id) },
             ) {
                 Box(

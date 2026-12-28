@@ -73,19 +73,19 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 | Storage | Internal and SD card usage rings, the biggest systems or folders, art and cache sizes | Opens [System](system.md) on Storage (Measure again is in its options) |
 | Battery | Charge, charging, temperature and time left (when Android knows it) | Opens quick settings |
 | Clock | Digital, analog or big and friendly; seconds and 12/24-hour optional | Switches the style |
-| Now playing | The game waiting in the background (needs [Shizuku](resume.md)) | Resumes it |
+| Now playing | The game waiting in the background (needs [device access](resume.md)) | Resumes it |
 | Continue playing, Favorites, Recently added | Your games in a strip; <kbd>◀</kbd> / <kbd>▶</kbd> pick one | Plays it |
 | Surprise me | A random game (never played, everything or favorites) | Plays it; the 🎲 picks another |
 | Play stats | Today, the last 7 days, your streak and a little chart | Opens play stats |
 | Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens Trophies |
 | Pip | Pip, reacting to the time of day and your streak | Pip says something else |
-| Up next | Your list of games to play next | Plays the game (or edits a note) |
+| Your list | Your list of games to play next | Plays the game (or edits a note) |
 | System monitor | Free memory, CPU temperature when Android shares it, uptime | Opens [System](system.md) on Memory |
 | App shortcuts | Your dock apps | Opens the app |
 | Greeting | Pip, the time and your last game (the bottom screen's default) | Plays your last game |
 | Android widget | A widget from one of your other apps, see [below](#android-widgets) | Presses the widget's main action |
 
-**Up next.** To put a game on it, press <kbd>Y</kbd> on the game and choose **Add to Up next**, or press <kbd>A</kbd> on the **+** at the end of the widget and type a name. A name that matches one game adds that game; anything else is kept as a note. The widget's <kbd>Y</kbd> menu removes entries and clears played games.
+**Your list.** To put a game on it, press <kbd>Y</kbd> on the game and choose **Add to your list**, or press <kbd>A</kbd> on the **+** at the end of the widget and type a name. A name that matches one game adds that game; anything else is kept as a note. The widget's <kbd>Y</kbd> menu removes entries and clears played games.
 
 **By touch** on the bottom screen: tap a game to play it, tap the 🎲 to reroll.
 

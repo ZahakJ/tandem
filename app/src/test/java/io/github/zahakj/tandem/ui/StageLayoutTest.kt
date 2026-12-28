@@ -55,4 +55,14 @@ class StageLayoutTest {
         assertEquals(StageLayout.Back.Home, StageLayout.back(0, 3, 0))
         assertEquals(StageLayout.Back.Nothing, StageLayout.back(0, 0, 0))
     }
+
+    @Test fun anotherGamePlayedKeepsTheHighlightWithItsWords() {
+        // Opened on a, nobody moved; then c was played and leads the row: the highlight goes along with a, whose words show.
+        assertEquals(1, StageLayout.stay(listOf("c", "a", "b"), null, "a", 0))
+        // Somebody chose b: b, wherever it is now.
+        assertEquals(2, StageLayout.stay(listOf("c", "a", "b"), "b", "a", 1))
+        // Both gone: the same place, or the last there is.
+        assertEquals(1, StageLayout.stay(listOf("c", "d"), "b", "a", 4))
+        assertEquals(0, StageLayout.stay(emptyList(), null, "a", 2))
+    }
 }

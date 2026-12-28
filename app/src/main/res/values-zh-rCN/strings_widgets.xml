@@ -33,8 +33,8 @@
     <string name="widgets_achievements_needs">请先在设置里登录 RetroAchievements</string>
     <string name="widgets_pip">Pip</string>
     <string name="widgets_pip_blurb">你的小伙伴。Pip 会留意时间和你的连续天数。</string>
-    <string name="widgets_upnext">接下来玩</string>
-    <string name="widgets_upnext_blurb">你接下来要玩的游戏清单。在任意游戏上按 Y › 加入“接下来玩”。</string>
+    <string name="widgets_upnext">你的清单</string>
+    <string name="widgets_upnext_blurb">接下来要玩的游戏，顺序由你定。</string>
     <string name="widgets_sysmon">系统监视器</string>
     <string name="widgets_sysmon_blurb">可用内存、CPU 温度（Android 提供时）和运行时长。按 A 打开 系统 › 内存。</string>
     <string name="widgets_apps">应用快捷方式</string>
@@ -94,12 +94,12 @@
 
     <string name="widgets_move_hint">用十字键移动，然后按 A</string>
     <string name="widgets_moved">已移动 ✓</string>
-    <string name="widgets_upnext_removed">已移出“接下来玩”</string>
-    <string name="widgets_upnext_added">已加入“接下来玩” ✓</string>
-    <string name="widgets_upnext_ask">加入“接下来玩”：游戏名或一条笔记</string>
+    <string name="widgets_upnext_removed">已移出清单</string>
+    <string name="widgets_upnext_added">已加入清单 ✓</string>
+    <string name="widgets_upnext_ask">加入清单：游戏名或一条笔记</string>
     <string name="widgets_upnext_already">%1$s 已经在清单里了</string>
     <string name="widgets_upnext_added_game">已添加 %1$s ✓</string>
-    <string name="widgets_upnext_added_note">已在“接下来玩”中添加一条笔记 ✓</string>
+    <string name="widgets_upnext_added_note">已在清单中添加一条笔记 ✓</string>
     <string name="widgets_upnext_edit_note">编辑笔记（清空即移除）</string>
     <string name="widgets_title">小组件</string>
     <string name="widgets_settings">小组件</string>
@@ -161,7 +161,7 @@
     <string name="widgets_np_paused_in">● 已在 %1$s 中暂停</string>
     <string name="widgets_np_more">还有 %1$d 个</string>
 
-    <string name="widgets_strip_add_upnext">加入“接下来玩”</string>
+    <string name="widgets_strip_add_upnext">加入清单</string>
     <string name="widgets_strip_add_first">+ 添加第一款游戏</string>
     <string name="widgets_strip_add">+ 添加</string>
     <string name="widgets_continue_empty">还没玩过任何游戏</string>
@@ -171,8 +171,8 @@
     <string name="widgets_recent_new">新</string>
     <string name="widgets_no_games">还没有游戏</string>
     <string name="widgets_recent_empty_detail">在 设置 › 游戏库与图片 › 游戏文件夹 中选择你的游戏文件夹</string>
-    <string name="widgets_upnext_empty">没有接下来要玩的</string>
-    <string name="widgets_upnext_empty_detail">在游戏上按 Y › 加入“接下来玩”</string>
+    <string name="widgets_upnext_empty">清单是空的</string>
+    <string name="widgets_upnext_empty_detail">在游戏上按 Y › 加入清单</string>
 
     <string name="widgets_random_none">还没有可抽的游戏</string>
     <string name="widgets_random_nothing">没有可抽的游戏</string>

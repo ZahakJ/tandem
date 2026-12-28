@@ -202,7 +202,7 @@
     <string name="settings_search_box">⌕ Buscar ajustes</string>
     <string name="settings_search_results">Resultados</string>
     <string name="settings_search_go">Ir ahí</string>
-    <string name="settings_search_keys">Teclas</string>
+    <string name="settings_search_keys">Teclado</string>
     <string name="settings_search_popular">Populares</string>
     <plurals name="settings_search_found">
         <item quantity="one">%1$d encontrado</item>
@@ -261,7 +261,7 @@
     <string name="settings_report_making">Guardando un reporte de error…</string>
     <string name="settings_report_failed">No se pudo guardar el reporte de error</string>
     <string name="settings_report_saved">Reporte de error listo</string>
-    <string name="settings_report_saved_detail">Incluye tu dispositivo, ajustes, sistemas y el registro de Tandem, sin claves, cuentas ni nombres de juegos o archivos. No se envía nada si no lo compartes.</string>
+    <string name="settings_report_saved_detail">Incluye tu dispositivo, ajustes, sistemas, el registro de Tandem y sus últimos cierres inesperados, sin claves, cuentas ni nombres de juegos o archivos. No se envía nada si no lo compartes.</string>
     <string name="settings_report_share">Compartir…</string>
     <string name="settings_report_share_failed">No se pudo compartir; crea un reporte nuevo para volver a intentarlo</string>
     <string name="settings_sub_companion">Compañero y capturas</string>

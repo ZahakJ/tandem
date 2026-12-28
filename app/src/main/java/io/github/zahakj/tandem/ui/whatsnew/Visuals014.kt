@@ -47,7 +47,7 @@ import io.github.zahakj.tandem.ui.LiveDot
 import io.github.zahakj.tandem.ui.Palette
 import io.github.zahakj.tandem.ui.Pip
 import io.github.zahakj.tandem.ui.fadeMask
-import io.github.zahakj.tandem.ui.formatPlayTime
+import io.github.zahakj.tandem.ui.formatPlayLong
 import io.github.zahakj.tandem.ui.onArt
 
 /*
@@ -138,7 +138,7 @@ internal fun CompanionVisual() {
                 ) {
                     Text("Moss Garden", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold).onArt(), color = Palette.Text, maxLines = 1) // tx-ok: a made-up game
                     Spacer(Modifier.height(4.dp))
-                    Pill(Tx.s(R.string.screens_comp_playing, formatPlayTime(42 * MIN14)), Palette.Mint, filled = true)
+                    Pill(Tx.s(R.string.screens_comp_playing, formatPlayLong(42 * MIN14)), Palette.Mint, filled = true)
                 }
             }
         }
@@ -163,7 +163,7 @@ private fun CompanionPage(lit: Int) {
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 FitText("Moss Garden", MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Palette.Text, minScale = 0.6f) // tx-ok: a made-up game
-                FitText(Tx.s(R.string.screens_comp_playing, formatPlayTime(42 * MIN14)), MaterialTheme.typography.labelSmall, color = Palette.Muted, minScale = 0.6f)
+                FitText(Tx.s(R.string.screens_comp_playing, formatPlayLong(42 * MIN14)), MaterialTheme.typography.labelSmall, color = Palette.Muted, minScale = 0.6f)
             }
             Row(
                 Modifier.clip(RoundedCornerShape(50)).background(Palette.Peach.copy(alpha = 0.18f))

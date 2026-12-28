@@ -6,7 +6,7 @@ Answers to common questions, and what to check when something doesn't work. If y
 
 ### Does Tandem come with games, BIOS files or emulators?
 
-No. Tandem shows the games you already have and starts them in emulators on your handheld. It never downloads games or system files; the only things it fetches are an emulator when you ask for one, artwork and details when you scrape, and your RetroAchievements progress if you sign in.
+No. Tandem shows the games you already have and starts them in emulators on your handheld. The only games it downloads are your own, from [your PC](pc-games.md), if you connect it. The other things it fetches are an emulator when you ask for one, artwork and details when you scrape, and your RetroAchievements progress if you sign in.
 
 ### Which devices does it work on?
 
@@ -18,7 +18,7 @@ Yes. Tandem is free software under the GNU GPL, version 3 or later. There are no
 
 ### Can I keep my games on an SD card, or in my own folder?
 
-Yes. Your games don't need to be in `ROMs`: pick any folder, on the device or an SD card, in **Settings › Library & art › Game folders › Pick your games folder…**, and add as many as you like. See [Your own games folder](library.md#your-own-games-folder).
+Yes. Your games don't need to be in `ROMs`: pick any folder, on the device or an SD card, in **Settings › Library & art › Game folders › Pick your games folder…**, and add as many as you like. See [Your own games folder](library.md#your-own-games-folder). Art can go there too: **Settings › Library & art › Save art to**.
 
 ### Can I use it as my home screen?
 
@@ -34,7 +34,7 @@ Yes. Your installed Android games show up as their own system, every other app i
 
 ### I skipped the art sources at first launch. How do I set them up later and get art?
 
-Nothing is lost by skipping; everything in the welcome is in Settings. The no-account path is steps 1, 2 and 8; the rest are optional extras.
+Nothing is lost by skipping; everything the setup asks is in Settings. The no-account path is steps 1, 2 and 8; the rest are optional extras.
 
 1. **Settings › Library & art › Set up sources** (<kbd>Start</kbd> › **Settings**). The **Set up sources** popup lists the sources in the order they are asked, each with its state.
 2. **LaunchBox (no account):** <kbd>A</kbd> on **LaunchBox**, then **Download (105 MB)** and **Download**. Wait for "LaunchBox is ready". This one download is all the no-account path needs; libretro thumbnails is always ready too.
@@ -124,7 +124,7 @@ Go through these in order; the first few catch most cases.
 
 ### Games always start from the beginning
 
-That is the normal behavior without [Shizuku](resume.md). If Shizuku is set up, see [resume troubleshooting](resume.md#troubleshooting).
+That is the normal behavior without [device access](resume.md). If it is on, see [resume troubleshooting](resume.md#troubleshooting).
 
 ### No artwork shows
 
@@ -150,14 +150,14 @@ The save sync needs all of these:
 
 - Eden Duo (not plain Eden),
 - the game built in Peanuts Native,
-- Shizuku running on a rooted handheld,
+- the handheld's own [device access](resume.md), or Shizuku on a rooted handheld,
 - and the game started from Tandem while it isn't already open.
 
 When it copies, Pip says "Carried on from your … save"; when it can't, it says why, and both saves stay as they were. Replaced saves are kept in `ROMs/tandem/save-sync/backups/`. See [Switch games](switch.md#one-save-across-eden-duo-and-peanuts-native).
 
 ### Build native version doesn't show for a Switch game
 
-It shows only when Peanuts Native is installed, Shizuku is running with Tandem allowed, and Peanuts has a profile for that game and version. A game it has already built shows the **⚡ Native** badge instead. See [Switch games](switch.md#peanuts-native).
+It shows only when Peanuts Native is installed, [device access](resume.md) is on, and Peanuts has a profile for that game and version. A game it has already built shows the **⚡ Native** badge instead. See [Switch games](switch.md#peanuts-native).
 
 ### The bottom screen is blank or shows the wrong thing
 
@@ -173,6 +173,6 @@ Sessions shorter than ten seconds don't count (the game still becomes your last 
 
 ### Reporting a bug
 
-Right after the problem happens, choose **Settings › Tandem › Bug report**. Tandem makes a zip with its version, your device and Android version, the settings that matter and its own log, with account keys, passwords, e-mail and IP addresses, game names and your folder and file names taken out. It stays in Tandem's private storage, where no other app can read it, and nothing is sent: share it from the popup.
+Right after the problem happens, choose **Settings › Tandem › Bug report**. Tandem makes a zip with its version, your device and Android version, the settings that matter, how large things on the home are drawn, its own log and its last crashes, with account keys, passwords, e-mail and IP addresses, game names and your folder and file names taken out. It stays in Tandem's private storage, where no other app can read it, and nothing is sent: share it from the popup.
 
 Then open a [bug report](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), attach the zip, and say which emulator was involved and the steps that lead to the problem. (With a computer, `adb logcat -s Tandem` while it happens works too.)

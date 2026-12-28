@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first setup. -->
+    <string name="start_press">按 %1$s</string>
+
+    <!-- The answers and buttons of every question. -->
+    <string name="start_allow">允许</string>
+    <string name="start_not_now">以后再说</string>
+    <string name="start_no_thanks">不用了</string>
+    <string name="start_download">下载</string>
+    <string name="start_go_on">继续</string>
+    <string name="start_ok">确定</string>
+    <string name="start_skip">跳过此步</string>
+    <string name="start_later">稍后完成</string>
+    <string name="start_step">第 %1$d 步，共 %2$d 步</string>
+
+    <!-- The games. %1$s is a folder's name. -->
+    <string name="start_files">允许 Tandem 读取你的游戏？</string>
+    <string name="start_files_line">Tandem 将可以访问本机的所有文件。Android 会请你确认。</string>
+    <string name="start_folder">用 %1$s 文件夹存放游戏？</string>
+    <string name="start_folder_line">它在内部存储中。Android 会请你确认。</string>
+    <string name="start_folder_use">使用此文件夹</string>
+    <string name="start_folder_other">选择其他文件夹</string>
+    <string name="start_folder_none">你的游戏在哪里？</string>
+    <string name="start_folder_none_line">请选择按平台分好文件夹的那个文件夹。</string>
+    <string name="start_folder_choose">选择文件夹</string>
+    <string name="start_storage">内部存储</string>
+    <string name="start_no_games">还没有游戏</string>
+    <string name="start_looking">正在查找游戏</string>
+    <plurals name="start_found">
+        <item quantity="other">已找到 %1$d 款</item>
+    </plurals>
+    <plurals name="start_games_found">
+        <item quantity="other">找到 %1$d 款游戏</item>
+    </plurals>
+    <plurals name="start_more_systems">
+        <item quantity="other">还有 %1$d 个</item>
+    </plurals>
+
+    <!-- Cocoon is another app: its name stays. %1$s is a date, or a theme's name. -->
+    <string name="start_cocoon">把你的 Cocoon 主屏幕搬过来？</string>
+    <string name="start_cocoon_line">来自 %1$s 备份的布局、主题和程序坞。可在设置中撤销。</string>
+    <string name="start_cocoon_also">平台文件和游戏列表也会一起搬来。</string>
+    <string name="start_cocoon_yes">搬过来</string>
+    <string name="start_cocoon_busy">正在搬过来…</string>
+    <string name="start_cocoon_theme">使用你的 Cocoon 主题？</string>
+    <string name="start_cocoon_wear">使用 %1$s</string>
+
+    <!-- The home. -->
+    <string name="start_home">选择布局和主题</string>
+    <string name="start_layout">布局</string>
+    <string name="start_layout_grid">图标网格</string>
+    <string name="start_layout_shelves">陈列架</string>
+    <string name="start_theme">主题</string>
+
+    <!-- %1$s is a size, such as 105 MB. -->
+    <string name="start_covers">下载游戏封面？</string>
+    <string name="start_covers_line">来自 libretro 和 LaunchBox，约 %1$s，建议使用 Wi-Fi。无需账号。</string>
+
+    <!-- The emulators. %1$s in the lines is a size, in the line for one an app's name and %2$s the size. -->
+    <string name="start_emus">现在为你的游戏获取模拟器？</string>
+    <string name="start_emus_one">%1$s，%2$s，来自其开发者。安装前 Android 会询问你。</string>
+    <string name="start_emus_many">共 %1$s，来自各自的开发者。每次安装前 Android 都会询问你。</string>
+    <string name="start_emus_makers">来自各自的开发者。每次安装前 Android 都会询问你。</string>
+    <string name="start_emus_wait">找到的主机会陆续显示在这里。</string>
+    <string name="start_which">用哪个模拟器运行这些游戏？</string>
+    <string name="start_none">不安装</string>
+    <string name="start_none_line">这些游戏会留在库中，打开时会再次询问。</string>
+    <string name="start_others">其余的请从各自页面获取</string>
+    <string name="start_others_line">Tandem 无法直接下载这些应用。完成后请回到这里。</string>
+    <string name="start_page">打开页面</string>
+    <string name="start_included">已包含</string>
+    <plurals name="start_apps">
+        <item quantity="other">%1$d 个应用</item>
+    </plurals>
+    <plurals name="start_more_below">
+        <item quantity="other">下方还有 %1$d 个</item>
+    </plurals>
+    <string name="start_apps_allow">允许 Tandem 安装应用？</string>
+    <string name="start_apps_allow_line">Android 会打开对应的设置页面。开启后请回到这里。</string>
+
+    <!-- What sets an emulator apart, as its maker says it. No word on speed or on how many games run. -->
+    <string name="start_why_built">仅支持部分游戏，每款都需先构建。</string>
+    <string name="start_why_companion">在第二块屏幕上显示地图等内容。</string>
+    <string name="start_why_switch">专为 Switch 游戏打造。</string>
+    <string name="start_why_older">适用于较旧芯片的 Eden 版本。</string>
+    <string name="start_why_many">一个应用支持多个平台。</string>
+    <string name="start_why_two">专为双屏打造。</string>
+    <string name="start_why_flycast">也能运行 Naomi 和 Atomiswave 游戏。</string>
+    <string name="start_why_arcade">专为街机游戏打造。</string>
+    <string name="start_why_only">专为此平台打造。</string>
+    <string name="start_slow">在本机上可能较慢。</string>
+
+    <!-- Device access, the panel in games and Android's Home app. -->
+    <string name="start_resume">允许 Tandem 暂停和继续游戏？</string>
+    <string name="start_resume_line">之后 Tandem 可以查看、暂停和关闭你的游戏。</string>
+    <string name="start_resume_more">也用于截图和 Wi-Fi。其中一小部分以 root 权限运行。</string>
+    <string name="start_resume_more_shizuku">也用于截图和 Wi-Fi。Shizuku 会请你确认。</string>
+    <string name="start_in_game">游戏中</string>
+    <string name="start_use_shizuku">改用 Shizuku</string>
+    <string name="start_panel">游戏时打开哪个面板？</string>
+    <string name="start_panel_line">显示速度、温度和快捷设置。</string>
+    <string name="start_panel_line_ayn">按中间按键打开，显示速度、温度和快捷设置。</string>
+    <string name="start_homescreen">将 Tandem 用作主屏幕？</string>
+    <string name="start_homescreen_line">之后按 Home 键会打开 Tandem。Android 会请你确认。</string>
+    <string name="start_homescreen_yes">使用 Tandem</string>
+
+    <!-- Under way behind the questions, and after leaving early. %1$s is an app's name, %2$s a percentage; or how many covers of how many. -->
+    <string name="start_now_covers">正在下载封面 · %1$d / %2$d</string>
+    <string name="start_now_covers_soon">正在下载封面</string>
+    <string name="start_now_app">正在下载 %1$s · %2$s</string>
+    <string name="start_now_ready">%1$s 可以安装了</string>
+    <string name="start_finish">完成设置</string>
+    <plurals name="start_left">
+        <item quantity="other">还剩 %1$d 步</item>
+    </plurals>
+    <string name="start_again">重新运行设置</string>
+    <string name="start_again_line">在你选择之前不会有任何改变。</string>
+</resources>

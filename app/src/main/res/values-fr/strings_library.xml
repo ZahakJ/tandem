@@ -107,13 +107,12 @@
     <string name="library_system_back">%1$s est de retour dans ta bibliothèque</string>
     <string name="library_system_emulators">Émulateurs</string>
     <string name="library_system_emulators_none">Aucun prévu pour ce système</string>
-    <string name="library_system_emulators_none_installed">Aucun installé : appuie sur A pour l’obtenir</string>
+    <string name="library_system_emulators_none_installed">Aucun pour l’instant. Appuie sur A pour en obtenir un.</string>
     <string name="library_system_emulators_default">A en fait l’émulateur par défaut</string>
     <!-- %1$s is an emulator, %2$s a system's short name. -->
     <string name="library_system_already_plays">%1$s lance déjà les jeux %2$s</string>
     <string name="library_system_now_plays">%1$s lance maintenant les jeux %2$s</string>
     <!-- %1$s is an emulator. -->
-    <string name="library_system_no_store">Impossible d’ouvrir une boutique pour %1$s</string>
     <string name="library_system_start_on">Démarrer les jeux sur</string>
     <string name="library_system_start_single">Le mode « Un seul écran » est activé, les jeux restent donc en haut pour l’instant</string>
     <string name="library_system_start_note">Le réglage « Démarrer sur » d’un jeu (Y › Modifier le jeu) passe avant</string>
@@ -151,7 +150,7 @@
     <string name="library_system_emu_installed">Installé</string>
     <string name="library_system_emu_get">L’obtenir</string>
     <string name="library_system_emu_get_core">Télécharger le cœur</string>
-    <!-- %1$s is where it comes from, like "Play Store". -->
+    <!-- %1$s is where it comes from, like "Cocoon". -->
     <string name="library_system_emu_get_from">L’obtenir · %1$s</string>
     <!-- Under a system's hero on the bottom screen: %1$s is a play time, "3 h 20 min". -->
     <string name="library_system_played_in">%1$s de jeu ici</string>
@@ -764,5 +763,10 @@
         <item quantity="one">%1$d fichier</item>
         <item quantity="many">%1$d fichiers</item>
         <item quantity="other">%1$d fichiers</item>
+    </plurals>
+    <string name="library_held">Tandem ne peut pas enregistrer ta bibliothèque. Les changements restent jusqu’à sa fermeture.</string>
+    <plurals name="library_more_above">
+        <item quantity="one">%1$d autre plus haut</item>
+        <item quantity="other">%1$d autres plus haut</item>
     </plurals>
 </resources>

@@ -11,8 +11,8 @@
     <string name="menus_game_play">Jogar</string>
     <string name="menus_game_unfavorite">Desfavoritar</string>
     <string name="menus_game_favorite">Favoritar</string>
-    <string name="menus_game_upnext_remove">Tirar dos Próximos</string>
-    <string name="menus_game_upnext_add">Adicionar aos Próximos</string>
+    <string name="menus_game_upnext_remove">Tirar da sua lista</string>
+    <string name="menus_game_upnext_add">Adicionar à sua lista</string>
     <string name="menus_game_unpin_home">Desafixar do início</string>
     <string name="menus_game_pin_home">Fixar no início</string>
     <string name="menus_game_native">Compilar versão nativa</string>
@@ -151,7 +151,7 @@
     <string name="menus_search_play">Jogar</string>
     <string name="menus_search_go_to">Ir até ele</string>
     <string name="menus_search_options">Opções</string>
-    <string name="menus_search_keys">Teclas</string>
+    <string name="menus_search_keys">Teclado</string>
     <string name="menus_keyboard_space">Espaço</string>
     <string name="menus_keyboard_done">Pronto</string>
     <string name="menus_keyboard_delete">Apagar</string>
@@ -160,19 +160,6 @@
     <string name="menus_keyboard_hide">Ocultar</string>
     <string name="menus_keyboard_paste">Colar</string>
     <string name="menus_keyboard_nothing_copied">Nada para colar ainda</string>
-    <string name="menus_time_short_under">menos de 1m</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="one">%1$dm</item>
-        <item quantity="other">%1$dm</item>
-    </plurals>
-    <plurals name="menus_time_short_hours">
-        <item quantity="one">%1$dh %2$dm</item>
-        <item quantity="other">%1$dh %2$dm</item>
-    </plurals>
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="one">%1$dh</item>
-        <item quantity="other">%1$dh</item>
-    </plurals>
     <string name="menus_time_long_under">menos de um minuto</string>
     <plurals name="menus_time_long_minutes">
         <item quantity="one">%1$d min</item>

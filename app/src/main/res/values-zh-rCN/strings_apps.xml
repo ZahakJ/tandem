@@ -12,9 +12,9 @@
     <string name="apps_stats_title">统计</string>
     <string name="apps_stats_blurb">游玩时长、按状态分类的游戏库、连续天数</string>
     <string name="apps_achievements_title">奖杯</string>
-    <string name="apps_achievements_blurb">你的奖杯、通关的游戏和 RetroAchievements</string>
+    <string name="apps_achievements_blurb">来自 RetroAchievements 和 Steam 的奖杯</string>
     <string name="apps_upnext_title">接下来玩</string>
-    <string name="apps_upnext_blurb">你打算很快就玩的游戏</string>
+    <string name="apps_upnext_blurb">适合你空闲时间的游戏，还有你的清单</string>
     <string name="apps_files_title">文件</string>
     <string name="apps_files_blurb">浏览和整理你的 ROMs 文件夹</string>
     <string name="apps_pad_title">手柄测试</string>
@@ -27,7 +27,6 @@
 
     <string name="apps_upnext_took_off">已把 %1$s 移出列表</string>
     <string name="apps_upnext_took_off_note">已把这条笔记移出列表</string>
-    <string name="apps_upnext_none_played">还没有玩过的</string>
     <plurals name="apps_upnext_cleared">
         <item quantity="other">已清掉 %1$d 款玩过的游戏</item>
     </plurals>
@@ -35,11 +34,8 @@
         <item quantity="other">%1$d 项</item>
     </plurals>
     <string name="apps_upnext_play">开玩</string>
-    <string name="apps_upnext_add">添加</string>
-    <string name="apps_upnext_remove">移除</string>
     <string name="apps_upnext_clear_played">清掉玩过的</string>
-    <string name="apps_upnext_empty">还没有安排：添加一款游戏或一条笔记，或在任意游戏上按 Y › 加入“接下来玩”</string>
-    <string name="apps_upnext_add_one">添加一个</string>
+    <string name="apps_upnext_empty">清单还是空的</string>
     <string name="apps_upnext_note">笔记</string>
     <string name="apps_upnext_played">玩过 ✓</string>
 
@@ -136,15 +132,10 @@
     <string name="apps_journal_games">游戏</string>
     <string name="apps_journal_note_for">给 %1$s 的笔记（%2$s）</string>
     <string name="apps_journal_note_about">关于 %1$s 的笔记</string>
-    <string name="apps_journal_logged">已记录 %1$s</string>
     <string name="apps_journal_note">笔记</string>
     <string name="apps_journal_rate">评分</string>
     <string name="apps_journal_game_note">游戏笔记</string>
-    <string name="apps_journal_empty">去玩点什么吧，每次游玩都会出现在这里，等你写上几句</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <plurals name="apps_journal_game_sessions">
-        <item quantity="other">%1$d 次游玩 · %2$s</item>
-    </plurals>
 
     <string name="apps_files_delete_ask">要删除 %1$s 吗？</string>
     <string name="apps_files_delete_folder_size">这会从存储中删除文件夹 %1$s 及其中的所有内容（%2$s）。此操作无法撤销。</string>

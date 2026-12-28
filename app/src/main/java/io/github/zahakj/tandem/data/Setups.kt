@@ -97,7 +97,7 @@ object SetupStore {
         private set
 
     /** Safe to call any number of times; reads the file once. */
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         dir = ctx.applicationContext.filesDir
         reload()
@@ -110,6 +110,7 @@ object SetupStore {
     }
 
     fun update(change: (List<SavedSetup>) -> List<SavedSetup>) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(setups).also { setups = it } }
         val d = dir ?: return
         val text = SetupRules.encode(snapshot)

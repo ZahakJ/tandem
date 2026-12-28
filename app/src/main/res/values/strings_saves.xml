@@ -76,7 +76,7 @@
     <string name="saves_not_emulator">This emulator isn’t covered yet</string>
     <string name="saves_not_root">Needs root to reach this save</string>
     <string name="saves_not_yet">Play it once here first</string>
-    <string name="saves_not_settings">Save here once first, or start Shizuku</string>
+    <string name="saves_not_settings">Save here once first, or turn on Device access</string>
     <string name="saves_not_app">Tandem can’t tell yet which app plays it</string>
     <!-- On the save that was made last, of the two asked about. -->
     <string name="saves_q_newer">Newer</string>

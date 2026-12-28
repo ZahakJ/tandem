@@ -137,7 +137,7 @@ class StatusRatingShot {
         while (StatusEditor.open) StatusEditor.back()
         settle()
 
-        StatsUi.show(StatsUi.Tab.Library); settle(3500); save("stats-library")
+        StatsUi.show(); StatsUi.stepIn(StatsUi.Step.Library); settle(3500); save("stats-library")
         StatsUi.stepIn(StatsUi.Step.Status(StatsUi.TOP)); settle(3000); save("stats-top")
         StatusSorter.open(); settle(); save("stats-sorter"); StatusSorter.close(); settle()
         StatsUi.close(); settle()

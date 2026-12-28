@@ -1,8 +1,10 @@
 package io.github.zahakj.tandem.data
 
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,6 +40,134 @@ class BackupTest {
 
     private fun obj(f: File): JsonObject = Json.parseToJsonElement(f.readText()).jsonObject
 
+    private fun picture(dir: File, name: String, bytes: Int): File = File(dir.apply { mkdirs() }, name).apply { writeBytes(ByteArray(bytes) { (it % 251).toByte() }) }
+
+    @Test fun theBottomScreensPicturesGoIntoABackupAndComeBack() {
+        val home = File(root, "files/" + BackupFiles.BOTTOM_PICTURES_HOME)
+        val kite = picture(home, "pkite.webp", 3000); picture(home, "pfilm.gif", 5000)
+        // Not used by anything, and not a picture of Tandem's: both stay out.
+        picture(home, "pold.webp", 100); picture(home, "notes.txt", 100)
+        val things = """{"setups":[{"id":"myrace","background":{"kind":"picture","of":"pkite"}}],"pieces":[{"id":"p1","parts":[{"of":"pfilm"}]}]}"""
+        val backups = File(root, "b")
+        val s = BackupFiles.write(backups, sources(texts + (BackupFiles.BOTTOM_THINGS to things)), all, automatic = false, now = 1000, pictures = home)
+        assertEquals(2, s.manifest.pictures); assertEquals(0, s.manifest.picturesLeftOut)
+        assertEquals(setOf("pkite.webp", "pfilm.gif"), s.manifest.pictureNames.toSet())
+        // The media scan is told to stay out of the backups, and of the pictures' folder on its own.
+        assertEquals(setOf("pkite.webp", "pfilm.gif", BackupFiles.NO_MEDIA), File(s.dir, BackupFiles.BOTTOM_PICTURES).list()!!.toSet())
+        assertTrue(File(backups, BackupFiles.NO_MEDIA).isFile)
+        // Without the look, no pictures.
+        assertFalse(File(BackupFiles.write(backups, sources(texts + (BackupFiles.BOTTOM_THINGS to things)), setOf(BackupCategory.Games), automatic = false, now = 2000, pictures = home).dir, BackupFiles.BOTTOM_PICTURES).exists())
+        // On a handheld without them, they come back as they were; one that is there stays untouched, whatever its size.
+        val files = File(root, "other")
+        val there = picture(File(files, BackupFiles.BOTTOM_PICTURES_HOME), "pfilm.gif", 4000).apply { setLastModified(5000) }
+        assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+        assertArrayEquals(kite.readBytes(), File(files, BackupFiles.BOTTOM_PICTURES_HOME + "/pkite.webp").readBytes())
+        assertEquals(5000L, there.lastModified()); assertEquals(4000L, there.length())
+        assertTrue(File(files, BackupFiles.BOTTOM_PICTURES_HOME).list()!!.none { it.endsWith("tmp") })
+        // Restoring game data alone brings no pictures.
+        val games = File(root, "games")
+        BackupFiles.restore(s, games, setOf(BackupCategory.Games))
+        assertFalse(File(games, BackupFiles.BOTTOM_PICTURES_HOME).exists())
+    }
+
+    @Test fun picturesStopAtTheLimitSmallestFirst() {
+        val home = File(root, "files/" + BackupFiles.BOTTOM_PICTURES_HOME)
+        picture(home, "pa.webp", 400); picture(home, "pb.webp", 300); picture(home, "pc.gif", 500)
+        val text = listOf("""["pa","pb","pc"]""")
+        val to = File(root, "out")
+        assertEquals(listOf("pb.webp", "pa.webp") to 1, BackupFiles.takePictures(home, to, text, 800))
+        assertEquals(setOf("pa.webp", "pb.webp", BackupFiles.NO_MEDIA), to.list()!!.toSet())
+        assertEquals(emptyList<String>() to 0, BackupFiles.takePictures(File(root, "none"), File(root, "out2"), text, 800))
+        assertTrue(BackupFiles.PICTURES_BYTES_AUTOMATIC < BackupFiles.PICTURES_BYTES)
+    }
+
+    @Test fun automaticBackupsKeepAPictureOnceAndWriteNoneWhileAGameIsInFront() {
+        val home = File(root, "files/" + BackupFiles.BOTTOM_PICTURES_HOME)
+        picture(home, "pkite.webp", 3000)
+        val backups = File(root, "b")
+        fun auto(now: Long, things: String, quiet: Boolean = false) =
+            BackupFiles.write(backups, sources(texts + (BackupFiles.BOTTOM_THINGS to things)), all, automatic = true, now = now, pictures = home, quiet = quiet)
+        val first = auto(1000, """["pkite"]""")
+        val pool = File(backups, BackupFiles.PICTURE_POOL)
+        val kept = File(pool, "pkite.webp").apply { setLastModified(5000) }
+        // The second one writes nothing again and still names what it needs; neither has copies of its own.
+        val second = auto(2000, """["pkite"]""")
+        assertEquals(5000L, kept.lastModified())
+        assertEquals(listOf("pkite.webp"), second.manifest.pictureNames)
+        assertFalse(File(first.dir, BackupFiles.BOTTOM_PICTURES).exists()); assertTrue(File(pool, BackupFiles.NO_MEDIA).isFile)
+        // With a game in front a new picture is not written: the snapshot says it is missing one, and holds the one already kept.
+        picture(home, "pnew.gif", 4000)
+        val quiet = auto(3000, """["pkite","pnew"]""", quiet = true)
+        assertEquals(listOf("pkite.webp"), quiet.manifest.pictureNames); assertEquals(1, quiet.manifest.picturesLeftOut)
+        assertFalse(File(pool, "pnew.gif").exists())
+        // Each restores whole from the store; the list of snapshots does not take the store for one.
+        val files = File(root, "other")
+        assertEquals(RestoreOutcome.Restored, BackupFiles.restore(second, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+        assertEquals(3000L, File(files, BackupFiles.BOTTOM_PICTURES_HOME + "/pkite.webp").length())
+        assertEquals(3, BackupFiles.list(backups).size)
+        // Once no automatic snapshot names a picture, it goes from the store; while one does, it stays.
+        auto(4000, """["pkite","pnew"]""")
+        assertTrue(File(pool, "pnew.gif").isFile)
+        val last = auto(4500, """["pkite","pnew"]""")
+        assertEquals(4, BackupFiles.prune(backups, keep = 1, shared = 1))
+        assertEquals(setOf("pkite.webp", "pnew.gif", BackupFiles.NO_MEDIA), pool.list()!!.toSet())
+        // With the older ones gone, the one that is left still restores whole.
+        val after = File(root, "after")
+        val whole = BackupFiles.restore(last, after, setOf(BackupCategory.Look))
+        assertEquals(RestoreOutcome.Restored, whole.outcomes[BackupCategory.Look]); assertEquals(0, whole.picturesMissing)
+        assertEquals(setOf("pkite.webp", "pnew.gif"), File(after, BackupFiles.BOTTOM_PICTURES_HOME).list()!!.toSet())
+        // A picture gone from the store: the restore goes through and says that one is missing.
+        File(pool, "pnew.gif").delete()
+        val holed = BackupFiles.restore(last, File(root, "holed"), setOf(BackupCategory.Look))
+        assertEquals(1, holed.picturesMissing); assertTrue(holed.message(), "pictures" in holed.message())
+        picture(pool, "pnew.gif", 4000)
+        auto(5000, """[]"""); BackupFiles.prune(backups, keep = 1, shared = 1)
+        assertEquals(setOf(BackupFiles.NO_MEDIA), pool.list()!!.toSet())
+    }
+
+    @Test fun deletingABackupTakesItsPicturesFromTheStore() {
+        val home = File(root, "files/" + BackupFiles.BOTTOM_PICTURES_HOME)
+        picture(home, "pkite.webp", 3000); picture(home, "pfilm.gif", 5000)
+        val backups = File(root, "b")
+        fun auto(now: Long, things: String) = BackupFiles.write(backups, sources(texts + (BackupFiles.BOTTOM_THINGS to things)), all, automatic = true, now = now, pictures = home)
+        val both = auto(1000, """["pkite","pfilm"]""")
+        val one = auto(2000, """["pkite"]""")
+        val pool = File(backups, BackupFiles.PICTURE_POOL)
+        // The picture only the deleted one named goes with it; the one another still names stays.
+        assertTrue(BackupFiles.delete(both))
+        assertEquals(setOf("pkite.webp", BackupFiles.NO_MEDIA), pool.list()!!.toSet())
+        assertTrue(BackupFiles.delete(one))
+        assertEquals(setOf(BackupFiles.NO_MEDIA), pool.list()!!.toSet())
+        // Listing the backups marks a folder that had no mark yet.
+        File(backups, BackupFiles.NO_MEDIA).delete()
+        BackupFiles.guard(backups)
+        assertTrue(File(backups, BackupFiles.NO_MEDIA).isFile)
+    }
+
+    @Test fun aManifestCannotNameAPictureOutsideTheBackup() {
+        val backups = File(root, "b")
+        val s = BackupFiles.write(backups, sources(), all, automatic = true, now = 1000)
+        picture(File(backups, BackupFiles.PICTURE_POOL), "pin.webp", 300)
+        val outside = picture(File(root, "x"), "abc.webp", 500)
+        assertEquals(outside.canonicalFile, File(File(backups, BackupFiles.PICTURE_POOL), "../../x/abc.webp").canonicalFile)
+        val crafted = BackupSnapshot(s.dir, s.manifest.copy(pictureNames = listOf("../../x/abc.webp", "pin.webp", "sub/pin.webp", "..")))
+        val to = File(root, "pictures")
+        assertEquals(1, BackupFiles.putPictures(crafted, to))
+        assertEquals(listOf("pin.webp"), to.list()!!.toList())
+    }
+
+    @Test fun anOldBackupWithoutPicturesRestoresAsBefore() {
+        val s = BackupFiles.write(File(root, "b"), sources(texts + (BackupFiles.BOTTOM_THINGS to """{"setups":[{"background":{"of":"pkite"}}]}""")), all, automatic = false, now = 1000)
+        assertEquals(0, s.manifest.pictures); assertFalse(File(s.dir, BackupFiles.BOTTOM_PICTURES).exists())
+        val files = File(root, "other")
+        val mine = picture(File(files, BackupFiles.BOTTOM_PICTURES_HOME), "pmine.webp", 700)
+        assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+        // What is on the handheld stays: a restore never takes a picture away.
+        assertEquals(700L, mine.length())
+        // And a manifest written before the count existed reads as none.
+        assertEquals(0, Json { ignoreUnknownKeys = true }.decodeFromString<BackupManifest>("""{"created":5,"categories":["look"]}""").pictures)
+    }
+
     @Test fun manifestHoldsCategoriesCountsAndVersion() {
         val s = BackupFiles.write(root, sources(), all, automatic = false, app = "0.2.0", now = 1_700_000_000_000)
         assertTrue(s.dir.name.matches(Regex("""\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d""")))
@@ -49,7 +179,7 @@ class BackupTest {
         assertEquals(texts.keys, m.files.toSet())
         assertTrue(File(s.dir, BackupFiles.MANIFEST).isFile)
         // No temporary files left behind.
-        assertTrue(root.listFiles()!!.none { it.name.startsWith(".") })
+        assertTrue(root.listFiles()!!.none { it.name.startsWith(".") && it.name != BackupFiles.NO_MEDIA })
         assertTrue(s.dir.listFiles()!!.none { it.name.endsWith("tmp") })
         assertEquals("3 games · 5 tiles · 2 folders · 2 widgets · 2 days ago", BackupFiles.summary(m, m.created + 2 * 86_400_000L + 1000))
     }
@@ -227,5 +357,15 @@ class BackupTest {
         assertEquals("an hour ago", BackupFiles.ago(now - 61 * 60_000, now))
         assertEquals("yesterday", BackupFiles.ago(now - 30 * 3_600_000L, now))
         assertEquals("3 days ago", BackupFiles.ago(now - 3 * 86_400_000L, now))
+    }
+
+    @Test fun thoseBeforeSomethingSharedPushNoOtherOut() {
+        val day = 86_400_000L
+        repeat(5) { i -> BackupFiles.write(root, sources(), all, automatic = true, reason = "Quick look", now = 1_700_000_000_000 + i * day) }
+        repeat(9) { i -> BackupFiles.write(root, sources(), all, automatic = true, reason = if (i % 2 == 0) "Bottom screen" else "Shared look", now = 1_710_000_000_000 + i * day); BackupFiles.prune(root) }
+        val left = BackupFiles.list(root).map { it.manifest }
+        assertEquals(5, left.count { it.reason == "Quick look" })
+        // And the newest of their own.
+        assertEquals((6..8).map { 1_710_000_000_000 + it * day }.reversed(), left.filter { it.reason in BackupFiles.SHARED }.map { it.created })
     }
 }

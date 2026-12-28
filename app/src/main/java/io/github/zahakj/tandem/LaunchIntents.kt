@@ -252,6 +252,7 @@ object LaunchDisplay {
         val display = secondary(ctx) ?: return null
         // Its focus down there is wanted: Tandem mustn't take it back (FocusGuard).
         FocusGuard.bottomAppStarted = true
+        io.github.zahakj.tandem.ui.SizeWatch.after("something opens below")
         return ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId).toBundle()
     }
 }
@@ -272,11 +273,13 @@ object LaunchFrom {
     fun touch(bottom: Boolean) {
         touchAt = SystemClock.uptimeMillis()
         touchBottom = bottom
+        io.github.zahakj.tandem.ui.Music.somebodyThere()
     }
 
     /** A button or key press. */
     fun key() {
         keyAt = SystemClock.uptimeMillis()
+        io.github.zahakj.tandem.ui.Music.somebodyThere()
     }
 
     /** True when the latest input was a recent touch, not a button press. */

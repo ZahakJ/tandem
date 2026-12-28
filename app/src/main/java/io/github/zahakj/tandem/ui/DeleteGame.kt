@@ -46,7 +46,7 @@ import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.IconGridStore
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.WidgetStore
+import io.github.zahakj.tandem.data.PlayNextStore
 import java.io.File
 
 /*
@@ -147,14 +147,14 @@ object DeleteGame {
 
     // --- Working out what goes ----------------------------------------------------------------------------------
 
-    private val mediaRoot: File get() = File(Library.romsDir, "downloaded_media")
+    private fun mediaRoots(): List<File> = io.github.zahakj.tandem.data.ArtHome.media()
 
     /** Every folder a game may be deleted from: every game folder tree and each system's folders (some live elsewhere). */
     internal fun roots(): List<File> =
         (Library.roots() + systemFolders()).distinct()
 
     /** Folders that never go as a whole: the systems' folders and Tandem's own ones. */
-    private fun guarded(): List<File> = systemFolders() + listOf(mediaRoot, File(Library.romsDir, "tandem"))
+    private fun guarded(): List<File> = systemFolders() + mediaRoots() + File(Library.romsDir, "tandem")
 
     /** Each system's folders in every root (LibraryRoots), and the full paths added in Systems, and every other folder a scan found to be a system's. */
     private fun systemFolders(): List<File> =
@@ -183,8 +183,7 @@ object DeleteGame {
         val files = filesOf(g, others)
         val artIds = g.platform.artIds.toSet()
         val shared = others.filter { o -> o.platform.artIds.any { it in artIds } }.mapTo(HashSet()) { it.stem.lowercase() }
-        val artDirs = g.platform.artIds.map { File(mediaRoot, it) }
-        val art = DeletePlanner.artFiles(g.stem, artDirs, mediaRoot, shared)
+        val art = mediaRoots().flatMap { root -> DeletePlanner.artFiles(g.stem, g.platform.artIds.map { File(root, it) }, root, shared) }.distinctBy { it.file }
         return DeleteRequest(g, files, art, artShared = g.stem.lowercase() in shared)
     }
 
@@ -206,7 +205,7 @@ object DeleteGame {
             val files = fresh.files
             if (files == null || !files.ok) { refused = files?.refused ?: Tx.s(R.string.library_delete_cant_look); return@inBackground }
             val all = files.files + if (art) fresh.art else emptyList()
-            result = DeletePlanner.delete(all, roots() + mediaRoot)
+            result = DeletePlanner.delete(all, roots() + mediaRoots())
         }) {
             busy = false
             request = null
@@ -267,13 +266,14 @@ object DeleteGame {
         } else {
             Store.remove(key)
         }
+        Store.forgetKept()
         if (!keepStats) {
             HomeStore.forgetGame(key)
             io.github.zahakj.tandem.data.OwnStore.rate(key, null)
             ExtrasStore.updateNotes { n -> n.copy(games = n.games - key, sessions = n.sessions.filterKeys { !it.startsWith("$key@") }) }
         }
         if (HomeStore.ra.matches.containsKey(key)) HomeStore.updateRa { it.copy(matches = it.matches - key) }
-        if (WidgetStore.config.upNext.any { it.key == key }) WidgetStore.update { c -> c.copy(upNext = c.upNext.filter { it.key != key }) }
+        if (PlayNextStore.list.any { it.key == key }) PlayNextStore.updateList { l -> l.filter { it.key != key } }
         val tile = "game:$key"
         if (tile in IconGridStore.config.added || tile in IconGridStore.inFolders() || tile in IconGridStore.config.order) IconGridStore.remove(tile, default = false)
         if (Store.settings.hiddenFolders.any { key in it.known }) {
@@ -311,7 +311,7 @@ fun DeleteGameOverlay() {
         val hasArt = r.art.isNotEmpty()
         val keys = listOfNotNull("art".takeIf { hasArt && canDelete }, "stats".takeIf { canDelete }, "no", "yes".takeIf { canDelete && ready })
         val target = rememberFocusTarget("deletegame", keys)
-        PanelSurface(Modifier.width(500.dp)) {
+        PanelSurface(Modifier.width(500.dp), buttons = { AskHints() }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pip(48.dp, mood = 2)
                 Column(Modifier.weight(1f)) {
@@ -382,7 +382,7 @@ fun DeleteGameOverlay() {
                     style = MaterialTheme.typography.bodyMedium, color = Palette.Peach, textAlign = TextAlign.Center,
                 )
             }
-            Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            RowButtons(Modifier.padding(top = 8.dp)) {
                 PillButton(Tx.s(if (canDelete) R.string.library_delete_cancel else R.string.library_delete_ok), Palette.Mint, Modifier.takesFocus("deletegame", "no", target == "no")) { DeleteGame.close() }
                 if (canDelete) {
                     val yes = Modifier.takesFocus("deletegame", "yes", target == "yes").graphicsLayer { alpha = if (ready) 1f else 0.35f }

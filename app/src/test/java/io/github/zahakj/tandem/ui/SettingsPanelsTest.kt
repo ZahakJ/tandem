@@ -20,6 +20,11 @@ class SettingsPanelsTest {
         assertEquals(PanelKind.Words, panelKind(row(en = "Immersion mode")))
     }
 
+    @Test fun switchesThatWorkOutOfSightHaveAPictureToo() {
+        for (en in listOf("Watch game folders", "Also when Tandem isn't Home", "Emulators from ES-DE", "Check automatically", "Voice in clips", "Monitor's own cost"))
+            assertEquals(en, PanelKind.Picture, panelKind(row(en = en, toggle = true)))
+    }
+
     @Test fun aLongChoiceShowsTheOptionsAroundTheOneInUse() {
         assertEquals(0..2, optionsShown(3, 1, 5))
         assertEquals(0..4, optionsShown(9, 0, 5))

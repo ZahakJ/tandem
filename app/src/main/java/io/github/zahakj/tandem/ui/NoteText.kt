@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -89,6 +90,12 @@ object NoteInput {
     fun close() { request = null; Nav.focusTick++ }
 }
 
+/** Left with the field open (a Home press), it closes with the page: a note keeps its text, a name stays as it was. */
+@Composable
+internal fun ClosesWhenLeft(req: NoteInput.Request?, done: () -> Unit) = DisposableEffect(req) {
+    onDispose { if (req != null && NoteInput.request === req) { if (req.multiLine) done() else NoteInput.close() } }
+}
+
 /**
  * The typing popup: a field with Android's keyboard up. Start (or Done) keeps the text; B keeps a note's text and
  * leaves a name as it was. Drawn by the Notes screen, above its other popups.
@@ -99,6 +106,7 @@ fun NoteInputOverlay() {
     val shown = rememberLatest(req)
     val text = remember(req) { mutableStateOf(TextFieldValue(req?.initial.orEmpty(), TextRange(req?.initial.orEmpty().length))) }
     val done = { req?.let { r -> NoteInput.close(); r.onDone(text.value.text) }; Unit }
+    ClosesWhenLeft(req, done)
     PanelGuard(req != null)
     InterceptButtons(req != null) { b -> if (b == Button.Start) done(); true }
     OverlayPanel(req != null, onClose = { if (req?.multiLine == true) done() else NoteInput.close() }) {
@@ -108,8 +116,7 @@ fun NoteInputOverlay() {
                 Text(r.title, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.size(10.dp))
                 NoteTextField(text, r.multiLine, Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(min = 48.dp, max = if (r.multiLine) 260.dp else 56.dp), onDone = done)
-                Spacer(Modifier.size(12.dp))
-                Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                HintRow(12.dp, Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     ButtonHint("Start", Tx.s(R.string.apps_note_done), Palette.Mint, onClick = done)
                     ButtonHint("B", if (r.multiLine) Tx.s(R.string.apps_note_done) else Tx.s(R.string.apps_note_cancel), Palette.Lavender)
                 }
@@ -135,7 +142,7 @@ fun NoteTextField(state: MutableState<TextFieldValue>, multiLine: Boolean, modif
         runCatching { requester.requestFocus() }
         keyboard?.show()
     }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { FocusCards.held(view.rootView, token, false) } }
+    DisposableEffect(Unit) { onDispose { FocusCards.held(view.rootView, token, false) } }
     BasicTextField(
         state.value, { state.value = it },
         modifier.clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)

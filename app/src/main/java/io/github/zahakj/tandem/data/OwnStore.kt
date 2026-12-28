@@ -111,7 +111,7 @@ object OwnStore {
     var data by mutableStateOf(OwnData())
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir == null) initIn(ctx.applicationContext.filesDir)
     }
 
@@ -126,6 +126,7 @@ object OwnStore {
     }
 
     fun update(change: (OwnData) -> OwnData) {
+        Stores.app?.let(::init)
         val (before, now) = synchronized(this) { data.let { b -> b to change(b).also { data = it } } }
         if (now == before) return
         val d = dir ?: return

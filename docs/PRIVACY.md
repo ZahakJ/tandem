@@ -17,9 +17,10 @@ Only when you ask it to look something up online:
   choice is kept with A, before the look is saved.
 - **Your own PC**, if you connect one (Settings › Library & art › PC games; `remote/`): the address you typed and no
   other, when Tandem opens (at most every 15 minutes), when you ask, and to get a game. Plain http only to private
-  addresses, after a warning. With saves turned on there (`saves/`), also the games' saves and the device's model name,
+  addresses, after a warning. With saves turned on there (`saves/`), also the games' saves and the device's name from
+  Android's settings, or its model if it has none,
   to a folder of their own on that PC. See the guide's [Your games on your PC](guide/pc-games.md).
-- **Downloading the LaunchBox database**, only after you agree to it (the LaunchBox card, the welcome, or the
+- **Downloading the LaunchBox database**, only after you agree to it (the LaunchBox card, the first setup, or the
   question when you start a scrape that needs it). A scrape you start refreshes a month-old copy, only on Wi-Fi.
 
 **Steam shortcuts' art.** After every library scan, a Windows game that is a `.steam` shortcut (a file holding a
@@ -44,11 +45,15 @@ the index before anything is installed). **From a link**, and a `tandem://look?u
 one https file, after you say yes, and never from this device, the local network or a reserved address (checked
 for the address, every address its name resolves to and each redirect, `GalleryUrls.safeUrl` in `data/LookGallery.kt`). Nothing about you or your library is sent; GitHub sees your IP address. Sharing a
 look to the gallery opens GitHub's form in your browser; Tandem itself uploads nothing. A `.tandem` file holds only
-look settings and pictures, from an allow-list (`SharedLook` in `data/LookFile.kt`): never games, play data, hidden
+look settings and pictures, from an allow-list (`SharedLook` in `data/LookFile.kt`, `BottomShare` for the bottom screen).
+A shared bottom screen also holds the names and words you typed into it, which the card shows before you share. Tandem adds
+nothing else: never games, play data, hidden
 games, the PIN, accounts, keys, folder paths or device ids, and its pictures are re-encoded, which drops their metadata.
 
 RetroAchievements is contacted only after you sign in, to show your profile and progress, and when you open
-**Find match** in a game's Edit details (never for a hidden game). A game's whole list (Y › Achievements, `ui/RaUi.kt`)
+**Find match** in a game's Edit details (never for a hidden game). Opening Trophies asks about games you have played that
+it was never asked about, up to 40 each time, slowly (`TrophyLookUp`). Coming back from a game asks about that game, and
+once more a little later if nothing new was there (`RaUnlocks.kt`). A game's whole list (Y › Achievements, `ui/RaUi.kt`)
 is asked for once when it opens, and the in-game page on the bottom screen (`ui/RaCompanion.kt`) asks only when nothing
 was kept; each answer is kept in `ra/progress-<id>.json` and **Sign out** deletes them. An achievement's comments
 (`API_GetComments`, players' hints) are asked for only when A or a tap opens that achievement (`RaList.Hints`), kept
@@ -68,10 +73,15 @@ you connect); a build from source without it never contacts Discord. For a
 game whose cover address isn't known yet, the Discord status looks one up once (LaunchBox's index on this device first, then libretro's folder listing, then
 SteamGridDB if you entered a key; only sources that are on, never for a hidden game or in private mode).
 
+An emulator is fetched only when you ask for one: **Get** in Get emulators, **Download** in the first setup, **Get it** on
+a system's page, or **Update** when a game doesn't open. Tandem asks its maker's release page for the newest version, then
+downloads the file that fits the handheld (`EmulatorGets.kt`; https only, and only from the hosts in the table below,
+`EmulatorFiles.HOSTS`). A download that waits for the right network goes on by itself once it is there.
+
 While private mode is on, none of the above happens: every request Tandem makes stops before it leaves the device
 (`NetGate` in `Offline.kt`: scraping and its downloads, the LaunchBox database, RetroAchievements, cover lookups, the
-look gallery and remote pictures, which then come only from the picture cache), a scrape under way is stopped, and nothing is kept to
-send later. With **Offline for hidden games** (off by default, needs Shizuku), starting a hidden game also
+look gallery, emulators and remote pictures, which then come only from the picture cache), a scrape under way is stopped, and nothing is kept to
+send later. With **Offline for hidden games** (off by default, needs device access), starting a hidden game also
 turns on airplane mode (and Wi-Fi off, if Android keeps it on in airplane mode) until the game's session ends; airplane
 mode the user turned on is never turned off. Emulators' own network features are outside Tandem's control except
 through airplane mode. See [Private mode](guide/privacy.md#private-mode).
@@ -87,7 +97,7 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 | --- | --- | --- |
 | LaunchBox (gamesdb.launchbox-app.com, images.launchbox-app.com) | On by default, no account | Nothing about your games: the whole database is downloaded and games are looked up on the device. Then the chosen pictures are downloaded by their LaunchBox file names. |
 | thumbnails.libretro.com | On by default, no account | The system's folder listing is downloaded once a week; then picture names derived from your game's file name or title. |
-| Emulators (api.github.com, github.com and its file servers, buildbot.libretro.com) | Only when you press Get in Get emulators | Which emulator's newest release is asked for, then its file. Nothing about your games or your handheld. |
+| Emulators (api.github.com, github.com and its file servers on githubusercontent.com, buildbot.libretro.com, git.eden-emu.dev, stable.eden-emu.dev, dolphin-emu.org, dl.dolphin-emu.org, www.ppsspp.org, downloads.scummvm.org, easyrpg.org) | Only when you ask for one: Get in Get emulators, Download in the first setup, Get it on a system's page, Update when a game doesn't open | Which emulator's newest release is asked for, then the file that fits your handheld; as with any download, your IP address. Nothing about your games. |
 | ScreenScraper (api.screenscraper.fr) | Only if you entered developer credentials | Your ScreenScraper login (if set), the developer ID, and for each game: the file name, file size, system, and CRC32/MD5 of the file (only for files up to 64 MB). If the file isn't recognized, the game's title. |
 | IGDB (id.twitch.tv, api.igdb.com, images.igdb.com) | Only if you entered a Twitch client ID and secret | Your client ID and secret (to Twitch, for an access token kept in memory), then the game's title and system. |
 | SteamGridDB (steamgriddb.com) | Only if you entered an API key | Your API key and the game's title (also for the Discord status's cover lookup, when connected). |
@@ -114,7 +124,7 @@ Pictures you pick from the device stay on the device.
 The game companion's **Screenshot** and **Clip** save to `ROMs/screenshots/` and `ROMs/clips/` on the device and
 send nothing. A clip records the game's screen and sound, and your voice from the microphone (Settings › Two screens › While playing › Voice in
 clips, on by default), only for the clip's 15 seconds or until you stop it; Android shows a "Recording a clip"
-notification meanwhile. With Shizuku, Tandem gives itself Android's screen-capture grant and the microphone
+notification meanwhile. With device access, Tandem gives itself Android's screen-capture grant and the microphone
 permission so a clip starts without asking. **Share** in the Gallery hands a copy of one picture or clip to the app
 you pick in Android's share sheet, and only that app can read it.
 
@@ -136,13 +146,13 @@ User-facing detail: [Bump and the Plaza](guide/plaza.md).
 ## Notifications
 
 The side panel (R2 on home) shows the device's notifications once you allow Tandem in Android's **Notification
-access** (with Shizuku, Tandem can allow itself when you ask). They are read by `NoteListener` (`Notes.kt`) and kept
+access** (with device access, Tandem can allow itself when you ask). They are read by `NoteListener` (`Notes.kt`) and kept
 in memory only while the listener is connected: never written to a file, logged or sent. A opens one and Y clears
 it, as Android would. In private mode the cards show only the app and the time.
 
 ## Where things are stored
 
-- Downloaded pictures and clips: `ROMs/downloaded_media/<system>/<icon|hero|logo|screenshot_title|screenshot_gameplay|videos>/`.
+- Downloaded pictures and clips: `ROMs/downloaded_media/<system>/<icon|hero|logo|screenshot_title|screenshot_gameplay|videos>/`. In the place you chose in Save art to, if not `ROMs`.
   Tandem keeps a list of files it downloaded (in its private storage) so "Clear downloaded media" deletes only
   those, never art from other apps or pictures you chose by hand.
 - System art you fetch: `ROMs/tandem/art/systems/<system>/<source>-<kind>.<ext>` with `credits.json` (source, license,
@@ -153,11 +163,23 @@ it, as Android would. In private mode the cards show only the app and the time.
 - Notes (the Notes app and the companion's Notes): plain Markdown files in `ROMs/notes/<notebook>/<name>.md`, their
   pictures in `<name>.assets/` beside them (screenshots, drawings with their `.strokes.json`, pictures copied from the
   Gallery), and a `.game` file in each game's notebook naming the game. Nothing in them is sent anywhere; there is no
-  sharing. A screenshot for a note is read from the game's screen on the device through Shizuku (`screencap`) and
+  sharing. A screenshot for a note is read from the game's screen on the device through device access (`screencap`) and
   saved only in the note's folder: not in `ROMs/screenshots`, not on the clipboard, not added to Android's media
   library. The files are on shared storage, so any app with storage access can read them, and they stay after Tandem
   is uninstalled; they are not in Tandem's backups. A hidden game's notebook is left out of Tandem's lists while
   hidden games are hidden, but its files stay where they are.
+- Crashes and bug reports: when Tandem crashes it notes when, its version, the memory used, where in the code and the first
+  line of the error in `no_backup/crashes.txt` (`crashes-monitor.txt` for its Monitor), the last three each. That line can
+  name a game, a file or an address; no other app can read it and no backup takes it. A bug report
+  (`files/reports/`, the last three) is made only when you ask, holds those notes, why Android says Tandem ended,
+  its settings, how large things on the home are drawn, and its own log, and is redacted first (`Redactor`). Nothing is
+  sent unless you share it.
+- Sizes on the home: when a widget, tile or dock icon is drawn at another size than it has, Tandem notes it in
+  `no_backup/sizes.txt`: the date and time, its version, the device's maker and model, the sizes, what kind of widget it
+  is, what its layers held, the home's settings that bear on it, and the last twenty things that happened to the home (an
+  app or a game opened, the rows changed) with the seconds between them. It never says which: no name of a game, an app,
+  a file, a theme or a person. The last ten notes are kept until newer ones take their place or Tandem is uninstalled.
+  No other app can read them and no backup takes them. They leave only in a bug report you share.
 - Game details: Tandem's private `library.json`.
 - This week (`data/WeekBoard.kt`, `WeekPicks.kt`): worked out on the device from the library's details, play history,
   statuses, HowLongToBeat times already scraped and achievements already cached; it makes no network call of its own,

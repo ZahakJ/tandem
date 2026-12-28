@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_get_more">احصل على المزيد</string>
+    <string name="bottom_get_inside">ما في الداخل</string>
+    <string name="bottom_get_checked">تم الفحص. لن يتغير شيء حتى تختار.</string>
+    <string name="bottom_get_stays">يبقى تجهيزك في تجهيزاتك. يمكنك التراجع.</string>
+    <string name="bottom_get_undo">يمكنك التراجع.</string>
+    <plurals name="bottom_get_own">
+        <item quantity="zero">%1$d قطعة خاصة به</item>
+        <item quantity="one">قطعة خاصة به</item>
+        <item quantity="two">قطعتان خاصتان به</item>
+        <item quantity="few">%1$d قطع خاصة به</item>
+        <item quantity="many">%1$d قطعة خاصة به</item>
+        <item quantity="other">%1$d قطعة خاصة به</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="zero">لم تُضف %1$d قطعة</item>
+        <item quantity="one">قطعة واحدة لم تُضف</item>
+        <item quantity="two">قطعتان لم تُضافا</item>
+        <item quantity="few">%1$d قطع لم تُضف</item>
+        <item quantity="many">%1$d قطعة لم تُضف</item>
+        <item quantity="other">%1$d قطعة لم تُضف</item>
+    </plurals>
+    <string name="bottom_get_lost_part">بعض الأجزاء لم تُضف</string>
+    <string name="bottom_get_newer">صُنع بإصدار أحدث من Tandem</string>
+    <string name="bottom_get_update">حدّث Tandem لتحصل على كل شيء</string>
+    <string name="bottom_get_use">استخدام</string>
+    <string name="bottom_get_use_all">كله</string>
+    <string name="bottom_get_use_piece">على صفحتك</string>
+    <string name="bottom_get_look">المظهر فقط</string>
+    <string name="bottom_get_look_detail">مع قطعي</string>
+    <string name="bottom_get_keep">احتفاظ</string>
+    <string name="bottom_get_keep_detail">في أشيائي</string>
+    <string name="bottom_get_no">ليس الآن</string>
+    <string name="bottom_get_no_detail">لن يُحفظ شيء</string>
+    <string name="bottom_get_no_change">لن يتغير شيء</string>
+    <string name="bottom_get_had">هذا عندك بالفعل</string>
+    <string name="bottom_get_on">«%1$s» قيد الاستخدام</string>
+    <string name="bottom_get_kept">«%1$s» في أشيائي</string>
+    <string name="bottom_get_full">حُفظت في أشيائي. لا مكان لها في أي صفحة.</string>
+    <string name="bottom_get_no_backup">تعذّر إنشاء نسخة احتياطية. لم يتغير شيء.</string>
+    <string name="bottom_get_one">يظهر على شاشة ثانية فقط</string>
+    <string name="bottom_get_colours">الألوان</string>
+    <string name="bottom_get_colours_detail">في الرئيسية</string>
+    <string name="bottom_get_colours_on">ألوان «%1$s» قيد الاستخدام</string>
+</resources>

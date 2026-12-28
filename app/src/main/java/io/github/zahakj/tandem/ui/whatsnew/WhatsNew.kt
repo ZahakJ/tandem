@@ -22,7 +22,6 @@ import io.github.zahakj.tandem.ui.Route
 import io.github.zahakj.tandem.ui.SettingRow
 import io.github.zahakj.tandem.ui.Showcase
 import io.github.zahakj.tandem.ui.Sounds
-import io.github.zahakj.tandem.ui.Welcome
 import io.github.zahakj.tandem.ui.toggle
 import kotlinx.coroutines.delay
 
@@ -116,7 +115,7 @@ object WhatsNew {
  */
 @Composable
 fun WhatsNewHost() {
-    val ready = Libraries.all != null && Nav.route == Route.Home && Store.settings.welcomeDone && !Welcome.open &&
+    val ready = Libraries.all != null && Nav.route == Route.Home && Store.settings.welcomeDone &&
         !Nav.overlayOpen && !LayoutSwitch.open
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect

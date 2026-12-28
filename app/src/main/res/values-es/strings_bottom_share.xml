@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing what the bottom screen shows during a game (BottomShareScreens.kt).
+     Keys start with bottom_share_. Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_share_title">Compartir</string>
+    <string name="bottom_share_in">Va en el archivo</string>
+    <string name="bottom_share_out">Se queda aquí</string>
+    <string name="bottom_share_out_short">Juegos, notas y cuentas se quedan aquí</string>
+    <string name="bottom_share_out_games">Los juegos y sus nombres</string>
+    <string name="bottom_share_out_notes">Notas y tiempo de juego</string>
+    <string name="bottom_share_out_apps">Las apps de tus botones</string>
+    <string name="bottom_share_out_accounts">Cuentas y claves</string>
+    <string name="bottom_share_out_device">Los datos de esta consola</string>
+    <string name="bottom_share_look">Aspecto: %1$s</string>
+    <string name="bottom_share_ground">Fondo</string>
+    <plurals name="bottom_share_page">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <plurals name="bottom_share_piece">
+        <item quantity="one">%1$d pieza</item>
+        <item quantity="many">%1$d piezas</item>
+        <item quantity="other">%1$d piezas</item>
+    </plurals>
+    <plurals name="bottom_share_own">
+        <item quantity="one">%1$d pieza tuya</item>
+        <item quantity="many">%1$d piezas tuyas</item>
+        <item quantity="other">%1$d piezas tuyas</item>
+    </plurals>
+    <plurals name="bottom_share_picture">
+        <item quantity="one">%1$d imagen</item>
+        <item quantity="many">%1$d imágenes</item>
+        <item quantity="other">%1$d imágenes</item>
+    </plurals>
+    <plurals name="bottom_share_gif">
+        <item quantity="one">%1$d GIF</item>
+        <item quantity="many">%1$d GIF</item>
+        <item quantity="other">%1$d GIF</item>
+    </plurals>
+    <plurals name="bottom_share_move">
+        <item quantity="one">%1$d movimiento</item>
+        <item quantity="many">%1$d movimientos</item>
+        <item quantity="other">%1$d movimientos</item>
+    </plurals>
+    <string name="bottom_share_save">Guardar</string>
+    <string name="bottom_share_save_as">Carpeta</string>
+    <string name="bottom_share_qr">Código QR</string>
+    <string name="bottom_share_gallery">Galería</string>
+    <string name="bottom_share_less">Solo el aspecto</string>
+    <string name="bottom_share_what">Qué se envía</string>
+    <string name="bottom_share_scan">Escanéalo con la cámara de un teléfono para abrirlo</string>
+    <string name="bottom_share_card">La dibuja Tandem. No es una captura de tu pantalla.</string>
+    <string name="bottom_share_kind_setup">Configuración</string>
+    <string name="bottom_share_kind_look">Aspecto</string>
+    <string name="bottom_share_kind_piece">Pieza</string>
+    <string name="bottom_share_kind_move">Movimiento</string>
+    <string name="bottom_share_typed">Nombres y palabras que escribiste</string>
+    <string name="bottom_share_pages">Ver páginas</string>
+    <string name="bottom_share_pages_at">%1$s de %2$d</string>
+    <plurals name="bottom_share_whole">
+        <item quantity="one">El GIF va entero</item>
+        <item quantity="many">%1$d GIF van enteros</item>
+        <item quantity="other">%1$d GIF van enteros</item>
+    </plurals>
+</resources>

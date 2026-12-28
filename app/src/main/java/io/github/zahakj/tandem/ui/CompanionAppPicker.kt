@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,7 +158,7 @@ internal fun CompanionAppPicker(activity: CompanionActivity) {
     Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)) {
         Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { p.close() },
+                Modifier.size(36.dp).clip(ButtonShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { p.close() },
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Back, Palette.Text) } }
             Spacer(Modifier.width(12.dp))
@@ -199,7 +198,7 @@ internal fun CompanionAppPicker(activity: CompanionActivity) {
                 val app = shown[i]
                 val on = app.pkg in p.row
                 val lit = keys && i == p.at
-                val shape = RoundedCornerShape(18.dp)
+                val shape = ButtonShape
                 Box(
                     Modifier.height(88.dp).clip(shape).background(if (on && edit) Palette.Mint.copy(alpha = 0.14f) else Palette.Card)
                         .then(if (lit) Modifier.border(1.5.dp, Palette.Accent.copy(alpha = 0.9f), shape) else Modifier)

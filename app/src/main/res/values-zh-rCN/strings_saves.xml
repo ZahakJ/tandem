@@ -62,7 +62,7 @@
     <string name="saves_not_emulator">暂不支持这个模拟器</string>
     <string name="saves_not_root">需要 root 才能访问这个存档</string>
     <string name="saves_not_yet">请先在这里玩一次</string>
-    <string name="saves_not_settings">请先在这里存档一次，或启动 Shizuku</string>
+    <string name="saves_not_settings">请先在这里存档一次，或打开设备权限</string>
     <string name="saves_not_app">Tandem 还不能确定用哪个应用运行</string>
     <string name="saves_q_newer">较新</string>
     <string name="saves_q_later">晚 %1$s</string>

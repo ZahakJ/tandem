@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -104,7 +105,7 @@ class GameEditShot {
         repeat((ms / 250).toInt()) {
             rule.mainClock.advanceTimeBy(250)
             rule.waitForIdle()
-            Thread.sleep(200)
+            io.github.zahakj.tandem.rest(200)
         }
     }
 
@@ -114,13 +115,14 @@ class GameEditShot {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun shoot(tag: String, name: String, open: () -> Unit, menu: Boolean = false, lift: Boolean = false) {
+    private fun shoot(tag: String, name: String, open: () -> Unit, menu: Boolean = false, lift: Boolean = false, density: Float = 369f / 160f, text: Float = 1f, one: Boolean = false, down: Boolean = false) {
+        ScreenRoles.hasBottom = !one
         library()
         Lang.choose(tag)
         rule.mainClock.autoAdvance = false
         open()
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+            CompositionLocalProvider(LocalDensity provides Density(density, text), androidx.compose.ui.platform.LocalConfiguration provides inDp(density)) {
                 TandemTheme {
                     Box(Modifier.fillMaxSize()) {
                         when {
@@ -133,7 +135,19 @@ class GameEditShot {
             }
         }
         settle(8000)
+        if (down) {
+            // To the list's end: the pictures' tiles.
+            val tall = androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
+            rule.onAllNodes(tall).fetchSemanticsNodes().forEach { n -> rule.runOnUiThread { n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { null }?.action?.invoke(0f, 4000f) } }
+            settle(2000)
+        }
         save(name)
+    }
+
+    /** The configuration with the screen's width as [density] has it. */
+    @androidx.compose.runtime.Composable
+    private fun inDp(density: Float) = androidx.compose.ui.platform.LocalConfiguration.current.let { c ->
+        remember(c) { android.content.res.Configuration(c).apply { screenWidthDp = (c.screenWidthDp / density).toInt(); screenHeightDp = (c.screenHeightDp / density).toInt() } }
     }
 
     private fun edit(g: () -> Game, section: GameEditSection? = null, page: String? = null): () -> Unit = {
@@ -153,6 +167,22 @@ class GameEditShot {
     @Test fun fullDetails() = shoot("en", "gedit-full-details-en", edit({ full }, GameEditSection.Details))
     @Test fun hackDetails() = shoot("en", "gedit-hack-details-en", edit({ hack }, GameEditSection.Details))
     @Test fun hackDetailsArabic() = shoot("ar", "gedit-hack-details-ar", edit({ hack }, GameEditSection.Details))
+    // A hack's file and folder rows and its Art section with large words, on one screen and on a small one.
+    @org.junit.After fun screens() { ScreenRoles.hasBottom = true }
+    private fun hard(tag: String, name: String, g: () -> Game, s: GameEditSection, page: String? = null) =
+        shoot(tag, "gedit-$name-$tag", edit(g, s, page), density = 2f, text = 1.3f, one = true)
+    @Config(qualifiers = SMALL) @Test fun smallDetails() = hard("en", "small-details", { hack }, GameEditSection.Details)
+    @Config(qualifiers = SMALL) @Test fun smallDetailsArabic() = hard("ar", "small-details", { hack }, GameEditSection.Details)
+    @Config(qualifiers = SMALL) @Test fun smallDetailsFrench() = hard("fr", "small-details", { hack }, GameEditSection.Details)
+    @Config(qualifiers = SMALL) @Test fun smallDiscsArabic() = hard("ar", "small-discs", { discs }, GameEditSection.Details)
+    @Config(qualifiers = SMALL) @Test fun smallArt() = hard("en", "small-art", { full }, GameEditSection.Art)
+    /** Pictures it doesn't have: the sign for it is a shape, not only a color. */
+    @Config(qualifiers = SMALL) @Test fun smallMissing() = missing("en")
+    @Config(qualifiers = SMALL) @Test fun smallMissingArabic() = missing("ar")
+    private fun missing(tag: String) = shoot(tag, "gedit-small-missing-$tag", edit({ raiders }, GameEditSection.Art), density = 2f, text = 1.3f, one = true, down = true)
+    @Config(qualifiers = SMALL) @Test fun smallArtArabic() = hard("ar", "small-art", { full }, GameEditSection.Art)
+    @Test fun largeDetails() = shoot("en", "gedit-large-details-en", edit({ hack }, GameEditSection.Details), text = 1.3f)
+    @Test fun largeDetailsArabic() = shoot("ar", "gedit-large-details-ar", edit({ hack }, GameEditSection.Details), text = 1.3f)
     @Test fun discsDetails() = shoot("en", "gedit-discs-details-en", edit({ discs }, GameEditSection.Details))
     @Test fun fullPlay() = shoot("en", "gedit-full-play-en", edit({ full }, GameEditSection.Play))
     @Test fun fullOrganize() = shoot("en", "gedit-full-organize-en", edit({ full }, GameEditSection.Organize))
@@ -221,4 +251,6 @@ class GameEditShot {
         )
         ActionMenuHost(true, onClose = {}) { liftSpec(TileMenuTarget(item.key, null), item, ctx) }
     }
+
+    private companion object { const val SMALL = "w1138dp-h854dp-land-mdpi" }
 }

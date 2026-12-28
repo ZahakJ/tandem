@@ -172,7 +172,7 @@ private fun androidx.compose.foundation.layout.RowScope.ActionTile(
     onFocus: (String?) -> Unit, onClick: () -> Unit,
 ) {
     FocusCard(
-        Modifier.weight(1f).height(68.dp).takesFocus(route, key, key == target), glow = color, shape = RoundedCornerShape(16.dp),
+        Modifier.weight(1f).height(if (oneNarrow) 82.dp * textRoom else 68.dp).takesFocus(route, key, key == target), glow = color, shape = RoundedCornerShape(16.dp),
         onFocus = { FocusMemory.remember(route, key); onFocus(null) }, onClick = onClick,
     ) {
         if (oneNarrow) NarrowAction(label, icon, color)
@@ -191,7 +191,7 @@ private fun androidx.compose.foundation.layout.RowScope.ActionTile(
 @Composable
 internal fun NarrowAction(label: String, icon: Glyph, color: androidx.compose.ui.graphics.Color) {
     Column(
-        Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 6.dp),
+        Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 11.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         GlyphIcon(icon, color, Modifier.size(18.dp))
@@ -213,7 +213,7 @@ private fun PackCard(p: ThemePack, look: Look, focus: Modifier, onFocus: () -> U
                     look.iconPack == p.id -> Tx.s(R.string.look_packs_its_icons)
                     else -> null
                 }
-                if (mark != null) Pill(mark, spec.accent, Modifier.align(Alignment.TopEnd).padding(6.dp).darkChip())
+                if (mark != null) Pill(mark, spec.accent, Modifier.align(Alignment.TopEnd).padding(6.dp).darkChip(MarkShape))
             }
             Spacer(Modifier.height(8.dp))
             // Two lines kept for the name on every card, so the cards of a line stay the same height.
@@ -253,10 +253,10 @@ private fun PackDetails(p: ThemePack, look: Look) {
 }
 
 @Composable
-private fun PacksHelp() {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Pip(72.dp, mood = 1)
-        Spacer(Modifier.height(12.dp))
+private fun PacksHelp() = ShrinkToFit(Modifier.fillMaxSize(), wrap = true) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // The narrowest screens need its room for the words.
+        if (!oneNarrow) { Pip(72.dp, mood = 1); Spacer(Modifier.height(12.dp)) }
         Text(Tx.s(R.string.look_gallery_packs), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(

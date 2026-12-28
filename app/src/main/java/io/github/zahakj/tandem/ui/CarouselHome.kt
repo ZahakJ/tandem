@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -180,7 +181,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
             }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 // Boxes as tall as the room leaves, at a box's shape; the back opens out wider than the front.
-                val cardH = (maxHeight - FocusRoom * 2).coerceIn(120.dp, 250.dp)
+                val cardH = (maxHeight - FocusRoom * 2).coerceIn(40.dp, 250.dp)
                 val cardW = cardH * 0.72f
                 androidx.compose.runtime.key(reel.key) {
                     Coverflow(route, items, cardW, cardH, Modifier.fillMaxSize(), turn = turn)
@@ -198,9 +199,19 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
                 }
             }
             CarouselCaption(current, turned)
-            if (!Store.settings.look.dockTop) DockBar() else Spacer(Modifier.height(18.dp))
+            if (!Store.settings.look.dockTop) DockBar() else if (!ScreenRoles.alone) Spacer(Modifier.height(18.dp))
+            HomeFoot({ sel == Selected.Home || (sel as? Selected.GameItem)?.game?.key == current.key }) { CarouselHints(current, turned) }
         }
     }
+}
+
+/** What the buttons do for the box in the middle. */
+@Composable
+private fun RowScope.CarouselHints(game: Game, turned: Boolean) {
+    val running = RunningGames.list.any { it.game?.key == game.key }
+    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
+    if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
+    ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
 }
 
 /** The highlighted game's key art across the whole screen, up under the top bar, fading into the night at the bottom. */
@@ -225,37 +236,37 @@ private val CaptionRegion = androidx.compose.ui.geometry.Rect(0.2f, 0f, 0.8f, 0.
 /** Under the reel: the game's logo (or name), its facts, and the buttons. */
 @Composable
 private fun CarouselCaption(game: Game, turned: Boolean) {
-    val running = RunningGames.list.any { it.game?.key == game.key }
     // Over bright art a soft scrim of the art's own dark colour gathers behind the logo and facts (ArtSpot).
-    // White words whatever the theme: a game's logo is its own picture, most often white, and a light theme's pale
-    // scrim behind it left a white logo faint. The scrim is then the art's own dark colour on every theme.
-    val spot = rememberArtSpot(CaptionRegion, white = true)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp).artScrim(spot, ArtScrim.Soft), horizontalAlignment = Alignment.CenterHorizontally) {
-      ProvideArtNeed(spot) {
+    // In a light look the words are dark and the scrim light; a white logo, faint on that, has a dark shade of its own.
+    val dark = Themes.live.dark
+    val spot = rememberArtSpot(if (dark) CaptionRegion else WholeRegion)
+    val ink = if (dark) Color.White else Palette.Text
+    Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp).let { if (dark) it.artScrim(spot, ArtScrim.Soft) else it }, horizontalAlignment = Alignment.CenterHorizontally) {
+      val body: @Composable () -> Unit = {
         // Each caption draws its own game, so the one fading out keeps showing the game it was for.
         KeyedContent(
-            game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", contentKey = { it.key },
+            game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", room = PaneReach, contentKey = { it.key },
         ) { g ->
             val m = g.meta
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                HeroLogo(g, Modifier.widthIn(max = 360.dp), maxHeight = 46, textColor = Color.White)
+            LogoAndLines(spot, own = hasLogo(g), align = Alignment.CenterHorizontally, logo = {
+                // On a small screen the boxes need the room more than the name does.
+                HeroLogo(g, Modifier.widthIn(max = 360.dp).lightLogoShade(g), maxHeight = if (oneNarrow) 34 else 46, textColor = ink, oneLine = oneNarrow)
+            }) {
                 val facts = listOfNotNull(
                     g.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
-                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                 )
-                Text(
-                    facts.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Color.White.copy(alpha = 0.92f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                )
+                // Beside the setup's question, in large letters, there is no room for who made it.
+                EitherText(facts.joinParts(), facts.filter { it != m.developer?.trim() }.joinParts(), MaterialTheme.typography.titleSmall.overArt(), ink.copy(alpha = 0.92f))
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.awayWhileTrying().awayUnderPopup(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
-            if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
-            ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
+        // With one screen they stand at its foot, under the dock ([HomeFoot]).
+        if (!ScreenRoles.alone) {
+            if (hintsHere()) Spacer(Modifier.height(6.dp))
+            FitHints(Modifier.awayWhileTrying()) { CarouselHints(game, turned) }
         }
       }
+      if (dark) ProvideArtNeed(spot, body) else body()
     }
 }
 
@@ -289,7 +300,7 @@ private fun BoxBack(game: Game, modifier: Modifier) {
                 else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                 Spacer(Modifier.height(6.dp))
                 val played = listOfNotNull(
-                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                    m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                     m.playCount.takeIf { it > 0 }?.let { Tx.p(R.plurals.home_spotlight_sessions, it).let { s -> "$it ${s.lowercase(Lang.locale)}" } },
                     m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                 ).ifEmpty { listOf(Tx.s(R.string.home_spotlight_not_played)) }

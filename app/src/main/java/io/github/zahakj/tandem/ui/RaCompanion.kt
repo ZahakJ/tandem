@@ -98,9 +98,9 @@ fun CompanionAchievementsPanel(info: CompanionInfo) {
     val p = progress
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TapChip(Tx.s(R.string.screens_back_companion), Palette.Lavender) { CompanionAchievements.hide() }
+            TapButton(Tx.s(R.string.screens_back_companion)) { CompanionAchievements.hide() }
             Text(p?.title?.ifBlank { null } ?: info.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (game != null) TapChip(Tx.s(R.string.accounts_steam_look_again), RaColor) { again++ }
+            if (game != null) TapButton(Tx.s(R.string.accounts_steam_look_again)) { again++ }
         }
         if (p != null && p.total > 0) {
             RaProgressHeader(p)
@@ -108,7 +108,7 @@ fun CompanionAchievementsPanel(info: CompanionInfo) {
                 for (f in listOf(RaList.Filter.Locked, RaList.Filter.Missable, RaList.Filter.All)) {
                     val on = f == filter
                     Box(
-                        Modifier.height(36.dp).clip(RoundedCornerShape(50)).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
+                        Modifier.height(36.dp).clip(ButtonShape).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
                             .clickable { filter = f; opened = null }.padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) { Text(raFilterLabel(f), style = MaterialTheme.typography.labelLarge, color = if (on) RaColor else Palette.Muted, maxLines = 1) }
@@ -205,12 +205,3 @@ private fun CompanionAchievementCard(a: RetroAchievements.Achievement, players: 
         }
     }
 }
-
-@Composable
-private fun TapChip(text: String, color: Color, onTap: () -> Unit) {
-    Box(
-        Modifier.height(40.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).clickable(onClick = onTap).padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1) }
-}
-

@@ -132,7 +132,7 @@ class WeekBoardShot {
                 TandemTheme {
                     if (popup) {
                         Box(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
-                            FolderSheet(androidx.compose.ui.res.stringResource(io.github.zahakj.tandem.R.string.week_title), weekOfText(), Palette.Lavender, onBack = {}, actions = { WeekBoardHints() }) {
+                            FolderSheet(androidx.compose.ui.res.stringResource(io.github.zahakj.tandem.R.string.week_title), weekOfText(), Palette.Lavender, onBack = {}) {
                                 WeekBoardScreen(route, popup = true)
                             }
                         }

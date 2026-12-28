@@ -144,7 +144,7 @@ private fun StatusChip(ctx: Context) {
 @Composable
 private fun Chip(text: String, color: Color, strong: Boolean = false, onTap: () -> Unit) {
     Box(
-        Modifier.height(32.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = if (strong) 0.36f else 0.16f)).clickable(onClick = onTap).padding(horizontal = 12.dp),
+        Modifier.height(32.dp).clip(ButtonShape).background(color.copy(alpha = if (strong) 0.36f else 0.16f)).clickable(onClick = onTap).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (strong) Palette.Text else color, maxLines = 1) }
 }

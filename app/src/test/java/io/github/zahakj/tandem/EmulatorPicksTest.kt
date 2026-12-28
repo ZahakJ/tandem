@@ -34,11 +34,11 @@ class EmulatorPicksTest {
     }
 
     @Test fun aChoiceMovesTheSystemToTheOtherEmulator() {
-        val all = listOf(sys("snes"), sys("psx"))
-        assertEquals(listOf("retroarch", "duckstation"), ids(picks.plan(all, strong)).map { it.first })
-        assertEquals(listOf("retroarch" to listOf("snes", "psx")), ids(picks.plan(all, strong, mapOf("psx" to "retroarch"))))
+        val all = listOf(sys("snes"), sys("nds"))
+        assertEquals(listOf("retroarch", "watermelon"), ids(picks.plan(all, strong)).map { it.first })
+        assertEquals(listOf("retroarch" to listOf("snes"), "melonds" to listOf("nds")), ids(picks.plan(all, strong, mapOf("nds" to "melonds"))))
         // One that isn't for the system is no choice.
-        assertEquals(listOf("retroarch", "duckstation"), ids(picks.plan(all, strong, mapOf("psx" to "azahar"))).map { it.first })
+        assertEquals(listOf("retroarch", "watermelon"), ids(picks.plan(all, strong, mapOf("nds" to "azahar"))).map { it.first })
     }
 
     @Test fun oneMadeForTwoScreensLeadsOnlyThere() {
@@ -53,7 +53,35 @@ class EmulatorPicksTest {
         assertEquals(Fit.Heavy, picks.fit(p, strong.copy(ram = 4)))
         assertEquals(Fit.Heavy, picks.fit(p, strong.copy(snapdragon = false)))
         assertEquals(Fit.No, picks.fit(p, strong.copy(sdk = 32)))
-        assertTrue(picks.options(sys("switch"), strong.copy(sdk = 32)).isEmpty())
+        assertEquals(listOf("eden"), picks.options(sys("switch"), strong.copy(sdk = 32)).map { it.id })
+    }
+
+    /** Eden's maker has a file for recent chips and another for the rest: each handheld is offered the one for it. */
+    @Test fun theFileForTheChip() {
+        assertEquals(listOf("edenduo", "eden", "peanuts"), picks.options(sys("switch"), strong).map { it.id })
+        assertEquals(listOf("edenduo", "edenlegacy", "peanuts"), picks.options(sys("switch"), strong.copy(recent = false)).map { it.id })
+        for (m in listOf("SM8350", "SM8550", "SG8275P", "SM8750", "QCS8550", "CQ8725S")) assertTrue(m, Handheld.recent(m))
+        for (m in listOf("SM8250", "SM8150", "SDM845", "SM7325", "SM6115", "T820", "MT6893", "")) assertEquals(m, false, Handheld.recent(m))
+    }
+
+    /** Eden Duo leads on two screens and Eden on one, for a player with nothing installed. */
+    @Test fun switchBeginsWithEden() {
+        assertEquals("edenduo", picks.plan(listOf(sys("switch")), strong).gets.single().app.id)
+        assertEquals(listOf("eden", "peanuts", "edenduo"), picks.options(sys("switch"), one).map { it.id })
+        assertEquals("Eden", PlayerChoices.label(picks.suggested(sys("switch"), one, specs("switch"))!!).substringBefore(" · "))
+    }
+
+    /** Whoever has one, or has chosen one, sees no change by the new order. */
+    @Test fun switchStaysAsItIsForWhoeverHasOne() {
+        assertEquals(listOf("peanuts", "edenduo", "eden"), picks.options(sys("switch", ready = true), strong).map { it.id })
+        val p = picks.plan(listOf(sys("switch", ready = true)), strong)
+        assertEquals(listOf("switch"), p.ready); assertTrue(p.gets.isEmpty())
+        assertEquals("peanuts", picks.plan(listOf(sys("switch")), strong, mapOf("switch" to "peanuts")).gets.single().app.id)
+    }
+
+    @Test fun noneIsAChoice() {
+        val p = picks.plan(listOf(sys("snes"), sys("psp")), strong, mapOf("psp" to EmulatorPicks.NONE))
+        assertEquals(listOf("retroarch"), ids(p).map { it.first }); assertTrue(p.none.isEmpty())
     }
 
     @Test fun memoryIsCountedAsItIsSold() {
@@ -109,10 +137,22 @@ class EmulatorPicksTest {
     @Test fun aFileIsOnlyFetchedWithItsCertificateKnown() {
         assertEquals(picks.apps.size, picks.apps.map { it.pkg }.toSet().size)
         for (a in picks.apps) {
-            assertTrue(a.name, a.from.direct || a.from.play != null)
-            if (a.from.direct) { assertTrue(a.name, a.certs.isNotEmpty() && a.certs.all { it.matches(Regex("[0-9a-f]{64}")) }); val f = EmulatorFiles.checked(a.from, strong)!!; assertTrue(a.name, f.size > 0 && EmulatorFiles.trusted(f.url)) }
+            assertEquals(a.name, 1, listOfNotNull(a.from.github, a.from.libretro, a.from.forge, a.from.site).size)
+            assertTrue(a.name, a.certs.isNotEmpty() && a.certs.all { it.matches(Regex("[0-9a-f]{64}")) })
+            val f = EmulatorFiles.checked(a.from, strong)!!
+            assertTrue(a.name, f.size > 0 && EmulatorFiles.trusted(f.url) && EmulatorFiles.questions(a.from).all(EmulatorFiles::trusted) && EmulatorFiles.site(a.from) != null)
+            // A release that is always the newest build has no lasting checksum.
+            if (a.from.tag == null && a.from.libretro == null) assertTrue(a.name, f.sha256!!.matches(Regex("[0-9a-f]{64}")))
             if (a.from.github != null) assertTrue(a.name, a.from.assets.isNotEmpty() && a.from.github.matches(Regex("[\\w.-]+/[\\w.-]+")))
             a.page?.let { assertTrue(it, it.startsWith("https://")) }
         }
+    }
+
+    /** Only a web address the person wrote is ever opened for an emulator: not one of Tandem's own list, and nothing but the web. */
+    @Test fun onlyThePersonsOwnAddressIsOpened() {
+        val s = LaunchSpec("Mine", "made.up.mine/.Main", null, "data", emptyMap(), store = "https://example.org/mine")
+        assertEquals(null, s.ownPlace)
+        assertEquals("https://example.org/mine", s.copy(storeIsTheirs = true).ownPlace)
+        for (no in listOf(null, "none", "market" + "://details?id=made.up.mine", "file:///sdcard/x.apk")) assertEquals(null, s.copy(store = no, storeIsTheirs = true).ownPlace)
     }
 }

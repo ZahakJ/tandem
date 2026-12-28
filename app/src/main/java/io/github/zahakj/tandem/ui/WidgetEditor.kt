@@ -6,12 +6,14 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -57,6 +59,7 @@ private val ADD_TILE = Widget(ADD_ID, ADD_ID, WidgetSize.Small)
 private val BOTTOM_PREVIEW = DpSize(300.dp, 344.dp)
 
 /** The widget editor: both screens' layouts, live; A on a widget customizes it, L1/R1 switch screens. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WidgetsScreen() {
     Widgets.ensure(LocalContext.current)
@@ -68,8 +71,9 @@ fun WidgetsScreen() {
     val list = Widgets.list(area)
     val config = WidgetStore.config
     var resetArmed by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) {
-        Column(Modifier.width(236.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val narrow = oneNarrow
+    Column(Modifier.fillMaxSize()) { Row(Modifier.fillMaxWidth().weight(1f).padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) {
+        Column(Modifier.width(if (narrow) 216.dp else 236.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (both) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TabChip(Tx.s(R.string.widgets_ed_top), tab == 0, Palette.Butter, Modifier.remembersFocus(routeKey, "tab0", false)) { WidgetUi.editorTab = 0 }
                 TabChip(Tx.s(R.string.widgets_ed_bottom), tab == 1, Palette.Sky, Modifier.remembersFocus(routeKey, "tab1", false)) { WidgetUi.editorTab = 1 }
@@ -96,15 +100,14 @@ fun WidgetsScreen() {
                 WidgetStore.update { it.copy(widgets = null) }
                 Toasts.show(Tx.s(R.string.widgets_ed_reset_done))
             }
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (!ScreenRoles.alone) Spacer(Modifier.weight(1f))
+            // Onto a second line before a word is squeezed.
+            if (!ScreenRoles.alone) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ButtonHint("A", Tx.s(R.string.widgets_ed_customize), Palette.Mint)
                 ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter)
-                if (!both) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
-            if (both) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ButtonHint("L1", "", Palette.Muted)
-                ButtonHint("R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
+            if (both && !ScreenRoles.alone) HintRow(0.dp, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PairHint("L1", "R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
             }
         }
         Spacer(Modifier.width(18.dp))
@@ -114,9 +117,13 @@ fun WidgetsScreen() {
                 if (!config.homeEnabled) Text(Tx.s(R.string.widgets_ed_row_off), style = MaterialTheme.typography.labelMedium, color = Palette.Peach)
                 val placed = Widgets.pack(list + ADD_TILE, WidgetArea.Top, Widgets.homeRows(list))
                 val rowScroll = rememberScrollState()
+                // On a small screen the row is drawn smaller, so its widest widget is whole.
+                val widest = span(placed.maxOf { it.w }, TOP_CELL_W, TOP_GAP) + FocusRoomSide * 2
+                BoxWithConstraints { SmallerBy(if (narrow) minOf(1f, maxWidth / widest) else 1f) {
                 Box(Modifier.fillMaxWidth().fadingEdges(rowScroll, horizontal = true).focusRow().horizontalScroll(rowScroll).padding(horizontal = FocusRoomSide, vertical = FocusRoom)) {
                     PackedGrid(placed, TOP_CELL_W, TOP_CELL_H, TOP_GAP) { p, m -> EditorTile(p, WidgetArea.Top, routeKey, list.firstOrNull()?.id == p.widget.id, m) }
                 }
+                } }
                 if (list.isEmpty()) PipNote(Tx.s(R.string.widgets_ed_none), Tx.s(R.string.widgets_ed_none_detail), mood = 1)
             } else {
                 val gap = 10.dp
@@ -139,6 +146,20 @@ fun WidgetsScreen() {
             }
         }
     }
+        if (ScreenRoles.alone) OwnFoot {
+            ButtonHint("A", Tx.s(R.string.widgets_ed_customize), Palette.Mint)
+            ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter)
+            if (both) ButtonHint("L1 R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
+            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        }
+    }
+}
+
+/** [content] drawn smaller by [scale], text and all, keeping its proportions. */
+@Composable
+private fun SmallerBy(scale: Float, content: @Composable () -> Unit) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (scale == 1f) d else androidx.compose.ui.unit.Density(d.density * scale, d.fontScale), content = content)
 }
 
 /** A widget in the editor: a live, non-interactive preview; A opens its options, move mode moves it. */
@@ -174,17 +195,17 @@ private fun EditorTile(p: Placed, area: WidgetArea, routeKey: String, first: Boo
         if (WidgetUi.moving == w.id) {
             // The widget's own colour, deepened, while it moves: no grey veil.
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(kind.accent, Palette.NightDeep, 0.7f).copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                Pill(Tx.s(R.string.widgets_ed_moving), Palette.Butter, Modifier.darkChip())
+                Pill(Tx.s(R.string.widgets_ed_moving), Palette.Butter, Modifier.darkChip(MarkShape))
             }
         } else if (focused) {
-            Pill(kind.label(w), kind.accent, Modifier.align(Alignment.BottomEnd).padding(6.dp).darkChip())
+            Pill(kind.label(w), kind.accent, Modifier.align(Alignment.BottomEnd).padding(6.dp).darkChip(MarkShape))
         }
     }
 }
 
 @Composable
 private fun TabChip(label: String, selected: Boolean, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.height(32.dp), glow = color, shape = RoundedCornerShape(50), onFocus = { Selection.current = Selected.Home }, onClick = onClick) {
+    FocusCard(modifier.height(32.dp), glow = color, shape = ButtonShape, onFocus = { Selection.current = Selected.Home }, onClick = onClick) {
         Box(
             Modifier.fillMaxHeight().background(if (selected) color.copy(alpha = 0.85f) else color.copy(alpha = 0.14f)).padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
@@ -200,8 +221,8 @@ private fun SideRow(label: String, value: String?, routeKey: String, key: String
         onClick = onClick,
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (value != null) Pill(value, color)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = if (oneNarrow) 2 else 1, overflow = TextOverflow.Ellipsis)
+            if (value != null) ValueChip(value, color)
         }
     }
 }
@@ -272,8 +293,7 @@ fun WidgetMenu() {
                     Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Palette.NightDeep.copy(alpha = 0.6f))) {
                         ScaledPreview(w, w.size, area, DpSize(250.dp, 180.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HintRow(10.dp, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ButtonHint("◀▶", Tx.s(R.string.widgets_ed_choose), Palette.Butter)
                         ButtonHint("B", Tx.s(R.string.widgets_ed_done), Palette.Lavender)
                     }

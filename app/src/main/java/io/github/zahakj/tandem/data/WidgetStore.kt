@@ -54,6 +54,7 @@ data class WidgetConfig(
     val homeEnabled: Boolean = true,
     /** Rows in the home widget area: 0 = automatic (two when a tall widget is there), 1 or 2. */
     val homeRows: Int = 0,
+    /** Where your list was kept until it moved to playnext.json ([PlayNextStore.adopt]): read from old files only. */
     val upNext: List<UpNextEntry> = emptyList(),
     /** Where Add here › Widget… on the icon grid puts a new widget: "cells" (a spot of its own) or "row" (the widget row). */
     val gridPlace: String = "cells",
@@ -77,7 +78,7 @@ object WidgetStore {
     val widgets: List<Widget> get() = config.widgets ?: DEFAULT_WIDGETS
 
     /** Safe to call from anywhere, any number of times; reads the file once. */
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
@@ -92,6 +93,7 @@ object WidgetStore {
     }
 
     fun update(change: (WidgetConfig) -> WidgetConfig) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(config).also { config = it } }
         if (Draft.on) return
         val d = dir ?: return

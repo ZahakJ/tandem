@@ -39,7 +39,7 @@
     <string name="share_part_sounds">sonidos %1$s</string>
     <string name="share_part_motion">movimiento y resaltado</string>
     <string name="share_qr_no_link">Aún no hay enlace</string>
-    <string name="share_qr_no_link_body">Un código QR necesita un enlace al que apuntar. Primero comparte tu look en la galería; cuando esté publicado, Mostrar QR apunta a su página. Mientras tanto, envía el archivo .tandem.</string>
+    <string name="share_qr_no_link_body">Primero compártelo en la galería: el código QR abre su página.</string>
     <string name="share_qr_scan">Escanea con la cámara de un teléfono para abrir este look</string>
     <string name="share_form_qr_title">Formulario para compartir</string>
     <string name="share_gallery_ask">¿Compartir en la galería?</string>
@@ -93,6 +93,7 @@
     <string name="share_error_not_a_look">Eso no es un look de Tandem</string>
     <string name="share_error_newer">Este look necesita un Tandem más nuevo: actualiza primero</string>
     <string name="share_error_too_big">Ese look es demasiado grande para ser seguro</string>
+    <string name="share_error_too_much">Ese archivo trae demasiadas cosas</string>
     <string name="share_error_bad_file">Ese look tiene archivos que un look no puede tener</string>
     <string name="share_error_bad_picture">Una de sus imágenes no es una imagen real</string>
     <string name="share_error_big_picture">Una de sus imágenes es demasiado grande</string>
@@ -102,4 +103,6 @@
     <string name="share_error_offline">No se pudo conectar. ¿Tienes conexión?</string>
     <string name="share_error_https">Solo enlaces https://</string>
     <string name="share_error_local">Solo enlaces de internet, no de este dispositivo ni de tu red</string>
+    <string name="share_preview_one">La parte de la pantalla de abajo no se usa aquí.</string>
+    <string name="share_preview_other">La pantalla de abajo solo toma los colores.</string>
 </resources>

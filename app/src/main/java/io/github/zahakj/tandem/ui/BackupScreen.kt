@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -189,10 +191,17 @@ object BackupUi {
         OverlayPanel(p != null, onClose = { back() }) {
             BoxWithConstraints(contentAlignment = Alignment.Center) {
                 val room = maxHeight
-                when (shown ?: return@BoxWithConstraints) {
-                    Page.BackUp -> BackUpPanel(ctx, room)
-                    Page.Snapshots -> SnapshotsPanel(room)
-                    Page.Categories -> picked?.let { CategoriesPanel(ctx, it, room) }
+                val at = shown ?: return@BoxWithConstraints
+                PopupWithHints(p != null, hints = {
+                    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                    if (at == Page.Snapshots && !snapshots.isNullOrEmpty()) ButtonHint("X", Tx.s(R.string.data_backup_delete), Palette.Peach)
+                    ButtonHint("B", Tx.s(if (at == Page.Categories) R.string.common_back else R.string.common_close), Palette.Lavender)
+                }) {
+                    when (at) {
+                        Page.BackUp -> BackUpPanel(ctx, room)
+                        Page.Snapshots -> SnapshotsPanel(room)
+                        Page.Categories -> picked?.let { CategoriesPanel(ctx, it, room) }
+                    }
                 }
             }
         }
@@ -205,7 +214,7 @@ object BackupUi {
         Panel(room, Tx.s(R.string.data_backup_back_up), Tx.s(R.string.data_backup_back_up_detail), rows = {
             CategoryGrid { c ->
                 val on = c in chosen
-                TickCard(c.label, c.blurb, on, glyphOf(c), Palette.Sky, Modifier.weight(1f).height(CardHeight).takesFocus(MAKE, c.id, target == c.id)) {
+                TickCard(c.label, c.blurb, on, glyphOf(c), Palette.Sky, Modifier.weight(1f).fillMaxHeight().heightIn(min = CardHeight).takesFocus(MAKE, c.id, target == c.id), linesOf(2)) {
                     chosen = if (on) chosen - c else chosen + c
                     Sounds.toggle(!on)
                 }
@@ -259,11 +268,6 @@ object BackupUi {
                         }
                     }
                     KeepInView(state, keys.indexOf(target))
-                    Row(Modifier.padding(horizontal = TextInset, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-                        ButtonHint("X", Tx.s(R.string.data_backup_delete), Palette.Peach)
-                        ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-                    }
                 }
             }
         }
@@ -277,11 +281,11 @@ object BackupUi {
         FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(14.dp), onFocus = { highlighted = s }, onClick = { pick(s) }) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title(s), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OneLine(title(s), MaterialTheme.typography.titleSmall, Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     Pill(kind(s), color)
                 }
-                Text(line(s), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line(s), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = linesOf(1), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -299,14 +303,14 @@ object BackupUi {
                     val on = c in restoring
                     TickCard(
                         c.label, Tx.s(if (on) R.string.data_backup_put_back else R.string.data_backup_keep_here), on, glyphOf(c), Palette.Mint,
-                        Modifier.weight(1f).height(CardHeight).takesFocus(PICK, c.id, target == c.id),
+                        Modifier.weight(1f).fillMaxHeight().heightIn(min = CardHeight).takesFocus(PICK, c.id, target == c.id), linesOf(2),
                     ) {
                         restoring = if (on) restoring - c else restoring + c
                         Sounds.toggle(!on)
                     }
                 } else {
                     // Not in this backup: shown faded, so the four categories always read the same.
-                    Box(Modifier.weight(1f).height(CardHeight).graphicsLayer { alpha = 0.35f }) {
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = CardHeight).graphicsLayer { alpha = 0.35f }) {
                         TickCard(c.label, Tx.s(R.string.data_backup_not_in), false, glyphOf(c), Palette.Muted, Modifier.fillMaxSize().focusProperties { canFocus = false }) {}
                     }
                 }
@@ -345,17 +349,20 @@ object BackupUi {
     @Composable
     private fun Header(title: String, detail: String) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Pip(44.dp, mood = 1)
-            Spacer(Modifier.width(12.dp))
+            // The narrowest screens need its room for the cards.
+            if (!oneNarrow) {
+                Pip(44.dp, mood = 1)
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = linesOf(2), overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.height(6.dp))
     }
 
-    private val CardHeight = 72.dp
+    private val CardHeight @Composable get() = if (oneNarrow) 66.dp else 72.dp
 
     private fun glyphOf(c: BackupCategory): Glyph = when (c) {
         BackupCategory.Games -> Glyph.Gamepad
@@ -368,7 +375,8 @@ object BackupUi {
     @Composable
     private fun CategoryGrid(card: @Composable RowScope.(BackupCategory) -> Unit) {
         BackupCategory.entries.chunked(2).forEach { line ->
-            Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Both as tall as the taller one's words.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).focusRow(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 line.forEach { card(it) }
                 if (line.size == 1) Spacer(Modifier.weight(1f))
             }

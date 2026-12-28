@@ -118,7 +118,7 @@ fun ShopGetOverlay() {
         val away = PcGames.reach == Reach.Away && o != null
         val yes = when { o != null && o.fits -> "yes"; r.again -> "again"; else -> null }
         val target = rememberFocusTarget(ShopGet.ROUTE, listOfNotNull(yes, "no"))
-        PanelSurface(Modifier.width(580.dp)) {
+        PanelSurface(Modifier.width(580.dp), buttons = { AskHints() }) {
             Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(r.game, fill = true, least = WHOLE) }
                 Spacer(Modifier.width(18.dp))
@@ -146,7 +146,7 @@ fun ShopGetOverlay() {
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End)) {
+            RowButtons(Modifier.padding(top = 16.dp)) {
                 PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, Modifier.takesFocus(ShopGet.ROUTE, "no", target == "no")) { ShopGet.close() }
                 if (yes == "yes" && o != null) PillButton(Tx.s(R.string.shop_get), Palette.Mint, Modifier.takesFocus(ShopGet.ROUTE, "yes", target == "yes"), filled = true) { ShopGet.get(o) }
                 if (yes == "again") PillButton(Tx.s(R.string.shop_try_again), Palette.Mint, Modifier.takesFocus(ShopGet.ROUTE, "again", target == "again")) { ShopGet.again(r.game) }

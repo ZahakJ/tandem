@@ -185,8 +185,6 @@
     <string name="look_home_open_folders_popup">弹窗</string>
     <string name="look_home_now_playing">正在玩</string>
     <string name="look_home_now_playing_help">在主页顶部显示正在运行的游戏。</string>
-    <string name="look_corner_hints">角落提示</string>
-    <string name="look_corner_hints_help">在上屏角落显示按键提示。</string>
 
     <string name="look_dock_apps">应用程序坞</string>
     <string name="look_dock_apps_help">把常用应用放在主页上。</string>
@@ -332,10 +330,8 @@
     <string name="look_layout_spotlight_help">所选游戏的图片铺满屏幕。</string>
 
     <string name="look_hints_play">开玩</string>
-    <string name="look_hints_open">打开</string>
     <string name="look_hints_options">选项</string>
     <string name="look_hints_search">搜索</string>
-    <string name="look_hints_menu">菜单</string>
 
     <string name="look_packs_import_folder">导入文件夹</string>
     <string name="look_packs_import_folder_detail">主题包文件夹</string>
@@ -360,7 +356,7 @@
     <string name="look_packs_by_version">作者 %1$s · v%2$s</string>
     <string name="look_packs_stored">保存在 ROMs/tandem/themes/%1$s</string>
     <string name="look_packs_stored_cocoon">由 Cocoon 安装在 ROMs/themes/%1$s。Tandem 只读取它。</string>
-    <string name="look_packs_help">主题包带来配色、壁纸和每个平台的图片。Tandem 能读取自己的主题包和 Cocoon 格式的主题包。主题包会保留作者署名；分享时请遵守作者的要求。</string>
+    <string name="look_packs_help">为每个平台带来配色、壁纸和图片，支持 Tandem 和 Cocoon 格式。主题包保留作者署名；分享时请遵守作者的要求。</string>
 
     <string name="look_packs_use">使用这个主题</string>
     <string name="look_packs_icons_stop">不再使用它的图标</string>
@@ -423,55 +419,9 @@
     </plurals>
     <string name="look_start_gathering">正在召集你的游戏…</string>
 
-    <string name="look_welcome_skip_all">全部跳过</string>
     <string name="look_welcome_next">下一步</string>
     <string name="look_welcome_skip_now">暂时跳过</string>
-    <string name="look_welcome_not_now">以后再说</string>
     <string name="look_welcome_language">你想用哪种语言？</string>
-    <string name="look_welcome_language_detail">Tandem 会在两块屏幕上都使用它。随时可以在 设置 › Tandem › 语言 中更改。</string>
-    <string name="look_welcome_language_detail_one">随时可以在 设置 › Tandem › 语言 中更改。</string>
-    <string name="look_welcome_home">嗨！哪个主页最合你心意？</string>
-    <string name="look_welcome_home_cocoon">我在这台设备上发现了 Cocoon 的文件，所以把图标网格排在了第一个。随时可以在设置里更改。</string>
-    <string name="look_welcome_home_detail">先挑一个开始吧。“装扮成你的”里还有更多，随时可换。</string>
-    <string name="look_welcome_cocoon">我找到了你的 Cocoon 家当</string>
-    <string name="look_welcome_cocoon_detail">什么都不用复制：Tandem 直接在 Cocoon 存放它们的地方读取，而且从不修改。</string>
-    <string name="look_welcome_cocoon_backup">你 %1$s 的 Cocoon 备份：一键还原同样的主页、程序坞和主题</string>
-    <plurals name="look_welcome_cocoon_themes">
-        <item quantity="other">%1$d 个主题包：%2$s</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_icons">
-        <item quantity="other">%1$d 个平台和合集图标包，自动启用</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_platforms">
-        <item quantity="other">%1$d 个平台文件：它们的模拟器已在“平台”中就绪</item>
-    </plurals>
-    <string name="look_welcome_cocoon_gamelists">Cocoon gamelist 里的游戏名称、简介和图片会自动搬过来</string>
-    <string name="look_welcome_cocoon_bring">把我的 Cocoon 配置搬过来</string>
-    <string name="look_welcome_cocoon_bringing">正在搬家…</string>
-    <string name="look_welcome_cocoon_wear">换上 %1$s</string>
-    <string name="look_welcome_cocoon_keep">保留这个主题</string>
-    <string name="look_welcome_art">图片与资料</string>
-    <string name="look_welcome_art_detail">LaunchBox 和 libretro 不需要账号。SteamGridDB 用免费密钥能找到更多。</string>
-    <string name="look_welcome_art_launchbox">获取 LaunchBox（%1$d MB，建议 Wi-Fi）</string>
-    <string name="look_welcome_resume">从你离开的地方接着玩</string>
-    <string name="look_welcome_resume_ready">继续游戏已就绪</string>
-    <string name="look_welcome_resume_ready_detail">选择还开着的游戏会直接回到游戏里，而不是重新启动。</string>
-    <string name="look_welcome_resume_allow_detail">在 Shizuku 里授权 Tandem，还在运行的游戏就能原样回来；用游戏切换器（长按 Select）还能在游戏之间来回跳。</string>
-    <string name="look_welcome_resume_start_detail">Shizuku 应用运行时，Tandem 能把还开着的游戏直接带回来，而不是重新启动。先启动 Shizuku，再授权 Tandem。</string>
-    <string name="look_welcome_resume_allow">在 Shizuku 中授权</string>
-    <string name="look_welcome_resume_how">怎么启动 Shizuku？</string>
-    <string name="look_welcome_homescreen">把 Tandem 设为主屏幕？</string>
-    <string name="look_welcome_homescreen_is">Tandem 是你的主屏幕</string>
-    <string name="look_welcome_homescreen_detail">在任何地方按 Home，都会回到这里，运行中的游戏只差一个按键。你的应用仍在程序坞里。随时可以在设置里换回去。</string>
-    <string name="look_welcome_homescreen_make">设为我的主屏幕</string>
-    <string name="look_welcome_home_set">Tandem 现在是你的主屏幕了 ✨</string>
-    <string name="look_welcome_done">一切就绪，开玩吧！</string>
-    <string name="look_welcome_done_detail">无论在哪，这四个按键都值得记住：</string>
-    <string name="look_welcome_done_y">万物皆有选项</string>
-    <string name="look_welcome_done_x_swap">主页上交换屏幕，其他地方搜索</string>
-    <string name="look_welcome_done_start">Start 面板，设置在里面（长按：快速设置）</string>
-    <string name="look_welcome_done_select">随机来一款（长按：游戏切换器）</string>
-    <string name="look_welcome_play">开玩吧</string>
 
     <string name="look_preset_on">已启用 %1$s。再在它上面按一次 A 可撤销</string>
     <string name="look_preset_undone">已恢复原样</string>
@@ -603,6 +553,8 @@
     <string name="look_row_help">选择只有一行图标时的样式。</string>
     <string name="look_row_showcase">橱窗</string>
     <string name="look_row_lineup">列队</string>
+    <string name="look_row_marquee">招牌</string>
+    <string name="look_row_panorama">全景</string>
     <string name="look_row_classic">经典</string>
     <string name="look_row_own">自定义</string>
     <string name="look_row_place">所选图标</string>
@@ -622,19 +574,26 @@
     <string name="look_row_gap_normal">标准</string>
     <string name="look_row_gap_wide">宽松</string>
     <string name="look_row_name">名称</string>
-    <string name="look_row_name_help">行下方显示所选图标的名称。</string>
+    <string name="look_row_name_help">所选图标名称的样式。</string>
     <string name="look_row_name_large">大</string>
     <string name="look_row_name_small">小</string>
     <string name="look_row_name_logo">徽标</string>
     <string name="look_row_none">不显示</string>
+    <string name="look_row_name_at">名称位置</string>
+    <string name="look_row_name_at_help">名称和信息显示的位置。</string>
+    <string name="look_row_words">名称和信息</string>
+    <string name="look_row_words_name">名称</string>
     <string name="look_row_facts">信息行</string>
     <string name="look_row_facts_help">显示游戏数、游玩时长和上次游玩。</string>
-    <string name="look_row_under">行下方</string>
-    <string name="look_row_under_help">选择名称下方显示的内容。</string>
+    <string name="look_row_above">图标上方</string>
+    <string name="look_row_above_help">选择行上方显示的内容。</string>
+    <string name="look_row_under">图标下方</string>
+    <string name="look_row_under_help">选择行下方显示的内容。</string>
     <string name="look_row_under_inside">里面的内容</string>
     <string name="look_row_under_facts">大号信息</string>
+    <string name="look_row_banner">游戏横幅</string>
     <string name="look_row_covers">封面大小</string>
-    <string name="look_row_covers_help">行下方封面的大小。</string>
+    <string name="look_row_covers_help">游戏封面的大小。</string>
     <string name="look_row_art">行后的画面</string>
     <string name="look_row_art_help">游戏画面铺满整个屏幕。</string>
     <string name="look_row_glow_here">网格屏幕的色彩</string>
@@ -652,7 +611,4 @@
     <string name="look_row_offer_text">“橱窗”让你的选择站上舞台中央。</string>
     <string name="look_row_offer_try">试试橱窗</string>
     <string name="look_row_offer_keep">保持现状</string>
-    <string name="look_welcome_panel">选择你的面板</string>
-    <string name="look_welcome_panel_detail">游戏时查看速度和温度，还能快捷调节。随时可在设置中更改。</string>
-    <string name="look_welcome_use_shizuku">使用 Shizuku</string>
 </resources>

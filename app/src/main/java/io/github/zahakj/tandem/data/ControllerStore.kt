@@ -56,8 +56,7 @@ object ControllerStore {
 
     fun binding(c: Command): Binding? = live[c]
 
-    @Synchronized
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
@@ -83,6 +82,7 @@ object ControllerStore {
     fun setBindings(map: Map<Command, Binding?>) = update { it.copy(bindings = Bindings.stored(map)) }
 
     fun update(change: (ControllerSettings) -> ControllerSettings) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { change(settings).also { apply(it) } }
         val d = dir ?: return
         val text = json.encodeToString(snapshot)

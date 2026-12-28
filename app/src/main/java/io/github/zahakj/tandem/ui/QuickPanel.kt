@@ -448,14 +448,17 @@ private fun QuickTileCard(tile: QuickTile, modifier: Modifier, small: Boolean) {
                 },
             ).then(if (tile.idle) Modifier.border(1.5.dp, color.copy(alpha = 0.45f), RoundedCornerShape(18.dp)) else Modifier),
         )
-        if (small) {
+        if (small) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp)) {
+            // A long name (« Économiseur de batterie ») has two lines, under a smaller icon.
+            val words = androidx.compose.ui.text.rememberTextMeasurer()
+            val long = words.measure(tile.label, name, maxLines = 1, softWrap = false).size.width * 0.8f > constraints.maxWidth
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp).graphicsLayer { if (dim) alpha = 0.6f },
+                Modifier.fillMaxSize().graphicsLayer { if (dim) alpha = 0.6f },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                IconChip(tile, 28.dp, held)
-                Spacer(Modifier.height(4.dp))
-                ShrinkText(tile.label, name, maxLines = 1, minScale = 0.66f, color = Palette.Text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                IconChip(tile, if (long) 20.dp else 28.dp, held)
+                Spacer(Modifier.height(if (long) 2.dp else 4.dp))
+                ShrinkText(tile.label, if (long) name.copy(lineHeight = name.fontSize * 1.1f) else name, maxLines = if (long) 2 else 1, minScale = 0.8f, color = Palette.Text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 FitText(tile.value, valueStyle, color = valueColor)
             }
         } else {

@@ -161,11 +161,8 @@ fun SidePanelHost() {
                     item("notes-title") {
                         Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(Tx.s(R.string.panels_side_notifications), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            if (notes.isNotEmpty()) FocusCard(
-                                Modifier.height(34.dp).remembersFocus(KEY, "clearall", false), glow = Palette.Peach, shape = RoundedCornerShape(50),
-                                onClick = { FocusMemory.remember(KEY, "bright"); Notes.clearAll(); Sounds.back(); Nav.focusTick++ },
-                            ) {
-                                Text(Tx.s(R.string.panels_side_clear_all), Modifier.align(Alignment.Center).padding(horizontal = 14.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            if (notes.isNotEmpty()) RowButton(Answer(Tx.s(R.string.panels_side_clear_all)), Modifier.remembersFocus(KEY, "clearall", false), Palette.Peach, high = 38.dp) {
+                                FocusMemory.remember(KEY, "bright"); Notes.clearAll(); Sounds.back(); Nav.focusTick++
                             }
                         }
                     }
@@ -231,7 +228,7 @@ private fun StatusChips(status: List<Note>, private: Boolean, onFocus: (String?)
         for (n in status) androidx.compose.runtime.key(n.key) {
             FocusCard(
                 Modifier.height(28.dp).remembersFocus(KEY, "s:${n.key}", false).onFocusChanged { if (it.isFocused) onFocus(null) },
-                glow = Palette.Sky, shape = RoundedCornerShape(50),
+                glow = Palette.Sky, shape = ButtonShape,
                 onClick = { Panels.close(); Notes.open(n) },
             ) {
                 Row(Modifier.fillMaxHeight().padding(start = 5.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {

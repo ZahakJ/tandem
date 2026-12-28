@@ -2,13 +2,11 @@
 <!-- 简体中文. See docs/i18n/glossary-zh-CN.md. -->
 <resources>
 
-    <string name="stats_overview_empty">去玩点什么吧，我会在这里帮你记着，数据只留在这台设备上</string>
 
     <string name="stats_tile_streak">连续天数</string>
     <plurals name="stats_tile_streak_days">
         <item quantity="other">%1$d 天</item>
     </plurals>
-    <string name="stats_tile_sessions">游玩次数</string>
 
     <string name="stats_by_system">按平台</string>
 
@@ -29,9 +27,9 @@
     <string name="stats_export_saved">已在 ROMs/tandem 中保存 play-stats.csv 和 play-sessions.csv</string>
     <string name="stats_export_failed">无法写入 ROMs/tandem</string>
 
-    <string name="stats_library_empty">在任意游戏上按 Y › 状态，就能把它放进待玩，或标为已通关。你的游戏库会在这里自己整理好</string>
+    <string name="stats_library_none">还没有游戏设置状态。</string>
+    <string name="stats_library_empty">在游戏上按 Y › 状态，就能把它放进待玩，或标为已通关。</string>
     <string name="stats_library_playing_latest">最近：%1$s</string>
-    <string name="stats_library_shelf_beaten">已通关和完美通关</string>
     <string name="stats_library_shelf_top">我的高分游戏</string>
     <string name="stats_library_just_started">刚开始</string>
     <string name="stats_ago_today">今天</string>

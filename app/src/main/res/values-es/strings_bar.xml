@@ -15,7 +15,6 @@
         <item quantity="other">%1$d sesiones hoy</item>
     </plurals>
     <string name="bar_settings_update">Actualización lista</string>
-    <string name="bar_stats_week">Tu semana</string>
     <string name="bar_stats_week_total">Esta semana</string>
     <string name="bar_trophies_none">Aún no tienes trofeos. Juega un poco: el primero llega rápido.</string>
     <string name="bar_trophies_latest">Los últimos</string>
@@ -31,8 +30,6 @@
         <item quantity="one">cruce</item>
         <item quantity="other">cruces</item>
     </plurals>
-    <string name="bar_stats_vs_last">frente a la semana pasada</string>
-    <string name="bar_stats_usual">Un día normal</string>
     <string name="bar_stats_top">Lo más jugado esta semana</string>
     <string name="bar_trophies_of">de %1$d</string>
     <string name="bar_upnext_next">Te toca</string>

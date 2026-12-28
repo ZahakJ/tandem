@@ -99,7 +99,7 @@ fun OtherAppPickerOverlay() {
                         Text(Tx.s(R.string.menus_emu_other_note), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(12.dp))
-                    ButtonHint("A", Tx.s(R.string.common_choose), color)
+                    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                     Spacer(Modifier.width(12.dp))
                     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
                 }

@@ -3,24 +3,20 @@ package io.github.zahakj.tandem.ui
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +32,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,10 +71,11 @@ object EmulatorsUi {
     /** The system whose page asked for one: that page is up again after Back. */
     private var from: String? = null
 
-    fun open() { fresh(); Nav.go(Route.Tool(ID)) }
+    fun open() { EmulatorGets.visited(); fresh(); Nav.go(Route.Tool(ID)) }
 
     /** Nothing of an earlier visit is in the way; what is being got stays. */
     private fun fresh() {
+        FocusMemory.forget("welcome:emulators")
         EmulatorGets.withdraw()
         EmulatorSetup.asking = null
         EmulatorSetup.just = null
@@ -108,13 +104,28 @@ object EmulatorsUi {
         Nav.go(Route.Tool(ID))
     }
 
-    /** [pkg] itself for [system]; false when it isn't on Tandem's list. */
-    fun get(ctx: Context, pkg: String, system: String): Boolean {
-        val app = EmulatorPicks.load(ctx).apps.firstOrNull { it.pkg == pkg && it.from.direct } ?: return false
+    /** The emulator [pkg] on Tandem's list, if this handheld can have it. */
+    private fun listed(ctx: Context, pkg: String): EmulatorApp? = EmulatorPicks.load(ctx).let { p -> p.apps.firstOrNull { it.pkg == pkg && p.fit(it, handheld(ctx)) != io.github.zahakj.tandem.Fit.No } }
+
+    /** Whether Tandem can get [pkg] itself. */
+    fun gets(ctx: Context, pkg: String): Boolean = listed(ctx, pkg) != null
+
+    /** What can be done about an installed emulator that is too old. */
+    enum class Newer { /** Tandem brings the newer one. */ Here, /** It came from somewhere else, which updates it. */ There, /** It isn't an emulator that is installed. */ None }
+
+    fun newer(ctx: Context, spec: io.github.zahakj.tandem.LaunchSpec): Newer {
+        if (spec.component == io.github.zahakj.tandem.LaunchSpec.ANY_APP || !Emulators.isInstalled(spec.packageName)) return Newer.None
+        val app = listed(ctx, spec.packageName) ?: return Newer.There
+        return if (EmulatorGets.via(app) == GetVia.Tandem && EmulatorGets.sameMaker(ctx, app)) Newer.Here else Newer.There
+    }
+
+    /** [pkg] itself for [system], or a newer one ([update]); false when it isn't on Tandem's list. */
+    fun get(ctx: Context, pkg: String, system: String, update: Boolean = false): Boolean {
+        val app = listed(ctx, pkg) ?: return false
         fresh()
         from = system
         EmulatorSetup.direct = true
-        EmulatorGets.look(ctx, listOf(Pick(app, listOf(system))))
+        EmulatorGets.look(ctx, listOf(Pick(app, listOf(system))), update)
         Nav.go(Route.Tool(ID))
         return true
     }
@@ -134,84 +145,33 @@ internal fun EmulatorsScreen() {
     val back = { if (!emulatorsBack()) EmulatorsUi.leave() }
     BackHandler { back() }
     LaunchedEffect(Unit) { Selection.current = Selected.Setting(Tx.s(R.string.getemu_row), "", Tx.s(R.string.getemu_row_help), Palette.Mint, Tx.s(R.string.common_choose)) }
-    Box(Modifier.fillMaxSize().padding(horizontal = if (oneNarrow) 20.dp else 34.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().padding(horizontal = if (oneNarrow) 20.dp else 34.dp, vertical = if (oneNarrow) 4.dp else 10.dp), contentAlignment = if (oneNarrow) Alignment.TopStart else Alignment.Center) {
         Column(Modifier.fillMaxWidth()) { EmulatorsStep({ t, d -> StepTitle(t, d) }, page = true, back = back) { EmulatorsUi.leave() } }
     }
 }
 
-/** The cards of a list, two or three across, a part of the next line showing when there is more. */
+/** The page's title, with Pip beside it. */
 @Composable
-internal fun <T> ColumnScope.CardRows(all: List<T>, page: Boolean, card: @Composable (T, Modifier) -> Unit) {
-    BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-        val columns = if (maxWidth >= 660.dp) 3 else 2
-        val scroll = rememberScrollState()
-        val high = CardHeight
-        val gap = 10.dp
-        val lines = (all.size + columns - 1) / columns
-        // Whole lines when they all fit; else two (on a page as many as there is room for) and half of the next.
-        val room = ((maxHeight - 16.dp - high * 0.5f) / (high + gap)).toInt().coerceAtLeast(1)
-        // All of a short list where it fits to the point, without room for half a line more.
-        val whole = 16.dp + high * lines + gap * (lines - 1) <= maxHeight && lines <= (if (page) room + 1 else 2)
-        val most = if (whole) lines else if (page) room else minOf(2, room)
-        val shown = if (lines <= most) lines.toFloat() else most + 0.5f
-        Column(
-            Modifier.heightIn(max = 16.dp + high * shown + gap * (if (lines <= most) lines - 1 else most))
-                // A little wider than its place: while its edges fade it is a picture of its own, which would cut the highlight round the outer cards.
-                .layout { m, c ->
-                    val out = 8.dp.roundToPx()
-                    val p = m.measure(c.copy(maxWidth = c.maxWidth + out * 2))
-                    layout(p.width - out * 2, p.height) { p.place(-out, 0) }
-                }
-                .fadingEdges(scroll, length = 18.dp).verticalScroll(scroll).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            all.chunked(columns).forEach { line ->
-                Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    line.forEach { card(it, Modifier.weight(1f).height(high)) }
-                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
+private fun StepTitle(title: String, detail: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Pip(if (oneNarrow) 46.dp else 56.dp, mood = 1)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
+    Spacer(Modifier.height(if (oneNarrow) 6.dp else 14.dp))
 }
 
-internal val CardHeight: Dp @Composable get() = (if (oneNarrow) 64.dp else 70.dp) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+/** A step of the page: on a small handheld's one screen its buttons stand at the foot, and the list has the rest. */
+@Composable
+internal fun StepColumn(page: Boolean, content: @Composable ColumnScope.() -> Unit) = Column(if (page && oneNarrow) Modifier.fillMaxHeight() else Modifier, content = content)
 
 /** In one piece in right to left. */
 internal fun iso(s: String): String = if (io.github.zahakj.tandem.Lang.layoutDirection == LayoutDirection.Rtl) Tx.isolate(s) else s
 
-private fun from(i: GetItem): String = when (i.via) {
-    GetVia.Tandem -> io.github.zahakj.tandem.EmulatorFiles.site(i.app.from).orEmpty()
-    GetVia.Play -> Tx.s(R.string.getemu_play)
-    GetVia.Obtainium -> "Obtainium" // tx-ok: a name
-    GetVia.Page -> Tx.s(R.string.getemu_page)
-}
-
-private fun openLabel(v: GetVia): String = Tx.s(when (v) { GetVia.Play -> R.string.getemu_open_play; GetVia.Obtainium -> R.string.getemu_open_obtainium; else -> R.string.getemu_open_page })
-
-/** One emulator: its systems' tile, its name, a line about it and [more] in another, and [fill] of a bar under them (null: none). */
-@Composable
-private fun AppCard(name: String, systems: List<Platform>, line: String, lineColor: Color, on: Boolean, modifier: Modifier, fill: (() -> Float)? = null, tick: Boolean? = null, more: String? = null, onClick: () -> Unit) {
-    val color = systems.firstOrNull()?.let { Palette.forName(it.id) } ?: Palette.Mint
-    FocusCard(modifier, glow = color, shape = RoundedCornerShape(18.dp), lifts = false, onClick = onClick) {
-        Row(Modifier.fillMaxSize().background(lerp(color, Palette.Night, if (on) 0.74f else 0.88f)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (systems.isNotEmpty()) SystemStack(systems.take(2))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                FitText(name, MaterialTheme.typography.titleMedium, minScale = 0.65f)
-                FitText(line, MaterialTheme.typography.bodyMedium, color = lineColor, minScale = 0.6f)
-                if (more != null) FitText(more, MaterialTheme.typography.bodyMedium, color = lineColor, minScale = 0.6f)
-                if (fill != null) Canvas(Modifier.padding(top = 4.dp).fillMaxWidth().height(4.dp)) {
-                    val r = CornerRadius(size.height / 2)
-                    drawRoundRect(Palette.Text.copy(alpha = 0.16f), cornerRadius = r)
-                    val w = size.width * fill()
-                    if (w > 0) drawRoundRect(Palette.Mint, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f, 0f), Size(w, size.height), r)
-                }
-            }
-            if (tick != null) { Spacer(Modifier.width(10.dp)); Tick(tick) }
-        }
-    }
-}
+private fun from(i: GetItem): String = if (i.via == GetVia.Tandem) io.github.zahakj.tandem.EmulatorFiles.site(i.app.from).orEmpty() else Tx.s(R.string.getemu_page)
 
 /** The list to say yes to: what comes, which version, how big, and from where. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -223,6 +183,13 @@ internal fun ColumnScope.OfferStep(v: EmulatorView, title: @Composable (String, 
         title(Tx.s(R.string.getemu_list), Tx.s(R.string.getemu_looking))
         val target = rememberFocusTarget("emulators:look", listOf("back"))
         Row(Modifier.padding(top = 10.dp).focusRow()) { PillButton(Tx.s(R.string.common_back), Palette.Lavender, Modifier.takesFocus("emulators:look", "back", target == "back"), onClick = back) }
+        return
+    }
+    // Nothing to say yes to: the one asked about is as new as it gets, or there is no file for this handheld.
+    if (items.all { it.current }) {
+        title(items.firstOrNull()?.app?.name ?: Tx.s(R.string.getemu_list), Tx.s(if (items.isEmpty()) R.string.getemu_none else R.string.getemu_current))
+        val target = rememberFocusTarget("emulators:current", listOf("back"))
+        Row(Modifier.padding(top = 10.dp).focusRow()) { PillButton(Tx.s(R.string.common_back), Palette.Lavender, Modifier.takesFocus("emulators:current", "back", target == "back"), onClick = back) }
         return
     }
     val route = "emulators:offer"
@@ -242,17 +209,22 @@ internal fun ColumnScope.OfferStep(v: EmulatorView, title: @Composable (String, 
     val missing = remember(wanted) { EmulatorGets.missing(ctx, wanted) }
     val may = wanted.isNotEmpty() && missing == 0L && hold != GetHold.Private && hold != GetHold.Offline
     val target = rememberFocusTarget(route, listOfNotNull("yes".takeIf { may }, "mobile".takeIf { may && hold == GetHold.Wifi }, "back") + items.map { it.app.id })
-    title(Tx.s(R.string.getemu_list), if (may && hold == GetHold.Wifi) listOf(Tx.s(R.string.getemu_mobile), iso(Tx.size(bytes))).joinParts() else Tx.s(R.string.getemu_list_detail))
-    CardRows(items, page) { i, m ->
+    title(Tx.s(if (items.size == 1) R.string.getemu_list_one else R.string.getemu_list), if (may && hold == GetHold.Wifi) listOf(Tx.s(R.string.getemu_mobile), iso(Tx.size(bytes))).joinParts() else Tx.s(R.string.getemu_list_detail))
+    RowList(items, fill = page && oneNarrow) { i, m, high ->
         val on = i.app.id !in without
-        val file = i.file?.takeIf { i.via == GetVia.Tandem }?.let { f -> listOfNotNull(f.version.takeIf { it.isNotEmpty() }?.let(::iso), f.size.takeIf { it > 0 }?.let { iso(Tx.size(it)) }).joinParts() }
-        AppCard(i.app.name, i.systems.mapNotNull { v.platforms[it] }, file ?: from(i), Palette.Muted, on, m.takesFocus(route, i.app.id, target == i.app.id), tick = on, more = from(i).takeIf { file != null }) {
+        // Its version only where a newer one was asked for.
+        val file = i.file?.takeIf { i.via == GetVia.Tandem }?.let { f -> listOfNotNull(f.version.takeIf { i.update && it.isNotEmpty() }?.let(::iso), f.size.takeIf { it > 0 }?.let { iso(Tx.size(it)) }).joinParts() }?.takeIf { it.isNotEmpty() }
+        val ps = i.systems.mapNotNull { v.platforms[it] }
+        RowButton(
+            Answer(i.app.name, from(i), file, ticked = on, quiet = true, icon = { SystemsIcon(ps, it) }),
+            m.takesFocus(route, i.app.id, target == i.app.id), rowColor(ps), wide = true, high = high, narrow = rowNarrow,
+        ) {
             Sounds.toggle(!on); without = if (on) without + i.app.id else without - i.app.id
         }
     }
     Spacer(Modifier.height(if (oneNarrow) 8.dp else 12.dp))
     // On a second line where they would be cut (French, large text): the cards give way.
-    FlowRow(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(if (oneNarrow) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         fun go(anyway: Boolean) { Sounds.confirm(); EmulatorSetup.asking = null; EmulatorSetup.just = null; EmulatorSetup.direct = false; EmulatorGets.start(ctx, anyway, without); Nav.focusTick++ }
         if (may) PillButton(
             if (files.isEmpty()) Tx.s(R.string.getemu_go) else if (hold == GetHold.Wifi) Tx.s(R.string.getemu_wait_wifi) else Tx.s(R.string.getemu_download, iso(Tx.size(bytes))),
@@ -260,10 +232,6 @@ internal fun ColumnScope.OfferStep(v: EmulatorView, title: @Composable (String, 
         ) { go(false) }
         if (may && hold == GetHold.Wifi) PillButton(Tx.s(R.string.getemu_mobile_yes), Palette.Butter, Modifier.takesFocus(route, "mobile", target == "mobile")) { go(true) }
         PillButton(Tx.s(R.string.common_back), Palette.Lavender, Modifier.takesFocus(route, "back", target == "back"), onClick = back)
-        if (EmulatorGets.hasObtainium() && items.any { it.via == GetVia.Tandem || it.via == GetVia.Obtainium }) {
-            val by = items.any { it.via == GetVia.Obtainium }
-            PillButton(Tx.s(if (by) R.string.getemu_use_here else R.string.getemu_use_obtainium), Palette.Sky, Modifier.takesFocus(route, "obtainium", target == "obtainium")) { EmulatorGets.byObtainium(!by) }
-        }
         val note = when {
             missing > 0 -> Tx.s(R.string.getemu_room, iso(Tx.size(missing)))
             hold == GetHold.Private -> Tx.s(R.string.getemu_private)
@@ -284,11 +252,23 @@ private fun trouble(t: GetTrouble?): String = Tx.s(when (t) {
     GetTrouble.Android -> R.string.getemu_no_android
     GetTrouble.Declined -> R.string.getemu_no_declined
     GetTrouble.Refused -> R.string.getemu_no_refused
+    GetTrouble.Elsewhere -> R.string.getemu_elsewhere
 })
 
 /** The names of the cores RetroArch needs for [systems]: it downloads them itself, from its own menu. */
-private fun cores(systems: List<Platform>, pkg: String): List<String> =
+internal fun cores(systems: List<Platform>, pkg: String): List<String> =
     systems.mapNotNull { p -> p.allPlayers.firstOrNull { it.packageName == pkg && RetroArchCores.core(it) != null }?.let(RetroArchCores::coreName) }.distinct()
+
+/** The same with the systems each is for: "GB, GBA" to "mGBA". */
+internal fun coresBySystem(systems: List<Platform>, pkg: String): List<Pair<String, String>> =
+    systems.mapNotNull { p -> cores(listOf(p), pkg).firstOrNull()?.let { p.shortName.ifBlank { p.name } to it } }
+        .groupBy({ it.second }, { it.first }).map { (core, of) -> Tx.list(of) { it } to core }
+
+/** How to get them in RetroArch, up to their names (CoreList). */
+internal val coreSteps: String get() = Tx.s(R.string.getemu_cores, "").trim { it.isWhitespace() || it in '\u2066'..'\u2069' }
+
+/** How much of [all] has come: "0 MB of 51 MB", in one unit from the start. */
+private fun soFar(got: Long, all: Long): String = if (got >= 1_000_000 || all < 1_000_000) Tx.size(got) else Tx.size(5_000_000).replace(Regex("\\p{Nd}[\\p{Nd}.,]*"), "0")
 
 /** The emulators on their way, each on its own card, and the one thing to do now. */
 @Composable
@@ -309,12 +289,16 @@ internal fun ColumnScope.GettingStep(v: EmulatorView, title: @Composable (String
     val open = jobs.any { it.open }
     val held = EmulatorGets.held.takeIf { open }
     val over = EmulatorGets.over
+    val retro = (jobs.filter { it.stage == GetStage.Done }.map { it.id to it.systems } + others.filter { it.app.id in EmulatorGets.landed }.map { it.app.id to it.systems }).firstOrNull { it.first == EmulatorPicks.RETROARCH }
+    val cores = retro?.let { (id, s) -> coresBySystem(s.mapNotNull { v.platforms[it] }, v.picks.app(id)!!.pkg) }.orEmpty()
     val first = when {
         EmulatorGets.needsAllow -> "allow"
         held == GetHold.Wifi -> "mobile"
         jobs.any { it.stage == GetStage.Paused } && !open -> "resume"
         jobs.none { it.stage != GetStage.Done && it.stage != GetStage.Failed } && waiting.isNotEmpty() -> "place"
         open -> "pause"
+        over && jobs.any { it.trouble?.again == true } -> "again"
+        over && cores.isNotEmpty() -> "cores"
         else -> null
     }
     val again = jobs.filter { it.trouble?.again == true }.map { it.id }
@@ -324,36 +308,53 @@ internal fun ColumnScope.GettingStep(v: EmulatorView, title: @Composable (String
     }
     val target = rememberFocusTarget(route, listOfNotNull(first?.takeIf { it != "pause" }, "next") + jobs.map { it.id } + others.map { it.app.id })
     val some = jobs.any { it.stage == GetStage.Failed }
-    title(Tx.s(if (over && some) R.string.getemu_over_some else if (over) R.string.getemu_over else R.string.getemu_coming), when {
+    // What is left to do in RetroArch, instead of the cards of those that are in.
+    val steps = first == "cores"
+    title(Tx.s(if (over && some) R.string.getemu_over_some else if (steps) R.string.getemu_over_cores else if (over) R.string.getemu_over else R.string.getemu_coming), when {
         EmulatorGets.needsAllow -> Tx.s(R.string.getemu_allow)
         held == GetHold.Wifi -> Tx.s(R.string.getemu_waits_wifi)
         held == GetHold.Offline -> Tx.s(R.string.getemu_waits_net)
         held == GetHold.Private -> Tx.s(R.string.getemu_private)
         over && again.isNotEmpty() -> Tx.s(R.string.getemu_over_some_detail)
+        steps -> Tx.s(R.string.getemu_cores_why)
         over -> Tx.s(R.string.getemu_files)
         else -> Tx.s(R.string.getemu_coming_detail)
     })
-    CardRows<Any>(jobs + others, page) { one, m ->
-        if (one is GetJob) JobCard(one, v, m.takesFocus(route, one.id, target == one.id))
+    // Those that didn't come first, each with what to do.
+    val failed = over && some
+    val cards = (jobs + others).let { all -> if (steps) jobs.filter { it.stage == GetStage.Failed } else if (failed) all.sortedBy { (it as? GetJob)?.stage != GetStage.Failed } else all }
+    if (cards.isNotEmpty()) RowList<Any>(cards, fill = page && oneNarrow && !steps, told = failed) { one, m, high ->
+        if (one is GetJob) JobRow(one, v, m.takesFocus(route, one.id, target == one.id), high, told = failed)
         else if (one is GetItem) {
             val here = one.app.id in EmulatorGets.landed
-            AppCard(
-                one.app.name, one.systems.mapNotNull { v.platforms[it] }, if (here) Tx.s(R.string.getemu_st_done) else from(one), if (here) Palette.Mint else Palette.Muted, true,
-                m.takesFocus(route, one.app.id, target == one.app.id), tick = true.takeIf { here },
+            val ps = one.systems.mapNotNull { v.platforms[it] }
+            RowButton(
+                Answer(one.app.name, if (here) Tx.s(R.string.getemu_st_done) else from(one), quiet = !here, icon = { SystemsIcon(ps, it) }, end = if (here) ({ Tick(true, 22.dp) }) else null),
+                m.takesFocus(route, one.app.id, target == one.app.id), rowColor(ps), wide = true, high = high, narrow = rowNarrow,
             ) { if (here) Emulators.openApp(ctx, one.app.pkg) else place(ctx, one) }
         }
     }
-    val retro = (jobs.filter { it.stage == GetStage.Done }.map { it.id to it.systems } + others.filter { it.app.id in EmulatorGets.landed }.map { it.app.id to it.systems }).firstOrNull { it.first == EmulatorPicks.RETROARCH }
-    val cores = retro?.let { (id, s) -> cores(s.mapNotNull { v.platforms[it] }, v.picks.app(id)!!.pkg) }.orEmpty()
-    if (cores.isNotEmpty()) Text(Tx.s(R.string.getemu_cores, Tx.list(cores) { it }), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Butter, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    if (steps) LaunchedEffect(io.github.zahakj.tandem.CoreSteps.state.systems) { io.github.zahakj.tandem.CoreSteps.told(ctx) }
+    // As the panel says them (CoreStepsPanel.kt).
+    val said = rememberCardWords()
+    if (steps) Box(Modifier.weight(1f, fill = cards.isEmpty() && page && oneNarrow)) {
+        WholeWords(said, Modifier.padding(top = 8.dp).widthIn(max = 640.dp)) {
+            val style = MaterialTheme.typography.bodyLarge
+            Text(coreSteps, style = style)
+            CoreList(cores, style)
+            Text(Tx.s(R.string.getemu_cores_back), style = style)
+        }
+    }
     Spacer(Modifier.height(if (oneNarrow) 8.dp else 12.dp))
-    Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row((if (steps) said.keys(true, true) else Modifier).focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         @Composable fun pill(key: String, text: String, color: Color, filled: Boolean = false, act: () -> Unit) = PillButton(text, color, Modifier.takesFocus(route, key, target == key), filled = filled, onClick = act)
         when (first) {
             "allow" -> pill("allow", Tx.s(R.string.getemu_allow_yes), Palette.Mint, true) { EmulatorGets.allow(ctx) }
             "mobile" -> pill("mobile", Tx.s(R.string.getemu_mobile_yes), Palette.Butter) { EmulatorGets.useAnyNetwork(); Nav.focusTick++ }
             "resume" -> pill("resume", Tx.s(R.string.shop_resume), Palette.Mint, true) { EmulatorGets.resume(ctx); Nav.focusTick++ }
-            "place" -> waiting.first().let { i -> pill("place", openLabel(i.via), Palette.Mint, true) { place(ctx, i) } }
+            "place" -> waiting.first().let { i -> pill("place", Tx.s(R.string.getemu_open_page), Palette.Mint, true) { place(ctx, i) } }
+            "again" -> pill("again", Tx.s(R.string.shop_try_again), Palette.Mint, true) { EmulatorGets.againAll(); Nav.focusTick++ }
+            "cores" -> pill("cores", Tx.s(R.string.play_problem_open_retroarch), Palette.Mint, true) { io.github.zahakj.tandem.CoreSteps.opened(ctx); Emulators.openApp(ctx, v.picks.app(EmulatorPicks.RETROARCH)!!.pkg) }
         }
         pill("next", Tx.s(if (page) R.string.common_back else R.string.look_welcome_next), if (first == null || first == "pause") Palette.Mint else Palette.Lavender, first == null) { next() }
         if (first == "pause") pill("pause", Tx.s(R.string.shop_pause), Palette.Butter) { EmulatorGets.pause(); Nav.focusTick++ }
@@ -366,35 +367,54 @@ internal fun ColumnScope.GettingStep(v: EmulatorView, title: @Composable (String
  * buttons, never from a card somebody went to, unless that card has nothing more to give.
  */
 internal fun getFocus(first: String?, over: Boolean, again: List<String>, at: String?): String? {
-    val button = at == null || at in setOf("allow", "mobile", "resume", "place", "next", "pause")
+    val button = at == null || at in setOf("allow", "mobile", "resume", "place", "again", "cores", "next", "pause")
     return when {
         first == "allow" -> first
-        over -> if (at in again) null else again.firstOrNull() ?: "next"
+        over -> if (at in again) null else if (again.isNotEmpty()) "again" else if (first == "cores") first else "next"
         first != null && first != "pause" && button -> first
         else -> null
     }
 }
 
-private fun place(ctx: Context, i: GetItem) { if (!EmulatorGets.openPlace(ctx, i)) Toasts.show(Tx.s(R.string.library_system_no_store, i.app.name)) }
+private fun rowColor(ps: List<Platform>): Color = ps.firstOrNull()?.let { Palette.forName(it.id) } ?: Palette.Mint
+
+/** How much of a file is here. */
+@Composable
+private fun Filling(part: () -> Float) = Canvas(Modifier.width(if (oneNarrow) 56.dp else 120.dp).height(5.dp)) {
+    val r = CornerRadius(size.height / 2)
+    drawRoundRect(Palette.Text.copy(alpha = 0.16f), cornerRadius = r)
+    val w = size.width * part()
+    if (w > 0) drawRoundRect(Palette.Mint, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f, 0f), Size(w, size.height), r)
+}
+
+private fun place(ctx: Context, i: GetItem) { if (!EmulatorGets.openPlace(ctx, i)) Toasts.show(Tx.s(R.string.getemu_cant_open, i.app.name)) }
 
 @Composable
-private fun JobCard(j: GetJob, v: EmulatorView, modifier: Modifier) {
+private fun JobRow(j: GetJob, v: EmulatorView, modifier: Modifier, high: Dp, told: Boolean) {
     val ctx = LocalContext.current
     val app: EmulatorApp = v.picks.app(j.id) ?: return
-    val held = EmulatorGets.held != null && j.open
-    val color = when (j.stage) { GetStage.Failed -> Palette.Peach; GetStage.Done, GetStage.Ready, GetStage.Asking -> Palette.Mint; GetStage.Paused -> Palette.Butter; else -> Palette.Muted }
     val line = when (j.stage) {
         GetStage.Waiting -> Tx.s(R.string.getemu_st_waiting)
-        GetStage.Loading -> if (j.file.size > 0) Tx.s(R.string.shop_of, iso(Tx.size(EmulatorGets.gotOf(j))), iso(Tx.size(j.file.size))) else Tx.size(EmulatorGets.gotOf(j))
+        GetStage.Loading -> if (j.file.size > 0) Tx.s(R.string.shop_of, iso(soFar(EmulatorGets.gotOf(j), j.file.size)), iso(Tx.size(j.file.size))) else Tx.size(EmulatorGets.gotOf(j))
         GetStage.Paused -> Tx.s(R.string.getemu_st_paused)
         GetStage.Checking -> Tx.s(R.string.getemu_st_checking)
         GetStage.Ready -> Tx.s(R.string.getemu_st_ready)
         GetStage.Asking -> Tx.s(R.string.getemu_st_asking)
         GetStage.Done -> Tx.s(R.string.getemu_st_done)
-        GetStage.Failed -> trouble(j.trouble)
+        // While others still come only what is the matter, in the row's one line; what to do about it once they are all through.
+        GetStage.Failed -> trouble(j.trouble).let { t -> if (told) t else t.split('.', '。').first() }
     }
-    val bar = (j.stage == GetStage.Loading || j.stage == GetStage.Paused || held)
-    AppCard(app.name, j.systems.mapNotNull { v.platforms[it] }, line, color, j.stage != GetStage.Failed, modifier, fill = if (bar) ({ EmulatorGets.progressOf(j) }) else null, tick = true.takeIf { j.stage == GetStage.Done }) {
+    val ps = j.systems.mapNotNull { v.platforms[it] }
+    val bad = j.stage == GetStage.Failed
+    val end: (@Composable () -> Unit)? = when (j.stage) {
+        GetStage.Done -> ({ Tick(true, 22.dp) })
+        GetStage.Loading, GetStage.Paused -> ({ Filling { EmulatorGets.progressOf(j) } })
+        else -> null
+    }
+    RowButton(
+        Answer(app.name, line.takeIf { !told || !bad }, detail = line.takeIf { told && bad }, open = told, quiet = j.stage != GetStage.Done, icon = { SystemsIcon(ps, it) }, end = end),
+        modifier, rowColor(ps), wide = true, high = high, narrow = rowNarrow,
+    ) {
         when (j.stage) {
             GetStage.Failed -> EmulatorGets.again(j.id)
             GetStage.Ready, GetStage.Asking -> EmulatorGets.install(ctx, j.id)

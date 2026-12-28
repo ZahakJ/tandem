@@ -13,7 +13,14 @@ class LayoutFocusTest {
 
     @Test fun aGameWithoutATileLandsOnItsSystem() {
         assertEquals("s:switch", LayoutFocus.target("grid", zelda).home)
-        for (l in listOf("list", "console")) assertEquals(l, "s:switch", LayoutFocus.target(l, zelda).home)
+        assertEquals("s:switch", LayoutFocus.target("console", zelda).home)
+    }
+
+    /** The Library's rows are games alone: a system's or a collection's key would leave it without a highlight. */
+    @Test fun theLibraryLandsOnTheGameOrItsFirstRow() {
+        assertEquals("lib:zelda", LayoutFocus.target("list", zelda).home)
+        for (s in listOf(LayoutSpot(system = "switch"), LayoutSpot(collection = "fav"), LayoutSpot(app = "com.limelight"), LayoutSpot()))
+            assertEquals("No row's key, so nothing of the layout before stays remembered", "lib:", LayoutFocus.target("list", s).home)
     }
 
     /** The Carousel's boxes are games on reels: a key of a system or a collection would be no box's. */
@@ -63,7 +70,7 @@ class LayoutFocusTest {
 
     @Test fun aCollectionIsACollectionEverywhere() {
         val fav = LayoutSpot(collection = "fav")
-        for (l in listOf("grid", "shelves", "list", "console")) assertEquals(l, "col:fav", LayoutFocus.target(l, fav).home)
+        for (l in listOf("grid", "shelves", "console")) assertEquals(l, "col:fav", LayoutFocus.target(l, fav).home)
         assertEquals("col:fav", LayoutFocus.target("orbit", fav).group)
         assertEquals("col:fav", LayoutFocus.target("spotlight", fav).group)
     }

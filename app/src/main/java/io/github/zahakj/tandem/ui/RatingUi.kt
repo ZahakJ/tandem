@@ -138,7 +138,7 @@ object RatingUi {
     /** The Your rating row of a Y menu; [close] closes the menu first, and [back] opens it again when B leaves the stars. */
     fun action(g: Game, back: (() -> Unit)? = null, close: () -> Unit): MenuAction = MenuAction(
         "myrating", Tx.s(R.string.screens_rating), Glyph.Star, Palette.Butter,
-        value = g.myRating?.let { "★ ${stars(it)}" } ?: Tx.s(R.string.screens_rating_none),
+        value = g.myRating?.let { "★ ${stars(it)}" } ?: Tx.s(R.string.screens_rating_none), opens = true,
     ) {
         val place = ActionMenu.place()
         close()

@@ -95,7 +95,6 @@ Highlight a game to see its artwork and logo when available. Press <kbd>B</kbd> 
 The icon grid is the home most like a console menu: big tiles you arrange yourself.
 
 ![The icon grid in the default Pastel Night theme: rounded system icons in three rows and a dock of Tandem's apps.](../../site/assets/screenshots/home-top.webp "The icon grid in Pastel Night, the default theme")
-![The bottom screen's title card for Super Mario 3D Land: the game's art across the screen with its logo in front.](../../site/assets/screenshots/game-art-bottom.webp "A highlighted game's title card on the other screen")
 
 - **Size:** **Icon size** (5 to 9 across). <kbd>L1</kbd> / <kbd>R1</kbd> change it on the grid itself, and <kbd>L1</kbd> past the biggest fixes the rows, 1 to 5 (1 to 3 on the bottom screen).
 - **Scrolling** sideways, by pages, or up and down; plus icon roundness (from Sharp to Circle, shown live; one tile can keep its own, see [Corners](controls.md#corners)), the space between icons, and names under icons.
@@ -153,7 +152,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 - **The game's side** fills the rest of the screen. Its logo (or name) stands on the art with up to three of its screenshots beside it. Under them the words sit right on the art, which darkens and falls softly into the theme's background from a little above where they begin (on a light theme it pales), so they stay easy to read over any picture: one quiet line of facts (system, year, rating), its story with its **details** beside it (its genres, developer, publisher, players, each in full), and what you've played of it: time, last played, sessions, status and achievements, whichever there are. The buttons and the play time always fit; a long story gives up lines to them. A game with no story says how to get one.
 - **The bottom screen** belongs to the game too: its art fills the screen, with its logo, a line of facts, play time and description.
 
-![Spotlight on Blue Prince, in the PC group: the rail of covers on the left with the highlighted one big and named, the art behind, and on the art itself its logo, two screenshots, a line of facts, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
+![Spotlight on Meadow Makers: covers in a rail on the left, the highlighted one big and named, its art behind, and on the art its logo, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> go through the groups: each system with games, then the collections (Recently played, with the last game you played at the top, Favorites, Most played and your own), then Apps, Tandem's and your dock's. A game that is still open has a mint dot on its cover and says Resume.
 
@@ -193,7 +192,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 - **The strip** of short names along the top shows where you are among the pages; the group's name and size sit bottom left, what <kbd>A</kbd> and <kbd>Y</kbd> do bottom right.
 - **The bottom screen** shows the game as on every layout; on a page turn it shows the group's own card for a moment first.
 
-![Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and A Play, Y Options, X Find.](../../site/assets/screenshots/guide/stage.webp "Stage")
+![Stage on Continue: the strip of groups along the top, Meadow Makers' logo and facts over its art, a row of covers, and the dock.](../../site/assets/screenshots/guide/stage.webp "Stage")
 
 ![Find on Stage's Super Nintendo page: "la" typed on the keyboard, and only that system's games beside it.](../../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Super Nintendo")
 
@@ -207,7 +206,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 | <kbd>A</kbd> | Play (or Resume), open **See all** or the app |
 | <kbd>Y</kbd> | The game menu; on a running game, press it twice to close it |
 | <kbd>B</kbd> | Back to the first cover; from there, to Continue |
-| <kbd>Select</kbd> | Play next: one idea for what to play now |
+| <kbd>Select</kbd> | Play next: a game for the time you have |
 | <kbd>X</kbd> | **Find** on this page: the search keyboard and filters over this page's games only; <kbd>A</kbd> on a result lands on it here instead of starting it (with **Settings › Controls › X button** on **Swap everywhere**, it swaps the screens) |
 
 **Settings for Stage.** Three rows in **Settings › Make it yours** shape it while Stage is in use: **Stage holds** (systems, collections and apps; systems and collections; or systems only), **Cover size** (small, medium, large; <kbd>L2</kbd> / <kbd>R2</kbd> while trying layouts from <kbd>Start</kbd>) and **Stage backdrop** (the art, the cover blurred, or the theme's color). By touch, drag sideways to turn the page, tap a cover to highlight it and again to play, tap a name on the strip to go there. With **Reduce motion** pages cross-fade instead of sliding.
@@ -220,9 +219,9 @@ Carousel is the cinema: one game at a time. Its key art fills the screen, its bo
 - **The back of the box.** <kbd>X</kbd> turns the box round: its story, year, maker, genres and players, two screenshots and what you've played of it. <kbd>X</kbd> or <kbd>B</kbd> turns it back; moving to another game does too. A long story scrolls by itself on the back, and <kbd>R3</kbd> or a tap on it reads it all.
 - <kbd>A</kbd> plays, <kbd>Y</kbd> opens the game's options, <kbd>▼</kbd> reaches the dock.
 
-![Carousel on the Recent reel: Mario Kart 8's box in the middle, the boxes either side turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
+![Carousel on the Recent reel: Lantern Bay's box in the middle, the boxes either side turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
 
-![Carousel with the box turned round: the name, facts, story, a screenshot and play time on its back, and X Front.](../../site/assets/screenshots/guide/carousel-back.webp "The back of the box")
+![Carousel with Comet Courier's box turned round: its name, facts, story and play time on the back.](../../site/assets/screenshots/guide/carousel-back.webp "The back of the box")
 
 ### Library
 
@@ -233,7 +232,7 @@ Library is the power view, for big collections: every game in one list, cut down
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
 - **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
 
-![Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
+![Library: the filters along the top, a list of games with their play time, and Drift Island's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
 
 ### Console
 
@@ -245,13 +244,11 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 **A game still running** greets you. Coming back to Tandem lands on its card, the first on Continue (or the first on Recent in its system's world, when that world is open), and it shows it is live: a pulsing mint dot on the card and beside the Continue tab, and in place of the facts, **Playing now** with the time it has been open, counting, and the emulator it runs in. Under that sit its two buttons: <kbd>A</kbd> **Resume** brings it straight back, <kbd>Y</kbd> **Close game** closes it. Closing asks once, in the button itself: the first <kbd>Y</kbd> turns it into **Again to close** with a line that runs out in four seconds, and the card says **Close it?**; a second <kbd>Y</kbd> in that time closes the game, anything else leaves it be. Both buttons can be tapped. A long press on the card opens the game's options (with **Close game** under Resume), never Close. The bottom screen shows the same: the game's picture with **Playing** and the time, and <kbd>Y</kbd> Close that asks the same way.
 
-![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, and ▶ 1 open in the top bar.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
-
 **System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's color, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Make it yours › Games › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Games view** to another view while Console is your layout.
 
-![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
+![The Super Nintendo's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Comet Courier's logo and facts over its art, and a row of its games.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
-![Console on Continue: the tabs along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of recent games from the 3DS, Wii U, PC and DS, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console on Continue: the tabs along the top, Thunder Pass's logo and facts over its art, a row of recent games, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Folder design
 
@@ -332,12 +329,50 @@ in its own theme:
   the widgets. Give it a name, or keep the one offered.
 - **Your setups.** <kbd>A</kbd> asks, then puts one on; <kbd>X</kbd> saves, <kbd>Y</kbd> undoes. **Manage** in that
   question saves the home as it is now over it, or removes it. A dot marks the one in use.
-- **Starting points**: the four homes from the first-run welcome (Cozy shelves, Icon grid look, Orbit, Minimal), here any time.
+- **Starting points**: the four homes from the first setup (Cozy shelves, Icon grid look, Orbit, Minimal), here any time.
   <kbd>A</kbd> puts one on, <kbd>Y</kbd> undoes it.
 
 Putting a setup on never touches your games, buttons, the screens' roles, sounds or music. Tandem makes an automatic
 backup first. Setups are kept on the handheld (`setups.json`); they are not in a shared look. Search finds them by
 name.
+
+## In game
+
+What the bottom screen shows while you play is yours to build. **Settings › Two screens › Companion & captures › In game** opens it, and
+<kbd>L1</kbd> / <kbd>R1</kbd> turn its five tabs:
+
+![In game on the top screen: five tabs, Setups, Pieces, Looks, Motion and My things; the setup Race night drawn large with a picture, the play time, a clock and the game; and other setups beside it.](../../site/assets/screenshots/guide/ingame-setups.webp "In game: your setups")
+
+- **Setups**: whole bottom screens, ready to use. <kbd>A</kbd> puts one on.
+- **Pieces**: move, resize and add what is on the page: a clock, your notes, trophies, the frame rate, or a piece you
+  make yourself.
+- **Looks**: colors, edges, letters and the background.
+- **Motion**: how pages come and go, with moves you can make yourself.
+- **My things**: what you made or got from others.
+
+You see every change at once. It stays when you press <kbd>X</kbd>, **Save**.
+
+### Sharing from In game
+
+**Give.** Press <kbd>Y</kbd> on a setup, or on a look, a piece or a move of your own, and choose **Share**. It becomes one
+`.tandem` file, sent the same ways as [a look](#sharing-looks). For a setup, **Only the look** sends just its colors and
+background. The card lists what goes into the file and what stays here: your games, notes, play time, apps and
+accounts never go.
+Names and words you typed into it do go, and the card shows them; of a picture, only the part you see.
+
+**Get.** **Get more** in My things opens **Get a look**, where such files open too. The card shows what is inside, and
+the bottom screen shows it at full size. Nothing changes until you choose:
+
+![The card for somebody’s setup, Race night by Mossfern: its picture, what’s inside, and four tiles: Use, Only the look, Keep and Not now.](../../site/assets/screenshots/guide/ingame-share.webp "A setup somebody shared")
+
+- **Use** puts it on. A piece goes on your page, a move between your pages.
+- **Only the look** takes its colors and background and keeps your pieces.
+- **Keep** puts it in My things for later. A look keeps its background.
+
+**Undo** (<kbd>Select</kbd>) takes it all back. If a file was made with a newer Tandem, the pieces yours doesn't know are
+left out, and the card says how many.
+
+**One screen.** Tandem uses the colors, and the card says what only shows on a second screen.
 
 ## Sharing looks
 

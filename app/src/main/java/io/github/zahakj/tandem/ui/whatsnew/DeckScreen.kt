@@ -88,6 +88,7 @@ import io.github.zahakj.tandem.ui.Pip
 import io.github.zahakj.tandem.ui.ShrinkText
 import io.github.zahakj.tandem.ui.fadeWhole
 import io.github.zahakj.tandem.ui.fadingEdges
+import io.github.zahakj.tandem.ui.hintsHere
 import io.github.zahakj.tandem.ui.isRtl
 import io.github.zahakj.tandem.ui.rememberFocusTarget
 import io.github.zahakj.tandem.ui.turn
@@ -433,6 +434,8 @@ private fun Footer(d: Deck, index: Int, last: Boolean, tint: Color, target: Stri
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         DeckDots(d, index, tint)
         Spacer(Modifier.weight(1f))
+        // The other screen's row has no button beside it that says Next.
+        if (!hintsHere()) ButtonHint("A", Tx.s(if (last) R.string.whatsnew_done else R.string.whatsnew_next), Palette.Mint, onClick = { if (last) WhatsNew.close() else WhatsNew.step(1) })
         ButtonHint("◀▶", Tx.s(R.string.whatsnew_hint_slides), Palette.Lavender)
         Spacer(Modifier.width(14.dp))
         ButtonHint("B", Tx.s(R.string.whatsnew_hint_close), Palette.Lavender, onClick = { WhatsNew.close() })
@@ -527,16 +530,6 @@ fun WhatsNewCompanion(modifier: Modifier = Modifier) {
                 )
                 if (on) Box(Modifier.padding(end = 8.dp).size(8.dp).clip(CircleShape).background(c))
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ButtonHint("L1", "", Palette.Lavender, onClick = { WhatsNew.step(-1) })
-                ButtonHint("R1", Tx.s(R.string.whatsnew_hint_slides), Palette.Lavender, onClick = { WhatsNew.step(1) })
-            }
-            val last = index == d.slides.lastIndex
-            ButtonHint("A", Tx.s(if (last) R.string.whatsnew_done else R.string.whatsnew_next), tint, onClick = { if (last) WhatsNew.close() else WhatsNew.step(1) })
-            ButtonHint("B", Tx.s(R.string.whatsnew_hint_close), Palette.Lavender, onClick = { WhatsNew.close() })
         }
     }
 }

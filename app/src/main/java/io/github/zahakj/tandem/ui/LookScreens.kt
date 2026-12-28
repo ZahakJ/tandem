@@ -6,8 +6,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,6 +44,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +56,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +76,7 @@ import io.github.zahakj.tandem.data.GalleryEntry
 import io.github.zahakj.tandem.data.GalleryIndex
 import io.github.zahakj.tandem.data.GalleryUrls
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.ToolsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -202,13 +209,17 @@ private fun ShareSummary(spec: ThemeSpec, name: String, author: String) {
     val look = Store.settings.look
     val art = ThemePacks.artSource
     Column(Modifier.fillMaxSize()) {
-        ThemeMiniature(Store.allSettings.look, Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 48.dp)
-        Spacer(Modifier.height(10.dp))
+        // None on a narrow screen: the words are the point of the panel, and the look is all around it.
+        if (!oneNarrow) {
+            ThemeMiniature(Store.allSettings.look, Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 48.dp)
+            Spacer(Modifier.height(10.dp))
+        }
         Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, author), style = MaterialTheme.typography.titleSmall, color = Palette.textOn(spec.accent, Palette.Card.copy(alpha = 0.72f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
-        val scroll = rememberScrollState()
-        Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Whole, a little smaller where it must be: no button moves it.
+        val words = if (oneNarrow) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
+        ShrinkToFit(Modifier.weight(1f).fillMaxWidth(), Alignment.TopStart, wrap = true) { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(Tx.s(R.string.share_goes_in), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
             val parts = buildList {
                 add(Tx.s(R.string.share_part_theme, spec.name))
@@ -217,10 +228,11 @@ private fun ShareSummary(spec: ThemeSpec, name: String, author: String) {
                 add(Tx.s(R.string.share_part_layout, HomeLayouts.firstOrNull { it.first == look.homeLayout }?.second ?: look.homeLayout))
                 add(Tx.s(R.string.share_part_sounds, SoundPack.of(look.soundPack).label))
                 add(Tx.s(R.string.share_part_motion))
+                if (ToolsStore.saved.travels) add(Tx.s(R.string.tools_look_has))
             }
-            Text(parts.joinParts().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
-            Text(Tx.s(R.string.share_privacy), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-        }
+            Text(parts.joinParts().replaceFirstChar { it.uppercase() }, style = words)
+            Text(Tx.s(R.string.share_privacy), style = words, color = Palette.Muted)
+        } }
     }
 }
 
@@ -279,6 +291,8 @@ private object GalleryState {
     var loading by mutableStateOf(false)
     var query by mutableStateOf("")
     var tag by mutableStateOf<String?>(null)
+    /** Only what is for the bottom screen during a game, only looks of the home, or null for both. */
+    var inGame by mutableStateOf<Boolean?>(null)
 }
 
 @Composable
@@ -287,6 +301,8 @@ fun GetLookScreen() {
     val scope = rememberCoroutineScope()
     val route = Route.GetLook.key
     var focused by remember { mutableStateOf<String?>(null) }
+    // Come from My things: what is for the bottom screen first.
+    LaunchedEffect(Unit) { if (InGameStudio.backAt != 0) GalleryState.inGame = true }
 
     fun staging(work: () -> LookShare.Staged) {
         if (LookShare.busy) return
@@ -295,7 +311,7 @@ fun GetLookScreen() {
         scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { work() } }
             LookShare.busy = false
-            r.onSuccess { LookShare.show(it); FocusMemory.forget("lookpreview") }.onFailure { Toasts.show(LookShare.message(it), 4500); Sounds.error() }
+            r.onSuccess { LookShare.show(it); FocusMemory.forget("lookpreview"); FocusMemory.forget(ARRIVAL) }.onFailure { Toasts.show(LookShare.message(it), 4500); Sounds.error() }
         }
     }
     fun load(force: Boolean) {
@@ -351,13 +367,17 @@ fun GetLookScreen() {
         }
     }
 
-    val all = GalleryState.entries.orEmpty()
-    val shown = remember(all, GalleryState.query, GalleryState.tag) { GalleryIndex.search(all, GalleryState.query, GalleryState.tag) }
+    // What only shows on a bottom screen isn't offered where there is none.
+    val all = GalleryState.entries.orEmpty().filter { !ScreenRoles.oneScreen || it.holds.isEmpty() }
+    val shown = remember(all, GalleryState.query, GalleryState.tag, GalleryState.inGame) { GalleryIndex.search(all, GalleryState.query, GalleryState.tag, GalleryState.inGame) }
+    // The two kinds are told apart only where there are both.
+    val kinds = all.any { it.holds.isNotEmpty() } && all.any { it.holds.isEmpty() }
+    LaunchedEffect(kinds) { if (!kinds) GalleryState.inGame = null }
     val tags = remember(all) { GalleryIndex.tags(all).take(6) }
     // Nothing in the community gallery (yet, or offline): Tandem's own looks to try on, never a blank page.
     val starters = if (all.isEmpty() && !GalleryState.loading) StarterLooks.all else emptyList()
     val actions = listOf("a:file", "a:link", "a:search")
-    val keys = actions + listOfNotNull("undo".takeIf { LookShare.undoable }) + (if (tags.isEmpty()) emptyList() else listOf("tag:") + tags.map { "tag:$it" }) +
+    val keys = actions + listOfNotNull("undo".takeIf { LookShare.undoable }) + (if (kinds) KIND_CHIPS.map { "kind:$it" } else emptyList()) + (if (tags.isEmpty()) emptyList() else listOf("tag:") + tags.map { "tag:$it" }) +
         shown.map { "look:${it.id}" } + starters.map { "starter:${it.id}" }
     val target = rememberFocusTarget(route, keys)
     val grid = rememberLazyGridState()
@@ -365,21 +385,33 @@ fun GetLookScreen() {
     val at = keys.indexOf(target)
     // Grid items before the looks: the actions, undo, the tags and the heading; each look is an item of its own.
     val undoItem = if (LookShare.undoable) 1 else 0
-    val tagItem = if (tags.isEmpty()) 0 else 1
+    val kindItem = if (kinds) 1 else 0
+    val tagItem = kindItem + if (tags.isEmpty()) 0 else 1
     KeepInView(
         grid,
         when {
             target == "undo" -> 1
-            target?.startsWith("tag:") == true -> 1 + undoItem
+            target?.startsWith("kind:") == true -> 1 + undoItem
+            target?.startsWith("tag:") == true -> 1 + undoItem + kindItem
             firstLook < 0 || at < firstLook -> 0
             else -> 2 + undoItem + tagItem + (at - firstLook)
         },
     )
 
     Row(settingsPane) {
+      BoxWithConstraints(Modifier.weight(SettingsGrid.List).fillMaxHeight()) {
+        // With one screen the list ends above the buttons: its pictures are a little lower there where that lets a real
+        // piece of the next row show, not a thin strip of it.
+        val shape = if (!ScreenRoles.alone) 16f / 9f else {
+            val above = FocusRoom + 68.dp + 12.dp + (if (LookShare.undoable) 62.dp else 0.dp) + 52.dp * tagItem + 48.dp * textRoom
+            val row = (maxHeight - above - 12.dp) / 1.45f
+            val words = (if (starters.isNotEmpty()) 60.dp else 80.dp) * textRoom
+            (((maxWidth - FocusRoomSide * 2 - 12.dp) / 2 - 16.dp) / (row - words).coerceAtLeast(1.dp)).coerceIn(16f / 9f, 2.4f)
+        }
         LazyVerticalGrid(
             GridCells.Fixed(2),
-            Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(grid),
+            Modifier.fillMaxSize().fadingEdges(grid)
+                .onPreviewKeyEvent { LookShare.settling && (it.key == Key.ButtonA || it.key == Key.DirectionCenter || it.key == Key.Enter || it.key == Key.NumPadEnter) },
             state = grid,
             contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.ListBottom),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -406,6 +438,15 @@ fun GetLookScreen() {
                     LookShare.undo(ctx)
                     Toasts.show(Tx.s(R.string.share_undone))
                     Sounds.undo()
+                }
+            }
+            if (kinds) item(key = "kinds", span = { GridItemSpan(maxLineSpan) }) {
+                Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KIND_CHIPS.forEach { c ->
+                        val k = "kind:$c"
+                        val on = when (c) { "home" -> false; "game" -> true; else -> null }
+                        TickChip(Tx.s(when (c) { "home" -> R.string.settings_showcase_home; "game" -> R.string.bottom_ingame_title; else -> R.string.share_tag_all }), GalleryState.inGame == on, Palette.Mint, Modifier.weight(1f).takesFocus(route, k, target == k)) { GalleryState.inGame = on }
+                    }
                 }
             }
             if (tags.isNotEmpty()) item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
@@ -443,19 +484,20 @@ fun GetLookScreen() {
             }
             items(shown, key = { it.id }) { e ->
                 val k = "look:${e.id}"
-                GalleryCard(e, Modifier.takesFocus(route, k, k == target), onFocus = {
+                Box(Modifier.noSliver(grid, e.id).testTag("look-card")) { GalleryCard(e, Modifier.takesFocus(route, k, k == target), shape, onFocus = {
                     FocusMemory.remember(route, k); focused = e.id
                     Selection.current = Selected.Setting(e.name, e.author, e.description.ifBlank { null }, Palette.Accent, Tx.s(R.string.share_preview_open))
-                }) { staging { LookShare.fromGallery(ctx, e) } }
+                }) { staging { LookShare.fromGallery(ctx, e) } } }
             }
             items(starters, key = { "starter:" + it.id }) { s ->
                 val k = "starter:${s.id}"
-                StarterCard(s, Modifier.takesFocus(route, k, k == target)) {
+                Box(Modifier.noSliver(grid, k).testTag("look-card")) { StarterCard(s, Modifier.takesFocus(route, k, k == target), shape) {
                     FocusMemory.remember(route, k); focused = k
                     Selection.current = Selected.Setting(s.name, Tx.s(R.string.discover_starter_kind), s.blurb, Palette.Accent, Tx.s(R.string.share_preview_use))
-                }
+                } }
             }
         }
+      }
         SettingsPanel {
             val e = all.firstOrNull { it.id == focused }
             val s = starters.firstOrNull { "starter:" + it.id == focused }
@@ -475,10 +517,11 @@ private fun RowScope.LookActionTile(
     label: String, detail: String, icon: Glyph, color: Color, key: String, target: String?, route: String, onFocus: () -> Unit, onClick: () -> Unit,
 ) {
     FocusCard(
-        Modifier.weight(1f).height(68.dp).takesFocus(route, key, key == target), glow = color, shape = RoundedCornerShape(16.dp),
+        Modifier.weight(1f).height(68.dp).takesFocus(route, key, key == target), glow = color, shape = ButtonShape,
         onFocus = { FocusMemory.remember(route, key); onFocus() }, onClick = onClick,
     ) {
-        if (oneNarrow) NarrowAction(label, icon, color)
+        // Beside the mark there is no room for its name on a small screen, nor on the bottom one with the library on it.
+        BoxWithConstraints(Modifier.fillMaxSize()) { if (oneNarrow || maxWidth < 136.dp) NarrowAction(label, icon, color)
         else Row(Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(icon, color, size = 36.dp, round = true)
             Spacer(Modifier.width(10.dp))
@@ -486,9 +529,14 @@ private fun RowScope.LookActionTile(
                 ShrinkText(label, MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.75f)
                 Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-        }
+        } }
     }
 }
+
+private val KIND_CHIPS = listOf("all", "home", "game")
+
+/** "In game · Setup" for something of the bottom screen; null for a look of the home. */
+private fun galleryKind(e: GalleryEntry): String? = e.holds.firstOrNull()?.let { listOf(Tx.s(R.string.bottom_ingame_title), kindName(it)).joinParts() }
 
 /** A gallery preview picture, downloaded (size-capped) the first time it shows. */
 @Composable
@@ -501,13 +549,14 @@ private fun previewOf(e: GalleryEntry): File? {
 
 /** A gallery look as a card: its preview, then its name and who made it (the pack manager's cards, again). */
 @Composable
-private fun GalleryCard(e: GalleryEntry, focus: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun GalleryCard(e: GalleryEntry, focus: Modifier, shape: Float, onFocus: () -> Unit, onClick: () -> Unit) {
     val picture = previewOf(e)
     FocusCard(Modifier.fillMaxWidth().then(focus), glow = Palette.Accent, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Palette.CardHigh)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(shape).clip(RoundedCornerShape(12.dp)).background(Palette.CardHigh)) {
                 if (picture != null) AsyncImage(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                if (!e.supported) Pill(Tx.s(R.string.share_needs_update), Palette.Peach, Modifier.align(Alignment.TopEnd).padding(6.dp).darkChip())
+                galleryKind(e)?.let { Pill(it, Palette.Mint, Modifier.align(Alignment.TopStart).padding(6.dp).darkChip(MarkShape)) }
+                if (!e.supported) Pill(Tx.s(R.string.share_needs_update), Palette.Peach, Modifier.align(Alignment.TopEnd).padding(6.dp).darkChip(MarkShape))
             }
             Spacer(Modifier.height(8.dp))
             Text(e.name, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleSmall, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -533,6 +582,7 @@ private fun GalleryDetails(e: GalleryEntry) {
         val scroll = rememberScrollState()
         Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (e.description.isNotBlank()) Text(e.description, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+            galleryKind(e)?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Mint) }
             if (e.tags.isNotEmpty()) Text(e.tags.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = Palette.Lavender)
             Text(
                 Tx.size(e.size),
@@ -561,20 +611,38 @@ private fun GetLookHelp() {
 fun LookPreviewPanel() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shown = rememberLatest(LookShare.staged)
-    OverlayPanel(LookShare.staged != null, onClose = { LookShare.discard() }) {
+    // Something for the bottom screen has a card of its own (BottomShareScreens.kt).
+    BottomArrivalPanel()
+    val shown = rememberLatest(LookShare.staged?.takeIf { it.arrival == null })
+    OverlayPanel(LookShare.staged?.arrival == null && LookShare.staged != null, onClose = { LookShare.discard() }) {
         val s = shown ?: return@OverlayPanel
-        val routeKey = "lookpreview"
+        // Its tool layouts are asked about once, after "Use this look".
+        var asking by remember(s) { mutableStateOf(false) }
+        val routeKey = if (asking) "lookpreview:tools" else "lookpreview"
         val target = rememberFocusTarget(routeKey, listOf("use", "cancel"))
-        Column(Modifier.width(560.dp).background(Palette.Card, RoundedCornerShape(24.dp)).padding(18.dp)) {
+        fun use(tools: Boolean) {
+            scope.launch {
+                runCatching { LookShare.install(ctx, s, tools) }
+                    // Without a backup nothing was changed, and the look can still be used later.
+                    .onFailure { Toasts.show(LookShare.message(it)); Sounds.error(); if (it !is LookShare.NoBackup) LookShare.discard() }
+                    .onSuccess { Sounds.confirm() }
+                Nav.focusTick++
+            }
+        }
+        BoxWithConstraints {
+        // A small handheld's screen: less picture, the two answers beside each other. They are in view whatever the rest needs.
+        val low = maxHeight < LOW
+        val scroll = rememberScrollState()
+        Column(Modifier.width(560.dp).background(Palette.Card, RoundedCornerShape(24.dp)).padding(if (low) 12.dp else 18.dp)) {
+            Column(Modifier.weight(1f, fill = false).fadingEdges(scroll).verticalScroll(scroll)) {
             Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.width(220.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(swatchBrush(s.colors))) {
+                Box(Modifier.width(if (low) 132.dp else 220.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(swatchBrush(s.colors))) {
                     s.picture?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(s.name.ifBlank { Tx.s(R.string.share_untitled) }, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (s.manifest.author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, s.manifest.author), style = MaterialTheme.typography.titleSmall, color = s.colors.getOrNull(2) ?: Palette.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (s.author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, s.author), style = MaterialTheme.typography.titleSmall, color = s.colors.getOrNull(2) ?: Palette.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         when (val src = s.source) {
                             LookShare.Source.Picked -> Tx.s(R.string.share_from_a_file)
@@ -586,25 +654,37 @@ fun LookPreviewPanel() {
                     if (s.manifest.description.isNotBlank()) Text(s.manifest.description, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(if (low) 8.dp else 12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                s.colors.forEach { c -> Box(Modifier.size(22.dp).clip(CircleShape).background(c)) }
+                s.colors.forEach { c -> Box(Modifier.size(if (low) 16.dp else 22.dp).clip(CircleShape).background(c).border(1.dp, Palette.Text.copy(alpha = 0.22f), CircleShape)) }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(Tx.s(R.string.share_preview_changes), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
-            Text(changes(s).joinParts().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
-            Text(Tx.s(R.string.share_preview_keeps), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
-            Spacer(Modifier.height(10.dp))
-            Column(Modifier.heightIn(max = 120.dp).padding(horizontal = FocusRoomSide), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                MenuRow(Tx.s(R.string.share_preview_use), null, "use", routeKey, target, Palette.Mint, Glyph.Sparkle) {
-                    scope.launch {
-                        runCatching { LookShare.install(ctx, s) }.onFailure { Toasts.show(LookShare.message(it)); Sounds.error(); LookShare.discard() }
-                        Sounds.confirm()
-                        Nav.focusTick++
+            Spacer(Modifier.height(if (low) 6.dp else 10.dp))
+            if (asking) Text(Tx.s(R.string.tools_look_ask), style = MaterialTheme.typography.titleMedium) else {
+                Text(Tx.s(R.string.share_preview_changes), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
+                Text(changes(s).joinParts().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
+                leftOut(s)?.let { Text(Tx.s(R.string.tools_look_left, it), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                s.screens?.let { Text(Tx.s(it), style = MaterialTheme.typography.bodySmall, color = Palette.Muted) }
+                Text(Tx.s(R.string.share_preview_keeps), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+                Text(Tx.s(R.string.bottom_get_undo), style = MaterialTheme.typography.bodySmall, color = Palette.Mint)
+            }
+            }
+            Spacer(Modifier.height(if (low) 6.dp else 10.dp))
+            val answers: @Composable (Modifier) -> Unit = { each ->
+                Box(each) {
+                    if (asking) MenuRow(Tx.s(R.string.tools_look_yes), null, "use", routeKey, target, Palette.Mint, Glyph.Sparkle) { use(true) }
+                    else MenuRow(Tx.s(R.string.share_preview_use), null, "use", routeKey, target, Palette.Mint, Glyph.Sparkle) {
+                        if (s.tools == null) use(false) else { asking = true; FocusMemory.forget("lookpreview:tools"); Nav.focusTick++ }
                     }
                 }
-                MenuRow(Tx.s(R.string.share_preview_cancel), null, "cancel", routeKey, target, Palette.Lavender, Glyph.Close) { LookShare.discard() }
+                Box(each) {
+                    if (asking) MenuRow(Tx.s(R.string.tools_look_no), null, "cancel", routeKey, target, Palette.Lavender, Glyph.Theme) { use(false) }
+                    else MenuRow(Tx.s(R.string.share_preview_cancel), null, "cancel", routeKey, target, Palette.Lavender, Glyph.Close) { LookShare.discard() }
+                }
             }
+            if (low) Row(Modifier.fillMaxWidth().focusRow().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { answers(Modifier.weight(1f)) }
+            else Column(Modifier.padding(horizontal = FocusRoomSide, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { answers(Modifier) }
+            SheetHints(LookShare.staged?.arrival == null && LookShare.staged != null)
+        }
         }
     }
 }
@@ -622,7 +702,17 @@ private fun changes(s: LookShare.Staged): List<String> {
         l.homeLayout?.let { id -> add(Tx.s(R.string.share_change_layout, HomeLayouts.firstOrNull { it.first == id }?.second ?: id)) }
         l.soundPack?.let { add(Tx.s(R.string.share_change_sounds, SoundPack.of(it).label)) }
         if (l.motion != null || l.swapStyle != null) add(Tx.s(R.string.share_change_motion))
+        if (s.tools != null) add(Tx.s(R.string.tools_look_has))
     }
+}
+
+/** What of the look's tool layouts this version doesn't have: "Play next: tandem/spiral". Null when nothing is left out. */
+@Composable
+private fun leftOut(s: LookShare.Staged): String? = s.unpacked.tools?.leftOut?.takeIf { it.isNotEmpty() }?.joinToString(", ") { l ->
+    val tool = l.at.substringBefore('.')
+    val name = io.github.zahakj.tandem.data.ToolPlans.all.firstOrNull { it.id == tool }?.let(ToolText::name) ?: tool
+    val what = l.value.ifBlank { l.at.substringAfter('.', "") }
+    if (what.isEmpty()) name else "$name: $what"
 }
 
 private fun swatchBrush(colors: List<Color>): Brush =

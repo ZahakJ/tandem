@@ -2,7 +2,7 @@
 
 这份指南就装在 Tandem 里：每一页都在，在掌机上用手柄翻看，不需要联网。它和这个网站出自同一份 Markdown，在构建 Tandem 时一起生成，所以两边的内容永远一致。
 
-![玩家手册的首页：搜索栏、“从上次读到的地方继续”（停在“在 AYN Thor 上设置”），以及“上手”分区的卡片：快速上手、设置大全、常见问题与故障排除、玩家手册。](../../site/assets/screenshots/guide/handbook-home.webp "玩家手册的首页")
+![玩家手册的首页：搜索栏、“从上次读到的地方继续”（停在“在 AYN Thor 上设置”），以及“上手”分区的卡片：快速上手、设置大全、常见问题与故障排除、玩家手册。](../../../../site/assets/screenshots/guide/handbook-home.webp "玩家手册的首页")
 
 ## 打开手册
 
@@ -33,7 +33,7 @@
 
 也可以用触摸：点链接、折叠块或图片。
 
-![“所有设置”打开在“交换 A 和 B”：它在“操控”表格里的那一行，文字中画着按键。](../../site/assets/screenshots/guide/handbook-page.webp "一页内容：表格、链接和真正的按键") ![同一时刻的下屏：这一页的目录，“操控”亮着。](../../site/assets/screenshots/guide/handbook-bottom.webp "下屏：目录")
+![“所有设置”打开在“交换 A 和 B”：它在“操控”表格里的那一行，文字中画着按键。](../../../../site/assets/screenshots/guide/handbook-page.webp "一页内容：表格、链接和真正的按键") ![同一时刻的下屏：这一页的目录，“操控”亮着。](../../../../site/assets/screenshots/guide/handbook-bottom.webp "下屏：目录")
 
 屏幕侧边显示你所在的部分、这一页读了多少、读完要多久，以及四个按键：选链接（或提示 <kbd>A</kbd> 会对它做什么）、翻页、目录和返回。其余按键在目录下面等着。阅读时，<kbd>Start</kbd> 归手册专用：它打开目录，就像在游戏说明书里打开 **跳到页码** 一样；在手册首页和搜索里，它则和 Tandem 的其他应用一样打开 Start 面板。每一页都会记住读到的位置：离开再回来，哪怕重启过，也会从你停下的地方打开。
 
@@ -49,7 +49,7 @@
 
 手册的按键、提示和分区都使用 Tandem 当前的语言。翻译成这种语言的页面会代替英文页面显示；其余页面仍是英文。译文放在 `docs/i18n/<language>/guide/`，和 `docs/guide/` 里的英文页面并列（[翻译指南](../../../TRANSLATING.md)）。阿拉伯语页面从右往左读；英文页面无论在什么语言下，都照旧从左往右读。
 
-![阿拉伯语的“玩家手册”介绍页：文字从右往左读，句子里画着按键。](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية：一页译文")
+![阿拉伯语的“玩家手册”介绍页：文字从右往左读，句子里画着按键。](../../../../site/assets/screenshots/guide/handbook-arabic.webp "العربية：一页译文")
 
 ## 它是怎么做出来的
 

@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -111,7 +111,9 @@ private fun PermissionPrimer() {
     InterceptButtons(open) { true }
     OverlayPanel(open, onClose = { PassPrimer.open = false; Nav.focusTick++ }) {
         val target = rememberFocusTarget(route, listOf("go", "later"))
-        PanelSurface(Modifier.width(600.dp)) {
+        PopupWithHints(open, hints = { AskHints() }) { PanelSurface(Modifier.width(600.dp)) {
+            // On a small screen its words give a little of their size; the buttons are always whole.
+            ShrinkToFit(Modifier.weight(1f, fill = false), Alignment.TopCenter, wrap = true) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pip(56.dp, mood = if (PassPrimer.denied) 3 else 1)
                 Spacer(Modifier.width(12.dp))
@@ -128,6 +130,7 @@ private fun PermissionPrimer() {
             PrimerLine(Glyph.Sparkle, Palette.Mint, R.string.plaza_primer_advertise_title, R.string.plaza_primer_advertise)
             PrimerLine(Glyph.Swap, Palette.Peach, R.string.plaza_primer_connect_title, R.string.plaza_primer_connect)
             Text(Tx.s(R.string.plaza_primer_never), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
+            } }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(Tx.s(R.string.plaza_primer_later), Palette.Lavender, Modifier.weight(1f).takesFocus(route, "later", target == "later"), fill = true) {
                     PassPrimer.open = false; Nav.focusTick++
@@ -144,7 +147,7 @@ private fun PermissionPrimer() {
                     } else ask.launch(TandemPass.permissions)
                 }
             }
-        }
+        } }
     }
 }
 
@@ -167,12 +170,14 @@ private fun PrivacyExplainer() {
     OverlayPanel(open, onClose = { PassPrivacy.open = false; Nav.focusTick++ }) {
         val d = PlazaStore.data
         val (fav, recent) = TandemPass.previewTitles()
+        // On one screen the list is there all at once, smaller where it must be: no button moves it. On two it scrolls.
+        val here = ScreenRoles.alone
         val scroll = androidx.compose.foundation.rememberScrollState()
-        PanelSurface(Modifier.width(720.dp)) {
-            Row {
+        PopupWithHints(open, hints = { AskHints() }) { PanelSurface(Modifier.width(720.dp)) {
+            ShrinkToFit(Modifier.weight(1f, fill = false), Alignment.TopCenter, wrap = true) { Row {
                 MyCard(Modifier.width(220.dp).height(300.dp))
                 Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f).heightIn(max = 300.dp).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(Modifier.weight(1f).then(if (here) Modifier else Modifier.heightIn(max = 300.dp).fadingEdges(scroll).verticalScroll(scroll)), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(Tx.s(R.string.plaza_privacy_title), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     SectionTitle(Tx.s(R.string.plaza_privacy_sent), Palette.Mint, Modifier.padding(top = 6.dp))
                     Bullet(Tx.s(R.string.plaza_privacy_item_character))
@@ -188,12 +193,12 @@ private fun PrivacyExplainer() {
                     Bullet(Tx.s(R.string.plaza_privacy_never_3))
                     Text(Tx.s(R.string.plaza_privacy_how), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                 }
-            }
+            } }
             // Below the card and the list, never pushed off the panel by a long list.
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
                 PillButton(Tx.s(R.string.plaza_privacy_close), Palette.Mint, Modifier.takesFocus("pass-privacy", "ok", true)) { PassPrivacy.open = false; Nav.focusTick++ }
             }
-        }
+        } }
     }
 }
 
@@ -201,7 +206,7 @@ private fun PrivacyExplainer() {
 private fun Bullet(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(5.dp).clip(CircleShape).background(Palette.Muted))
-        Text(text, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, maxLines = if (ScreenRoles.alone) 2 else 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

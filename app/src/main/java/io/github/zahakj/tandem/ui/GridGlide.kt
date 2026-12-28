@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.data.GridSpan
+import kotlinx.coroutines.flow.first
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -117,18 +118,23 @@ private class ZoomLeg(
     val to: Float,
     /** How far beside its slot a tile was drawn before (the one-row view), by slot. */
     val aside: (Int) -> Float,
+    /** And how far it is after it, when one row becomes another: it has that at once, so its way is that much shorter. */
+    val asideAfter: (Int) -> Float,
 ) {
     fun left(clock: Float, style: AnimationStyle) = ZoomSpring.left(clock - start, style, pace)
     var after: ZoomPlace? = null
     /** The highlighted empty spot's key now, and its slot before. */
     var same: Pair<String, Int>? = null
+    /** Before the grid is laid out: how far from its leading edge a tile was drawn, and how far its new slot is; null where that isn't known. */
+    var guess: ((String) -> Pair<Float, Float>?)? = null
     private val ways = HashMap<String, Offset?>()
 
     /** From [key]'s place after the change to the one before; [own]: its place now, for one outside the slots. */
     fun way(key: String, own: () -> Offset?): Offset? = ways.getOrPut(key) {
         val a = after ?: return@getOrPut null
         val was = same?.takeIf { it.first == key }?.let { before.of(it.second) } ?: before.of(key)?.let { p -> Offset(p.x + before.spec.index[key]!!.let(aside) * before.unit, p.y) } ?: loose[key] ?: return@getOrPut null
-        (a.of(key) ?: own() ?: return@getOrPut null).let { was - it }
+        val to = a.of(key)?.let { p -> Offset(p.x + a.spec.index[key]!!.let(asideAfter) * a.unit, p.y) } ?: own() ?: return@getOrPut null
+        was - to
     }
 }
 
@@ -180,7 +186,32 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
     fun shift(key: String): Offset? {
         if (!gliding) return Offset.Zero
         turn
-        val t = clock
+        return shiftAt(key, clock)
+    }
+
+    /**
+     * Whether any of tile [key] is on the screen by the next frame, however late that is. Yes when it can't be told. Its place is
+     * worked out, so one that isn't made yet can be asked about (TileTurns.kt).
+     */
+    fun shows(key: String): Boolean = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+        val s = spec
+        val v = view?.takeIf { it.isAttached }
+        val leg = legs.lastOrNull()
+        if (!gliding || s == null || v == null || leg == null) return@withoutReadObservation true
+        val next = clock + LATE / 1e9f
+        val a = leg.after
+        val p = if (a == null) {
+            val (was, to) = leg.guess?.invoke(key) ?: return@withoutReadObservation true
+            to + (was - to) * leg.left(next, style())
+        } else {
+            val at = boxes[key]?.middle() ?: a.of(key) ?: return@withoutReadObservation true
+            main(v, s.vertical)(at + (shiftAt(key, next) ?: return@withoutReadObservation true) * a.unit)
+        }
+        val half = maxOf(s.size, leg.before.spec.size, s.slotMain.toFloat()) / 2f
+        p > -half && p < (if (s.vertical) v.size.height else v.size.width) + half
+    }
+
+    private fun shiftAt(key: String, t: Float): Offset? {
         var sum = Offset.Zero
         var known = false
         for (l in legs) {
@@ -227,12 +258,12 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
 
     private fun LayoutCoordinates.unit(): Float = (localToRoot(Offset(1f, 0f)) - localToRoot(Offset.Zero)).x.takeIf { it > 0.01f } ?: 1f
 
-    /** How far from the grid's leading edge [p] is, in its own px. */
-    private fun main(p: Offset, v: LayoutCoordinates, vertical: Boolean): Float {
+    /** How far from the grid's ([v]) leading edge a point is, in its own px. Where the grid is, is asked once: a big library asks this for every tile. */
+    private fun main(v: LayoutCoordinates, vertical: Boolean): (Offset) -> Float {
         val o = v.localToRoot(Offset.Zero)
         val u = v.unit()
-        val x = (p.x - o.x) / u
-        return if (vertical) (p.y - o.y) / u else if (rtl) v.size.width - x else x
+        val wide = v.size.width
+        return { p -> if (vertical) (p.y - o.y) / u else ((p.x - o.x) / u).let { x -> if (rtl) wide - x else x } }
     }
 
     /**
@@ -246,14 +277,15 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
         val v = view?.takeIf { it.isAttached } ?: return null
         val before = place(from) ?: return null
         val length = (if (to.vertical) v.size.height else v.size.width).toFloat()
+        val main = main(v, to.vertical)
         fun lineAt(slot: Int) = to.line(slot)
         // What stays put: the highlighted tile, or without one the first in view.
         val highlighted = on in to.keys.indices
-        val anchor = if (highlighted) on else from.keys.indices.firstOrNull { main(before.of(it), v, to.vertical) > from.lead }
+        val anchor = if (highlighted) on else from.keys.indices.firstOrNull { main(before.of(it)) > from.lead }
             ?.let { i -> to.index[from.keys[i]] } ?: 0
         val key = to.keys.getOrNull(anchor) ?: return null
         val was = if (gap != null && gap.first == key) before.of(gap.second) else before.of(key)
-        val middle = was?.let { main(it, v, to.vertical) } ?: (to.lead + to.slotMain / 2f)
+        val middle = was?.let(main) ?: (to.lead + to.slotMain / 2f)
         val start = when {
             to.row -> to.lead.toFloat()
             to.page > 0 -> to.lead + (lineAt(anchor) % to.page) * to.step.toFloat()
@@ -272,16 +304,25 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
         if (!moves) { stop(); return scroll }
         val was2 = now()
         val leg = ZoomLeg(before, if (gliding) clock else clock - HEAD, if (Buttons.repeat) ZoomSpring.HELD else 1f, boxes.values.filter { it.live && it.key !in from.index }.mapNotNull { b -> b.middle()?.let { b.key to it } }.toMap(), to.size,
-            if (!from.row) { _ -> 0f } else from.keys.indices.associateWith(aside).let { m -> { i -> m[i] ?: 0f } })
+            if (!from.row) { _ -> 0f } else from.keys.indices.associateWith(aside).let { m -> { i -> m[i] ?: 0f } }, if (from.row && to.row) aside else { _ -> 0f })
         leg.same = gap
+        if (!to.row && !from.row && (highlighted || !atStart)) leg.guess = { k ->
+            val slot = to.index[k]
+            val at = before.of(k)
+            if (slot == null || at == null) null
+            else main(at + (was2(k) ?: Offset.Zero) * before.unit) to start + (lineAt(slot) - lineAt(anchor)) * to.step + to.slotMain / 2f
+        }
         // Seen now, and past the edges once the grid is laid out: it reaches that far for as long as they glide.
         var a = 0f
         var b = 0f
         for (k in from.keys) {
             val slot = to.index[k] ?: continue
             if (isGapKey(k) || isCoveredKey(k)) continue
-            val p = main((before.of(k) ?: continue) + (was2(k) ?: Offset.Zero) * before.unit, v, to.vertical)
+            val at = before.of(k) ?: continue
             val half = from.slotMain * 0.75f
+            // Screens away it is not on this one, wherever it is on its way.
+            if (main(at).let { it < -length * 3f || it > length * 4f }) continue
+            val p = main(at + (was2(k) ?: Offset.Zero) * before.unit)
             if (p < -half || p > length + half) continue
             val s = start + (lineAt(slot) - lineAt(anchor)) * to.step
             val long = (to.spans[k]?.let { if (to.vertical) it.h else it.w } ?: 1) * to.step
@@ -297,6 +338,9 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
         over = a.coerceIn(0f, length * 1.5f).roundToInt() to b.coerceIn(0f, length * 1.5f).roundToInt()
         return scroll
     }
+
+    /** What it holds, for a note about a tile drawn at another size than it has ([SizeWatch]). */
+    fun words(key: String): String = (shift(key) ?: Offset.Zero).let { "gliding $gliding at %.2f, ${legs.size} ways, off by %.0f %.0f".format(java.util.Locale.ROOT, scale, it.x, it.y) }
 
     /** Where tiles are drawn now. */
     private fun now(): (String) -> Offset? = if (!gliding) { _ -> null } else { k -> shift(k) }
@@ -328,6 +372,9 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
             }
         } finally { if (legs.isEmpty()) { landing = true; stop() } }
     }
+
+    /** Waits until no tile is on its way. */
+    suspend fun atRest() { androidx.compose.runtime.snapshotFlow { gliding }.first { !it } }
 
     suspend fun land() { repeat(3) { withFrameNanos { } }; landing = false }
 

@@ -123,7 +123,7 @@ object IconGridStore {
     var config by mutableStateOf(IconGridConfig(version = GridTree.SHORTCUTS))
         private set
 
-    fun init(ctx: Context) {
+    @Synchronized fun init(ctx: Context) {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
@@ -140,6 +140,7 @@ object IconGridStore {
     }
 
     fun update(change: (IconGridConfig) -> IconGridConfig) {
+        Stores.app?.let(::init)
         val snapshot = synchronized(this) { keepHiddenPlaces(config, GridTree.migrate(change(config))).also { config = it } }
         if (Draft.on) return
         val d = dir ?: return

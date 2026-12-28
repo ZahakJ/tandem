@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.HomeTravel
+import io.github.zahakj.tandem.ui.setup.travels
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -145,7 +147,12 @@ object Orbit {
 }
 
 /** One orb: an icon grid tile ([GridCatalog] builds them, designs and pack art included), its group and one line about it. */
-private class Orb(val item: GridItem, val group: Int, val detail: String, val open: () -> Unit)
+private class Orb(val item: GridItem, val group: Int, private val line: (timed: Boolean) -> String, val open: () -> Unit) {
+    /** Read as it is now: the orbs are made once and a game played since then counts too. */
+    val detail: String get() = line(true)
+    /** The line without the hours played: the other screen says them while it tells of what is highlighted ([storyBelow]). */
+    val untimed: String get() = line(false)
+}
 
 /** The parts of the home off the orbit that can hold the highlight. */
 private enum class OrbitPart { Fan, Continue, Dock }
@@ -171,20 +178,20 @@ private fun buildOrbs(catalog: GridCatalog, groups: String): List<Orb> {
         }
         if (!wanted) return@mapNotNull null
         val item = catalog.item(key) ?: return@mapNotNull null
-        val detail = when (item.kind) {
-            TileKind.System -> {
+        val line: (Boolean) -> String = when (item.kind) {
+            TileKind.System -> { timed ->
                 val playing = item.games.count { it.meta.playStatus == GameStatus.Playing }
                 listOfNotNull(
                     Tx.p(R.plurals.home_orbit_games, item.games.size),
-                    if (playing > 0) Tx.p(R.plurals.home_orbit_playing, playing) else item.blurb.ifEmpty { null },
+                    if (playing > 0) Tx.p(R.plurals.home_orbit_playing, playing) else if (timed) systemPlayed(item.games).ifEmpty { null } else null,
                 ).joinParts()
             }
-            TileKind.Collection, TileKind.Genres -> item.detail
-            else -> item.blurb.ifEmpty { item.type }
+            TileKind.Collection, TileKind.Genres -> { _ -> item.detail }
+            else -> { _ -> item.blurb.ifEmpty { item.type } }
         }
         // A system opens as a page or a popup, as the other layouts open it (the icon grid's folder view lives in the grid).
         val open: () -> Unit = item.platformId?.takeIf { item.kind == TileKind.System }?.let { id -> { openFolder(Route.System(id)) } } ?: item.open
-        Orb(item, group, detail, open)
+        Orb(item, group, line, open)
     }
 }
 
@@ -428,7 +435,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
         val entry = remember { Animatable(1f) }
         val spotKey = spotOrb?.item?.key
         LaunchedEffect(spotKey) {
-            if (Motion.style == AnimationStyle.Off) entry.snapTo(1f)
+            if (Motion.style == AnimationStyle.Off || HomeTravel.on) entry.snapTo(1f)
             else { entry.snapTo(0f); entry.animateTo(1f, Motion.move()) }
         }
         val glowColor = spotOrb?.item?.color ?: Palette.Lavender
@@ -445,7 +452,16 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
                 val sides = Brush.horizontalGradient(
                     0f to deep.copy(alpha = 0.42f), 0.16f to Color.Transparent, 0.84f to Color.Transparent, 1f to deep.copy(alpha = 0.42f),
                 )
-                onDrawBehind { drawRect(fall); drawRect(sides) }
+                // It comes in under the top bar and goes on below the page (one screen's foot): no line where the page begins or ends.
+                val step = kotlin.math.ceil(3.dp.toPx())
+                val foot = 96.dp.toPx()
+                onDrawBehind {
+                    drawRect(fall)
+                    for (i in 0 until 24) drawRect(sides, Offset(0f, i * step), Size(size.width, step), alpha = (i + 1) / 25f)
+                    drawRect(sides, Offset(0f, 24 * step), Size(size.width, (size.height - 24 * step).coerceAtLeast(0f)))
+                    drawRect(deep.copy(alpha = 0.72f), Offset(0f, size.height), Size(size.width, foot))
+                    drawRect(sides, Offset(0f, size.height), Size(size.width, foot))
+                }
             },
         ) }
         // A soft light in the spotlit orb's colour behind the covers, fading in with them.
@@ -453,7 +469,12 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
             Modifier.fillMaxSize().graphicsLayer { alpha = 0.3f * entry.value; compositingStrategy = CompositingStrategy.ModulateAlpha }.drawWithCache {
                 val c = Offset(size.width / 2f, (fanTop + (floorY - fanTop) * 0.55f).toPx())
                 val brush = Brush.radialGradient(listOf(glowColor, glowColor.copy(alpha = 0.3f), Color.Transparent), center = c, radius = cardH.toPx() * 1.6f)
-                onDrawBehind { drawRect(brush) }
+                // It reaches past the page's top: there it comes in softly too, on whole pixels.
+                val step = kotlin.math.ceil(3.dp.toPx())
+                onDrawBehind {
+                    for (i in 0 until 24) { val k = (i + 1) / 25f; drawRect(brush, Offset(0f, i * step), Size(size.width, step), alpha = k * k * (3f - 2f * k)) }
+                    drawRect(brush, Offset(0f, 24 * step), Size(size.width, (size.height - 24 * step).coerceAtLeast(0f)))
+                }
             },
         )
 
@@ -746,7 +767,8 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
     val ctx = LocalContext.current
     val sel = Selection.current
     val orb = st.orbs.firstOrNull { it.item.key == st.spot } ?: st.front ?: return
-    val off = !st.focused
+    // Nothing on the home is highlighted while the first setup stands over it: the orb in front is named.
+    val off = !st.focused && !io.github.zahakj.tandem.ui.setup.Setup.open
     val running = off && part != OrbitPart.Dock && sel is Selected.GameItem && runningOf(sel.game) != null
     val caption = when {
         off && part == OrbitPart.Continue && sel is Selected.GameItem ->
@@ -760,7 +782,7 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
                 if (sel.pkg == Dock.ALL_APPS) Tx.s(R.string.home_orbit_all_apps) else remember(sel.pkg) { RunningGames.appLabel(ctx, sel.pkg) },
                 Tx.s(R.string.home_orbit_app), Palette.Sky,
             )
-        else -> Caption(orb.item.title, orb.detail, orb.item.color)
+        else -> Caption(orb.item.title, if (storyBelow) orb.untimed else orb.detail, orb.item.color)
     }
     val shown = animateFloatAsState(if (off && part == OrbitPart.Dock) 0f else 1f, Motion.soft(), label = "orbit-caption-shown")
     val deep = Palette.NightDeep
@@ -864,7 +886,9 @@ private fun SpotFan(
         // A cover fades in once its picture has arrived: an empty card in the row (only its surface) is a grey slab.
         val box = remember(game?.key, game?.meta?.box, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { Libraries.of(it)?.box(it) } }
         val ready = remember(card.key, box) { mutableStateOf(box == null) }
-        val shown = animateFloatAsState(if (ready.value) 1f else 0f, Motion.fade(180), label = "cover-shown")
+        // As layouts are tried the covers travel in: they are there at once.
+        val shown = animateFloatAsState(if (ready.value) 1f else 0f, if (HomeTravel.on) snap() else Motion.fade(180), label = "cover-shown")
+        if (HomeTravel.watching && !ready.value) HomeTravel.Awaited()
         // A cover in the shape the player chose (CoverShape) stands in it, on the same floor.
         val own = game?.let { CoverArts.chosen(ctx, it) }
         val stand = own?.within(cardW, cardH) ?: DpSize(cardW, cardH)
@@ -898,7 +922,7 @@ private fun SpotFan(
             },
             onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
-            if (game != null) { GameCover(game, cardW, only = own) { ready.value = true }; PcGameMark(game) }
+            if (game != null) { Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameCover(game, cardW, only = own) { ready.value = true } }; PcGameMark(game) }
             else if (pkg != null) Column(
                 Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(Palette.Card, Palette.Sky, 0.2f), Palette.Card))).padding(8.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -951,8 +975,8 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
     val w = cardW * Fan.CONTINUE
     val mint = Palette.Mint
     Column(Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(w).studioAnchor("hero"), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Wider than its card on one low screen: it runs on past the card's outer side, never cut.
-        Row(Modifier.padding(bottom = 8.dp).then(if (ScreenRoles.oneScreen) Modifier.wrapContentWidth(Alignment.End, unbounded = true) else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        // Wider than its card on one low screen: it stands over the middle of it, past both sides, never cut.
+        Row(Modifier.padding(bottom = 8.dp).then(if (ScreenRoles.oneScreen) Modifier.wrapContentWidth(Alignment.CenterHorizontally, unbounded = true) else Modifier), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(Glyph.Play, Palette.readable(mint), Modifier.size(11.dp))
             Spacer(Modifier.width(5.dp))
             Text(
@@ -971,7 +995,7 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
             // The card keeps the highlight while its game changes (the running one closed, another found running) and
             // onFocus only runs when the highlight arrives: say the new game, so the caption and Y act on it.
             LaunchedEffect(focused, game.key) { if (focused) Selection.current = Selected.GameItem(game) }
-            GameBoxArt(game, w, only = own)
+            Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameBoxArt(game, w, only = own) }
             Box(Modifier.fillMaxSize().coverGlass { 0f })
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(7.dp).size(26.dp).clip(CircleShape).background(mint),
@@ -1035,7 +1059,7 @@ private fun OrbitDock(
                     Text(
                         if (pkg == Dock.ALL_APPS) Tx.s(R.string.home_orbit_all_apps) else remember(pkg) { RunningGames.appLabel(ctx, pkg) },
                         Modifier.offset(y = (-36).dp).wrapContentSize(unbounded = true)
-                            .clip(RoundedCornerShape(50)).background(Palette.CardHigh.copy(alpha = 0.94f)).padding(horizontal = 12.dp, vertical = 4.dp),
+                            .clip(MarkShape).background(Palette.CardHigh.copy(alpha = 0.94f)).padding(horizontal = 12.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false,
                     )
                 }
@@ -1055,7 +1079,7 @@ private fun OrbitDock(
 /** Orbit's rows in Home & layout › Home screen (shown while Orbit is the layout). */
 @Composable
 fun orbitSettings(): SettingSection {
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     return SettingSection(Tx.s(R.string.home_orbit_settings), en = "Orbit",
         rows = listOf(
             choice(

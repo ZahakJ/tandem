@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.data
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -64,83 +63,91 @@ class PlayNextTimeTest {
         g("Pocket Stacks", "gb", "Puzzle"), g("Kite Rally", "n64", "Racing"), g("Iron Vale", "ps2", "RPG"),
     )
 
-    private val libraries = mapOf("mixed" to mixed, "few sittings" to fewSittings, "no details" to bare, "small" to small)
+    /** The four that matter most: three games, nothing played, no length known anywhere, and a big one. */
+    private val three = listOf(g("Amber Crown", "snes", "RPG"), g("Pocket Stacks", "gb", "Puzzle"), g("Kite Rally", "n64", "Racing"))
+    private val unplayed = shelf(40)
+    private val noLengths = listOf(g("Amber Crown", "snes", "RPG", 2 * hour, 1, ago = 1), g("Kite Rally", "n64", "Racing", 1 * hour, 2, ago = 4)) + shelf(30).map { p -> PlayGame(p.game.copy(ttbMain = 0)) }
+    private val big = (0 until 5).flatMap { n -> mixed.map { p -> PlayGame(p.game.copy(key = p.game.key + " " + n, lastPlayed = if (p.game.lastPlayed > 0) p.game.lastPlayed - n * 3 * day else 0), p.plays) } } + shelf(3000)
 
-    private fun line(games: List<PlayGame>, span: PlaySpan, kind: PlayKind? = null) = PlayNext.ideas(games, now, zone, span, kind).ideas
+    private val libraries = mapOf("mixed" to mixed, "few sittings" to fewSittings, "no details" to bare, "small" to small, "three" to three, "nothing played" to unplayed, "no lengths" to noLengths, "big" to big)
 
-    private fun leads(games: List<PlayGame>) = PlaySpan.entries.map { line(games, it).first().key }
+    private fun board(games: List<PlayGame>, lengths: PlayLengths = PlayLengths.Evening, list: List<String> = emptyList()) = PlayNext.board(games, now, zone, lengths, list = list)
 
-    /** For reading: what each time gives, in the test's output. */
+    /** For reading: what each length gives, in the test's output. */
     @Test fun table() {
-        for ((name, games) in libraries) for (span in PlaySpan.entries)
-            println("TABLE | $name (${games.size}) | ${span.id} | ${line(games, span).take(3).joinToString(" | ") { "${it.key} [${it.kind.id}${if (it.fits) ", fits" else ""}] ${it.says}" }}")
-    }
-
-    @Test fun everyTimeLeadsWithAGameOfItsOwn() {
-        for ((name, games) in libraries) assertEquals("$name: ${leads(games)}", 4, leads(games).toSet().size)
-    }
-
-    @Test fun theGamePlayedLastLeadsOneOfThemAtMost() {
-        for ((name, games) in libraries) assertTrue("$name: ${leads(games)}", leads(games).count { it == "Amber Crown" } <= 1)
-    }
-
-    @Test fun allEveningIsNotTheSameAsNoChoice() {
-        for ((name, games) in libraries) assertFalse(name, line(games, PlaySpan.Evening) == line(games, PlaySpan.Any))
-    }
-
-    @Test fun theKindOfGameSuitsTheTime() {
-        val games = fewSittings.associateBy { it.game.key }
-        fun buckets(span: PlaySpan) = line(fewSittings, span).take(3).map { it.key to games.getValue(it.key).game.buckets }
-        val long = setOf("rpg", "strategy", "visualnovel")
-        val quick = setOf("puzzle", "shooter", "fighting", "racing", "sports")
-        assertTrue("${buckets(PlaySpan.Short)}", buckets(PlaySpan.Short).none { (_, b) -> b.any { it in long } })
-        // A short kind of game only where its own length is known to fill the evening.
-        assertTrue("${buckets(PlaySpan.Evening)}", buckets(PlaySpan.Evening).none { (key, b) -> b.any { it in quick } && games.getValue(key).game.ttbMain < 2 * hour })
-    }
-
-    @Test fun provenSittingsGoBeforeKinds() {
-        assertEquals("Pocket Stacks", line(mixed, PlaySpan.Short).first().key)
-        assertEquals("Kite Rally", line(mixed, PlaySpan.Hours).first().key)
-        assertEquals("Iron Vale", line(mixed, PlaySpan.Evening).first().key)
-    }
-
-    @Test fun aGameShownForAnotherTimeGoesDown() {
-        val was = line(mixed, PlaySpan.Short)
-        val seen = PlayNext.ideas(mixed, now, zone, PlaySpan.Short, shown = setOf(was[0].key, was[1].key)).ideas
-        assertFalse(seen.first().key in setOf(was[0].key, was[1].key))
-        // With nothing else there it still comes up.
-        val one = listOf(g("Pocket Stacks", "gb", "Puzzle"))
-        for (span in PlaySpan.entries) assertEquals("Pocket Stacks", PlayNext.ideas(one, now, zone, span, shown = setOf("Pocket Stacks")).ideas.single().key)
-    }
-
-    @Test fun eachKindHasALineOfItsOwnForEachTimeToo() {
-        for (kind in PlayKind.entries) assertEquals("$kind", 4, PlaySpan.entries.map { line(mixed, it, kind).first().key }.toSet().size)
-    }
-
-    @Test fun aGuessFromTheKindOfGameIsNeverSaid() {
-        for (games in libraries.values) {
-            val by = games.associateBy { it.game.key }
-            for (span in PlaySpan.entries) for (i in line(games, span)) {
-                val p = by.getValue(i.key)
-                assertEquals(i.key, i.fits, PlayNext.fits(p.sitting, span))
-                for (s in i.says) when (s) {
-                    is PlaySay.Sittings -> assertEquals(p.sitting, s.seconds)
-                    is PlaySay.Whole -> assertEquals(p.game.ttbMain, s.seconds)
-                    is PlaySay.Left -> assertEquals(p.game.ttbMain - p.game.playSeconds, s.seconds.toLong())
-                    else -> Unit
-                }
-            }
+        for ((name, games) in libraries) for (l in PlayLengths.entries) board(games, l).let { b ->
+            for (s in b.spans) println("$name | ${s.id}: " + b.line(s).joinToString { "${it.key} (${it.fit(s)})" }.ifEmpty { "${b.note(s)}" })
         }
     }
 
-    @Test fun whatIsLeftOfAStoryCounts() {
-        val soon = g("Soon Done", "psx", "Adventure", 5 * hour, 2, ago = 30, ttb = 6 * hour + 30 * min)
-        val long = g("Long Way", "psx", "Adventure", 5 * hour, 2, ago = 30, ttb = 40 * hour)
-        assertTrue(PlayNext.suits(soon, (90 * min).toInt(), PlaySpan.Hours) > PlayNext.suits(long, (35 * hour).toInt(), PlaySpan.Hours))
-        assertTrue(PlayNext.suits(long, (35 * hour).toInt(), PlaySpan.Evening) > PlayNext.suits(soon, (90 * min).toInt(), PlaySpan.Evening))
+    /** The whole point: another length is another game, in every library with as many games as there are lengths. */
+    @Test fun everyLengthHasAGameOfItsOwn() {
+        for ((name, games) in libraries) for (l in PlayLengths.entries) {
+            val b = board(games, l)
+            val leads = b.spans.mapNotNull { b.lead(it)?.key }
+            assertEquals("$name ${l.id}: $leads", leads.size, leads.toSet().size)
+            assertEquals("$name ${l.id}: $leads", 3, leads.size)
+        }
     }
 
-    @Test fun theSameLibraryGivesTheSameLineInAnyOrder() {
-        for (span in PlaySpan.entries) assertEquals(line(mixed, span), line(mixed.reversed(), span))
+    /** Not only the first: no game is in two lines, so going along one never shows what another length has. */
+    @Test fun noGameIsInTwoLines() {
+        for ((name, games) in libraries) for (l in PlayLengths.entries) board(games, l).let { b ->
+            val all = b.spans.flatMap { b.line(it) }.map { it.key }
+            assertEquals(name, all.size, all.toSet().size)
+        }
+    }
+
+    @Test fun twoGamesLeaveOneLengthSayingSo() {
+        val b = board(three.take(2))
+        assertEquals(2, b.spans.count { b.lead(it) != null })
+        assertEquals(PlayNote.NoMore, b.spans.single { b.lead(it) == null }.let(b::note))
+    }
+
+    /** Proof goes before a guess: the game with sittings of twenty minutes leads that length, whatever its kind. */
+    @Test fun provenSittingsGoBeforeKinds() {
+        val b = board(mixed)
+        assertEquals("Pocket Stacks", b.lead(PlaySpan.Short)!!.key)
+        assertEquals(PlayFit.Yes, b.lead(PlaySpan.Short)!!.fit(PlaySpan.Short))
+        assertEquals(PlayFit.Yes, b.lead(PlaySpan.Evening)!!.fit(PlaySpan.Evening))
+        for (s in b.spans) assertTrue(b.line(s).none { it.fit(s) == PlayFit.No })
+    }
+
+    /** With nothing proven, the kind of game goes by the length: puzzles for minutes, role playing for the evening. */
+    @Test fun theKindOfGameSuitsTheTime() {
+        val games = fewSittings.associateBy { it.game.key }
+        val b = board(fewSittings)
+        fun kinds(s: PlaySpan) = b.line(s).map { games.getValue(it.key).game }
+        assertTrue(kinds(PlaySpan.Short).toString(), kinds(PlaySpan.Short).none { w -> w.genres.any { it == "RPG" || it == "Role Playing Game" } })
+        assertTrue(kinds(PlaySpan.Evening).toString(), kinds(PlaySpan.Evening).none { w -> w.genres.any { it == "Puzzle" || it == "Shoot 'em up" } })
+    }
+
+    /** What is only a guess is never claimed: neither a fit nor a length. */
+    @Test fun aGuessIsNeverSaid() {
+        for (games in listOf(three, bare, noLengths)) for (l in PlayLengths.entries) board(games, l).let { b ->
+            for (i in b.spans.flatMap { b.line(it) } + b.any) {
+                assertTrue(i.key, i.fits.isEmpty() && i.misses.isEmpty() && !i.known)
+                assertTrue(i.key, i.says.none { it is PlaySay.Sittings || it is PlaySay.Left || it is PlaySay.Whole })
+            }
+            assertTrue(b.learning)
+        }
+    }
+
+    /** Your list takes its games out of the ideas, and the lengths still differ. */
+    @Test fun yourListLeavesTheLengthsApart() {
+        val list = listOf("Pocket Stacks", "Amber Crown")
+        val b = board(mixed, list = list)
+        val leads = b.spans.map { b.lead(it)!!.key }
+        assertEquals(3, leads.toSet().size)
+        assertTrue(leads.none { it in list })
+    }
+
+    @Test fun theSameLibraryGivesTheSameBoardInAnyOrder() {
+        for ((_, games) in libraries) {
+            val a = board(games)
+            val b = board(games.shuffled(java.util.Random(7)))
+            assertEquals(a.lines, b.lines)
+            assertEquals(a.any, b.any)
+        }
     }
 }

@@ -191,6 +191,108 @@ class LookFileTest {
         assertTrue(old.barHidden.isEmpty() && old.zoomHint && old.cornerButtons && old.gameCounts == "smart")
     }
 
+    private val toolsOf = ToolsState(mapOf(
+        "playNext" to ToolLook("tandem/list", mapOf("reasons" to "off", "from" to "fresh", "SECRET-CHOICE" to "SECRET-VALUE")),
+        "SECRET-TOOL" to ToolLook("SECRET-LAYOUT"),
+    ))
+
+    private fun withTools(tools: ToolsState?): ByteArray = ByteArrayOutputStream().also { LookFile.write(it, LookManifest(name = "Mint"), """{"name":"Mint"}""", emptyMap(), tools) }.toByteArray()
+
+    private fun reading(toolsJson: String, name: String = LookFile.TOOLS): LookFile.Unpacked {
+        val out = ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { z ->
+            for ((n, t) in unzip(withTools(null)) + (name to toolsJson)) { z.putNextEntry(java.util.zip.ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() }
+        }
+        return LookFile.read(ByteArrayInputStream(out.toByteArray()), java.nio.file.Files.createTempDirectory("look").toFile())
+    }
+
+    /** The tools' layouts travel; what they show, and where ideas come from, never do. */
+    @Test fun toolLayoutsHoldOnlyAllowListedKeys() {
+        val files = unzip(withTools(toolsOf))
+        val o = Json.parseToJsonElement(files.getValue(LookFile.TOOLS)) as JsonObject
+        assertEquals(setOf("format", "version", "playNext", "journal", "trophies", "stats"), o.keys)
+        // The day a week starts is the handheld's own.
+        assertEquals(setOf("layout", "opensOn", "before"), (o.getValue("stats") as JsonObject).keys)
+        assertEquals(setOf("layout", "lengths", "reasons"), (o.getValue("playNext") as JsonObject).keys)
+        // Not the day its weeks start on: that stays on the handheld.
+        assertEquals(setOf("layout", "dayShows", "noteMarks"), (o.getValue("journal") as JsonObject).keys)
+        assertEquals("whose trophies are Tandem's, and which are hidden, is nobody else's", setOf("layout", "shelvesBy"), (o.getValue("trophies") as JsonObject).keys)
+        assertFalse(files.values.any { it.contains("SECRET") || it.contains("fresh") })
+        assertTrue(files.getValue(LookFile.MANIFEST).contains("\"tools\""))
+    }
+
+    /** What a stranger's file says and this version doesn't know is named on its card: on one line, the way it is read. */
+    @Test fun unknownToolLayoutsAreNamedInPlainText() {
+        val left = reading("""{"format":"tandem-tools","version":1,"playNext":{"layout":"tandem/spi\u202Eral\nnew"}}""").tools!!.leftOut
+        assertEquals(listOf(ToolsJson.LeftOut("playNext.layout", "tandem/spiralnew")), left)
+    }
+
+    /** A look made on one screen says nothing of a bottom screen, so where there are two it stays as it is. */
+    @Test fun aLookFromOneScreenLeavesTheBottomScreenAlone() {
+        val made = SharedLook(wallTop = "theme", wallBottom = "theme", bottomMode = "clock", homeLayout = "orbit").ofOneScreen()
+        assertEquals(SharedLook(wallTop = "theme", homeLayout = "orbit"), made)
+        assertFalse(made.hasBottomScreen)
+        assertTrue(SharedLook(bottomMode = "art").hasBottomScreen && SharedLook(wallBottom = "hero").hasBottomScreen)
+        assertEquals("hero", made.applyTo(Look(wallBottom = "hero")).wallBottom)
+    }
+
+    /** With nothing chosen there is no file of them, so a Tandem from before them opens the look too. */
+    @Test fun defaultToolLayoutsMakeNoFile() {
+        for (t in listOf(null, ToolsState(), ToolsState(mapOf("playNext" to ToolLook(null, mapOf("from" to "fresh")))))) {
+            val files = unzip(withTools(t))
+            assertEquals(setOf(LookFile.MANIFEST, LookFile.THEME), files.keys)
+            assertFalse(files.getValue(LookFile.MANIFEST).contains("holds"))
+        }
+    }
+
+    @Test fun toolLayoutsRoundTripAndLeaveMyOwnChoices() {
+        val back = LookFile.read(ByteArrayInputStream(withTools(toolsOf)), java.nio.file.Files.createTempDirectory("look").toFile())
+        assertEquals(listOf(LookManifest.TOOLS), back.manifest.holds)
+        val p = ToolPlans.PlayNext
+        val mine = ToolsState(mapOf("playNext" to ToolLook(null, mapOf("from" to "started", "lengths" to "short"))))
+        val worn = mine.wear(back.tools!!.state).of(p)
+        assertEquals("tandem/list", worn.layout(p))
+        assertEquals(listOf("evening", "off", "started"), p.choices.map { worn.value(p, it.id) })
+        assertTrue(back.tools!!.leftOut.isEmpty())
+        assertEquals("a look without them changes nothing", mine, mine.wear(ToolsState()))
+    }
+
+    /** 0.16 refuses a look with a name it doesn't know, but skips one that starts with a dot. */
+    @Test fun anOlderTandemOpensALookWithToolLayouts() {
+        val known = setOf("look.json", "theme.json")
+        val names = unzip(withTools(toolsOf)).keys
+        assertTrue(names.contains(".tools.json"))
+        assertTrue("$names", names.all { it in known || it.substringAfterLast('/').startsWith(".") })
+    }
+
+    @Test fun toolLayoutsAreReadWithAndWithoutTheDot() {
+        for (name in listOf(".tools.json", "tools.json")) {
+            val r = reading("""{"format":"tandem-tools","playNext":{"layout":"tandem/list"}}""", name)
+            assertEquals(name, "tandem/list", r.tools!!.state.of(ToolPlans.PlayNext).layout(ToolPlans.PlayNext))
+            assertEquals(listOf(LookManifest.TOOLS), r.manifest.holds)
+            assertTrue(r.file(LookFile.TOOLS).isFile && !r.file(LookFile.TOOLS_PLAIN).exists())
+        }
+    }
+
+    @Test fun unknownToolLayoutsAreTheDefaultAndSaid() {
+        val r = reading("""{"format":"tandem-tools","version":3,"playNext":{"layout":"tandem/spiral","reasons":false,"from":"fresh","notes":"mine"},"diary":{"layout":"tandem/x"}}""")
+        val p = ToolPlans.PlayNext
+        val look = r.tools!!.state.of(p)
+        assertEquals("tandem/windows", look.layout(p))
+        assertEquals("off", look.value(p, "reasons"))
+        assertEquals("all", look.value(p, "from"))
+        assertEquals(listOf("playNext.layout", "playNext.from", "playNext.notes", "diary"), r.tools!!.leftOut.map { it.at })
+        val kept = r.file(LookFile.TOOLS).readText()
+        assertFalse("what is installed is what was checked: $kept", kept.contains("spiral") || kept.contains("diary") || kept.contains("mine"))
+    }
+
+    @Test fun brokenOrHugeToolLayoutsAreRefused() {
+        for ((text, why) in listOf("{" to LookProblem.BadJson, """{"format":"other"}""" to LookProblem.BadJson, " ".repeat(LookFile.MAX_JSON.toInt() + 1) to LookProblem.TooBig)) {
+            val e = runCatching { reading(text) }.exceptionOrNull()
+            assertEquals(why, (e as LookFileException).problem)
+        }
+    }
+
     @Test fun wallpaperPathsNeverTravel() {
         val l = SharedLook(wallTop = "file:/storage/emulated/0/x.jpg", wallBottom = "../x").sanitized()
         assertEquals(null, l.wallTop)

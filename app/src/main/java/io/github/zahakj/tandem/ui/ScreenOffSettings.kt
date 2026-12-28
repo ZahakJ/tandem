@@ -15,7 +15,7 @@ import io.github.zahakj.tandem.data.HomeStore
 @Composable
 fun screenOffSettings(): SettingSection {
     val s = HomeStore.settings
-    return SettingSection(Tx.s(R.string.screens_off_group), en = "Screen off", rows = listOf(
+    return SettingSection(Tx.s(R.string.screens_off_group), en = "Screen off", rows = listOfNotNull(
         choice(
             Tx.s(R.string.screens_off_while_playing), Glyph.Screens, Palette.Lavender, Tx.s(R.string.screens_off_while_playing_help),
             GameCompanion.choices, s.companion ?: GameCompanion.ART,
@@ -29,6 +29,7 @@ fun screenOffSettings(): SettingSection {
         ) { mode -> HomeStore.updateSettings { it.copy(companion = mode.takeIf { m -> m != GameCompanion.ART }) } }
             .copy(keywords = "screen off dark black oled battery companion game art leave to emulator bottom screen while playing dim"),
         // The companion's app row (CompanionShelf.kt): the same choice as Y on the row.
+        inGameRow().takeIf { !ScreenRoles.oneScreen },
         companionAppsRow(),
         choice(
             Tx.s(R.string.screens_off_after), Glyph.Clock, Palette.Lavender, Tx.s(R.string.screens_off_after_help),

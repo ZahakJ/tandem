@@ -48,18 +48,18 @@ This is where you pick each system's emulator, turn systems on or off and add fo
 
 **Settings › Library & art › Systems and emulators** shows every system Tandem knows as a grid of tiles, each with the system's picture (your icon pack's, as on the home screen, or Tandem's drawing of the device), its name and how many games it has, with the app icon of the emulator that plays it beside the count. Its corner says **No emulator**, **Off** or **Bottom** when that applies.
 
-- **Tabs.** Three tabs at the top sort them, each with a count: **In your library** (systems with games), **Turned off**, and **More systems** (none of their games found yet; add a folder to start). <kbd>L1</kbd> / <kbd>R1</kbd> move between the tabs.
+- **Tabs.** Three tabs at the top sort them: **In your library** (systems with games), **Turned off**, and **More systems** (none of their games found yet; add a folder to start). <kbd>L1</kbd> / <kbd>R1</kbd> move between the tabs.
 - **Order.** Systems with the most games come first; ones with as many go by maker, so a maker's systems sit together.
 - **Search.** <kbd>X</kbd> (or the search field) searches by name, short name or maker: "sega", "gba", "Sony".
 
-![Systems and emulators: a search field and the In your library, Turned off and More systems tabs with their counts above the system tiles (Super Nintendo, Nintendo Switch, Game Boy Advance and PlayStation 2), each with its picture, name and game count, then its emulator's icon or a No emulator mark.](../../site/assets/screenshots/guide/systems-emulators.webp "Systems and emulators")
+![Systems and emulators: a search field and the In your library, Turned off and More systems tabs above the system tiles (Super Nintendo, Nintendo Switch, Game Boy Advance and PlayStation 2), each with its picture, name and game count, then its emulator's icon or a No emulator mark.](../../site/assets/screenshots/guide/systems-emulators.webp "Systems and emulators")
 
 <kbd>A</kbd> on a system opens its page, with its picture over its hero art:
 
 | Part | What it does |
 | --- | --- |
 | Show in library | A switch: on (the default) or off. A system turned off disappears from the library, games and all, and waits under **Turned off** until you turn it back on |
-| Emulators | Every emulator that can run the system, as cards with their app icons, installed ones first: **Default** (ticked) on the one in use, **Installed** on another one (<kbd>A</kbd> makes it the default), **Get it** on one that isn't installed (opens Obtainium for a GitHub release when you have it, else the Play Store) |
+| Emulators | Every emulator that can run the system, as cards with their app icons, installed ones first: **Default** (ticked) on the one in use, **Installed** on another one (<kbd>A</kbd> makes it the default), **Get it** on one that isn't installed (Tandem downloads it from its maker). One that is only in a shop shows up once you have installed it |
 | Start games on | **Top screen** (the default) or **Bottom screen**, two cards with a little drawing of the screens, for this system's games. A game's own **Start on** (<kbd>Y</kbd> › **Edit** › **Play**) wins |
 | Bottom screen while playing | What the bottom screen shows while this system's games play, one card per choice: Game art, Tandem companion, Screen off, Leave to emulator (and the Deck for PC games). Follows **Settings › Two screens › While playing** until you choose; 3DS and DS default to Leave to emulator |
 | Folders | The system's folders that are there as cards: **Built in** for the usual names, **Added** on one you added (<kbd>A</kbd> takes it out, with Undo). The usual names that aren't there yet share one **Also looks in** card |
@@ -69,26 +69,26 @@ This is where you pick each system's emulator, turn systems on or off and add fo
 
 A game can still use another emulator than its system's: <kbd>Y</kbd> on it › **Edit** › **Play** › **Emulator**.
 
-![The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row: WatermelonDS first, ticked as the default, two RetroArch cores marked Installed, and melonDS and DraStic with Get it.](../../site/assets/screenshots/guide/system-page.webp "A system's page")
+![The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row: WatermelonDS first, ticked as the default, two RetroArch cores marked Installed, and melonDS with Get it.](../../site/assets/screenshots/guide/system-page.webp "A system's page")
 
 ## Get emulators
 
 **Settings › Library & art › Get emulators** suggests an emulator for each of your systems that has none, and the first setup asks the same. A game that nothing can play leads straight to its system here.
 
-![Get emulators: a card for each system, with the emulator suggested for it and a tick, above the Get button.](../../site/assets/screenshots/guide/get-emulators.webp "Get emulators")
+![Get emulators: a row for each system with the emulator suggested for it and its size, RetroArch for five systems at once, and under them Get 9 emulators · 503 MB.](../../site/assets/screenshots/guide/get-emulators.webp "Get emulators")
 
-1. **Choose.** Each card is one emulator and the systems it is for. <kbd>A</kbd> on it shows the others, each with a line on what it is good for, or **Don't get one**. One that may be too heavy for this handheld says so and isn't ticked.
-2. **Look at the list.** **Get** asks each maker for the newest finished version and shows it with its size and where it comes from. Nothing is downloaded yet. <kbd>A</kbd> on a card leaves it out.
+1. **Choose.** Each row is a system and the emulator it would get. ◀ / ▶ change it, and <kbd>A</kbd> lists them all with their sizes. A line under the list says what each is good for. **None** leaves the system as it is, and is chosen already where the emulator may be too heavy for this handheld.
+2. **Look at the list.** **Get** asks each maker for the newest finished version and shows it with its size and where it comes from. Nothing is downloaded yet. <kbd>A</kbd> on a row leaves it out.
 3. **Download.** They come one after another, with **Pause** and **Resume**, and you can go on with something else. One that fails doesn't stop the others.
 4. **Install.** Android asks you about each one. The first time, it also asks whether Tandem may install apps.
 
 Afterwards the system plays in its new emulator, unless you had chosen one yourself.
 
-- **Where they come from.** Only from their makers: their releases on GitHub, RetroArch's own server, or the Play Store. Some open in the Play Store, and the button says how many. With Obtainium installed, **Use Obtainium** hands it the ones on GitHub, and it keeps them updated.
+- **Where they come from.** Straight from their makers: their releases on GitHub or their own website. Tandem downloads them itself and never sends you to a shop.
 - **What is checked.** Every file must be whole and signed by its maker. One that isn't is deleted, and Tandem says why.
 - **Mobile data.** Downloads wait for Wi-Fi unless you choose **Use mobile data**. In private mode nothing is downloaded.
-- **What you have stays.** An emulator that is installed is never replaced, and Tandem keeps no file after installing.
-- **RetroArch** loads its cores itself: open **Main Menu › Online Updater › Core Downloader**. Tandem names the ones your systems need.
+- **What you have stays.** When a game doesn't open, **Update** gets the newer version of its emulator, if the one you have is signed by its maker. One from a shop has another signature: Tandem leaves it alone, and it updates where it came from. Tandem keeps no file after installing.
+- **RetroArch** needs a core for each system. Tandem names the ones yours need, with a button that opens RetroArch. There, choose **Load Core**, then **Download a Core**, then each of those names.
 
 Emulators may ask for files from your own console. Tandem doesn't provide any.
 
@@ -187,7 +187,7 @@ Each entry in `players` describes how to start one emulator.
 | `data`, `type` | No | Templates for the intent's data and MIME type, for players that want something other than the game file (`gamenative://run?appid={file.id}`, say). |
 | `categories` | No | Intent categories to add. |
 | `byExtension` | No | Changes for one kind of file: an object per extension (or `dir` for games that are folders) with its own `action`, `game`, `data` or `extras`. GameNative uses it to send `game_source` by extension. |
-| `store` | No | Where to get the emulator. A GitHub releases page opens in Obtainium when it is installed; without it, the Play Store. `none` when there is nowhere to send you. |
+| `store` | No | The emulator's web page. For an emulator you add, or an address you change, **Get it** opens it when Tandem can't download that emulator itself. |
 | `note` | No | A remark for people editing the file; Tandem ignores it. |
 
 > [!TIP]
@@ -213,7 +213,7 @@ The `game` field takes one of these forms:
 <details>
 <summary>Why content links need a picked games folder</summary>
 
-A content link points into the games folder you picked (on first launch, or in **Settings › Library & art › Game folders**), and Tandem grants the emulator access to that one file. That is why the second setup step matters for emulators that use `data` or `extra-uri`.
+A content link points into the games folder you picked (on first launch, or in **Settings › Library & art › Game folders**), and Tandem grants the emulator access to that one file. That is why choosing the folder in the setup matters for emulators that use `data` or `extra-uri`.
 
 </details>
 

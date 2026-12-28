@@ -313,7 +313,7 @@ fun SteamAchievementsPopup() {
                     items(list, key = { it.id }) { a -> SteamAchievementRow(a, Modifier.takesFocus(SteamUi.ROUTE, a.id, a.id == target)) }
                 }
             }
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ButtonHint("A", Tx.s(R.string.accounts_steam_details), Palette.Mint)
                 ButtonHint("X", Tx.s(R.string.accounts_steam_look_again), SteamColor)
                 ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)

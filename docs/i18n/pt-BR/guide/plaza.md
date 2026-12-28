@@ -26,7 +26,7 @@ esbarrar, tanto um celular quanto um portátil.
 
 ## Eu: o seu Duo
 
-![O Eu na aba Cabeça: o seu Duo à esquerda num palquinho iluminado ao entardecer e, à direita, fileiras do mesmo Duo com cada formato de cabeça, cor de carcaça, moldura da tela e acabamento.](../../site/assets/screenshots/guide/me-editor.webp "Eu, na aba Cabeça")
+![O Eu na aba Cabeça: o seu Duo à esquerda num palquinho iluminado ao entardecer e, à direita, fileiras do mesmo Duo com cada formato de cabeça, cor de carcaça, moldura da tela e acabamento.](../../../../site/assets/screenshots/guide/me-editor.webp "Eu, na aba Cabeça")
 
 Na Plaza todo mundo é um **Duo**, os bonequinhos do próprio Tandem, feitos como o seu portátil e o ícone do Tandem:
 duas telas arredondadas, uma **cabeça** e um **corpo**, unidas por uma dobradiça. No rosto de vidro escuro da cabeça
@@ -85,8 +85,8 @@ Jogos ocultos nunca vão no cartão, mesmo que você tenha escolhido um como fav
 
 ## A Plaza
 
-![A Plaza ao entardecer: um píer redondo flutuando acima de um mar de nuvens, torres de nuvens e ilhotas flutuando no horizonte, a torre do Farol no meio com as duas telas do Pip como lanterna, varais de luzes dos postes até a torre, Duos espalhados com o reflexo no piso, uma constelação no céu, o cartão do Duo destacado e uma fileira de fichas com nomes embaixo.](../../site/assets/screenshots/guide/plaza.webp "A Plaza")
-![A tela inferior na Plaza: a vista da beirada do píer até as nuvens lá embaixo, com o Duo destacado numa plataforma flutuante, a saudação, o nome, o jogo favorito e quantas vezes vocês se esbarraram.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
+![A Plaza ao entardecer: um píer redondo flutuando acima de um mar de nuvens, torres de nuvens e ilhotas flutuando no horizonte, a torre do Farol no meio com as duas telas do Pip como lanterna, varais de luzes dos postes até a torre, Duos espalhados com o reflexo no piso, uma constelação no céu, o cartão do Duo destacado e uma fileira de fichas com nomes embaixo.](../../../../site/assets/screenshots/guide/plaza.webp "A Plaza")
+![A tela inferior na Plaza: a vista da beirada do píer até as nuvens lá embaixo, com o Duo destacado numa plataforma flutuante, a saudação, o nome, o jogo favorito e quantas vezes vocês se esbarraram.](../../../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
 
 Todos em quem você esbarrou, reunidos **no píer**: um deque redondo flutuando bem acima de um mar de nuvens, com torres
 de nuvens no horizonte, ilhotas passando flutuando e, no fundo, o **Farol**, uma torre alta com as duas telas do Pip

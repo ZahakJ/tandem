@@ -48,18 +48,18 @@ Um arquivo `.ps4` abre o jogo no Bachata S4. Dê ao arquivo o nome do jogo (`The
 
 **Configurações › Biblioteca e arte › Sistemas e emuladores** mostra todos os sistemas em uma grade de blocos, cada um com a imagem (do seu pacote de ícones, como no início, ou o desenho do aparelho feito pelo Tandem), o nome e quantos jogos tem, com o ícone do emulador ao lado. O canto diz **Sem emulador**, **Off** ou **Inferior** quando for o caso.
 
-- **Abas.** Três abas no alto os separam, cada uma com a contagem: **Na sua biblioteca** (sistemas com jogos), **Desativados** e **Mais sistemas** (nenhum jogo achado ainda; adicione uma pasta para começar). <kbd>L1</kbd> / <kbd>R1</kbd> passam entre elas.
+- **Abas.** Três abas no alto os separam: **Na sua biblioteca** (sistemas com jogos), **Desativados** e **Mais sistemas** (nenhum jogo achado ainda; adicione uma pasta para começar). <kbd>L1</kbd> / <kbd>R1</kbd> passam entre elas.
 - **Ordem.** Os com mais jogos vêm primeiro; empatados vão por fabricante, para os de um mesmo ficarem juntos.
 - **Busca.** <kbd>X</kbd> (ou o campo de busca) procura por nome, nome curto ou fabricante: "sega", "gba", "Sony".
 
-![Sistemas e emuladores: o campo de busca e as abas Na sua biblioteca, Desativados e Mais sistemas com as contagens, acima dos blocos de sistemas (Super Nintendo, Nintendo Switch, Game Boy Advance e PlayStation 2), cada um com imagem, nome e número de jogos, e depois o ícone do emulador ou a marca Sem emulador.](../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas e emuladores")
+![Sistemas e emuladores: o campo de busca e as abas Na sua biblioteca, Desativados e Mais sistemas, acima dos blocos de sistemas (Super Nintendo, Nintendo Switch, Game Boy Advance e PlayStation 2), cada um com imagem, nome e número de jogos, e depois o ícone do emulador ou a marca Sem emulador.](../../../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas e emuladores")
 
 <kbd>A</kbd> em um sistema abre a página dele, com a imagem sobre a arte principal:
 
 | Parte | O que faz |
 | --- | --- |
 | Mostrar na biblioteca | Uma chave: ligada (padrão) ou desligada. Um sistema desligado some da biblioteca, com os jogos, e espera em **Desativados** até você religar |
-| Emuladores | Todo emulador capaz de rodar o sistema, em cartões com o ícone, instalados primeiro: **Padrão** (marcado) no que está em uso, **Instalado** em outro (<kbd>A</kbd> o torna padrão), **Obter** no que não está instalado (abre o Obtainium para um lançamento no GitHub, se você o tiver, senão a Play Store) |
+| Emuladores | Todo emulador capaz de rodar o sistema, em cartões com o ícone, instalados primeiro: **Padrão** (marcado) no que está em uso, **Instalado** em outro (<kbd>A</kbd> o torna padrão), **Obter** no que não está instalado (o Tandem baixa dos criadores). Um que só existe em uma loja aparece depois que você o instala |
 | Iniciar jogos na | **Tela superior** (padrão) ou **Tela inferior**, dois cartões com um desenho das telas, para os jogos deste sistema. O **Iniciar na** do próprio jogo (<kbd>Y</kbd> › **Editar** › **Jogar**) vence |
 | Tela inferior ao jogar | O que a tela inferior mostra enquanto os jogos do sistema rodam, um cartão por opção: Arte do jogo, Companheiro do Tandem, Tela apagada, Deixar com o emulador (e o Deck em jogos de PC). Segue **Configurações › Duas telas › Ao jogar** até você escolher; 3DS e DS usam por padrão Deixar com o emulador |
 | Pastas | As pastas do sistema que existem, em cartões: **Embutida** nos nomes usuais, **Adicionada** numa que você adicionou (<kbd>A</kbd> a tira, com Desfazer). Os nomes usuais que ainda não existem dividem um cartão **Também procura em** |
@@ -69,26 +69,26 @@ Um arquivo `.ps4` abre o jogo no Bachata S4. Dê ao arquivo o nome do jogo (`The
 
 Um jogo ainda pode usar um emulador diferente do sistema: <kbd>Y</kbd> nele › **Editar** › **Jogar** › **Emulador**.
 
-![A página do Nintendo DS: a imagem do sistema, o fabricante e o número de jogos com a chave Mostrar na biblioteca, depois os emuladores de quatro em quatro: o WatermelonDS primeiro, marcado como padrão, dois núcleos do RetroArch marcados como Instalado, e melonDS e DraStic com Obter.](../../site/assets/screenshots/guide/system-page.webp "A página de um sistema")
+![A página do Nintendo DS: a imagem do sistema, o fabricante e o número de jogos com a chave Mostrar na biblioteca, depois os emuladores de quatro em quatro: o WatermelonDS primeiro, marcado como padrão, dois núcleos do RetroArch marcados como Instalado, e o melonDS com Obter.](../../../../site/assets/screenshots/guide/system-page.webp "A página de um sistema")
 
 ## Baixar emuladores
 
 **Configurações › Biblioteca e arte › Baixar emuladores** sugere um emulador para cada sistema que não tem nenhum, e a primeira configuração pergunta o mesmo. Um jogo que nada consegue rodar leva direto ao sistema dele aqui.
 
-![Baixar emuladores: um cartão por sistema, com o emulador sugerido e uma marca, acima do botão Baixar.](../../../../site/assets/screenshots/guide/get-emulators.webp "Baixar emuladores")
+![Baixar emuladores: uma linha por sistema com o emulador sugerido e o tamanho, o RetroArch para cinco sistemas de uma vez, e embaixo o botão para baixar 9 emuladores, 503 MB no total.](../../../../site/assets/screenshots/guide/get-emulators.webp "Baixar emuladores")
 
-1. **Escolha.** Cada cartão é um emulador e os sistemas que ele roda. <kbd>A</kbd> mostra os outros, cada um com uma linha sobre o que ele faz bem, ou **Não baixar**. Se um pode ser pesado demais para o seu portátil, isso aparece e ele não vem marcado.
-2. **Veja a lista.** **Baixar** pergunta a cada criador qual é a versão pronta mais nova e mostra o tamanho e a origem. Nada é baixado ainda. <kbd>A</kbd> em um cartão o deixa de fora.
+1. **Escolha.** Cada linha é um sistema e o emulador que ele teria. ◀ / ▶ trocam, e <kbd>A</kbd> mostra todos com o tamanho. Uma frase abaixo da lista diz o que cada um faz bem. **Nenhum** deixa o sistema como está, e já vem escolhido quando o emulador pode ser pesado demais para o seu portátil.
+2. **Veja a lista.** **Baixar** pergunta a cada criador qual é a versão pronta mais nova e mostra o tamanho e a origem. Nada é baixado ainda. <kbd>A</kbd> em uma linha a deixa de fora.
 3. **Baixe.** Eles vêm um depois do outro, com **Pausar** e **Continuar**, e você pode continuar enquanto isso. Se um falha, os outros seguem.
 4. **Instale.** O Android pergunta sobre cada um. Na primeira vez, também pergunta se o Tandem pode instalar apps.
 
 Depois, o sistema roda no novo emulador, a não ser que você já tivesse escolhido um.
 
-- **De onde vêm.** Só dos criadores: os lançamentos no GitHub, o servidor do RetroArch ou a Play Store. Alguns abrem na Play Store, e o botão diz quantos. Com o Obtainium instalado, **Usar o Obtainium** entrega a ele os do GitHub, e ele os mantém atualizados.
+- **De onde vêm.** Direto dos criadores: os lançamentos no GitHub ou o próprio site. O Tandem baixa tudo e nunca manda você para uma loja.
 - **O que é verificado.** Cada arquivo precisa estar inteiro e assinado pelos criadores. Se não estiver, é apagado, e o Tandem diz por quê.
 - **Dados móveis.** Os downloads esperam o Wi-Fi, a não ser que você escolha **Usar dados móveis**. No modo privado, nada é baixado.
-- **O que você tem fica.** Um emulador instalado nunca é substituído, e o Tandem não guarda nenhum arquivo depois de instalar.
-- **O RetroArch** baixa os núcleos sozinho: abra **Main Menu › Online Updater › Core Downloader**. O Tandem diz de quais os seus sistemas precisam.
+- **O que você tem fica.** Quando um jogo não abre, **Atualizar** traz a versão mais nova do emulador, se o seu for assinado pelos criadores. Um que veio de uma loja tem outra assinatura: o Tandem não mexe nele, e ele se atualiza por onde foi instalado. O Tandem não guarda nenhum arquivo depois de instalar.
+- **O RetroArch** precisa de um núcleo para cada sistema. O Tandem diz de quais os seus precisam, com um botão que abre o RetroArch. Lá, escolha **Carregar núcleo**, depois **Baixar um núcleo** e então cada um desses nomes.
 
 Os emuladores podem pedir arquivos do seu próprio console. O Tandem não fornece nenhum.
 
@@ -187,7 +187,7 @@ Cada entrada de `players` descreve como iniciar um emulador.
 | `data`, `type` | Não | Modelos para os dados e o tipo MIME do intent, para emuladores que querem outra coisa que não o arquivo (`gamenative://run?appid={file.id}`, por exemplo). |
 | `categories` | Não | Categorias de intent a adicionar. |
 | `byExtension` | Não | Mudanças para um tipo de arquivo: um objeto por extensão (ou `dir` para jogos que são pastas) com `action`, `game`, `data` ou `extras` próprios. O GameNative usa para enviar `game_source` por extensão. |
-| `store` | Não | Onde obter o emulador. Uma página de lançamentos do GitHub abre no Obtainium, se instalado; senão, a Play Store. `none` se não há para onde mandar você. |
+| `store` | Não | A página do emulador na web. Para um emulador que você adiciona, ou um endereço que você muda, **Obter** abre a página quando o Tandem não consegue baixar o emulador. |
 | `note` | Não | Uma observação para quem edita o arquivo; o Tandem ignora. |
 
 > [!TIP]
@@ -213,7 +213,7 @@ O campo `game` aceita uma destas formas:
 <details>
 <summary>Por que links de conteúdo precisam de uma pasta de jogos escolhida</summary>
 
-Um link de conteúdo aponta para dentro da pasta de jogos que você escolheu (na primeira abertura ou em **Configurações › Biblioteca e arte › Pastas de jogos**), e o Tandem dá ao emulador acesso só àquele arquivo. Por isso o segundo passo da configuração importa para emuladores que usam `data` ou `extra-uri`.
+Um link de conteúdo aponta para dentro da pasta de jogos que você escolheu (na primeira abertura ou em **Configurações › Biblioteca e arte › Pastas de jogos**), e o Tandem dá ao emulador acesso só àquele arquivo. Por isso escolher a pasta na configuração importa para emuladores que usam `data` ou `extra-uri`.
 
 </details>
 

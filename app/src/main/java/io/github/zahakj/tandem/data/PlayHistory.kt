@@ -82,10 +82,16 @@ object PlayHistory {
      * When a game was last played, for every page that says so: the moment it was last started. That is the start of
      * its [latest] session when [lastPlayed] belongs to that session (a session's day is the day it began, also
      * when it ran past midnight), and [lastPlayed] itself otherwise: a start too short to count as a session, or a
-     * time brought from another frontend.
+     * time brought from another frontend. [started]: when this game was started last of all, 0 when another was
+     * ([HomeStore.started]): after its last session that is a sitting still open, however soon it came after the one before.
      */
-    fun lastStarted(lastPlayed: Long, latest: PlaySession?): Long =
-        if (latest != null && lastPlayed <= latest.end + LATE_MS) latest.s else lastPlayed
+    fun lastStarted(lastPlayed: Long, latest: PlaySession?, started: Long = 0L): Long = when {
+        latest == null -> lastPlayed
+        // Past [lastPlayed] its session was deleted by hand, and the start goes with it.
+        started > latest.end && started <= lastPlayed -> started
+        lastPlayed <= latest.end + LATE_MS -> latest.s
+        else -> lastPlayed
+    }
 
     /**
      * [meta]'s play time, play count and last played, worked out again after its sessions went from [before] to

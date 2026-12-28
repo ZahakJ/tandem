@@ -68,7 +68,7 @@ class OneRowShot {
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
-        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); rule.waitForIdle(); Thread.sleep(8) }
+        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); rule.waitForIdle(); io.github.zahakj.tandem.rest(8) }
     }
 
     private fun picture(name: String) {
@@ -90,7 +90,7 @@ class OneRowShot {
     /** Something in place of both screens. */
     private val shown = androidx.compose.runtime.mutableStateOf<(@androidx.compose.runtime.Composable () -> Unit)?>(null)
 
-    private fun open(lang: String, row: OneRow?, rows: Int = 1, swap: Boolean = false, on: String? = "s:snes") {
+    private fun open(lang: String, row: OneRow?, rows: Int = 1, swap: Boolean = false, on: String? = "s:snes", font: Float = 1f, wide: Int = 1920) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         HomeLayoutsShot().apply { library(); loader() }
@@ -117,10 +117,10 @@ class OneRowShot {
         if (on != null) FocusMemory.remember(home, if (on == "game") "game:${games[0].key}" else if (on == "plain" || on == "long") "game:${games[1].key}" else if (on == "won") "game:${won.key}" else on)
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f), LocalLibraryGuest provides true) {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, font), LocalLibraryGuest provides true) {
                 shown.value?.let { TandemTheme { it() } } ?: Row(Modifier.fillMaxSize().background(Color.Black)) {
                     val d = LocalDensity.current
-                    Box(Modifier.width(with(d) { 1920.toDp() }).fillMaxHeight().clipToBounds()) {
+                    Box(Modifier.width(with(d) { wide.toDp() }).fillMaxHeight().clipToBounds()) {
                         Themes.Driver()
                         SwapStage(ScreenSlot.Top) { TandemTheme { Box(Modifier.fillMaxSize()) { if (swap) BottomContent() else Main(1) } } }
                     }
@@ -134,6 +134,106 @@ class OneRowShot {
     }
 
     private fun shoot(name: String, lang: String, row: OneRow?, on: String? = "s:snes", swap: Boolean = false) { open(lang, row, swap = swap, on = on); picture(name) }
+
+    // ---- What stands above and below ----
+
+    /** The arrangements by name: each place on its own. */
+    private val arrangements = linkedMapOf(
+        "marquee" to OneRow.MARQUEE, "panorama" to OneRow.PANORAMA,
+        "name-and-games-above" to OneRow(above = "inside", under = "none", nameAt = "above"),
+        "banner-below" to OneRow(under = "banner"),
+        "banner-above-games-below" to OneRow(above = "banner"),
+        "facts-above-banner-below" to OneRow(above = "facts", under = "banner", nameAt = "above"),
+        "name-alone-above" to OneRow(under = "none", nameAt = "above"),
+        "icons-alone" to OneRow(under = "none", name = "none", facts = false),
+        "start-marquee" to OneRow.MARQUEE.copy(place = "start"),
+        "large-both" to OneRow(size = "l", covers = "l", above = "banner"),
+    )
+
+    private fun look(row: OneRow) { rule.runOnUiThread { Store.updateSettings { it.copy(look = it.look.copy(oneRow = row)) } } }
+
+    private fun all(prefix: String) { for ((n, r) in arrangements) { look(r); settle(1500); nothingTouches("$prefix $n", r); picture("parts-$prefix-$n") } }
+
+    /** What is drawn stands clear of the strip on top, the row's ring and the dock, as the plan says for the room there is. */
+    private fun nothingTouches(what: String, r: OneRow) {
+        val (w, h) = IconGrid.rowRoom!!
+        val p = RowPlan.of(w, h, r)
+        val d = 369f / 160f
+        val ring = ring()
+        // The grid's own coordinates: as high as the row, with the room a lifted tile has.
+        assertEquals("$what: the ring is on the chosen icon", p.chosen.value * d, ring.height, 2f)
+        if (p.aboveH > 0.dp) assertTrue("$what: ${p.aboveTop} clear of the strip", p.aboveTop >= RowPlan.CLEAR - 0.1.dp)
+        assertTrue("$what: the ring has its room", p.pad >= p.room)
+        val foot = p.textTop + (if (p.nameAbove) 0.dp else p.name + p.facts) + (if (p.under > 0.dp) p.under + RowPlan.SPACE else 0.dp)
+        assertTrue("$what: $foot of $h", foot <= h + 0.5.dp)
+    }
+
+    @Test fun parts() { open("en", OneRow.SHOWCASE); all("en") }
+    @Test fun partsArabic() { open("ar", OneRow.SHOWCASE); all("ar") }
+    @Test fun partsOnAGame() { open("en", OneRow.SHOWCASE, on = "game"); all("game") }
+    @Test fun partsOnAPlainGame() { open("en", OneRow.SHOWCASE, on = "plain"); all("plain") }
+    @Test fun partsSwapped() { open("en", OneRow.SHOWCASE, swap = true); all("swapped") }
+    @Test fun partsLargeText() { open("es", OneRow.SHOWCASE, font = 1.3f, on = "long"); all("large-text") }
+    @Test fun partsFourByThree() { open("en", OneRow.SHOWCASE, wide = 1440); all("4x3") }
+
+    /** Choosing another place for the games: the row glides there, the ring with it, and no frame shows it out of its way. */
+    @Test fun aChoiceGlides() {
+        open("en", OneRow.SHOWCASE)
+        val at = FocusMemory.get(home)!!
+        val was = box(at)
+        val beside = box("s:gba").center.x
+        besideKey = "s:gba"
+        strip("parts-glide") { Store.updateSettings { it.copy(look = it.look.copy(oneRow = OneRow.PANORAMA)) } }
+        val ys = path.map { it.y }
+        assertTrue("it goes down: $ys", ys.last() > ys.first() + 40f)
+        assertTrue("not at once: $ys", ys[1] < ys.first() + (ys.last() - ys.first()) * 0.5f)
+        assertEquals("the icon beside it starts where it was", beside, besideFirst!!, 14f)
+        assertEquals("the size it had, to begin with", was.width, firstBox!!.width, was.width * 0.06f)
+        for ((a, b) in ys.zipWithNext()) assertTrue("only onwards: $ys", b >= a - 1f)
+        settle(600)
+        assertEquals("and stays", ys.last(), box(at).center.y, 1.5f)
+    }
+
+    /** The banner's game is the same while its tile is highlighted and after a step aside, and never a hidden one. */
+    @Test fun theBannerKeepsItsGame() {
+        open("en", OneRow.MARQUEE)
+        val now = System.currentTimeMillis()
+        val first = BannerPicks.shown.still("s:snes", now)
+        assertNotNull(first)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT); settle(500); press(KeyEvent.KEYCODE_DPAD_LEFT); settle(500)
+        assertEquals(first, BannerPicks.shown.still("s:snes", System.currentTimeMillis()))
+        rule.runOnUiThread { Store.update(first!!) { it.copy(hidden = true) } }
+        settle(800)
+        picture("parts-hidden")
+        rule.runOnUiThread { Store.update(first!!) { it.copy(hidden = false) } }
+    }
+
+    /** With two screens the buttons are told on the bottom one only; with one, all at its foot. */
+    @Test fun hints() {
+        val was = ScreenRoles.hasBottom
+        try {
+            open("en", OneRow.MARQUEE)
+            for (two in listOf(true, false)) {
+                rule.runOnUiThread { ScreenRoles.hasBottom = two; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = !two) } }
+                settle(1500)
+                picture(if (two) "hints-two-screens" else "hints-one-screen")
+                assertEquals("two screens: $two", two, rowHintsBelow())
+                assertEquals(!two, rowHintsAtFoot())
+                assertEquals("X is told on the other screen", two, xSwapHint())
+            }
+        } finally { rule.runOnUiThread { ScreenRoles.hasBottom = was; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = false) } } }
+    }
+
+    /** No picture anywhere: the game's cover on its system's colour. */
+    @Test fun aBannerWithoutArt() {
+        open("en", OneRow.MARQUEE)
+        val games = Libraries.all.orEmpty().first { it.platform.id == "snes" }.games
+        val was = games.associate { it.key to it.meta }
+        rule.runOnUiThread { for (g in games) Store.update(g.key) { it.copy(hero = null, screenshot = null, titleScreen = null, logo = null) } }
+        settle(1500)
+        picture("parts-no-art")
+        rule.runOnUiThread { for ((k, m) in was) Store.update(k) { m } }
+    }
 
     @Test fun showcase() = shoot("showcase-en", "en", OneRow.SHOWCASE)
     @Test fun showcaseArabic() = shoot("showcase-ar", "ar", OneRow.SHOWCASE)
@@ -268,9 +368,14 @@ class OneRowShot {
             val name = if (i == 0) "All apps" else Dock.builtIn(key.removePrefix("app:"))?.title ?: io.github.zahakj.tandem.RunningGames.appLabel(ctx, key.removePrefix("app:"))
             assertEquals(name, told())
             assertEquals(Unit, rule.runOnUiThread { val was = io.github.zahakj.tandem.Selection.current; io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.App("a.list.app"); assertEquals("the apps list is not the dock", name, told()); io.github.zahakj.tandem.Selection.current = was })
+            // Its name stands over the dock, not under the icon in the middle: nearer to the dock than to the ring.
+            val at = rule.onAllNodes(androidx.compose.ui.test.hasText(name!!)).fetchSemanticsNodes().map { it.boundsInRoot }.first { it.right < 1920f }
+            val dock = SwapFx.dock!!.boundsInRoot()
+            assertTrue("$name at $at, the dock at $dock", at.bottom <= dock.top + 2f && dock.top - at.bottom < 90f)
             picture("dock-$i")
         }
         press(KeyEvent.KEYCODE_DPAD_UP); settle(900)
+        picture("dock-back")
         assertEquals("up is the tile it came from", tile, told())
     }
 
@@ -337,8 +442,26 @@ class OneRowShot {
     }
 
     /** One step: two tiles change places and nothing else of the row is composed; the whole glide after it composes no tile. */
-    @Test fun aStepComposesOnlyWhatChanged() {
-        open("en", OneRow.SHOWCASE, on = null)
+    @Test fun aStepComposesOnlyWhatChanged() = steps(OneRow.SHOWCASE)
+    @Test fun aStepWithABannerAndGamesComposesOnlyWhatChanged() = steps(OneRow(above = "banner"))
+
+    /** From app to app in the dock only the name is new: what stands above stays, and nothing is built above or below. */
+    @Test fun aStepInTheDockBuildsNoPart() = dockSteps("banner", "inside")
+    @Test fun aStepInTheDockBuildsNoGames() = dockSteps("inside", "banner")
+
+    private fun dockSteps(above: String, under: String) {
+        open("en", OneRow(above = above, under = under))
+        settle(600)
+        press(KeyEvent.KEYCODE_DPAD_DOWN); settle(900)
+        assertTrue(IconGrid.inDock)
+        picture("dock-under-$above")
+        val seen = composed { press(KeyEvent.KEYCODE_DPAD_LEFT); repeat(40) { frame() }; press(KeyEvent.KEYCODE_DPAD_RIGHT); repeat(40) { frame() } }
+        assertTrue("the dock's app is named: $seen", (seen["RowName"] ?: 0) >= 1)
+        for (part in listOf("InsideStrip", "InsideCard", "RowBanner", "BannerCard", "BigFacts")) assertEquals("$above: $part", 0, seen[part] ?: 0)
+    }
+
+    private fun steps(row: OneRow) {
+        open("en", row, on = null)
         repeat(2) { press(KeyEvent.KEYCODE_DPAD_RIGHT); settle(500) }
         val log = StringBuilder()
         for ((name, code) in listOf("right" to KeyEvent.KEYCODE_DPAD_RIGHT, "right again" to KeyEvent.KEYCODE_DPAD_RIGHT, "left" to KeyEvent.KEYCODE_DPAD_LEFT)) {
@@ -370,6 +493,10 @@ class OneRowShot {
     private val path = ArrayList<androidx.compose.ui.geometry.Offset>()
     private var firstBox: androidx.compose.ui.geometry.Rect? = null
 
+    /** A second tile for [strip] to follow, and its middle in the first frame. */
+    private var besideKey: String? = null
+    private var besideFirst: Float? = null
+
     /** The first screen after [what], a frame at a time, small, in one picture. */
     private fun strip(name: String, what: () -> Unit) {
         val at = FocusMemory.get(home)!!
@@ -378,7 +505,7 @@ class OneRowShot {
         rule.runOnUiThread { what() }
         for (f in 1..18) {
             frame(); Thread.sleep(10)
-            if (f == 1) firstBox = box(at)
+            if (f == 1) { firstBox = box(at); besideFirst = besideKey?.let { box(it).center.x } }
             path += box(at).center
             if (f % 2 == 1 || f < 5) { val b = SettingsClarityShot.picture(rule.activity); cells += Bitmap.createScaledBitmap(Bitmap.createBitmap(b, 0, 0, 1920, 1080), 640, 360, true); b.recycle() }
         }

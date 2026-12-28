@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tab">工具</string>
+    <string name="tools_change">更改布局</string>
+    <string name="tools_draft">草稿</string>
+    <string name="tools_as_it_was">恢复原样</string>
+    <string name="tools_layout">布局</string>
+    <string name="tools_layout_windows">三个窗口</string>
+    <string name="tools_layout_one">一次一个</string>
+    <string name="tools_lengths">时长</string>
+    <string name="tools_lengths_evening">20 分钟、1 到 2 小时、整晚</string>
+    <string name="tools_lengths_short">10 分钟、30 分钟、1 小时</string>
+    <string name="tools_reasons">推荐理由</string>
+    <string name="tools_shown">显示</string>
+    <string name="tools_hidden">隐藏</string>
+    <string name="tools_from">推荐范围</string>
+    <string name="tools_from_all">所有游戏</string>
+    <string name="tools_from_started">玩过的</string>
+    <string name="tools_from_fresh">没玩过的</string>
+    <string name="tools_row">“接下来玩”布局</string>
+    <string name="tools_row_help">“接下来玩”的布局。</string>
+    <string name="tools_look_has">工具布局</string>
+    <string name="tools_look_ask">也用它的工具布局吗？</string>
+    <string name="tools_look_yes">用工具布局</string>
+    <string name="tools_look_no">只用风格</string>
+    <string name="tools_look_left">此版本没有，已略过：%1$s</string>
+    <string name="tools_layout_month">月历</string>
+    <string name="tools_layout_day">单日</string>
+    <string name="tools_layout_played">玩过的日子</string>
+    <string name="tools_day_shows">每天显示</string>
+    <string name="tools_day_main">主要游戏</string>
+    <string name="tools_day_every">所有游戏</string>
+    <string name="tools_note_marks">笔记标记</string>
+    <string name="tools_week">一周开始于</string>
+    <string name="tools_week_region">按地区</string>
+    <string name="tools_layout_range">群山</string>
+    <string name="tools_layout_hills">山丘</string>
+    <string name="tools_layout_hours">时刻</string>
+    <string name="tools_opens">打开时显示</string>
+    <string name="tools_before">上一段时间</string>
+</resources>

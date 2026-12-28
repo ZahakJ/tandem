@@ -30,7 +30,6 @@
     <string name="scrape_mode_refresh">Refazer tudo</string>
     <string name="scrape_mode_refresh_detail">Busca tudo de novo e troca, menos o que você escolheu ou editou</string>
     <string name="scrape_mode_line">%1$s: %2$s</string>
-    <string name="scrape_source_libretro">libretro thumbnails</string>
     <string name="scrape_source_ss_gives">Reconhece o próprio arquivo: capas, logos, fanart, capturas de tela, vídeos e detalhes</string>
     <string name="scrape_source_lb_gives">Um grande banco de dados de jogos grátis, guardado neste dispositivo: capas, logos, fanart, capturas de tela e detalhes</string>
     <string name="scrape_source_igdb_gives">O banco de dados de jogos da Twitch: capas, arte, capturas de tela e detalhes, ótimo para jogos novos</string>

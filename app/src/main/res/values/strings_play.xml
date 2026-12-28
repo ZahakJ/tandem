@@ -60,7 +60,6 @@
     <string name="play_launch_bottom">Bottom screen ↓</string>
     <!-- Pip explains why a game didn't start. The buttons (short); %1$s an emulator's name. -->
     <string name="play_problem_get">Get %1$s</string>
-    <string name="play_problem_no_store">Couldn\'t open a store for %1$s</string>
     <string name="play_problem_systems">Systems</string>
     <string name="play_problem_pick_other">Pick another emulator</string>
     <string name="play_problem_update">Update %1$s</string>
@@ -74,7 +73,7 @@
     <string name="play_problem_not_installed">%1$s isn\'t installed</string>
     <string name="play_problem_not_installed_text">I play %2$s games with %1$s. Get it, open it once to set it up, then press A on %3$s again.</string>
     <string name="play_problem_core_missing">%1$s core of RetroArch isn\'t installed</string>
-    <string name="play_problem_core_missing_text">I play %2$s games with RetroArch, on the %1$s core. RetroArch is installed, but that core hasn\'t been downloaded yet. Download it there, then press A on %3$s again.</string>
+    <string name="play_problem_core_missing_text">1. Open RetroArch and choose Load Core.\n2. Choose Download a Core.\n3. Choose the one with %1$s in its name.\n4. Come back and press A on %2$s again.</string>
     <string name="play_problem_open_retroarch">Open RetroArch</string>
     <!-- %1$s a system. -->
     <string name="play_problem_no_emulator">No emulator for %1$s yet</string>

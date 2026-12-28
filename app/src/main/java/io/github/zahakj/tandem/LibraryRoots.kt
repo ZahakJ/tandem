@@ -84,9 +84,15 @@ object LibraryRoots {
         val p = tidy(path)
         val i = tidy(internal)
         if (p == i || p.startsWith("$i/")) return null
-        val volume = Regex("^/storage/([^/]+)").find(p)?.groupValues?.get(1) ?: return null
-        return if (volume == "emulated" || volume == "self") null else words(R.string.library_roots_sd_card, "SD card $volume", volume)
+        val volume = volume(p)?.substringAfterLast('/') ?: return null
+        return words(R.string.library_roots_sd_card, "SD card $volume", volume)
     }
+
+    /** The top of the card or drive [path] is on ("/storage/1234-ABCD"), or null on internal storage. */
+    fun volume(path: String): String? =
+        VOLUME.find(path)?.takeIf { it.groupValues[1] != "emulated" && it.groupValues[1] != "self" }?.value
+
+    private val VOLUME = Regex("^/storage/([^/]+)")
 
     /** The path as people read it: without the storage prefix ("Games/n3ds", "1234-ABCD/Games"). */
     fun shortPath(path: String, internal: String): String {
@@ -130,13 +136,6 @@ object LibraryRoots {
         }
         return out
     }
-
-    /**
-     * Where a game's art is looked for, in order: its own root's `downloaded_media`, then the ROMs folder's (where
-     * scrapes save). A game in the ROMs folder looks only there.
-     */
-    fun artOrder(gameRoot: String?, main: String): List<String> =
-        if (gameRoot == null || tidy(gameRoot).equals(tidy(main), ignoreCase = true)) listOf(main) else listOf(gameRoot, main)
 
     private fun tidy(path: String): String = path.replace('\\', '/').trimEnd('/')
 

@@ -72,11 +72,57 @@ class JournalDaysTest {
         assertEquals(mon.minusDays(7), JournalDays.step(mon, -7, first, today))
     }
 
-    @Test fun theGamesAreTheMostPlayedFirst() {
-        val g = JournalDays.games(listOf(s("a", mon, 10, 30), s("b", mon, 12, 20), s("b", mon.plusDays(1), 12, 20), s("c", mon.plusDays(2), 9, 30)))
-        assertEquals(listOf("b", "c", "a"), g.map { it.key })
-        assertEquals(2, g[0].sessions)
-        assertEquals(2400L, g[0].seconds)
+    /** A sitting over midnight, two of one game in a day, one over the end of a month: the day, the month and Stats add up the same. */
+    @Test fun everyPageAddsUpTheSame() {
+        val today = mon.plusDays(3)
+        val december = YearMonth.of(2026, 12)
+        val l = listOf(
+            PlaySession("snes/a", at(mon, 23, 30), 2 * 3600L), s("snes/a", mon, 9, 25), s("snes/b", mon, 12, 40), s("snes/a", mon.plusDays(1), 10, 15),
+            PlaySession("snes/b", at(LocalDate.of(2026, 11, 30), 23, 50), 45 * 60L), s("snes/b", today, 8, 59), s("snes/b", today.plusDays(2), 8, 500),
+        )
+        val days = JournalDays.byDay(l, zone)
+        assertEquals("two sittings of one game are one time", 2 * 3600L + 25 * 60, days[mon]!!.of("snes/a"))
+        assertEquals(days[mon]!!.seconds, days[mon]!!.games.sumOf { days[mon]!!.of(it) })
+        val month = JournalDays.sum(december, days, today)
+        assertEquals("days still to come are in no sum", 3, month.played)
+        assertEquals((1..24).sumOf { days[december.atDay(it)]?.seconds ?: 0L }, month.seconds)
+        assertEquals(StatPage(StatTimes.around(StatSpan.Month, today, DayOfWeek.MONDAY), days, today, zone).seconds, month.seconds)
+        assertEquals("the night over the month's end is November's", 45 * 60L, JournalDays.sum(YearMonth.of(2026, 11), days, today).seconds)
+        assertEquals("the year is its months", StatPage(StatTimes.around(StatSpan.Year, today, DayOfWeek.MONDAY), days, today, zone).seconds, (1..12).sumOf { JournalDays.sum(YearMonth.of(2026, it), days, today).seconds })
+        assertEquals("snes/a" to 2 * 3600L + 40 * 60, month.most)
+        assertNull(JournalDays.sum(YearMonth.of(2026, 10), days, today).most)
+    }
+
+    @Test fun everyNoteIsOnItsDay() {
+        val a = s("snes/a", mon, 9, 30); val b = s("snes/b", mon, 12, 30); val moved = s("psx/set", mon.plusDays(1), 10, 30)
+        val kept = mapOf(
+            "snes/b@${b.s}" to "Second.", "snes/a@${a.s}" to " First. ", "psx/disc 1@${moved.s}" to "Kept over a new key.", "gba/gone@${at(mon.minusDays(40), 20)}" to "Its session is gone.",
+            "odd" to "no time", "snes/a@1" to "  ",
+        )
+        val notes = JournalDays.notes(kept, listOf(a, b, moved), zone)
+        assertEquals(setOf(mon, mon.plusDays(1), mon.minusDays(40)), notes.keys)
+        assertEquals("in the order played", listOf("First.", "Second."), notes[mon]!!.map { it.text })
+        assertEquals(listOf(a, b), notes[mon]!!.map { it.sitting })
+        assertEquals("a sitting under a new key keeps its note", moved, notes[mon.plusDays(1)]!!.single().sitting)
+        assertNull(notes[mon.minusDays(40)]!!.single().sitting)
+    }
+
+    /** journal.json as earlier versions wrote it: read, shown and written back with every note as it was. */
+    @Test fun anOldFileKeepsEveryNote() {
+        val b = s("snes/Paper Lantern.sfc", mon, 12, 30)
+        val old = """{"sessions":{"snes/Paper Lantern.sfc@${b.s}":"Beat the marsh boss @ last.","gba/Gone (USA).gba@${at(mon.minusDays(400), 21)}":"Lent it out."},"games":{"snes/Paper Lantern.sfc":"Best music."}}"""
+        val notes = kotlinx.serialization.json.Json.decodeFromString<JournalNotes>(old)
+        val shown = JournalDays.notes(notes.sessions, listOf(b), zone)
+        assertEquals(notes.sessions.values.toSet(), shown.values.flatten().map { it.text }.toSet())
+        assertEquals(notes.sessions.keys, shown.values.flatten().map { it.key }.toSet())
+        assertEquals(old, kotlinx.serialization.json.Json.encodeToString(JournalNotes.serializer(), notes))
+    }
+
+    @Test fun anotherMonthOpensOnTheSameNumberAsFarAsItGoes() {
+        val today = mon.plusDays(3); val first = LocalDate.of(2026, 2, 1)
+        assertEquals(LocalDate.of(2026, 11, 24), JournalDays.inMonth(today, YearMonth.of(2026, 11), first, today))
+        assertEquals(LocalDate.of(2026, 2, 28), JournalDays.inMonth(LocalDate.of(2026, 3, 31), YearMonth.of(2026, 2), first, today))
+        assertEquals("not past today", today, JournalDays.inMonth(LocalDate.of(2026, 11, 30), YearMonth.of(2026, 12), first, today))
     }
 
     @Test fun theTrailIsInTheOrderItHappenedAndSaysWhatDidNotFit() {

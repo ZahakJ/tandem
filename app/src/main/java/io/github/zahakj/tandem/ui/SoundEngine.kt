@@ -16,7 +16,8 @@ import io.github.zahakj.tandem.audio.Song
  *
  * The thread exists only while music plays: [stop] fades out and then ends the thread and releases the track, so
  * Tandem uses no CPU for music while a game runs. Rendering happens in blocks into preallocated buffers; nothing is
- * allocated per block, so the garbage collector never interrupts the UI because of music.
+ * allocated per block, so the garbage collector never interrupts the UI because of music. While nobody can hear it
+ * ([rest]) the thread sleeps with the song kept where it is.
  */
 internal object SynthEngine {
     private const val FRAMES = 1024
@@ -40,6 +41,15 @@ internal object SynthEngine {
 
     val running: Boolean get() = thread != null
 
+    private val gate = Object()
+    @Volatile private var resting = false
+    /** The thread sleeps now: nothing is rendered and the track is paused. */
+    @Volatile var asleep = false
+        private set
+
+    /** Nobody can hear the music ([on]): it fades out and sleeps. Heard again, it swells back in where it was. */
+    fun rest(on: Boolean) { if (resting != on) synchronized(gate) { resting = on; gate.notifyAll() } }
+
     fun outputRate(ctx: Context): Int =
         (ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager)
             .getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()?.takeIf { it in 22050..96000 } ?: 48000
@@ -61,7 +71,18 @@ internal object SynthEngine {
     @Volatile private var fadeOut = FADE_SECONDS
 
     /** Fades out over [seconds], then stops the thread and releases the audio track. */
-    fun stop(seconds: Float = FADE_SECONDS) { fadeOut = seconds; stopping = true; restart = false }
+    fun stop(seconds: Float = FADE_SECONDS) { fadeOut = seconds; restart = false; synchronized(gate) { stopping = true; gate.notifyAll() } }
+
+    /** Fills [track] with silence, so that what it still holds plays out rather than being cut; [unless] calls it off. */
+    private fun runOut(track: AudioTrack, buf: FloatArray, unless: () -> Boolean) {
+        buf.fill(0f)
+        var left = track.bufferSizeInFrames
+        while (left > 0 && !unless()) {
+            val n = minOf(left, FRAMES)
+            track.write(buf, 0, n * 2, AudioTrack.WRITE_BLOCKING)
+            left -= n
+        }
+    }
 
     private fun start(rate: Int) {
         val t = Thread({ run(rate) }, "tandem-music")
@@ -95,6 +116,21 @@ internal object SynthEngine {
         try {
             track.play()
             while (true) {
+                if (resting && !stopping && fade.gain <= 0f) {
+                    if (player != null) runOut(track, buf) { !resting || stopping }
+                    if (resting && !stopping) {
+                        track.pause()
+                        track.flush()
+                        synchronized(gate) {
+                            asleep = true
+                            while (resting && !stopping) gate.wait()
+                            asleep = false
+                        }
+                        // Stopped in its sleep: there is nothing left to play out.
+                        if (stopping) break
+                        track.play()
+                    }
+                }
                 val next = pending
                 if (next != null && (player == null || fade.gain <= 0f)) {
                     pending = null
@@ -103,7 +139,7 @@ internal object SynthEngine {
                     after = 0
                 }
                 val p = player ?: break
-                val want = if (stopping || pending != null) 0f else volume
+                val want = if (stopping || resting || pending != null) 0f else volume
                 p.render(buf, FRAMES)
                 fade.apply(buf, FRAMES, want, if (stopping) fadeOut else switchSeconds, rate)
                 track.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
@@ -111,20 +147,12 @@ internal object SynthEngine {
                 if (p.finished && after >= 0) { after += FRAMES; if (after >= rate) { after = -1; onFinished?.invoke() } }
                 if (stopping && fade.gain <= 0f) { faded = true; break }
             }
-            if (faded) {
-                // The end of the fade is still in the track's buffer: push silence through so it plays out, rather
-                // than pausing (and cutting) in the middle of it.
-                buf.fill(0f)
-                var left = track.bufferSizeInFrames
-                while (left > 0 && !restart) {
-                    val n = minOf(left, FRAMES)
-                    track.write(buf, 0, n * 2, AudioTrack.WRITE_BLOCKING)
-                    left -= n
-                }
-            }
+            // The end of the fade is still in the track's buffer.
+            if (faded) runOut(track, buf) { restart }
         } catch (e: Exception) {
             Log.w("Tandem", "Music stopped", e)
         } finally {
+            asleep = false
             runCatching { track.pause(); track.flush() }
             track.release()
             synchronized(this) {

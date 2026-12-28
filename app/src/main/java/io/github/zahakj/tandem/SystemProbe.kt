@@ -157,7 +157,7 @@ object StorageProbe {
             val folders = lib.folders + roots.flatMap { r -> lib.platform.folders.map { Library.folder(it, r) } }
             for (f in folders) if (f.isDirectory) rel(f)?.takeIf { it.isNotEmpty() }?.let { systems.putIfAbsent(it, lib.platform.id) }
         }
-        val media = roots.mapNotNull { rel(File(it, "downloaded_media")) }
+        val media = io.github.zahakj.tandem.data.ArtHome.media().mapNotNull(::rel)
         val top = root.list().orEmpty().toList()
         return StorageRules.build(libraryRoots(), systems, media, tandemFolders(ctx), top)
     }

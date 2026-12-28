@@ -21,10 +21,11 @@ enum class GetTrouble {
     /** Another app than it should be. */ Other,
     /** This Android is too old for it. */ Android,
     /** The person said no to Android's question. */ Declined,
-    /** Android didn't install it. */ Refused;
+    /** Android didn't install it. */ Refused,
+    /** The installed one is of another origin, with another signature: it is left as it is. */ Elsewhere;
 
     /** Whether trying again can help: another signature, app or Android stays what it is. */
-    val again: Boolean get() = this != Key && this != Other && this != Android
+    val again: Boolean get() = this != Key && this != Other && this != Android && this != Elsewhere
 }
 
 /** Why nothing is being fetched although something waits. */
@@ -37,6 +38,8 @@ data class GetJob(
     val stage: GetStage = GetStage.Waiting, val trouble: GetTrouble? = null,
     /** The server's mark for the file a part is of: a part of another file is never added to. */
     val mark: String? = null,
+    /** A newer one for an emulator that is installed. */
+    val update: Boolean = false,
 ) {
     /** Still to be fetched. */
     val open: Boolean get() = stage == GetStage.Waiting || stage == GetStage.Loading || stage == GetStage.Checking
@@ -115,6 +118,12 @@ class EmulatorQueue(
         val names = kept.flatMap { listOf(file(it.id).name, part(it.id).name) }
         dir.listFiles()?.forEach { if (it.name !in names) it.delete() }
         if (kept.isEmpty()) dir.delete()
+    }
+
+    /** What was paused days ago goes, with the part of it that is here: that part would lie there for good. */
+    fun forget(now: Long = System.currentTimeMillis()) = synchronized(this) {
+        val old = list.filter { j -> j.stage == GetStage.Paused && part(j.id).let { it.isFile && now - it.lastModified() > KEPT_MS } }
+        if (old.isNotEmpty()) { set(list - old.toSet()); old.forEach { drop(it.id) } }
     }
 
     private fun drop(id: String) { file(id).delete(); part(id).delete() }
@@ -221,6 +230,7 @@ class EmulatorQueue(
         /** Always left free. */
         const val MARGIN = 200L * 1024 * 1024
         private const val MOST = 2L * 1024 * 1024 * 1024
+        private const val KEPT_MS = 3 * 86_400_000L
         private const val LOOK = 4L * 1024 * 1024
         private val WAITS = longArrayOf(1_000, 3_000, 8_000, 15_000)
 

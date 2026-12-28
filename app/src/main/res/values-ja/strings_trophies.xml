@@ -1,40 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="trophies_near">あと少し</string>
-    <string name="trophies_locked">まだ未獲得</string>
     <string name="trophies_earned">獲得済み</string>
     <string name="trophies_earned_on">%1$sに獲得</string>
     <string name="trophies_view_closest">近い順</string>
     <string name="trophies_view_all">すべて</string>
-    <string name="trophies_view_locked">未獲得</string>
     <string name="trophies_view_missable">取り逃し注意</string>
-    <string name="trophies_from_everywhere">すべて</string>
     <string name="trophies_to_go">あと%1$s</string>
     <string name="trophies_best">最高：%1$s</string>
-    <string name="trophies_so_far">いま%1$s</string>
     <string name="trophies_have_it">獲得率%1$d%%</string>
     <string name="trophies_have_it_under">獲得率1%%未満</string>
     <string name="trophies_players_have">プレイヤーの%1$d%%が獲得</string>
     <string name="trophies_players_under">プレイヤーの1%%未満が獲得</string>
-    <string name="trophies_hint_next">次へ</string>
     <string name="trophies_more">その他</string>
-    <string name="trophies_view_finished">クリア済み</string>
-    <string name="trophies_none_finished">クリアしたゲームはまだありません。</string>
-    <string name="trophies_shelf_first">最初のメダルはここに。</string>
     <string name="trophies_softcore">ソフトコア%1$d</string>
     <string name="trophies_none">ここにはありません。</string>
     <string name="trophies_none_missable">取り逃すものはありません。</string>
-    <string name="trophies_none_locked">ぜんぶ獲得。おみごと！</string>
     <plurals name="trophies_points">
         <item quantity="other">%1$dポイント</item>
     </plurals>
     <plurals name="trophies_left">
         <item quantity="other">残り%1$d</item>
     </plurals>
-    <plurals name="trophies_left_in">
-        <item quantity="other">%2$sで残り%1$d</item>
-    </plurals>
     <plurals name="trophies_count_to_go">
         <item quantity="other">あと%1$d</item>
     </plurals>
+    <string name="trophies_all_earned">すべて獲得</string>
+    <string name="trophies_days">日ごと</string>
+    <string name="trophies_hint_shelf">表示</string>
+    <string name="trophies_secret">シークレットトロフィー</string>
+    <string name="trophies_secret_how">獲得するまで内容は表示されません。</string>
+    <string name="trophies_goals">Tandemの目標</string>
+    <string name="trophies_none_earned">まだ獲得していません。</string>
+    <string name="trophies_none_locked">すべて獲得しました。</string>
+    <string name="trophies_looking">トロフィーを確認中…</string>
+    <string name="trophies_empty">トロフィーはまだありません</string>
+    <string name="trophies_empty_how">トロフィーのあるゲームを遊ぶと、ここに表示されます。</string>
+    <string name="trophies_sign_in">アカウント未連携</string>
+    <string name="trophies_sign_in_how">RetroAchievementsかSteamと連携すると、トロフィーが表示されます。</string>
+    <string name="trophies_new">トロフィー獲得：%1$s</string>
+    <plurals name="trophies_games">
+        <item quantity="other">ゲーム%1$d本</item>
+    </plurals>
+    <plurals name="trophies_new_many">
+        <item quantity="other">%2$sでトロフィーを%1$d個獲得</item>
+    </plurals>
+    <string name="trophies_next_closest">次に近いもの</string>
+    <string name="trophies_any_game">全ゲーム</string>
+    <plurals name="trophies_this_week">
+        <item quantity="other">今週%1$d個</item>
+    </plurals>
+    <string name="trophies_shelves_by">棚の並び順</string>
+    <string name="trophies_by_played">最近遊んだ順</string>
+    <string name="trophies_by_earned">獲得が多い順</string>
+    <string name="trophies_by_nearest">近い順</string>
+    <string name="trophies_secrets">シークレットトロフィー</string>
+    <string name="trophies_layout_cabinet">トロフィー棚</string>
+    <string name="trophies_layout_latest">最新</string>
+    <string name="trophies_from">サービス</string>
+    <string name="trophies_from_everywhere">すべて</string>
+    <string name="trophies_finished_games">クリアしたゲーム</string>
 </resources>

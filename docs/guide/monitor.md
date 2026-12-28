@@ -4,7 +4,7 @@
 holds it back. It shows on the bottom screen while you play, is what the Thor's middle button (or [any button you pick](#opening-it-with-any-button)) opens (with the
 handheld's own switches beside it), and lives in **System › Monitor** too.
 
-![Tandem Monitor on the bottom screen while Pokémon Emerald runs: its cover and title with Live and Cool chips and Pip in the corner; 59 of 60 display fps; the Refresh rate 60 Hz, Performance Standard and Fan Smart chips; Smooth and On pace over an even graph of frame times; eight cards for frame time, 1% low, GPU, CPU, heat, power, free memory and this run; and Companion, Both screens and Controls along the bottom.](../../site/assets/screenshots/guide/monitor-bottom.webp "Tandem Monitor on the bottom screen")
+![Tandem Monitor on the bottom screen with a made-up game: 54 of 60 display fps; Behind, with GPU and CPU to spare: it waits, over the graph of frame times with its late frames; chips for refresh rate, performance and the fan; eight cards for frame time, 1% low, GPU, CPU, heat, power, free memory and this run; and Controls and Both screens along the bottom.](../../site/assets/screenshots/guide/monitor-bottom.webp "Tandem Monitor on the bottom screen")
 
 ## Honest numbers
 
@@ -18,7 +18,7 @@ game how it's doing; it reads what Android's display really showed.
   When both show, a display rate above the game rate means some frames were shown twice.
 - **Repeated frames**: an emulator that presents each picture twice (Bachata running a 30 fps game at 60, say) shows
   twice its real rate in the display's count. While the Monitor is open on such a game, Tandem counts how often its
-  picture really changes (a tiny capture of the screen as often as it refreshes, with Shizuku or root) and shows that as
+  picture really changes (a tiny capture of the screen as often as it refreshes, with device access or root) and shows that as
   the game's fps when it is clearly lower than the presents. A still screen shows the display's count.
 
 ![The monitor in Arabic for a made-up Peanuts Native game, laid out right to left: the game's own frames, 26 of 30 a second, marked Behind, with the same chips, graph and cards.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "Game fps from Peanuts Native, in Arabic (an illustration)")
@@ -83,10 +83,10 @@ While a game plays the bottom screen is Tandem's companion. Turn on **Frame rate
 with a dot for how it goes among the game's tags on its art. It is part of the screen, never drawn over the clock or the
 buttons. Tap it for the whole monitor, which opens as the companion's Monitor view ([below](#the-middle-button)).
 
-![The game's art on the bottom screen while Pokémon Emerald runs, with GBA, Playing 0:02:06 and a 59 fps tag in a row under the logo.](../../site/assets/screenshots/guide/fps-pill.webp "Frame rate while playing")
+![A made-up game's art on the bottom screen, with Switch, Playing 0:21:00 and a 52 fps tag in a row under its name.](../../site/assets/screenshots/guide/fps-pill.webp "Frame rate while playing")
 
 The monitor draws over other apps, so Tandem needs the permission to "display over other apps". With
-[Shizuku](resume.md) running Tandem gives it to itself; without it, the companion shows the monitor in its own window
+[device access](resume.md) Tandem gives it to itself; without it, the companion shows the monitor in its own window
 instead.
 
 ## The middle button
@@ -94,7 +94,7 @@ instead.
 On the Thor, the middle button opens **Tandem's panel** on the bottom screen, over anything: in a game the
 **companion** (the Monitor one step inside it); with no game playing, the companion too, with the Monitor, your apps and the quick buttons. Press it again to close it. Quick presses count one by one: three presses leave it open, four closed. Hold it to turn the bottom screen off, as AYN's own panel does:
 Tandem covers it in black, takes its touches and turns its backlight down; press it once more to bring it back.
-Without Shizuku (or root) Tandem can't switch AYN's screen mode or the backlight, so it only covers the screen in black.
+Without device access (or root) Tandem can't switch AYN's screen mode or the backlight, so it only covers the screen in black.
 
 The Monitor has the controller while it's open: the D-pad moves, Left and Right change a setting, <kbd>A</kbd> opens
 or switches, <kbd>B</kbd> goes back (and closes from the first page), <kbd>L1</kbd> / <kbd>R1</kbd> go between the
@@ -117,7 +117,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
 
 - **Close game** sits in the game's header: press it (or <kbd>Y</kbd> on the header) and it asks, **Again to close**,
   with a line running out; press again within four seconds and the game closes (Android's Force stop, with
-  [Shizuku](resume.md)).
+  [device access](resume.md)).
 - **The Monitor** is the first tile of This game, with the frame rate on it. It opens under the same tabs; its bar has
   **Companion** (back here, as <kbd>B</kbd> does), **Screens** and **Controls**.
 - **The app row** holds the few apps you want beside a game, the browser and Discord to start with (when installed).
@@ -129,7 +129,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
   opens the Monitor's **Controls** on that level (both screens, with sliders); Wi-Fi switches.
 - **Captures**: Screenshot and Clip leave a small card with a thumbnail and where it went, for a moment: on the
   companion in place of the quick buttons, so it covers nothing; over the emulator's own screen at its top, never on
-  the game's screen. Clip says **Starting…** the moment it is pressed. With Shizuku the screenshot is copied without
+  the game's screen. Clip says **Starting…** the moment it is pressed. With device access the screenshot is copied without
   Android's own clipboard popup on the game's screen. **Settings › Two screens › Companion & captures › Capture
   notice** turns the card off; the tile then says **Saved** for a moment (a capture that fails still says why).
 - **Notes** are typed with the keyboard under the note (never a full-screen editor), made only when you press Done,
@@ -138,7 +138,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
   Monitor's ([Pip's mood](#pips-mood)): focused, worried, shaky or warm when the game is. It costs a few shapes on the
   bottom screen, rests when the screen dims, and stands still with Reduce motion.
 
-![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card; under This game, Screenshot, Clip, Notes and Achievements; under Apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
+![The Companion tab in its Classic setup while a made-up game runs: Pip, the game's name, its time and Close game; under This game, Monitor, Screenshot, Clip and Notes; under Apps, two apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
 
 **Settings › Playing › Monitor panel › Shown first in games** can make it land on the Monitor instead.
 
@@ -202,10 +202,10 @@ emulator, the keyboard or the Home app); brightness and volume for the top and t
 The volume keys move both volumes at once, so the game and the bottom screen get louder or quieter together. The two
 volume sliders here set the screens apart, and the keys keep that gap.
 
-![Controls during a game: round toggles for Wi-Fi, Bluetooth, Vibration, Direct power, Stick lights and Clean memory; the top screen's brightness and both screens' volume; Buttons go to (Touched screen), Controller style (Standard) and Force landscape.](../../site/assets/screenshots/guide/monitor-controls.webp "The panel's Controls")
+![Controls during a game: round toggles for Wi-Fi, Bluetooth, Vibration, Direct power, Stick lights and Clean memory; both screens' brightness and volume; Buttons go to (Touched screen), Controller style (Standard) and Force landscape.](../../site/assets/screenshots/guide/monitor-controls.webp "The panel's Controls")
 
 The switches are AYN's, set the way AYN's panel sets them, so AYN's apps see the same values. They need
-[Shizuku](resume.md): Android lets only the shell change AYN's settings. Without it they can't change, and the monitor
+[device access](resume.md): Android lets only the shell change AYN's settings. Without it they can't change, and the monitor
 still works.
 
 **Settings › Playing › Monitor panel** can give the button back:
@@ -251,7 +251,7 @@ AYN's framework tells AYN's assistant about every press, whatever Tandem does wi
 panel opens with Tandem's and Tandem closes it again at once: it flashes by, and nothing of AYN's is changed.
 
 To stop the flash, turn on **Hide AYN's panel** (in Settings beside **Works with other Home apps**; needs
-Shizuku). Tandem then switches off just the assistant's panel service, and only while all three hold: Tandem is your
+the handheld's own device access, or Shizuku on a rooted handheld). Tandem then switches off just the assistant's panel service, and only while all three hold: Tandem is your
 Home screen, its panel has the middle button, and that switch is on. The moment one stops holding (you pick another
 Home screen, give the button back, or turn the switch off), AYN's panel comes back; it also comes back whenever
 Tandem's panel isn't answering, so the button is never dead. While it's off, AYN's extra volume step past the top and
@@ -259,7 +259,7 @@ bottom (its second speaker level) rests too.
 
 Android keeps that change even after Tandem is gone, so turn **Hide AYN's panel** off before you uninstall
 Tandem or clear its data. If AYN's panel is found off when it shouldn't be (older Tandem releases switched it off for
-everyone, issue #73), Tandem switches it back on by itself: at the next boot, after an update, when Shizuku starts, or
+everyone, issue #73), Tandem switches it back on by itself: at the next boot, after an update, when device access comes up, or
 at once with **Restore AYN's panel**. If Tandem was removed first, this brings AYN's panel back (with adb), then
 restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
@@ -276,9 +276,9 @@ restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.ser
 
 ### On a Retroid Pocket Duo
 
-The Duo's own monitor button stays Retroid's until you say otherwise; the welcome asks once. To give it to Tandem, choose **Tandem's panel** and press it. Retroid's panel hears the press too, so Tandem closes it again at once: it may flash for a moment. Holding the button still turns the bottom screen off, as Retroid made it.
+The Duo's own monitor button stays Retroid's until you say otherwise; the first setup asks once. To give it to Tandem, choose **Tandem's panel** and press it. Retroid's panel hears the press too, so Tandem closes it again at once: it may flash for a moment. Holding the button still turns the bottom screen off, as Retroid made it.
 
-Tandem never switches Retroid's panel off or changes its settings. Choose **Retroid's panel**, or remove Tandem, and the button is as it came. Closing Retroid's panel takes [Shizuku](resume.md): without it, Retroid's button stays Retroid's, and a button you pick still opens Tandem's.
+Tandem never switches Retroid's panel off or changes its settings. Choose **Retroid's panel**, or remove Tandem, and the button is as it came. Closing Retroid's panel takes [device access](resume.md): without it, Retroid's button stays Retroid's, and a button you pick still opens Tandem's.
 
 ## Opening it with any button
 
@@ -320,9 +320,7 @@ Tandem's own frames, with **Show on the bottom screen**, **Frame rate while play
 and the monitor's last crash, if it ever had one. The bottom screen shows a live glance at the rest of the handheld:
 free memory, the apps holding the most, and free storage.
 
-![The bottom screen with System on the Monitor tab: Memory 12 GB free (23% of 16 GB), the apps holding the most (Tandem, System UI, Media Storage, Google Play services) and Storage 140 GB free, each on its own card.](../../site/assets/screenshots/guide/system-monitor-bottom.webp "System › Monitor, the bottom screen")
-
-![System on the Monitor tab: the display fps (58 of 60, Smooth), the frame-time graph, GPU, CPU, pacing, heat, power and memory cards, and beside them Show on the bottom screen, Frame rate while playing, what opens the Monitor (Middle button · Tandem's panel) and the monitor's last crash.](../../site/assets/screenshots/guide/system-monitor.webp "System › Monitor")
+![System on the Monitor tab: the display fps (59 of 60, Uneven pacing), the frame-time graph, GPU, CPU, pacing, heat, power and memory cards, and beside them Show on the bottom screen, Frame rate, what opens the Monitor and the monitor's last crash.](../../site/assets/screenshots/guide/system-monitor.webp "System › Monitor")
 
 ## Settings
 
@@ -350,7 +348,7 @@ The monitor is built so a game can't feel it:
   For the middle button (or a button you picked) it stays loaded from boot, waiting in the background with a silent notification (Android
   would close it otherwise). Waiting is free: it wakes only when the button is pressed or the screen goes on or off.
 - The switches are read when the panel opens and after you change one. Nothing polls them.
-- One shell (through Shizuku, else root) stays open while it shows; each second it reads every number in one go. Frame timing
+- One shell (through device access, else root) stays open while it shows; each second it reads every number in one go. Frame timing
   asks Android for its record of the last 127 frames every second or two, instead of watching each frame.
 - For the graph, while the whole panel shows: Peanuts Native's small frames file five times a second, read with the
   shell's own `read` (no new process), or, for other apps, Android's frame record every half second. Peanuts Native
@@ -381,10 +379,10 @@ The monitor is built so a game can't feel it:
 | Power | the battery's `current_now` × `voltage_now`, or Android's BatteryManager where those files can't be read; with neither, the card shows the battery level instead |
 | Memory | `/proc/meminfo` and `/proc/pressure/memory` |
 
-Frames never wait on Shizuku alone. A recent custom Peanuts Native build hands the same text straight to Tandem over the
+Frames never wait on device access alone. A recent custom Peanuts Native build hands the same text straight to Tandem over the
 service it binds while a game runs, with `gpu_ms` and `cpu_ms` (its GPU and CPU time a frame) added, so its games are
 timed with no shell at all; the GPU card then shows the GPU's time a frame. Any other app is timed through a shell:
-Shizuku's, else root (`su`, asked for once; a refusal is kept for a day). With neither, the panel says plainly that
+the one device access gives, else root (`su`, asked for once; a refusal is kept for a day). With neither, the panel says plainly that
 there are no frames to time, and only memory, the battery, the clocks and some temperatures show.
 
 To check which layer it times, read the log tag `TandemMonitor`: `Monitor follows <package>` names the app, and

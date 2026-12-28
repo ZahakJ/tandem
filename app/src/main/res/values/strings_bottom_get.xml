@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <!-- A chip in My things: opens the page that gets things from others. -->
+    <string name="bottom_get_more">Get more</string>
+    <!-- Somebody's file, before anything is used. -->
+    <string name="bottom_get_inside">What’s inside</string>
+    <string name="bottom_get_checked">Checked. Nothing changes until you choose.</string>
+    <string name="bottom_get_stays">Your setup stays in Setups. You can undo it.</string>
+    <string name="bottom_get_undo">You can undo it.</string>
+    <!-- Pieces its maker built, inside a whole setup. -->
+    <plurals name="bottom_get_own">
+        <item quantity="one">%1$d piece of its own</item>
+        <item quantity="other">%1$d pieces of its own</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="one">%1$d piece left out</item>
+        <item quantity="other">%1$d pieces left out</item>
+    </plurals>
+    <string name="bottom_get_lost_part">Some parts left out</string>
+    <string name="bottom_get_newer">Made with a newer Tandem</string>
+    <string name="bottom_get_update">Update Tandem to get all of it</string>
+    <string name="bottom_get_use">Use</string>
+    <string name="bottom_get_use_all">All of it</string>
+    <string name="bottom_get_use_piece">On your page</string>
+    <string name="bottom_get_look">Only the look</string>
+    <string name="bottom_get_look_detail">Keep my pieces</string>
+    <string name="bottom_get_keep">Keep</string>
+    <string name="bottom_get_keep_detail">In My things</string>
+    <string name="bottom_get_no">Not now</string>
+    <string name="bottom_get_no_detail">Nothing is kept</string>
+    <string name="bottom_get_no_change">Nothing changes</string>
+    <string name="bottom_get_had">You already have this one</string>
+    <!-- Toasts. %1$s is the thing's name. -->
+    <string name="bottom_get_on">%1$s is on</string>
+    <string name="bottom_get_kept">%1$s is in My things</string>
+    <string name="bottom_get_full">Kept in My things. No page has room.</string>
+    <!-- A move alone: where Keep puts it. The words of the Motion tab (bottom_mix_motion). -->
+    <string name="bottom_get_no_backup">No backup could be made. Nothing changed.</string>
+    <string name="bottom_get_one">Only shows on a second screen</string>
+    <string name="bottom_get_colours">Use colors</string>
+    <string name="bottom_get_colours_detail">On your home</string>
+    <string name="bottom_get_colours_on">%1$s’s colors are on</string>
+</resources>

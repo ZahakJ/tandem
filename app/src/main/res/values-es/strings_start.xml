@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first setup. -->
+    <string name="start_press">Pulsa %1$s</string>
+
+    <!-- The answers and buttons of every question. -->
+    <string name="start_allow">Permitir</string>
+    <string name="start_not_now">Ahora no</string>
+    <string name="start_no_thanks">No, gracias</string>
+    <string name="start_download">Descargar</string>
+    <string name="start_go_on">Continuar</string>
+    <string name="start_ok">OK</string>
+    <string name="start_skip">Omitir este paso</string>
+    <string name="start_later">Terminar luego</string>
+    <string name="start_step">Paso %1$d de %2$d</string>
+
+    <!-- The games. %1$s is a folder's name. -->
+    <string name="start_files">¿Permitir que Tandem lea tus juegos?</string>
+    <string name="start_files_line">Esto le da a Tandem acceso a todos los archivos de este dispositivo. Android te pide confirmarlo.</string>
+    <string name="start_folder">¿Usar la carpeta %1$s para tus juegos?</string>
+    <string name="start_folder_line">Está en el almacenamiento interno. Android te pide confirmarlo.</string>
+    <string name="start_folder_use">Usar esta carpeta</string>
+    <string name="start_folder_other">Elegir otra</string>
+    <string name="start_folder_none">¿Dónde están tus juegos?</string>
+    <string name="start_folder_none_line">Elige la carpeta que tiene una carpeta por cada sistema.</string>
+    <string name="start_folder_choose">Elegir una carpeta</string>
+    <string name="start_storage">Almacenamiento interno</string>
+    <string name="start_no_games">Aún no hay juegos</string>
+    <string name="start_looking">Buscando juegos</string>
+    <plurals name="start_found">
+        <item quantity="one">%1$d encontrado</item>
+        <item quantity="other">%1$d encontrados</item>
+    </plurals>
+    <plurals name="start_games_found">
+        <item quantity="one">%1$d juego encontrado</item>
+        <item quantity="other">%1$d juegos encontrados</item>
+    </plurals>
+    <plurals name="start_more_systems">
+        <item quantity="one">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+    </plurals>
+
+    <!-- Cocoon is another app: its name stays. %1$s is a date, or a theme's name. -->
+    <string name="start_cocoon">¿Traer tu inicio de Cocoon?</string>
+    <string name="start_cocoon_line">Diseño, tema y dock de tu copia del %1$s. Puedes deshacerlo en Ajustes.</string>
+    <string name="start_cocoon_also">También se traen los archivos de plataformas y las listas de juegos.</string>
+    <string name="start_cocoon_yes">Traerlo</string>
+    <string name="start_cocoon_busy">Trayéndolo…</string>
+    <string name="start_cocoon_theme">¿Usar tu tema de Cocoon?</string>
+    <string name="start_cocoon_wear">Usar %1$s</string>
+
+    <!-- The home. -->
+    <string name="start_home">Elige tu diseño y tu tema</string>
+    <string name="start_layout">Diseño</string>
+    <string name="start_layout_grid">Cuadrícula</string>
+    <string name="start_layout_shelves">Estantes</string>
+    <string name="start_theme">Tema</string>
+
+    <!-- %1$s is a size, such as 105 MB. -->
+    <string name="start_covers">¿Descargar portadas para tus juegos?</string>
+    <string name="start_covers_line">Unos %1$s de libretro y LaunchBox, mejor con Wi-Fi. No necesitas cuenta.</string>
+
+    <!-- The emulators. %1$s in the lines is a size, in the line for one an app's name and %2$s the size. -->
+    <string name="start_emus">¿Obtener emuladores para tus juegos ahora?</string>
+    <string name="start_emus_one">%1$s, %2$s, de su creador. Android pregunta antes de instalarlo.</string>
+    <string name="start_emus_many">%1$s de sus creadores. Android pregunta antes de instalar cada uno.</string>
+    <string name="start_emus_makers">De sus creadores. Android pregunta antes de instalar cada uno.</string>
+    <string name="start_emus_wait">Tus sistemas aparecen aquí a medida que se encuentran.</string>
+    <string name="start_which">¿Qué emulador abre estos juegos?</string>
+    <string name="start_none">Ninguno</string>
+    <string name="start_none_line">Estos juegos siguen en tu biblioteca y vuelven a preguntar al abrirlos.</string>
+    <string name="start_others">Consigue el resto en sus páginas</string>
+    <string name="start_others_line">Tandem no puede descargarlos por su cuenta. Vuelve aquí cuando termines.</string>
+    <string name="start_page">Abrir su página</string>
+    <string name="start_included">Incluido</string>
+    <plurals name="start_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="start_more_below">
+        <item quantity="one">%1$d más abajo</item>
+        <item quantity="other">%1$d más abajo</item>
+    </plurals>
+    <string name="start_apps_allow">¿Permitir que Tandem instale apps?</string>
+    <string name="start_apps_allow_line">Android abre su página para esto. Vuelve aquí cuando esté activado.</string>
+
+    <!-- What sets an emulator apart, as its maker says it. No word on speed or on how many games run. -->
+    <string name="start_why_built">Solo abre juegos compatibles. Primero compila cada uno.</string>
+    <string name="start_why_companion">Muestra mapas y más en la segunda pantalla.</string>
+    <string name="start_why_switch">Hecho para juegos de Switch.</string>
+    <string name="start_why_older">La versión de Eden para chips más antiguos.</string>
+    <string name="start_why_many">Una sola app para muchos sistemas.</string>
+    <string name="start_why_two">Hecho para dos pantallas.</string>
+    <string name="start_why_flycast">También abre juegos de Naomi y Atomiswave.</string>
+    <string name="start_why_arcade">Hecho para juegos de arcade.</string>
+    <string name="start_why_only">Hecho para este sistema.</string>
+    <string name="start_slow">Puede ir lento aquí.</string>
+
+    <!-- Device access, the panel in games and Android's Home app. -->
+    <string name="start_resume">¿Permitir que Tandem pause y reanude juegos?</string>
+    <string name="start_resume_line">Así Tandem puede ver, pausar y cerrar tus juegos.</string>
+    <string name="start_resume_more">También para capturas y Wi-Fi. Una pequeña parte corre como root.</string>
+    <string name="start_resume_more_shizuku">También para capturas y Wi-Fi. Shizuku te pide confirmarlo.</string>
+    <string name="start_in_game">En un juego</string>
+    <string name="start_use_shizuku">Usar Shizuku</string>
+    <string name="start_panel">¿Qué panel se abre mientras juegas?</string>
+    <string name="start_panel_line">Muestra velocidad, temperatura y ajustes rápidos.</string>
+    <string name="start_panel_line_ayn">Se abre con el botón central. Muestra velocidad, temperatura y ajustes rápidos.</string>
+    <string name="start_homescreen">¿Usar Tandem como pantalla de inicio?</string>
+    <string name="start_homescreen_line">El botón Home abrirá Tandem. Android te pide confirmarlo.</string>
+    <string name="start_homescreen_yes">Usar Tandem</string>
+
+    <!-- Under way behind the questions, and after leaving early. %1$s is an app's name, %2$s a percentage; or how many covers of how many. -->
+    <string name="start_now_covers">Descargando portadas · %1$d de %2$d</string>
+    <string name="start_now_covers_soon">Descargando portadas</string>
+    <string name="start_now_app">Descargando %1$s · %2$s</string>
+    <string name="start_now_ready">%1$s está listo para instalar</string>
+    <string name="start_finish">Terminar la configuración</string>
+    <plurals name="start_left">
+        <item quantity="one">Falta %1$d paso</item>
+        <item quantity="other">Faltan %1$d pasos</item>
+    </plurals>
+    <string name="start_again">Repetir la configuración</string>
+    <string name="start_again_line">Nada cambia hasta que lo elijas.</string>
+</resources>

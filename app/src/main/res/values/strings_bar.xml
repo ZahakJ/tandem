@@ -23,9 +23,7 @@
     </plurals>
     <!-- On the Settings button: a new Tandem is out. -->
     <string name="bar_settings_update">Update ready</string>
-    <!-- Preview of Stats: the heading over the last seven days' bars. -->
-    <string name="bar_stats_week">Your week</string>
-    <!-- Preview of Stats: under the week's total play time. -->
+    <!-- Under the week's total play time, on the companion. -->
     <string name="bar_stats_week_total">This week</string>
     <string name="bar_trophies_none">No trophies yet. Play a little: the first one comes quickly.</string>
     <!-- Preview of Trophies: the heading over the trophies earned last. -->
@@ -46,11 +44,7 @@
         <item quantity="one">bump</item>
         <item quantity="other">bumps</item>
     </plurals>
-    <!-- Panel of Stats: beside the week against the last ("▲ 25%"). -->
-    <string name="bar_stats_vs_last">vs last week</string>
-    <!-- Panel of Stats: under the average day of play, when there is no last week to compare. -->
-    <string name="bar_stats_usual">A usual day</string>
-    <!-- Panel of Stats: over the game played most in the last seven days. -->
+    <!-- Panel of Stats: over the game played most this week. -->
     <string name="bar_stats_top">Most played this week</string>
     <!-- Panel of Trophies: under the number earned, in the middle of the ring ("12" over "of 26"). -->
     <string name="bar_trophies_of">of %1$d</string>

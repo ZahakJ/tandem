@@ -10,17 +10,15 @@ Tandem puede descargar portadas, logos, imágenes destacadas, capturas y detalle
 Dos fuentes funcionan sin registrarte en nada, y entre las dos cubren la mayoría de las bibliotecas.
 
 - **LaunchBox** es una gran base de datos gratuita de juegos, con portadas, logos, fanart, capturas y detalles, fuerte tanto en sistemas modernos (Switch, Wii U, Vita, PC) como en clásicos. Tandem descarga su índice una vez y busca tus juegos en la propia consola, así que **no se envía nada sobre tus juegos a ningún lado**. Si vienes de Cocoon, cuyo escrapeador funciona sin configurar nada, esto es lo más parecido en Tandem.
-- **Miniaturas de libretro** siempre está lista. Es genial para sistemas clásicos y no tiene nada para juegos de Switch, Wii U o PC.
+- **libretro** siempre está lista. Es genial para sistemas clásicos y no tiene nada para juegos de Switch, Wii U o PC.
 
-![Configurar fuentes: un mosaico por cada fuente de arte, en el orden en que se consultan, con lo que necesita y lo que da.](../../site/assets/screenshots/guide/set-up-sources.webp "Ajustes › Biblioteca y arte › Configurar fuentes")
+![Configurar fuentes: un mosaico por cada fuente de arte, en el orden en que se consultan, con lo que necesita y lo que da.](../../../../site/assets/screenshots/guide/set-up-sources.webp "Ajustes › Biblioteca y arte › Configurar fuentes")
 
 1. Abre **Ajustes › Biblioteca y arte** (<kbd>Start</kbd> › **Ajustes**) y presiona <kbd>A</kbd> sobre **Configurar fuentes**. La ventana **Configurar fuentes** muestra cada fuente como un ícono, en el orden en que se consultan (de izquierda a derecha), con lo que necesita y su estado.
 2. Resalta **LaunchBox** (su estado dice **Sin descargar**) y presiona <kbd>A</kbd>. Su tarjeta explica lo que ofrece.
 3. Presiona <kbd>A</kbd> sobre **Descargar (105 MB)** y luego **Descargar** en la pregunta. Mejor por Wi-Fi; con una conexión medida, la pregunta te lo avisa. Pip dice “LaunchBox está listo: … juegos ✨” cuando termina. Solo se guardan tus sistemas.
 4. Opcional: **Probar** busca un juego conocido en el dispositivo y muestra ✓ con lo que encontró.
 5. **Listo**, y luego <kbd>B</kbd> para cerrar la lista. De vuelta en Biblioteca y arte, presiona <kbd>A</kbd> sobre **Escrapear biblioteca**, y en la pantalla de escrapeo presiona <kbd>A</kbd> sobre **Empezar a escrapear**.
-
-![La tarjeta de LaunchBox: No necesita cuenta, con sus dos notas a la izquierda; lo que da, lo que envía y cuántos juegos hay en este dispositivo a la derecha; y los botones Desactivar, Descargar de nuevo, Probar y Listo.](../../site/assets/screenshots/guide/launchbox-card.webp "La tarjeta de LaunchBox")
 
 También puedes saltarte el paso 3: si empiezas un escrapeo y LaunchBox no está descargado, Tandem pregunta **¿Descargar la base de datos de juegos de LaunchBox?** con **Descargar y escrapear** (la descarga y luego escrapea) u **Omitir LaunchBox** (escrapea con las otras fuentes).
 
@@ -43,9 +41,6 @@ Aquí va una pasada completa de principio a fin. Tienes 40 juegos de Switch, alg
 3. En la pantalla de escrapeo, **Juegos** dice **Todos los sistemas**: presiona <kbd>◀</kbd> / <kbd>▶</kbd> hasta que diga **Nintendo Switch**. A la derecha aparece algo como “40 juegos por revisar · 12 todavía sin portada”, y debajo las fuentes que se van a consultar (sin claves, `LaunchBox › libretro`).
 4. Deja **Modo** en **Completar lo que falta** y presiona <kbd>A</kbd> sobre **Empezar a escrapear**. Con dos pantallas, Tandem vuelve a la biblioteca y la tarjeta de progreso aparece en la pantalla de abajo (“Escrapeando en segundo plano”); la barra superior muestra **✦ Escrapeando 5/40**. Puedes seguir navegando; el escrapeo se pausa mientras juegas. La tarjeta cuenta los juegos **encontrados**, con **detalles**, **faltantes** y ya **completos**, con **Pausar**, **Cancelar** y **Cerrar** para tocar.
 5. Cuando termina, la tarjeta lo resume (“Arte nuevo para 12 juegos · detalles para 30”) durante medio minuto. **Escrapear biblioteca** vuelve a mostrar la pasada terminada: **¡Todo listo!**, las portadas nuevas y **Sin encontrar**, los juegos que ninguna fuente conocía, para elegirles arte a mano (<kbd>Y</kbd> › **Editar** › **Arte**).
-
-![La tarjeta de escrapeo en la pantalla de abajo durante un escrapeo: Buscando arte…, 196 de 198, la fuente que se está consultando y el tiempo restante, con Pausar y Cancelar.](../../site/assets/screenshots/guide/scrape-running.webp "Un escrapeo en marcha")
-![La tarjeta de escrapeo al pie de la pantalla de abajo después de un escrapeo: Arte nuevo para 5 juegos · detalles para 173, con las cuentas de encontrados, detalles, faltantes, fallidos y completos.](../../site/assets/screenshots/guide/scrape-done.webp "Un escrapeo terminado en la pantalla de abajo")
 
 ## Más cobertura con claves gratis (opcional)
 
@@ -77,7 +72,7 @@ Portadas, imágenes destacadas y logos hechos por la comunidad, buscados por tí
 
 ¿No tienes navegador en la consola? Consigue la clave en una computadora o un teléfono, y luego <kbd>A</kbd> sobre **Clave de API** y escríbela con el teclado en pantalla. Si la copiaste de otra forma, <kbd>R1</kbd> en el teclado la pega.
 
-![La tarjeta de SteamGridDB: Cuenta gratis y los tres pasos para conseguir una clave a la izquierda, lo que da y envía a la derecha, el campo Clave de API en Sin configurar, y Desactivar, Probar y Listo.](../../site/assets/screenshots/guide/steamgriddb-card.webp "La tarjeta de SteamGridDB")
+![La tarjeta de SteamGridDB: Cuenta gratis y los tres pasos para conseguir una clave a la izquierda, lo que da y envía a la derecha, el campo Clave de API en Sin configurar, y Desactivar, Conseguir una clave, Probar y Listo.](../../../../site/assets/screenshots/guide/steamgriddb-card.webp "La tarjeta de SteamGridDB")
 
 ### ScreenScraper (opcional, requiere credenciales de desarrollador)
 
@@ -105,7 +100,7 @@ Cuánto dura un juego: historia principal, principal + extras y 100%, en la pant
 
 Una sola ventana reúne todas las fuentes: actívalas y desactívalas, agrega claves, pruébalas y elige en qué orden se consultan.
 
-**Ajustes › Biblioteca y arte › Configurar fuentes** abre la ventana **Configurar fuentes** (la bienvenida del primer arranque tiene las mismas fuentes en su paso de arte y detalles). Las mismas fuentes también están en la pantalla de escrapeo, en **Fuentes**.
+**Ajustes › Biblioteca y arte › Configurar fuentes** abre la ventana **Configurar fuentes**. Las mismas fuentes también están en la pantalla de escrapeo, en **Fuentes**.
 
 | En la lista | Qué hace |
 | --- | --- |
@@ -149,7 +144,7 @@ Puedes escrapear toda la biblioteca, un sistema o una carpeta, o un solo juego:
 
 **En la pantalla de abajo** manda una imagen destacada grande (recortada en su parte con más acción), y después lo que llene la pantalla con nitidez: una captura o pantalla de título de 16:9 le gana a un banner pequeño de 1920 × 620, que se vería como una franja delgada, y entre imágenes del mismo tipo gana la más grande. Si la mejor sigue siendo demasiado pequeña para llenarla sin verse borrosa, se muestra completa sobre una copia desenfocada de sí misma en lugar de estirarse. Para elegir tú, escoge una imagen para cada pantalla en [Editar › Arte](library.md#the-pictures-on-the-screens).
 
-![La pantalla de escrapeo: Juegos en Todos los sistemas, Completar lo que falta o Rehacer todo, luego los tipos de arte como íconos con una imagen real de tus juegos, marcados cuando están activados (Portada, Destacada, Logo), con Pantalla de título desactivada; a la derecha 172 juegos por revisar, 1 juego necesita arte y 34 necesitan detalles, una nota sobre el modo y Empezar a escrapear.](../../site/assets/screenshots/guide/scrape-library.webp "Ajustes › Biblioteca y arte › Escrapear biblioteca")
+![La pantalla de escrapeo: Juegos en Todos los sistemas, Completar lo que falta o Rehacer todo, luego los tipos de arte como íconos con una imagen real de tus juegos, marcados cuando están activados (Portada, Destacada, Logo), con Pantalla de título desactivada; a la derecha 172 juegos por revisar, 1 juego necesita arte y 34 necesitan detalles, una nota sobre el modo y Empezar a escrapear.](../../../../site/assets/screenshots/guide/scrape-library.webp "Ajustes › Biblioteca y arte › Escrapear biblioteca")
 
 Las opciones de la pantalla de escrapeo:
 
@@ -288,5 +283,6 @@ Busca lo que ves en la columna izquierda; la derecha te dice por qué y qué hac
 | “Los detalles necesitan LaunchBox, ScreenScraper o IGDB activados” | libretro, SteamGridDB y HowLongToBeat no dan descripciones |
 | “Nada nuevo esta vez” | En los modos “que falta”, un juego que ya tiene lo que elegiste se salta. Usa **Rehacer todo**, o **Buscar arte** para uno |
 | Un juego que editaste conserva su arte o su nombre viejos | Lo bloqueaste al editarlo, y un escrapeo nunca reemplaza lo que elegiste. Usa <kbd>X</kbd> sobre el campo en **Editar › Detalles** para desbloquearlo |
+| Un juego hecho por fans (un rom hack, un mod) tiene el nombre o la portada del original | Tandem busca primero el nombre y las imágenes propias del juego hecho por fans, según el nombre de su archivo, como `Star Drift (Night Tracks)`. Vuelve a escrapear con **Rehacer todo**. Si ninguna fuente tiene su portada, puede quedar la del original: elige otra con **Elegir una imagen** |
 | Algunos juegos se saltan | Los juegos ocultos nunca se envían a ningún lado. Muestra el juego para escrapearlo |
 | **No encontrado** para un juego | Ninguna fuente conocía el título. Cámbiale el nombre en **Editar › Detalles** por el correcto y **Buscar arte**, o **Elegir una imagen** en su ícono de portada |

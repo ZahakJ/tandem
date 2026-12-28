@@ -1,36 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Stats: play as a range of hills, a week, a month or a year at a time, and the library by status. -->
-    <string name="story_week">Your week</string>
-    <string name="story_month">Your month</string>
-    <string name="story_year">Your %1$d</string>
-    <string name="story_library">Your library</string>
+    <!-- Stats: play as a range of mountains, a week, a month or a year at a time, and under Y the library by status. -->
+    <string name="story_library">By status</string>
     <string name="story_all">All time</string>
-    <string name="story_days">Last 30 days</string>
     <string name="story_tab_week">This week</string>
-    <string name="story_tab_month">This month</string>
-    <string name="story_tab_year">This year</string>
-    <string name="story_tab_library">Library</string>
     <string name="story_none_week">Nothing played this week yet.</string>
     <string name="story_none_month">Nothing played this month yet.</string>
     <string name="story_none_year">Nothing played this year yet.</string>
-    <string name="story_none_days">Nothing played in the last 30 days.</string>
-    <string name="story_all_in">%1$s, all of it in %2$s.</string>
-    <string name="story_all_on">%1$s, all of it on %2$s.</string>
-    <string name="story_most">Most of it in %1$s.</string>
-    <string name="story_most_on">Most of it on %1$s.</string>
-    <string name="story_ahead">%1$s most of all.</string>
     <string name="story_pair">%1$s, %2$s</string>
-    <string name="story_sentence">%1$s.</string>
     <string name="story_longest">Longest sitting</string>
-    <string name="story_daypart">You play most</string>
-    <string name="story_daypart_morning">In the morning</string>
-    <string name="story_daypart_afternoon">In the afternoon</string>
-    <string name="story_daypart_evening">In the evening</string>
-    <string name="story_daypart_night">At night</string>
-    <string name="story_busiest">Busiest month</string>
     <string name="story_days_played">Days played</string>
-    <string name="story_average">Average sitting</string>
     <string name="story_backlog_about">About %1$s of backlog</string>
     <string name="story_backlog_least">At least %1$s of backlog</string>
     <string name="story_unsorted">Played, no status</string>
@@ -42,24 +21,68 @@
     <string name="story_save">Save picture</string>
     <string name="story_saved">Saved in ROMs/screenshots</string>
     <string name="story_save_failed">Couldn\'t save the picture</string>
-    <plurals name="story_across">
-        <item quantity="one">%1$s in %2$d game.</item>
-        <item quantity="other">%1$s across %2$d games.</item>
-    </plurals>
-    <plurals name="story_across_systems">
-        <item quantity="one">%1$s on %2$d system.</item>
-        <item quantity="other">%1$s across %2$d systems.</item>
-    </plurals>
-    <plurals name="story_on_days">
-        <item quantity="one">%1$s on %2$d day.</item>
-        <item quantity="other">%1$s on %2$d days.</item>
-    </plurals>
     <plurals name="story_games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
     </plurals>
-    <plurals name="story_library_line">
-        <item quantity="one">%1$d game with a status.</item>
-        <item quantity="other">%1$d games with a status.</item>
+    <!-- The three lengths of time Stats shows, side by side in one track: keep them short. -->
+    <string name="story_span_week">Week</string>
+    <string name="story_span_month">Month</string>
+    <string name="story_span_year">Year</string>
+    <!-- Over the figures: the week before this one. -->
+    <string name="story_last_week">Last week</string>
+    <!-- On the picture and beside its total: the week before the one in view, when that is an older one. -->
+    <string name="story_week_before">Week before</string>
+    <!-- Under the week's total. %1$s is a length of time, "1 h 35 min". -->
+    <string name="story_week_more">%1$s more than last week</string>
+    <string name="story_week_less">%1$s less than last week</string>
+    <!-- The same for an older week, against the one before it. -->
+    <string name="story_prior_more">%1$s more than the week before</string>
+    <string name="story_prior_less">%1$s less than the week before</string>
+    <!-- The same for a month or a year. %2$s is the month or year before: "November", "2025". -->
+    <string name="story_named_more">%1$s more than %2$s</string>
+    <string name="story_named_less">%1$s less than %2$s</string>
+    <!-- Under the total when it is the same, to the minute, as the time before. -->
+    <string name="story_same">The same as before</string>
+    <!-- Beside a game: how much longer or shorter it was played than in the time before. "New": never played before. -->
+    <string name="story_change_more">+%1$s</string>
+    <string name="story_change_less">−%1$s</string>
+    <string name="story_change_new">New</string>
+    <string name="story_change_same">Same</string>
+    <!-- A small card: the part of the day with the most play, one of the four below. -->
+    <string name="story_daypart">You play most</string>
+    <string name="story_daypart_morning">In the morning</string>
+    <string name="story_daypart_afternoon">In the afternoon</string>
+    <string name="story_daypart_evening">In the evening</string>
+    <string name="story_daypart_night">At night</string>
+    <!-- With nothing played at all: the title, one line more, and in the list. -->
+    <string name="story_empty">No play yet</string>
+    <string name="story_empty_more">A mountain rises for each day you play.</string>
+    <string name="story_empty_list">Your games show here, most played first.</string>
+    <string name="story_play_something">Play something</string>
+    <!-- An earlier week, month or year with nothing played. -->
+    <string name="story_none_then">Nothing played.</string>
+    <!-- Button hints: A opens the game's days in the Journal, X its trophies, the arrows an earlier or a later week, month or year. -->
+    <string name="story_hint_days">Days</string>
+    <string name="story_hint_trophies">Trophies</string>
+    <string name="story_hint_earlier">Earlier</string>
+    <string name="story_hint_later">Later</string>
+    <!-- "5 games · 3 days to go": days of the week still to come. -->
+    <plurals name="story_to_go">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
+    <plurals name="story_days_count">
+        <item quantity="one">%1$d day played</item>
+        <item quantity="other">%1$d days played</item>
+    </plurals>
+    <!-- The last line of the list of games beside the picture, for those not named: "3 more games". -->
+    <plurals name="story_more_games">
+        <item quantity="one">%1$d more game</item>
+        <item quantity="other">%1$d more games</item>
+    </plurals>
+    <plurals name="story_systems">
+        <item quantity="one">%1$d system</item>
+        <item quantity="other">%1$d systems</item>
     </plurals>
 </resources>

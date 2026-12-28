@@ -121,7 +121,7 @@ fun EmulatorPickerOverlay() {
         val target = rememberFocusTarget(EmulatorPicker.ROUTE, keys)
         val color = Palette.Sky
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            PanelSurface(Modifier.width(maxWidth.coerceAtMost(620.dp)).heightIn(max = maxHeight)) {
+            PanelSurface(Modifier.width(maxWidth.coerceAtMost(620.dp)).heightIn(max = maxHeight), buttons = { AskHints() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     GlyphChip(Glyph.Gamepad, color, 40.dp)
                     Spacer(Modifier.width(12.dp))
@@ -137,10 +137,12 @@ fun EmulatorPickerOverlay() {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Peach, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    ButtonHint("A", Tx.s(R.string.common_choose), color)
-                    Spacer(Modifier.width(12.dp))
-                    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+                    if (!ScreenRoles.alone) {
+                        Spacer(Modifier.width(12.dp))
+                        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                        Spacer(Modifier.width(12.dp))
+                        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 val list = rememberLazyListState()
@@ -250,11 +252,11 @@ private fun OtherAppRow(color: Color, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-/** Where a player came from, as a small quiet tag beside its name. */
+/** Where a player came from, small and quiet beside its name. */
 @Composable
 private fun SourceTag(text: String) {
     Text(
-        text, Modifier.widthIn(max = 150.dp).background(Palette.Muted.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 7.dp, vertical = 1.dp),
+        text, Modifier.widthIn(max = 150.dp),
         style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }

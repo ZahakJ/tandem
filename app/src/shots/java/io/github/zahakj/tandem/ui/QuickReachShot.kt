@@ -70,7 +70,7 @@ class QuickReachShot {
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
-        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(8) }
+        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); io.github.zahakj.tandem.rest(8) }
     }
 
     private fun shot() = SettingsClarityShot.picture(rule.activity)
@@ -266,6 +266,42 @@ class QuickReachShot {
         assertTrue(why, Nav.search)
         ui { Nav.search = false; Nav.focusTick++ }; settle(800)
     }
+
+    /** Up, pressed and not let go, until the bar has the highlight, as MainActivity hands it on; the presses it took, or -1. */
+    private fun upIntoTheBar(): Int {
+        for (n in 1..40) {
+            ui { TopBarFocus.up(true) }; press(up, up = false); ui { TopBarFocus.up(false) }
+            if (TopBarFocus.held) return n
+        }
+        return -1
+    }
+
+    /** Down in the top bar goes to the page on the press; held on, it goes on from there and never back into the bar. */
+    private fun barDown(name: String) {
+        val wrong = ArrayList<String>()
+        // The icon grid has no top bar on the bottom screen (App.kt, isFullscreen).
+        for (id in listOf("grid", "console", "spotlight", "carousel", "stage", "list", "shelves", "orbit") - setOfNotNull("grid".takeIf { swapped })) {
+            layout(id)
+            val ups = upIntoTheBar()
+            // Spotlight's own Up moves its rail, and it goes in this way.
+            if (ups < 0) { ui { TopBarFocus.enter() }; settle(600) }
+            log.append("$name $id: Up x $ups; ")
+            if (!TopBarFocus.held) { save("bar-down-$name-$id-not-in"); wrong += "$id: the highlight isn't in the bar, at ${FocusMemory.get(Nav.route.key)}"; continue }
+            press(down, up = false)
+            log.append("$name $id: in the bar after the press: ${TopBarFocus.held}, page at ${FocusMemory.get(Nav.route.key)}\n")
+            assertFalse("$name $id: Down did nothing until it was let go", TopBarFocus.held)
+            val at = FocusMemory.get(Nav.route.key)
+            assertNotNull("$name $id: nothing on the page has the highlight", at)
+            for (r in 1..3) press(down, repeat = r, up = false)
+            assertFalse("$name $id: held on, it went back into the bar", TopBarFocus.held)
+        }
+        done("bar-down-$name")
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun downLeavesTheBarAtOnce() { open("grid"); barDown("top") }
+
+    @Test fun downLeavesTheBarAtOnceSwapped() { swapped = true; open("grid"); barDown("swapped") }
 
     @Test fun stickClickSearches() {
         open("grid")
@@ -606,16 +642,17 @@ class QuickReachShot {
         class Case(val name: String, val show: () -> Unit, val more: () -> Unit, val has: () -> Boolean)
         val cases = listOf(
             Case("play-next", { PlayNextUi.show() }, {}, { PlayNextUi.showing }),
-            Case("play-next-options", { PlayNextUi.show() }, { PlayNextUi.viewMenu() }, { ChoicePicker.row != null }),
+            Case("play-next-options", { PlayNextUi.show() }, { PlayNextUi.openMenu() }, { ToolMenu.isOf(PlayNextUi.MENU) }),
             Case("journal", { JournalUi.show() }, {}, { JournalUi.showing }),
-            Case("journal-more", { JournalUi.show() }, { JournalUi.more() }, { ChoicePicker.row != null }),
+            Case("journal-more", { JournalUi.show() }, { JournalUi.more() }, { ToolMenu.isOf(JournalUi.MENU) }),
             Case("journal-session", { JournalUi.show() }, { PlaySessions.openMenu(HomeStore.sessions.last()) }, { PlaySessions.open }),
             Case("trophies", { TrophiesUi.show() }, {}, { TrophiesUi.showing }),
+            Case("trophies-options", { TrophiesUi.show() }, { TrophiesUi.menu() }, { ToolMenu.isOf(TrophiesUi.MENU) }),
             Case("trophies-accounts", { TrophiesUi.show() }, { TrophiesUi.more() }, { TrophyMore.open }),
             Case("stats", { StatsUi.show() }, {}, { StatsUi.showing }),
             Case("stats-step", { StatsUi.show() }, { StatsUi.stepIn(StatsUi.Step.Systems) }, { StatsUi.step != null }),
-            Case("stats-more", { StatsUi.show() }, { StatsUi.more() }, { ChoicePicker.row != null }),
-            Case("stats-sorter", { StatsUi.show() }, { StatsUi.pickTab(StatsUi.Tab.Library); StatusSorter.open() }, { StatusSorter.queue != null }),
+            Case("stats-more", { StatsUi.show() }, { StatsUi.more() }, { ToolMenu.isOf(StatsUi.MENU) }),
+            Case("stats-sorter", { StatsUi.show() }, { StatsUi.stepIn(StatsUi.Step.Library); StatusSorter.open() }, { StatusSorter.queue != null }),
             // One place reached from another with the shoulders.
             Case("round-to-stats", { PlayNextUi.show() }, { PlayNextUi.close(); StatsUi.show() }, { StatsUi.showing && !PlayNextUi.open }),
         )
@@ -627,6 +664,9 @@ class QuickReachShot {
             ui(c.more); settle(1500)
             assertTrue("${c.name}: what it opens did not open", c.has())
             if (c.name in setOf("play-next-options", "journal-session", "trophies-accounts", "stats-sorter")) save("home-${c.name}-open")
+            // The seconds the place was open, for the system's clock too: it stands still while the frames go on, and the
+            // home's tile, highlighted again, was taken for one passed in a quick run of presses (Selection.follow).
+            android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 3500)
             ui { Host.onNewIntent(home()) }
             // In the press itself, before a frame is drawn.
             assertFalse("${c.name} is still open", Places.open)
@@ -634,11 +674,13 @@ class QuickReachShot {
             assertFalse(PlayNextUi.away || JournalUi.away || TrophiesUi.away || StatsUi.away)
             assertFalse(PlayNextUi.showing || JournalUi.showing || TrophiesUi.showing || StatsUi.showing)
             assertNull("${c.name}: its options are still up", ChoicePicker.row)
+            assertNull("${c.name}: its options are still up", ToolMenu.shown)
             assertFalse("${c.name}: the session editor is still up", PlaySessions.open)
             assertNull("${c.name}: the sorter is still up", StatusSorter.queue)
             assertFalse("${c.name}: the accounts are still up", TrophyMore.open)
             assertEquals(Route.Home, Nav.route)
             assertFalse(Nav.search)
+            assertFalse("${c.name}: the other screen still has its options' words", Selection.current is Selected.Setting)
             // And nothing of it is left on either screen: frame by frame until the home is whole again.
             var frames = 0
             var left = 1.0
@@ -652,7 +694,7 @@ class QuickReachShot {
             settle(1500)
             val after = shot()
             val end = differs(before, after)
-            if (c.name in setOf("journal-session", "stats-sorter")) File(dir, "home-${c.name}-closed.png").outputStream().use { after.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            if (end >= 0.01 || c.name in setOf("journal-session", "stats-sorter")) File(dir, "home-${c.name}-closed.png").outputStream().use { after.compress(Bitmap.CompressFormat.PNG, 100, it) }
             after.recycle(); before.recycle()
             log.append("${c.name}: the home whole again after $frames frames (%.4f), settled %.4f\n".format(left, end))
             if (end >= 0.01) wrong += "${c.name}: something is left on the screens (%.4f of the picture)".format(end)

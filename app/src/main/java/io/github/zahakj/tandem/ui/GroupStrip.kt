@@ -21,12 +21,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Libraries
@@ -70,7 +73,19 @@ fun GroupStrip(
         if (chips > 0) {
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
                 // About 64 dp a chip with its gap: as many as the room holds, never more than asked.
-                val room = minOf(chips, (maxWidth / 64.dp).toInt().coerceAtLeast(3))
+                val about = minOf(chips, (maxWidth / 64.dp).toInt().coerceAtLeast(3))
+                // Long names in little room: a chip less rather than one squeezed to "S…".
+                val words = rememberTextMeasurer(0)
+                val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
+                val density = LocalDensity.current
+                val room = remember(groups, at, about, constraints.maxWidth, style, density) { with(density) {
+                    val edge = 20.dp.roundToPx()
+                    val most = 120.dp.roundToPx()
+                    (about downTo 2).firstOrNull { n ->
+                        val run = GroupPaging.window(groups.size, at, n)
+                        run.sumOf { minOf(most, words.measure(groups[it].label, style, maxLines = 1).size.width + edge) } + (n - 1) * 6.dp.roundToPx() <= constraints.maxWidth
+                    } ?: 1
+                } }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     for (i in GroupPaging.window(groups.size, at, room)) Chip(groups[i], i == at, onPick)
                 }
@@ -115,7 +130,7 @@ private fun Current(groups: List<StripGroup>, at: Int) {
         },
     ) { g ->
         Box(
-            Modifier.height(28.dp).widthIn(max = 220.dp).clip(RoundedCornerShape(50)).background(g.color).padding(horizontal = 14.dp),
+            Modifier.height(28.dp).widthIn(max = 220.dp).clip(ButtonShape).background(g.color).padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -132,7 +147,7 @@ private fun Chip(g: StripGroup, on: Boolean, onPick: ((String) -> Unit)?) {
     Box(
         Modifier.height(26.dp).widthIn(max = 120.dp)
             .graphicsLayer { val s = 1f + 0.06f * lit; scaleX = s; scaleY = s }
-            .clip(RoundedCornerShape(50))
+            .clip(ButtonShape)
             // A tab not chosen sits on the card colour over the art: nearly solid on a light theme, whose dark words on a
             // thin pale pill were lost on bright art.
             .background(if (on) g.color else Palette.Card.copy(alpha = if (Themes.live.dark) 0.62f else 0.92f))

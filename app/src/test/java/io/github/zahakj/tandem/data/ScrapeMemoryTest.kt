@@ -125,4 +125,16 @@ class ScrapeMemoryTest {
         }
         assertTrue("$reads reads for 50 pictures in a library of 300", reads.get() <= 150)
     }
+
+    /** A scrape saves the library's details every few seconds: once for 17,000 games, with their descriptions. */
+    @Test fun savingALargeLibraryIsWrittenPieceByPiece() {
+        val about = names(40).joinToString(" ").take(900) + " Pokémon 冒険"
+        val meta = names(17_000).associate { n -> "snes/$n.sfc" to GameMeta(title = n, description = about, genres = listOf("Action"), developer = "Someone", box = "/storage/emulated/0/ROMs/downloaded_media/snes/icon/$n.jpg") }
+        val f = File(dir, "library.json")
+        val made = made { Store.write(f, meta) }
+        println("library.json: ${mb(f.length())} MB, ${mb(made)} MB made")
+        assertEquals(meta, SafeJson.load<Map<String, GameMeta>>(f, kotlinx.serialization.json.Json).value)
+        // All it asked for from start to end, let go of on the way (31 MB seen); as one text it was over 200.
+        assertTrue("${mb(made)} MB made for ${mb(f.length())} MB", made < 60L shl 20)
+    }
 }

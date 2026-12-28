@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -265,6 +264,8 @@ object LayoutSwitch {
 
     /** The highlight goes where [layout] shows what was highlighted (LayoutFocus). */
     private fun carryFocus(layout: String) {
+        SearchState.inFilters = false
+        SearchState.toRow = layout == "list"
         val t = LayoutFocus.target(layout, spot)
         t.home?.let { FocusMemory.remember(Route.Home.key, it) }
         when (layout) {
@@ -316,28 +317,23 @@ object TryOnKeys {
 /**
  * A layout's button hints whose buttons mean something else while trying layouts (L1 / R1 put on another layout,
  * L2 / R2 change its size, A keeps, B cancels): they fade for as long as it lasts, keeping their room so nothing
- * moves, and the try-on pill says what the buttons do instead.
+ * moves and taking no finger, and the try-on pill says what the buttons do instead.
  */
 @Composable
-fun Modifier.awayWhileTrying(): Modifier {
-    val a by androidx.compose.animation.core.animateFloatAsState(if (LayoutSwitch.open) 0f else 1f, Motion.fade(160), label = "away-trying")
-    return graphicsLayer { alpha = a }
-}
+fun Modifier.awayWhileTrying(): Modifier = fades(LayoutSwitch.open, "away-trying")
 
 /** The other screen's button pill while trying: L1 R1 Layout · L2 R2 Size · A Keep · B Cancel. */
 @Composable
 fun TryOnHints(modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.9f)).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.9f)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ButtonHint("L1", "", Palette.Lavender, onClick = { LayoutSwitch.step(-1) })
-            ButtonHint("R1", Tx.s(R.string.panels_layout_hint_layout), Palette.Lavender, onClick = { LayoutSwitch.step(1) })
+            PairHint("L1", "R1", Tx.s(R.string.panels_layout_hint_layout), Palette.Lavender, onA = { LayoutSwitch.step(-1) }, onB = { LayoutSwitch.step(1) })
         }
         if (LayoutSwitch.sizeLabel() != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ButtonHint("L2", "", Palette.Sky, onClick = { LayoutSwitch.size(-1) })
-            ButtonHint("R2", Tx.s(R.string.panels_layout_hint_size_plain), Palette.Sky, onClick = { LayoutSwitch.size(1) })
+            PairHint("L2", "R2", Tx.s(R.string.panels_layout_hint_size_plain), Palette.Sky, onA = { LayoutSwitch.size(-1) }, onB = { LayoutSwitch.size(1) })
         }
         ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint, onClick = { LayoutSwitch.keep() })
         ButtonHint("B", Tx.s(R.string.panels_layout_hint_cancel), Palette.Peach, onClick = { LayoutSwitch.cancel() })
@@ -371,7 +367,7 @@ private fun knobFor(kind: LayoutSwitch.Kind, id: String): Knob? {
 @Composable
 fun LayoutSwitchHost() {
     val open = LayoutSwitch.open
-    BackHandler(open) { LayoutSwitch.cancel() }
+    PriorityBack(open) { LayoutSwitch.cancel() }
     // Every button belongs to the try-on while it lasts (a Y menu or the side panel over a layout being tried would
     // only confuse), ahead of the layouts' own handlers: each layout put on adds its handlers then, newer than this
     // one, and Spotlight's L1 / R1 turned its own groups instead of the layout. The D-pad goes through to the layout;
@@ -459,7 +455,7 @@ private fun TryOnPill(modifier: Modifier) {
     val name = LayoutSwitch.options().getOrNull(LayoutSwitch.index)?.second?.substringBefore(" (").orEmpty()
     val size = LayoutSwitch.sizeHint()
     Row(
-        modifier.graphicsLayer { shape = RoundedCornerShape(50); clip = true; shadowElevation = 14f * density }
+        modifier.graphicsLayer { shape = BarShape; clip = true; shadowElevation = 14f * density }
             .background(Palette.Card.copy(alpha = 0.94f)).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

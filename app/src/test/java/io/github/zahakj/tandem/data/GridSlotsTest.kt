@@ -182,11 +182,92 @@ class GridSlotsTest {
         assertEquals(null, GridSlots.swapInto(listOf("w", e, "a", "b"), 2, ext, "b", 0))
     }
 
+    /** 1500 icons: every one has its place, the next free one after them shows, and a widget there is found room. */
+    @Test
+    fun aLargeLibraryShowsWhole() {
+        val icons = (1..1500).map { "g$it" }
+        for (lanes in 1..8) for (page in listOf(0, 7)) {
+            assertTrue("$lanes lanes, pages of $page", GridSlots.shownCount(icons, lanes, minEmpty = 1, page = page) > 1500)
+            assertEquals(1500, GridSlots.firstFit(icons, lanes, emptyMap(), 700, page = page))
+        }
+        val ext = mapOf("w" to GridSlots.Extent(1, 2))
+        val at = GridSlots.firstFit(icons, 4, ext, 700, GridSlots.Extent(1, 2))
+        assertEquals(1500, at)
+        assertTrue(GridSlots.shownCount(icons + "w", 4, ext = ext) >= 1502)
+        assertEquals("nothing is let go", icons.toSet() + "w", GridSlots.tidy(icons + "w", lanes = 4, ext = ext).filter { it.isNotEmpty() }.toSet())
+    }
+
+    /** Every game has its tile, however many: with and without widgets, for every number of lanes, in pages or not. */
+    @Test
+    fun asManyTilesAsGames() {
+        for (n in listOf(0, 999, 1000, 1001, 1500, 5000)) {
+            val games = (1..n).map { "g$it" }
+            for (lanes in 1..8) for (page in listOf(0, 5)) for (ext in listOf(emptyMap(), mapOf("w" to GridSlots.Extent(2, 2), "v" to GridSlots.Extent(9, 9)))) {
+                val said = "$n games, $lanes lanes, pages of $page, ${ext.size} widgets"
+                // The widgets on top of tiles, and one starting in the last lane, where it can't be whole.
+                val saved = if (ext.isEmpty()) games else games.toMutableList().apply { add(minOf(size, lanes - 1), "w"); add(size / 2, "v") }
+                val present = games + ext.keys
+                val shown = GridSlots.shown(saved, lanes, lanes, present, ext, page)
+                whole("shown, $said", shown, present, lanes, ext, page)
+                whole("tidied, $said", GridSlots.tidy(shown, present.toSet(), lanes, ext, page), present, lanes, ext, page)
+            }
+        }
+    }
+
+    /** Each of [keys] once in [slots], none over another, and every cell of them within what the grid shows. */
+    private fun whole(said: String, slots: List<String>, keys: List<String>, lanes: Int, ext: Map<String, GridSlots.Extent>, page: Int) {
+        assertEquals(said, keys.size, slots.count { it.isNotEmpty() })
+        assertEquals(said, keys.toSet(), slots.filter { it.isNotEmpty() }.toSet())
+        val used = HashSet<Int>()
+        val count = GridSlots.shownCount(slots, lanes, page = page, ext = ext)
+        for ((i, k) in slots.withIndex()) if (k.isNotEmpty()) for (c in GridSlots.cells(i, lanes, GridSlots.extentOf(ext, k, lanes), page)!!) {
+            assertTrue("$said: $k over another", used.add(c))
+            assertTrue("$said: $k past the end", c < count)
+        }
+    }
+
+    /**
+     * A home as 0.16.2 saved it: gaps, widgets, folders and a tile placed far out. That version left out everything from
+     * slot 1000 on when there were widgets. What was placed stays where it is, and the rest come after it, in order.
+     */
+    @Test
+    fun aHomeSavedWithTilesMissingGetsThemBackAtTheEnd() {
+        for (lanes in 3..6) for (page in listOf(0, 7)) for (vertical in listOf(false, true)) {
+            if (vertical && page > 0) continue
+            val said = "$lanes lanes, pages of $page, ${if (vertical) "up and down" else "sideways"}"
+            val ext = mapOf("widget:a" to GridSpan(2, 1), "widget:b" to GridSpan(1, 2), "widget:c" to GridSpan(2, 2)).mapValues { GridSlots.extent(it.value, vertical) }
+            val games = (1..1500).map { "game:$it" }
+            val full = ArrayList<String>()
+            val taken = HashSet<Int>()
+            fun put(k: String, from: Int) {
+                var at = from
+                while (true) {
+                    val c = GridSlots.cells(at, lanes, GridSlots.extentOf(ext, k, lanes), page)
+                    if (c != null && c.none { it in taken }) { taken += c; while (full.size <= at) full += e; full[at] = k; return }
+                    at++
+                }
+            }
+            put("widget:a", 0); put("folder:one", 5); put("widget:b", 40); put("game:1500", 77); put("widget:c", 500); put("folder:two", 990)
+            var next = 0
+            for (g in games.dropLast(1)) { while (next in taken || next % 11 == 3) next++; put(g, next) }
+            val saved = GridSlots.trim(full.take(1000))
+            val present = listOf("folder:one", "folder:two") + ext.keys + games
+            val missing = present.filter { it !in saved }
+            assertTrue("$said: some were left out", missing.size > 400)
+            val shown = GridSlots.shown(saved, lanes, lanes, present, ext, page)
+            for ((i, k) in saved.withIndex()) assertEquals("$said: slot $i", k, shown[i])
+            assertEquals("$said: the rest after it", missing, shown.drop(saved.size).filter { it.isNotEmpty() })
+            whole(said, shown, present, lanes, ext, page)
+            // And once more from what is saved then: nothing moves any longer.
+            assertEquals("$said: again", shown, GridSlots.shown(shown, lanes, lanes, present, ext, page))
+        }
+    }
+
     @Test
     fun aDropOutsideTheGridIsRefused() {
         val ext = mapOf("w" to GridSlots.Extent(1, 2))
         assertEquals(null, GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", -1))
-        assertEquals(null, GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", GridSlots.MAX))
+        assertEquals(null, GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", 2 + GridSlots.BEYOND))
         // A two-wide widget can't start in the last lane.
         assertEquals(null, GridSlots.swapInto(listOf("w", e, "a"), 2, ext, "w", 3))
         // Not on the grid at all.

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Library and art › Save art to: where downloaded pictures and videos are kept, and moving them. -->
+<resources>
+    <string name="artplace_title">حفظ الصور في</string>
+    <string name="artplace_help">مكان حفظ الصور ومقاطع الفيديو المنزّلة.</string>
+    <string name="artplace_games">مع الألعاب</string>
+    <string name="artplace_games_detail">على نفس تخزين اللعبة</string>
+    <string name="artplace_pick">اختر مجلدًا…</string>
+    <string name="artplace_move">نقل الصور المنزّلة</string>
+    <string name="artplace_move_help">ينقل ما نزّله Tandem إلى المكان الجديد. صور التطبيقات الأخرى تبقى مكانها.</string>
+    <string name="artplace_move_yes">نقل</string>
+    <string name="artplace_stop">إيقاف</string>
+    <string name="artplace_now">جارٍ النقل…</string>
+    <string name="artplace_moving">%1$d من %2$d</string>
+    <string name="artplace_ask">هل تنقل صورك المنزّلة أيضًا؟</string>
+    <string name="artplace_wait">انتظر حتى ينتهي نقل الصور أولًا</string>
+    <string name="artplace_no_room">المساحة هناك لا تكفي، ينقصها %1$s</string>
+    <string name="artplace_card_gone">البطاقة ليست في الجهاز</string>
+    <string name="artplace_card_out">البطاقة ليست في الجهاز. ابدأ من جديد حين تعيدها</string>
+    <string name="artplace_full">امتلأت وحدة التخزين. بقي الباقي في مكانه</string>
+    <string name="artplace_stopped">توقف النقل. بقي الباقي في مكانه</string>
+    <string name="artplace_done_some">نُقل %1$d، وبقي %2$d في مكانه</string>
+    <string name="artplace_scrape_waits">بطاقة SD ليست في الجهاز. أعدها لنتابع</string>
+    <plurals name="artplace_ask_detail">
+        <item quantity="zero">لا ملفات، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+        <item quantity="one">ملف واحد، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+        <item quantity="two">ملفان، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+        <item quantity="few">%1$d ملفات، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+        <item quantity="many">%1$d ملفًا، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+        <item quantity="other">%1$d ملف، %2$s. صور التطبيقات الأخرى تبقى مكانها.</item>
+    </plurals>
+    <plurals name="artplace_done">
+        <item quantity="zero">لم يُنقل شيء</item>
+        <item quantity="one">نُقل ملف واحد</item>
+        <item quantity="two">نُقل ملفان</item>
+        <item quantity="few">نُقلت %1$d ملفات</item>
+        <item quantity="many">نُقل %1$d ملفًا</item>
+        <item quantity="other">نُقل %1$d ملف</item>
+    </plurals>
+    <string name="artplace_same">صورك موجودة هناك أصلًا</string>
+    <string name="artplace_nested">أحد المجلدين داخل الآخر. ستبقى صورك في مكانها</string>
+</resources>

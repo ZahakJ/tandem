@@ -24,7 +24,8 @@ import java.util.zip.ZipFile
  * are requested; no game names or files are sent.
  */
 object RetroAchievements {
-    private const val API = "https://retroachievements.org/API/"
+    /** The service; a test puts one of its own here. */
+    internal var api = "https://retroachievements.org/API/"
     const val MEDIA = "https://media.retroachievements.org"
     private const val TAG = "Tandem"
     private const val LIST_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
@@ -121,7 +122,7 @@ object RetroAchievements {
             if (NetGate.closed) return@withContext null
             val query = (params + mapOf("y" to key)).entries.joinToString("&") { (k, v) -> "$k=" + URLEncoder.encode(v, "UTF-8") }
             runCatching {
-                val conn = URL("$API$endpoint?$query").openConnection() as HttpURLConnection
+                val conn = URL("$api$endpoint?$query").openConnection() as HttpURLConnection
                 conn.connectTimeout = 10_000
                 conn.readTimeout = 20_000
                 conn.setRequestProperty("User-Agent", "Tandem/${BuildConfigLite.VERSION} (Android game frontend)")

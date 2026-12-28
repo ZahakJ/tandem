@@ -189,7 +189,6 @@ website menus are quoted the way Steam France writes them.
 | Pin / Unpin (home, dock) | Épingler / Retirer | « Épingler à l’accueil » |
 | Button prompts | Icônes des boutons | The button marks drawn on screen |
 | Button hints (bottom row) | Aide des boutons | |
-| Corner hints | Aide dans le coin | |
 | Rebind buttons | Réassigner les boutons | |
 | Swap screens | Inverser les écrans | |
 | Top bar | Barre du haut | |

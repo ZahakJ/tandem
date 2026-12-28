@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.Opening
 import android.app.Presentation
 import android.os.Bundle
 import android.view.Display
@@ -44,6 +45,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
@@ -51,6 +53,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.draw.shadow
@@ -66,6 +70,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -271,23 +276,36 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var guard: Runnable? = null
 
-    /** Checks once, [ControlsGuard.GRACE_MS] from now, that the library here can take the controls; fixes it if not. */
+    /**
+     * Checks, [ControlsGuard.GRACE_MS] from now, that the library here can take the controls; fixes it if not. A home
+     * that shows nothing to focus yet is asked again until it does, or [ControlsGuard.LAID_OUT_MS] are over.
+     */
     internal fun watchControls() {
         if (guard != null) return
         Nav.focusTick++
-        val check = Runnable {
+        val asked = android.os.SystemClock.uptimeMillis()
+        fun laid() = view?.let { PageFocus.any(it.rootView) } == true
+        var laidAt = if (laid()) asked else null
+        var said = ControlsGuard.Fix.None
+        lateinit var check: Runnable
+        check = Runnable {
             guard = null
             val v = view
+            val now = android.os.SystemClock.uptimeMillis()
+            if (laidAt == null && laid()) laidAt = now
             val fix = ControlsGuard.decide(
                 libraryOnBottom = ScreenRoles.libraryOnBottom && showing === this@BottomScreen,
                 focused = v?.hasFocus() == true || v?.requestFocus() == true,
                 libraryLoaded = Libraries.all != null,
                 scanning = LibraryScan.scanning,
                 onHome = Nav.route == Route.Home,
+                laidOut = laidAt?.let { now - it >= ControlsGuard.GRACE_MS } == true || now - asked >= ControlsGuard.LAID_OUT_MS,
             )
-            if (fix != ControlsGuard.Fix.None) android.util.Log.w("Tandem", "Bottom screen without the controls: $fix")
+            if (fix != ControlsGuard.Fix.None && fix != said) android.util.Log.w("Tandem", "Bottom screen without the controls: $fix")
+            said = fix
             when (fix) {
-                ControlsGuard.Fix.None, ControlsGuard.Fix.Wait -> Unit
+                ControlsGuard.Fix.None -> Unit
+                ControlsGuard.Fix.Wait -> if (Libraries.all != null) { guard = check; handler.postDelayed(check, ControlsGuard.GRACE_MS) }
                 ControlsGuard.Fix.Load -> LibraryScan.ensureLoaded(activity)
                 ControlsGuard.Fix.SwapBack -> ScreenRoles.swapFailed()
             }
@@ -446,9 +464,11 @@ fun BottomContent() {
         bottomKind(mode), selected, mode, spotlight, Nav.route == Route.Home && Store.settings.look.homeLayout == "prism", Nav.inSettings,
     )
     val showing = keptAlong(now)
-    Box(Modifier.fillMaxSize().clearOfScrapeCard().awayWhileTrying().then(underDeck()).then(alongPage(now, showing))) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalAlongPage provides true) { Details(showing) { pillClear = it } }
+    Box(Modifier.fillMaxSize().underPlaces().clearOfScrapeCard().awayWhileTrying().then(underDeck()).then(alongPage(now, showing))) {
+        if (Opening.part(4)) androidx.compose.runtime.CompositionLocalProvider(LocalAlongPage provides true) { Details(showing) { pillClear = it } }
     }
+    // Under a new Tandem's opening this screen is put together a part at a time, unseen.
+    if (!Opening.part(1)) return
     // Trying layouts (Start › Layout): a card of the one on the other screen, so both screens say the same, and the
     // try-on's buttons where the details' button pill was.
     androidx.compose.animation.AnimatedVisibility(
@@ -457,7 +477,7 @@ fun BottomContent() {
     ) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
             LayoutTryOnCard(Modifier.padding(24.dp))
-            TryOnHints(Modifier.align(Alignment.BottomEnd).padding(14.dp))
+            TryOnHints(Modifier.align(Alignment.BottomCenter).padding(16.dp))
         }
     }
 
@@ -471,13 +491,13 @@ fun BottomContent() {
     PlaceTurn(PlayNextUi.showing, Modifier.fillMaxSize()) {
         PlayNextDeck(Modifier.fillMaxSize())
     }
-    PlaceTurn(TrophiesUi.showing, Modifier.fillMaxSize()) {
+    PlaceTurn(TrophiesUi.showing, Modifier.fillMaxSize(), still = TrophiesUi.layout != TrophyLayout.Closest) {
         TrophiesDeck(Modifier.fillMaxSize())
     }
-    PlaceTurn(JournalUi.showing, Modifier.fillMaxSize()) {
+    PlaceTurn(JournalUi.showing, Modifier.fillMaxSize(), still = true) {
         JournalDeck(Modifier.fillMaxSize())
     }
-    PlaceTurn(StatsUi.showing, Modifier.fillMaxSize()) {
+    PlaceTurn(StatsUi.showing, Modifier.fillMaxSize(), still = true) {
         StatsDeck(Modifier.fillMaxSize())
     }
 
@@ -491,19 +511,49 @@ fun BottomContent() {
         }
     }
     RatingBottom()
+    if (!Opening.part(2)) return
     // A running scrape's card, along the bottom edge (under the screensaver's dimming, which BottomExtras draws).
     ScrapeCard()
+    if (!Opening.part(3)) return
     BottomExtras(bannerTop = if (spotlight) pillClear else 0.dp)
-    // A keyboard on the other screen: what its buttons do, over a dimmed foot of whatever shows here.
+    ThemeOverlay()
+    // In game is open on the other screen: this one shows the setup under its highlight, at its real size.
+    if (InGameStudio.open && LookQr.link == null) InGameBottom()
+    // Somebody's setup on its card on the other screen: this one shows it as it would be.
+    // It comes in once its pictures and readings are there, over what this screen showed, and goes the same way.
+    androidx.compose.animation.AnimatedVisibility(
+        BottomSharing.looking != null, Modifier.fillMaxSize(), enter = fadeIn(Motion.timed(180, 140)), exit = fadeOut(Motion.fade(140)),
+    ) { ArrivalBottom() }
+    KeysFoot()
+}
+
+/**
+ * For a view of the lower screen that stands beside a page: it ends above the row of buttons that screen says for the page
+ * ([KeysFoot]), so nothing to read lies under it, two lines of buttons included. [own]: the room the view leaves at its foot
+ * already. With the screens swapped the page says its buttons itself, and the view keeps the whole screen.
+ */
+internal fun Modifier.aboveTheButtons(own: Dp): Modifier = layout { m, c ->
+    // A row in one line has its room always, so nothing moves as it comes and goes; the row's own height counts where it is taller.
+    val room = maxOf(64.dp.roundToPx(), if (KeyHints.row != null) KeyHints.foot - 6.dp.roundToPx() else 0)
+    val keep = if (KeyHints.here) 0 else (room - own.roundToPx()).coerceAtLeast(0)
+    val p = m.measure(c.offset(vertical = -keep))
+    layout(p.width, p.height + keep) { p.place(0, 0) }
+}
+
+/** What the buttons of a keyboard, or of sharing, on the other screen do: over a dimmed foot of whatever shows here. */
+@Composable
+internal fun KeysFoot() {
     val keys = KeyHints.row
     val lastKeys = rememberLatest(keys)
     androidx.compose.animation.AnimatedVisibility(keys != null, Modifier.fillMaxSize(), enter = fadeIn(Motion.fade(140)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Box(Modifier.fillMaxWidth().height(110.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.92f)))))
-            lastKeys?.let { row -> KeyHintBar(Modifier.padding(16.dp)) { row() } }
+            // What somebody shares, what In game shows and the Plaza's card leave the foot free ([AboveHints], [PlazaBottomView]): nothing of it is dimmed.
+            val free = remember { booleanArrayOf(false) }
+            if (keys != null) free[0] = BottomSharing.looking != null || InGameStudio.open || PlazaBottom.active
+            if (!free[0]) Box(Modifier.fillMaxWidth().height(110.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.92f)))))
+            lastKeys?.let { row -> KeyHintBar(Modifier.onSizeChanged { KeyHints.foot = it.height }.padding(16.dp).testTag("keys-foot"), front = true) { row() } }
         }
     }
-    ThemeOverlay()
 }
 
 /** The details while Make it yours has this screen: gone before its deck comes, and back once that has gone. */
@@ -522,24 +572,24 @@ private fun underDeck(): Modifier {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun KeyHintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+internal fun KeyHintBar(modifier: Modifier = Modifier, /** The row of what is open in front ([KeyHints.row]): any other steps aside for it. */ front: Boolean = false, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val density = androidx.compose.ui.platform.LocalDensity.current
-    // One row for as long as it can be: a little closer together, then a little smaller. Only then two rows, which
+    // One row for as long as it can be: a little closer together, then signs for the everyday words, then a little smaller. Only then two rows, which
     // reach over what the screen shows above them.
     androidx.compose.ui.layout.SubcomposeLayout(
-        modifier.background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier.then(if (front) Modifier else Modifier.awayUnderKeys()).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
     ) { room ->
-        fun sized(id: Any, by: Float, hints: @Composable () -> Unit) = subcompose(id) {
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * by, density.fontScale), content = hints)
+        fun sized(id: Any, by: Float, tight: Boolean = false, hints: @Composable () -> Unit) = subcompose(id) {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * by, density.fontScale), LocalTightHints provides tight, content = hints)
         }.first()
         var bar: androidx.compose.ui.layout.Placeable? = null
-        for ((gap, by) in HintFits) {
-            val row = sized(gap to by, by) { Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically, content = content) }
+        for ((gap, by, tight) in HintFits) {
+            val row = sized(Triple(gap, by, tight), by, tight) { Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically, content = content) }
                 // Wide, not endless: a hint's word has a weight, and an endless row leaves a weight no width at all.
                 .measure(androidx.compose.ui.unit.Constraints(maxWidth = room.maxWidth * 4, maxHeight = room.maxHeight))
             if (row.width <= room.maxWidth) { bar = row; break }
         }
-        val shown = bar ?: sized("rows", 1f) {
+        val shown = bar ?: sized("rows", 1f, true) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp),
             ) { content() }
@@ -548,18 +598,20 @@ internal fun KeyHintBar(modifier: Modifier = Modifier, content: @Composable andr
     }
 }
 
-/** What the hint bar tries, in turn: the gap between the hints, and their size. */
-private val HintFits = listOf(14.dp to 1f, 9.dp to 1f, 9.dp to 0.88f)
+/** What the hint bar tries, in turn: the gap between the hints, their size, and signs for the everyday words. */
+private val HintFits = listOf(Triple(14.dp, 1f, false), Triple(9.dp, 1f, false), Triple(9.dp, 1f, true), Triple(9.dp, 0.88f, true))
 
-/** A screen's button hints while a keyboard over it shows its own: they would name buttons that do something else now. */
+/** A screen's button hints while a keyboard over it shows its own: they would name buttons that do something else now. Not seen, they take no finger either ([fades]). */
 @Composable
 internal fun Modifier.awayUnderKeys(): Modifier {
-    val away = KeyHints.row != null
+    // So does a page's own row while a menu over it says its buttons at the foot, with one screen.
+    val away = KeyHints.row != null || ActionMenu.atFoot && LocalBehindMenus.current
     // Gone at once, and back as the keyboard's own have gone: never two rows of buttons in one place.
     val a = androidx.compose.animation.core.animateFloatAsState(
         if (away) 0f else 1f, if (away || Motion.turnInMs == 0) androidx.compose.animation.core.snap() else tween(Motion.turnInMs - 20, Motion.turnOutMs * 2 / 3), label = "under-keys",
     )
-    return graphicsLayer { alpha = a.value }
+    val there by remember(a) { androidx.compose.runtime.derivedStateOf { a.value > 0f } }
+    return layout { m, c -> m.measure(c).let { p -> layout(p.width, p.height) { if (there) p.place(0, 0) } } }.graphicsLayer { alpha = a.value }
 }
 
 /** What the details show, and how: all of it belongs to one page, so it is kept together while that leaves ([PageAlong]). */
@@ -715,15 +767,30 @@ private fun DetailsView(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> 
     }
 }
 
+/** How far a game's words are in, apart from its picture ([Motion.over]). */
+private val LocalGameWords = androidx.compose.runtime.staticCompositionLocalOf<() -> Float> { { 1f } }
+
+@Composable
+internal fun Modifier.gameWords(): Modifier { val a = LocalGameWords.current; return graphicsLayer { alpha = a() } }
+
+/**
+ * What makes [s] another page of the details. A settings row stays the same one when its value, its button or its
+ * explanation changes (a switch turned, Move that becomes Stop, a count that goes up): its words change in place.
+ */
+internal fun samePage(s: Selected): Selected = (s as? Selected.Setting)?.copy(value = "", detail = null, action = "") ?: s
+
 /** A game (and anything Spotlight doesn't show) in the details of the layouts other than the icon grid. */
 @Composable
 private fun LayoutDetails(selected: Selected, mode: String, inSettings: Boolean, logoDelayMs: Long) {
     run {
         SpotlightGround(mode != "art" && mode != "both" && selected is Selected.GameItem)
-        // The same row or page with only its explanation changed (a count that goes up) is no other page: its words change in place.
-        KeyedContent(selected, transitionSpec = { alongPage { Motion.turn() } }, contentKey = { (it as? Selected.Setting)?.copy(detail = null) ?: it }, label = "bottom") { s ->
+        KeyedContent(selected, transitionSpec = { alongPage { if (initialState.value is Selected.GameItem && targetState.value is Selected.GameItem) Motion.over() else Motion.turn() } }, contentKey = ::samePage, label = "bottom") { s ->
+            // One game's words are gone before the next one's come, while its picture stays until it is covered.
+            // With a page they come as it does, at once.
+            val along = remember(transition.targetState) { PageAlong.brings || Selection.caught }
+            val words = transition.animateFloat({ if (along) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) Motion.timed(Motion.turnInMs, Motion.turnOutMs) else Motion.fade(Motion.turnOutMs) }, label = "words") { if (it == EnterExitState.Visible) 1f else 0f }
             Leaving(s != selected, inSettings) { settings -> when (s) {
-                is Selected.GameItem -> GameDetails(s.game, mode, logoDelayMs)
+                is Selected.GameItem -> androidx.compose.runtime.CompositionLocalProvider(LocalGameWords provides words::value) { GameDetails(s.game, mode, logoDelayMs) }
                 is Selected.Group -> GroupDetails(s.title, s.subtitle, s.games, s.color, s.target != null)
                 is Selected.System -> {
                     val games = remember(s.library, Store.meta, Privacy.view) { Collections.visible(s.library.games) }
@@ -794,7 +861,7 @@ private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
         }
         if (resumable) runningOf(game)?.let { LiveBadge(it, Modifier.align(Alignment.TopEnd).padding(16.dp)) }
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 26.dp, vertical = 20.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().gameWords().padding(horizontal = 26.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
@@ -894,8 +961,8 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
         GameFacts(game, Modifier.weight(1f))
     }
     if (pinHints && description != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(2.dp))
-    // In the same place and look as every other item's hints (HintBar): the end corner, on a soft pill.
-    HintBar(Modifier.align(Alignment.End).awayUnderMenus()) { GameHints(game, resumable) }
+    // In the same place and look as every other item's hints (HintBar).
+    HintBar(Modifier.align(Alignment.CenterHorizontally).awayUnderMenus()) { GameHints(game, resumable) }
 }
 
 /** What the buttons do for a game: in its details, and on the page itself where there is no other screen ([OneFoot]). */
@@ -909,12 +976,16 @@ internal fun GameHints(game: Game, resumable: Boolean) {
     // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
     // gave it away.
     if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
-    else if (SpotlightMode.enabled && SpotlightMode.ownsX) { ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky); StickSearchHint() }
+    else if (HomeExtras.xSwitches) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
+    else if (SpotlightMode.enabled && SpotlightMode.ownsX) { ButtonHint("X", Tx.s(if (SpotlightMode.storyOpen) R.string.home_spotlight_hint_less else R.string.screens_hint_more), Palette.Sky); StickSearchHint() }
     // X set to swap the screens says so; search is then on its own button, as wherever the layout has X for itself.
     else if (xSwapHint()) { ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens); StickSearchHint() }
     else homeX().let { x ->
-        ButtonHint("X", Tx.s(x ?: R.string.screens_hint_search), Palette.Sky, glyph = if (x == null) Glyph.Search else null)
-        if (x != null) StickSearchHint()
+        // Finding among a page's games is said as any search is.
+        val search = x == null || x == R.string.home_stage_hint_find
+        ButtonHint("X", Tx.s(if (search) R.string.screens_hint_search else x!!), Palette.Sky, glyph = if (search) Glyph.Search else null)
+        // Finding among these games is a search already: one of the two is enough.
+        if (x != null && x != R.string.home_stage_hint_find) StickSearchHint()
     }
     // The board as a popup: L1 / R1 do nothing there.
     if (!onBoard || !WeekBoardOn.popup) ListSwitchHint()
@@ -986,14 +1057,17 @@ internal fun TrophyStatusLine(
     }
 }
 
+/** Something is open over what the details are about. Not a grid folder: its hints are handed down ([HintsBelow]), as the one row's offer's are. */
+internal fun detailsCovered(): Boolean =
+    StartMenu.open || IconGrid.menu != null || Nav.hasOverlay(if (IconGrid.openFolder != null) 1 else 0) && !RowOffer.open
+
 /**
  * Button hints for what is under a popup (the Start panel, a Y menu, any overlay) fade while it is open, keeping their
  * room so nothing moves, as the icon grid's zoom hint does: they would say what the buttons did before it opened.
  */
 @Composable
 fun Modifier.awayUnderMenus(): Modifier {
-    // The one row's offer hands its own hints down.
-    val covered = StartMenu.open || Nav.overlayOpen && !RowOffer.open || IconGrid.menu != null
+    val covered = detailsCovered()
     val a by androidx.compose.animation.core.animateFloatAsState(if (covered) 0f else 1f, Motion.fade(if (covered) 90 else 220), label = "away-menus")
     return graphicsLayer { alpha = a }
 }
@@ -1021,12 +1095,11 @@ internal fun ListSwitchHint() {
         else -> null
     }?.let { Tx.s(it) } ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Zoom as a magnifier between the two (Button hints: icons), as in the icon grid's caption.
-        if (label == Tx.s(R.string.screens_switch_zoom) && Store.settings.look.hintStyle != "words") {
+        // Zoom as a magnifier between the two (Button hints: icons, or no room for the word), as in the icon grid's caption.
+        if (label == Tx.s(R.string.screens_switch_zoom) && (LocalTightHints.current || Store.settings.look.hintStyle != "words")) {
             ZoomGlyphHint()
         } else {
-            ButtonHint("L1", "", Palette.Lavender)
-            ButtonHint("R1", label, Palette.Lavender)
+            PairHint("L1", "R1", label, Palette.Lavender)
         }
     }
 }
@@ -1142,7 +1215,8 @@ private fun relative(time: Long): String {
 private fun GroupDetails(title: String, subtitle: String, games: List<Game>, color: Color, hasMenu: Boolean, icon: (@Composable () -> Unit)? = null) {
     val covers = remember(games, Store.meta) { coversOf(games, 5) }
     val played = games.sumOf { it.meta.playSeconds }
-    Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Box(Modifier.fillMaxSize().clearOfNowPlaying()) {
+    Column(Modifier.fillMaxSize().padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 70.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         // The fan takes what the text leaves (up to 190 dp), so a short screen shrinks it instead of cutting the hints.
         if (icon != null) icon() else if (covers.isEmpty()) Pip(130.dp, mood = 1) else CoverFan(covers, spread = 1.4f, modifier = Modifier.fillMaxWidth().heightIn(max = 190.dp).fillMaxHeight().weight(1f, fill = false).riseIn(title).floating(title.hashCode(), bob = 5.dp))
         Spacer(Modifier.height(22.dp))
@@ -1153,13 +1227,13 @@ private fun GroupDetails(title: String, subtitle: String, games: List<Game>, col
                 Text(subtitle, style = MaterialTheme.typography.titleMedium, color = l.accent(color), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 // Under a minute isn't worth a line.
                 if (played >= 60) Text(Tx.s(R.string.screens_played_in_here, formatPlayLong(played)), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(12.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ButtonHint("A", Tx.s(R.string.screens_hint_open), l.accent(color))
-                    if (hasMenu) ButtonHint("Y", Tx.s(R.string.screens_hint_options), l.accent(Palette.Butter))
-                    ListSwitchHint()
-                }
             }
+        }
+    }
+        HintBar(Modifier.align(Alignment.BottomCenter).padding(16.dp).awayUnderMenus()) {
+            ButtonHint("A", Tx.s(R.string.screens_hint_open), Palette.Mint)
+            if (hasMenu) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+            ListSwitchHint()
         }
     }
 }
@@ -1172,7 +1246,7 @@ private fun GroupDetails(title: String, subtitle: String, games: List<Game>, col
 private fun SystemDetails(platform: io.github.zahakj.tandem.Platform, games: List<Game>) {
     val color = Palette.forName(platform.id)
     val shown = SystemHeroDetails(platform, games, games.sumOf { it.meta.playSeconds }) {
-        ButtonHint("A", Tx.s(R.string.screens_hint_open), color)
+        ButtonHint("A", Tx.s(R.string.screens_hint_open), Palette.Mint)
         ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
         ListSwitchHint()
     }
@@ -1192,10 +1266,10 @@ private fun SettingDetails(s: Selected.Setting) {
     // places, so nothing jumps as they change.
     val below = PageAlong.kept(HintsBelow.content)
     val steady = below != null
-    androidx.compose.runtime.DisposableEffect(steady) { ArtFraming.inPage = !steady; onDispose { ArtFraming.inPage = false } }
     val help = MaterialTheme.typography.bodyLarge
-    Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    if (steady) KeyHints.Details()
+    Box(Modifier.fillMaxSize().clearOfNowPlaying()) {
+        Column(Modifier.fillMaxSize().padding(start = 28.dp, top = 28.dp, end = 28.dp, bottom = 72.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Pip(110.dp, mood = 0)
             Spacer(Modifier.height(16.dp))
             ShrinkText(s.title, MaterialTheme.typography.headlineSmall, maxLines = if (steady) 1 else 2, minScale = if (steady) 0.6f else 0.78f, textAlign = TextAlign.Center)
@@ -1210,14 +1284,10 @@ private fun SettingDetails(s: Selected.Setting) {
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
-        // Room for two lines of hints, so a row with more of them moves nothing above.
-        FlowRow(
-            (if (steady) Modifier.heightIn(min = 60.dp) else Modifier).awayUnderKeys(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        // Where every other row of buttons stands.
+        KeyHintBar(Modifier.align(Alignment.BottomCenter).padding(16.dp)) {
             if (below != null) below() else {
-                ButtonHint("A", s.action, s.color)
+                ButtonHint("A", s.action, Palette.Mint)
                 ArtFraming.offered?.takeIf { ArtFraming.hinted }?.let { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = it) }
                 ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
@@ -1307,7 +1377,7 @@ private fun homeX(): Int? {
     val look = Store.settings.look
     if (Nav.route != Route.Home || FolderPopup.route != null || look.xButton == "swap") return null
     return when (look.homeLayout) {
-        "carousel" -> R.string.home_carousel_back
+        "carousel" -> if (CarouselMode.turned) R.string.home_carousel_front else R.string.home_carousel_back
         "stage", "list" -> R.string.home_stage_hint_find
         else -> null
     }

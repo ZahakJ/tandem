@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">Pruébate looks nuevos: de la comunidad, de un amigo o del propio Tandem.</string>
     <string name="discover_empty_title">Looks de Tandem</string>
-    <string name="discover_empty_note">La galería de la comunidad todavía se está llenando. Mientras tanto, pruébate uno de estos: A te lo pone, A otra vez te lo quita.</string>
+    <string name="discover_empty_note">A te lo pone. A otra vez te lo quita.</string>
     <string name="discover_starter_kind">Hecho por Tandem · pruébalo</string>
     <string name="discover_starter_worn">Lo llevas puesto · A otra vez para quitarlo</string>
     <string name="discover_starter_try">A lo aplica al instante en las dos pantallas. Presiona A otra vez para volver a como estabas; si eliges otra cosa, se queda.</string>

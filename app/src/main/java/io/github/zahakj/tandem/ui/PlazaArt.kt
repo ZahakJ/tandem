@@ -81,6 +81,9 @@ class PlazaPainter {
     private var deckImg: ImageBitmap? = null
     private val bakeScope = CanvasDrawScope()
     private var bakedKey = Long.MIN_VALUE
+    /** The size the pictures were baked at: who asks where something stands ([anchor]) may have measured a new one before the first drawing at it. */
+    private var bakedW = 0f
+    private var bakedH = 0f
     private val tod = TimeOfDay()
     private var look = PlazaLook(emptyList())
 
@@ -236,14 +239,13 @@ class PlazaPainter {
         tod.at(hour, look)
         this@PlazaPainter.look = look
         this@PlazaPainter.bumping = bumping
-        if (size.width != w || size.height != h || sky == null) {
-            measure(size.width, size.height)
-            bakedKey = Long.MIN_VALUE
-        }
+        if (size.width != w || size.height != h) measure(size.width, size.height)
         val key = tod.key() * 31 + look.key
-        if (key != bakedKey || sky == null) {
+        if (key != bakedKey || bakedW != w || bakedH != h || sky == null) {
             bake()
             bakedKey = key
+            bakedW = w
+            bakedH = h
         }
         val t = if (still) 0f else time
         sky?.let { drawImage(it) }

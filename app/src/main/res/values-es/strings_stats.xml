@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
 <resources>
-    <string name="stats_overview_empty">Juega algo y yo llevaré la cuenta aquí, todo en este dispositivo</string>
     <string name="stats_tile_streak">Racha</string>
     <plurals name="stats_tile_streak_days">
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
     </plurals>
-    <string name="stats_tile_sessions">Sesiones</string>
     <string name="stats_by_system">Por sistema</string>
     <string name="stats_today">Hoy</string>
     <string name="stats_sessions_empty">Cada vez que juegas, aparece una sesión aquí</string>
@@ -24,9 +22,9 @@
     </plurals>
     <string name="stats_export_saved">Se guardaron play-stats.csv y play-sessions.csv en ROMs/tandem</string>
     <string name="stats_export_failed">No se pudo escribir en ROMs/tandem</string>
-    <string name="stats_library_empty">Y › Estado sobre cualquier juego lo pone en tus pendientes o lo marca como terminado. Tu biblioteca se ordena sola aquí</string>
+    <string name="stats_library_none">Ningún juego tiene estado todavía.</string>
+    <string name="stats_library_empty">Y › Estado sobre un juego lo pone en tus pendientes o lo marca como terminado.</string>
     <string name="stats_library_playing_latest">último: %1$s</string>
-    <string name="stats_library_shelf_beaten">Terminados y completados</string>
     <string name="stats_library_shelf_top">Tus mejor valorados</string>
     <string name="stats_library_just_started">recién empezado</string>
     <string name="stats_ago_today">hoy</string>

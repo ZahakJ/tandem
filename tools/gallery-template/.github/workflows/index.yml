@@ -1,5 +1,6 @@
 # Checks every look in looks/ the way Tandem does, and on main writes index.json from them (with each file's sha256
-# and size, which Tandem verifies before installing a look).
+# and size, which Tandem verifies before installing a look). A look is listed only when it is, to the byte, the file
+# its merged pull request named: one that was changed after a maintainer looked at it stops here.
 name: Gallery index
 
 on:
@@ -10,17 +11,22 @@ on:
     paths: ["looks/**", "scripts/**"]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: gallery-index-${{ github.ref }}
 
 jobs:
-  index:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -29,11 +35,38 @@ jobs:
       - name: Check every look
         run: python3 scripts/gallery.py check-all
 
+      - name: The files are the ones that were looked at
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # What a pull request brought is held to that pull request, every time; a maintainer's own commit has none.
+          for file in looks/*/*.tandem; do
+            [ -f "$file" ] || continue
+            commit=$(git log -1 --first-parent --format=%H -- "$file")
+            gh api "repos/$GH_REPO/commits/$commit/pulls" --jq '.[] | select(.merged_at != null) | "from a pull request\n" + (.body // "")' > "$RUNNER_TEMP/pull.md"
+            [ -s "$RUNNER_TEMP/pull.md" ] || continue
+            python3 scripts/gallery.py looked --pull "$RUNNER_TEMP/pull.md" --look "$(basename "$(dirname "$file")")"
+          done
+
+  index:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Write index.json
         run: python3 scripts/gallery.py index
 
       - name: Commit index.json
-        if: github.event_name != 'pull_request'
         run: |
           if git diff --quiet -- index.json; then echo "index.json is up to date"; exit 0; fi
           git config user.name "github-actions[bot]"

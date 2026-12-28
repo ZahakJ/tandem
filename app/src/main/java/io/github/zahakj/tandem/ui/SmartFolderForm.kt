@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -215,6 +216,7 @@ fun SmartFolderFormHost() {
                 Spacer(Modifier.width(12.dp))
                 FormSide(help, Modifier.width(220.dp).fillMaxHeight())
             }
+            if (ScreenRoles.alone) FitHints(Modifier.align(Alignment.CenterHorizontally).padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) { FormHints() }
         }
     }
     // A chooser row's options; picking one goes back to the row.
@@ -245,12 +247,17 @@ private fun FormHeader() {
             val sub = if (f.converting) Tx.s(R.string.grid_form_convert_sub, f.name) else f.name
             Text(sub, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("A", Tx.s(if (f.page == null) R.string.grid_form_hint_change else R.string.grid_form_hint_pick), Palette.Mint)
-            ButtonHint("Start", Tx.s(R.string.grid_form_hint_save), Palette.Butter)
-            ButtonHint("B", Tx.s(if (f.page == null) R.string.common_close else R.string.common_back), Palette.Lavender)
-        }
+        if (!ScreenRoles.alone) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { FormHints() }
     }
+}
+
+/** The form's buttons: in its header, or along its foot where there is no other screen. */
+@Composable
+private fun RowScope.FormHints() {
+    val main = SmartFolderForm.page == null
+    ButtonHint("A", Tx.s(if (main) R.string.grid_form_hint_change else R.string.grid_form_hint_pick), Palette.Mint)
+    ButtonHint("Start", Tx.s(R.string.grid_form_hint_save), Palette.Butter)
+    ButtonHint("B", Tx.s(if (main) R.string.common_close else R.string.common_back), Palette.Lavender)
 }
 
 /** [list]'s item [by] steps from [now] (round), or the first when [now] isn't in it. */

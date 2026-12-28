@@ -35,6 +35,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Backdrop
+import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Lang
@@ -70,6 +72,7 @@ import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.OneRow
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -88,55 +91,126 @@ private sealed interface Inside {
     class Try(val look: StarterLook) : Inside
 }
 
-/** The name, the facts and what is inside, from the top of [modifier]'s room (the end of the row). */
+/** What stands above the icons and what stands below them, over the whole room of the row; nothing of it is in the way of a finger on the icons. */
 @Composable
 internal fun OneRowDetails(items: List<GridItem>, r: OneRow, plan: RowPlan, modifier: Modifier) {
     // Read here, not by the caller, so a step recomposes only these.
-    val item = IconGrid.told(items, LocalContext.current) ?: return
+    val item = rowsOwn(IconGrid.told(items, LocalContext.current)) ?: return
     // Coming here from more rows, the icons still cross this room: the words wait until they are nearly there.
     val zoomed = remember { IconGrid.zooming }
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null ||
         IconGrid.openFolder != null || IconGrid.adding || IconGrid.moving != null || FolderPopup.route != null || StartMenu.open || zoomed && IconGrid.zooming
     val shown = animateFloatAsState(if (covered) 0f else 1f, Motion.fade(if (covered) 90 else 200), label = "one-row-details")
-    val start = r.place == "start"
+    val seen = modifier.graphicsLayer { alpha = shown.value }
+    // An app in the dock has its name at the dock, not under the icon in the middle: it goes there and comes back.
+    val docked = item.key.startsWith(IconGrid.DOCKED)
+    val way = animateFloatAsState(if (docked) 1f else 0f, Motion.timed(200), label = "one-row-dock")
+    val down = Modifier.graphicsLayer { translationY = (plan.dockTop - plan.textTop).toPx() * way.value }
+    RowSide(RowSideOf(item, r, plan, false, docked), !covered, Modifier.padding(top = plan.textTop - RowEdge).wordsGlide(r, plan.textTop).then(down).then(seen))
+    // In the dock, what stands above stays the row's own, dim as its icons: it is there again on the way back, and a step in
+    // the dock builds nothing of it.
+    val rows = remember { arrayOfNulls<GridItem>(1) }
+    if (!docked) rows[0] = item
+    val dim = Modifier.graphicsLayer { alpha = 1f - 0.55f * way.value }
+    // Not there at all for a row with nothing above it; once there, what goes from it can go out.
+    val had = remember { booleanArrayOf(false) }
+    val began = remember { r }
+    if (plan.aboveH > 0.dp) had[0] = true
+    rows[0]?.takeIf { had[0] }?.let { above -> Box(Modifier.fillMaxWidth().height(plan.top + RowEdge), contentAlignment = Alignment.BottomCenter) {
+        RowSide(RowSideOf(above, r, plan, true, false), !covered, Modifier.wordsGlide(r, plan.top).then(seen).then(dim), chosen = r != began)
+    } }
+}
+
+/** What a side has past its words towards the icons, for the tails of a large letter while it fades. */
+private val RowEdge = 6.dp
+
+/** One side of the row, as it was when it was drawn: what goes out keeps its own look. */
+private class RowSideOf(val item: GridItem, val r: OneRow, val plan: RowPlan, val above: Boolean, val docked: Boolean) {
+    /** The name and the facts are on this side; an app's in the dock always below, alone. */
+    val words = (docked || plan.nameAbove == above) && plan.name + plan.facts > 0.dp
+    /** How tall the part on this side is, and what it is; "none" where there is no room for it. */
+    val room: Dp = plan.part(above)
+    val part: String = if (room > 0.dp && !docked) r.part(above) else "none"
+    val key: Any = listOf(item.key, words, part)
+    /** It is here because a choice was changed, not because of a step: its part waits until the icons are out of its way. */
+    var chosen = false
+    /** No taller than what is on it: while it fades it is a picture of its own, and that costs by its size. */
+    val tall: Dp = RowEdge + if (above) plan.aboveH else (if (words) plan.name + plan.facts else 0.dp) + if (part != "none") RowPlan.SPACE + room else 0.dp
+}
+
+/** The name and the facts next to the icons, and past them the part of that side. */
+@Composable
+private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: Boolean = false) {
     val rtl = startSign < 0f
+    val before = remember { arrayOfNulls<RowSideOf>(1) }
+    side.chosen = before[0].let { b -> if (b == null) chosen else if (b.key == side.key) b.chosen else b.item.key == side.item.key }
+    before[0] = side
     KeyedContent(
-        item, modifier.graphicsLayer { alpha = shown.value }, contentKey = { it.key },
+        side, modifier.fillMaxWidth(), contentKey = { it.key },
         // One name at a time: the old one is gone before the new one reads.
-        transitionSpec = { fadeIn(Motion.timed(170, 50)) togetherWith fadeOut(Motion.fade(70)) },
-        contentAlignment = Alignment.TopCenter, label = "one-row",
-    ) { it ->
-        // A game with nothing to show under its name: the name and the facts take that room, larger.
-        val shots = it.game?.takeIf { plan.under > 0.dp && r.under == "inside" }?.let { g -> picturesOf(g) }
-        val tight = shots != null && shots.isEmpty()
+        // After a choice the name is the same one, and stays.
+        transitionSpec = {
+            (if (targetState.value.chosen) fadeIn(Motion.fade(50)) togetherWith fadeOut(Motion.fade(90))
+            else fadeIn(Motion.timed(170, 50)) togetherWith fadeOut(Motion.fade(70))) using null
+        },
+        contentAlignment = if (side.above) Alignment.BottomCenter else Alignment.TopCenter, label = "one-row",
+    ) { s ->
+        val it = s.item
+        val r = s.r
+        val plan = s.plan
+        // The dock is in the middle, wherever the chosen icon is.
+        val start = r.place == "start" && !s.docked
+        // A game with nothing to show beside its name: the name and the facts take that room, larger.
+        val shots = it.game?.takeIf { s.part == "inside" }?.let { g -> picturesOf(g) }
+        val none = shots != null && shots.isEmpty()
+        val tight = none && s.words
         // Set in as much less room as they are drawn larger, so that a long name still ends on the screen.
         val wide = Modifier.fillMaxWidth(if (tight) 1f / ALONE else 1f)
-        val side = if (tight) 30.dp / ALONE else 30.dp
+        val pad = if (tight) 30.dp / ALONE else 30.dp
         val alone = animateFloatAsState(if (tight) 1f else 0f, Motion.timed(160), label = "one-row-alone")
+        val come = remember { if (s.chosen && !Motion.still) Animatable(0f) else null }
+        if (come != null) LaunchedEffect(Unit) { come.animateTo(1f, Motion.timed(130, 100)) }
+        // While the highlight runs along the row nothing but the names is built; a banner and the themes drawn small, which
+        // are much at once, always wait until it rests.
+        var rests by remember { mutableStateOf(s.part == "none" || s.chosen || !(Snapshot.withoutReadObservation { Buttons.repeat } || s.part == "banner" || it.builtIn?.id == "themes")) }
+        if (!rests) LaunchedEffect(Unit) { delay(REST); rests = true }
+        val part: @Composable () -> Unit = {
+            if (s.part != "none" && it.kind != TileKind.Empty && rests) {
+                if (!s.above) Spacer(Modifier.height(RowPlan.SPACE))
+                when {
+                    s.part == "banner" -> RowBanner(it, s.room, r, plan.name > 0.dp, here)
+                    // With its name on the other side, a game without pictures says here how far you are.
+                    s.part == "facts" || none && !s.words -> BigFacts(it, s.room, start)
+                    else -> InsideStrip(it, s.room, start, shots.orEmpty())
+                }
+                if (s.above) Spacer(Modifier.height(RowPlan.SPACE))
+            } else if (s.above && s.part != "none") Spacer(Modifier.height(s.room + RowPlan.SPACE))
+        }
         Column(
-            Modifier.fillMaxSize().graphicsLayer {
+            Modifier.fillMaxWidth().height(s.tall).padding(top = if (s.above) 0.dp else RowEdge, bottom = if (s.above) RowEdge else 0.dp).graphicsLayer {
                 scaleX = 1f + (ALONE - 1f) * alone.value; scaleY = scaleX
-                translationY = plan.under.toPx() * 0.16f * alone.value
-                transformOrigin = TransformOrigin(if (!start) 0.5f else if (rtl) 1f else 0f, 0f)
+                translationY = s.room.toPx() * 0.16f * alone.value * if (s.above) -1f else 1f
+                transformOrigin = TransformOrigin(if (!start) 0.5f else if (rtl) 1f else 0f, if (s.above) 1f else 0f)
             },
             horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally,
         ) {
-            if (plan.name > 0.dp) Box(wide.height(plan.name).padding(horizontal = side), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
+            val parted: @Composable () -> Unit = { if (come == null) part() else Column(Modifier.graphicsLayer { alpha = come.value }, horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) { part() } }
+            if (s.above) parted()
+            // A game whose playing the other screen shows says what it is instead: its system, year and kind.
+            val line = if (!s.words || plan.facts <= 0.dp) "" else if (it.game != null && r.bottom != "details" && Store.settings.look.gridDetails == "spotlight") gameFactsLine(it.game)
+            else remember(it.key, Store.meta, Lang.revision.intValue) { factsLine(it) }
+            // Right over the dock, with a line of facts or without.
+            val noFacts = s.docked && line.isEmpty()
+            if (noFacts) Spacer(Modifier.height(plan.facts))
+            if (s.words && plan.name > 0.dp) Box(wide.height(plan.name).padding(horizontal = pad), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
                 RowName(it, r.name, plan.name, if (start) TextAlign.Start else TextAlign.Center)
             }
-            if (plan.facts > 0.dp) Box(wide.height(plan.facts).padding(horizontal = side), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
-                // A game whose playing the other screen shows says what it is instead: its system, year and kind.
-                val line = if (it.game != null && r.bottom != "details" && Store.settings.look.gridDetails == "spotlight") gameFactsLine(it.game)
-                else remember(it.key, Store.meta, Lang.revision.intValue) { factsLine(it) }
+            if (s.words && plan.facts > 0.dp && !noFacts) Box(wide.height(plan.facts).padding(horizontal = pad), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
                 if (line.isNotEmpty()) Text(
                     line, style = MaterialTheme.typography.titleSmall.onArtInk(), color = lerp(it.color, Palette.Text, 0.62f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            // Not for the dock: what is inside its apps (six themes drawn small) cost late frames at every step.
-            if (plan.under > 0.dp && it.kind != TileKind.Empty && !it.key.startsWith("dock:")) {
-                Spacer(Modifier.height(RowPlan.SPACE))
-                if (r.under == "facts") BigFacts(it, plan.under, start) else InsideStrip(it, plan.under, start, shots.orEmpty())
-            }
+            if (!s.above) parted()
         }
     }
 }
@@ -183,6 +257,9 @@ private fun RowName(item: GridItem, how: String, room: Dp, align: TextAlign) {
         if (large) FirstThatFits(free, { name(0f, 1) }, { name(21f, 1) }, { name(16.5f, 2) }) else FirstThatFits(free, { name(0f, 1) }, { name(16f, 1) }, { name(13.5f, 2) })
     }
 }
+
+/** How long the highlight is on a tile before the heavier parts of it are built. */
+private const val REST = 130L
 
 /** How much larger a game's name is with nothing under it. */
 private const val ALONE = 1.3f
@@ -301,7 +378,7 @@ internal fun OneRowGlow(slot: ScreenSlot) {
     val how = if (slot == ScreenSlot.Bottom) r.glowBottom else r.glowTop
     if (how == "off") return
     val home = (slot == ScreenSlot.Bottom) == Store.settings.look.swapScreens
-    val item = if (home) IconGrid.spot else skimSettled { IconGrid.spot }
+    val item = if (home) rowsOwn(IconGrid.spot) else skimSettled { IconGrid.spot }
     val tint = if (item != null) item.color.takeIf { item.kind != TileKind.Empty } else when (val on = Selection.page) {
         is Selected.GameItem -> SystemColors.of(on.game.platform.id)
         is Selected.App -> appTint(IconGrid.dockApp ?: on.pkg)
@@ -319,7 +396,25 @@ internal fun OneRowGlow(slot: ScreenSlot) {
             drawRect(Brush.radialGradient(0f to c.copy(alpha = c.alpha * strength), 0.45f to c.copy(alpha = c.alpha * strength * 0.5f), 1f to c.copy(alpha = c.alpha * strength * 0.12f), center = at, radius = size.width * 0.62f))
         },
     )
-    if (home && r.art) RowArt(slot, item?.game ?: (Selection.current as? Selected.GameItem)?.game?.takeIf { item == null }, r)
+    // A banner on this screen is the game's art already.
+    val room = IconGrid.rowRoom
+    val banner = r.shows("banner") && remember(room, r) { room == null || RowPlan.of(room.first, room.second, r).let { p -> r.above == "banner" && p.above > 0.dp || r.under == "banner" && p.under > 0.dp } }
+    if (home && r.art && !banner) RowArt(slot, item?.game ?: (Selection.current as? Selected.GameItem)?.game?.takeIf { item == null }, r)
+}
+
+/** [now], what is highlighted, when that is the row's own. A folder over it highlights its own: the row stays as it was, for when it closes. */
+@Composable
+private fun rowsOwn(now: GridItem?): GridItem? {
+    val on = IconGrid.spot
+    val last = remember { arrayOfNulls<GridItem>(1) }
+    // What the folder had highlighted: it still is for a moment after it closes, and may be on the row as well.
+    val theirs = remember { arrayOfNulls<Any>(1) }
+    val at: Any? = on?.key ?: Selection.page
+    val open = IconGrid.openFolder != null || FolderPopup.route != null
+    if (open) theirs[0] = at else if (at != theirs[0]) theirs[0] = null
+    val other = open || theirs[0] != null || on != null && on.kind != TileKind.Empty && IconGrid.home?.slots?.contains(on.key) == false
+    if (!other || last[0] == null) last[0] = now
+    return last[0]
 }
 
 /**
@@ -337,7 +432,8 @@ private fun RowArt(slot: ScreenSlot, game: Game?, r: OneRow) {
         transitionSpec = { (EnterTransition.None togetherWith fadeOut(Motion.timed(240, if (targetState.value == null) 0 else 180))).apply { targetContentZIndex = if (targetState.value == null) 0f else 1f } },
         label = "one-row-art",
     ) { g ->
-        if (g == null) return@KeyedContent
+        // As large as the rest: the art going out shrank towards what takes no room.
+        if (g == null) { Spacer(Modifier.fillMaxSize()); return@KeyedContent }
         val scope = rememberCoroutineScope()
         val up = remember { Animatable(0f) }
         val whole by remember { derivedStateOf { up.value >= 0.999f } }

@@ -7,10 +7,11 @@ body:
     attributes:
       value: |
         Thanks for sharing! Make the file in Tandem with **Settings › Look & feel › Share my look › Share to the gallery**:
+        For the bottom screen, use **Share** on a setup, look or piece in **My things**.
         Tandem saves it as `ROMs/tandem/looks/<name>.tandem.zip` and opens this form with the name filled in.
 
         A bot checks the file as soon as you submit (or edit) this issue and replies here. When it passes, a maintainer
-        looks at it and adds it to the gallery.
+        looks at it and adds it to the gallery. From then on editing changes nothing: ask in a comment for another check.
   - type: input
     id: name
     attributes:

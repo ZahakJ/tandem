@@ -29,12 +29,12 @@
 <li>Reads your games from any folder, on the device or an SD card; over 100 systems, with the emulators you have installed offered for each.</li>
 <li>Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB and HowLongToBeat.</li>
 <li>Play time, stats, a journal, Tandem's own trophies, RetroAchievements and Steam achievements.</li>
-<li>Resume a game that is still open, and a game switcher for every running game (needs Shizuku, optional).</li>
+<li>Resume a game that is still open, and a game switcher for every running game (built in on AYN and Retroid, elsewhere with Shizuku; optional).</li>
 <li>Bump: pass another Tandem over Bluetooth and their character comes to live in your Plaza. Off until you turn it on.</li>
 </ul>
 
 <p><b>Private</b>: no analytics, no ads, no accounts. Tandem goes online only for things you start, plus a daily update check you can turn off and Steam store pictures for Steam shortcuts that have no art.</p>
 
-<p>Tandem doesn't include or download any games, BIOS files or emulators.</p>
+<p>Tandem doesn't come with games, BIOS files or emulators. It gets an emulator only when you ask, straight from its maker, and games only from your own PC, if you connect it.</p>
 
-<p><b>Permissions</b>: All files access, to read your games folder and save artwork. See all installed apps, to find your emulators. Internet and network state, for optional scraping and achievements. Wi-Fi state and Modify system settings, for the quick panel. Bluetooth, for Bump and pairing controllers. Shizuku (optional), to tell whether an emulator is still running.</p>
+<p><b>Permissions</b>: All files access, to read your games folder and save artwork. See all installed apps, to find your emulators. Internet and network state, for optional scraping and achievements, the emulators you ask for, and your own PC if you connect it. Wi-Fi state and Modify system settings, for the quick panel. Bluetooth, for Bump and pairing controllers. Device access (optional; built in on AYN and Retroid, elsewhere through Shizuku), to tell whether an emulator is still running.</p>

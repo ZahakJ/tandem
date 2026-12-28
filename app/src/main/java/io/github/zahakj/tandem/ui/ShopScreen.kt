@@ -414,7 +414,7 @@ private fun says(label: String, color: Color, action: Int) { Selection.current =
 
 @Composable
 private fun ShopChip(label: String, on: Boolean, color: Color, modifier: Modifier, ring: Boolean = false, action: Int = R.string.common_choose, onClick: () -> Unit) {
-    FocusCard(modifier.height(34.dp), glow = color, shape = RoundedCornerShape(50), lifts = false, onFocus = { says(label, color, action) }, onClick = onClick) {
+    FocusCard(modifier.height(34.dp), glow = color, shape = ButtonShape, lifts = false, onFocus = { says(label, color, action) }, onClick = onClick) {
         Row(
             Modifier.fillMaxHeight().background(if (on) color.copy(alpha = 0.28f) else Color.Transparent).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

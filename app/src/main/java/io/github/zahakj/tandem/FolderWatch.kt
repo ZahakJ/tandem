@@ -13,11 +13,15 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.zahakj.tandem.data.CardLeaving
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.ui.LibraryScan
@@ -73,6 +77,8 @@ class RescanCoalescer(private val quietMs: Long) {
 object FolderWatch {
     /** Quiet time after the last event before the rescan: a copy of several files makes one scan, not one each. */
     const val QUIET_MS = 3_000L
+    /** By then a card is out, or stays after all. */
+    private const val LET_GO_MS = 20_000L
     /** Enough for every root, system folder and game folder of a big library; `inotify` has its own limit (8192). */
     private const val MAX_DIRS = 512
     private const val MASK = FileObserver.CREATE or FileObserver.DELETE or FileObserver.MOVED_FROM or FileObserver.MOVED_TO or
@@ -177,8 +183,20 @@ object FolderWatch {
         handler.removeCallbacks(poll)
     }
 
+    /** Counts cards put in and taken out, for whatever shows them. */
+    var cards by mutableIntStateOf(0)
+        private set
+
     /** A storage volume came or went (an SD card): what is on it shows or hides, after the same quiet time. */
-    fun mounted() = noticed()
+    fun mounted() { CardLeaving.look(); cards++; noticed() }
+
+    /** The card at [top] is about to go ([CardLeaving]). It is looked through again once it is out, not now. */
+    fun leaving(top: String) {
+        CardLeaving.leaves(top)
+        io.github.zahakj.tandem.ui.Music.cardLeaves()
+        cards++
+        handler.postDelayed({ CardLeaving.look() }, LET_GO_MS)
+    }
 
     /** Main thread. */
     private fun noticed() {
@@ -211,8 +229,13 @@ fun FolderWatchHost() {
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val receiver = object : BroadcastReceiver() {
-                override fun onReceive(c: Context?, intent: Intent?) { FolderWatch.mounted() }
+                override fun onReceive(c: Context?, intent: Intent?) {
+                    val top = intent?.data?.path
+                    if (intent?.action == Intent.ACTION_MEDIA_EJECT && top != null) FolderWatch.leaving(top) else FolderWatch.mounted()
+                }
             }
+            // It may have come back while Tandem was away.
+            CardLeaving.look()
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_MEDIA_MOUNTED)
                 addAction(Intent.ACTION_MEDIA_UNMOUNTED)

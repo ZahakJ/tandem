@@ -3,6 +3,7 @@ package io.github.zahakj.tandem.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +23,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.material3.Text
@@ -95,6 +99,22 @@ internal fun rememberEdgeFade(state: ScrollableState, horizontal: Boolean = fals
     // At its very start nothing is behind it, but a highlighted card's glow still ends where the row does: a short fade.
     val stepping = long != length && state is LazyListState
     return EdgeFade(horizontal, long, if (stepping && !state.canScrollBackward) StudioRowLead else long, { if (stepping && !state.canScrollBackward) 1f else start.value }, { end.value })
+}
+
+/** A card of [grid] of which only a thin strip would show at the lower edge stays away until there is enough of it to be a card. */
+internal fun Modifier.noSliver(grid: LazyGridState, key: Any): Modifier = graphicsLayer { alpha = shownOf(grid, key, density) }
+    // What isn't drawn takes no tap either; a drag that begins on it still scrolls.
+    .pointerInput(grid, key) {
+        awaitPointerEventScope {
+            while (true) for (c in awaitPointerEvent(PointerEventPass.Initial).changes) if (c.changedToDown() && shownOf(grid, key, density) == 0f) c.consume()
+        }
+    }
+
+/** How much of [noSliver]'s card is there: none while less than 36 dp of it would be in view, all from 46 dp on. */
+private fun shownOf(grid: LazyGridState, key: Any, density: Float): Float {
+    val info = grid.layoutInfo
+    val at = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return 1f
+    return (((info.viewportEndOffset - at.offset.y) / density - 36f) / 10f).coerceIn(0f, 1f)
 }
 
 /**
@@ -240,6 +260,16 @@ fun NameText(
     }
 }
 
+/** One centred line: [text], or [shorter] where that doesn't fit whole. */
+@Composable
+fun EitherText(text: String, shorter: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) = Layout(
+    { for (t in listOf(text, shorter)) Text(t, style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }, modifier,
+) { measurables, constraints ->
+    val whole = measurables[0].measure(Constraints())
+    val p = if (whole.width <= constraints.maxWidth) whole else measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+    layout(p.width.coerceIn(constraints.minWidth, constraints.maxWidth), p.height) { p.place((constraints.minWidth - p.width).coerceAtLeast(0) / 2, 0) }
+}
+
 /**
  * One line of text that shrinks (down to [minScale] of [style]'s size) to fit the width it gets, and only then ends
  * in "…": for labels in tight places (chips, value pills, button hints, quick tiles) where a longer translation must
@@ -265,7 +295,7 @@ fun FitText(
         val natural = measurables[0].measure(Constraints())
         val scale = if (constraints.hasBoundedWidth && natural.width > constraints.maxWidth && natural.width > 0)
             maxOf(minScale, constraints.maxWidth.toFloat() / natural.width) else 1f
-        val inner = if (constraints.hasBoundedWidth) (constraints.maxWidth / scale).toInt() else Constraints.Infinity
+        val inner = if (constraints.hasBoundedWidth) kotlin.math.ceil(constraints.maxWidth / scale).toInt() else Constraints.Infinity // up: a pixel less than it needs cuts the last letter
         val shown = measurables[1].measure(Constraints(maxWidth = inner))
         val sw = (shown.width * scale).roundToInt()
         val sh = (shown.height * scale).roundToInt()

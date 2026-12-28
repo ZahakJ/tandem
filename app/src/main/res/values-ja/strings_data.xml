@@ -37,17 +37,18 @@
     <string name="data_screen_bottom">下画面</string>
 
     <string name="data_backup_games">ゲームのデータ</string>
-    <string name="data_backup_games_blurb">お気に入り、ゲーム情報、ステータス、評価、プレイ時間、プレイ履歴、日記、非表示のフォルダ</string>
+    <string name="data_backup_games_blurb">お気に入り、情報、プレイ時間、日記、非表示フォルダ</string>
     <string name="data_backup_look">見た目</string>
     <string name="data_backup_look_blurb">テーマ、色、壁紙、サウンド、動き</string>
     <string name="data_backup_layout">レイアウトとフォルダ</string>
     <string name="data_backup_layout_blurb">アイコングリッド、フォルダ、ドック、ウィジェット</string>
     <string name="data_backup_systems">機種とエミュレーター</string>
-    <string name="data_backup_systems_blurb">エミュレーターの選択、機種のフォルダ、コントローラー、情報取得の設定</string>
+    <string name="data_backup_systems_blurb">エミュレーター、フォルダ、コントローラー、情報取得</string>
     <string name="data_backup_restored">%1$sを復元しました</string>
     <string name="data_backup_failed">%1$sは失敗：%2$s</string>
     <string name="data_backup_missing">%1$sはこのバックアップにありません</string>
     <string name="data_backup_nothing">復元するものはありません</string>
+    <string name="data_backup_pictures_missing">下画面の画像の一部が戻りませんでした。もう一度お試しください。</string>
     <string name="data_backup_cant_write_to">%1$sに書きこめませんでした</string>
     <string name="data_backup_cant_finish">バックアップを完了できませんでした</string>
     <string name="data_backup_cant_read">%1$sを読めませんでした</string>

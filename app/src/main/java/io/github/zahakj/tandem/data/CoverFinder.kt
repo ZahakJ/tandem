@@ -27,36 +27,46 @@ internal object CoverFinder {
     fun find(ctx: Context, game: Game, kind: MediaKind): ByteArray? {
         if (Privacy.isHidden(game) || ScrapeMarks.missed(ScrapeMarks.key(game), kind)) return null
         val s = current(ctx)
+        if (ScrapeSource.LaunchBox in s.sources.order && game.key !in s.found) runCatching { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game)))?.let(s.found::putAll) }
+        return find(game, kind, s.settings.coverStyle, s.sources) { LaunchBoxDb.online(ctx) }
+    }
+
+    /** The same from [sources]; that none has one is remembered when the handheld is [online]. */
+    internal fun find(game: Game, kind: MediaKind, style: CoverStyle, sources: RunSources, online: () -> Boolean): ByteArray? {
         // A Switch game is known by its case, as elsewhere in the library.
-        val kinds = if (kind == MediaKind.Box && s.settings.coverStyle == CoverStyle.Any && !s.sources.inOrder(kind) && Packaging.casesFirst(game.platform.id)) listOf(MediaKind.Front, MediaKind.Box) else listOf(kind)
+        val kinds = if (kind == MediaKind.Box && style == CoverStyle.Any && !sources.inOrder(kind) && Packaging.casesFirst(game.platform.id)) listOf(MediaKind.Front, MediaKind.Box) else listOf(kind)
         var data: ByteArray? = null
         var offered = false
         var unsure = false
         runBlocking {
-            if (ScrapeSource.LaunchBox in s.sources.order && game.key !in s.found) runCatching { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game)))?.let(s.found::putAll) }
             val hits = HashMap<ScrapeSource, Hit?>()
-            suspend fun hit(src: ScrapeSource) = if (src in hits) hits[src] else s.sources.lookup(src, game, kinds, soundbite = false).also { hits[src] = it }
+            suspend fun hit(src: ScrapeSource) = if (src in hits) hits[src] else sources.lookup(src, game, kinds, soundbite = false).also { hits[src] = it }
             for (k in kinds) {
-                // The style asked for comes before the order, as in a scrape.
-                if (k == MediaKind.Box && s.settings.coverStyle != CoverStyle.Any && ScrapeSource.SteamGridDb in s.sources.order) {
-                    data = hit(ScrapeSource.SteamGridDb)?.media?.invoke(k).orEmpty().filter { it.styled }.take(2)
-                        .firstNotNullOfOrNull { art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull() }
-                    if (data != null) break
+                // A hack's own picture from any source before its original's.
+                suspend fun look(own: HackName?): Boolean {
+                    fun ofHack(h: Hit?) = h?.takeIf { own?.isOriginal(it.title) != true }
+                    // The style asked for comes before the order, as in a scrape.
+                    if (k == MediaKind.Box && style != CoverStyle.Any && ScrapeSource.SteamGridDb in sources.order) {
+                        data = ofHack(hit(ScrapeSource.SteamGridDb))?.media?.invoke(k).orEmpty().filter { it.styled }.take(2)
+                            .firstNotNullOfOrNull { art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull() }
+                        if (data != null) return true
+                    }
+                    val search = ArtSearch(
+                        sources.orderFor(k, game),
+                        offer = { src -> ofHack(hit(src))?.media?.invoke(k).orEmpty() },
+                        fetch = { _, art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull()?.let { b -> data = b; HERE } },
+                        preferred = sources.promoted(k, game),
+                        inOrder = sources.inOrder(k),
+                    )
+                    val got = search.run()
+                    offered = offered || search.offered
+                    unsure = unsure || sources.unsure(search.asked, game, k)
+                    return got != null
                 }
-                val search = ArtSearch(
-                    s.sources.orderFor(k, game),
-                    offer = { src -> hit(src)?.media?.invoke(k).orEmpty() },
-                    fetch = { _, art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull()?.let { b -> data = b; HERE } },
-                    preferred = s.sources.promoted(k, game),
-                    inOrder = s.sources.inOrder(k),
-                )
-                val got = search.run()
-                offered = offered || search.offered
-                unsure = unsure || s.sources.unsure(search.asked, game, k)
-                if (got != null) break
+                if (sources.hackOf(game)?.let { look(it) } == true || look(null)) break
             }
         }
-        if (data == null && !offered && !unsure && LaunchBoxDb.online(ctx)) ScrapeMarks.miss(ScrapeMarks.key(game), kind)
+        if (data == null && !offered && !unsure && online()) ScrapeMarks.miss(ScrapeMarks.key(game), kind)
         return data
     }
 

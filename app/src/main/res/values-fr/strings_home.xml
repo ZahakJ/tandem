@@ -270,7 +270,6 @@
     <string name="home_spotlight_hint_resume">Reprendre</string>
     <string name="home_spotlight_hint_play">Jouer</string>
     <string name="home_spotlight_hint_open">Ouvrir</string>
-    <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Moins</string>
     <string name="home_spotlight_hint_more">Plus</string>
     <string name="home_story_read">Lire la suite</string>
@@ -369,7 +368,6 @@
     </plurals>
     <string name="home_favourite_needs_game">Sélectionne un jeu pour l’ajouter aux favoris</string>
     <!-- Surprise me: a game picked at random, %1$s is its name. -->
-    <string name="home_surprise">Et pourquoi pas %1$s ?</string>
 
     <!-- The top bar's path to the page that is open, its parts joined with › . Each is one page's name. -->
     <string name="home_crumb_games">Jeux</string>
@@ -390,19 +388,6 @@
     <string name="home_splash_gathering">Je rassemble tes jeux…</string>
 
     <!-- The first-run setup screen. Pip is the mascot's name. -->
-    <string name="home_setup_hi">Salut, moi c’est Pip !</string>
-    <string name="home_setup_lets_find">Allons chercher tes jeux.</string>
-    <!-- Steps: a number or a symbol is shown before each title. -->
-    <string name="home_setup_files">Lire tes jeux</string>
-    <string name="home_setup_files_detail">Autorise l’accès à tous les fichiers pour que je puisse parcourir tes jeux et leurs visuels.</string>
-    <string name="home_setup_tree">Choisis ton dossier de jeux</string>
-    <!-- "Use this folder" is the button in Android's folder picker: write it as Android does in your language. -->
-    <string name="home_setup_tree_detail">Choisis le dossier où sont tes jeux, rangés comme tu veux, puis touche « Utiliser ce dossier ». ROMs marche aussi. Certains émulateurs n’ouvrent que les jeux partagés de cette façon.</string>
-    <string name="home_setup_step_one_first">D’abord l’étape 1, puis celle-ci</string>
-    <string name="home_setup_shizuku">Reprendre les jeux (facultatif)</string>
-    <string name="home_setup_shizuku_detail">Autorise-moi dans Shizuku, et je ramènerai un jeu pile là où tu l’avais laissé.</string>
-    <string name="home_setup_done">C’est fait ✓</string>
-    <string name="home_setup_todo">Configurer</string>
 
     <!-- The dock (a row of apps on some home layouts) and opening apps. Keep the star. -->
     <string name="home_dock_removed">Retirée du dock</string>
@@ -470,12 +455,23 @@
     </plurals>
     <string name="home_play_dock_help">Choisis quelles applis vont dans le dock, et dans quel ordre.</string>
     <string name="home_play_screensaver">Économiseur d’écran</string>
-    <string name="home_play_screensaver_help">Choisis quand l’économiseur d’écran démarre.</string>
+    <string name="home_play_screensaver_help">Consomme un peu de batterie pendant l’affichage.</string>
     <!-- A screensaver option: it starts after this many minutes without a button press. -->
     <plurals name="home_play_screensaver_after">
         <item quantity="one">Après %1$d min</item>
         <item quantity="other">Après %1$d min</item>
     </plurals>
+    <string name="home_saver_page_help">Ce qu’affichent tes écrans quand personne ne joue.</string>
+    <string name="home_saver_style">Style</string>
+    <string name="home_saver_covers">Jaquettes flottantes</string>
+    <string name="home_saver_art">Grand visuel</string>
+    <string name="home_saver_lake">Lac aux lanternes</string>
+    <string name="home_saver_wall">Mur de jaquettes</string>
+    <string name="home_saver_clock">Horloge</string>
+    <string name="home_saver_shuffle">Aléatoire</string>
+    <string name="home_saver_dark">Écran noir</string>
+    <string name="home_saver_starts">Démarre</string>
+    <string name="home_saver_ends">S’éteint</string>
     <string name="home_play_freeze">Pause en veille</string>
     <string name="home_play_needs_root">Requiert Shizuku en root</string>
     <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint.</string>

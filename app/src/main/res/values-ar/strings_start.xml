@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first setup. For the Arabic reviewer: every line here is new and not yet checked. -->
+    <string name="start_press">اضغط %1$s</string>
+
+    <!-- The answers and buttons of every question. -->
+    <string name="start_allow">سماح</string>
+    <string name="start_not_now">ليس الآن</string>
+    <string name="start_no_thanks">لا، شكرًا</string>
+    <string name="start_download">تنزيل</string>
+    <string name="start_go_on">متابعة</string>
+    <string name="start_ok">موافق</string>
+    <string name="start_skip">تخطّي هذه الخطوة</string>
+    <string name="start_later">إكمال لاحقًا</string>
+    <string name="start_step">الخطوة %1$d من %2$d</string>
+
+    <!-- The games. %1$s is a folder's name. -->
+    <string name="start_files">هل تسمح لـ Tandem بقراءة ألعابك؟</string>
+    <string name="start_files_line">يمنح هذا Tandem الوصول إلى جميع ملفات الجهاز. سيطلب منك Android التأكيد.</string>
+    <string name="start_folder">هل تستخدم مجلد %1$s لألعابك؟</string>
+    <string name="start_folder_line">المجلد في وحدة التخزين الداخلية. سيطلب منك Android التأكيد.</string>
+    <string name="start_folder_use">استخدام هذا المجلد</string>
+    <string name="start_folder_other">اختيار مجلد آخر</string>
+    <string name="start_folder_none">أين ألعابك؟</string>
+    <string name="start_folder_none_line">اختر المجلد الذي يضمّ مجلدًا لكل منصّة.</string>
+    <string name="start_folder_choose">اختيار مجلد</string>
+    <string name="start_storage">التخزين الداخلي</string>
+    <string name="start_no_games">لا ألعاب بعد</string>
+    <string name="start_looking">جارٍ البحث عن الألعاب</string>
+    <plurals name="start_found">
+        <item quantity="zero">لم يُعثر على شيء</item>
+        <item quantity="one">عُثر على لعبة واحدة</item>
+        <item quantity="two">عُثر على لعبتين</item>
+        <item quantity="few">عُثر على %1$d ألعاب</item>
+        <item quantity="many">عُثر على %1$d لعبة</item>
+        <item quantity="other">عُثر على %1$d لعبة</item>
+    </plurals>
+    <plurals name="start_games_found">
+        <item quantity="zero">لم يُعثر على ألعاب</item>
+        <item quantity="one">عُثر على لعبة واحدة</item>
+        <item quantity="two">عُثر على لعبتين</item>
+        <item quantity="few">عُثر على %1$d ألعاب</item>
+        <item quantity="many">عُثر على %1$d لعبة</item>
+        <item quantity="other">عُثر على %1$d لعبة</item>
+    </plurals>
+    <plurals name="start_more_systems">
+        <item quantity="zero">ولا مزيد</item>
+        <item quantity="one">ومنصّة أخرى</item>
+        <item quantity="two">ومنصّتان أخريان</item>
+        <item quantity="few">و%1$d منصّات أخرى</item>
+        <item quantity="many">و%1$d منصّة أخرى</item>
+        <item quantity="other">و%1$d منصّة أخرى</item>
+    </plurals>
+
+    <!-- Cocoon is another app: its name stays. %1$s is a date, or a theme's name. -->
+    <string name="start_cocoon">هل تنقل شاشتك من Cocoon؟</string>
+    <string name="start_cocoon_line">التخطيط والسمة والشريط من نسختك الاحتياطية بتاريخ %1$s. يمكنك التراجع من الإعدادات.</string>
+    <string name="start_cocoon_also">تنتقل ملفات المنصّات وقوائم الألعاب أيضًا.</string>
+    <string name="start_cocoon_yes">نقل</string>
+    <string name="start_cocoon_busy">جارٍ النقل…</string>
+    <string name="start_cocoon_theme">هل تستخدم سمتك من Cocoon؟</string>
+    <string name="start_cocoon_wear">استخدام %1$s</string>
+
+    <!-- The home. -->
+    <string name="start_home">اختر التخطيط والسمة</string>
+    <string name="start_layout">التخطيط</string>
+    <string name="start_layout_grid">شبكة أيقونات</string>
+    <string name="start_layout_shelves">رفوف</string>
+    <string name="start_theme">السمة</string>
+
+    <!-- %1$s is a size, such as 105 MB. -->
+    <string name="start_covers">هل تريد تنزيل أغلفة ألعابك؟</string>
+    <string name="start_covers_line">نحو %1$s من libretro وLaunchBox، ويُفضَّل عبر Wi-Fi. لا حاجة إلى حساب.</string>
+
+    <!-- The emulators. %1$s in the lines is a size, in the line for one an app's name and %2$s the size. -->
+    <string name="start_emus">هل تنزّل محاكيات لألعابك الآن؟</string>
+    <string name="start_emus_one">%1$s، ‏%2$s، من مطوّره. يسألك Android قبل التثبيت.</string>
+    <string name="start_emus_many">%1$s من مطوّريها. يسألك Android قبل تثبيت كل تطبيق.</string>
+    <string name="start_emus_makers">من مطوّريها. يسألك Android قبل تثبيت كل تطبيق.</string>
+    <string name="start_emus_wait">تظهر أنظمتك هنا كلما عُثر عليها.</string>
+    <string name="start_which">أيّ محاكٍ يشغّل هذه الألعاب؟</string>
+    <string name="start_none">بلا محاكٍ</string>
+    <string name="start_none_line">تبقى هذه الألعاب في مكتبتك وتسألك مجددًا عند فتحها.</string>
+    <string name="start_others">احصل على الباقي من صفحاتها</string>
+    <string name="start_others_line">لا يستطيع Tandem تنزيل هذه بنفسه. عُد إلى هنا عند الانتهاء.</string>
+    <string name="start_page">فتح صفحته</string>
+    <string name="start_included">مشمول</string>
+    <plurals name="start_apps">
+        <item quantity="zero">لا تطبيقات</item>
+        <item quantity="one">تطبيق واحد</item>
+        <item quantity="two">تطبيقان</item>
+        <item quantity="few">%1$d تطبيقات</item>
+        <item quantity="many">%1$d تطبيقًا</item>
+        <item quantity="other">%1$d تطبيق</item>
+    </plurals>
+    <plurals name="start_more_below">
+        <item quantity="zero">لا مزيد أدناه</item>
+        <item quantity="one">واحد آخر أدناه</item>
+        <item quantity="two">اثنان آخران أدناه</item>
+        <item quantity="few">%1$d أخرى أدناه</item>
+        <item quantity="many">%1$d أخرى أدناه</item>
+        <item quantity="other">%1$d أخرى أدناه</item>
+    </plurals>
+    <string name="start_apps_allow">هل تسمح لـ Tandem بتثبيت التطبيقات؟</string>
+    <string name="start_apps_allow_line">سيفتح Android صفحة هذا الإذن. عُد إلى هنا بعد تفعيله.</string>
+
+    <!-- What sets an emulator apart, as its maker says it. No word on speed or on how many games run. -->
+    <string name="start_why_built">يشغّل الألعاب المدعومة فقط، ويبني كل لعبة أولًا.</string>
+    <string name="start_why_companion">يعرض الخرائط وغيرها على الشاشة الثانية.</string>
+    <string name="start_why_switch">مصمَّم لألعاب Switch.</string>
+    <string name="start_why_older">نسخة Eden للمعالجات الأقدم.</string>
+    <string name="start_why_many">تطبيق واحد لمنصّات كثيرة.</string>
+    <string name="start_why_two">مصمَّم لشاشتين.</string>
+    <string name="start_why_flycast">يشغّل ألعاب Naomi وAtomiswave أيضًا.</string>
+    <string name="start_why_arcade">مصمَّم لألعاب الأركيد.</string>
+    <string name="start_why_only">مصمَّم لهذه المنصّة.</string>
+    <string name="start_slow">قد يعمل ببطء هنا.</string>
+
+    <!-- Device access, the panel in games and Android's Home app. -->
+    <string name="start_resume">هل تسمح لـ Tandem بإيقاف الألعاب مؤقتًا واستئنافها؟</string>
+    <string name="start_resume_line">يستطيع Tandem عندها رؤية ألعابك وإيقافها مؤقتًا وإغلاقها.</string>
+    <string name="start_resume_more">ولالتقاط الصور وتبديل Wi-Fi أيضًا. يعمل جزء صغير بصلاحيات root.</string>
+    <string name="start_resume_more_shizuku">ولالتقاط الصور وتبديل Wi-Fi أيضًا. سيطلب منك Shizuku التأكيد.</string>
+    <string name="start_in_game">داخل لعبة</string>
+    <string name="start_use_shizuku">استخدام Shizuku بدلًا من ذلك</string>
+    <string name="start_panel">أيّ لوحة تُفتح أثناء اللعب؟</string>
+    <string name="start_panel_line">تعرض السرعة والحرارة والإعدادات السريعة.</string>
+    <string name="start_panel_line_ayn">يفتحها الزر الأوسط، وتعرض السرعة والحرارة والإعدادات السريعة.</string>
+    <string name="start_homescreen">هل تستخدم Tandem شاشةً رئيسية؟</string>
+    <string name="start_homescreen_line">عندها يفتح زر Home تطبيق Tandem. سيطلب منك Android التأكيد.</string>
+    <string name="start_homescreen_yes">استخدام Tandem</string>
+
+    <!-- Under way behind the questions, and after leaving early. %1$s is an app's name, %2$s a percentage; or how many covers of how many. -->
+    <string name="start_now_covers">جارٍ تنزيل الأغلفة · %1$d من %2$d</string>
+    <string name="start_now_covers_soon">جارٍ تنزيل الأغلفة</string>
+    <string name="start_now_app">جارٍ تنزيل %1$s · %2$s</string>
+    <string name="start_now_ready">%1$s جاهز للتثبيت</string>
+    <string name="start_finish">إكمال الإعداد</string>
+    <plurals name="start_left">
+        <item quantity="zero">لا خطوات متبقية</item>
+        <item quantity="one">بقيت خطوة واحدة</item>
+        <item quantity="two">بقيت خطوتان</item>
+        <item quantity="few">بقيت %1$d خطوات</item>
+        <item quantity="many">بقيت %1$d خطوة</item>
+        <item quantity="other">بقيت %1$d خطوة</item>
+    </plurals>
+    <string name="start_again">تشغيل الإعداد مجددًا</string>
+    <string name="start_again_line">لا يتغيّر شيء حتى تختاره.</string>
+</resources>

@@ -51,16 +51,16 @@ internal object ArtNames {
 
 /**
  * Which files are pictures the player chose. Most are in a game's details; a box front or spine never is (and the
- * path of another may be lost), so for a locked kind without a path what the game has in its folder under [media]
+ * path of another may be lost), so for a locked kind without a path what the game has in its folder under one of [media]
  * counts. [artIds]: a system's art folders, null when it isn't known now (then every system's are looked in).
  */
-internal class ArtPicks(private val media: File, private val artIds: (String) -> List<String>?) {
+internal class ArtPicks(private val media: () -> List<File>, private val artIds: (String) -> List<String>?) {
     /** The player's pictures of [kind] for the game [key] with details [m]; [keys]: every game's. */
     fun of(key: String, m: GameMeta, kind: MediaKind, keys: Set<String>): List<String> {
         if (kind.field !in m.lockedFields) return emptyList()
         kind.get(m)?.let { return listOf(it) }
         val platform = key.substringBefore('/')
-        val systems = artIds(platform)?.map { File(media, it) } ?: media.listFiles().orEmpty().toList()
+        val systems = media().flatMap { m -> artIds(platform)?.map { File(m, it) } ?: m.listFiles().orEmpty().toList() }
         return systems.flatMap { inFolder(File(it, kind.dir), key, keys) }
     }
 
@@ -105,7 +105,12 @@ internal class ArtPicks(private val media: File, private val artIds: (String) ->
  */
 internal class DownloadList(private val file: File) {
     private class Stamp(val size: Long, val time: Long) {
-        fun fits(f: File) = f.isFile && f.length() == size && abs(f.lastModified() - time) <= SLACK_MS
+        fun fits(f: File): Boolean {
+            if (!f.isFile || f.length() != size) return false
+            val off = abs(f.lastModified() - time)
+            // Many cards keep the time of day without its zone: on a journey every file on one is some quarter hours off.
+            return off <= SLACK_MS || off <= DAY_MS && ArtHome.volumeOf(f.path) != null && (off + SLACK_MS) % QUARTER_MS <= 2 * SLACK_MS
+        }
     }
 
     /** Null: listed by an older Tandem, in a folder that couldn't be read then, so nothing is known of it. */
@@ -133,14 +138,23 @@ internal class DownloadList(private val file: File) {
         var n = 0
         var bytes = 0L
         val left = LinkedHashMap<String, Stamp?>()
-        for (f in files()) {
+        val kept = ArtPaths.of(keep)
+        for ((path, s) in stamps) {
+            val f = File(path)
+            // On a card that is out: still Tandem's when it comes back.
+            if (s?.fits(f) != true) { if (ArtHome.away(f)) left[path] = s; continue }
             val size = f.length()
-            if (f.path !in keep && f.delete()) { n++; bytes += size } else left[f.path] = stamps[f.path]
+            if (f !in kept && f.delete()) { n++; bytes += size } else left[path] = s
         }
         stamps.clear()
         stamps.putAll(left)
         write(stamps)
         return n to bytes
+    }
+
+    /** The files at [paths] are elsewhere now, each listed there already ([add]). */
+    @Synchronized fun dropAll(paths: Collection<String>) {
+        if (stamps.keys.removeAll(paths.toSet())) write(stamps)
     }
 
     private fun stampOf(f: File) = Stamp(f.length(), f.lastModified())
@@ -188,6 +202,8 @@ internal class DownloadList(private val file: File) {
     private companion object {
         /** Some storage keeps dates to two seconds. */
         const val SLACK_MS = 2_000L
+        const val QUARTER_MS = 15 * 60_000L
+        const val DAY_MS = 27 * 3_600_000L
         /** Several downloads are saved at once, so an old list is only roughly in order. */
         const val ORDER_SLACK_MS = 10 * 60_000L
     }
@@ -200,9 +216,10 @@ internal class ArtPlace(
     /** [ArtNames.own]. */
     private val own: List<String>,
     /** Pictures that must stay as they are: other games' picks, pinned screen pictures. */
-    private val kept: Set<String>,
+    kept: Set<String>,
     private val downloads: DownloadList?,
 ) {
+    private val kept = ArtPaths.of(kept)
     private val files = dir.listFiles().orEmpty().filter { !it.name.startsWith(".") }
     private fun named(name: String) = files.filter { it.nameWithoutExtension.equals(name, ignoreCase = true) }
 
@@ -215,16 +232,21 @@ internal class ArtPlace(
      */
     fun save(ext: String, chosen: Boolean, locked: Boolean = false, picks: Collection<String> = emptyList(), write: (File) -> Unit): File? {
         val plain = named(stem)
-        val mine = own.firstOrNull { n -> named(n).none { it.path in kept } } ?: return null
-        if (!chosen && locked && (named(mine).isNotEmpty() || files.any { it.path in picks } || picks.isEmpty() && plain.isNotEmpty())) return null
-        val name = if (chosen || plain.any { it.path in kept || downloads?.holds(it) != true }) mine else stem
+        val mine = own.firstOrNull { n -> named(n).none { it in kept } } ?: return null
+        val picked = ArtPaths.of(picks)
+        if (!chosen && locked && (named(mine).isNotEmpty() || files.any { it in picked } || picks.isEmpty() && plain.isNotEmpty())) return null
+        val name = if (chosen || plain.any { it in kept || downloads?.holds(it) != true }) mine else stem
         val target = File(dir, "$name.$ext")
         val tmp = File(dir, ".$name.$ext.part")
         try { write(tmp) } catch (e: Exception) { tmp.delete(); throw e }
         if (!tmp.renameTo(target)) { tmp.delete(); return null }
         // Tandem's older copy in another format goes, and one it had to keep under its own name before.
         val older = named(name) + if (name == stem && !locked) named(mine) else emptyList()
-        for (f in older) if (f.name != target.name && f.path !in kept) { f.delete(); downloads?.drop(f.path) }
+        for (f in older) if (f.name != target.name && f !in kept) {
+            // One that is this very file by its name in other letters only leaves the list.
+            if (!ArtHome.maybeSame(f, target)) f.delete()
+            downloads?.drop(f.path)
+        }
         if (chosen) downloads?.drop(target.path) else downloads?.add(target)
         return target
     }

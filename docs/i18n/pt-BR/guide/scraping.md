@@ -10,17 +10,15 @@ O Tandem pode baixar capas, logos, arte principal, capturas de tela e detalhes d
 Duas fontes funcionam sem cadastro nenhum, e juntas cobrem a maioria das bibliotecas.
 
 - O **LaunchBox** é um grande banco de dados de jogos gratuito, com capas, logos, fanart, capturas de tela e detalhes, forte em sistemas modernos (Switch, Wii U, Vita, PC) e também nos clássicos. O Tandem baixa o índice dele uma vez e procura os seus jogos no próprio portátil, então **nada sobre os seus jogos é enviado a lugar nenhum**. Se você vem do Cocoon, cuja busca funciona sem configuração, este é o equivalente mais próximo no Tandem.
-- As **miniaturas do libretro** estão sempre prontas. São ótimas para sistemas clássicos e não têm nada para jogos de Switch, Wii U ou PC.
+- **libretro** está sempre pronta. É ótima para sistemas clássicos e não tem nada para jogos de Switch, Wii U ou PC.
 
-![Configurar fontes: um bloco para cada fonte de arte, na ordem em que são consultadas, com o que precisa e o que oferece.](../../site/assets/screenshots/guide/set-up-sources.webp "Configurações › Biblioteca e arte › Configurar fontes")
+![Configurar fontes: um bloco para cada fonte de arte, na ordem em que são consultadas, com o que precisa e o que oferece.](../../../../site/assets/screenshots/guide/set-up-sources.webp "Configurações › Biblioteca e arte › Configurar fontes")
 
 1. Abra **Configurações › Biblioteca e arte** (<kbd>Start</kbd> › **Configurações**) e aperte <kbd>A</kbd> em **Configurar fontes**. O aviso **Configurar fontes** mostra cada fonte como um bloco, na ordem em que são consultadas (da esquerda para a direita), com o que ela pede e o estado.
 2. Destaque o **LaunchBox** (o estado diz **Não baixado**) e aperte <kbd>A</kbd>. O cartão dele explica o que ele oferece.
 3. Aperte <kbd>A</kbd> em **Baixar (105 MB)** e depois em **Baixar** na pergunta. Wi-Fi é melhor; em uma conexão limitada, a pergunta avisa. O Pip diz “LaunchBox pronto: … jogos ✨” quando termina. Só os seus sistemas são guardados.
 4. Opcional: **Testar** procura um jogo conhecido no dispositivo e mostra ✓ com o que achou.
 5. **Concluir** e depois <kbd>B</kbd> para fechar a lista. De volta em Biblioteca e arte, aperte <kbd>A</kbd> em **Buscar arte e detalhes** e, na tela de busca, aperte <kbd>A</kbd> em **Iniciar a busca**.
-
-![O cartão do LaunchBox: Sem precisar de conta e as duas observações à esquerda; o que oferece, o que envia e quantos jogos há neste dispositivo à direita; e os botões Desativar, Baixar de novo, Testar e Concluir.](../../site/assets/screenshots/guide/launchbox-card.webp "O cartão do LaunchBox")
 
 Você também pode pular o passo 3: quando você inicia uma busca e o LaunchBox não foi baixado, o Tandem pergunta **Baixar o banco de dados de jogos do LaunchBox?**, com **Baixar e buscar** (baixar e depois buscar) ou **Pular o LaunchBox** (buscar com as outras fontes).
 
@@ -43,9 +41,6 @@ Aqui está uma busca do começo ao fim. Você tem 40 jogos de Switch, alguns sem
 3. Na tela de busca, **Jogos** diz **Todos os sistemas**: aperte <kbd>◀</kbd> / <kbd>▶</kbd> até dizer **Nintendo Switch**. O lado direito diz algo como “40 jogos para verificar · 12 ainda sem capa” e, abaixo, as fontes que serão consultadas (sem chaves, `LaunchBox › libretro`).
 4. Deixe o **Modo** em **Completar o que falta** e aperte <kbd>A</kbd> em **Iniciar a busca**. Com duas telas, o Tandem volta à biblioteca e o cartão de progresso aparece na tela inferior (“Buscando em segundo plano”); a barra superior mostra **✦ Buscando 5/40**. Você pode continuar navegando; a busca pausa enquanto um jogo roda. O cartão conta os jogos **encontrados**, **com detalhes**, **faltando** e já **completos**, com **Pausar**, **Cancelar** e **Fechar** para tocar.
 5. Quando termina, o cartão resume (“Arte nova para 12 jogos · detalhes para 30”) por meio minuto. **Buscar arte e detalhes** de novo mostra a busca concluída: **Tudo pronto!**, as capas novas e **Não achados**, os jogos que nenhuma fonte conhecia, para escolher a arte à mão (<kbd>Y</kbd> › **Editar** › **Arte**).
-
-![O cartão de busca na tela inferior durante uma busca: Buscando arte…, 196 de 198, a fonte consultada e o tempo restante, com Pausar e Cancelar.](../../site/assets/screenshots/guide/scrape-running.webp "Uma busca em andamento")
-![O cartão de busca no pé da tela inferior depois de uma busca: arte nova para 5 jogos · detalhes para 173, com as contagens de encontrados, com detalhes, faltando, falhas e completos.](../../site/assets/screenshots/guide/scrape-done.webp "Uma busca concluída na tela inferior")
 
 ## Mais cobertura com chaves gratuitas (opcional)
 
@@ -77,7 +72,7 @@ Capas, arte principal e logos feitos pela comunidade, encontrados pelo título. 
 
 Sem navegador no portátil? Obtenha a chave em um computador ou celular, aperte <kbd>A</kbd> em **Chave de API** e digite no teclado na tela. Se você a copiou de outro jeito, <kbd>R1</kbd> no teclado cola.
 
-![O cartão do SteamGridDB: Conta grátis e os três passos para obter uma chave à esquerda, o que oferece e envia à direita, o campo Chave de API mostrando Não definida, e Desativar, Testar e Concluir.](../../site/assets/screenshots/guide/steamgriddb-card.webp "O cartão do SteamGridDB")
+![O cartão do SteamGridDB: Conta grátis e os três passos para obter uma chave à esquerda, o que oferece e envia à direita, o campo Chave de API mostrando Não definida, e Desativar, Obter chave, Testar e Concluir.](../../../../site/assets/screenshots/guide/steamgriddb-card.webp "O cartão do SteamGridDB")
 
 ### ScreenScraper (opcional, pede credenciais de desenvolvedor)
 
@@ -105,7 +100,7 @@ Quanto tempo um jogo leva: história principal, principal + extras e 100%, mostr
 
 Um só aviso reúne todas as fontes: ative e desative, adicione chaves, teste e escolha a ordem em que são consultadas.
 
-**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configurar fontes** (as boas-vindas da primeira abertura têm as mesmas fontes no passo Arte e detalhes). As mesmas fontes também estão na tela de busca, em **Fontes**.
+**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configurar fontes**. As mesmas fontes também estão na tela de busca, em **Fontes**.
 
 | Na lista | O que faz |
 | --- | --- |
@@ -149,7 +144,7 @@ Você pode buscar para a biblioteca inteira, um sistema ou pasta, ou um único j
 
 **Na tela inferior**, uma arte principal grande vem na frente (cortada na parte mais cheia de detalhes), depois o que preencher a tela com nitidez: uma captura ou tela de título 16:9 ganha de um banner pequeno de 1920 × 620, que apareceria como uma faixa fina, e entre imagens do mesmo tipo ganha a maior. Quando a melhor ainda é pequena demais para preencher a tela sem ficar borrada, ela é mostrada inteira sobre uma cópia desfocada dela mesma, em vez de ampliada. Para escolher você mesmo, defina uma imagem para cada tela em [Editar › Arte](library.md#the-pictures-on-the-screens).
 
-![A tela de busca: Jogos em Todos os sistemas, Completar o que falta ou Refazer tudo, depois os tipos de arte como blocos com uma imagem real dos seus jogos, marcados quando ativados (Capa, Arte principal, Logo), com Tela de título desativada; à direita, 172 jogos para verificar, 1 jogo precisa de arte e 34 precisam de detalhes, uma nota sobre o modo e Iniciar a busca.](../../site/assets/screenshots/guide/scrape-library.webp "Configurações › Biblioteca e arte › Buscar arte e detalhes")
+![A tela de busca: Jogos em Todos os sistemas, Completar o que falta ou Refazer tudo, depois os tipos de arte como blocos com uma imagem real dos seus jogos, marcados quando ativados (Capa, Arte principal, Logo), com Tela de título desativada; à direita, 172 jogos para verificar, 1 jogo precisa de arte e 34 precisam de detalhes, uma nota sobre o modo e Iniciar a busca.](../../../../site/assets/screenshots/guide/scrape-library.webp "Configurações › Biblioteca e arte › Buscar arte e detalhes")
 
 As opções da tela de busca:
 
@@ -288,5 +283,6 @@ Ache na coluna da esquerda o que você está vendo; a da direita diz o motivo e 
 | “Os detalhes precisam do LaunchBox, do ScreenScraper ou do IGDB ativado” | libretro, SteamGridDB e HowLongToBeat não dão descrições |
 | “Nada de novo desta vez” | Nos modos de preencher o que falta, um jogo que já tem o que você escolheu é pulado. Use **Refazer tudo**, ou **Buscar arte** para um só |
 | Um jogo que você editou mantém a arte ou o nome antigo | Você o travou ao editá-lo, e uma busca nunca substitui o que você escolheu. Use <kbd>X</kbd> no campo em **Editar › Detalhes** para destravar |
+| Um jogo feito por fãs (um rom hack, um mod) está com o nome ou a capa do original | O Tandem procura primeiro o nome e as imagens do próprio jogo feito por fãs, lidos no nome do arquivo, como `Star Drift (Night Tracks)`. Busque de novo com **Refazer tudo**. Se nenhuma fonte tiver a capa dele, a do original pode ficar: escolha outra com **Escolher uma imagem** |
 | Alguns jogos são pulados | Jogos ocultos nunca são enviados a lugar nenhum. Reexiba o jogo para buscar |
 | **Não encontrado** em um jogo | Nenhuma fonte conhecia o título. Renomeie em **Editar › Detalhes** para o nome certo e use **Buscar arte**, ou **Escolher uma imagem** no bloco da capa |

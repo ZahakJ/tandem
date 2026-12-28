@@ -7,7 +7,7 @@
 <p align="center">
   <picture>
     <source srcset="site/assets/screenshots/demo.avif" type="image/avif">
-    <img src="site/assets/screenshots/guide/console.webp" alt="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel, Library, and Spotlight opening into full-screen art." width="820">
+    <img src="site/assets/screenshots/tour-console.webp" alt="A short tour of Tandem's top screen: Console and the Super Nintendo's own world, Carousel turning a box round, Library, Spotlight and Orbit." width="820">
   </picture>
 </p>
 
@@ -35,28 +35,46 @@
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console.webp" alt="Console on Continue: Captain Toad: Treasure Tracker's logo over its art, a row of recent games from the 3DS, Wii U, PC and DS, and the dock."><br><b>Console, your games up front</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console-world.webp" alt="The Nintendo 3DS's own world on the Console: its tabs, Captain Toad: Treasure Tracker over its art, and a row of 3DS covers."><br><b>Every system, its own world</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/carousel.webp" alt="Carousel on the Recent reel: Mario Kart 8's box in the middle, the boxes either side turning away, its art behind."><br><b>Carousel turns the box</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-console.webp" alt="Console on Continue: Thunder Pass's logo over its art, a row of recent games, the system bar on top and the dock below."><br><b>Console, your games up front</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-world.webp" alt="The Super Nintendo's own world on the Console: its tabs, Comet Courier over its art, and a row of its games."><br><b>Every system, its own world</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-carousel.webp" alt="Carousel on the Recent reel: Lantern Bay's box in the middle, the boxes either side turning away, its art behind."><br><b>Carousel turns the box</b></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/spotlight.webp" alt="Spotlight on the Wii U group: The Wind Waker HD's art fills the screen, a rail of covers on the left, its logo, story and play time."><br><b>Spotlight on the art</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/library.webp" alt="Library in Most played order: the filter chips, a list of games with their play time, and Chants of Sennaar's art and story beside it."><br><b>Library, every game, one list</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/stage.webp" alt="Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad's logo over its art and a row of 3DS covers."><br><b>Stage, a page per system</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-spotlight.webp" alt="Spotlight on Meadow Makers: its art fills the screen, covers in a rail on the left, its logo, story and play time."><br><b>Spotlight on the art</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-library.webp" alt="Library: the filters, a list of games with their play time, and Drift Island's art and story beside it."><br><b>Library, every game, one list</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-stage.webp" alt="Stage on Continue: the strip of groups along the top, Meadow Makers' logo over its art and a row of covers."><br><b>Stage, a page per system</b></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/companion.webp" alt="The companion on the bottom screen while Captain Toad runs: Monitor, Screenshot, Clip and Notes, All apps, brightness, volume and Wi-Fi."><br><b>The bottom screen, mid-game</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/monitor.webp" alt="Tandem Monitor on the bottom screen during Captain Toad: 49 of 60 frames reaching the screen, a frame-time graph, judder, a one-line verdict, heat, GPU and CPU."><br><b>The real frame rate</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/companion.webp" alt="A setup on the bottom screen: a clock, then Monitor, Screenshot, Clip and Notes, then brightness, volume and Wi-Fi."><br><b>The bottom screen, mid-game</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/monitor.webp" alt="Drawn, with a made-up game: Tandem Monitor at 54 of 60 frames a second, with a frame-time graph, a one-line verdict, heat, power, GPU and CPU."><br><b>The real frame rate</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/own-bottom.webp" alt="Three bottom-screen setups while a game plays: one with a clock over the game's picture and the week's play time, a light one with the picture and buttons, and a dark one with gauges for battery, memory and fan."><br><b>Your own bottom screen</b></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/trophies.webp" alt="Trophies: Coral Quest on a tall shelf with 12 of 30 earned, its badges in color and the rest in gray, two more games below."><br><b>Trophies on a shelf</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/play-next.webp" alt="Play next: three windows side by side, 20 min, 1 to 2 h and All evening, each with a game and the reasons for it."><br><b>A game for the time you have</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/stats-hills.webp" alt="Stats: this week, 6 h 20 min, the four games with their times, and a mountain for each day played."><br><b>Your week as mountains</b></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/screensaver-lake.webp" alt="The Lantern lake screensaver: game covers floating as lanterns over a lake at night, with the moon, the time and the date."><br><b>Screensavers from your games</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/scrape-library.webp" alt="The scrape screen: Fill in what's missing or Redo everything, the art kinds as tiles, and Start scraping."><br><b>All your art in one go</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="The edit screen of Coral Quest on Art: On the screens, with the top and the bottom screen both showing the hero as Tandem's pick, and Its art below with the box art, the hero and the logo."><br><b>Pick what each screen shows</b></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="The edit screen of Coral Quest on Art: On the screens, with the top and the bottom screen both showing the hero as Tandem's pick, and Its art below with the box art, the hero and the logo."><br><b>Pick what each screen shows</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with Captain Toad and its other games fanned out above."><br><b>Orbit, a ring of systems</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/tour-orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Super Nintendo in front with its games fanned out above."><br><b>Orbit, a ring of systems</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: Duos on a deck above a sea of clouds at dusk, with string lights, the Beacon and a constellation of friends in the sky."><br><b>Bump into other Tandems</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/shop.webp" alt="The Shop with a made-up PC: Recently added first, then a row of games for each system."><br><b>Your PC's games, one press away</b></td>
   </tr>
 </table>
 
-<sub>Real screenshots from an AYN Thor.</sub>
+<sub>Screenshots, many with made-up games. The Monitor, Trophies, Play next and Stats are drawn by Tandem itself.</sub>
+
+<p align="center">
+  <picture>
+    <source srcset="site/assets/screenshots/opening.avif" type="image/avif">
+    <img src="site/assets/screenshots/opening.webp" alt="The first setup opening on both screens: a spark of light rises from the bottom screen to the top one, opens into Tandem's name, and the bottom screen says Press A." width="440">
+  </picture>
+  <br><b>The first setup opens with light</b>
+</p>
 
 ## Why Tandem
 
@@ -67,9 +85,10 @@
   airy songs and three grooves, all original, or your own music, and 15 widgets. Share the whole look as one file.
 - **The bottom screen keeps working.** Mid-game it holds Pip's companion, your notes, the manual, achievements, a guide
   or map app of your choosing, or [Tandem Monitor](docs/guide/monitor.md) with the frame rate that really reached the
-  screen. Only one screen? Everything else works the same.
+  screen. Pick a ready setup, or [build your own](docs/guide/themes.md#in-game) from pieces. Only one screen? Everything
+  else works the same.
 - **Back where you were, not at the title screen.** Leave a game, pick it again, carry on (AYN and Retroid: nothing to install; elsewhere with Shizuku).
-- **104 systems.** The emulators you have, found and offered for each, and **Get your emulators** for the ones you're missing.
+- **104 systems.** The emulators you have, found and offered for each, and [the ones you're missing](docs/guide/platforms.md#get-emulators) downloaded straight from their makers, inside Tandem.
 - **Room for more.** [Archive a game](docs/guide/library.md#archiving-a-game) to free its space and keep its tile, art and play time. Keep [your saves on your own PC](docs/guide/pc-games.md#keep-your-saves-on-your-pc).
 - **Bump into people.** Pass another Tandem with Bump on, and their Duo comes to live in your Plaza.
 - **Yours.** No ads, no account, no tracking. Free and open source.
@@ -84,10 +103,12 @@ Tandem updates itself after that. Bring your own games: no games, BIOS files or 
 <summary><b>Quick start</b></summary>
 
 1. Put your games in any folder, one subfolder per system. `ROMs/` in internal storage is the default.
-2. Open Tandem and allow **All files access**.
-3. Pick your games folder when asked, so emulators that need it can open your games.
-4. Optional: turn on device access for resume (elsewhere than AYN and Retroid, through Shizuku).
-5. Art with no account: **Settings › Library & art › Set up sources › LaunchBox › Download**, then **Scrape library**.
+2. Open Tandem. It asks one question at a time, beside your own home: allow **All files access**, pick your games folder,
+   choose a layout and theme.
+3. It offers covers with no account, and an emulator for each system that has none.
+4. Optional: turn on device access, to come back to a running game (built in on AYN and Retroid, elsewhere through Shizuku).
+
+Skip what you like: everything is in Settings too, and **Settings › Tandem › Run setup again** asks it all once more.
 
 More in [Getting started](docs/guide/getting-started.md), and [Setting up on the AYN Thor](docs/guide/ayn-thor.md).
 The same guide ships inside Tandem as the **Handbook**: it sits in the dock of a new install, and every setting has
@@ -98,7 +119,7 @@ The same guide ships inside Tandem as the **Handbook**: it sits in the dock of a
 <details>
 <summary><b>Coming from another frontend</b></summary>
 
-Setup takes a few minutes: install, allow file access, pick your games folder, answer or skip a short welcome.
+Setup asks one question at a time: allow file access, pick your games folder, answer or skip the rest.
 Tandem never changes another frontend's files, so your old one keeps working.
 
 What Tandem picks up by itself:
@@ -107,17 +128,17 @@ What Tandem picks up by itself:
   `Nintendo 3DS` all work), the `ROMs/<system>` layout ES-DE and Cocoon use, or everything mixed together.
   Subfolders become folders.
 - **Your emulators.** Installed ones are found and offered for each system. Cocoon and Daijisho platform files in
-  `ROMs/platforms/` are read too, so what they could launch, Tandem can.
+  `ROMs/platforms/` are read too, so what they could launch, Tandem can. The emulators and systems in your own ES-DE
+  lists (`ES-DE/custom_systems`) are offered beside Tandem's, and follow the files when you update them
+  ([how](docs/guide/platforms.md#emulators-from-es-de)).
 - **Your artwork.** ES-DE's pictures, clips and manuals are used where ES-DE keeps them (`ES-DE/downloaded_media`, or
   the folder you set there). Nothing is copied or changed. Art in `ROMs/downloaded_media/` works too.
-- **Your emulators.** The emulators and systems in your own ES-DE lists (`ES-DE/custom_systems`) are offered beside
-  Tandem's, and follow the files when you update them ([how](docs/guide/platforms.md#emulators-from-es-de)).
 - **Your details.** The first scan reads ES-DE `gamelist.xml` files and Cocoon backups: titles, descriptions,
   genres, favorites, play time and art paths. It only fills gaps.
 - **Cocoon looks.** Cocoon theme packs show up in Settings, and **Import Cocoon setup** brings over your home grid,
   folders and theme (you can undo it).
-- **PC games.** Games installed in DroidDeck and GameNative join the Windows system, with their art (needs Shizuku
-  with root).
+- **PC games.** Games installed in DroidDeck and GameNative join the Windows system, with their art (needs the
+  handheld's own device access, or Shizuku with root).
 - **Games you keep on your PC.** Share the folder with one command, or connect RomM, and get the ones you want from
   [the Shop](docs/guide/pc-games.md).
 
@@ -132,11 +153,14 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 **Playing**
 
 - Resume a game that's still open. Hold **Select** for the game switcher: a card for each running game, to resume or
-  close, and **Close all** (needs [Shizuku](https://shizuku.rikka.app/)).
+  close, and **Close all** (needs [device access](docs/guide/resume.md): built in on AYN and Retroid, elsewhere through Shizuku).
   On Console the running game greets you live in the hero, with Resume and Close.
 - While you play, the bottom screen shows the game's art and session time, a companion with Pip, quick controls
   and the few apps you choose (Discord, a browser, on the bottom screen), the manual, notes, or stays free for
   emulators that use it.
+- **Your own bottom screen:** six ready setups beside the classic companion, or your own from pieces, with your own look,
+  your own pieces and your own moves between pages. One for every game, a system or one game. Share any of it as a file
+  ([In game](docs/guide/themes.md#in-game)).
 - Switch games in Eden Duo, or natively in Peanuts Native or Asterwake, with one save across Eden Duo and Peanuts (needs root). A game built in
   both Peanuts apps plays in the official one, and with root its save comes along. Unpacked game folders and games
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
@@ -150,13 +174,14 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   Because you finished, Almost there and more. X re-rolls just the row you're on. Worked out on the handheld.
 - **Surprise me** (Select) spins a reel of covers and stops on a game for you.
 - Folders as a grid, list, bookshelf, cartridge case or carousel, each layout opening them its own way; smart folders with rules (rating, developer, play
-  time…); collections, favorites and Up next. Multi-disc games are one tile.
+  time…); collections, favorites and your list of what to play. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - A story too long for its box scrolls by itself when you rest on a game; **R3** reads it whole, on every layout.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB (your keys),
   [iiDB](https://iidb.iisu.network) by iiSU (your iiSU account) and HowLongToBeat, scraped in the background.
   **Get a key** opens the source's key page in the browser, and a key you copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
   A library scrape fills in what's missing or redoes everything, says what it got, and never replaces what you picked.
+  Downloaded art goes in `ROMs`, with the games, or in any folder you pick, on an SD card too.
 - One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
   will look, each with its picture and who chose it: Tandem's pick, or yours from every picture the game has.
   **Find art** says what it found, and what to
@@ -164,9 +189,12 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Progress**
 
-- Play time, sessions and streaks in a stats screen, and a status for every game (backlog, playing, finished...).
-- Tandem's own trophies on every system, RetroAchievements with full lists and players' hints, and Steam
-  achievements.
+- **Stats** draws your week, month or year as mountains, and every game can have a status (backlog, playing, finished...).
+- **Journal** shows the month as a calendar of covers, with each day's sessions and notes.
+- **Trophies** has a shelf for each game: Tandem's own on every system, RetroAchievements with full lists and players'
+  hints, and Steam achievements.
+- **Play next** has a game for the time you have: 20 minutes, an hour or two, or all evening. Your own list is there too.
+- Each of the four has layouts to choose from.
 - Notes per game as plain Markdown: checklists, sketches, and screenshots from the bottom screen.
 
 **Make it yours**
@@ -182,15 +210,16 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
 - Six original soundtracks, from the calm, airy Cloud to Plaza's marimba, nine UI sound packs, or your own music. With iiDB,
   **Game soundbites** play a short clip of the game you rest on, and the music steps back under it.
+- One row of icons, with what you choose above and below it.
 - Share your look, or get one from the community gallery.
 - English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil); Gregorian, Hijri or Chinese calendars.
 
 **Everyday**
 
-- Home-screen mode with an apps drawer, a dock and a screensaver.
-- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as colored buttons in the middle of the
+- Home-screen mode with an apps drawer, a dock and five screensavers.
+- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Play next as colored buttons in the middle of the
   top bar, on every layout. The other screen shows a live card of the one you highlight (your week, latest
-  trophies, newest pictures, what is up next), and a tap on anything there opens it. Colorful, or one quiet gray.
+  trophies, newest pictures, what is first on your list), and a tap on anything there opens it. Colorful, or one quiet gray.
   **Start › Tools** holds every one of Tandem's own apps, Files, Notes and the Handbook too, bar or no bar
   ([The top bar](docs/guide/controls.md#the-top-bar)).
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
@@ -250,9 +279,10 @@ Missing one? Add it to `platforms.json`, no rebuild needed: see [Systems and emu
 <summary><b>Privacy</b></summary>
 
 No ads, no accounts, no analytics. Tandem goes online only for things you start: scraping art, fetching system art,
-RetroAchievements or Steam if you sign in, the Discord status if you connect it, and the look gallery. Two exceptions
-run by themselves: a daily check on GitHub for a new Tandem (you can turn it off), and Steam store pictures for Steam
-shortcuts that have no art. Private mode keeps all of it offline. [What each service receives](docs/guide/privacy.md).
+emulators you ask for, RetroAchievements or Steam if you sign in, the Discord status or your own PC if you connect
+them, and the look gallery. Two exceptions run by themselves: a daily check on GitHub for a new Tandem (you can turn
+it off), and Steam store pictures for Steam shortcuts that have no art. Private mode keeps all of it offline. [What
+each service receives](docs/guide/privacy.md).
 
 </details>
 

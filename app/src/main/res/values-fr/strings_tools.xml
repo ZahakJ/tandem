@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tab">Outils</string>
+    <string name="tools_change">Changer la disposition</string>
+    <string name="tools_draft">Brouillon</string>
+    <string name="tools_as_it_was">Comme avant</string>
+    <string name="tools_layout">Disposition</string>
+    <string name="tools_layout_windows">Trois fenêtres</string>
+    <string name="tools_layout_one">Un à la fois</string>
+    <string name="tools_lengths">Durées</string>
+    <string name="tools_lengths_evening">20 min, 1 à 2 h, soirée</string>
+    <string name="tools_lengths_short">10 min, 30 min, 1 h</string>
+    <string name="tools_reasons">Raisons</string>
+    <string name="tools_shown">Affichées</string>
+    <string name="tools_hidden">Masquées</string>
+    <string name="tools_from">Idées parmi</string>
+    <string name="tools_from_all">Tous les jeux</string>
+    <string name="tools_from_started">En cours</string>
+    <string name="tools_from_fresh">Nouveaux</string>
+    <string name="tools_row">Disposition d\'À jouer</string>
+    <string name="tools_row_help">La disposition de À jouer.</string>
+    <string name="tools_look_has">dispositions des outils</string>
+    <string name="tools_look_ask">Utiliser aussi ses dispositions d\'outils ?</string>
+    <string name="tools_look_yes">Utiliser ces dispositions</string>
+    <string name="tools_look_no">Seulement le look</string>
+    <string name="tools_look_left">Laissé de côté, absent de cette version : %1$s</string>
+    <string name="tools_layout_month">Le mois</string>
+    <string name="tools_layout_day">Le jour</string>
+    <string name="tools_layout_played">Jours joués</string>
+    <string name="tools_day_shows">Un jour montre</string>
+    <string name="tools_day_main">Jeu principal</string>
+    <string name="tools_day_every">Tous les jeux</string>
+    <string name="tools_note_marks">Repères de note</string>
+    <string name="tools_week">La semaine commence</string>
+    <string name="tools_week_region">Selon la région</string>
+    <string name="tools_layout_range">Les montagnes</string>
+    <string name="tools_layout_hills">Les collines</string>
+    <string name="tools_layout_hours">Les heures</string>
+    <string name="tools_opens">S’ouvre sur</string>
+    <string name="tools_before">Période d’avant</string>
+</resources>

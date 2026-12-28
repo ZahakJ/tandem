@@ -14,9 +14,9 @@
     <string name="apps_stats_title">الإحصاءات</string>
     <string name="apps_stats_blurb">وقت اللعب، ومكتبتك حسب الحالة، والسلاسل</string>
     <string name="apps_achievements_title">الجوائز</string>
-    <string name="apps_achievements_blurb">جوائزك، والألعاب التي أنهيتها، وRetroAchievements</string>
-    <string name="apps_upnext_title">على الدور</string>
-    <string name="apps_upnext_blurb">ألعاب تنوي لعبها قريبًا</string>
+    <string name="apps_achievements_blurb">جوائزك من RetroAchievements وSteam</string>
+    <string name="apps_upnext_title">لعبتك التالية</string>
+    <string name="apps_upnext_blurb">لعبة تناسب وقتك، وقائمتك</string>
     <string name="apps_files_title">الملفات</string>
     <string name="apps_files_blurb">تصفّح مجلد ROMs ورتّبه</string>
     <string name="apps_pad_title">اختبار الذراع</string>
@@ -29,7 +29,6 @@
 
     <string name="apps_upnext_took_off">أُزيلت %1$s من القائمة</string>
     <string name="apps_upnext_took_off_note">أُزيلت الملاحظة من القائمة</string>
-    <string name="apps_upnext_none_played">لم تلعب شيئًا منها بعد</string>
     <plurals name="apps_upnext_cleared">
         <item quantity="zero">لم تُزل أي لعبة</item>
         <item quantity="one">أُزيلت لعبة لعبتها</item>
@@ -47,11 +46,8 @@
         <item quantity="other">%1$d عنصر</item>
     </plurals>
     <string name="apps_upnext_play">العب</string>
-    <string name="apps_upnext_add">إضافة</string>
-    <string name="apps_upnext_remove">إزالة</string>
     <string name="apps_upnext_clear_played">أزل ما لعبته</string>
-    <string name="apps_upnext_empty">لا شيء على الدور: أضف لعبة أو ملاحظة، أو Y › أضف إلى «على الدور» على أي لعبة</string>
-    <string name="apps_upnext_add_one">أضف واحدة</string>
+    <string name="apps_upnext_empty">لا شيء في قائمتك بعد</string>
     <string name="apps_upnext_note">ملاحظة</string>
     <string name="apps_upnext_played">لُعبت ✓</string>
 
@@ -188,20 +184,10 @@
     <string name="apps_journal_games">الألعاب</string>
     <string name="apps_journal_note_for">ملاحظة لـ %1$s (%2$s)</string>
     <string name="apps_journal_note_about">ملاحظة عن %1$s</string>
-    <string name="apps_journal_logged">المسجّل: %1$s</string>
     <string name="apps_journal_note">ملاحظة</string>
     <string name="apps_journal_rate">تقييم</string>
     <string name="apps_journal_game_note">ملاحظة اللعبة</string>
-    <string name="apps_journal_empty">العب شيئًا وستظهر كل جلسة هنا، جاهزة لملاحظة</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <plurals name="apps_journal_game_sessions">
-        <item quantity="zero">لا جلسات · %2$s</item>
-        <item quantity="one">جلسة واحدة · %2$s</item>
-        <item quantity="two">جلستان · %2$s</item>
-        <item quantity="few">%1$d جلسات · %2$s</item>
-        <item quantity="many">%1$d جلسة · %2$s</item>
-        <item quantity="other">%1$d جلسة · %2$s</item>
-    </plurals>
 
     <string name="apps_files_delete_ask">حذف %1$s؟</string>
     <string name="apps_files_delete_folder_size">سيُحذف المجلد %1$s وكل ما فيه (%2$s) من مساحة التخزين. ولا رجعة في ذلك.</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -310,7 +311,7 @@ internal fun CheckBadge(size: Dp, modifier: Modifier = Modifier) {
 @Composable
 private fun CountPill(n: Int, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(1.5.dp).clip(RoundedCornerShape(50))
+        modifier.clip(MarkShape).background(Color.White).padding(1.5.dp).clip(MarkShape)
             .background(Color(0xFF14161F)).padding(horizontal = 9.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) { Text("$n", style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1) }
@@ -329,9 +330,10 @@ internal fun SelectPill(folder: String?, modifier: Modifier = Modifier, compact:
         exit = fadeOut(Motion.fade(120)) + scaleOut(targetScale = 0.9f),
     ) {
         val n = rememberLatest(s)?.keys?.size ?: 0
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).background((if (compact) Palette.CardHigh else Palette.Card).copy(alpha = 0.94f))
-                .padding(start = 6.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
+        // Over the grid's own buttons, whose A, Y and B these take.
+        KeyHints.Scope(KeyHints.OVERLAY, open = s != null, withDetails = true) { Row(
+            Modifier.clip(BarShape).background((if (compact) Palette.CardHigh else Palette.Card).copy(alpha = 0.94f))
+                .padding(start = 6.dp, end = if (compact && ScreenRoles.alone) 6.dp else 14.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             CountPill(n)
@@ -339,9 +341,16 @@ internal fun SelectPill(folder: String?, modifier: Modifier = Modifier, compact:
                 Text(Tx.p(R.plurals.grid_sel_selected_word, n), style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 ButtonHint("A", Tx.s(R.string.grid_sel_hint_mark), Palette.Mint)
             }
-            ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter)
-            // In a folder's header, B is already the back button beside the name.
-            if (!compact) ButtonHint("B", Tx.s(R.string.grid_sel_hint_done), Palette.Lavender)
-        }
+            // With one screen a folder's are along its foot (SelectHints).
+            if (!compact || !ScreenRoles.alone) ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter)
+            if (!compact || !ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.grid_sel_hint_done), Palette.Lavender)
+        } }
     }
+}
+
+/** The buttons while tiles are marked in a folder, along its foot. */
+@Composable
+internal fun RowScope.SelectHints() {
+    ButtonHint("A", Tx.s(R.string.grid_sel_hint_mark), Palette.Mint)
+    ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter)
 }

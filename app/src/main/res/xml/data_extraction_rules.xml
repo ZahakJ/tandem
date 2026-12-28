@@ -29,6 +29,7 @@
         <exclude domain="file" path="scraping.json" />
         <exclude domain="file" path="launchbox/" />
         <exclude domain="file" path="details-tried.tsv" />
+        <exclude domain="file" path="library.json.before" />
         <exclude domain="file" path="reports/" />
     </device-transfer>
 </data-extraction-rules>

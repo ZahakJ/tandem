@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import coil.compose.AsyncImage
+import io.github.zahakj.tandem.ui.setup.Setup
+import io.github.zahakj.tandem.ui.setup.asleep
+import io.github.zahakj.tandem.ui.setup.travels
 import io.github.zahakj.tandem.Platform
 import kotlin.math.PI
 import kotlin.math.cos
@@ -96,6 +99,15 @@ object Devices {
  */
 @Composable
 fun SystemIcon(platform: Platform, size: Dp, modifier: Modifier = Modifier, usePack: Boolean = true) {
+    // While the first setup asks for emulators, a system nothing plays yet sleeps, and wakes once something does.
+    if (Setup.open) {
+        val awake = androidx.compose.animation.core.animateFloatAsState(if (Setup.asleep(platform.id)) 0f else 1f, androidx.compose.animation.core.tween(280), label = "awake")
+        PlainSystemIcon(platform, size, modifier.travels("s:${platform.id}").asleep { awake.value }, usePack)
+    } else PlainSystemIcon(platform, size, modifier, usePack)
+}
+
+@Composable
+internal fun PlainSystemIcon(platform: Platform, size: Dp, modifier: Modifier = Modifier, usePack: Boolean = true) {
     val pack = if (usePack) ThemePacks.systemIcon(platform.id) else null
     if (pack != null) {
         PackIcon(pack, size, modifier)

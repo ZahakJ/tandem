@@ -71,6 +71,7 @@ object Gamepads {
         watching = true
         val im = ctx.applicationContext.getSystemService(InputManager::class.java) ?: return
         PadLink.init(ctx)
+        seen = seenNow()
         im.registerInputDeviceListener(object : InputManager.InputDeviceListener {
             override fun onInputDeviceAdded(deviceId: Int) = changed()
             override fun onInputDeviceRemoved(deviceId: Int) = changed()
@@ -78,9 +79,19 @@ object Gamepads {
         }, Handler(Looper.getMainLooper()))
     }
 
-    private fun changed() {
+    /** What a controller is to anyone who lists them. */
+    private data class Seen(val id: Int, val descriptor: String?, val name: String?, val sources: Int)
+    private var seen: List<Seen> = emptyList()
+    private fun seenNow() = connected().map { Seen(it.id, it.descriptor, it.name, it.sources) }
+
+    /**
+     * Android said that some input device came, changed or went. Some handhelds say so of their own keys every few seconds, for as
+     * long as they lie there: only a controller that is another than before is news ([version]), or Settings is built again each time.
+     */
+    internal fun changed() {
         synchronized(descriptors) { descriptors.clear() }
-        version++
+        val now = seenNow()
+        if (now != seen) { seen = now; version++ }
         PadLink.devicesChanged()
     }
 

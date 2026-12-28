@@ -272,8 +272,8 @@ All run in `testDebugUnitTest`:
 
 - **In Tandem:** Settings › Tandem › Language. Both screens switch at once: the panel you were on stays open,
   the highlight stays where it was, nothing restarts. On Android 13+ this is the same setting as Android's. A new
-  user picks it first thing too: the first-run welcome opens on the same language cards (`ui/Welcome.kt`), English
-  highlighted, and the rest of the welcome follows the pick.
+  user picks it first thing too: ◀ and ▶ on the opening of the first setup change it (`ui/setup/Opening.kt`), and the
+  questions after it follow.
 - **Android 13 and later:** Android Settings › Apps › Tandem › Language works too, and so does
   `adb shell cmd locale set-app-locales io.github.zahakj.tandem --locales ja` (`ar`, `zh-CN`, `fr`, `pt-BR`, `en`; an empty
   `--locales ""` follows the system). `adb shell cmd locale get-app-locales io.github.zahakj.tandem` shows it.
@@ -305,7 +305,7 @@ One file at a time is a fine pull request, and so is half of one: no code has to
 
 ### A new language
 
-A language is offered (Settings, the first-run welcome, Android's own list) only when at least
+A language is offered (Settings, the opening of the first setup, Android's own list) only when at least
 **`Lang.READY_PERCENT`** (80 %) of Tandem's text is in it, so nobody gets a half-English Tandem. That number, in `Tx.kt`, is
 the whole rule. Until then:
 
@@ -313,7 +313,7 @@ the whole rule. Until then:
   handheld set to that language shows Tandem in English, as before.
 - **To see your own work**, however little there is yet, make a debug build: `./gradlew installDebug` with the handheld
   connected, or `./gradlew assembleDebug` and open `app/build/outputs/apk/debug/`'s APK on it. It installs beside
-  your own Tandem and changes nothing there. Then pick your language in the welcome or in **Settings › Tandem ›
+  your own Tandem and changes nothing there. Then pick your language on the opening or in **Settings › Tandem ›
   Language**: a debug build lists it at the end. What isn't translated yet shows in English.
 - `StringResourcesTest` prints how far it is, and says when it is ready.
 
@@ -325,9 +325,9 @@ When it is ready, a maintainer moves its line from `Lang.coming` to `Lang.offere
 
 The user guide ships inside Tandem as the Handbook (`docs/guide/handbook.md`). To translate a page, copy
 `docs/guide/<page>.md` to `docs/i18n/<lang>/guide/<page>.md` (`ar`, `ja`, `zh-CN`, `fr`, `es`, `pt-BR`, `it`) and translate the words.
-Keep the links, the `<kbd>` keys, the `<!-- row: … -->` notes and the pictures' paths as they are: a link to
-`settings.md#look--feel` lands on that page in the Handbook, and a picture's `../../site/…` path is found from the
-English folder too. Only a link out of the guide (`../SETTINGS.md`) climbs two more folders (`../../../SETTINGS.md`).
+Keep the links, the `<kbd>` keys and the `<!-- row: … -->` notes as they are: a link to `settings.md#look--feel` lands
+on that page in the Handbook. Only what is outside the guide climbs two more folders: a picture's `../../site/…` becomes
+`../../../../site/…`, and `../SETTINGS.md` becomes `../../../SETTINGS.md`.
 Translate the headings, and keep every block where the English has it: the same headings in the same order, the
 same paragraphs, lists, tables (with their rows), quotes, folds and pictures. Links and Learn more keep the English
 ids, and the Handbook shows the heading or settings row in the same place of the translation
@@ -369,7 +369,7 @@ through the helpers in `ui/Rtl.kt` (pure parts tested in `RtlTest`):
   the photo viewer, the manual's pages (Left is the next page), and the Orbit (the ring runs the other way round,
   `OrbitLayout(mirrored = true)`, tested: Left brings the next orb to the front; a drag follows the finger).
 - **Panels:** Start slides in from the right and its sub-pages from the left; the side panel (R2) from the left; a
-  new screen comes in from the left; menu pages and the welcome's steps likewise come from the end side. The top
+  new screen comes in from the left; menu pages likewise come from the end side. The top
   bar's path reads from the right (`›` mirrors itself into `‹` in a right-to-left line; each name is isolated, and
   the crumb is a right-to-left line even when a name is Latin).
 - **Text:** in Arabic every style is aligned right (`tandemTypography`), so a Latin title in an Arabic row hugs the
@@ -434,7 +434,7 @@ English; the shown group and page titles, blurbs and summaries move), `ui/Settin
 the frame, About and Library rows), `ui/SettingsSearch.kt` (42), `ui/SettingsHome.kt` (16), `ui/Choices.kt` (6),
 `ui/Showcase.kt` (17). Then: `ui/Appearance.kt` (189), `ui/Theme.kt` (61: theme names and taglines),
 `ui/ThemeGallery.kt` (4), `ui/ThemePacks.kt` (9), `ui/ThemePacksScreen.kt` (38), `ui/PackImport.kt` (7),
-`ui/Flair.kt` (19), `ui/Presets.kt` (32), `ui/Welcome.kt` (45), `ui/StartFlow.kt` (3), `ui/Perf.kt` (7),
+`ui/Flair.kt` (19), `ui/Presets.kt` (32), `ui/StartFlow.kt` (3), `ui/Perf.kt` (7),
 `ui/SoundSettings.kt` (38), `ui/Sound.kt` (5), `audio/Sfx.kt` (16: sound pack names), `audio/Plaza.kt`,
 `audio/Tracks.kt`, `audio/Song.kt` (song titles: names, leave them; only labels around them).
 
@@ -484,7 +484,7 @@ each, mostly launch problems shown in toasts).
 
 `ui/StatsUi.kt` (46, in `strings_story.xml`), `ui/StatsLibrary.kt` (17), `ui/Trophies.kt` (3), `data/Trophies.kt` (56: trophy names and
 how to earn them), `ui/PlaySessions.kt` (25), `ui/GalleryApp.kt` (57), `ui/NotesApp.kt` (49), `ui/NoteEditor.kt`
-(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalUi.kt` (32),
+(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalUi.kt` (22) with `ui/JournalCalendar.kt`, `JournalDayPane.kt`, `JournalPages.kt` and `JournalLayouts.kt` (18),
 `ui/FilesApp.kt` (18), `ui/ControllerTestApp.kt` (8), `ui/BuiltInApps.kt` (34), `ui/ManualReader.kt` (27),
 `data/ManualFiles.kt` (5), `ui/CompanionNotes.kt` (33), `ui/Widgets.kt` (26), `ui/WidgetKinds.kt` (162),
 `ui/WidgetEditor.kt` (40), `ui/GridWidgets.kt` (21), `ui/AppWidgets.kt` (25), `data/WidgetStore.kt` (8),

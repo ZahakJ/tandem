@@ -59,7 +59,6 @@
     <string name="play_launch_bottom">Écran du bas ↓</string>
     <!-- Pip explains why a game didn't start. The buttons (short); %1$s an emulator's name. -->
     <string name="play_problem_get">Installer %1$s</string>
-    <string name="play_problem_no_store">Aucune boutique trouvée pour %1$s</string>
     <string name="play_problem_systems">Systèmes</string>
     <string name="play_problem_pick_other">Autre émulateur</string>
     <string name="play_problem_update">Mettre à jour %1$s</string>
@@ -73,7 +72,7 @@
     <string name="play_problem_not_installed">%1$s n’est pas installé</string>
     <string name="play_problem_not_installed_text">Je lance les jeux %2$s avec %1$s. Installe-le, ouvre-le une fois pour le configurer, puis relance %3$s avec A.</string>
     <string name="play_problem_core_missing">Le cœur %1$s de RetroArch n’est pas installé</string>
-    <string name="play_problem_core_missing_text">Je lance les jeux %2$s avec RetroArch, sur le cœur %1$s. RetroArch est installé, mais ce cœur n’a pas encore été téléchargé. Télécharge-le là-bas, puis relance %3$s avec A.</string>
+    <string name="play_problem_core_missing_text">1. Ouvre RetroArch et choisis « Charger un cœur ».\n2. Choisis « Télécharger un cœur ».\n3. Choisis celui dont le nom contient %1$s.\n4. Reviens ici et relance %2$s avec A.</string>
     <string name="play_problem_open_retroarch">Ouvrir RetroArch</string>
     <!-- %1$s a system. -->
     <string name="play_problem_no_emulator">Pas encore d’émulateur pour %1$s</string>

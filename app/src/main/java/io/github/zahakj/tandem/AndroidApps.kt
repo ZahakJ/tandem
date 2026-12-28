@@ -172,6 +172,7 @@ object AndroidApps {
      * the other screen. Returns false when the app has nothing to open.
      */
     fun open(ctx: Context, pkg: String, options: Bundle?): Boolean {
+        if (BuildConfig.PICTURES) { Log.i("Tandem", "Not opened: a made-up library starts nothing"); return false }
         val pm = ctx.packageManager
         val intent = pm.getLaunchIntentForPackage(pkg) ?: pm.getLeanbackLaunchIntentForPackage(pkg) ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)

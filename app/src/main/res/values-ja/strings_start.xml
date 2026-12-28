@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first setup. -->
+    <string name="start_press">%1$sを押す</string>
+
+    <!-- The answers and buttons of every question. -->
+    <string name="start_allow">許可する</string>
+    <string name="start_not_now">あとで</string>
+    <string name="start_no_thanks">引き継がない</string>
+    <string name="start_download">ダウンロード</string>
+    <string name="start_go_on">次へ</string>
+    <string name="start_ok">決定</string>
+    <string name="start_skip">この手順をとばす</string>
+    <string name="start_later">残りはあとで</string>
+    <string name="start_step">手順 %1$d / %2$d</string>
+
+    <!-- The games. %1$s is a folder's name. -->
+    <string name="start_files">Tandemにゲームの読み取りを許可しますか？</string>
+    <string name="start_files_line">この本体のすべてのファイルにアクセスできるようになります。続けてAndroidの確認画面が開きます。</string>
+    <string name="start_folder">ゲームに%1$sフォルダーを使いますか？</string>
+    <string name="start_folder_line">内部ストレージにあります。続けてAndroidの確認画面が開きます。</string>
+    <string name="start_folder_use">このフォルダーを使う</string>
+    <string name="start_folder_other">別のフォルダーを選ぶ</string>
+    <string name="start_folder_none">ゲームはどこにありますか？</string>
+    <string name="start_folder_none_line">機種ごとのフォルダーが入っているフォルダーを選んでください。</string>
+    <string name="start_folder_choose">フォルダーを選ぶ</string>
+    <string name="start_storage">内部ストレージ</string>
+    <string name="start_no_games">ゲームはまだありません</string>
+    <string name="start_looking">ゲームを探しています</string>
+    <plurals name="start_found">
+        <item quantity="other">%1$d本</item>
+    </plurals>
+    <plurals name="start_games_found">
+        <item quantity="other">%1$d本のゲームが見つかりました</item>
+    </plurals>
+    <plurals name="start_more_systems">
+        <item quantity="other">ほか%1$d機種</item>
+    </plurals>
+
+    <!-- Cocoon is another app: its name stays. %1$s is a date, or a theme's name. -->
+    <string name="start_cocoon">Cocoonのホームを引き継ぎますか？</string>
+    <string name="start_cocoon_line">%1$sのバックアップから、レイアウト、テーマ、ドックを引き継ぎます。設定で元に戻せます。</string>
+    <string name="start_cocoon_also">機種ファイルとゲームリストも引き継がれます。</string>
+    <string name="start_cocoon_yes">引き継ぐ</string>
+    <string name="start_cocoon_busy">引き継いでいます…</string>
+    <string name="start_cocoon_theme">Cocoonのテーマを使いますか？</string>
+    <string name="start_cocoon_wear">%1$sを使う</string>
+
+    <!-- The home. -->
+    <string name="start_home">レイアウトとテーマを選ぶ</string>
+    <string name="start_layout">レイアウト</string>
+    <string name="start_layout_grid">アイコングリッド</string>
+    <string name="start_layout_shelves">シェルフ</string>
+    <string name="start_theme">テーマ</string>
+
+    <!-- %1$s is a size, such as 105 MB. -->
+    <string name="start_covers">ゲームのカバーをダウンロードしますか？</string>
+    <string name="start_covers_line">libretroとLaunchBoxから約%1$s。Wi-Fiでのダウンロードがおすすめです。アカウントは不要です。</string>
+
+    <!-- The emulators. %1$s in the lines is a size, in the line for one an app's name and %2$s the size. -->
+    <string name="start_emus">ゲーム用のエミュレーターを入れますか？</string>
+    <string name="start_emus_one">%1$s（%2$s）を開発元から入手します。インストール前にAndroidが確認します。</string>
+    <string name="start_emus_many">開発元から合計%1$sを入手します。インストールのたびにAndroidが確認します。</string>
+    <string name="start_emus_makers">開発元から入手します。インストールのたびにAndroidが確認します。</string>
+    <string name="start_emus_wait">見つかった機種がここに並びます。</string>
+    <string name="start_which">どのエミュレーターで遊びますか？</string>
+    <string name="start_none">入れない</string>
+    <string name="start_none_line">ゲームはライブラリに残り、開くときにもう一度たずねます。</string>
+    <string name="start_others">残りはそれぞれのページから</string>
+    <string name="start_others_line">これらはTandemからはダウンロードできません。終わったらここに戻ってください。</string>
+    <string name="start_page">ページを開く</string>
+    <string name="start_included">共通</string>
+    <plurals name="start_apps">
+        <item quantity="other">アプリ%1$d個</item>
+    </plurals>
+    <plurals name="start_more_below">
+        <item quantity="other">下にあと%1$d件</item>
+    </plurals>
+    <string name="start_apps_allow">Tandemにアプリのインストールを許可しますか？</string>
+    <string name="start_apps_allow_line">Androidの設定画面が開きます。オンにしたらここに戻ってください。</string>
+
+    <!-- What sets an emulator apart, as its maker says it. No word on speed or on how many games run. -->
+    <string name="start_why_built">対応ゲームのみ。最初にゲームごとのビルドが必要です。</string>
+    <string name="start_why_companion">2つ目の画面にマップなどを表示します。</string>
+    <string name="start_why_switch">Switchのゲーム専用です。</string>
+    <string name="start_why_older">古いチップ向けのEdenです。</string>
+    <string name="start_why_many">一つのアプリで多くの機種に対応します。</string>
+    <string name="start_why_two">2画面のために作られています。</string>
+    <string name="start_why_flycast">NaomiとAtomiswaveのゲームも遊べます。</string>
+    <string name="start_why_arcade">アーケードゲーム専用です。</string>
+    <string name="start_why_only">この機種専用です。</string>
+    <string name="start_slow">この本体では遅いことがあります。</string>
+
+    <!-- Device access, the panel in games and Android's Home app. -->
+    <string name="start_resume">Tandemにゲームの中断と再開を許可しますか？</string>
+    <string name="start_resume_line">ゲームの確認、中断、終了ができるようになります。</string>
+    <string name="start_resume_more">スクリーンショットとWi-Fiにも使います。一部はroot権限で動きます。</string>
+    <string name="start_resume_more_shizuku">スクリーンショットとWi-Fiにも使います。続けてShizukuの確認画面が開きます。</string>
+    <string name="start_in_game">ゲーム中</string>
+    <string name="start_use_shizuku">代わりにShizukuを使う</string>
+    <string name="start_panel">プレイ中に開くパネルは？</string>
+    <string name="start_panel_line">速度、温度、クイック設定を表示します。</string>
+    <string name="start_panel_line_ayn">中央のボタンで開きます。速度、温度、クイック設定を表示します。</string>
+    <string name="start_homescreen">Tandemをホーム画面にしますか？</string>
+    <string name="start_homescreen_line">HomeボタンでTandemが開くようになります。続けてAndroidの確認画面が開きます。</string>
+    <string name="start_homescreen_yes">Tandemを使う</string>
+
+    <!-- Under way behind the questions, and after leaving early. %1$s is an app's name, %2$s a percentage; or how many covers of how many. -->
+    <string name="start_now_covers">カバーをダウンロード中 · %1$d / %2$d</string>
+    <string name="start_now_covers_soon">カバーをダウンロード中</string>
+    <string name="start_now_app">%1$sをダウンロード中 · %2$s</string>
+    <string name="start_now_ready">%1$sをインストールできます</string>
+    <string name="start_finish">初期設定を終わらせる</string>
+    <plurals name="start_left">
+        <item quantity="other">あと%1$d項目</item>
+    </plurals>
+    <string name="start_again">初期設定をもう一度</string>
+    <string name="start_again_line">選ぶまで何も変わりません。</string>
+</resources>

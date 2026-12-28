@@ -87,6 +87,23 @@ class HandbookTranslationTest {
         assertTrue("Translated pages that don't keep their English page's shape:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
 
+    /** On GitHub a picture is looked for from the page's own folder, so its path has to lead to a file from there, in every language. */
+    @Test fun everyPicturesPathLeadsToAFile() {
+        val pages = (listOf(File(root, "docs"), guide) + File(root, "docs/i18n").listFiles().orEmpty().map { File(it, "guide") })
+            .flatMap { it.listFiles().orEmpty().toList() }.filter { it.name.endsWith(".md") } + File(root, "README.md")
+        val picture = Regex("""!\[[^\]]*]\(([^)\s]+)|<img[^>]*\ssrc="([^"]+)"""")
+        // An example written as code is no picture.
+        val code = Regex("(?s)```.*?```|`[^`\n]*`")
+        var seen = 0
+        val problems = pages.flatMap { page ->
+            picture.findAll(page.readText().replace(code, "")).map { m -> m.groupValues[1].ifEmpty { m.groupValues[2] } }
+                .filterNot { it.startsWith("http") || it.startsWith("data:") }.onEach { seen++ }
+                .filterNot { File(page.parentFile, it).isFile }.map { "${page.relativeTo(root)}: $it" }.toList()
+        }
+        assertTrue("no pictures found, so nothing was looked at", seen > 100)
+        assertTrue("${problems.size} pictures whose path leads to no file:\n" + problems.take(40).joinToString("\n"), problems.isEmpty())
+    }
+
     @Test fun everyLinkInATranslationLands() {
         val problems = ArrayList<String>()
         for ((lang, pages) in translated) for ((slug, tr) in pages) for (l in tr.links) {

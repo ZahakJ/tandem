@@ -112,7 +112,7 @@ class ScrapeCrashTest {
             "switch/Super Mario Galaxy 2.nup" to GameMeta(),
             "switch/Pinned.nup" to GameMeta(topArt = "/x/top.jpg", bottomArt = "/x/bottom.jpg"),
         )
-        val forNup = ArtPicks(dir) { null }.ofOthers("switch/Super Mario Galaxy 2.nup", "Super Mario Galaxy 2", meta)
+        val forNup = ArtPicks({ listOf(dir) }) { null }.ofOthers("switch/Super Mario Galaxy 2.nup", "Super Mario Galaxy 2", meta)
         assertEquals(setOf(locked.path, "/x/top.jpg", "/x/bottom.jpg"), forNup)
         val list = DownloadList(File(dir, ".list"))
         val own = ArtNames.own("Super Mario Galaxy 2", "nup", "switch", ArtNames.hasTwin("switch/Super Mario Galaxy 2.nup", "Super Mario Galaxy 2", meta.keys))

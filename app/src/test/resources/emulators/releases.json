@@ -661,5 +661,22 @@
     "browser_download_url": "https://github.com/SapphireRhodonite/WatermelonDS/releases/download/0.8.1/WatermelonDS-0.8.1.apk"
    }
   ]
+ },
+ "mame4droid": {
+  "tag_name": "v1.41.2",
+  "name": "MAME4droid 2026(0.289) 1.41.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-09-16T12:11:36Z",
+  "assets": [
+   {
+    "name": "MAME4droid.2026-1.41.2-release.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 169562047,
+    "digest": "sha256:b2e05497f4c7b8b0d5ac84a4755569050f60a4c9c69c7e219f6783bd9c5bb2ad",
+    "browser_download_url": "https://github.com/seleuco/MAME4droid-Current/releases/download/v1.41.2/MAME4droid.2026-1.41.2-release.apk"
+   }
+  ]
  }
 }

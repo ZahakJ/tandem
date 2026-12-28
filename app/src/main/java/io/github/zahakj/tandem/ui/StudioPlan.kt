@@ -50,8 +50,10 @@ object StudioPlan {
     const val START = "tiles"
 
     private val sounds = p("Sound & music", "UI sounds", "Music", "Sound volume", "Music volume")
-    private val playNext = p("This week", "Ideas at once")
     private val otherScreen = on("grid", "Icon grid", "Other screen") + on("other", "Bottom screen", "Style") + p("Widgets", "Bottom screen when idle")
+
+    /** The bottom screen during a game, from its pieces (InGameStudio.kt): the Studio's own door to it. */
+    private val inGame = p("Make it yours", "In game")
 
     val spots: List<Spot> = listOf(
         Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + on("grid", "Top bar", "Zoom hint") + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar", "Bar buttons", "Bar icons")),
@@ -69,7 +71,7 @@ object StudioPlan {
         ),
         Spot(
             "hero", R.string.studio_part_hero, Glyph.WideCard,
-            on("grid", "Icon grid", "Row name", "Row facts", "Under the row", "Row covers", "Art behind the row", "Hero split") + on("grid", "Extras", "Continue card", "Resume page") + on("grid", "Motion & home", "Recently played strip") +
+            on("grid", "Icon grid", "Row name", "Name position", "Row facts", "Above the icons", "Below the icons", "Row covers", "Art behind the row", "Hero split") + on("grid", "Extras", "Continue card", "Resume page") + on("grid", "Motion & home", "Recently played strip") +
                 on("nogrid", "Layout", "Now playing") + on("orbit", "Orbit", "Continue ribbon"),
         ),
         Spot(
@@ -92,7 +94,7 @@ object StudioPlan {
             "screens", R.string.studio_part_screens, Glyph.Image,
             p("Wallpaper", "Top screen", "Bottom screen", "Picture dimming") + on("spotlight", "Spotlight", "Spotlight backdrop") + on("stage", "Stage", "Stage backdrop") +
                 on("grid", "Icon grid", "Color on the grid's screen", "Color on the other screen", "Beside one row") +
-                otherScreen + p("Fine-tune", "Folder logo size"),
+                otherScreen + inGame + p("Fine-tune", "Folder logo size"),
             mirrors = otherScreen.toSet(),
         ),
         // What has no place of its own on the home: the lettering, how things move, what they sound like.
@@ -100,8 +102,8 @@ object StudioPlan {
             "feel", R.string.studio_part_feel, Glyph.Motion,
             p("Make it yours", "Font") + on("nogrid", "Layout", "Game titles") + on("grid", "Motion & home", "Icon names") + p("Motion & home", "Floating titles") +
                 p("Motion", "Animation style", "Reduce motion") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
-                on("spotlight", "Spotlight", "Spotlight motion") + sounds + playNext,
-            mirrors = (sounds + playNext).toSet(),
+                on("spotlight", "Spotlight", "Spotlight motion") + sounds,
+            mirrors = sounds.toSet(),
         ),
     )
 
@@ -109,7 +111,7 @@ object StudioPlan {
 
     /** Rows that open a screen or do one thing when pressed: nothing is held, so nothing has to show. */
     val doors = setOf(
-        "Customize widgets", "Move the widget row onto the grid", "Choose dock apps", "Bottom screen when idle",
+        "Customize widgets", "Move the widget row onto the grid", "Choose dock apps", "Bottom screen when idle", "In game",
         "Share my look", "Get a look", "Manage theme packs", "Reset look",
     )
 
@@ -154,6 +156,8 @@ object StudioPlan {
         val gifTiles: Boolean = true,
         /** The grid has one row of icons, and shows it its own way rather than Classic (OneRow.kt). */
         val oneRow: Boolean = false, val rowView: Boolean = false,
+        /** The one-row view has its hints on the other screen ([rowHintsBelow]). */
+        val rowHints: Boolean = false,
         /** The systems wear one of Tandem's sets, or on the icon grid its drawings (Look.artSet, tileArt, iconStyle). */
         val setWorn: Boolean = true, val tilesDrawn: Boolean = true,
         /** There is no other screen: what shows only there is nothing to choose ([ScreenRoles.oneScreen]). */
@@ -196,13 +200,13 @@ object StudioPlan {
             "System bar" -> Place.Home
             "Bar buttons" -> home(s.systemBar && !s.barEmpty)
             "Bar icons" -> home(s.systemBar)
-            "Zoom hint", "X and Y buttons" -> only("grid")
+            "Zoom hint", "X and Y buttons" -> if (s.rowHints) Place.Nowhere else only("grid")
             // The layout and its icons.
             "Home layout", "Icon pack", "Fit other apps" -> Place.Home
             "Animated icons" -> if (s.gifTiles) only("grid") else Place.Nowhere
             // One row of icons: the presets, and with one of its own the parts of it, which stand in for the ordinary ones.
             "One row" -> if (s.oneRow) only("grid") else Place.Nowhere
-            "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Row name", "Row facts", "Under the row", "Row covers", "Art behind the row", "Color on the grid's screen" -> if (s.rowView) only("grid") else Place.Nowhere
+            "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Row name", "Name position", "Row facts", "Above the icons", "Below the icons", "Row covers", "Art behind the row", "Color on the grid's screen" -> if (s.rowView) only("grid") else Place.Nowhere
             "Color on the other screen" -> if (s.rowView) only("grid", at = Place.Other) else Place.Nowhere
             "Beside one row" -> if (s.rowView && s.gridSpotlight) only("grid", at = Place.Other) else Place.Nowhere
             "Space between icons", "Icon names" -> if (s.rowView) Place.Nowhere else only("grid")
@@ -247,7 +251,7 @@ object StudioPlan {
             "Game titles" -> if (l == "grid" || s.view != "grid") Place.Nowhere else Place.Pages
             "Now playing" -> only("shelves", "carousel", "list", "console", at = Place.Playing)
             // Widgets.
-            "Customize widgets", "Bottom screen when idle" -> Place.Other
+            "Customize widgets", "Bottom screen when idle", "In game" -> Place.Other
             "Widgets on the home screen" -> only("grid", "shelves")
             // The dock.
             "Apps dock" -> home(l in docked)
@@ -273,8 +277,6 @@ object StudioPlan {
             "Picture dimming" -> home(s.picture)
             // What is everywhere: how things move and sound, and the Share tab.
             "Animation style", "Reduce motion", "Motion intensity", "UI sounds", "Music", "Sound volume", "Music volume",
-            // Play next's own page stands over the home for it (PlayNextPreview).
-            "Ideas at once",
             "Share my look", "Get a look", "Manage theme packs", "Reset look" -> Place.Home
             else -> null
         }

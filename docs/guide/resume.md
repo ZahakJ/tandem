@@ -54,7 +54,7 @@ Tandem starts a small helper of its own that does only a fixed list of things an
 
 Resume is the main reason, but once Shizuku or the handheld's own access is on, other features use it too. Without it, each of these is simply unavailable (its setting says **Needs device access**), and everything else works.
 
-| Feature | Without Shizuku |
+| Feature | Without device access |
 | --- | --- |
 | [Resume](#what-resume-does), the **● Running** badge, the game switcher | Games start fresh |
 | **Close previous game**, **Ask before closing**, **Close game** on the companion | Games are never closed by Tandem |
@@ -67,7 +67,7 @@ Resume is the main reason, but once Shizuku or the handheld's own access is on, 
 | Wi-Fi, Bluetooth and Airplane tiles switched in place in Quick settings | The tiles open Android's settings page |
 | Allowing notification access and Do Not Disturb access for itself | You allow them in Android's settings |
 | Installing a Tandem update without a question | Android asks you to confirm |
-| Giving itself Eden Duo's control permission for the **Game screen** button | Tandem can't grant it to itself |
+| Giving itself Eden Duo's control permission for the **Game screen** button (takes Shizuku) | Tandem can't grant it to itself |
 | [Peanuts Native](switch.md#peanuts-native): native Switch games and **Build native version** | Switch games play in Eden Duo or Eden |
 | A companion app's **Close it with the game** | The app stays open |
 | **Hidden games offline** ([private mode](privacy.md#private-mode)) | Not available |
@@ -119,7 +119,7 @@ Before closing a game it started, Tandem asks. If a game Tandem started is still
 | **Cancel** (<kbd>B</kbd>) | Back to the library. |
 | **Don't ask again** (<kbd>Y</kbd>) | Stops asking. Nothing is closed this time; press <kbd>A</kbd> again to start. |
 
-This applies wherever you start a game: grids, search, collections, Up next, the Start panel, the game switcher and widgets. **Settings › Playing › Playing › Ask before closing** brings the question back or turns it off.
+This applies wherever you start a game: grids, search, collections, Play next, the Start panel, the game switcher and widgets. **Settings › Playing › Playing › Ask before closing** brings the question back or turns it off.
 
 <details>
 <summary>When Tandem closes without asking</summary>

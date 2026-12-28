@@ -89,7 +89,7 @@ import io.github.zahakj.tandem.data.PlazaStore
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.TrophyList
 import io.github.zahakj.tandem.data.TrophyTier
-import io.github.zahakj.tandem.data.WidgetStore
+import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.TandemPass
 import kotlinx.coroutines.Dispatchers
@@ -176,8 +176,7 @@ object SystemBar {
     }
 
     fun seen(id: String) {
-        val now = System.currentTimeMillis()
-        ExtrasStore.update { it.copy(barSeen = it.barSeen + (id to now)) }
+        ExtrasStore.seen(id, System.currentTimeMillis())
     }
 }
 
@@ -210,7 +209,7 @@ object BarGallery {
         if (running || (at > 0 && now - at < maxAgeMs)) return
         running = true
         var found: List<Shot> = emptyList()
-        inBackground({ found = runCatching { Gallery.scan().take(12) }.getOrDefault(emptyList()) }) {
+        inBackground({ found = runCatching { Gallery.scan(12) }.getOrDefault(emptyList()) }) {
             shots = found
             at = android.os.SystemClock.elapsedRealtime()
             running = false
@@ -234,10 +233,10 @@ fun rememberBarLive(): Map<String, BarLive> {
     val minute by rememberMinute()
     val day = remember(minute) { LocalDate.now() }
     val sessions = HomeStore.sessions
-    val trophies = ExtrasStore.trophies
-    val seen = ExtrasStore.settings.barSeen
+    val trophies = TrophyFeats.all
+    val seen = ExtrasStore.barSeen
     val plaza = PlazaStore.data
-    val upNext = WidgetStore.config.upNext
+    val upNext = PlayNextStore.list
     val libs = Libraries.all
     val meta = Store.meta
     val shots = BarGallery.shots
@@ -268,17 +267,17 @@ fun rememberBarLive(): Map<String, BarLive> {
                 val today = BarFacts.daySeconds(shown, day, zone)
                 val streak = BarFacts.streak(shown, day, zone)
                 when {
-                    today >= 60 -> BarLive(Tx.s(R.string.bar_stats_today, formatPlayTime(today)))
+                    today >= 60 -> BarLive(Tx.s(R.string.bar_stats_today, formatPlayLong(today)))
                     streak >= 2 -> BarLive(Tx.p(R.plurals.bar_stats_streak, streak))
                     else -> BarLive()
                 }
             })
             // Trophies: new since you last looked, else how many of all; the cup in the latest one's metal.
             put("achievements", run {
-                val known = TrophyList.withMaster.associateBy { it.id }
-                val unlocked = trophies.unlocked.filterKeys { it in known }
+                val known = trophies.associateBy { it.key }
+                val unlocked = trophies.filter { it.earned }.associate { it.key to it.earnedAt }
                 val fresh = BarFacts.newSince(unlocked, seen["achievements"], now)
-                val tier = BarFacts.latest(unlocked)?.let { known[it]?.tier }
+                val tier = BarFacts.latest(unlocked)?.let { k -> known[k]?.let { TrophyText.tier(it) } }
                 when {
                     fresh.isNotEmpty() -> BarLive(Tx.p(R.plurals.bar_new, fresh.size), badge = fresh.size, tier = tier)
                     unlocked.isNotEmpty() -> BarLive(Tx.s(R.string.bar_trophies_count, unlocked.size, known.size), tier = tier)
@@ -479,6 +478,9 @@ fun headerSystemBarWidth(): androidx.compose.ui.unit.Dp {
 /** How many times (50 ms apart) a bar button asks for the highlight back after B from its app: about a second. */
 private const val RETURN_TRIES = 20
 
+/** So many of them in a row with the highlight on it, and it is back. */
+private const val RETURN_STAYED = 6
+
 /** A top-bar button: registered with [TopBarFocus] like Stats and Quick, Down handing the focus back to the page. */
 @Composable
 private fun HeaderItem(id: String, live: BarLive) {
@@ -498,9 +500,15 @@ private fun HeaderItem(id: String, live: BarLive) {
             if (!back) return@collectLatest
             // For as long as the home takes to slide back in (a second at most): six tries in 250 ms often ended before the
             // button could take it, and the page, told to wait for it, was left without a highlight too.
+            // B so soon that the button had not let go yet: the page still on its way out takes the focus from it after
+            // this, so it is back only once it has stayed.
+            var stayed = 0; var had = false
             repeat(RETURN_TRIES) { i ->
                 if (i == 0) androidx.compose.runtime.withFrameNanos { } else kotlinx.coroutines.delay(50)
-                if (mine[0]) { TopBarFocus.returnTo = null; return@collectLatest }
+                if (mine[0]) { had = true; if (++stayed == RETURN_STAYED) { TopBarFocus.returnTo = null; return@collectLatest }; return@repeat }
+                stayed = 0
+                // On to the button beside it meanwhile. (This one's own, on the home that is leaving, may hold it a little yet.)
+                if (had && TopBarFocus.held && Panels.focusedApp != "tandem:$id") { TopBarFocus.returnTo = null; return@collectLatest }
                 if (layerActive(null)) TopBarFocus.ask { runCatching { requester.requestFocus() } }
             }
             // It never took it: the page gets its remembered item instead, so something is always highlighted.
@@ -519,7 +527,7 @@ private fun HeaderItem(id: String, live: BarLive) {
             }
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionDown) return@onPreviewKeyEvent false
-                if (e.type == KeyEventType.KeyUp) scope.launch { TopBarFocus.down(focus, view.rootView) }
+                if (e.type == KeyEventType.KeyDown && TopBarFocus.press.leaves(e.nativeKeyEvent.repeatCount)) scope.launch { TopBarFocus.returnTo = null; TopBarFocus.down(focus, view.rootView) }
                 true
             },
         onFocused = { FocusMemory.hold(Nav.route.key, "topbar", true) },

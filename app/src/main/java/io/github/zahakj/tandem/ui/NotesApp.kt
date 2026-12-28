@@ -433,17 +433,19 @@ private fun NotesMenuOverlay() {
     OverlayPanel(req != null, onClose = { NotesMenu.close() }) {
         val r = shown ?: return@OverlayPanel
         val target = rememberFocusTarget(NotesMenu.ROUTE, r.rows.map { it.id })
-        PanelSurface(Modifier.width(440.dp)) {
-            Text(r.title, Modifier.padding(start = 6.dp, bottom = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val scroll = rememberScrollState()
-            Column(
-                Modifier.weight(1f, fill = false).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 6.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                for (row in r.rows) {
-                    val act = { NotesMenu.close(); row.action() }
-                    if (row.hold) HoldMenuRow(row.label, row.id, NotesMenu.ROUTE, target, row.color) { act() }
-                    else MenuRow(row.label, row.value, row.id, NotesMenu.ROUTE, target, row.color) { act() }
+        PopupWithHints(req != null, hints = { AskHints() }) {
+            PanelSurface(Modifier.width(440.dp)) {
+                Text(r.title, Modifier.padding(start = 6.dp, bottom = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val scroll = rememberScrollState()
+                Column(
+                    Modifier.weight(1f, fill = false).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    for (row in r.rows) {
+                        val act = { NotesMenu.close(); row.action() }
+                        if (row.hold) HoldMenuRow(row.label, row.id, NotesMenu.ROUTE, target, row.color) { act() }
+                        else MenuRow(row.label, row.value, row.id, NotesMenu.ROUTE, target, row.color) { act() }
+                    }
                 }
             }
         }

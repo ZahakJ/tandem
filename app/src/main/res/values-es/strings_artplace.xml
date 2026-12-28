@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Library and art › Save art to: where downloaded pictures and videos are kept, and moving them. -->
+<resources>
+    <string name="artplace_title">Guardar arte en</string>
+    <string name="artplace_help">Dónde se guardan las imágenes y los videos descargados.</string>
+    <string name="artplace_games">Con los juegos</string>
+    <string name="artplace_games_detail">En el almacenamiento del juego</string>
+    <string name="artplace_pick">Elegir una carpeta…</string>
+    <string name="artplace_move">Mover el arte descargado</string>
+    <string name="artplace_move_help">Lleva las descargas de Tandem al sitio nuevo. El arte de otras apps no se mueve.</string>
+    <string name="artplace_move_yes">Mover</string>
+    <string name="artplace_stop">Parar</string>
+    <string name="artplace_now">Moviendo…</string>
+    <string name="artplace_moving">%1$d de %2$d</string>
+    <string name="artplace_ask">¿Mover también el arte descargado?</string>
+    <string name="artplace_wait">Primero espera a que termine de moverse el arte</string>
+    <string name="artplace_no_room">No hay espacio suficiente: faltan %1$s</string>
+    <string name="artplace_card_gone">La tarjeta no está</string>
+    <string name="artplace_card_out">La tarjeta no está. Empieza otra vez cuando vuelva</string>
+    <string name="artplace_full">Ese almacenamiento está lleno. El resto se queda donde estaba</string>
+    <string name="artplace_stopped">Parado. El resto se queda donde estaba</string>
+    <string name="artplace_done_some">%1$d movidos, %2$d siguen donde estaban</string>
+    <string name="artplace_scrape_waits">Falta la tarjeta SD. Ponla para seguir</string>
+    <plurals name="artplace_ask_detail">
+        <item quantity="one">%1$d archivo, %2$s. El arte de otras apps se queda donde está.</item>
+        <item quantity="other">%1$d archivos, %2$s. El arte de otras apps se queda donde está.</item>
+    </plurals>
+    <plurals name="artplace_done">
+        <item quantity="one">%1$d archivo movido</item>
+        <item quantity="other">%1$d archivos movidos</item>
+    </plurals>
+    <string name="artplace_same">Tus imágenes ya están ahí</string>
+    <string name="artplace_nested">Una carpeta está dentro de la otra. Tus imágenes se quedan donde están</string>
+</resources>

@@ -216,7 +216,7 @@ private fun ArchiveOverlay() {
         val ok = files?.ok == true
         val ownWay = ok && !r.pc
         val target = rememberFocusTarget(ArchiveGame.ROUTE, listOfNotNull("mine".takeIf { ownWay }, "no", "yes".takeIf { ok }))
-        PanelSurface(Modifier.width(580.dp).testTag("archive-popup")) {
+        PanelSurface(Modifier.width(580.dp).testTag("archive-popup"), buttons = { AskHints() }) {
             // As tall as the screen, what it says gives a little of its size: the warning and the buttons are always whole.
             ShrinkToFit(Modifier.weight(1f, fill = false), Alignment.TopStart, wrap = true) { Row(Modifier.fillMaxWidth()) {
                 Cover(r.game)
@@ -239,7 +239,7 @@ private fun ArchiveOverlay() {
                 Spacer(Modifier.padding(top = 6.dp))
                 MenuRow(Tx.s(R.string.archive_own_copy), onOff(ArchiveGame.mine), "mine", ArchiveGame.ROUTE, target, Palette.Butter) { ArchiveGame.mine = !ArchiveGame.mine }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End)) {
+            RowButtons(Modifier.padding(top = 14.dp)) {
                 PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, Modifier.takesFocus(ArchiveGame.ROUTE, "no", target == "no")) { ArchiveGame.close() }
                 val yes = Modifier.takesFocus(ArchiveGame.ROUTE, "yes", target == "yes")
                 if (ok && r.pc) PillButton(Tx.s(R.string.archive_yes), Palette.Mint, yes, filled = true) { ArchiveGame.compare(ctx) }
@@ -257,7 +257,7 @@ private fun ArchiveBackOverlay() {
     OverlayPanel(b != null, onClose = { ArchiveGame.close() }) {
         val r = shown ?: return@OverlayPanel
         val target = rememberFocusTarget(ArchiveGame.BACK, listOfNotNull("yes".takeIf { r.found != null }, "look", "no"))
-        PanelSurface(Modifier.width(580.dp).testTag("archive-back")) {
+        PanelSurface(Modifier.width(580.dp).testTag("archive-back"), buttons = { AskHints() }) {
             ShrinkToFit(Modifier.weight(1f, fill = false), Alignment.TopStart, wrap = true) { Row(Modifier.fillMaxWidth()) {
                 Cover(r.game)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -275,7 +275,7 @@ private fun ArchiveBackOverlay() {
                     }
                 }
             } }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End)) {
+            RowButtons(Modifier.padding(top = 14.dp)) {
                 PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, Modifier.takesFocus(ArchiveGame.BACK, "no", target == "no")) { ArchiveGame.close() }
                 PillButton(Tx.s(R.string.archive_back_look), Palette.Mint, Modifier.takesFocus(ArchiveGame.BACK, "look", target == "look"), filled = r.found == null) { ArchiveGame.getBack(r.game, looked = true) }
                 if (r.found != null) PillButton(Tx.s(R.string.archive_back_use), Palette.Mint, Modifier.takesFocus(ArchiveGame.BACK, "yes", target == "yes"), filled = true) { ArchiveGame.use(r) }

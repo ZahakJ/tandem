@@ -73,8 +73,6 @@ Peanuts Native compila un juego de Switch a partir de tu propia copia, una sola 
 
 Si Peanuts no tiene perfil para un juego, no aparece ninguna fila. El progreso también se ve en la propia app de Peanuts.
 
-![La pantalla de abajo con un juego de Switch que Peanuts Native ya compiló resaltado: su arte, su logo y la insignia ⚡ Nativo.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Un juego que Peanuts Native ya compiló")
-
 **La pantalla de abajo.** Peanuts Native dibuja él mismo la segunda pantalla de un juego cuando trae un compañero para ese juego, así que Tandem le deja la pantalla de abajo (el estilo **Dejar al emulador**). Para un juego compilado sin compañero, la pantalla de abajo muestra el Arte del juego de Tandem, como con cualquier otro juego. <kbd>Y</kbd> › **Editar** › **Juego** › **Pantalla de abajo al jugar** lo cambia juego por juego.
 
 <details>
@@ -117,7 +115,7 @@ Cuando copia, Pip dice **Continuado desde tu partida de Eden Duo** o **Continuad
 <details>
 <summary>Por qué necesita root</summary>
 
-Las dos partidas están en las carpetas privadas de otras apps, y una partida tiene que conservar su dueño y su etiqueta SELinux o el juego dice que está dañada, así que la copia corre como root (`su`) a través de Shizuku.
+Las dos partidas están en las carpetas privadas de otras apps, y una partida tiene que conservar su dueño y su etiqueta SELinux o el juego dice que está dañada, así que la copia corre como root, a través del acceso propio de la consola o de Shizuku.
 
 </details>
 

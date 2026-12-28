@@ -157,6 +157,13 @@
      "store": "none"
     },
     {
+     "name": "Eden Legacy",
+     "component": "dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity",
+     "action": "android.nfc.action.TECH_DISCOVERED",
+     "game": "data",
+     "store": "none"
+    },
+    {
      "name": "Peanuts Native",
      "component": "dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity",
      "game": "none",

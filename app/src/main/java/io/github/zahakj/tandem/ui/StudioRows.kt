@@ -10,11 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +41,7 @@ import io.github.zahakj.tandem.data.Store
 @Composable
 fun studioSettings(): SettingSection {
     val look = Store.settings.look
-    return SettingSection(Tx.s(R.string.studio_title), en = "Make it yours", rows = listOf(
+    return SettingSection(Tx.s(R.string.studio_title), en = "Make it yours", rows = listOfNotNull(
         choice(
             Tx.s(R.string.look_gallery_layouts), Glyph.Home, Palette.Butter, Tx.s(R.string.studio_layout_help),
             HomeLayouts.map { it.first to it.second.substringBefore(" (") }, look.homeLayout,
@@ -59,6 +55,7 @@ fun studioSettings(): SettingSection {
             look = { id -> FontSpecimen(id) },
             en = "Font",
         ) { id -> updateLook { it.copy(font = id.ifEmpty { null }) } }.copy(keywords = "font type typeface letters text serif mono rounded handwriting"),
+        inGameRow().takeIf { !ScreenRoles.oneScreen },
         discoverRow(),
         SettingRow(
             Tx.s(R.string.look_gallery_packs),
@@ -125,7 +122,7 @@ internal fun BarScene(clock: String, battery: Boolean, chips: Boolean) {
             Box(Modifier.size(if (small) 7.dp else 9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Palette.Accent))
             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             if (chips) for (c in listOf(Palette.Butter, Palette.Lavender)) {
-                Box(Modifier.size(if (small) 18.dp else 26.dp, if (small) 9.dp else 13.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(c))
+                Box(Modifier.size(if (small) 18.dp else 26.dp, if (small) 9.dp else 13.dp).clip(MarkShape).background(c))
             }
             Readouts()
         } else Box(
@@ -136,7 +133,7 @@ internal fun BarScene(clock: String, battery: Boolean, chips: Boolean) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0.45f }) { SceneArt(SceneGames.list().firstOrNull()) }
             // The other screen's status pill, in its top corner: Pip, then what is switched on.
             androidx.compose.foundation.layout.Row(
-                Modifier.align(Alignment.TopEnd).padding(if (small) 4.dp else 7.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.94f))
+                Modifier.align(Alignment.TopEnd).padding(if (small) 4.dp else 7.dp).clip(BarShape).background(Palette.Card.copy(alpha = 0.94f))
                     .padding(horizontal = if (small) 6.dp else 10.dp, vertical = if (small) 3.dp else 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (small) 5.dp else 8.dp),
             ) {
@@ -209,7 +206,7 @@ internal fun HintStyleScene(style: String) {
     val prompts = Store.settings.look.prompts
     Box(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Palette.Card).padding(horizontal = 12.dp, vertical = 7.dp),
+            Modifier.clip(BarShape).background(Palette.Card).padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             listOf(
@@ -218,43 +215,6 @@ internal fun HintStyleScene(style: String) {
                 HintKey(b, prompts, tint, 22.dp)
                 if (style == "words") Text(Tx.s(what.second), style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1)
                 else GlyphIcon(what.first, Palette.Text, Modifier.size(18.dp))
-            }
-        }
-    }
-}
-
-/**
- * The button reminder in the top screen's corner, on the kind of page that has it: the home itself where the layout
- * shows it there, a list page for the layouts that keep their home clear. Off, a dashed outline marks its place.
- */
-@Composable
-internal fun CornerHintScene(on: Boolean) {
-    val look = Store.settings.look
-    val prompts = look.prompts
-    val home = look.homeLayout !in setOf("grid", "orbit", "spotlight", "stage")
-    Box(Modifier.fillMaxSize().background(Palette.Night)) {
-        if (home) LayoutPreview(look.homeLayout, Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f }, rounded = false)
-        else Column(Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            // A list page, as a system's games are: a title and its lines.
-            Box(Modifier.size(84.dp, 10.dp).clip(RoundedCornerShape(50)).background(Palette.Text))
-            repeat(4) { i -> Box(Modifier.fillMaxWidth(if (i == 0) 0.72f else 0.6f).height(16.dp).clip(RoundedCornerShape(6.dp)).background(if (i == 0) Palette.Accent else Palette.Card)) }
-        }
-        val edge = Palette.Muted
-        Row(
-            Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                .drawBehind {
-                    if (on) drawRoundRect(Palette.Card, cornerRadius = CornerRadius(size.height / 2))
-                    else drawRoundRect(edge, cornerRadius = CornerRadius(size.height / 2), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
-                }
-                .padding(horizontal = 8.dp, vertical = 4.dp).graphicsLayer { alpha = if (on) 1f else 0f },
-            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            listOf(
-                Triple("A", R.string.look_hints_open, Palette.Mint), Triple("X", R.string.look_hints_search, Palette.Sky),
-                Triple("Start", R.string.look_hints_menu, Palette.Lavender),
-            ).forEach { (b, what, tint) ->
-                HintKey(b, prompts, tint, 14.dp)
-                Text(Tx.s(what), style = MaterialTheme.typography.labelSmall, color = Palette.Text, maxLines = 1)
             }
         }
     }

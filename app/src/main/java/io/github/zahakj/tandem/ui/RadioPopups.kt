@@ -916,7 +916,7 @@ private fun WifiPopup(ctx: Context) {
                     ButtonHint("Y", Tx.s(R.string.radios_sort_filter), Palette.Butter)
                 }
                 f == WifiPanel.SORT -> ButtonHint("A", Tx.s(R.string.radios_sort_filter), Palette.Mint)
-                ScreenRoles.alone -> ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                else -> ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
             }
             if (nets.size > 5) PageHints()
             if (tools && f != WifiPanel.SEARCH) ButtonHint("Select", Tx.s(R.string.radios_search), Palette.Sky)
@@ -997,8 +997,7 @@ private fun WifiPopup(ctx: Context) {
 @Composable
 private fun PageHints() {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        ButtonHint("L1", "", Palette.Lavender)
-        ButtonHint("R1", Tx.s(R.string.radios_page), Palette.Lavender)
+        PairHint("L1", "R1", Tx.s(R.string.radios_page), Palette.Lavender)
     }
 }
 
@@ -1360,14 +1359,14 @@ private fun Progress(color: Color, modifier: Modifier) {
 @Composable
 private fun StateChip(text: String, color: Color, filled: Boolean = false) {
     Box(
-        Modifier.background(if (filled) color else color.copy(alpha = 0.18f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.background(if (filled) color else color.copy(alpha = 0.18f), MarkShape).padding(horizontal = 10.dp, vertical = 4.dp),
     ) { FitText(text, MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = if (filled) readableOn(color) else Palette.readable(color)) }
 }
 
 /** A small tag under a row's name (Saved, Open, 5 GHz). [quiet]: outlined, for plain facts. */
 @Composable
 private fun Chip(text: String, color: Color, small: Boolean = false, quiet: Boolean = false) {
-    val shape = RoundedCornerShape(50)
+    val shape = MarkShape
     Box(
         (if (quiet) Modifier.border(1.dp, color.copy(alpha = 0.45f), shape) else Modifier.background(color.copy(alpha = 0.18f), shape))
             .padding(horizontal = if (small) 7.dp else 9.dp, vertical = if (small) 1.dp else 3.dp),
@@ -1401,7 +1400,7 @@ private fun BigNote(
         Spacer(Modifier.height(4.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(16.dp))
-        PillButton(action, color, Modifier.fillMaxWidth(0.7f).then(focus).onFocusChanged { if (it.isFocused) onFocus() }, fill = true, filled = true, onClick = onAction)
+        PillButton(action, color, Modifier.fillMaxWidth(if (oneNarrow) 1f else 0.7f).then(focus).onFocusChanged { if (it.isFocused) onFocus() }, fill = true, filled = true, onClick = onAction)
     }
 }
 
@@ -1540,7 +1539,7 @@ private fun BtPopup(ctx: Context) {
                     ButtonHint("Y", Tx.s(R.string.radios_sort_filter), Palette.Butter)
                 }
                 BtPanel.SORT -> ButtonHint("A", Tx.s(R.string.radios_sort_filter), Palette.Mint)
-                else -> if (f == null && ScreenRoles.alone) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                else -> if (f == null) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
             }
             if (rows.size > 5) PageHints()
             if (tools && BtPanel.focused != BtPanel.SEARCH) ButtonHint("Select", Tx.s(R.string.radios_search), Palette.Lavender)

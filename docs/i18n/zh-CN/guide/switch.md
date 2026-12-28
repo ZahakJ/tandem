@@ -73,8 +73,6 @@ Peanuts Native 会用你自己的游戏副本，在掌机上把 Switch 游戏构
 
 Peanuts 没有配置的游戏不会显示这一行。构建进度在 Peanuts 自己的应用里也能看到。
 
-![选中一款 Peanuts Native 已构建的 Switch 游戏时的下屏：它的图片、标志和 ⚡ 原生徽章。](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Peanuts Native 已构建的游戏")
-
 **下屏**。如果 Peanuts Native 为某款游戏带了伴侣画面，它会自己画游戏的第二块屏幕，所以 Tandem 把下屏让给它（**交给模拟器**样式）。没有伴侣画面的构建游戏，下屏和其他游戏一样显示 Tandem 的游戏图片。<kbd>Y</kbd> › **编辑** › **游玩** › **游戏时的下屏**可以按游戏修改。
 
 <details>
@@ -117,7 +115,7 @@ Peanuts Native 构建的游戏有自己的存档，和 Eden Duo 的分开。Tand
 <details>
 <summary>为什么需要 root</summary>
 
-两份存档都在其他应用的私有文件夹里，而且存档必须保留原来的所有者和 SELinux 标签，否则游戏会说存档损坏，所以复制要通过 Shizuku 以 root（`su`）身份进行。
+两份存档都在其他应用的私有文件夹里，而且存档必须保留原来的所有者和 SELinux 标签，否则游戏会说存档损坏，所以复制要通过掌机自带的设备权限或 Shizuku，以 root 身份进行。
 
 </details>
 

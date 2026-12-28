@@ -16,6 +16,14 @@ object StageLayout {
         else -> 0
     }
 
+    /**
+     * The cover to stay on when a page's games are made again (one was played, hidden or added): the [remembered] one,
+     * else, where nobody has moved yet, the one whose words show ([shown]), which another game may have pushed along;
+     * else the same place in the row.
+     */
+    fun stay(keys: List<String>, remembered: String?, shown: String?, index: Int): Int =
+        keys.indexOf(remembered).takeIf { it >= 0 } ?: keys.indexOf(shown).takeIf { it >= 0 } ?: index.coerceIn(0, (keys.size - 1).coerceAtLeast(0))
+
     /** How many covers sit before the highlighted one once the row scrolls: about a third of the row's room. */
     fun slot(rowWidth: Float, pitch: Float): Int = if (pitch <= 0f) 0 else ((rowWidth / 3f) / pitch).toInt().coerceAtLeast(0)
 

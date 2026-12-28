@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -187,6 +188,9 @@ internal class RowGlide {
         return 1f + (from - 1f) * gone
     }
 
+    /** What it holds, for a note about a tile drawn at another size than it has ([SizeWatch]). */
+    fun words(key: String): String = "at %.2f, whole %.2f, left behind %.2f".format(java.util.Locale.ROOT, at, whole, lingering(key))
+
     suspend fun settleLeft() {
         if (was.isEmpty()) return
         if (gone > 0f) animate(gone, 0f, animationSpec = Motion.timed(200)) { v, _ -> gone = v }
@@ -293,46 +297,80 @@ internal fun RowDriver(glide: RowGlide, shape: RowForm?, flat: Boolean, keys: Li
 
 // --- How the room is shared out --------------------------------------------------------------------------------------
 
-/** One row's sizes and places on one screen: the row, then the name, the facts and what is inside under it. */
+/** One row's sizes and places on one screen: what stands above the icons, the row, and what stands below it. */
 internal class RowPlan(
     val chosen: Dp, val slot: Dp, val gap: Dp, val near: Float, val top: Dp, val pad: Dp, val lead: Dp,
-    w: Dp,
-    /** Heights of the lines under the row; 0 where there is no room for one, or it is off. */
-    val name: Dp, val facts: Dp, val under: Dp,
+    w: Dp, private val h: Dp,
+    /** Heights of the lines and the parts; 0 where there is no room for one, or it is off. */
+    val name: Dp, val facts: Dp, val above: Dp, val under: Dp,
+    /** The name and its facts stand above the icons. */
+    val nameAbove: Boolean,
     /** The icons dim with distance. */
     val dims: Boolean,
 ) {
     val rowH: Dp get() = chosen + pad * 2
     /** What the ring and the lift of the chosen icon take on each side. */
     val room: Dp get() = chosen * 0.025f + 7.dp
+    /** Where the name of an app in the dock stands: at the foot of the room, right over the dock. */
+    val dockTop: Dp get() = h - name - facts
     /** After the last slot, so that it can stand in its place too. */
     val tail: Dp = (w - lead - slot).coerceAtLeast(0.dp)
+    /** Where what stands below the icons begins. */
     val textTop: Dp get() = top + rowH
+    /** Everything above the icons: from [aboveTop] to the row. */
+    val aboveH: Dp get() = (if (nameAbove) wordsOver(name + facts) else 0.dp) + taken(above)
+    val aboveTop: Dp get() = top - aboveH
+    /** The middle of the row, from the top of the room. */
+    val middle: Dp get() = top + rowH / 2
+
+    /** The part above the icons ([above]) or below them. */
+    fun part(above: Boolean): Dp = if (above) this.above else under
 
     companion object {
         const val FAR = 0.62f
         const val BESIDE = 0.76f
         val SPACE = 8.dp
+        /** Between the strip on top and what stands above the icons. */
+        val CLEAR = 6.dp
+
+        /** What the name and its facts take above the icons: a little clear of the ring under them. */
+        private fun wordsOver(words: Dp): Dp = if (words > 0.dp) words + 5.dp else 0.dp
+        private fun taken(part: Dp): Dp = if (part > 0.dp) part + SPACE else 0.dp
 
         /** [w] by [h]: the room between the strip on top and the dock. */
         fun of(w: Dp, h: Dp, r: OneRow): RowPlan {
             val share = when (r.size) { "s" -> 0.36f; "l" -> 0.56f; else -> 0.445f }
             var name = when (r.name) { "large" -> 42.dp; "logo" -> 56.dp; "small" -> 28.dp; else -> 0.dp }
-            // In large under the row, they need no line of their own.
-            var facts = if (r.facts && r.under != "facts") 22.dp else 0.dp
-            var under = when (r.under) {
+            // In large in one of the places, they need no line of their own.
+            var facts = if (r.facts && !r.shows("facts")) 22.dp else 0.dp
+            fun size(part: String): Dp = when (part) {
                 "inside" -> h * (when (r.covers) { "s" -> 0.17f; "l" -> 0.28f; else -> 0.22f })
                 "facts" -> 58.dp
+                // Never so tall that it is no longer wide.
+                "banner" -> min(h * 0.32f, (w - 60.dp) / 2.6f)
                 else -> 0.dp
             }
+            var under = size(r.under)
+            var above = size(r.above)
             // Room round the chosen tile: its ring, its lift and the little it grows.
             fun pad(tile: Dp) = tile * 0.05f + 12.dp
-            fun left(): Dp = h - (if (under > 0.dp) under + SPACE else 0.dp) - name - facts - 4.dp
+            val nameAbove = r.nameAt == "above"
+            fun clear(): Dp = if (above > 0.dp || nameAbove && name + facts > 0.dp) CLEAR else 0.dp
+            fun words(): Dp = if (nameAbove) wordsOver(name + facts) else name + facts
+            fun left(): Dp = h - taken(under) - taken(above) - clear() - words() - 4.dp
             fun fit(): Dp = min(h * share, (left() - 24.dp) / 1.1f)
-            // A large icon comes first: what is under it gives way, up to a third.
-            if (r.size == "l" && under > 0.dp) under = (under - (h * share * 1.1f + 24.dp - left()).coerceAtLeast(0.dp)).coerceAtLeast(under * 0.65f)
+            fun smaller(by: Dp, least: Float) {
+                val k = (1f - by.coerceAtLeast(0.dp) / (under + above)).coerceAtLeast(least)
+                under *= k; above *= k
+            }
+            // A large icon comes first: what stands round it gives way, up to a third.
+            if (r.size == "l" && under + above > 0.dp) smaller(h * share * 1.1f + 24.dp - left(), 0.65f)
             val least = 84.dp
+            // With both places taken, the two are smaller first: as much as is needed, up to a third.
+            if (fit() < least && under > 0.dp && above > 0.dp) smaller((least - fit()) * 1.1f + 0.5.dp, 0.68f)
+            // Then what does not fit goes, whole: what is below the icons, what is above, the name's size, its facts.
             if (fit() < least) under = 0.dp
+            if (fit() < least) above = 0.dp
             if (fit() < least && name > 28.dp) name = 28.dp
             if (fit() < least) facts = 0.dp
             val chosen = min(fit(), w * 0.42f).coerceAtLeast(48.dp)
@@ -340,14 +378,65 @@ internal class RowPlan(
             val slot = if (same) chosen else chosen * FAR
             val gap = chosen * when (r.gap) { "close" -> 0.07f; "wide" -> 0.24f; else -> 0.13f }
             val pad = pad(chosen)
-            val used = chosen + pad * 2 + name + facts + (if (under > 0.dp) under + SPACE else 0.dp)
-            // More of what is left goes above, clear of the strip.
-            val top = ((h - used) * 0.7f).coerceAtLeast(0.dp)
+            val over = taken(above) + if (nameAbove) words() else 0.dp
+            val free = h - (chosen + pad * 2 + words() + taken(above) + taken(under))
+            // More of what is left goes above, clear of the strip; with something there, as much on both sides.
+            val top = if (over > 0.dp) over + (free / 2).coerceAtLeast(CLEAR) else (free * 0.7f).coerceAtLeast(0.dp)
             val lead = if (r.place == "start") 30.dp + (chosen - slot) / 2 else (w - slot) / 2
-            return RowPlan(chosen, slot, gap, if (same) 1f else BESIDE / FAR, top, pad, lead, w, name, facts, under, r.neighbours == "dimmed")
+            return RowPlan(chosen, slot, gap, if (same) 1f else BESIDE / FAR, top, pad, lead, w, h, name, facts, above, under, nameAbove, r.neighbours == "dimmed")
         }
     }
 }
+
+/**
+ * The row at its new height after a choice was changed: it comes from where it was, as long as it takes to become a row
+ * (RowDriver); the icons' size comes along by itself (TileZoom). When only the room changes it is there at once.
+ */
+@Composable
+internal fun Modifier.rowGlides(r: OneRow?, plan: RowPlan?): Modifier = glidesTo(r, plan?.middle?.value ?: 0f)
+
+/** What stands at [y] above or below the icons, coming from the height it had in the same way. */
+@Composable
+internal fun Modifier.wordsGlide(r: OneRow, y: Dp): Modifier = glidesTo(r, y.value)
+
+@Composable
+private fun Modifier.glidesTo(r: OneRow?, y: Float): Modifier {
+    val way = remember { RowWay() }
+    way.to(r, y)
+    LaunchedEffect(way.turn) {
+        if (way.left > 0f) animate(way.left, 0f, animationSpec = Motion.timed(200)) { v, _ -> way.left = v }
+    }
+    return graphicsLayer {
+        translationY = (way.fromY - way.y) * way.left * density
+    }
+}
+
+/** From where to where [glidesTo] goes, in dp; [left]: how much of the way is left, 1 to 0. */
+private class RowWay {
+    var fromY = 0f; var y = 0f
+    var left by mutableFloatStateOf(0f)
+    /** One more with each way begun. */
+    var turn = 0
+    private var row: OneRow? = null
+
+    fun to(r: OneRow?, newY: Float) {
+        if (r == row && newY == y) return
+        val k = Snapshot.withoutReadObservation { left }
+        if (r != null && row != null && r != row && !Motion.still && newY != y) {
+            // From where it is drawn now, on the way somewhere else or not.
+            fromY = y + (fromY - y) * k
+            left = 1f; turn++
+        } else if (r != row && newY == y) Unit // Still on its way to the same place.
+        else if (k != 0f) left = 0f
+        row = r; y = newY
+    }
+}
+
+/** The icon grid's button hints are with the details on the other screen, not on this one: one place for them ([KeyHints]). */
+internal fun rowHintsBelow(): Boolean = !ScreenRoles.alone && Store.settings.look.homeLayout == "grid"
+
+/** The one-row view has this screen alone: all its hints are at its foot, the zoom's too. */
+internal fun rowHintsAtFoot(): Boolean = oneRowOf() != null && ScreenRoles.alone && Store.settings.look.cornerButtons
 
 /** The one-row view in use, or null: more rows, up-and-down scrolling, another layout, or Classic. */
 internal fun oneRowOf(look: io.github.zahakj.tandem.data.LiveLook = Store.settings.look): OneRow? =

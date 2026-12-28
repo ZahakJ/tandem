@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.Setup
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -49,19 +50,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -93,6 +88,7 @@ import io.github.zahakj.tandem.data.IconGridStore
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -307,6 +303,7 @@ fun StartPanelHost() {
             visible = false
         }
     }
+    LaunchedEffect(Unit) { StartTool.follow() }
     // The screen behind blurs with the panel (menuBackdrop reads this).
     LaunchedEffect(Unit) { snapshotFlow { slide.value }.collect { ActionMenu.panelDepth.floatValue = it } }
     // Never leave blur behind if the panel goes away mid-animation (a launch, Home, the activity stopping).
@@ -378,6 +375,8 @@ fun StartPanelHost() {
     val hidden = !visible && !open
     val layer = rememberLayer(open)
     val sign = startSign
+    val hintsHere = ScreenRoles.alone || slot == ScreenSlot.Bottom
+    if (!hintsHere) KeyHints.Show(open = open) { StartButtons() }
     androidx.compose.ui.layout.Layout(content = { ProvideLayer(layer) {
         Box(Modifier.fillMaxSize()) {
             Box(
@@ -428,7 +427,8 @@ fun StartPanelHost() {
                         if (shown || i <= warmPages) androidx.compose.runtime.key(page) { StartPage(ctx, page, shown, still, progress) }
                     }
                 }
-                StartHints { hintsAhead() * rows() }
+                // With two screens the bottom one says them; here they have a place where there is none, or this is it.
+                if (hintsHere) StartHints { hintsAhead() * rows() }
             }
             // Pip and the time sit on the blurred screen beside the panel, not over its rows: the menu keeps its whole
             // height. Mirrored in right to left (the start padding). Never while drawn ahead: only the panel's strip is
@@ -471,6 +471,29 @@ fun StartPanelHost() {
         // Hidden (composed ahead, closed): measured but not placed, so it is not drawn and focus search can't reach it.
         val placeables = measurables.map { it.measure(c) }
         layout(c.maxWidth, c.maxHeight) { if (!hidden || StartMenu.priming != 0) placeables.forEach { it.place(0, 0) } }
+    }
+}
+
+/**
+ * The tools under the panel, whose layout its first row changes. The panel is composed while it is closed too, and a row coming
+ * or going then was made in the very frame a tool opens or closes. So closed, it follows when nobody has pressed anything for a
+ * moment; open, or as it opens, it is always what is there.
+ */
+internal enum class StartTool(private val showing: () -> Boolean) {
+    PlayNext({ PlayNextUi.showing }), Journal({ JournalUi.showing }), Stats({ StatsUi.showing }), Trophies({ TrophiesUi.showing });
+
+    companion object {
+        private const val REST_MS = 1500L
+        private var rested by mutableStateOf<List<StartTool>>(emptyList())
+        private val live: List<StartTool> get() = entries.filter { it.showing() }
+        private val state = androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) { if (StartMenu.open) live else rested }
+        val shown: List<StartTool> get() = state.value
+
+        suspend fun follow() = snapshotFlow { live to StartMenu.open }.collectLatest { (now, open) ->
+            // Closing, the panel keeps the rows it was open with.
+            if (!open && now != rested) do delay(REST_MS) while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last < REST_MS)
+            rested = now
+        }
     }
 }
 
@@ -598,16 +621,19 @@ private fun StartHints(progress: () -> Float) {
     Row(
         Modifier.fillMaxWidth().padding(start = 10.dp, top = 6.dp).graphicsLayer { alpha = ((progress() - 0.6f) / 0.4f).coerceIn(0f, 1f) },
         horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        val onItem = StartMenu.page == "hidden" && StartMenu.hiddenFocus.let { it != null && it != "back" && it != "toggle" }
-        ButtonHint("A", Tx.s(if (onItem) R.string.panels_start_hint_unhide else R.string.common_choose), Palette.Mint)
-        // Y shows one thing on its own, which means nothing while everything hidden is showing.
-        if (onItem && !io.github.zahakj.tandem.Privacy.showHidden) {
-            val peeking = HiddenItems.all().firstOrNull { it.id == StartMenu.hiddenFocus }?.let { HiddenItems.peeking(it) } == true
-            ButtonHint("Y", Tx.s(if (peeking) R.string.panels_start_hint_hide_again else R.string.panels_start_hint_show_here), Palette.Sky)
-        }
-        ButtonHint("B", Tx.s(if (StartMenu.page != null) R.string.common_back else R.string.common_close), Palette.Lavender)
+    ) { StartButtons() }
+}
+
+@Composable
+private fun StartButtons() {
+    val onItem = StartMenu.page == "hidden" && StartMenu.hiddenFocus.let { it != null && it != "back" && it != "toggle" }
+    ButtonHint("A", Tx.s(if (onItem) R.string.panels_start_hint_unhide else R.string.common_choose), Palette.Mint)
+    // Y shows one thing on its own, which means nothing while everything hidden is showing.
+    if (onItem && !io.github.zahakj.tandem.Privacy.showHidden) {
+        val peeking = HiddenItems.all().firstOrNull { it.id == StartMenu.hiddenFocus }?.let { HiddenItems.peeking(it) } == true
+        ButtonHint("Y", Tx.s(if (peeking) R.string.panels_start_hint_hide_again else R.string.panels_start_hint_show_here), Palette.Sky)
     }
+    ButtonHint("B", Tx.s(if (StartMenu.page != null) R.string.common_back else R.string.common_close), Palette.Lavender)
 }
 
 private fun backOut(x: Float): Float {
@@ -698,7 +724,15 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
         // lead to every page), the home screen, then a new Tandem when there is one. A row that only
         // sometimes means something (Switch games, Undo, Hidden, an update) shows only then.
         else -> buildList {
+            if (Setup.waiting) add(MenuAction("setup", Tx.s(R.string.start_finish), Glyph.Sparkle, Palette.Mint, sub = Tx.p(R.plurals.start_left, Setup.left(ctx))) { StartMenu.go { Setup.goOn(ctx) } })
+            if (CoreStepsPanel.due) add(MenuAction("cores", Tx.s(R.string.getemu_over_cores), Glyph.Download, Palette.Butter) { StartMenu.go { CoreStepsPanel.show() } })
             // Make it yours, above the row the panel opens on: Start, Up, A from the home (StartPage keeps the first press where it was).
+            // Over a tool that has layouts: changing this one's, first of all.
+            val tools = StartTool.shown
+            if (StartTool.PlayNext in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(PlayNextUi.layout)) { StartMenu.go { PlayNextUi.changeLayout() } })
+            if (StartTool.Journal in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(JournalUi.layout)) { StartMenu.go { JournalUi.changeLayout() } })
+            if (StartTool.Stats in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(StatsLook.id)) { StartMenu.go { StatsUi.changeLayout() } })
+            if (StartTool.Trophies in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(TrophyChoices.layout.id)) { StartMenu.go { TrophiesUi.changeLayout() } })
             add(MenuAction(StartMenu.STUDIO, Tx.s(R.string.studio_title), Glyph.Sparkle, Palette.Accent) { StartMenu.go { Studio.show() } })
             if (RunningGames.list.isNotEmpty()) add(
                 MenuAction("switch", Tx.s(R.string.panels_start_switch_games), Glyph.Swap, Palette.Mint, value = "${RunningGames.list.size}") { StartMenu.go { Panels.openSwitcher() } },
@@ -886,7 +920,8 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
     val glow = remember { Animatable(0f) }
     LaunchedEffect(focused) { glow.animateTo(if (focused) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(160)) }
     val color = a.color
-    val stroke = with(LocalDensity.current) { 2.dp.toPx() }
+    val ink = answerInk(color)
+    val path = remember { Path() }
     // Never while drawn ahead (StartMenu.priming): it is in place then, a tap could reach it.
     val click = { if (StartMenu.priming == 0) { a.onClick(); Sounds.select() } }
     val requester = remember { FocusRequester() }
@@ -895,27 +930,8 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
             .onFocusChanged { if (it.isFocused) { Sounds.move(); a.onFocus?.invoke() } else pressed = false }
-            .graphicsLayer {
-                val sc = if (pressed) 0.97f else 1f + 0.02f * glow.value
-                scaleX = sc; scaleY = sc
-            }
-            .drawWithCache {
-                val r = CornerRadius(size.height / 2f)
-                // Brightest at the icon end, the start side.
-                val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                val fill = startGradient(listOf(color.copy(alpha = 0.26f), color.copy(alpha = 0.08f)), rtl)
-                val ring = Brush.linearGradient(listOf(lerp(color, Color.White, 0.55f), color, lerp(color, Color.White, 0.3f)), Offset.Zero, Offset(size.width, size.height))
-                val halo = startGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent), rtl)
-                onDrawBehind {
-                    // Drawn ahead, the row that will be highlighted draws its glow too (its gradients' shaders).
-                    val g = if (wanted && primeStage == PrimeStage.Glow) 1f else glow.value
-                    if (g > 0.01f) {
-                        drawRoundRect(halo, Offset(-stroke * 2, -stroke * 2), Size(size.width + stroke * 4, size.height + stroke * 4), CornerRadius(r.x + stroke * 2), alpha = g * 0.8f)
-                        drawRoundRect(fill, cornerRadius = r, alpha = g)
-                        drawRoundRect(ring, Offset(stroke / 2, stroke / 2), Size(size.width - stroke, size.height - stroke), r, style = Stroke(stroke), alpha = g)
-                    }
-                }
-            }
+            // Drawn ahead, the row that will be highlighted draws its light too (its gradients' shaders).
+            .drawBehind { val g = if (wanted && primeStage == PrimeStage.Glow) 1f else glow.value; if (g > 0.01f) answerLight(ink, size.width, size.height, g, if (pressed) 1f else 0f, path) }
             .focusProperties { canFocus = StartMenu.priming == 0 }
             .focusable(interactionSource = interaction)
             .onKeyEvent { e ->

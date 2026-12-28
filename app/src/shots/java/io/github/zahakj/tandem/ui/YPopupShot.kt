@@ -76,7 +76,7 @@ class YPopupShot {
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
-        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(12) }
+        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); io.github.zahakj.tandem.rest(12) }
     }
 
     private fun ui(f: () -> Unit) = rule.runOnUiThread(f)

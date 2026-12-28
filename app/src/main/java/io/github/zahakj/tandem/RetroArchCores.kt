@@ -25,6 +25,9 @@ object RetroArchCores {
         return listed[core.dir]?.let { core.file !in it } ?: false
     }
 
+    /** Whether [spec]'s core is in its folder; null while nobody can tell. */
+    fun there(spec: LaunchSpec): Boolean? = core(spec)?.let { c -> listed[c.dir]?.let { c.file in it } }
+
     /** RetroArch is installed and only [spec]'s core is missing: what is left to get is the core, not the app. */
     fun needsDownload(spec: LaunchSpec): Boolean = Emulators.isInstalled(spec.packageName) && missing(spec)
 

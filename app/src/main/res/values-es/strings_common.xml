@@ -10,7 +10,7 @@
     <string name="common_size_free">%1$s libres</string>
     <string name="common_percent">%1$d%%</string>
     <string name="common_language">Idioma</string>
-    <string name="common_language_system">Predeterminado del sistema</string>
+    <string name="common_language_system">Idioma del sistema</string>
     <string name="common_language_help">Elige el idioma de Tandem.</string>
     <string name="common_list_sep">", "</string>
     <string name="common_just_now">hace un momento</string>

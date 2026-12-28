@@ -18,7 +18,6 @@
     <string name="sound_volume_help">调整音效的音量。</string>
     <string name="sound_pip_voice">Pip 的声音</string>
     <string name="sound_pip_voice_help">Pip 有话要说时会轻轻哼唱。</string>
-    <string name="sound_pip_hello">嗨！我是 Pip！</string>
 
     <string name="sound_music">背景音乐</string>
     <string name="sound_music_folder">我的音乐</string>

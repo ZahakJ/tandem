@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing what the bottom screen shows during a game (BottomShareScreens.kt).
+     Keys start with bottom_share_. Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_share_title">分享</string>
+    <string name="bottom_share_in">放进文件</string>
+    <string name="bottom_share_out">留在本机</string>
+    <string name="bottom_share_out_short">游戏、笔记和账号都留在本机</string>
+    <string name="bottom_share_out_games">游戏和游戏名</string>
+    <string name="bottom_share_out_notes">笔记和游戏时间</string>
+    <string name="bottom_share_out_apps">按钮上的应用</string>
+    <string name="bottom_share_out_accounts">账号和密钥</string>
+    <string name="bottom_share_out_device">本机的任何信息</string>
+    <string name="bottom_share_look">外观：%1$s</string>
+    <string name="bottom_share_ground">背景</string>
+    <plurals name="bottom_share_page">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
+    <plurals name="bottom_share_piece">
+        <item quantity="other">%1$d 个组件</item>
+    </plurals>
+    <plurals name="bottom_share_own">
+        <item quantity="other">%1$d 个自制组件</item>
+    </plurals>
+    <plurals name="bottom_share_picture">
+        <item quantity="other">%1$d 张图片</item>
+    </plurals>
+    <plurals name="bottom_share_gif">
+        <item quantity="other">%1$d 个 GIF</item>
+    </plurals>
+    <plurals name="bottom_share_move">
+        <item quantity="other">%1$d 个动效</item>
+    </plurals>
+    <string name="bottom_share_save">保存</string>
+    <string name="bottom_share_save_as">文件夹</string>
+    <string name="bottom_share_qr">二维码</string>
+    <string name="bottom_share_gallery">画廊</string>
+    <string name="bottom_share_less">只要外观</string>
+    <string name="bottom_share_what">分享内容</string>
+    <string name="bottom_share_scan">用手机相机扫一扫打开</string>
+    <string name="bottom_share_card">由 Tandem 绘制，不是屏幕截图。</string>
+    <string name="bottom_share_kind_setup">方案</string>
+    <string name="bottom_share_kind_look">外观</string>
+    <string name="bottom_share_kind_piece">组件</string>
+    <string name="bottom_share_kind_move">动效</string>
+    <string name="bottom_share_typed">你输入的名称和文字</string>
+    <string name="bottom_share_pages">查看页面</string>
+    <string name="bottom_share_pages_at">%1$s / %2$d</string>
+    <plurals name="bottom_share_whole">
+        <item quantity="other">%1$d 个 GIF 会完整放进去</item>
+    </plurals>
+</resources>

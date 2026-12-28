@@ -186,8 +186,6 @@
     <string name="look_home_open_folders_popup">ポップアップ</string>
     <string name="look_home_now_playing">プレイ中</string>
     <string name="look_home_now_playing_help">実行中のゲームをホームの上部に表示します。</string>
-    <string name="look_corner_hints">すみっこガイド</string>
-    <string name="look_corner_hints_help">上画面のすみにボタンのヒントを表示します。</string>
 
     <string name="look_dock_apps">アプリのドック</string>
     <string name="look_dock_apps_help">お気に入りのアプリをホームに置きます。</string>
@@ -333,10 +331,8 @@
     <string name="look_layout_spotlight_help">選択中のゲームのアートが画面いっぱいに広がります。</string>
 
     <string name="look_hints_play">遊ぶ</string>
-    <string name="look_hints_open">開く</string>
     <string name="look_hints_options">オプション</string>
     <string name="look_hints_search">検索</string>
-    <string name="look_hints_menu">メニュー</string>
 
     <string name="look_packs_import_folder">フォルダをインポート</string>
     <string name="look_packs_import_folder_detail">パックのフォルダ</string>
@@ -361,7 +357,7 @@
     <string name="look_packs_by_version">作：%1$s · v%2$s</string>
     <string name="look_packs_stored">保存先：ROMs/tandem/themes/%1$s</string>
     <string name="look_packs_stored_cocoon">CocoonがROMs/themes/%1$sにインストールしたパックです。Tandemは読むだけです。</string>
-    <string name="look_packs_help">パックには、配色、壁紙、すべての機種のアートが入っています。TandemはTandem形式とCocoon形式のパックを読めます。パックには作者のクレジットが残ります。共有するときは作者のお願いを守ってください。</string>
+    <string name="look_packs_help">配色、壁紙、すべての機種のアートのセットです。Tandem 形式と Cocoon 形式を読めます。作者名は残ります。共有するときは作者のお願いを守ってください。</string>
 
     <string name="look_packs_use">このテーマを使う</string>
     <string name="look_packs_icons_stop">アイコンの借用をやめる</string>
@@ -424,55 +420,9 @@
     </plurals>
     <string name="look_start_gathering">ゲームを集めています…</string>
 
-    <string name="look_welcome_skip_all">全部スキップ</string>
     <string name="look_welcome_next">次へ</string>
     <string name="look_welcome_skip_now">あとで</string>
-    <string name="look_welcome_not_now">あとで</string>
     <string name="look_welcome_language">どの言語にしますか？</string>
-    <string name="look_welcome_language_detail">Tandemは両方の画面でこの言語を話します。設定 › Tandem › 言語 でいつでも変えられます。</string>
-    <string name="look_welcome_language_detail_one">設定 › Tandem › 言語 でいつでも変えられます。</string>
-    <string name="look_welcome_home">こんにちは！しっくりくるホームはどれですか？</string>
-    <string name="look_welcome_home_cocoon">この端末でCocoonのファイルを見つけたので、アイコングリッドを先頭にしました。あとで設定からいつでも変えられます。</string>
-    <string name="look_welcome_home_detail">まずは一つ選んでください。「じぶん好みに」には、ほかにもいろいろあります。</string>
-    <string name="look_welcome_cocoon">Cocoonのデータを見つけました</string>
-    <string name="look_welcome_cocoon_detail">コピーは不要です。TandemはCocoonの保存場所からそのまま読み、何も書き換えません。</string>
-    <string name="look_welcome_cocoon_backup">%1$sのCocoonバックアップ：同じホーム、ドック、テーマをワンボタンで</string>
-    <plurals name="look_welcome_cocoon_themes">
-        <item quantity="other">テーマパック%1$d個：%2$s</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_icons">
-        <item quantity="other">機種とコレクションのアイコンパック%1$d個。自動で使われます</item>
-    </plurals>
-    <plurals name="look_welcome_cocoon_platforms">
-        <item quantity="other">プラットフォームファイル%1$d個。そのエミュレーターは「機種」ですぐ使えます</item>
-    </plurals>
-    <string name="look_welcome_cocoon_gamelists">Cocoonのgamelistにあるゲームの名前、説明、アートは自動で引き継がれます</string>
-    <string name="look_welcome_cocoon_bring">Cocoonの設定を引き継ぐ</string>
-    <string name="look_welcome_cocoon_bringing">引き継いでいます…</string>
-    <string name="look_welcome_cocoon_wear">「%1$s」に着替える</string>
-    <string name="look_welcome_cocoon_keep">このテーマのままにする</string>
-    <string name="look_welcome_art">アートワークと情報</string>
-    <string name="look_welcome_art_detail">LaunchBoxとlibretroはアカウント不要です。SteamGridDBは無料のキーでもっと充実します。</string>
-    <string name="look_welcome_art_launchbox">LaunchBoxを入手（%1$d MB、Wi-Fi）</string>
-    <string name="look_welcome_resume">やめたところから、そのまま再開</string>
-    <string name="look_welcome_resume_ready">再開の準備ができました</string>
-    <string name="look_welcome_resume_ready_detail">まだ開いているゲームを選ぶと、最初からではなく、つづきから戻れます。</string>
-    <string name="look_welcome_resume_allow_detail">ShizukuでTandemを許可すると、起動中のゲームにそのままの状態で戻れます。ゲーム切り替え（Select長押し）でゲームを行き来することもできます。</string>
-    <string name="look_welcome_resume_start_detail">Shizukuアプリが動いていれば、まだ開いているゲームを最初からではなく、つづきから戻せます。Shizukuを起動して、Tandemを許可してください。</string>
-    <string name="look_welcome_resume_allow">Shizukuで許可</string>
-    <string name="look_welcome_resume_how">Shizukuの起動方法は？</string>
-    <string name="look_welcome_homescreen">Tandemをホーム画面にしますか？</string>
-    <string name="look_welcome_homescreen_is">Tandemがホーム画面です</string>
-    <string name="look_welcome_homescreen_detail">どこでもHomeを押せばここに戻ってきて、起動中のゲームにもワンボタンで戻れます。アプリはドックにあります。設定からいつでも元に戻せます。</string>
-    <string name="look_welcome_homescreen_make">ホーム画面にする</string>
-    <string name="look_welcome_home_set">Tandemがホーム画面になりました ✨</string>
-    <string name="look_welcome_done">準備完了。さあ、遊びましょう！</string>
-    <string name="look_welcome_done_detail">どこにいても覚えておきたい、4つのボタン：</string>
-    <string name="look_welcome_done_y">どこでもオプションを開く</string>
-    <string name="look_welcome_done_x_swap">ホームでは画面入れ替え、ほかでは検索</string>
-    <string name="look_welcome_done_start">Startパネル、設定もここ（長押しでクイック設定）</string>
-    <string name="look_welcome_done_select">おまかせで1本（長押しでゲーム切り替え）</string>
-    <string name="look_welcome_play">遊ぼう！</string>
 
     <string name="look_preset_on">「%1$s」にしました。もう一度Aで元に戻せます</string>
     <string name="look_preset_undone">元に戻しました</string>
@@ -604,6 +554,8 @@
     <string name="look_row_help">アイコンが1段のときの見せ方を選びます。</string>
     <string name="look_row_showcase">ショーケース</string>
     <string name="look_row_lineup">ラインナップ</string>
+    <string name="look_row_marquee">看板</string>
+    <string name="look_row_panorama">パノラマ</string>
     <string name="look_row_classic">クラシック</string>
     <string name="look_row_own">じぶん流</string>
     <string name="look_row_place">選んだアイコン</string>
@@ -623,19 +575,26 @@
     <string name="look_row_gap_normal">ふつう</string>
     <string name="look_row_gap_wide">広い</string>
     <string name="look_row_name">列の名前</string>
-    <string name="look_row_name_help">選んだアイコンの名前を列の下に。</string>
+    <string name="look_row_name_help">選んだアイコンの名前の見せかたです。</string>
     <string name="look_row_name_large">大きく</string>
     <string name="look_row_name_small">小さく</string>
     <string name="look_row_name_logo">ロゴ</string>
     <string name="look_row_none">なし</string>
+    <string name="look_row_name_at">名前の位置</string>
+    <string name="look_row_name_at_help">名前とひとこと情報を出す場所です。</string>
+    <string name="look_row_words">名前と情報</string>
+    <string name="look_row_words_name">名前</string>
     <string name="look_row_facts">ひとこと情報</string>
     <string name="look_row_facts_help">ゲーム数、プレイ時間、前回のプレイを表示します。</string>
-    <string name="look_row_under">列の下</string>
-    <string name="look_row_under_help">名前の下に表示する内容を選びます。</string>
+    <string name="look_row_above">アイコンの上</string>
+    <string name="look_row_above_help">列の上に表示する内容を選びます。</string>
+    <string name="look_row_under">アイコンの下</string>
+    <string name="look_row_under_help">列の下に表示する内容を選びます。</string>
     <string name="look_row_under_inside">中身</string>
     <string name="look_row_under_facts">大きな情報</string>
+    <string name="look_row_banner">ゲームのバナー</string>
     <string name="look_row_covers">カバーの大きさ</string>
-    <string name="look_row_covers_help">列の下に並ぶカバーの大きさです。</string>
+    <string name="look_row_covers_help">ゲームのカバーの大きさです。</string>
     <string name="look_row_art">列のうしろのアート</string>
     <string name="look_row_art_help">ゲームのアートが画面いっぱいに広がります。</string>
     <string name="look_row_glow_here">グリッド画面の色</string>
@@ -653,7 +612,4 @@
     <string name="look_row_offer_text">「ショーケース」で選んだものが主役に。</string>
     <string name="look_row_offer_try">ショーケースを試す</string>
     <string name="look_row_offer_keep">今のまま</string>
-    <string name="look_welcome_panel">パネルを選ぼう</string>
-    <string name="look_welcome_panel_detail">プレイ中に速度や温度をチェックしたり、すばやく操作したりできます。設定からいつでも変更できます。</string>
-    <string name="look_welcome_use_shizuku">Shizukuを使う</string>
 </resources>

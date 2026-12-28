@@ -332,8 +332,10 @@ object Themes {
      * a change to the theme, not of every change to the look (a layout tried on, a wallpaper).
      */
     val target: ThemeSpec get() = targetState.value
+    /** The look without what the grid's zoom changes, which no theme asks for: L1 / R1 doesn't work the theme out again. */
+    private val themed = derivedStateOf(structuralEqualityPolicy()) { Store.allSettings.look.copy(gridRows = 0, gridRowsBelow = 0, gridAcross = 0) }
     private val targetState = derivedStateOf(structuralEqualityPolicy()) {
-        Store.allSettings.look.let { look -> resolve(preview?.let { look.copy(theme = it, accent = null) } ?: look) }
+        themed.value.let { look -> resolve(preview?.let { look.copy(theme = it, accent = null) } ?: look) }
     }
 
     /** A pack theme with the parts the user switched off taken from the theme it builds on. */

@@ -43,7 +43,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
@@ -137,6 +140,9 @@ fun SystemScreen() {
                 when (t) { SystemUi.MEMORY -> MemoryTab(); SystemUi.STORAGE -> StorageTab(); else -> MonitorTab() }
             }
         }
+        if (ScreenRoles.alone) OneFootRow(true, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels()) {
+            when (SystemUi.tab) { SystemUi.MEMORY -> MemoryHint(); SystemUi.STORAGE -> StorageHints(StoragePage.view) }
+        }
     }
 }
 
@@ -145,7 +151,7 @@ private fun SystemHeader(app: BuiltInApp) {
     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         // The icon and name on one soft pill, so the name reads on any wallpaper (Legible.kt).
         val l = legible()
-        Row(Modifier.background(l.surface, RoundedCornerShape(50)).padding(start = 4.dp, end = if (oneNarrow) 4.dp else 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.background(l.surface, BarShape).padding(start = 4.dp, end = if (oneNarrow) 4.dp else 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clip(RoundedCornerShape(50))) { TandemIconTile(app.icon, app.color) }
             // On a small handheld the name over the page says it already, and the tabs need the room.
             if (!oneNarrow) {
@@ -164,7 +170,7 @@ private fun SystemHeader(app: BuiltInApp) {
             // One colour for both, so the filled chip is the one you are on whatever the theme does to Sky and Mint.
             val color = Palette.Accent
             FocusCard(
-                Modifier.height(32.dp).padding(end = 8.dp), glow = color, shape = RoundedCornerShape(50), lifts = false,
+                Modifier.height(32.dp).padding(end = 8.dp), glow = color, shape = ButtonShape, lifts = false,
                 onFocus = { Selection.current = Selected.Home },
                 onClick = { if (!on) { SystemUi.tab = i; Sounds.page() } },
             ) {
@@ -261,7 +267,7 @@ internal fun LegendLine(p: Part, total: Long, modifier: Modifier = Modifier) {
 @Composable
 fun SystemBottomView() {
     AnimatedContent(SystemUi.tab, label = "system-bottom", transitionSpec = { Motion.turn() }) { t ->
-        Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().padding(18.dp)) {
+        Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().aboveTheButtons(own = 18.dp).padding(18.dp)) {
             when (t) {
                 // On one card that reads on any wallpaper (Legible.kt); the Monitor tab's glance brings its own cards.
                 SystemUi.MEMORY -> LegibleSurface(Modifier.fillMaxSize(), RoundedCornerShape(22.dp), padding = 14.dp) { MemoryBottom() }
@@ -269,6 +275,23 @@ fun SystemBottomView() {
                 else -> MonitorBottom()
             }
         }
+    }
+}
+
+/**
+ * For what fills a card: where it needs more height than the card has (large text, a long list) it is drawn smaller as a
+ * whole, so its last line is never cut. Not for anything that scrolls.
+ */
+internal fun Modifier.wholeInItsRoom(): Modifier = layout { m, c ->
+    val need = if (c.hasBoundedWidth && c.hasBoundedHeight) m.minIntrinsicHeight(c.maxWidth) else 0
+    if (need <= c.maxHeight) {
+        val p = m.measure(c)
+        layout(p.width, p.height) { p.place(0, 0) }
+    } else {
+        // Never next to nothing: a card with no height yet would ask for an endless width.
+        val s = (c.maxHeight.toFloat() / need).coerceAtLeast(0.1f)
+        val p = m.measure(Constraints.fixed((c.maxWidth / s).toInt(), need))
+        layout(c.maxWidth, c.maxHeight) { p.placeWithLayer(0, 0) { scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 0f) } }
     }
 }
 

@@ -4,7 +4,7 @@ O **Tandem Monitor** mostra como um jogo roda de verdade: a taxa de quadros que 
 segura o jogo. Ele aparece na tela inferior enquanto você joga, é o que o botão do meio do Thor (ou [qualquer botão que você escolher](#opening-it-with-any-button)) abre (com
 os controles do próprio portátil ao lado) e também fica em **Sistema › Monitor**.
 
-![O Tandem Monitor na tela inferior com Pokémon Emerald rodando: a capa e o título, com as etiquetas Ao vivo e Frio e o Pip no canto; 59 de 60 FPS da tela; as etiquetas Taxa de atualização 60 Hz, Desempenho Padrão e Ventoinha Inteligente; Fluido e No ritmo sobre um gráfico regular de tempos de quadro; oito cartões para tempo de quadro, 1% piores, GPU, CPU, calor, energia, memória livre e esta partida; e Companheiro, Ambas as telas e Controles embaixo.](../../site/assets/screenshots/guide/monitor-bottom.webp "O Tandem Monitor na tela inferior")
+![O Tandem Monitor na tela inferior com um jogo inventado: 54 de 60 FPS da tela; sobre o gráfico de tempos de quadro, com os quadros atrasados, o veredito: está atrasado, com GPU e CPU de sobra; as etiquetas de taxa de atualização, desempenho e ventoinha; oito cartões para tempo de quadro, 1% piores, GPU, CPU, calor, energia, memória livre e esta partida; e Controles e Ambas as telas embaixo.](../../../../site/assets/screenshots/guide/monitor-bottom.webp "O Tandem Monitor na tela inferior")
 
 ## Números honestos
 
@@ -18,10 +18,10 @@ jogo como ele está indo; ele lê o que a tela do Android realmente mostrou.
   Quando os dois aparecem, uma taxa da tela acima da taxa do jogo significa que alguns quadros foram mostrados duas vezes.
 - **Quadros repetidos**: um emulador que apresenta cada imagem duas vezes (o Bachata rodando a 60 um jogo de 30 fps, por exemplo) mostra
   o dobro da taxa real na contagem da tela. Enquanto o Monitor está aberto em um jogo assim, o Tandem conta quantas vezes a
-  imagem realmente muda (uma captura minúscula da tela na frequência em que ela se atualiza, com Shizuku ou root) e mostra isso como
+  imagem realmente muda (uma captura minúscula da tela na frequência em que ela se atualiza, com acesso ao dispositivo ou root) e mostra isso como
   o fps do jogo quando é claramente menor que as apresentações. Uma tela parada mostra a contagem da tela.
 
-![O monitor em árabe para um jogo fictício do Peanuts Native, disposto da direita para a esquerda: os quadros do próprio jogo, 26 de 30 por segundo, marcado como Atrasado, com as mesmas etiquetas, gráfico e cartões.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "FPS do jogo vindo do Peanuts Native, em árabe (uma ilustração)")
+![O monitor em árabe para um jogo fictício do Peanuts Native, disposto da direita para a esquerda: os quadros do próprio jogo, 26 de 30 por segundo, marcado como Atrasado, com as mesmas etiquetas, gráfico e cartões.](../../../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "FPS do jogo vindo do Peanuts Native, em árabe (uma ilustração)")
 - **Geração de quadros** (na versão personalizada do Peanuts Native): os quadros que ela inventa entre os do próprio jogo nunca contam como reais. O número grande
   continua sendo os quadros reais do jogo, com uma etiqueta **FG** ao lado; os inventados aparecem à parte (**+28 gerados**, **56
   exibidos com geração de quadros**), e a meta, o 1% piores, “No ritmo” e o veredito julgam sempre os quadros reais.
@@ -83,17 +83,17 @@ Enquanto um jogo roda, a tela inferior é o companheiro do Tandem. Ative **Taxa 
 com um ponto que indica como vai, entre as etiquetas do jogo sobre a arte dele. Ela faz parte da tela, nunca desenhada sobre o relógio ou os
 botões. Toque nela para ver o monitor inteiro, que abre como a visão Monitor do companheiro ([abaixo](#the-middle-button)).
 
-![A arte do jogo na tela inferior com Pokémon Emerald rodando, com GBA, Jogando há 0:02:06 e uma etiqueta de 59 fps em uma linha abaixo do logo.](../../site/assets/screenshots/guide/fps-pill.webp "Taxa de quadros ao jogar")
+![A arte de um jogo inventado na tela inferior, com Switch, Jogando há 0:21:00 e uma etiqueta de 52 fps em uma linha abaixo do nome.](../../../../site/assets/screenshots/guide/fps-pill.webp "Taxa de quadros ao jogar")
 
-O monitor desenha sobre outros apps, então o Tandem precisa da permissão de “sobrepor a outros apps”. Com o
-[Shizuku](resume.md) rodando, o Tandem a concede a si mesmo; sem ele, o companheiro mostra o monitor na própria janela.
+O monitor desenha sobre outros apps, então o Tandem precisa da permissão de “sobrepor a outros apps”. Com
+o [acesso ao dispositivo](resume.md), o Tandem a concede a si mesmo; sem ele, o companheiro mostra o monitor na própria janela.
 
 ## O botão do meio
 
 No Thor, o botão do meio abre o **painel do Tandem** na tela inferior, sobre qualquer coisa: em um jogo, o
 **companheiro** (com o Monitor um passo lá dentro); sem jogo rodando, o companheiro também, com o Monitor, os seus apps e os botões rápidos. Aperte de novo para fechar. Toques rápidos contam um a um: três toques o deixam aberto, quatro, fechado. Segure para apagar a tela inferior, como o próprio painel da AYN faz:
 o Tandem a cobre de preto, recebe os toques dela e baixa a luz de fundo; aperte mais uma vez para trazê-la de volta.
-Sem o Shizuku (ou root), o Tandem não consegue trocar o modo de tela da AYN nem a luz de fundo, então só cobre a tela de preto.
+Sem o acesso ao dispositivo (ou root), o Tandem não consegue trocar o modo de tela da AYN nem a luz de fundo, então só cobre a tela de preto.
 
 O Monitor fica com o controle enquanto está aberto: o direcional move, esquerda e direita mudam uma configuração, <kbd>A</kbd> abre
 ou alterna, <kbd>B</kbd> volta (e fecha na primeira página), <kbd>L1</kbd> / <kbd>R1</kbd> vão entre o
@@ -115,8 +115,8 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
 <kbd>L1</kbd> / <kbd>R1</kbd>, dos dois lados das abas, alternam entre Jogo e Companheiro.
 
 - **Fechar jogo** fica no cabeçalho do jogo: aperte (ou <kbd>Y</kbd> no cabeçalho) e ele pergunta, **Aperte de novo para fechar**,
-  com uma linha se esgotando; aperte de novo em até quatro segundos e o jogo fecha (o Forçar parada do Android, com o
-  [Shizuku](resume.md)).
+  com uma linha se esgotando; aperte de novo em até quatro segundos e o jogo fecha (o Forçar parada do Android, com
+  o [acesso ao dispositivo](resume.md)).
 - **O Monitor** é o primeiro bloco de Este jogo, com a taxa de quadros nele. Ele abre sob as mesmas abas; a barra dele tem
   **Companheiro** (voltar para cá, como o <kbd>B</kbd>), **Telas** e **Controles**.
 - **A fileira de apps** guarda os poucos apps que você quer ao lado de um jogo, para começar o navegador e o Discord (quando instalados).
@@ -128,7 +128,7 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
   abre os **Controles** do Monitor naquele nível (as duas telas, com controles deslizantes); Wi-Fi liga e desliga.
 - **Capturas**: Captura e Clipe deixam por um instante um cartãozinho com uma miniatura e para onde foi: no
   companheiro, no lugar dos botões rápidos, então não cobre nada; sobre a tela do próprio emulador, no alto, nunca na
-  tela do jogo. O Clipe diz **Começando…** assim que é apertado. Com o Shizuku, a captura é copiada sem o
+  tela do jogo. O Clipe diz **Começando…** assim que é apertado. Com o acesso ao dispositivo, a captura é copiada sem o
   aviso de área de transferência do Android na tela do jogo. **Configurações › Duas telas › Companheiro e capturas › Aviso de
   captura** desliga o cartão; aí o bloco diz **Salvo** por um instante (uma captura que falha ainda diz o motivo).
 - **As Notas** são digitadas com o teclado abaixo da nota (nunca um editor em tela cheia), criadas só quando você aperta Pronto
@@ -137,7 +137,7 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
   Monitor ([O humor do Pip](#pips-mood)): concentrado, preocupado, trêmulo ou morno quando o jogo está assim. Ele custa algumas formas na
   tela inferior, descansa quando a tela escurece e fica parado com Reduzir animações.
 
-![A aba Companheiro com Pokémon Emerald rodando: o Pip, o nome do jogo, o tempo e Fechar jogo, o cartão do Monitor; em Este jogo, Captura, Clipe, Notas e Conquistas; em Apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
+![A aba Companheiro no setup clássico com um jogo inventado rodando: o Pip, o nome do jogo, o tempo e Fechar jogo; em Este jogo, Monitor, Captura, Clipe e Notas; em Apps, dois apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
 
 **Configurações › Jogando › Painel do Monitor › Mostrar primeiro no jogo** pode fazê-lo ir direto ao Monitor.
 
@@ -201,10 +201,10 @@ emulador, o teclado ou o app de tela inicial); brilho e volume da tela superior 
 Os botões de volume mexem nos dois volumes de uma vez, então o jogo e a tela de baixo ficam mais altos ou mais baixos
 juntos. Os dois controles de volume aqui separam as telas, e os botões mantêm essa diferença.
 
-![Controles durante um jogo: botões redondos para Wi-Fi, Bluetooth, Vibração, Energia direta, Luzes dos analógicos e Limpar memória; o brilho da tela superior e o volume das duas telas; Botões vão para (Tela tocada), Estilo do controle (Padrão) e Forçar paisagem.](../../site/assets/screenshots/guide/monitor-controls.webp "Os Controles do painel")
+![Controles durante um jogo: botões redondos para Wi-Fi, Bluetooth, Vibração, Energia direta, Luzes dos analógicos e Limpar memória; o brilho e o volume das duas telas; Botões vão para (Tela tocada), Estilo do controle (Padrão) e Forçar paisagem.](../../../../site/assets/screenshots/guide/monitor-controls.webp "Os Controles do painel")
 
-Os controles são os da AYN, ajustados do jeito que o painel da AYN ajusta, então os apps da AYN veem os mesmos valores. Eles precisam do
-[Shizuku](resume.md): o Android só deixa o shell mudar as configurações da AYN. Sem ele, não dá para mudá-los, e o monitor
+Os controles são os da AYN, ajustados do jeito que o painel da AYN ajusta, então os apps da AYN veem os mesmos valores. Eles precisam
+de [acesso ao dispositivo](resume.md): o Android só deixa o shell mudar as configurações da AYN. Sem ele, não dá para mudá-los, e o monitor
 continua funcionando.
 
 **Configurações › Jogando › Painel do Monitor** pode devolver o botão:
@@ -250,7 +250,7 @@ O sistema da AYN avisa o assistente dela a cada aperto, faça o Tandem o que fiz
 o painel da AYN abre junto com o do Tandem e o Tandem o fecha na hora: ele pisca na tela, e nada da AYN é alterado.
 
 Para acabar com essa piscada, ligue **Ocultar painel da AYN** (nas Configurações, ao lado de **Fora
-do Tandem**; precisa do Shizuku). O Tandem então desliga só o serviço do painel do assistente, e só
+do Tandem**; precisa do acesso do próprio portátil, ou do Shizuku em um portátil com root). O Tandem então desliga só o serviço do painel do assistente, e só
 enquanto as três coisas valem: o Tandem é sua tela inicial, o painel dele está com o botão do meio e essa opção está
 ligada. Assim que uma deixa de valer (você escolhe outra tela inicial, devolve o botão ou desliga a opção), o painel
 da AYN volta; ele também volta sempre que o painel do Tandem não responde, então o botão nunca fica morto. Enquanto ele
@@ -259,8 +259,8 @@ descansa.
 
 O Android guarda essa mudança mesmo sem o Tandem, então desligue **Ocultar painel da AYN** antes de desinstalar o
 Tandem ou apagar os dados dele. Se o painel da AYN estiver desligado quando não deveria (versões antigas do Tandem o
-desligavam para todo mundo, issue #73), o Tandem religa sozinho: no próximo boot, depois de uma atualização, quando o
-Shizuku inicia, ou na hora com **Restaurar o painel da AYN**. Se o Tandem foi removido antes, isto traz o painel da
+desligavam para todo mundo, issue #73), o Tandem religa sozinho: no próximo boot, depois de uma atualização, quando
+o acesso ao dispositivo fica pronto, ou na hora com **Restaurar o painel da AYN**. Se o Tandem foi removido antes, isto traz o painel da
 AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
 ## Qual painel abre
@@ -276,9 +276,9 @@ AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.
 
 ### Em um Retroid Pocket Duo
 
-O botão do monitor do Duo continua sendo da Retroid até você dizer o contrário; as boas-vindas perguntam uma vez. Para dar o botão ao Tandem, escolha **Painel do Tandem** e aperte-o. O painel da Retroid também ouve o toque, então o Tandem o fecha na hora: ele pode aparecer por um instante. Segurar o botão continua apagando a tela inferior, como a Retroid fez.
+O botão do monitor do Duo continua sendo da Retroid até você dizer o contrário; a primeira configuração pergunta uma vez. Para dar o botão ao Tandem, escolha **Painel do Tandem** e aperte-o. O painel da Retroid também ouve o toque, então o Tandem o fecha na hora: ele pode aparecer por um instante. Segurar o botão continua apagando a tela inferior, como a Retroid fez.
 
-O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Escolha **Painel da Retroid**, ou remova o Tandem, e o botão fica como veio. Fechar o painel da Retroid precisa do [Shizuku](resume.md): sem ele, o botão da Retroid continua sendo da Retroid, e um botão que você escolher ainda abre o do Tandem.
+O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Escolha **Painel da Retroid**, ou remova o Tandem, e o botão fica como veio. Fechar o painel da Retroid precisa de [acesso ao dispositivo](resume.md): sem ele, o botão da Retroid continua sendo da Retroid, e um botão que você escolher ainda abre o do Tandem.
 
 ## Abrir com qualquer botão
 
@@ -295,9 +295,9 @@ O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Es
 
 Escolher um botão no Thor devolve o botão do meio ao painel da AYN.
 
-![Configurações › Jogando › Painel do Monitor no Thor: Painel do Tandem, Painel da AYN e Os dois, cada um com sua imagem.](../../site/assets/screenshots/guide/monitor-open-with.webp "Painel do Monitor, no Thor")
+![Configurações › Jogando › Painel do Monitor no Thor: Painel do Tandem, Painel da AYN e Os dois, cada um com sua imagem.](../../../../site/assets/screenshots/guide/monitor-open-with.webp "Painel do Monitor, no Thor")
 
-![A mesma página em um Retroid Pocket Duo com Os dois no próprio botão: um toque para o painel da Retroid, dois toques para o do Tandem.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Painel do Monitor, em um Retroid Pocket (uma ilustração)")
+![A mesma página em um Retroid Pocket Duo com Os dois no próprio botão: um toque para o painel da Retroid, dois toques para o do Tandem.](../../../../site/assets/screenshots/guide/monitor-shortcut.webp "Painel do Monitor, em um Retroid Pocket (uma ilustração)")
 
 **Por que os dois toques deixam o primeiro passar.** Durante um jogo, só um serviço de acessibilidade vê os botões,
 e ele pode reter uma tecla ou deixá-la passar, mas não pode entregar depois uma tecla retida. Segurar todo toque para esperar um
@@ -320,9 +320,7 @@ os quadros do próprio Tandem, com **Mostrar na tela inferior**, **Taxa de quadr
 e a última falha do monitor, se houve alguma. A tela inferior mostra um panorama ao vivo do resto do portátil:
 memória livre, os apps que mais a ocupam e o armazenamento livre.
 
-![A tela inferior com Sistema na aba Monitor: Memória com 12 GB livres (23% de 16 GB), os apps que mais a ocupam (Tandem, UI do sistema, Armazenamento de mídia, Google Play Services) e Armazenamento com 140 GB livres, cada um no seu cartão.](../../site/assets/screenshots/guide/system-monitor-bottom.webp "Sistema › Monitor, a tela inferior")
-
-![Sistema na aba Monitor: o FPS da tela (58 de 60, Fluido), o gráfico de tempos de quadro, os cartões de GPU, CPU, ritmo, calor, energia e memória e, ao lado, Mostrar na tela inferior, Taxa de quadros ao jogar, o que abre o Monitor (Botão do meio · Painel do Tandem) e a última falha do monitor.](../../site/assets/screenshots/guide/system-monitor.webp "Sistema › Monitor")
+![Sistema na aba Monitor: o FPS da tela (59 de 60, Ritmo irregular), o gráfico de tempos de quadro, os cartões de GPU, CPU, ritmo, calor, energia e memória e, ao lado, Mostrar na tela inferior, Taxa de quadros, o que abre o Monitor e a última falha do monitor.](../../../../site/assets/screenshots/guide/system-monitor.webp "Sistema › Monitor")
 
 ## Configurações
 
@@ -350,7 +348,7 @@ O monitor é feito para um jogo não senti-lo:
   Para o botão do meio (ou um botão que você escolheu), ele fica carregado desde a inicialização, esperando em segundo plano com uma notificação silenciosa (senão o Android
   o fecharia). Esperar é de graça: ele só acorda quando o botão é apertado ou a tela liga ou desliga.
 - Os controles são lidos quando o painel abre e depois que você muda um. Nada fica consultando.
-- Um shell (pelo Shizuku, senão root) fica aberto enquanto ele aparece; a cada segundo ele lê todos os números de uma vez. Para medir os quadros,
+- Um shell (pelo acesso ao dispositivo, senão root) fica aberto enquanto ele aparece; a cada segundo ele lê todos os números de uma vez. Para medir os quadros,
   ele pede ao Android o registro dos últimos 127 quadros a cada um ou dois segundos, em vez de vigiar cada quadro.
 - Para o gráfico, enquanto o painel inteiro aparece: o pequeno arquivo de quadros do Peanuts Native cinco vezes por segundo, lido com o
   `read` do próprio shell (sem processo novo), ou, para outros apps, o registro de quadros do Android a cada meio segundo. O Peanuts Native
@@ -381,10 +379,10 @@ O monitor é feito para um jogo não senti-lo:
 | Energia | `current_now` × `voltage_now` da bateria, ou o BatteryManager do Android quando esses arquivos não podem ser lidos; sem nenhum dos dois, o cartão mostra o nível da bateria |
 | Memória | `/proc/meminfo` e `/proc/pressure/memory` |
 
-Os quadros nunca dependem só do Shizuku. Uma versão personalizada recente do Peanuts Native entrega o mesmo texto direto ao Tandem pelo
+Os quadros nunca dependem só do acesso ao dispositivo. Uma versão personalizada recente do Peanuts Native entrega o mesmo texto direto ao Tandem pelo
 serviço que ele vincula enquanto um jogo roda, com `gpu_ms` e `cpu_ms` (o tempo de GPU e de CPU por quadro) a mais, então os jogos dele são
 medidos sem shell nenhum; o cartão da GPU então mostra o tempo de GPU por quadro. Qualquer outro app é medido por um shell:
-o do Shizuku, senão root (`su`, pedido uma vez; uma recusa é lembrada por um dia). Sem nenhum dos dois, o painel diz claramente que
+o do acesso ao dispositivo, senão root (`su`, pedido uma vez; uma recusa é lembrada por um dia). Sem nenhum dos dois, o painel diz claramente que
 não há quadros para medir, e só aparecem memória, bateria, clocks e algumas temperaturas.
 
 Para conferir qual camada ele mede, leia a tag de log `TandemMonitor`: `Monitor follows <package>` diz o app, e

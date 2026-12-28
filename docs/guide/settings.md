@@ -47,7 +47,7 @@ The tables below list every setting, by the part that holds it.
 | Battery | Percentage | The battery beside the clock: Off, Icon, Percentage, or Icon and percentage. It is the same everywhere: the home, the Start panel, the bottom screen's clock, and the companion while you play. A bolt shows while charging. |
 | Zoom hint | On | <kbd>L1</kbd> and <kbd>R1</kbd> at the top of the icon grid. Hidden, both still zoom, and the bottom screen still says so. |
 | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
-| System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Up next (and Settings, unless it is on the dock) as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has all of them, plus Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
+| System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Play next (and Settings, unless it is on the dock) as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has all of them, plus Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
 | Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs. |
 | Bar icons | All of them | Which of the system bar's buttons show. <kbd>◀</kbd> / <kbd>▶</kbd> go along them, <kbd>A</kbd> hides one or brings it back, <kbd>B</kbd> is done. Hidden ones stay in Start › Tools, and Settings stays in Start. |
 
@@ -57,9 +57,9 @@ The tables below list every setting, by the part that holds it.
 | --- | --- | --- | --- |
 | All | Home layout | Shelves | The way your home is laid out: nine to choose from. See [Home layouts](themes.md#home-layouts). |
 | Icon grid | Icon size | 3 rows | How big the icons are, from 1 row up; with Scrolling up and down, by columns. <kbd>L1</kbd> / <kbd>R1</kbd> on the grid change it too. |
-| Icon grid | One row | Showcase | How a single row of icons looks (Icon size at 1 row). **Showcase**: the chosen icon stays in the middle, large, with its name and what is inside it below, and a banner on the other screen. **Lineup**: icons of one size, the chosen one at the start. **Classic**: the plain row; it is what you keep when you update. |
-| Icon grid | Chosen icon, Chosen icon size, Icons beside it, Row spacing | In the middle, Medium, Smaller and dimmer, Normal | Where the chosen icon stays, how big it grows, how the others step back, and the space between them. With Showcase or Lineup. |
-| Icon grid | Row name, Row facts, Under the row, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row | Large, On, What's inside, Medium, On, Bright, Soft, Banner and Continue | What stands under the row and behind it, and what the other screen shows. On a game its own art fills the screen, with its screenshots below; the other screen then has its story, time played, achievements, status and your rating. On a system or folder it has a banner and the game to go on with. With Showcase or Lineup. |
+| Icon grid | One row | Showcase | How a single row of icons looks (Icon size at 1 row). **Showcase**: the chosen icon stays in the middle, large, with its name and what is inside it below, and a banner on the other screen. **Lineup**: icons of one size, the chosen one at the start. **Marquee**: a game's banner above the icons. **Panorama**: the games inside in a row above them. **Classic**: the plain row; it is what you keep when you update. |
+| Icon grid | Chosen icon, Chosen icon size, Icons beside it, Row spacing | In the middle, Medium, Smaller and dimmer, Normal | Where the chosen icon stays, how big it grows, how the others step back, and the space between them. Not with Classic. |
+| Icon grid | Row name, Name position, Row facts, Above the icons, Below the icons, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row | Large, Below the icons, On, Nothing, What's inside, Medium, On, Bright, Soft, Banner and Continue | What stands above the row, below it and behind it, and what the other screen shows. Above and below each take what's inside, big facts, a **Game banner** or nothing; a part chosen in one place leaves the other. The banner shows one game of the system or folder (tap it for the game), and another when you come back later. On a game its own art fills the screen, with its screenshots below; the other screen then has its story, time played, achievements, status and your rating. On a system or folder it has a banner and the game to go on with. Not with Classic. |
 | Icon grid | Icon roundness, Space between icons | Rounded (20 %), 26 % | Corners from Sharp to Circle, each step named and shown on live tiles; the gap between icons. One tile can keep its own corners (Y › Edit › Look › Corners). |
 | Icon grid | Game counts | Smart folders | The number of games in the corner of an icon: Off, on Smart folders only, or on All folders (systems too). An empty folder shows none. |
 | Icon grid | Scrolling | Sideways | Sideways, Pages (a page at a time, like the 3DS) or Up and down. |
@@ -205,6 +205,7 @@ Which screen shows what, while you browse and while you play.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| In game | Classic | The bottom screen while a game plays: pick a ready-made setup or build your own from pieces, with its own look and moves. A system or a game can have its own. |
 | Companion apps | Your browser and Discord | The few apps (up to three) on the companion's row, opening on the bottom screen beside the game; A on an app adds it or takes it off. The companion's **Choose apps** (Y on its row) is the same. |
 | Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
 | Capture notice | On | A small card with a thumbnail at the top of the bottom screen when a screenshot or clip is saved, never over the game. Off, captures save quietly; one that fails still says why. |
@@ -238,7 +239,7 @@ Clicks, chimes, Pip's voice and the music while you browse.
 | Sounds | Sound volume | 50 % | How loud UI sounds are, compared with the system volume. |
 | Sounds | Pip's voice | On | Pip hums a few soft notes when it has something to tell you. |
 | Music | Music | My music | Music while you browse, and where it comes from: **Off**, **My music** (your songs from `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV), or a built-in soundtrack: **Cloud** (slow, soft chords and no beat), **Lamp** (a soft electric piano late in the evening), **Shore** (glassy notes over a quiet sea at night), **Lagoon** (a kalimba bossa by the water at dusk), **Plaza** (marimba and brushes in a sunny square) or **Terrace** (fingerpicked guitar on a sunny morning). An empty folder plays the built-in soundtrack: Cloud in a new Tandem, and still Plaza in one set up before Cloud, unless you pick another (one you picked stays yours). It fades out while a game runs and stays quiet while another app plays. |
-| Music | Music volume | 40 % | How loud the music plays. |
+| Music | Music volume | 40 % | How loud the music plays. At zero, or with the handheld's sound turned all the way down, the music rests, and it carries on from there when you turn it up. |
 | Music | Shuffle my music | On | Plays your music folder in a random order. |
 | Music | Next song | | Skips to another song. |
 | Music | Game soundbites <!-- row: Game soundbites --> | Off | Rest on a game and it plays a short soundbite from iiDB. It needs iiDB with your key (Library & art › Set up sources): turn this on, then scrape to fetch the clips. The music steps back while one plays. Choose how soon it plays: Off, Quick, Normal or Slow. |
@@ -254,13 +255,12 @@ How buttons are drawn and mapped, and which controller plays in your games.
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
 | Buttons | Button prompts | Tandem | How buttons are drawn in hints: Tandem, Xbox, PlayStation or Nintendo (+ and − for Start and Select). |
-| Buttons | Button hints | Icons | How the hints on the bottom screen read: **Icons** puts a small picture beside the button (a magnifier for search, two arrows for swapping the screens, three lines for a menu, a magnifier with a plus for zoom, a cross for close), **Words** spells every one out. A screen reader says the words either way. See [Button hints](controls.md#button-hints). |
+| Buttons | Button hints | Icons | How the hints on the bottom screen read: **Icons** puts a small picture beside the button (a magnifier for search, two arrows for swapping the screens, three lines for a menu, a magnifier with a plus for zoom), **Words** spells every one out. A screen reader says the words either way. See [Button hints](controls.md#button-hints). |
 | Buttons | Vibration <!-- row: Feel each move --> | Light | A very light tick from the motor on every highlight move, and a fuller one when a tile is picked up or dropped: Light, Firm or Off. Needs Android's touch feedback on. See [Feel each move](controls.md#feel-each-move). |
 | Buttons | Swap A and B | Off | Confirm with <kbd>B</kbd> and go back with <kbd>A</kbd>, like a Nintendo console. |
 | Buttons | Swap X and Y | Off | Search with <kbd>Y</kbd>, options with <kbd>X</kbd>. |
-| Buttons | X button | Swap on grid and Orbit | What <kbd>X</kbd> does: swap the screens on the icon grid and Orbit homes (search everywhere else), Swap everywhere, or Search. Carousel, Stage and Library keep <kbd>X</kbd> for their own thing (turning the box, Find) unless it is Swap everywhere; Spotlight's story too, unless it is Swap everywhere or Search. |
-| Buttons | Rebind buttons | Defaults | Put any of Tandem's commands on another button, a chord or a hold. See [Rebinding buttons](controls.md#rebinding-buttons). Search starts on <kbd>L3</kbd>, the left stick's click. |
-| Buttons | Corner hints | Off | A small reminder of the buttons in a corner of the top screen. |
+| Buttons | X button | Swap on grid and Orbit | What <kbd>X</kbd> does: swap the screens on the icon grid and Orbit homes (search everywhere else), Swap everywhere, or Search. Carousel, Stage and Library keep <kbd>X</kbd> for their own thing (turning the box, Search) unless it is Swap everywhere; Spotlight's story too, unless it is Swap everywhere or Search. |
+| Buttons | Rebind buttons | No changes | Put any of Tandem's commands on another button, a chord or a hold. See [Rebinding buttons](controls.md#rebinding-buttons). Search starts on <kbd>L3</kbd>, the left stick's click. |
 | Controllers | Controller in games | Built-in | Which controller plays as the built-in one in every emulator. You can choose once another controller is connected. Needs device access or root. See [Play with a controller](controls.md#play-with-a-controller-passthrough). |
 | Controllers | Switch automatically <!-- row: Always use a connected pad --> | Off | A controller that connects plays as the built-in one at once, without asking. |
 | Controllers | Connected controllers › | | Opens **Connected controllers** (below). |
@@ -303,6 +303,8 @@ Where your games are, how they're sorted, and where their art and achievements c
 | Artwork & accounts | Scrape library | | The scrape screen: what to fetch (which pictures, details), for which games, the region and language, the cover shape, and the sources. See [Artwork and scraping](scraping.md). |
 | Artwork & accounts | Set up sources | | The art sources as tiles in the order they are asked (<kbd>L1</kbd> / <kbd>R1</kbd> change it), each with its card: **Get a key** opens the key's page in the browser, a copied key goes in with one press, and it is tested at once. See [Setting up sources](scraping.md#setting-up-sources). |
 | Artwork & accounts | Pictures from games | On | Games without art show the picture in their own file. See [Your library](library.md#artwork). |
+| Artwork & accounts | Save art to | Tandem’s ROMs folder | Where downloaded pictures and videos are kept: `ROMs`, **With the games** (a game on a card has its art there), or a folder you pick. See [Your library](library.md#where-games-live). |
+| Artwork & accounts | Move downloaded art | | Moves what Tandem downloaded to the place chosen. There only while something is still in another place. |
 | Artwork & accounts | Clear downloaded media | | Deletes what scraping downloaded (never your own art), for one system or all. Hold <kbd>A</kbd> to confirm. |
 | Artwork & accounts | Accounts › | | Opens **Accounts** (below). |
 
@@ -369,9 +371,9 @@ What happens when you start a game, and what Tandem does between games.
 | Playing | Launch animation | On | The game's art zooms up while its emulator starts. |
 | Playing | Performance & sleep › | | Opens **Performance & sleep** (below). |
 | Playing | Monitor panel › | | Opens **Monitor panel** (below): whose panel opens, with which button, and where. |
-| Between games | Screensaver | Off | After 2, 5, 10, 15 or 30 minutes without a button press, your covers drift across a night sky while Pip naps, so nothing burns into the screen. Any button or touch wakes it, and that press does nothing else. **Screensaver** in Quick settings (hold <kbd>Start</kbd>) starts it at once. |
+| Between games | Screensaver › | | Opens **Screensaver** (below): whether there is one, which, and when. |
 | Between games | Weekly picks | On | The **This week** collection: games picked for you each week, each with why (see [This week](library.md#this-week)). Worked out on the handheld. |
-| Between games | Ideas at once | One | How **Play next** (<kbd>Select</kbd>) shows its ideas: one in full art, or three side by side. Also under <kbd>Y</kbd> on the page itself. |
+| Between games | Play next layout | Three windows | The layout of **Play next** (<kbd>Select</kbd>). Opens **Make it yours** › **Tools**, where its lengths, reasons and ideas are too. |
 | Between games | Reset suggestions | | Forgets the games you said aren't for you, what the board showed lately and this week's re-rolls. |
 | Between games | Flip recent games <!-- row: Flip through recent games --> | On | L2 / R2 on the Continue card step through your last games. Off: the card shows only the last one, and L2 / R2 open the Recently played strip and the side panel, as everywhere else on Home. |
 
@@ -386,8 +388,21 @@ What happens when you start a game, and what Tandem does between games.
 | Opens on <!-- row: Monitor screen --> | Bottom screen | The screen Tandem's panel opens on: the bottom one, or the top one over the game. |
 | Shown first in games <!-- row: Middle button opens --> | Companion | In a game, what the middle button (or your Monitor button) holds up on the bottom screen: the **Companion**, with the Monitor one step inside, or the **Monitor** itself. Out of a game it is always the Monitor. See [The middle button](monitor.md#the-middle-button). |
 | Works with other Home apps <!-- row: Also when Tandem isn't Home --> | Off | On an AYN Thor: whether the middle button stays Tandem's while another app is your Home screen. Off, AYN's own panel answers it then, as if Tandem weren't installed; it becomes Tandem's again once Tandem is Home. |
-| Hide AYN's panel <!-- row: Switch off AYN's panel --> | Off | On an AYN Thor, with Shizuku: while Tandem is Home and its panel has the middle button, AYN's own panel is switched off so it never flashes up with Tandem's. It comes back as soon as you turn this off, give the button back or pick another Home screen. Android keeps the change after Tandem is gone: turn this off before you uninstall Tandem or clear its data. See [AYN's panel](monitor.md#ayns-panel). |
+| Hide AYN's panel <!-- row: Switch off AYN's panel --> | Off | On an AYN Thor, with the handheld's own device access, or Shizuku on a rooted handheld: while Tandem is Home and its panel has the middle button, AYN's own panel is switched off so it never flashes up with Tandem's. It comes back as soon as you turn this off, give the button back or pick another Home screen. Android keeps the change after Tandem is gone: turn this off before you uninstall Tandem or clear its data. See [AYN's panel](monitor.md#ayns-panel). |
 | Restore AYN's panel | (shown only when needed) | Shown when AYN's panel is found switched off while it shouldn't be (older Tandem releases did that for everyone): switches it back on now. |
+
+**Playing › Screensaver**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Screensaver | Off | When nobody presses anything for a while, your screens show a screensaver made of your own games. Tandem keeps the screen on for it, also on battery, and then lets it go dark. It never comes over a game or a question, and with 15 % battery or less the screen goes dark instead. Any button or touch wakes it, and that press does nothing else. **Screensaver** in Quick settings (hold <kbd>Start</kbd>) starts it at once. It uses a little more battery than the home at rest. |
+| Style <!-- row: Screensaver style --> | Drifting covers | **Drifting covers** round the clock while Pip naps, **Big art** one game at a time, **Lantern lake** with your covers as lanterns by night and under balloons by day, the **Cover wall**, a plain **Clock**, **Shuffle** for another one each time, or a **Dark screen**. The cards move as the real ones do; <kbd>A</kbd> on one plays it at once. Hidden games never appear. |
+| Starts <!-- row: Screensaver starts --> | After 2 min | How long nobody presses anything before it comes: 2, 5, 10, 15 or 30 minutes. |
+| Goes dark <!-- row: Screensaver goes dark --> | After 10 min | How long it plays before the screen goes dark: 5, 10, 30 or 60 minutes. |
+
+![Lantern lake: game covers floating as lanterns over a lake at night, with the moon, the time and the date.](../../site/assets/screenshots/guide/screensaver-lake.webp "Lantern lake")
+
+Android's own screensaver can be Tandem's too (Android's settings, usually under Display): it shows the same style for the same time. Android decides when that one starts, on many handhelds only while charging.
 
 **Playing › Performance & sleep**
 
@@ -411,8 +426,9 @@ Tandem itself: Bump, privacy, your data, the Home screen, updates and the langua
 | More | Handbook | | This guide, on the handheld (see [The Handbook](handbook.md)). <kbd>Y</kbd> on any row in Settings opens that row in it. |
 | More | Bump › | | Opens **Bump** (below). |
 | More | Home screen app <!-- row: Use Tandem as the Home screen --> | Off | Asks Android to make Tandem your Home app. |
+| More | Run setup again | | Goes through the first setup once more, one question at a time. Nothing changes until you choose an answer. |
 | More | For tinkerers › | | Opens **For tinkerers** (below). |
-| More | Bug report <!-- row: Send a bug report --> | | Makes `tandem-report-<date>.zip` in Tandem's private storage (the last three are kept): `report.txt` (Tandem's version, the device, Android, the settings that change behavior, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, every game's key and file name, `file://` and `content://` links, and every folder or file name in a path except Tandem's and the systems'. No other app can read it; **Share…** opens Android's share sheet, and nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
+| More | Bug report <!-- row: Send a bug report --> | | Makes `tandem-report-<date>.zip` in Tandem's private storage (the last three are kept): `report.txt` (Tandem's version, the device, Android, the settings that change behavior, each system's game count and emulator), `crashes.txt` (Tandem's last crashes and how Android says it ended lately: when, why, how much memory, where in the code), `sizes.txt` (how large things on the home are drawn) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, every game's key and file name, `file://` and `content://` links, and every folder or file name in a path except Tandem's and the systems'. No other app can read it; **Share…** opens Android's share sheet, and nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
 
 ![The Calendar cards: Gregorian, Hijri, Chinese, and Gregorian with either one, all showing the same day.](../../site/assets/screenshots/guide/settings-calendar.webp "Settings › Tandem › Calendar")
 

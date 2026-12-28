@@ -39,6 +39,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
+/** The made-up library's pictures, packed, by what they are drawn from. */
+private val madeUp = HashMap<List<Any?>, ByteArray>()
+
 /**
  * Every home layout on a made-up but realistic library (four systems, box art of every shape, key art, logos with
  * transparency, a see-through cover and a tiny one, stories, genres, play time), with the top bar and a bright theme
@@ -54,14 +57,22 @@ class HomeLayoutsShot {
     private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
     private val art by lazy { File(dir, "art/home").apply { mkdirs() } }
 
-    private fun png(name: String, bmp: Bitmap): String {
+    /**
+     * The picture [name] in the made-up library, drawn once for all tests of a class and written anew for each: [how] is
+     * all it is drawn from. Put in place whole, as another class may be reading it.
+     */
+    private fun png(name: String, vararg how: Any?, draw: () -> Bitmap): String {
+        val bytes = madeUp.getOrPut(listOf(name, *how)) {
+            java.io.ByteArrayOutputStream().also { val b = draw(); b.compress(Bitmap.CompressFormat.PNG, 100, it); b.recycle() }.toByteArray()
+        }
         val f = File(art, "$name.png")
-        f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val part = File.createTempFile("$name-", ".part", art).apply { writeBytes(bytes) }
+        java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
         return f.path
     }
 
     /** A drawn picture: a gradient, soft shapes and (for covers) the title, at [alpha] (255 opaque). */
-    internal fun picture(name: String, w: Int, h: Int, a: Int, b: Int, title: String?, alpha: Int = 255): String {
+    internal fun picture(name: String, w: Int, h: Int, a: Int, b: Int, title: String?, alpha: Int = 255): String = png(name, w, h, a, b, title, alpha) {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), a, b, Shader.TileMode.CLAMP); this.alpha = alpha })
@@ -90,12 +101,16 @@ class HomeLayoutsShot {
             val t = Paint().apply { color = android.graphics.Color.WHITE; textSize = w / 8f; isAntiAlias = true; isFakeBoldText = true; setShadowLayer(6f, 0f, 3f, android.graphics.Color.BLACK) }
             c.drawText(title, w * 0.07f, h * 0.24f, t)
         }
-        return png(name, bmp)
+        bmp
     }
 
     /** A logo cut out on a transparent ground, as scrapers give them. */
     internal fun logo(name: String, title: String, color: Int, tall: Boolean = false): String {
         if (tall) return tallLogo(name, title)
+        return png(name, title, color) { wideLogo(title) }
+    }
+
+    private fun wideLogo(title: String): Bitmap {
         val bmp = Bitmap.createBitmap(800, 160, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         // A logo: bold letters with a dark outline and a gold fill, as scraped wheel art looks.
@@ -107,11 +122,11 @@ class HomeLayoutsShot {
         t.style = Paint.Style.FILL
         t.shader = LinearGradient(0f, 40f, 0f, 140f, android.graphics.Color.rgb(255, 236, 150), android.graphics.Color.rgb(230, 140, 40), Shader.TileMode.CLAMP)
         c.drawText(title, 10f, 128f, t)
-        return png(name, bmp)
+        return bmp
     }
 
     /** A logo nearly as tall as it is wide: the title's words stacked, as some wheel art is. */
-    private fun tallLogo(name: String, title: String): String {
+    private fun tallLogo(name: String, title: String): String = png(name, title, "tall") {
         val words = title.split(' ')
         val bmp = Bitmap.createBitmap(420, 130 * words.size + 40, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -124,11 +139,11 @@ class HomeLayoutsShot {
             t.shader = LinearGradient(0f, y - 90f, 0f, y + 10f, android.graphics.Color.rgb(190, 240, 255), android.graphics.Color.rgb(90, 120, 230), Shader.TileMode.CLAMP)
             c.drawText(w, 210f, y, t)
         }
-        return png(name, bmp)
+        bmp
     }
 
     /** A bright, busy theme wallpaper (a theme pack's kind). */
-    private fun wallpaper(): String {
+    private fun wallpaper(): String = png("wallpaper") {
         val w = 1920; val h = 1080
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -142,7 +157,7 @@ class HomeLayoutsShot {
             val y = (s % 1080).toFloat()
             c.drawCircle(x, y, 30f + (i % 7) * 18f, Paint().apply { color = colors[i % colors.size]; alpha = 170; isAntiAlias = true })
         }
-        return png("wallpaper", bmp)
+        bmp
     }
 
     private class Spec(val sys: String, val title: String, val year: Int, val dev: String, val genres: List<String>, val shape: String, val a: Int, val b: Int)
@@ -219,7 +234,8 @@ class HomeLayoutsShot {
         }
     }
 
-    private val loading = java.util.concurrent.atomic.AtomicInteger()
+    /** The pictures being read now, for whoever set up the [loader]. */
+    internal val loading = java.util.concurrent.atomic.AtomicInteger()
 
     internal fun loader(on: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -239,7 +255,7 @@ class HomeLayoutsShot {
         while (spent < 30_000) {
             rule.mainClock.advanceTimeBy(250)
             rule.waitForIdle()
-            Thread.sleep(120)
+            io.github.zahakj.tandem.rest(120)
             spent += 370
             quiet = if (loading.get() == 0) quiet + 1 else 0
             if (spent >= ms && quiet >= 3) break

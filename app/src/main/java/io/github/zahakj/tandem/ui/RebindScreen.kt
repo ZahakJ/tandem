@@ -308,13 +308,11 @@ private fun RebindPopup(
                     )
                     Spacer(Modifier.height(14.dp))
                     val ask = rememberFocusTarget("rebind:ask", listOf("swap", "cancel"))
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RowButtons {
                         PillButton(Tx.s(R.string.controls_rebind_swap), Palette.Mint, Modifier.takesFocus("rebind:ask", "swap", ask == "swap")) { onSwap(p) }
                         PillButton(Tx.s(R.string.controls_rebind_cancel), Palette.Lavender, Modifier.takesFocus("rebind:ask", "cancel", ask == "cancel"), onClick = onClose)
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    HintRow(12.dp, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                         ButtonHint("B", Tx.s(R.string.controls_rebind_cancel), Palette.Lavender)
                     }

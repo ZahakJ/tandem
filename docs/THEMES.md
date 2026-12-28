@@ -174,8 +174,9 @@ as a pack and also applies `look.json`. The code is `data/LookFile.kt` (the form
 
 ```
 look.json                          {"format": "tandem-look", "version": 1, "name", "author", "description",
-                                    "created": "YYYY-MM-DD", "app", "parts": [...], "look": {...}}
+                                    "created": "YYYY-MM-DD", "app", "parts": [...], "holds": [...], "look": {...}}
 theme.json                         the theme, as above (colours, shape, motion, backdrop, wallpaper names)
+.tools.json                        the layouts of the tools (below), only when they are not the defaults
 preview.png                        640×360, drawn from the look for galleries
 wallpapers/top.webp, bottom.webp   wallpaper pictures, re-encoded (no metadata); videos are left out
 systems/<id>/icon.png, hero.webp, logo.png       the art in use (Icon art), re-encoded
@@ -188,10 +189,60 @@ other screen's art style, a built-in sound pack and soundtrack); every value is 
 ranges on import, and an unknown one is ignored. Nothing else from the settings ever goes in: no theme or pack ids,
 no paths, no games, play data, hidden games, PIN, accounts or keys.
 
+`.tools.json` holds the layout and the choices of each tool that has them, and nothing about what is in it: no games, no
+list, no notes, no "Ideas from", no "Week starts".
+
+```json
+{
+  "format": "tandem-tools",
+  "version": 1,
+  "playNext": { "layout": "tandem/windows", "lengths": "evening", "reasons": true },
+  "journal": { "layout": "tandem/month", "dayShows": "main", "noteMarks": true }
+}
+```
+
+`playNext.layout` is `tandem/windows`, `tandem/one` or `tandem/list`; `lengths` is `evening` or `short`; `reasons` is
+`true` or `false`. `journal.layout` is `tandem/month`, `tandem/day` or `tandem/played`; `dayShows` is `main` or `all`;
+`noteMarks` is `true` or `false`. The day weeks start on stays on the handheld. Every field is optional. A tool, layout or value this Tandem doesn't have shows as the default and is
+named on the preview card; using the look asks once whether to use its tool layouts as well. The code is
+`data/ToolStore.kt`. The name starts with a dot because older versions of Tandem skip such a file and refuse any other
+they don't know, so they open the look without it. `tools.json` is read as well.
+
 Limits on import: 24 MB per file, 48 MB unpacked, 1200 files, JSON under 256 KB, pictures under 8 MB and at most
 4096 × 4096, real PNG, JPEG or WebP whose kind matches the extension (read from the header, then by Android's decoder);
 only the paths above, nothing with `..`, `\` or a leading `/`. A `look.json` with a newer `version` is refused with
 "needs a newer Tandem".
+
+### What the bottom screen shows
+
+**Share** in the **Y** menu of a setup, or of a look, a piece or a move of one's own (In game), writes the same kind of file, with the
+bottom screen's part beside the theme. The code is `bottom/BottomShare.kt` (the format and its limits, plain Kotlin,
+tested in `BottomShareTest`) and `ui/BottomSharing.kt` (the player's folders, pictures and Undo).
+
+```
+.bottom.json                       {"format": "tandem-bottom", "version": 1, "name", "pages": [...], "look": {...},
+                                    "background": {...}, "motion", "pieces": {"<id>": ...}, "moves": {"<id>": ...}}
+bottom/pictures/.1.webp ...        the pictures it shows, numbered; moving ones are WebP too
+```
+
+`look.json` says what is in it with `holds`: `bottom-setup`, `bottom-theme`, `bottom-piece`, `bottom-move`. The names
+start with a dot because Tandem up to 0.16.0 refuses a file with a path it doesn't know but steps over dotted ones: it
+opens the file as a plain theme in the look's colours. This Tandem reads the names with and without the dot.
+
+Only what is drawn goes in. A piece's kind and dials are checked against Tandem's own lists, words lose control
+characters and bidirectional marks, a button keeps its action only when it is one of Tandem's own (never an app), and
+pictures are re-encoded, cut to what is seen of them (`bottom/PictureCut.kt`) and renamed to numbers. Neither the day
+nor the Tandem it was made with is in `look.json`. The preview is drawn from the same data with a made-up game
+(`ui/StandIn.kt`), never taken from the screen.
+
+A `.tandem` file is one zip and nothing else (`data/ZipShape.kt`): the list at its end names every file, in order,
+from the first byte on, and nothing follows it. A folder entry holds nothing. The gallery checks the same and stores the
+file written again from what it checked.
+
+Limits besides those above, each checked before anything is written: 5 pages, 30 pieces and 12 stickers a page, 40 own
+pieces, 8 looks, 12 moves, 40 pictures; a moving picture 320 pixels, 8 seconds and 12 frames a second; words 3 lines of 40
+letters. Over a limit the whole file is refused. A piece, value or part this Tandem doesn't know is left out and the
+preview says so; the pieces beside one that is missing take its room (`BottomShare.closed`), so no hole is left.
 
 ## Wallpapers without a theme
 

@@ -692,31 +692,6 @@ class OptionSweepShot {
         assertTrue("the home changed by $worst sampled px with nothing pressed, see shelves-steady.tsv", worst < 2000)
     }
 
-    /** Ideas at once shows on Play next's page itself, is a change not saved, and goes back with Don't Save. */
-    @Test fun ideasAtOnce() {
-        val store = io.github.zahakj.tandem.data.PlayNextStore
-        val one = io.github.zahakj.tandem.data.PlayNextState.ONE
-        val three = io.github.zahakj.tandem.data.PlayNextState.THREE
-        start(); put("console"); settle(2500)
-        store.update { it.copy(view = one, notNow = mapOf("a/b" to 5L)) }
-        val home = shot()
-        Studio.show(spot = "feel"); settle()
-        Studio.focusKnob("Ideas at once"); settle(2000)
-        assertTrue("held", Studio.ideasHeld)
-        assertTrue("the page stands in", apart(sample(home), sample(shot())) > 10_000)
-        assertTrue("nothing is opened", !PlayNextUi.open)
-        val a = shot().also { save(it, "ideas-one") }
-        Studio.tapKnob("Ideas at once"); settle(); Studio.tapOption(1); settle(2000)
-        assertTrue("three look like three", apart(sample(a), sample(shot().also { save(it, "ideas-three") })) > 10_000)
-        Studio.tapA(); settle()
-        assertTrue(store.state.view == three && Studio.dirty)
-        Studio.close(); assertTrue("asks", Studio.leaving)
-        Studio.leaveWith(1); settle(2000)
-        assertTrue("back as it was", store.state.view == one)
-        assertTrue("and nothing else of it touched", store.state.notNow == mapOf("a/b" to 5L))
-        assertTrue("the home again", !Studio.ideasHeld)
-    }
-
     @Test fun grid() = sweep("grid")
     @Test fun shelves() = sweep("shelves")
     @Test fun carousel() = sweep("carousel")

@@ -193,6 +193,7 @@ section { padding: clamp(56px, 8vw, 110px) 0; }
 .feat:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 50%, transparent); }
 .feat .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; margin-bottom: 14px; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
 .feat .ic svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.feat .pic { display: block; width: calc(100% + 28px); max-width: none; height: auto; margin: -10px -14px 16px; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 14px; }
 .feat h3 { font-size: 18.5px; margin-bottom: 6px; }
 .feat p { color: var(--muted); margin: 0; font-size: 15.5px; }
 

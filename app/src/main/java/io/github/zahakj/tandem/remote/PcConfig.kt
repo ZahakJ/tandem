@@ -83,7 +83,7 @@ object PcStore {
     /** [config] if something has read it already: never reads the file or asks the keystore, so it may be asked while drawing. */
     val known: PcConfig? get() = changed ?: kept
 
-    fun init(ctx: Context) { if (dir == null) initIn(ctx.applicationContext.noBackupFilesDir) }
+    @Synchronized fun init(ctx: Context) { if (dir == null) initIn(ctx.applicationContext.noBackupFilesDir) }
 
     internal fun initIn(d: File) {
         dir = d
@@ -100,6 +100,7 @@ object PcStore {
     }
 
     fun update(change: (PcConfig) -> PcConfig) {
+        io.github.zahakj.tandem.data.Stores.app?.let(::init)
         val next = synchronized(this) { change(config).also { changed = it } }
         val d = dir ?: return
         writer.execute {

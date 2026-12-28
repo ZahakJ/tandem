@@ -47,7 +47,6 @@
     <string name="play_clip_recording">正在录制片段</string>
     <string name="play_launch_bottom">下屏 ↓</string>
     <string name="play_problem_get">获取 %1$s</string>
-    <string name="play_problem_no_store">打不开 %1$s 的商店页面</string>
     <string name="play_problem_systems">平台</string>
     <string name="play_problem_pick_other">换个模拟器</string>
     <string name="play_problem_update">更新 %1$s</string>
@@ -59,7 +58,7 @@
     <string name="play_problem_not_installed">%1$s 还没安装</string>
     <string name="play_problem_not_installed_text">我用 %1$s 来玩 %2$s 游戏。先获取它，打开一次完成设置，然后在 %3$s 上再按一次 A。</string>
     <string name="play_problem_core_missing">RetroArch 的 %1$s 核心还没安装</string>
-    <string name="play_problem_core_missing_text">我用 RetroArch 的 %1$s 核心来玩 %2$s 游戏。RetroArch 已经装好了，但这个核心还没下载。去那里下载，然后在 %3$s 上再按一次 A。</string>
+    <string name="play_problem_core_missing_text">1. 打开 RetroArch，选择“加载核心”。\n2. 选择“下载核心”。\n3. 选择名称里有 %1$s 的那个。\n4. 回到这里，在 %2$s 上再按一次 A。</string>
     <string name="play_problem_open_retroarch">打开 RetroArch</string>
     <string name="play_problem_no_emulator">%1$s 还没有模拟器</string>
     <string name="play_problem_no_emulator_text">在 ROMs/tandem/platforms.json 里添加一个，或者把 Cocoon 的平台文件放进 ROMs/platforms。</string>

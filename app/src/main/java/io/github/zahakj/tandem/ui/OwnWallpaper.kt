@@ -166,13 +166,13 @@ internal fun MovingPicture(file: File, paused: Boolean, modifier: Modifier = Mod
     val d = moving ?: return
     val run = !paused && rememberIsVisible()
     // Tandem hidden or the handheld asleep: it stands still at once, and goes on with the screen (WhileShown).
-    WhileShown(d, run, at = androidx.lifecycle.Lifecycle.State.STARTED) { if (run && !d.isRunning) d.start(); { d.stop() } }
+    WhileShown(d, run, at = androidx.lifecycle.Lifecycle.State.STARTED) { if (run) MovingPictures.play(d); { MovingPictures.rest(d) } }
     AndroidView(
         factory = { c -> ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageDrawable(d) } },
         modifier = modifier,
         update = { v ->
             v.place(d, frame)
-            if (run) { if (!d.isRunning) d.start() } else if (d.isRunning) d.stop()
+            if (run) MovingPictures.play(d) else MovingPictures.rest(d)
         },
     )
 }

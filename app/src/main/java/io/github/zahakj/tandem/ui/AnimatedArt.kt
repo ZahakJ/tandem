@@ -182,9 +182,9 @@ fun AnimatedTileArt(file: File, color: Color, size: Dp) {
             override fun scheduleDrawable(who: Drawable, what: Runnable, `when`: Long) {}
             override fun unscheduleDrawable(who: Drawable, what: Runnable) {}
         }
-        onDispose { anim?.stop(); anim?.callback = null }
+        onDispose { anim?.let(MovingPictures::rest); anim?.callback = null }
     }
-    WhileShown(anim, play) { if (play) anim?.start(); { anim?.stop() } }
+    WhileShown(anim, play) { if (play) anim?.let(MovingPictures::play); { anim?.let(MovingPictures::rest) } }
     Canvas(Modifier.fillMaxSize()) {
         @Suppress("UNUSED_VARIABLE") val tick = frame.intValue
         val iw = d.intrinsicWidth.coerceAtLeast(1).toFloat()

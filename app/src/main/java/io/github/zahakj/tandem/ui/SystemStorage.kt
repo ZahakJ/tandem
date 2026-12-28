@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -281,13 +283,16 @@ object StoragePage {
                 val pc = report?.systems?.firstOrNull { storageRules?.ruleAt(it.rel) == StorageKind.Pc }?.rel
                 browse(pc ?: roms)
             }
-            StorageKind.Media -> browse("$roms/downloaded_media")
+            StorageKind.Media -> browse(mediaRel(roms))
             StorageKind.Emulators -> { stack.clear(); push(StorageView.Caches(false)) }
             StorageKind.Tandem -> clearTandemCache(ctx)
             StorageKind.Apps -> Panels.openApps()
             StorageKind.Other -> browse("")
         }
     }
+
+    /** The folder art is saved in, when it is on this storage; else the one in ROMs. */
+    internal fun mediaRel(roms: String): String = StorageProbe.rel(File(io.github.zahakj.tandem.data.ArtHome.shared().first(), "downloaded_media")) ?: "$roms/downloaded_media"
 
     fun clearTandemCache(ctx: Context) {
         Confirm.hold({ Tx.s(R.string.system_disk_tandem_clear_ask) }, { Tx.s(R.string.system_disk_tandem_clear_detail) }, { Tx.s(R.string.system_disk_tandem_clear) }) {
@@ -448,7 +453,8 @@ internal fun StorageTab() {
     val deleting = DeleteGame.request != null
     LaunchedEffect(deleting) { if (!deleting) StoragePage.version++ }
     Row(Modifier.fillMaxSize().padding(top = 4.dp)) {
-        StorageSide(Modifier.width(300.dp).fillMaxHeight())
+        // On a small screen the names in the list need the room more.
+        StorageSide(Modifier.width(if (oneNarrow) 232.dp else 300.dp).fillMaxHeight())
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) { StorageList() }
     }
@@ -528,7 +534,7 @@ private fun StorageOverview(r: StorageReport?) {
                     !r.privileged -> Tx.s(R.string.system_disk_without_shizuku)
                     else -> Tx.s(R.string.system_disk_measured, if (System.currentTimeMillis() - r.at < 60_000) Tx.s(R.string.library_app_just_now) else Dates.relative(r.at))
                 },
-                style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = linesOf(2), overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -631,12 +637,16 @@ private fun StorageCrumb(view: StorageView) {
             Spacer(Modifier.width(6.dp))
         }
         Text(crumb, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (view is StorageView.Folder) {
-            ButtonHint("X", StoragePage.sortLabel(StoragePage.sort), Palette.Sky)
-            Spacer(Modifier.width(12.dp))
-        }
-        ButtonHint("Y", Tx.s(R.string.system_disk_options), Palette.Peach)
+        // With one screen they are at the page's foot (SystemFoot).
+        if (!ScreenRoles.alone) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { StorageHints(view) }
     }
+}
+
+/** What X and Y do on the page. */
+@Composable
+internal fun StorageHints(view: StorageView) {
+    if (view is StorageView.Folder) ButtonHint("X", StoragePage.sortLabel(StoragePage.sort), Palette.Sky)
+    ButtonHint("Y", Tx.s(R.string.system_disk_options), Palette.Peach)
 }
 
 private fun places(ctx: Context, r: StorageReport?): List<StorageEntry> {
@@ -644,6 +654,7 @@ private fun places(ctx: Context, r: StorageReport?): List<StorageEntry> {
     val now = System.currentTimeMillis()
     val caches = r?.caches.orEmpty()
     val old = caches.filter { io.github.zahakj.tandem.CacheDir(it.path, it.bytes, it.modified).old(now) }
+    val media = StoragePage.mediaRel(roms)
     val extra = StorageProbe.libraryRoots().filter { !it.equals(roms, true) }
     return buildList {
         add(StorageEntry("place:storage", Tx.s(R.string.system_disk_internal), Tx.s(R.string.system_disk_place_storage), r?.used, Palette.Mint, Glyph.Drive, rel = "", isDir = true, open = { StoragePage.browse("") }))
@@ -666,8 +677,8 @@ private fun places(ctx: Context, r: StorageReport?): List<StorageEntry> {
         ))
         add(StorageEntry(
             "place:media", Tx.s(R.string.system_disk_kind_media), Tx.s(R.string.system_disk_place_media),
-            StoragePage.sizeOf("$roms/downloaded_media"), Palette.Peach, Glyph.Image, rel = "$roms/downloaded_media", isDir = true,
-            open = { StoragePage.browse("$roms/downloaded_media") },
+            StoragePage.sizeOf(media), Palette.Peach, Glyph.Image, rel = media, isDir = true,
+            open = { StoragePage.browse(media) },
         ))
         add(StorageEntry(
             StoragePage.TANDEM_CACHE, Tx.s(R.string.system_disk_tandem_cache), Tx.s(R.string.system_disk_place_tandem), null, Palette.Butter, Glyph.Refresh,
@@ -728,23 +739,27 @@ private fun cacheEntry(ctx: Context, c: CacheFolder): StorageEntry {
 
 @Composable
 private fun StorageRow(e: StorageEntry, share: Float, modifier: Modifier, onClick: () -> Unit) {
+    val narrow = oneNarrow
+    val tall = 54.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+    // Little room beside the size: the line under the name goes on a second one, and the row grows with it.
     FocusCard(
-        modifier.fillMaxWidth().height(54.dp), glow = e.color, shape = RoundedCornerShape(16.dp), entry = true,
+        modifier.fillMaxWidth().then(if (narrow) Modifier.heightIn(min = tall) else Modifier.height(tall)), glow = e.color, shape = RoundedCornerShape(16.dp), entry = true,
         onFocus = { StoragePage.onEntry(e); Selection.current = Selected.Home },
         onLongPress = { StoragePage.focused = e; StoragePage.openMenu(e) },
         onClick = onClick,
     ) {
-        Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 9.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.then(if (narrow) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).padding(start = rowIconInset, end = 9.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             val g = e.game
             if (g != null) Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
             else GlyphChip(e.glyph, e.color, 40.dp)
             Column(Modifier.weight(1f).padding(start = 11.dp, end = 8.dp)) {
-                Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!e.detail.isNullOrBlank()) Text(e.detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OneLine(e.title, MaterialTheme.typography.titleSmall)
+                if (!e.detail.isNullOrBlank()) Text(e.detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = if (narrow) 2 else 1, overflow = TextOverflow.Ellipsis)
             }
-            Column(Modifier.width(78.dp), horizontalAlignment = Alignment.End) {
+            // The bar only where it takes no room from the name.
+            Column(if (narrow) Modifier else Modifier.width(78.dp), horizontalAlignment = Alignment.End) {
                 Text(e.bytes?.let { size(it) } ?: "…", style = MaterialTheme.typography.titleSmall, color = if (e.bytes == null) Palette.Muted else Palette.Text, maxLines = 1)
-                if (e.bytes != null) {
+                if (e.bytes != null && !narrow) {
                     Spacer(Modifier.height(4.dp))
                     Canvas(Modifier.fillMaxWidth().height(5.dp).mirroredInRtl()) {
                         val rr = CornerRadius(size.height / 2)
@@ -825,7 +840,7 @@ internal fun StorageMenu() {
 internal fun StorageBottom() {
     val r = StoragePage.report
     val e = rememberSettled(StoragePage.focused) { it.key }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().then(if (r == null) Modifier else Modifier.wholeInItsRoom())) {
         if (r == null) {
             SlowNote(Tx.s(R.string.system_disk_looking), Tx.s(R.string.system_disk_looking_detail), mood = 1, modifier = Modifier.fillMaxWidth().weight(1f))
             return@Column

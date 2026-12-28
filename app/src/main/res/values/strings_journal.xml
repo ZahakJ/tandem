@@ -1,21 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Journal: a day a page, the month as a calendar, the games and the notes. -->
-    <string name="journal_view_days">Days</string>
-    <string name="journal_view_notes">Notes</string>
+    <!-- Journal: the month as a calendar, the day's sessions and notes. -->
+    <!-- A day or a month without play. -->
     <string name="journal_day_none">Nothing played.</string>
+    <!-- After the day's line, in the layout with the day large. -->
     <string name="journal_day_longest">Your longest day this week.</string>
-    <string name="journal_none_notes">No notes yet.</string>
-    <string name="journal_game_total">%1$s in all.</string>
+    <!-- The whole Journal, before anything was played. -->
+    <string name="journal_empty">Games you play show here.</string>
+    <!-- Over the cover of the game played most in the month. -->
+    <string name="journal_most_played">Most played</string>
+    <!-- A row under a day that has no note yet. -->
+    <string name="journal_note_add">Add a note</string>
+    <!-- A picture taken that day, under it. -->
     <string name="journal_picture">Picture</string>
     <string name="journal_trail_more">+%1$d</string>
+    <!-- A on a session whose game was deleted. -->
+    <string name="journal_game_gone">This game is no longer in your library.</string>
+    <!-- Button hints, one word each where the language allows. The D-pad moves over the days. -->
     <string name="journal_hint_day">Day</string>
+    <!-- L1 and R1 change the month. -->
+    <string name="journal_hint_month">Month</string>
+    <!-- A: into the day, or into a row of Stats, or the menu of a game played that day. -->
     <string name="journal_hint_open">Open</string>
+    <!-- The Y menu. -->
     <string name="journal_more_edit">Edit this session</string>
-    <string name="journal_more_help">The session, its game and your whole history.</string>
+    <!-- Shows the days of this game alone; the next one shows every game again. -->
+    <string name="journal_more_only">Only this game</string>
+    <string name="journal_more_every">All games</string>
+    <!-- Under a date: how long, and how many games. "1 h 20 min · 3 games". -->
     <plurals name="journal_day_line">
-        <item quantity="one">%1$s, %2$d game.</item>
-        <item quantity="other">%1$s, %2$d games.</item>
+        <item quantity="one">%1$s · %2$d game</item>
+        <item quantity="other">%1$s · %2$d games</item>
     </plurals>
-    <string name="journal_logged_of">%1$s in sessions · %2$s in all</string>
+    <!-- Under the month's time: how many of its days had play. -->
+    <plurals name="journal_days_played">
+        <item quantity="one">%1$d day played</item>
+        <item quantity="other">%1$d days played</item>
+    </plurals>
+    <!-- On a day's card. -->
+    <plurals name="journal_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
 </resources>

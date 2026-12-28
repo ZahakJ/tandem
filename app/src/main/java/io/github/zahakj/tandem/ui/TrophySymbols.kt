@@ -158,57 +158,6 @@ private class Stamp(val d: DrawScope, val o: Offset, val s: Float, val ink: Colo
 /** The symbol of the trophy with this [id] in a square of side [side] at [at]; a cup for anything that is not Tandem's. */
 internal fun DrawScope.trophySymbol(id: String, ink: Color, at: Offset, side: Float) = Stamp(this, at, side, ink).draw(id)
 
-/** Which symbol a feat has: its own for a trophy of Tandem's, the cup for a finished game or an achievement without a badge. */
-internal fun Feat.symbol(): String = if (key.startsWith("t:")) key.substring(2) else "cup"
-
-private val Disc = Color(0xFF2C2A38)
-
-/**
- * A medal. Still to earn: a ring that is as full as the trophy is near, around its symbol in its metal. Earned: solid
- * metal. An achievement shows its own badge. [bright]: the big one on the page, whose symbol is lit.
- */
-@Composable
-internal fun Medal(f: Feat, size: Dp, ring: Dp, modifier: Modifier = Modifier, bright: Boolean = false) {
-    val (light, shade) = TrophyText.metal(f)
-    val earned = f.earned
-    val progress = f.progress
-    val symbol = if (f.badge.isBlank()) f.symbol() else null
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val sw = ring.toPx()
-            val r = this.size.minDimension / 2
-            val side = r * 2 * (if (earned) 0.56f else 0.5f)
-            val at = Offset(center.x - side / 2, center.y - side / 2)
-            if (earned) {
-                drawCircle(Brush.linearGradient(listOf(lerp(light, Color.White, 0.4f), light, shade), Offset.Zero, Offset(this.size.width, this.size.height)), r)
-                drawCircle(lerp(light, Color.White, 0.6f).copy(alpha = 0.85f), r - sw * 0.9f, style = Stroke(sw * 0.3f))
-                if (symbol != null) {
-                    if (bright) trophySymbol(symbol, shade.copy(alpha = 0.55f), at + Offset(side * 0.025f, side * 0.04f), side)
-                    trophySymbol(symbol, if (bright) lerp(light, Color.White, 0.82f) else lerp(shade, Color.Black, 0.3f), at, side)
-                }
-            } else {
-                val edge = Offset(sw / 2, sw / 2)
-                val room = Size(this.size.width - sw, this.size.height - sw)
-                drawCircle(Disc.copy(alpha = 0.94f), r - sw / 2)
-                drawArc(light.copy(alpha = 0.22f), 0f, 360f, false, edge, room, style = Stroke(sw))
-                if (progress > 0f) drawArc(light, -90f, 360f * progress, false, edge, room, style = Stroke(sw, cap = StrokeCap.Round))
-                if (symbol != null) trophySymbol(symbol, if (bright) lerp(light, Color.White, 0.25f) else light, at, side)
-            }
-        }
-        if (symbol == null) AsyncImage(f.badge, null, Modifier.size(size * (if (earned) 0.8f else 0.7f)).clip(CircleShape), contentScale = ContentScale.Crop, alpha = if (earned) 1f else 0.7f)
-    }
-}
-
-/** A place on the shelf nothing stands on yet: a dashed ring in a metal. */
-@Composable
-internal fun MedalPlace(metal: Color, size: Dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(size)) {
-        val sw = this.size.minDimension * 0.055f
-        drawCircle(metal.copy(alpha = 0.1f), this.size.minDimension / 2 - sw)
-        drawCircle(metal.copy(alpha = 0.7f), this.size.minDimension / 2 - sw, style = Stroke(sw, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(sw * 1.6f, sw * 2.2f))))
-    }
-}
-
 /** Where the medal stands on the page, as a bias from the middle; the light is centred on the same spot. */
 internal const val MEDAL_BIAS_X = 0.6f
 internal const val MEDAL_BIAS_Y = -0.42f

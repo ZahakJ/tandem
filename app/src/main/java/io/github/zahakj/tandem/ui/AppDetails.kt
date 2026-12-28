@@ -296,7 +296,7 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
             }
             if (pills.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    pills.forEach { (text, color) -> Pill(text, lerp(color, Palette.Text, if (dark) 0.15f else 0.35f), Modifier.background(Palette.NightDeep.copy(alpha = 0.35f), RoundedCornerShape(50))) }
+                    pills.forEach { (text, color) -> Pill(text, lerp(color, Palette.Text, if (dark) 0.15f else 0.35f), Modifier.background(Palette.NightDeep.copy(alpha = 0.35f), MarkShape)) }
                 }
             }
             val facts = buildList {
@@ -327,7 +327,7 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
             if (drawer) apps?.first?.takeIf { it.isNotEmpty() }?.let { AppPeek(it) }
         }
         if (chrome) {
-            HintBar(Modifier.align(Alignment.BottomEnd).padding(14.dp).awayUnderMenus()) { AppHints(pkg) }
+            HintBar(Modifier.align(Alignment.BottomCenter).padding(16.dp).awayUnderMenus()) { AppHints(pkg) }
         }
     }
 }
@@ -358,9 +358,9 @@ fun StickSearchHint() {
 
 /**
  * Whether the other screen's hints say X swaps the screens: when it does, except on the icon grid's home, whose
- * corner already shows it (once is enough).
+ * corner already shows it (once is enough; as one row it leaves that to these hints).
  */
-fun xSwapHint(): Boolean = ScreenRoles.xSwaps() && !(IconGrid.enabled && Nav.route == Route.Home && FolderPopup.route == null)
+fun xSwapHint(): Boolean = ScreenRoles.xSwaps() && !(IconGrid.enabled && Nav.route == Route.Home && FolderPopup.route == null && !rowHintsBelow())
 
 /**
  * The backdrop: the icon's artwork stretched over the whole screen and blurred into soft colour, on the theme's

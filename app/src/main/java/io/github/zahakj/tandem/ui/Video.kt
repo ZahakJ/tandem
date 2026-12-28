@@ -95,7 +95,7 @@ fun LoopingVideo(
     file: File, modifier: Modifier = Modifier, paused: Boolean = false, surface: Boolean = false, onReady: (Boolean) -> Unit = {},
     cover: Boolean = true, onSurface: (SurfaceView, Boolean) -> Unit = { _, _ -> },
 ) {
-    if (!rememberIsVisible()) return
+    if (!rememberIsVisible() || io.github.zahakj.tandem.data.CardLeaving.has(file)) return
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     // A player kept from a moment ago (a quick trip out of Tandem) carries on where it was, with no fade.
@@ -411,7 +411,7 @@ fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alp
  */
 @Composable
 fun ClipVideo(file: File, modifier: Modifier = Modifier, volume: Float = 1f) {
-    if (!rememberIsVisible()) return
+    if (!rememberIsVisible() || io.github.zahakj.tandem.data.CardLeaving.has(file)) return
     val ctx = LocalContext.current
     val player = remember(file) {
         ExoPlayer.Builder(ctx).build().apply {

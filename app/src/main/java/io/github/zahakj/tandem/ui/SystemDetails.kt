@@ -63,7 +63,7 @@ fun SystemHeroDetails(platform: Platform, games: List<Game>, played: Long, hints
             Text(Tx.p(R.plurals.library_games, games.size), style = MaterialTheme.typography.titleMedium, color = color, textAlign = TextAlign.Center, maxLines = 1)
             if (played >= 60) Text(Tx.s(R.string.library_system_played_in, formatPlayLong(played)), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1)
             Spacer(Modifier.height(14.dp))
-            HintBar(Modifier.align(Alignment.End).awayUnderMenus()) { hints() }
+            HintBar(Modifier.awayUnderMenus()) { hints() }
         }
     }
     return true

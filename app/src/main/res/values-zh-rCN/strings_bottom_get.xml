@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looking at what somebody shared for the bottom screen (BottomShareScreens.kt). Short: a label, at most one short sentence. -->
+<resources>
+    <string name="bottom_get_more">获取更多</string>
+    <string name="bottom_get_inside">里面有什么</string>
+    <string name="bottom_get_checked">已检查。选择之前什么都不会变。</string>
+    <string name="bottom_get_stays">你的方案仍在“我的方案”里，可以撤销。</string>
+    <string name="bottom_get_undo">可以撤销。</string>
+    <plurals name="bottom_get_own">
+        <item quantity="other">自带%1$d个组件</item>
+    </plurals>
+    <plurals name="bottom_get_lost_piece">
+        <item quantity="other">%1$d 个组件未放入</item>
+    </plurals>
+    <string name="bottom_get_lost_part">有些部分未放入</string>
+    <string name="bottom_get_newer">由更新版本的 Tandem 制作</string>
+    <string name="bottom_get_update">更新 Tandem 即可获得全部</string>
+    <string name="bottom_get_use">使用</string>
+    <string name="bottom_get_use_all">全部</string>
+    <string name="bottom_get_use_piece">放到你的页面</string>
+    <string name="bottom_get_look">只要外观</string>
+    <string name="bottom_get_look_detail">保留我的组件</string>
+    <string name="bottom_get_keep">保存</string>
+    <string name="bottom_get_keep_detail">放进我的内容</string>
+    <string name="bottom_get_no">暂时不要</string>
+    <string name="bottom_get_no_detail">什么都不保存</string>
+    <string name="bottom_get_no_change">什么都不会变</string>
+    <string name="bottom_get_had">你已经有这个了</string>
+    <string name="bottom_get_on">已使用“%1$s”</string>
+    <string name="bottom_get_kept">“%1$s”已放进我的内容</string>
+    <string name="bottom_get_full">已放进我的内容。没有页面放得下。</string>
+    <string name="bottom_get_no_backup">无法创建备份，什么都没有改变。</string>
+    <string name="bottom_get_one">只在第二块屏幕上显示</string>
+    <string name="bottom_get_colours">使用配色</string>
+    <string name="bottom_get_colours_detail">用在主页</string>
+    <string name="bottom_get_colours_on">已使用“%1$s”的配色</string>
+</resources>

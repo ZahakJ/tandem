@@ -126,7 +126,7 @@ object Net {
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * Writes pictures and clips to ROMs/downloaded_media/<system>/<kind dir>/, scaled down first so the library stays
+ * Writes pictures and clips to <place>/downloaded_media/<system>/<kind dir>/ ([ArtHome]), scaled down first so the library stays
  * light: a download as <file stem>.<ext>, which other frontends read too, a picture the player chose under a name of
  * Tandem's own ([ArtNames]). Remembers every download as it wrote it ([DownloadList]), so "Clear downloaded media"
  * only ever removes those (never art from Cocoon, ES-DE or the user).
@@ -141,8 +141,14 @@ object Media {
         manifest = File(ctx.filesDir, "downloaded-media.txt").also { if (downloads == null) downloads = DownloadList(it) }
     }
 
-    fun dirFor(game: Game, kind: MediaKind): File =
-        File(Library.romsDir, "downloaded_media/${game.platform.artIds.firstOrNull() ?: game.platform.id}/${kind.dir}")
+    fun dirFor(game: Game, kind: MediaKind): File = dirIn(ArtHome.baseOf(game), game, kind)
+
+    private fun dirIn(base: File, game: Game, kind: MediaKind) =
+        File(base, "${ArtHome.FOLDER}/${game.platform.artIds.firstOrNull() ?: game.platform.id}/${kind.dir}")
+
+    /** [dirFor], then the same folder in the other places [game]'s art may be. */
+    private fun dirsOf(game: Game, kind: MediaKind): List<File> =
+        (listOf(dirFor(game, kind)) + ArtHome.basesOf(game).map { dirIn(it, game, kind) }).distinct()
 
     /**
      * [game]'s cover when a scrape may put one of another shape in its place: one Tandem downloaded itself, not locked.
@@ -174,7 +180,7 @@ object Media {
 
     /** Whether one of the art folders [names] has a picture of [game]. */
     private fun inFolders(game: Game, names: List<String>): Boolean = game.platform.artIds.any { id ->
-        names.any { d -> game.stem.lowercase() in dirListing(File(Library.romsDir, "downloaded_media/$id/$d")) }
+        names.any { d -> ArtHome.basesOf(game).any { game.stem.lowercase() in dirListing(File(it, "${ArtHome.FOLDER}/$id/$d")) } }
     }
 
     /**
@@ -199,7 +205,8 @@ object Media {
 
     /** True when [game] already has this kind of media, from any frontend. */
     fun has(game: Game, kind: MediaKind): Boolean {
-        kind.get(game.meta)?.let { if (File(it).isFile) return true }
+        // One on a card that is out comes back with it.
+        kind.get(game.meta)?.let { if (!ArtHome.gone(it)) return true }
         val names = when (kind) {
             MediaKind.Box -> listOf("icon", "covers", "box2dfront", "boxart")
             MediaKind.Hero -> listOf("hero", "fanart")
@@ -211,8 +218,8 @@ object Media {
             MediaKind.Spine -> listOf("box2dside")
         }
         val stem = game.stem
-        for (id in game.platform.artIds) for (d in names) {
-            val dir = File(Library.romsDir, "downloaded_media/$id/$d")
+        for (base in ArtHome.basesOf(game)) for (id in game.platform.artIds) for (d in names) {
+            val dir = File(base, "${ArtHome.FOLDER}/$id/$d")
             if (dirListing(dir).any { it == stem.lowercase() }) return true
         }
         val theirs = when (kind) {
@@ -260,7 +267,7 @@ object Media {
     /**
      * Saves downloaded [data] for [game]. Pictures are decoded, scaled to the kind's size and re-encoded
      * (JPEG, or PNG when they have transparency); videos are saved as they are. Returns the file, or null when
-     * the data isn't a usable picture or clip.
+     * the data isn't a usable picture or clip, or its place is on a card that is out ([ArtHome.away]).
      */
     fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null): File? {
         val (bytes, ext) = encoded(game, kind, data) ?: return null
@@ -282,8 +289,8 @@ object Media {
         val before = Store.get(game.key)
         val back = removeOwn(game, kind, stays = true)
         val now = Store.get(game.key)
-        val dir = dirFor(game, kind)
-        val stuck = listOfNotNull(now.topArt, now.bottomArt).map(::File).any { f -> f.parentFile == dir && f.isFile && ownNames(game).any { it.equals(f.nameWithoutExtension, ignoreCase = true) } }
+        val dirs = dirsOf(game, kind)
+        val stuck = listOfNotNull(now.topArt, now.bottomArt).map(::File).any { f -> dirs.any { d -> f.parentFile?.let { ArtHome.same(it, d) } == true } && f.isFile && ownNames(game).any { it.equals(f.nameWithoutExtension, ignoreCase = true) } }
         val file = (if (stuck) null else runCatching { place(game, kind, ext, chosen = true) { it.writeBytes(bytes) } }.getOrNull())
             ?: run { back(); return null }
         noteSource(file, source)
@@ -337,20 +344,41 @@ object Media {
      * picture) is never replaced or deleted. Clips always go under the plain name first.
      */
     private fun place(game: Game, kind: MediaKind, ext: String, chosen: Boolean = false, write: (File) -> Unit): File? {
+        // Never anywhere else while the card is out: what is saved would be in two places.
+        if (ArtHome.away(game)) return null
         val dir = dirFor(game, kind).apply { mkdirs() }
         val m = Store.get(game.key)
         val own = chosen && kind != MediaKind.Video
         // A scrape doesn't replace a picture this game has pinned to a screen either.
-        val kept = picks.ofOthers(game.key, game.stem, Store.meta) + if (own) emptyList() else listOfNotNull(m.topArt, m.bottomArt)
-        val target = ArtPlace(dir, game.stem, ownNames(game), kept, downloads)
-            .save(ext, own, locked = !chosen && kind.field in m.lockedFields, picks = picks.of(game.key, m, kind, Store.meta.keys), write = write) ?: return null
+        val keep = picks.ofOthers(game.key, game.stem, Store.meta) + if (own) emptyList() else listOfNotNull(m.topArt, m.bottomArt)
+        val locked = !chosen && kind.field in m.lockedFields
+        val mine = picks.of(game.key, m, kind, Store.meta.keys)
+        val kept = ArtPaths.of(keep)
+        val chosenOnes = ArtPaths.of(mine)
+        // The player's choice is in another place, where it was made.
+        if (locked && mine.any { File(it).let { f -> f.parentFile?.let { d -> ArtHome.same(d, dir) } != true && !ArtHome.gone(it) } }) return null
+        val target = ArtPlace(dir, game.stem, ownNames(game), keep, downloads)
+            .save(ext, own, locked = locked, picks = mine, write = write) ?: return null
         changed(target, game)
+        ArtHome.moved.remove(target.path)
+        // What this one takes the place of, in another place: Tandem's older download, or the player's last choice ([choose] kept a copy).
+        val names = ownNames(game)
+        // One folder by two names is one place: what is there is the picture just saved.
+        for (d in dirsOf(game, kind)) if (d != dir && ArtHome.same(d, dir) == false) for (f in d.listFiles().orEmpty()) {
+            val old = if (own) names.any { it.equals(f.nameWithoutExtension, ignoreCase = true) } else f.nameWithoutExtension == game.stem && f !in chosenOnes && downloads?.holds(f) == true
+            if (old && f !in kept && (own || !shared(game)) && f.delete()) { downloads?.drop(f.path); changed(f, game) }
+        }
         return target
+    }
+
+    /** True when another game, in another folder say, has the same file name, and so the same plain art. */
+    private fun shared(game: Game): Boolean = io.github.zahakj.tandem.Libraries.games.any { o ->
+        o.key != game.key && o.stem.equals(game.stem, ignoreCase = true) && o.platform.artIds.any { it in game.platform.artIds }
     }
 
     /** The pictures the player chose. */
     internal val picks by lazy {
-        ArtPicks(File(Library.romsDir, "downloaded_media")) { id ->
+        ArtPicks(ArtHome::media) { id ->
             io.github.zahakj.tandem.Libraries.byId(id)?.platform?.let { listOf(it.artIds.firstOrNull() ?: it.id) }
         }
     }
@@ -375,8 +403,8 @@ object Media {
 
     /** [game]'s saved [kind] in its folder, with one of [exts]: its own, else the shared one. Reads the disk. */
     fun saved(game: Game, kind: MediaKind, exts: List<String> = listOf("jpg", "png")): File? {
-        val dir = dirFor(game, kind)
-        for (name in ownNames(game) + game.stem) for (e in exts) File(dir, "$name.$e").let { if (it.isFile) return it }
+        val names = ownNames(game) + game.stem
+        for (dir in dirsOf(game, kind)) for (name in names) for (e in exts) File(dir, "$name.$e").let { if (it.isFile) return it }
         return null
     }
 
@@ -387,20 +415,21 @@ object Media {
      */
     fun removeOwn(game: Game, kind: MediaKind, stays: Boolean = false): () -> Unit {
         val m = Store.get(game.key)
-        val dir = dirFor(game, kind)
         val names = ownNames(game)
-        val kept = picks.ofOthers(game.key, game.stem, Store.meta)
-        val all = dir.listFiles().orEmpty()
+        val kept = ArtPaths.of(picks.ofOthers(game.key, game.stem, Store.meta))
+        val shown = ArtPaths.of(listOf(kind.get(m)))
+        val pinned = ArtPaths.of(listOf(m.topArt, m.bottomArt))
+        val all = dirsOf(game, kind).flatMap { it.listFiles().orEmpty().toList() }
         // Set aside by a Tandem that was closed before it could delete them.
         all.filter { it.name.endsWith(REMOVED) && it.path !in aside }.forEach { it.delete() }
         val files = all.filter { f ->
-            !f.name.startsWith(".") && f.path !in kept && ArtNames.isOwn(f.name) &&
-                (f.path == kind.get(m) || names.any { it.equals(f.nameWithoutExtension, ignoreCase = true) })
+            !f.name.startsWith(".") && f !in kept && ArtNames.isOwn(f.name) &&
+                (f in shown || names.any { it.equals(f.nameWithoutExtension, ignoreCase = true) })
         }
         val moved = files.mapNotNull { f ->
             // Without the copy the picture stays where it is: a pin is never lost.
-            if ((f.path == m.topArt || f.path == m.bottomArt) && !keepPinned(game, f)) return@mapNotNull null
-            val to = File(dir, ".${f.name}$REMOVED")
+            if (f in pinned && !keepPinned(game, f)) return@mapNotNull null
+            val to = File(f.parentFile, ".${f.name}$REMOVED")
             aside += to.path
             if (stays && runCatching { f.copyTo(to, overwrite = true) }.isSuccess) f to to
             else if (!stays && f.renameTo(to)) { moved(f, game); f to to } else { aside -= to.path; null }
@@ -425,7 +454,10 @@ object Media {
         if (runCatching { f.copyTo(copy) }.isFailure) { copy.delete(); return false }
         noteSource(copy, sourceOf(f.path))
         Store.update(game.key) { m ->
-            ScreenArt.reframed(m, f.path, copy.path).copy(topArt = if (m.topArt == f.path) copy.path else m.topArt, bottomArt = if (m.bottomArt == f.path) copy.path else m.bottomArt)
+            // The pin may spell the folder another way.
+            val to = ArtPaths(mapOf(f.path to copy.path))
+            val framed = (listOfNotNull(m.topArt, m.bottomArt).filter { it in to } + f.path).distinct().fold(m) { a, p -> ScreenArt.reframed(a, p, copy.path) }
+            framed.copy(topArt = to[m.topArt] ?: m.topArt, bottomArt = to[m.bottomArt] ?: m.bottomArt)
         }
         return true
     }
@@ -438,8 +470,8 @@ object Media {
         val old = System.currentTimeMillis() - ASIDE_MS
         val kept = dir.listFiles().orEmpty().filter { it.isFile && ScreenArt.keptFrom(it) != null && it.lastModified() < old }
         if (kept.isEmpty()) return
-        val used = Store.meta.values.flatMapTo(HashSet()) { m -> listOfNotNull(m.topArt, m.bottomArt) + MediaKind.entries.mapNotNull { it.get(m) } }
-        for (f in kept) if (f.path !in used) f.delete()
+        val used = ArtPaths.of(Store.meta.values.flatMapTo(HashSet()) { m -> listOfNotNull(m.topArt, m.bottomArt) + MediaKind.entries.mapNotNull { it.get(m) } })
+        for (f in kept) if (f !in used) f.delete()
     }
 
     /** Saves a picture from [source] that the player chose for one screen of [game]: kept there, its hero stays as it is. Null when it isn't a picture. */
@@ -637,7 +669,15 @@ object Media {
 
     /** Deletes Tandem's downloads, except files in [keep] and those changed since. Returns (files deleted, bytes freed). */
     fun clear(keep: Set<String>): Pair<Int, Long> =
-        (downloads?.clear(keep) ?: (0 to 0L)).also { synchronized(listings) { listings.clear() } }
+        (downloads?.clear(keep) ?: (0 to 0L)).also { forgetFolders() }
+
+    /** The list itself, for moving what is on it ([ArtMove]). */
+    internal val list: DownloadList? get() = downloads
+
+    /** Where Tandem's own settings are. */
+    internal fun filesDir(): File? = manifest?.parentFile
+
+    internal fun forgetFolders() = synchronized(listings) { listings.clear() }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -778,10 +818,10 @@ fun Game.searchTitles(found: String? = null): List<String> =
  * The LaunchBox query for [g] by [titles]: on its own platform (Nintendo Switch 2 for a Switch 2 game), with its
  * system's as the fallback when nothing matches there; only platforms [has] says the index holds.
  */
-fun lbQuery(g: Game, titles: List<String>, has: (String) -> Boolean = { true }): LbQuery? {
+internal fun lbQuery(g: Game, titles: List<String>, has: (String) -> Boolean = { true }, hack: HackName? = HackName.of(g)): LbQuery? {
     val all = ScrapeSystems.launchBoxAll(g.systemIds).filter(has)
     val arcade = ArcadeNames.of(g)
-    return all.firstOrNull()?.let { LbQuery(g.key, it, titles, all.drop(1), arcade?.parents.orEmpty(), numbers = arcade != null) }
+    return all.firstOrNull()?.let { LbQuery(g.key, it, titles, all.drop(1), arcade?.parents.orEmpty(), numbers = arcade != null, own = hack?.first.orEmpty(), later = hack?.later.orEmpty(), words = hack?.words.orEmpty()) }
 }
 
 fun ScrapeSystems.libretro(g: Game): String? = libretro(g.systemIds)
@@ -1058,8 +1098,7 @@ data class SsMedia(val type: String, val region: String, val url: String, val fo
 class SourceDown(message: String, /** It may answer again later by itself (a quota, a closed API), unlike a refused key. */ val passing: Boolean = false) : Exception(message)
 
 /** ScreenScraper API v2, with the user's own account and developer credentials. */
-class ScreenScraper(private val s: ScrapeSettings) {
-    private val base = "https://api.screenscraper.fr/api2"
+class ScreenScraper(private val s: ScrapeSettings, private val base: String = "https://api.screenscraper.fr/api2") {
 
     private fun auth(): String = buildString {
         append("devid=").append(Net.enc(s.ssDevId)).append("&devpassword=").append(Net.enc(s.ssDevPassword))
@@ -1076,7 +1115,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, titles: List<String> = game.searchTitles()): SsGame? {
+    internal fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, titles: List<String> = game.searchTitles(), hack: HackName? = null): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
         // A shortcut holding a title id (a PS4 game's "[ps4_title_id] CUSA04943") is matched by that id too.
         val serial = ScrapeSystems.serial(game)
@@ -1094,8 +1133,12 @@ class ScreenScraper(private val s: ScrapeSettings) {
             if (e.code == 404) null else throw e
         }
         // A name match can come back on another system (a new Star Fox found the 1993 SNES game): not this game.
-        val found = jeu?.takeIf { onSystem(it, system) } ?: byNames(titles, { search(it, system) }) ?: return null
-        return parse(found, langs, region)
+        val same = jeu?.takeIf { onSystem(it, system) }
+        fun usual() = same ?: byNames(titles, { search(it, system) })
+        // The file itself may be known, as the hack: then nothing else is asked.
+        val found = if (hack == null || (same != null && named(same).any(hack::fits))) usual()
+            else hack.seek({ j -> named(j).let { all -> all.firstOrNull(hack::fits) ?: all.firstOrNull() } }, { search(it, system) }, ::usual)
+        return parse(found ?: return null, langs, region)
     }
 
     /** A title search on one system (used by the setup screen's Test button). */
@@ -1111,11 +1154,12 @@ class ScreenScraper(private val s: ScrapeSettings) {
         } ?: return null
         for (i in 0 until list.length()) {
             val j = list.optJSONObject(i)?.takeIf { onSystem(it, system) } ?: continue
-            val names = j.optJSONArray("noms").objects().mapNotNull { it.optString("text").takeIf(String::isNotBlank) }
-            if (names.any { Match.similarity(it, title) >= 0.75f }) return j
+            if (named(j).any { Match.similarity(it, title) >= 0.75f }) return j
         }
         return null
     }
+
+    private fun named(jeu: JSONObject): List<String> = jeu.optJSONArray("noms").objects().mapNotNull { it.optString("text").takeIf(String::isNotBlank) }
 
     /** False when [jeu] is on a system Tandem knows other than [system]; one it doesn't know may be a newer sibling. */
     private fun onSystem(jeu: JSONObject, system: Int): Boolean {
@@ -1255,6 +1299,10 @@ class SteamGridDb(key: String, private val base: String = "https://www.steamgrid
 
     /** [find] by the first of [names] that is sure ([byNames]). */
     fun find(names: List<String>): Pair<Int, String>? = byNames(names, ::find) { n, (_, name) -> Match.similarity(name, n) }
+
+    /** The same, a [hack] by its own names first. */
+    internal fun find(names: List<String>, hack: HackName?): Pair<Int, String>? =
+        if (hack == null) find(names) else hack.seek({ it.second }, ::find) { find(names) }
 
     /** SteamGridDB's (id, name) for the closest title, when its name search finds a close match. */
     fun find(title: String): Pair<Int, String>? {

@@ -112,8 +112,11 @@ fun FilesScreen() {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ImagePick.cancel() } }
     ToolScaffold(app, if (picking) ImagePick.request?.title else if (free >= 0) freeText(free) else null, hints = {
         val pick = ImagePick.request
-        ButtonHint("A", if (picking && pick != null) Tx.s(R.string.apps_files_open_use, pick.what) else Tx.s(R.string.apps_files_open), Palette.Mint)
-        ButtonHint("Y", Tx.s(R.string.apps_files_delete), Palette.Peach)
+        // An empty folder has nothing to open or delete.
+        if (list == null || list.isNotEmpty()) {
+            ButtonHint("A", if (picking && pick != null) Tx.s(R.string.apps_files_open_use, pick.what) else Tx.s(R.string.apps_files_open), Palette.Mint)
+            ButtonHint("Y", Tx.s(R.string.apps_files_delete), Palette.Peach)
+        }
         ButtonHint("B", if (FilesState.stack.isEmpty()) Tx.s(R.string.common_back) else Tx.s(R.string.apps_files_up), Palette.Lavender)
     }) {
         Column(Modifier.fillMaxSize()) {

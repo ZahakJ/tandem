@@ -20,6 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,18 +133,36 @@ internal fun StatusReadout(modifier: Modifier = Modifier, shadow: Shadow? = null
     if (!statusWanted(battery, clock)) return
     val now by rememberMinute()
     val show = Store.settings.look.batteryShow.let { if (icon && it != BatteryShow.OFF) BatteryShow.ICON else it }
-    val charge = rememberCharge(battery && show != BatteryShow.OFF)
+    StatusRow(now, rememberCharge(battery && show != BatteryShow.OFF), show, clock, ink, shadow, modifier)
+}
+
+@Composable
+private fun StatusRow(now: java.util.Date, charge: Charge?, show: String, clock: Boolean, ink: Color, shadow: Shadow?, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         charge?.let { BatteryReadout(it, show, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), ink = ink, shadow = shadow) }
         if (clock) Clock.format(now)?.let { Text(it, style = MaterialTheme.typography.titleLarge.copy(shadow = shadow), color = ink, maxLines = 1, softWrap = false) }
     }
 }
 
+/** The battery and the clock, whole in the room there is where the library has only this screen: a little smaller first, then the clock alone. */
+@Composable
+internal fun StatusThatFits(modifier: Modifier = Modifier, shadow: Shadow? = null, ink: Color = Palette.Text) {
+    if (!ScreenRoles.alone) return StatusReadout(modifier, shadow = shadow, ink = ink)
+    if (!statusWanted(battery = true, clock = true)) return
+    val d = LocalDensity.current
+    // Read once for the three of them.
+    val now by rememberMinute()
+    val show = Store.settings.look.batteryShow
+    val charge = rememberCharge(show != BatteryShow.OFF)
+    @Composable fun at(by: Float, battery: Boolean) = CompositionLocalProvider(LocalDensity provides Density(d.density * by, d.fontScale)) { StatusRow(now, charge.takeIf { battery }, show, true, ink, shadow) }
+    FirstThatFits(modifier, { at(1f, true) }, { at(0.8f, true) }, { at(0.8f, false) })
+}
+
 /** The first of [choices] that fits the width there is, whole; when none does, the last, in the room there is. */
 @Composable
 internal fun FirstThatFits(modifier: Modifier = Modifier, vararg choices: @Composable () -> Unit) {
     Layout(content = { for (c in choices) Box { c() } }, modifier = modifier) { all, c ->
-        val fits = (all.firstOrNull { it.maxIntrinsicWidth(c.maxHeight) <= c.maxWidth } ?: all.lastOrNull())?.measure(c.copy(minWidth = 0, minHeight = 0))
+        val fits = (all.dropLast(1).firstOrNull { it.maxIntrinsicWidth(c.maxHeight) <= c.maxWidth } ?: all.lastOrNull())?.measure(c.copy(minWidth = 0, minHeight = 0))
         layout((fits?.width ?: 0).coerceIn(c.minWidth, c.maxWidth), (fits?.height ?: 0).coerceIn(c.minHeight, c.maxHeight)) { fits?.placeRelative(0, 0) }
     }
 }

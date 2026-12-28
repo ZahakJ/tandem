@@ -13,7 +13,7 @@
         <item quantity="one">Get %1$d emulator · %2$s</item>
         <item quantity="other">Get %1$d emulators · %2$s</item>
     </plurals>
-    <!-- The same when they all come from the Play Store. -->
+    <!-- The same in a build of Tandem that downloads none itself. -->
     <plurals name="getemu_get_store">
         <item quantity="one">Get %1$d emulator</item>
         <item quantity="other">Get %1$d emulators</item>
@@ -23,41 +23,25 @@
     <!-- Before the small icons of systems without a good emulator for Android. -->
     <string name="getemu_none">No good emulator yet</string>
     <string name="getemu_files">Emulators may ask for files from your own console.</string>
-    <string name="getemu_heavy">May be too heavy</string>
-    <!-- %1$d GB of memory. -->
-    <string name="getemu_slow">Best with %1$d GB of RAM</string>
-    <string name="getemu_skip_one">Don\'t get one</string>
     <!-- The title over the choices for one system: "Nintendo DS". -->
     <string name="getemu_choose">An emulator for %1$s</string>
     <string name="getemu_suggested">Suggested</string>
-    <!-- Over small system icons, each opens its own choices. -->
-    <string name="getemu_other_for">Another one for</string>
     <!-- One line on what an emulator is good for. -->
-    <string name="getemu_why_most">Runs most games well</string>
-    <string name="getemu_why_one_app">One app for many systems</string>
-    <string name="getemu_why_two_screens">Made for two screens</string>
-    <string name="getemu_why_steady">Simple and steady</string>
-    <string name="getemu_why_early">Still early: some games won\'t run</string>
-    <string name="getemu_why_native">Turns each game into its own app</string>
     <string name="getemu_why_pc_stores">Your Steam, Epic and GOG games</string>
     <string name="getemu_why_pc_files">Runs Windows games you copied over</string>
     <!-- While the makers are asked what is newest. -->
     <string name="getemu_looking">Looking for the newest versions…</string>
     <!-- The title over the list to say yes to. -->
     <string name="getemu_list">Get these?</string>
+    <!-- The same for one. -->
+    <string name="getemu_list_one">Get this?</string>
     <string name="getemu_list_detail">Android asks you before it installs each one.</string>
     <!-- The button that says yes. %1$s: the size, "433 MB". -->
     <string name="getemu_download">Download · %1$s</string>
-    <!-- The same when nothing is downloaded: they open in the Play Store. -->
+    <!-- The same when nothing is downloaded: they open on their makers' websites. -->
     <string name="getemu_go">Go on</string>
-    <!-- Where an emulator comes from. -->
-    <string name="getemu_play">Play Store</string>
-    <!-- The same: the website of the people who make it. -->
+    <!-- Where an emulator comes from: the website of the people who make it. -->
     <string name="getemu_page">Its own website</string>
-    <!-- Obtainium is an app that keeps other apps updated. -->
-    <string name="getemu_use_obtainium">Use Obtainium</string>
-    <!-- Tandem downloads them itself again. -->
-    <string name="getemu_use_here">Download here</string>
     <!-- %1$s: a size, "1.2 GB". -->
     <string name="getemu_room">Make %1$s of room first</string>
     <string name="getemu_offline">There is no internet</string>
@@ -84,26 +68,28 @@
     <!-- Android's own question is on the screen. -->
     <string name="getemu_st_asking">Android is asking</string>
     <string name="getemu_st_done">Installed</string>
-    <string name="getemu_no_away">Its server doesn\'t answer</string>
-    <string name="getemu_no_gone">The file isn\'t there any more</string>
-    <string name="getemu_no_room">Not enough room</string>
-    <string name="getemu_no_damaged">The file came damaged</string>
+    <string name="getemu_no_away">Its server doesn\'t answer. Try again later.</string>
+    <string name="getemu_no_gone">The file isn\'t there any more. Try again later.</string>
+    <string name="getemu_no_room">Not enough room. Make some, then try again.</string>
+    <string name="getemu_no_damaged">The file came damaged. Try again.</string>
     <!-- The file carries another signature than its maker's, so it may be a fake. -->
-    <string name="getemu_no_key">Not signed by its maker</string>
-    <string name="getemu_no_other">It is a different app</string>
-    <string name="getemu_no_android">Needs a newer Android</string>
+    <string name="getemu_no_key">This file isn\'t its maker\'s. Pick another emulator in Systems.</string>
+    <string name="getemu_no_other">The file holds another app. Pick another emulator in Systems.</string>
+    <string name="getemu_no_android">Needs a newer Android. Pick another emulator in Systems.</string>
     <!-- The person said no to Android's question. -->
-    <string name="getemu_no_declined">Not installed</string>
-    <string name="getemu_no_refused">Android didn\'t install it</string>
+    <string name="getemu_no_declined">Not installed yet. Try again if you want it.</string>
+    <string name="getemu_no_refused">Android didn\'t install it. Try again.</string>
     <string name="getemu_allow">Android wants to know if Tandem may install apps</string>
     <!-- Opens Android's page for it. -->
     <string name="getemu_allow_yes">Allow</string>
-    <string name="getemu_open_play">Open the Play Store</string>
     <!-- Opens its maker's website. -->
     <string name="getemu_open_page">Open its website</string>
-    <string name="getemu_open_obtainium">Open Obtainium</string>
-    <!-- %1$s: names of RetroArch cores, "mGBA, Snes9x". RetroArch downloads them itself, in its own menu. -->
-    <string name="getemu_cores">In RetroArch, load these cores: %1$s</string>
+    <!-- %1$s: names of RetroArch cores, "mGBA, Snes9x". RetroArch downloads them itself; its two menu entries are named as RetroArch says them in this language. -->
+    <!-- Title and line over the steps below, once RetroArch is installed. -->
+    <string name="getemu_over_cores">One more step for RetroArch</string>
+    <string name="getemu_cores_why">It needs an add-on, called a core, for each system.</string>
+    <string name="getemu_cores">1. Open RetroArch and choose Load Core.\n2. Choose Download a Core.\n3. Choose each of these:\n%1$s</string>
+    <string name="getemu_cores_back">4. Come back here and play.</string>
     <!-- In Android's notification. -->
     <string name="getemu_note">Getting an emulator</string>
     <string name="getemu_all_here">Your emulators are ready to install</string>
@@ -114,12 +100,7 @@
     <!-- The button when a game has nothing to play it. -->
     <string name="getemu_problem">Get an emulator</string>
     <string name="getemu_problem_text">Get one, then press A on %1$s again.</string>
-    <!-- Of the emulators to get, how many open in the Play Store. -->
-    <plurals name="getemu_in_play">
-        <item quantity="one">%1$d opens in the Play Store</item>
-        <item quantity="other">%1$d open in the Play Store</item>
-    </plurals>
-    <!-- The same where there is no Play Store: on their makers' websites. -->
+    <!-- Of the emulators to get, how many open on their makers' websites. -->
     <plurals name="getemu_on_page">
         <item quantity="one">%1$d opens on its website</item>
         <item quantity="other">%1$d open on their websites</item>
@@ -129,4 +110,12 @@
         <item quantity="one">%1$d system needs one</item>
         <item quantity="other">%1$d systems need one</item>
     </plurals>
+    <!-- %1$s an emulator. -->
+    <string name="getemu_cant_open">Couldn\'t open %1$s</string>
+    <!-- An update was asked for, under the emulator's name. -->
+    <string name="getemu_current">You have the newest version.</string>
+    <!-- An installed emulator that Tandem can't update, because it was installed from somewhere else. -->
+    <string name="getemu_elsewhere">It was installed from somewhere else. Update it there.</string>
+    <!-- The emulator chosen for a game isn't installed, and Tandem can't get it. "Systems" is play_problem_systems. -->
+    <string name="getemu_pick_other">Pick another emulator in Systems.</string>
 </resources>

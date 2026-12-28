@@ -7,11 +7,13 @@ import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.PerfProfile
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.bottom.BottomStore
+import java.io.File
+import java.util.concurrent.Executors
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.io.File
-import java.util.concurrent.Executors
+import kotlinx.serialization.json.encodeToStream
 
 /** Everything Tandem knows about one game beyond its file. Art paths are absolute file paths. */
 @Serializable
@@ -134,6 +136,10 @@ data class Settings(
     val reduceMotion: Boolean = false,
     /** The first-run welcome (layout, Cocoon things, resume, Home screen) has been shown. */
     val welcomeDone: Boolean = false,
+    /** The step the first setup stands at (Setup.Step), where it goes on after Tandem was closed. Null once it was gone through; with [welcomeDone], it was put off. */
+    val setupAt: String? = null,
+    /** The emulators chosen in it so far, by system, for the same. */
+    val setupPicks: Map<String, String> = emptyMap(),
     /** "Import my Cocoon setup" ran once (by itself on the first start that found a Cocoon backup, or by hand). */
     val cocoonSetupDone: Boolean = false,
     /** Themes, layout, wallpapers, prompts and sound; see Look.kt. */
@@ -199,8 +205,11 @@ object Store {
     private val writer = Executors.newSingleThreadExecutor { r ->
         Thread({ runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }; r.run() }, "tandem-store")
     }
-    private lateinit var metaFile: File
-    private lateinit var settingsFile: File
+    /** Where it is kept; null until it has been read, and then nothing is written. */
+    @Volatile private var metaFile: File? = null
+    @Volatile private var settingsFile: File? = null
+    /** Changes asked for before that, with nothing to read from yet: made again on what is read. */
+    private val early = ArrayList<() -> Unit>()
 
     // Compose state, so any screen showing a game's details updates as soon as they change.
     var meta by mutableStateOf<Map<String, GameMeta>>(emptyMap())
@@ -218,20 +227,37 @@ object Store {
     fun init(ctx: Context) = initIn(ctx.filesDir)
 
     /** [init] with the files folder itself (tests). */
-    internal fun initIn(dir: File) {
-        if (::metaFile.isInitialized) return
-        metaFile = File(dir, "library.json")
-        settingsFile = File(dir, "settings.json")
-        reload()
+    @Synchronized internal fun initIn(dir: File) {
+        if (metaFile != null) return
+        val meta = File(dir, "library.json")
+        val settings = File(dir, "settings.json")
+        read(meta, settings)
+        // Only now: whoever finds a file here finds what was in it as well.
+        metaFile = meta
+        settingsFile = settings
+        BottomStore.init(dir)
+        early.toList().also { early.clear() }.forEach { it() }
+    }
+
+    /**
+     * Makes a change in memory, on what is kept: read first if nothing has. False: there is nowhere to read from yet, so
+     * it is not to be written, and [again] makes it once there is. Both in one step, so it is never made twice.
+     */
+    private fun made(again: () -> Unit, make: () -> Unit): Boolean {
+        Stores.app?.let(::init)
+        return synchronized(this) { make(); (metaFile != null).also { if (!it) early += again } }
     }
 
     /** Reads library.json and settings.json again (after a restore). Blocking. */
-    fun reload() {
-        if (!::metaFile.isInitialized) return
-        val m = SafeJson.read<Map<String, GameMeta>>(metaFile, json) { emptyMap() }
-        val (s, write) = readSettings(settingsFile)
+    fun reload() { read(metaFile ?: return, settingsFile ?: return) }
+
+    private fun read(metaFile: File, settingsFile: File) {
+        val loaded = SafeJson.load<Map<String, GameMeta>>(metaFile, json)
+        owed = !loaded.kept; held = false
+        val m = loaded.value ?: emptyMap()
+        val (s, back) = readSettings(settingsFile)
         synchronized(this) { meta = m; allSettings = s }
-        if (write) writer.execute { atomicWrite(settingsFile) { json.encodeToString(s) } }
+        if (back) writer.execute { atomicWrite(settingsFile) { write(it, s) } }
     }
 
     /**
@@ -287,28 +313,30 @@ object Store {
     fun get(key: String): GameMeta = meta[key] ?: NoMeta
 
     fun update(key: String, change: (GameMeta) -> GameMeta) {
-        synchronized(this) { meta = meta + (key to change(meta[key] ?: GameMeta())) }
-        saveMeta()
+        val may = made({ update(key, change) }) { meta = meta + (key to change(meta[key] ?: GameMeta())) }
+        if (may) saveMeta()
     }
 
     /** Forgets everything about one game (it was deleted). */
     fun remove(key: String) {
-        synchronized(this) { if (key !in meta) return; meta = meta - key }
-        saveMeta()
+        var had = false
+        val may = made({ remove(key) }) { had = key in meta; if (had) meta = meta - key }
+        if (may && had) saveMeta()
     }
 
     fun updateAll(changes: Map<String, (GameMeta) -> GameMeta>) {
         if (changes.isEmpty()) return
-        synchronized(this) { meta = meta.toMutableMap().also { m -> changes.forEach { (k, f) -> m[k] = f(m[k] ?: GameMeta()) } } }
-        saveMeta()
+        val may = made({ updateAll(changes) }) { meta = meta.toMutableMap().also { m -> changes.forEach { (k, f) -> m[k] = f(m[k] ?: GameMeta()) } } }
+        if (may) saveMeta()
     }
 
     fun updateSettings(change: (Settings) -> Settings) {
-        synchronized(this) { allSettings = change(allSettings) }
+        val may = made({ updateSettings(change) }) { allSettings = change(allSettings) }
         // A draft of the look (Draft.kt) keeps it in memory until it is committed.
-        if (Draft.on) return
+        if (Draft.on || !may) return
         val snapshot = allSettings
-        writer.execute { atomicWrite(settingsFile) { json.encodeToString(snapshot) } }
+        val file = settingsFile ?: return
+        writer.execute { atomicWrite(file) { write(it, snapshot) } }
     }
 
     /**
@@ -316,11 +344,17 @@ object Store {
      * [updateSettings] saves whatever is on screen; to drop the try, call this again with the old values.
      */
     fun previewSettings(change: (Settings) -> Settings) {
+        Stores.app?.let(::init)
         synchronized(this) { allSettings = change(allSettings) }
     }
 
     /** Waits for every write asked for so far (tests). */
     internal fun flush() { writer.submit {}.get() }
+
+    private val forget = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** The player took games or their history away: the save this asks for also deletes the copy [keepFuller] may have kept. */
+    internal fun forgetKept() { forget.set(true); if (metaFile != null) saveMeta() }
 
     private val metaQueued = java.util.concurrent.atomic.AtomicBoolean(false)
 
@@ -332,22 +366,60 @@ object Store {
         if (!metaQueued.compareAndSet(false, true)) return
         writer.execute {
             metaQueued.set(false)
-            atomicWrite(metaFile) { json.encodeToString(meta) }
+            val gone = forget.getAndSet(false)
+            metaFile?.let { file -> atomicWrite(file, keep = !gone) { write(it, meta) } }
         }
     }
 
+    /** library.json couldn't be read, and couldn't be copied either: the next save moves it aside, never over it. */
+    @Volatile private var owed = false
+
+    /** Even that failed: the library isn't being saved, and the player is told once (see LibraryHeld). */
+    var held by mutableStateOf(false)
+        private set
+
+    /** Said by whoever filled a file ([write]): [atomicWrite] takes nothing else, so text made and never written doesn't compile. */
+    internal class Filled(val file: File)
+
+    private fun write(file: File, settings: Settings): Filled { file.writeText(json.encodeToString(settings)); return Filled(file) }
+
     /**
-     * Writes [text] to [file] through a temporary file, so a half-written file never replaces a good one. A write that
+     * The details of the whole library into [file], piece by piece: as one text, a library of 17,000 games asked for some
+     * 200 MB of memory for a file of 20, every few seconds of a scrape.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    internal fun write(file: File, meta: Map<String, GameMeta>): Filled {
+        file.outputStream().buffered(64 * 1024).use { json.encodeToStream(meta, it) }
+        return Filled(file)
+    }
+
+    /**
+     * The floor under all of it: a well-filled library.json about to become nearly empty is kept beside itself for a month.
+     * Not when the player did it ([forgetKept]): then no copy of what they took away stays anywhere.
+     */
+    private fun keepFuller(file: File, now: Long, keep: Boolean) {
+        val kept = File(file.path + ".before")
+        if (!keep) kept.delete()
+        else if (file.length() > 16_384 && now < file.length() / 10) runCatching { file.copyTo(kept, overwrite = true).setLastModified(System.currentTimeMillis()) }
+        else if (kept.isFile && System.currentTimeMillis() - kept.lastModified() > 30L * 24 * 3600_000) kept.delete()
+    }
+
+    /**
+     * Has [write] fill [file] through a temporary file, so a half-written file never replaces a good one. A write that
      * fails (a full card: a scrape fills it with pictures) keeps the old file and the details in memory, and the next
      * change tries again: on the writer thread an exception would take the whole app down.
      */
-    private fun atomicWrite(file: File, text: () -> String) {
+    private fun atomicWrite(file: File, keep: Boolean = true, write: (File) -> Filled) {
         val tmp = File(file.path + ".tmp")
         try {
-            tmp.writeText(text())
+            check(write(tmp).file == tmp)
+            if (file == metaFile) keepFuller(file, tmp.length(), keep)
+            // Moved, not copied: that needs no room, and works on a file that can't be read at all.
+            if (file == metaFile && owed) { if (!SafeJson.setAside(file)) { tmp.delete(); held = true; return }; owed = false; held = false }
             if (!tmp.renameTo(file)) tmp.delete()
         } catch (e: Throwable) {
             runCatching { tmp.delete() }
+            if (file == metaFile && owed) held = true
             runCatching { android.util.Log.w("Tandem", "Could not save ${file.name}", e) }
         }
     }

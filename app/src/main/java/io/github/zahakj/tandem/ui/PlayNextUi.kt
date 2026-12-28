@@ -5,61 +5,51 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.DateKind
@@ -72,30 +62,35 @@ import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RetroAchievements
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.PlayBoard
 import io.github.zahakj.tandem.data.PlayIdea
 import io.github.zahakj.tandem.data.PlayKind
-import io.github.zahakj.tandem.data.PlayNextState
+import io.github.zahakj.tandem.data.PlayNext
 import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.data.PlayNote
 import io.github.zahakj.tandem.data.PlaySay
 import io.github.zahakj.tandem.data.PlaySpan
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.TimeToBeat
+import io.github.zahakj.tandem.data.ToolChoice
+import io.github.zahakj.tandem.data.ToolLook
+import io.github.zahakj.tandem.data.ToolPlan
+import io.github.zahakj.tandem.data.ToolPlans
+import io.github.zahakj.tandem.data.ToolsStore
+import io.github.zahakj.tandem.data.UpNextEntry
 import io.github.zahakj.tandem.data.WeekStore
-import io.github.zahakj.tandem.data.WidgetStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /*
- * Play next, the page: one idea in full art on the main screen, the choices on the other. The ideas, their reasons
- * and what is left out come from data/PlayNext.kt by way of PlayNextPicks; nothing here decides what to suggest.
+ * Play next, one page: what to play for the time there is, and your own list. The ideas, their reasons and what is
+ * left out come from data/PlayNext.kt by way of PlayNextPicks; nothing here decides what to suggest. How it is laid
+ * out is a choice (data/ToolStore.kt, ui/ToolChange.kt), drawn in PlayNextParts.kt.
  *
  * The page is state, not focus: the D-pad, A and B are caught in the activity (onKey) and every other button ahead
- * of the screen under it (onButton), so a press changes the idea in the same frame's composition and the next idea
- * is on the first frame after it. The line is made before the page opens, its pictures decoded ahead.
+ * of the screen under it (onButton), so a press changes what shows in the same frame's composition. The ideas are
+ * made before the page opens, its pictures decoded ahead.
  */
 
-/** Play next's state and what its buttons do. */
 /**
  * The four places as one: Play next, the Journal, Trophies and Stats. They are pages over the home with their own
  * state, so what puts every page away (Home, a game starting, another screen opening) asks here.
@@ -118,15 +113,62 @@ object Places {
 }
 
 /**
+ * The screens a place fills, all of the way there: what is behind it isn't drawn ([underPlaces]). It is seen by nobody, and
+ * drawn at every frame of a place's own motion it took as long as the place itself.
+ */
+internal object PlaceCover {
+    private val whole = androidx.compose.runtime.mutableStateListOf(0, 0)
+    private val quiet = androidx.compose.runtime.mutableIntStateOf(0)
+
+    fun covers(slot: ScreenSlot): Boolean = whole[slot.ordinal] > 0
+
+    /** Every screen in use is under a place in which nothing moves by itself: the clock of such motion can rest ([Ambient]). */
+    val still: Boolean get() = quiet.intValue > 0 && quiet.intValue >= if (ScreenRoles.alone) 1 else 2
+
+    /** [turns]: the place comes and goes over time. [opaque]: leaving, its cover still hides everything. */
+    @Composable
+    fun Cover(slot: ScreenSlot, on: Boolean, still: Boolean, turns: Boolean, opaque: () -> Boolean) {
+        // Leaving, what is behind comes back a frame or two later, one screen after the other, while the cover is still
+        // whole; its motion goes on once the place has gone. All of it in the press's own frame made that one late.
+        var lingers by remember { mutableStateOf(false) }
+        var rests by remember { mutableStateOf(false) }
+        LaunchedEffect(on) {
+            if (on) { lingers = true; rests = true }
+            else if (lingers) {
+                var left = if (slot == ScreenSlot.Bottom) 2 else 1
+                do withFrameNanos { } while (--left > 0 && opaque())
+                lingers = false
+            }
+        }
+        if (on || lingers && turns) DisposableEffect(slot) { whole[slot.ordinal]++; onDispose { whole[slot.ordinal]-- } }
+        if ((on || rests) && still) DisposableEffect(Unit) { quiet.intValue++; onDispose { quiet.intValue-- } }
+    }
+}
+
+/** What stands behind the places on this screen: not drawn while one fills it. It stays composed, so it is there at once. */
+@Composable
+internal fun Modifier.underPlaces(): Modifier {
+    val slot = LocalScreenSlot.current
+    return drawWithContent { if (!PlaceCover.covers(slot)) drawContent() }
+}
+
+/**
  * How a place comes and goes over what is behind it, on either screen: like a page change, what was there goes first
  * (under the night's own colour) and then the place comes; leaving, the place goes and then what is behind comes back.
- * The two are never read over each other. The place is composed from the first frame, so it has the buttons at once.
+ * The two are never read over each other. The lower screen's page is made a moment after the upper one's. No press waits
+ * for either: a place takes its buttons beside its pages, not in them.
  */
 /** What of a page shows in its first frame: enough to be there, as a page change has it. */
 private const val PLACE_TRACE = 0.12f
 
+/** How far what is behind a place goes under the cover: dim, never the whole way to dark. The rest goes as the page comes. */
+private const val PLACE_DIM = 0.78f
+
+/** The places on show or still leaving, on each screen: one coming over another hides it altogether. */
+private val placesHeld = androidx.compose.runtime.mutableStateListOf<Pair<ScreenSlot, Any>>()
+
 @Composable
-fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, still: Boolean = false, content: @Composable () -> Unit) {
     // How far along the change is, 0 to 1, and which way it goes; [cover] and [page] are read from it while drawing.
     val along = remember { Animatable(1f) }
     var coming by remember { mutableStateOf(showing) }
@@ -134,6 +176,10 @@ fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, content: @Composa
     // Going while another place comes: that one covers what is behind by the time this page is gone, so this one's
     // cover goes a frame after its page and, whichever of the two is drawn on top, the one coming is not kept waiting.
     var handing by remember { mutableStateOf(false) }
+    // Coming while another place goes (or lies under it): nothing of the home may show between the two.
+    var over by remember { mutableStateOf(false) }
+    val slot = LocalScreenSlot.current
+    val token = remember { Any() }
     val out = Motion.turnOutMs.toFloat()
     val into = Motion.turnInMs.toFloat()
     val whole = out + into
@@ -154,123 +200,188 @@ fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, content: @Composa
         val from = if (whole <= 0f) 1f else if (showing) (if (g > 0f) (out + g * into) / whole else c * out * 0.8f / whole) else (if (c < 1f) (out + (1f - c) * into) / whole else (1f - g) * out / whole)
         coming = showing
         handing = !showing && Places.open
-        if (showing) held = true
+        if (showing) { over = placesHeld.any { it.first == slot && it.second !== token }; held = true }
         along.snapTo(from.coerceIn(0f, 1f))
         along.animateTo(1f, tween((whole * (1f - along.value)).toInt(), easing = LinearEasing))
         if (!showing) held = false
     }
     if (!showing && !held) return
+    val there by remember { androidx.compose.runtime.derivedStateOf { coming && along.value >= 1f } }
+    PlaceCover.Cover(slot, there && showing, still, turns = whole > 0f) { coming || cover(along.value, false) >= 1f }
+    androidx.compose.runtime.DisposableEffect(slot) { val e = slot to token; placesHeld.add(e); onDispose { placesHeld.remove(e) } }
+    // Of two screens the lower one's page is made two frames after the other's, before either shows: both in one frame
+    // made it late. Not when it would show by then, not for a place already leaving, and at once where nothing turns.
+    var made by remember { mutableStateOf(slot != ScreenSlot.Bottom || ScreenRoles.alone || whole <= 0f || coming && along.value >= 1f) }
+    if (!made && showing) LaunchedEffect(Unit) {
+        var left = 2
+        do withFrameNanos { } while (--left > 0 && along.value * whole < out)
+        made = true
+    }
     val night = Palette.NightDeep
-    Box(modifier.drawBehind { drawRect(night, alpha = if (handing && !coming) (if (along.value * whole < out + 10f) 1f else 0f) else cover(along.value, coming)) }) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = page(along.value, coming) }) { OnePlace(content) }
+    Box(modifier.drawBehind { drawRect(night, alpha = if (handing && !coming) (if (along.value * whole < out + 10f) 1f else 0f) else cover(along.value, coming) * (if (over) 1f else PLACE_DIM + (1f - PLACE_DIM) * (page(along.value, coming) * 2f).coerceAtMost(1f))) }) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = page(along.value, coming) }) {
+            if (made) OnePlace(content)
+            // Until then a finger reaches nothing of what is behind.
+            else Box(Modifier.fillMaxSize().swallowTaps())
+        }
     }
 }
 
+
+/** Play next's state and what its buttons do. */
 object PlayNextUi {
     private const val TAG = "PlayNext"
+    val plan: ToolPlan get() = ToolPlans.PlayNext
 
     /** Open, though perhaps waiting under a page it led to ([away]). */
     var open by mutableStateOf(false)
         private set
-    /** At Journal, Trophies, Stats or your list for a moment: back when that page is left. */
     var away by mutableStateOf(false)
         private set
-    /** Not while Trophies stands over it: that is a place of its own, and this one is back when it closes. */
+    /** Not while another of the places stands over it. */
     val showing: Boolean get() = open && !away && !TrophiesUi.open && !JournalUi.open
 
-    var line by mutableStateOf<PlayNextPicks.Line?>(null)
+    /** The ideas; null until they were first made. */
+    var picks by mutableStateOf<PlayNextPicks.Picks?>(null)
         private set
-    var index by mutableIntStateOf(0)
-        private set
+    val board: PlayBoard get() = picks?.board ?: PlayBoard.Empty
+    val spans: List<PlaySpan> get() = board.spans
+
+    /** The length chosen: rows proven not to fit it step back. [PlaySpan.Any]: none is. */
     var span by mutableStateOf(PlaySpan.Any)
         private set
-    var kind by mutableStateOf<PlayKind?>(null)
+    /** The window the highlight is on, or was on last. */
+    var at by mutableIntStateOf(1)
+        private set
+    /** Which idea of each length's line shows, by Surprise or by going along it. */
+    private val picked = mutableStateMapOf<PlaySpan, Int>()
+
+    /** Where the highlight is: on what leads the page (a window, the idea, your list side by side), or on row [row]. */
+    enum class Area { Lead, Rows }
+    var area by mutableStateOf(Area.Lead)
+        private set
+    var row by mutableIntStateOf(0)
+        private set
+    /** The game of your list in front, in the layout where the list leads. */
+    var listAt by mutableIntStateOf(0)
         private set
 
-    /** Where the highlight is on the choices: null while it is on the idea. */
-    var spot by mutableStateOf<Spot?>(null)
-        private set
-    private var column = 0
+    /** One line of the page: an entry of your list, or an idea ([entry] null). */
+    class Row(val entry: UpNextEntry?, val idea: PlayIdea?, val game: Game?) {
+        val key: String get() = if (entry != null) entryKey(entry) else "idea:${idea?.key}"
+    }
 
-    /** A place on the choices: a row and how far along it. */
-    data class Spot(val row: Int, val col: Int)
+    fun entryKey(e: UpNextEntry) = "list:${e.added}:${e.key ?: e.note}"
 
-    const val ROW_TIME = 0
-    const val ROW_KIND = 1
-    const val ROW_YOURS = 2
-    const val ROW_LIST = 3
-    private fun width(row: Int) = if (row == ROW_LIST) 1 else 3
+    val look: ToolLook get() = ToolsStore.of(plan)
+    val layout: String get() = look.layout(plan)
+    val reasons: Boolean get() = look.value(plan, ToolPlans.REASONS) == ToolChoice.ON
 
-    val spans = listOf(PlaySpan.Short, PlaySpan.Hours, PlaySpan.Evening)
-    val kinds = listOf(PlayKind.Carry, PlayKind.Fresh, PlayKind.Quick)
+    /** Your list as it may be shown. */
+    val list: List<Row> by androidx.compose.runtime.derivedStateOf { UpNext.shown().map { (e, g) -> Row(e, e.key?.let { board.listed[it] }, g) } }
 
-    val idea: PlayIdea? get() = line?.get(index)
-    val game: Game? get() = line?.game(idea)
+    /** The ideas that show in what leads the page: none of them is under Ideas as well. */
+    private fun leading(): Set<String> = when (layout) {
+        ToolPlans.WINDOWS -> spans.mapNotNull { shown(it)?.key }.toSet()
+        ToolPlans.ONE -> line().map { it.key }.toSet()
+        else -> emptySet()
+    }
+
+    val ideas: List<Row> by androidx.compose.runtime.derivedStateOf {
+        val lead = leading()
+        val p = picks
+        if (p == null) emptyList() else board.ideas(if (layout == ToolPlans.LIST) PlaySpan.Any else span).filter { it.key !in lead }.take(IDEAS).mapNotNull { i -> p.game(i)?.let { Row(null, i, it) } }
+    }
+
+    /** The rows as the D-pad goes down them: your list (where it doesn't lead), then the ideas. */
+    val rows: List<Row> get() = (if (layout == ToolPlans.LIST) emptyList() else list) + ideas
+
+    /** The ideas of the length chosen, as One at a time goes along them. */
+    fun line(s: PlaySpan = span): List<PlayIdea> = board.line(s).take(PlayNext.EACH)
+    fun index(s: PlaySpan = span): Int = (picked[s] ?: 0).coerceIn(0, (line(s).size - 1).coerceAtLeast(0))
+    /** The idea that shows for [s]. */
+    fun shown(s: PlaySpan): PlayIdea? = line(s).getOrNull(index(s))
+    fun game(i: PlayIdea?): Game? = picks?.game(i)
+
+    /** What the highlight is on. */
+    val current: Row? get() = when {
+        area == Area.Rows -> rows.getOrNull(row)
+        layout == ToolPlans.LIST -> list.getOrNull(listAt)
+        else -> shown(if (layout == ToolPlans.WINDOWS) spans[at.coerceIn(spans.indices)] else span)?.let { Row(null, it, game(it)) }
+    }
 
     internal var ctx: Context? = null
     private var origin: Route? = null
 
     // ------------------------------------------------------------------------------------------- how fast
 
-    /** Milliseconds from the press that opened the page to its first frame, and to the picture; -1 until known. */
+    /** Milliseconds from the press that opened the page to its first frame; -1 until known. */
     var openMs by mutableStateOf(-1f)
         private set
-    var openArtMs = -1f
-        private set
-    /** The same from a press for another idea. */
+    /** The same from a press on the page. */
     var nextMs = -1f
         private set
-    var nextArtMs = -1f
-        private set
-    /** Counts the presses that changed what shows: a frame after it rose, the new idea is drawn. */
+    /** Counts the presses that changed what shows: a frame after it rose, that is drawn. */
     var turn by mutableIntStateOf(0)
         private set
     private var pressedAt = 0L
     private var opening = false
-    private var artWanted = false
 
-    /** The games this opening has shown for each time: they go down for the others. */
-    private val shown = HashMap<PlaySpan, Set<String>>()
-
-    private fun pressed(open: Boolean) { idea?.let { shown[span] = shown[span].orEmpty() + it.key }; pressedAt = System.nanoTime(); opening = open; artWanted = true; turn++ }
+    private fun pressed(open: Boolean = false) { pressedAt = System.nanoTime(); opening = open; turn++ }
 
     internal fun drawn() {
         val ms = (System.nanoTime() - pressedAt) / 1e6f
         if (opening) { openMs = ms; Log.i(TAG, "open: first frame %.1f ms".format(ms)) } else { nextMs = ms; Log.i(TAG, "next: first frame %.1f ms".format(ms)) }
     }
 
-    internal fun artShown() {
-        if (!artWanted) return
-        artWanted = false
-        val ms = (System.nanoTime() - pressedAt) / 1e6f
-        if (opening) { openArtMs = ms; Log.i(TAG, "open: picture %.1f ms".format(ms)) } else { nextArtMs = ms; Log.i(TAG, "next: picture %.1f ms".format(ms)) }
-    }
-
     // ------------------------------------------------------------------------------------------- open and close
 
-    /** Opens the page on the best idea. */
-    fun show() {
-        if (open) { away = false; return }
-        shown.clear()
-        span = PlaySpan.Any; kind = null; spot = null; column = 0; index = 0
-        line = PlayNextPicks.line()
-        origin = Nav.route
+    /** Opens the page; [onList]: with the highlight on that entry of your list. */
+    fun show(onList: UpNextEntry? = null) {
+        if (!open) {
+            peek()
+            origin = Nav.route
+            open = true
+            Sounds.page()
+        }
         away = false
-        open = true
+        if (onList != null) aim(onList)
         pressed(open = true)
-        Sounds.page()
     }
 
-    /** The best ideas again, with nothing opened: what [PlayNextPreview] shows. */
+    /** Your list, wherever the layout has it: what "Up next" opened. */
+    fun showList(e: UpNextEntry? = null) = show(e ?: UpNext.shown().firstOrNull()?.first)
+
+    private fun aim(e: UpNextEntry) {
+        val i = list.indexOfFirst { it.entry == e }
+        if (i < 0) return
+        if (layout == ToolPlans.LIST) { area = Area.Lead; listAt = i } else { area = Area.Rows; row = i }
+    }
+
+    /** The page as it opens, made without opening it: what [PlayNextPreview] shows. */
     internal fun peek() {
         if (open) return
-        span = PlaySpan.Any; kind = null; spot = null; column = 0; index = 0
-        line = PlayNextPicks.line()
+        picked.clear()
+        moving = null; ToolMenu.drop(MENU)
+        picks = PlayNextPicks.board()
+        start()
+    }
+
+    /** Where the highlight begins in the layout there is. */
+    private fun start() {
+        area = Area.Lead; row = 0; listAt = 0
+        at = 1
+        if (layout == ToolPlans.WINDOWS) {
+            if (shown(spans[1]) == null) at = spans.indices.firstOrNull { shown(spans[it]) != null } ?: 1
+            span = spans[at]
+        } else span = PlaySpan.Any
+        if (layout == ToolPlans.LIST && list.isEmpty() && ideas.isNotEmpty()) area = Area.Rows
     }
 
     fun close() {
         if (!open) return
-        open = false; away = false; origin = null
+        if (ToolChange.inTool) ToolChange.drop()
+        open = false; away = false; origin = null; moving = null; ToolMenu.drop(MENU)
     }
 
     /** The route under the page changed: away while it is another, back when it is the one the page opened over. */
@@ -279,110 +390,250 @@ object PlayNextUi {
         if (away && route == origin) { away = false; refresh() }
     }
 
-    private fun leave(go: () -> Unit) {
-        val from = Nav.route
-        away = true
-        Sounds.select()
-        go()
-        // Nowhere to go after all (a press too soon after the last page): the page stays.
-        if (Nav.route == from) away = false
+    /** Makes the ideas again, keeping what the highlight is on where it still is. */
+    internal fun refresh() {
+        val was = if (area == Area.Rows) rows.getOrNull(row)?.key else null
+        val leads = spans.associateWith { shown(it)?.key }
+        val i = spans.indexOf(span)
+        picks = PlayNextPicks.board()
+        // Other lengths were chosen: the one in the same place stands for it.
+        if (span != PlaySpan.Any && span !in spans) span = spans.getOrElse(i) { spans[1] }
+        picked.clear()
+        for ((s, k) in leads) line(s).indexOfFirst { it.key == k }.let { if (it > 0) picked[s] = it }
+        settle(was)
     }
 
-    /** Makes the line again for the choices as they are, keeping the idea in view if it is still on it. */
-    private fun refresh(keep: String? = idea?.key, at: Int = 0) {
-        val made = PlayNextPicks.line(span, kind, shown.filterKeys { it != span }.values.flatten().toSet())
-        line = made
-        val same = keep?.let { k -> made.ideas.ideas.indexOfFirst { it.key == k } } ?: -1
-        index = if (same >= 0) same else at.coerceIn(0, (made.size - 1).coerceAtLeast(0))
+    /** The highlight on something that is there: on [key] when it still is. */
+    private fun settle(key: String? = null) {
+        listAt = listAt.coerceIn(0, (list.size - 1).coerceAtLeast(0))
+        if (area != Area.Rows) return
+        val all = rows
+        val same = key?.let { k -> all.indexOfFirst { it.key == k } } ?: -1
+        row = if (same >= 0) same else row.coerceIn(0, (all.size - 1).coerceAtLeast(0))
+        if (all.isEmpty()) area = Area.Lead
+    }
+
+    /** Another layout or choice was put on ([ToolChange]): the same page in it, from its beginning. */
+    internal fun relaid(layoutToo: Boolean) {
+        if (picks == null) return
+        picks = PlayNextPicks.board()
+        picked.clear()
+        if (layoutToo || span != PlaySpan.Any && span !in spans) start() else settle()
     }
 
     // ------------------------------------------------------------------------------------------- what the buttons do
 
     private fun rtl() = io.github.zahakj.tandem.Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
 
-    /** Another idea: [by] 1 the next, -1 the one before. */
+    /** Chooses length [s] (a tap on its chip, or a step). */
+    fun choose(s: PlaySpan) {
+        if (s == span) return
+        val was = if (area == Area.Rows) rows.getOrNull(row)?.key else null
+        span = s
+        spans.indexOf(s).let { if (it >= 0) at = it }
+        settle(was)
+        pressed()
+        Sounds.toggle()
+    }
+
+    /** The length [by] after this one, Any before the shortest. False at either end. */
+    private fun stepSpan(by: Int): Boolean {
+        // The three windows are the lengths; any time is a choice where one game shows at a time.
+        val all = if (layout == ToolPlans.WINDOWS) spans else listOf(PlaySpan.Any) + spans
+        val to = all.getOrNull(all.indexOf(span) + by) ?: return false
+        choose(to)
+        return true
+    }
+
+    /** Another idea of the line: [by] 1 the next, -1 the one before. */
     fun step(by: Int) {
-        val n = line?.size ?: 0
+        val n = line().size
         if (n < 2) { if (n == 1) Sounds.error(); return }
-        index = (index + by + n) % n
-        pressed(open = false)
+        picked[span] = (index() + by + n) % n
+        pressed()
         Sounds.move()
     }
 
-    /** Onto idea [i] of the line (a tap on one of the following ideas). */
-    fun goTo(i: Int) {
-        if (i == index || i !in 0 until (line?.size ?: 0)) return
-        index = i
-        pressed(open = false)
+    /** Shows idea [i] for its length (a tap on one of those that also fit). */
+    fun goTo(s: PlaySpan, i: Int) {
+        if (i !in line(s).indices) return
+        picked[s] = i
+        area = Area.Lead
+        if (layout == ToolPlans.WINDOWS) spans.indexOf(s).let { if (it >= 0) at = it }
+        span = s
+        pressed()
         Sounds.move()
+    }
+
+    /** A tap on window [i]: onto it, and again plays. */
+    fun tapWindow(i: Int) {
+        if (area == Area.Lead && at == i && span == spans[i]) { play(); return }
+        area = Area.Lead; at = i; span = spans[i]
+        pressed()
+        Sounds.move()
+    }
+
+    /** A tap on row [i]: onto it, and again plays. */
+    fun tapRow(i: Int) {
+        if (area == Area.Rows && row == i) { press(); return }
+        if (i !in rows.indices) return
+        area = Area.Rows; row = i
+        pressed()
+        Sounds.move()
+    }
+
+    fun tapList(i: Int) {
+        if (area == Area.Lead && listAt == i) { press(); return }
+        if (i !in list.indices) return
+        area = Area.Lead; listAt = i
+        pressed()
+        Sounds.move()
+    }
+
+    /** A: plays the game, or opens a note to be written again. */
+    private fun press() {
+        val r = current ?: run {
+            // Nothing on your list and nothing else to be on: the obvious thing is to add something.
+            if (layout == ToolPlans.LIST && area == Area.Lead) { Sounds.select(); UpNext.ask() } else Sounds.error()
+            return
+        }
+        if (r.game == null && r.entry?.note != null) { Sounds.select(); UpNext.editNote(r.entry) } else play()
     }
 
     fun play() {
-        val g = game ?: run { Sounds.error(); return }
+        val g = current?.game ?: run { Sounds.error(); return }
         val c = ctx ?: return
         close()
         Launcher.launch(Host.activity ?: c, g)
     }
 
-    /** X on an idea: away for a few days, and on to the next. */
-    fun notNow() {
-        val i = idea ?: run { Sounds.error(); return }
-        PlayNextPicks.notNow(i.key)
-        refresh(keep = null, at = index)
-        if (line?.size == 0) index = 0 else if (index >= (line?.size ?: 0)) index = 0
-        pressed(open = false)
+    /** X: an idea stays away for a few days and the next takes its place; a game of your list, where the list leads, is taken off. */
+    private fun x() {
+        val r = current ?: run { Sounds.error(); return }
+        if (r.entry != null) { if (layout == ToolPlans.LIST) takeOff(r) else Sounds.error(); return }
+        notNow(r)
+    }
+
+    private fun notNow(r: Row) {
+        val key = r.idea?.key ?: return
+        PlayNextPicks.notNow(key)
+        picks = PlayNextPicks.board()
+        settle()
+        pressed()
         Sounds.back()
     }
 
-    /** The reel of covers, landing on another of the ideas. */
-    fun surprise() {
-        val l = line ?: return
-        val others = (0 until l.size).filter { it != index }
-        val to = others.randomOrNull() ?: run { Sounds.error(); return }
-        val pick = l.game(to) ?: return
-        index = to
-        spot = null
-        pressed(open = false)
-        SlotSpin.roll(pick, Collections.visibleGames())
+    /** Puts an idea at the end of your list. */
+    fun add(r: Row) {
+        val g = r.game ?: return
+        if (UpNext.contains(g)) return
+        UpNext.toggle(g)
+        refresh()
+        Sounds.toggle()
+        pressed()
     }
 
-    private fun choose(s: Spot) {
-        when (s.row) {
-            // The time chosen already: the next idea for it. X clears it.
-            ROW_TIME -> { val v = spans[s.col]; if (span == v) { step(1); return }; span = v; refresh(keep = null); pressed(open = false); Sounds.toggle() }
-            ROW_KIND -> { val v = kinds[s.col]; kind = if (kind == v) null else v; refresh(keep = null); pressed(open = false); Sounds.toggle() }
-            ROW_YOURS -> goPlace(s.col + 1)
-            ROW_LIST -> leave { Nav.go(Route.Tool("upnext")) }
+    private fun takeOff(r: Row) {
+        val e = r.entry ?: return
+        UpNext.removeWithUndo(e, r.game?.let { Tx.s(R.string.apps_upnext_took_off, it.title) } ?: Tx.s(R.string.apps_upnext_took_off_note))
+        refresh()
+        Sounds.back()
+        pressed()
+    }
+
+    /** Lands on another idea, by the reel of covers; where your list leads, on another game of it. */
+    private fun surprise() {
+        val p = picks ?: return
+        val onto = if (layout == ToolPlans.LIST) list.indices.filter { it != listAt && list[it].game != null }.randomOrNull()?.also { listAt = it }?.let { list[it].game }
+        else {
+            val of = if (layout == ToolPlans.WINDOWS) spans else listOf(span)
+            val now = current?.idea?.key
+            of.flatMap { s -> line(s).mapIndexed { i, idea -> Triple(s, i, idea) } }.filter { it.third.key != now }.randomOrNull()?.let { (s, i, idea) ->
+                picked[s] = i; span = s
+                spans.indexOf(s).let { if (it >= 0) at = it }
+                p.game(idea)
+            }
         }
+        if (onto == null) { Sounds.error(); return }
+        area = Area.Lead
+        pressed()
+        SlotSpin.roll(onto, Collections.visibleGames())
     }
 
-    /** Tapped or chosen on the other screen. */
-    fun tap(s: Spot) { spot = s; column = s.col; choose(s) }
+    // ------------------------------------------------------------------------------------------- moving in your list
 
-    private fun clear() {
-        if (span == PlaySpan.Any && kind == null) { Sounds.error(); return }
-        span = PlaySpan.Any; kind = null
-        refresh(keep = null)
-        pressed(open = false)
-        Sounds.back()
+    /** The entry being moved, and the list as it was, for B. */
+    var moving by mutableStateOf<UpNextEntry?>(null)
+        private set
+    private var movedFrom: List<UpNextEntry> = emptyList()
+
+    private fun lift(e: UpNextEntry) { moving = e; movedFrom = PlayNextStore.list; aim(e); Sounds.select() }
+
+    /** Moves [e] to where [to] is now, past anything of the list that isn't shown. */
+    fun moveTo(e: UpNextEntry, to: Int) {
+        val target = list.getOrNull(to)?.entry ?: return
+        val all = PlayNextStore.list
+        if (target == e) return
+        PlayNextStore.move(all.indexOf(e), all.indexOf(target))
+        aim(e)
     }
 
-    /** The places along the strip: 0 this one, the Journal, Trophies, Stats. Going along it leaves this one: B there goes back to where the places were opened from. */
+    private fun carry(by: Int) {
+        val e = moving ?: return
+        val i = list.indexOfFirst { it.entry == e }
+        if (i + by !in list.indices) { Sounds.error(); return }
+        moveTo(e, i + by)
+        Sounds.move()
+    }
+
+    private fun putDown(keep: Boolean) {
+        val e = moving ?: return
+        if (!keep) { val was = movedFrom; PlayNextStore.updateList { l -> if (l.toSet() == was.toSet()) was else l }; aim(e); Sounds.back() } else Sounds.confirm()
+        moving = null
+    }
+
+    // ------------------------------------------------------------------------------------------- the Y menu
+
+    /** Whose menu [ToolMenu] shows. */
+    const val MENU = "playnext"
+
+    fun openMenu() {
+        val r = current
+        val e = r?.entry
+        ToolMenu.open(MENU, buildList {
+            if (e != null) {
+                if (list.size > 1) add(MenuAction("move", Tx.s(R.string.playnext_menu_move), Glyph.Move, Palette.Sky) { lift(e) })
+                if (r.game == null && e.note != null) add(MenuAction("edit", Tx.s(R.string.playnext_menu_note), Glyph.Pencil, Palette.Butter) { UpNext.editNote(e) })
+                add(MenuAction("off", Tx.s(R.string.playnext_menu_off), Glyph.Close, Palette.Peach) { takeOff(r) })
+            } else if (r?.game != null) {
+                add(MenuAction("on", Tx.s(R.string.playnext_menu_on), Glyph.Plus, Palette.Mint) { add(r) })
+                add(MenuAction("later", Tx.s(R.string.playnext_hint_not_now), Glyph.Clock, Palette.Sky) { notNow(r) })
+            }
+            add(MenuAction("write", Tx.s(R.string.widgets_act_add_upnext), Glyph.Search, Palette.Sky) { UpNext.ask() })
+            if (list.any { UpNext.played(it.entry!!, it.game) }) add(MenuAction("played", Tx.s(R.string.apps_upnext_clear_played), Glyph.Checklist, Palette.Lavender) {
+                val n = UpNext.clearPlayed()
+                Toasts.show(Tx.p(R.plurals.apps_upnext_cleared, n)); refresh()
+            })
+            add(MenuAction("layout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter) { changeLayout() })
+        }, r?.let { it.game?.title ?: it.entry?.note })
+    }
+
+    /** Change layout, from the Y menu or from Tandem's own panel. */
+    fun changeLayout() {
+        if (!open) return
+        moving = null
+        ToolChange.show(plan)
+    }
+
+    // ------------------------------------------------------------------------------------------- keys
+
+    /** The places after this one: the Journal, Trophies, Stats. B there goes back to where the places were opened from. */
     fun goPlace(i: Int) {
         when (i) {
             1 -> { close(); JournalUi.show() }
             2 -> { close(); TrophiesUi.show() }
             3 -> { close(); StatsUi.show() }
         }
-    }
-
-    /** Three ideas at once, as posters, in place of one in full art. */
-    val three: Boolean get() = PlayNextStore.state.view == PlayNextState.THREE
-
-    /** Y: how many ideas show at once, each with its picture; chosen while looking at the page. */
-    fun viewMenu() {
-        Sounds.select()
-        ChoicePicker.open(playViewRow())
     }
 
     private fun owning() = showing && !Nav.overlayOpen && ChoicePicker.row == null
@@ -396,58 +647,86 @@ object PlayNextUi {
         if (code == spent) { if (!down) spent = 0; return true }
         if (!owning()) { aDown = false; return false }
         if (SlotSpin.spin != null) return true
+        if (ToolMenu.onKey(code, down, repeat)) return true
         val dx = when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
         val dy = when (code) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
         if (dx != 0 || dy != 0) { if (down) pad(if (rtl()) -dx else dx, dy); return true }
         val role = TryOnKeys.of(code) ?: return false
         if (down) {
             if (repeat == 0) { if (role == TryOnKeys.Role.Keep) aDown = true else { spent = code; back() } }
-        } else when (role) {
-            TryOnKeys.Role.Keep -> if (aDown) { aDown = false; spot?.let { Sounds.select(); choose(it) } ?: play() }
-            TryOnKeys.Role.Cancel -> Unit
-        }
+        } else if (role == TryOnKeys.Role.Keep && aDown) { aDown = false; a() }
         return true
     }
 
+    private fun a() = when {
+        ToolChange.inTool -> ToolChange.a()
+        moving != null -> putDown(keep = true)
+        else -> press()
+    }
+
     private fun pad(dx: Int, dy: Int) {
-        val s = spot
-        if (s == null) {
-            if (dx != 0) step(dx) else if (dy > 0) { spot = Spot(ROW_TIME, column.coerceIn(0, 2)); Sounds.move() }
+        if (ToolChange.inTool) { ToolChange.pad(dx, dy); return }
+        if (moving != null) { carry(if (area == Area.Rows) dy else dx); return }
+        if (area == Area.Rows) {
+            // Beside the rows Left and Right choose the length, so what fits it is seen where one is.
+            if (dx != 0) { if (layout != ToolPlans.LIST) stepSpan(dx); return }
+            val to = row + dy
+            if (to < 0) { area = Area.Lead; if (layout == ToolPlans.WINDOWS && span == PlaySpan.Any) span = spans[at]; pressed(); Sounds.move() }
+            else if (to in rows.indices) { row = to; pressed(); Sounds.move() }
             return
         }
-        if (dx != 0) {
-            val to = s.col + dx
-            if (to !in 0 until width(s.row)) return
-            column = to; spot = s.copy(col = to); Sounds.move()
-        } else {
-            val row = s.row + dy
-            if (row < 0) { spot = null; Sounds.move(); return }
-            if (row > ROW_LIST) return
-            spot = Spot(row, column.coerceIn(0, width(row) - 1)); Sounds.move()
+        when (layout) {
+            ToolPlans.WINDOWS -> if (dx != 0) {
+                val to = at + dx
+                if (to in spans.indices) { at = to; span = spans[to]; pressed(); Sounds.move() }
+            } else if (dy > 0) enterRows()
+            ToolPlans.ONE -> if (dx != 0) step(dx) else if (!stepSpan(dy) && dy > 0) enterRows()
+            else -> if (dx != 0) {
+                val to = listAt + dx
+                if (to in list.indices) { listAt = to; pressed(); Sounds.move() }
+            } else if (dy > 0) enterRows()
         }
     }
 
+    private fun enterRows() {
+        if (rows.isEmpty()) return
+        area = Area.Rows; row = 0
+        pressed()
+        Sounds.move()
+    }
+
     fun back() {
-        Sounds.back()
-        if (spot != null) spot = null else close()
+        when {
+            ToolChange.inTool -> ToolChange.b()
+            moving != null -> putDown(keep = false)
+            else -> { Sounds.back(); close() }
+        }
     }
 
     /** Every other button while the page shows. True when the press was used up. */
     fun onButton(b: Button): Boolean {
         if (!owning()) return false
         if (SlotSpin.spin != null) return true
+        // A screenshot and a clip are as everywhere.
+        if (b == Button.Screenshot || b == Button.Clip) return false
+        if (ToolChange.inTool) return ToolChange.onButton(b)
+        if (ToolMenu.isOf(MENU)) return ToolMenu.onButton(b)
+        if (moving != null) return true
         when (b) {
-            Button.X -> if (spot != null) clear() else notNow()
+            Button.X -> x()
             Button.Select -> surprise()
             Button.R1 -> goPlace(1)
             Button.L1 -> goPlace(3)
-            Button.Y -> viewMenu()
-            // The Start panel, a screenshot and a clip are as everywhere.
-            Button.Start, Button.Screenshot, Button.Clip -> return false
+            Button.Y -> openMenu()
+            // Tandem's own panel, as everywhere; Change layout is its first row here.
+            Button.Start -> return false
             else -> Unit
         }
         return true
     }
+
+    /** Ideas under your list, at most. */
+    private const val IDEAS = 8
 }
 
 // ---------------------------------------------------------------------------------------------------- words
@@ -457,30 +736,40 @@ object PlayText {
     fun kind(k: PlayKind): String = Tx.s(
         when (k) {
             PlayKind.Carry -> R.string.playnext_kind_carry
+            PlayKind.Near -> R.string.playnext_kind_near
             PlayKind.Fresh -> R.string.playnext_kind_fresh
-            PlayKind.Quick -> R.string.playnext_kind_quick
+            PlayKind.Done -> R.string.playnext_kind_done
         },
     )
 
     fun color(k: PlayKind): Color = when (k) {
         PlayKind.Carry -> Palette.Mint
+        PlayKind.Near -> Palette.Butter
         PlayKind.Fresh -> Palette.Sky
-        PlayKind.Quick -> Palette.Butter
+        PlayKind.Done -> Palette.Lavender
     }
 
     fun span(s: PlaySpan): String = Tx.s(
         when (s) {
+            PlaySpan.Any -> R.string.playnext_time_any
             PlaySpan.Short -> R.string.playnext_time_short
             PlaySpan.Hours -> R.string.playnext_time_hours
-            else -> R.string.playnext_time_evening
+            PlaySpan.Evening -> R.string.playnext_time_evening
+            PlaySpan.Ten -> R.string.playnext_time_ten
+            PlaySpan.Half -> R.string.playnext_time_half
+            PlaySpan.Hour -> R.string.playnext_time_hour
         },
     )
 
-    /** A length said roughly ("About …"): minutes under an hour, else hours to the half. */
-    /** A rough time, written like every other time on these pages. */
+    /** A rough time ("About ..."), written like every other time on these pages. */
     internal fun about(seconds: Int) = formatPlayLong(StatsText.roughly(seconds.toLong(), down = false).coerceAtLeast(60))
 
-    fun say(s: PlaySay): String = when (s) {
+    /** A number and its short unit stay on one line. */
+    private val unit = Regex("(\\d) (?=\\p{L}{1,4}(?!\\p{L}))")
+
+    fun say(s: PlaySay): String = unit.replace(said(s), "$1\u00A0")
+
+    private fun said(s: PlaySay): String = when (s) {
         is PlaySay.Last -> when {
             s.days == 0 -> Tx.s(R.string.playnext_say_last_today)
             s.days == 1 -> Tx.s(R.string.playnext_say_last_yesterday)
@@ -488,30 +777,31 @@ object PlayText {
             else -> Tx.p(R.plurals.playnext_say_last_weeks, s.days / 7, s.days / 7)
         }
         PlaySay.Begun -> Tx.s(R.string.playnext_say_begun)
-        is PlaySay.Left -> Tx.s(R.string.playnext_say_left, about(s.seconds))
+        is PlaySay.Left -> Tx.s(R.string.playnext_say_left, about(s.seconds), about(s.whole))
         is PlaySay.Sittings -> Tx.s(R.string.playnext_say_sittings, formatPlayLong(maxOf(60, s.seconds).toLong()))
         is PlaySay.Trophies -> Tx.p(R.plurals.playnext_say_trophies, s.left, s.left)
-        PlaySay.Queued -> Tx.s(R.string.playnext_say_queued)
         PlaySay.Unstarted -> Tx.s(R.string.playnext_say_unstarted)
         is PlaySay.Series -> Tx.s(R.string.playnext_say_series, s.finished)
         is PlaySay.Maker -> Tx.s(R.string.playnext_say_maker, s.finished)
         is PlaySay.Added -> if (s.days == 0) Tx.s(R.string.playnext_say_added_today) else Tx.p(R.plurals.playnext_say_added, s.days, s.days)
         is PlaySay.Waiting -> Tx.s(R.string.playnext_say_waiting, Dates.text(s.since, DateKind.MonthYear))
         is PlaySay.Whole -> Tx.s(R.string.playnext_say_whole, about(s.seconds))
+        // The length stays in one piece: "1 h" on one line and "8 min" on the next read as two.
+        is PlaySay.Closest -> formatPlayLong(maxOf(60, s.seconds).toLong()).replace(' ', '\u00A0').let { Tx.s(if (s.aTime) R.string.playnext_say_closest_time else R.string.playnext_say_closest, it) }
+        PlaySay.Finished -> Tx.s(R.string.playnext_say_finished)
     }
 
-    /** The idea's reason: its one or two halves, the more particular last. */
-    fun reason(i: PlayIdea): String = i.says.joinToString(" ") { say(it) }
-
-    /** [say] as a label under a name: without the sentence's full stop. */
-    fun fact(s: PlaySay): String = say(s).trimEnd('.', '。')
-
+    /** [say] as a label under a name: short, without the sentence's full stop. */
+    fun fact(s: PlaySay): String =
+        if (s is PlaySay.Sittings) unit.replace(Tx.s(R.string.playnext_say_sittings_short, formatPlayLong(maxOf(60, s.seconds).toLong())), "$1\u00A0")
+        else say(s).trimEnd('.', '。')
 
     fun note(n: PlayNote): String = Tx.s(
         when (n) {
             PlayNote.NoGames -> R.string.playnext_note_none
-            PlayNote.NoHistory -> R.string.playnext_note_start
             PlayNote.NothingFits -> R.string.playnext_note_nothing
+            PlayNote.NoMore -> R.string.playnext_note_no_more
+            PlayNote.OnList -> R.string.playnext_note_on_list
             PlayNote.AllSetAside -> R.string.playnext_note_aside
         },
     )
@@ -521,7 +811,7 @@ object PlayText {
 
 /**
  * Play next on the main screen. Always there, so it can get ready: the games as the picker wants them whenever the
- * library changes, and the pictures of the first ideas decoded at this screen's size before the page is asked for.
+ * library changes, and the pictures of the first ideas decoded before the page is asked for.
  */
 @Composable
 fun PlayNextHost() {
@@ -536,15 +826,17 @@ fun PlayNextHost() {
     val libs = Libraries.all
     val meta = Store.meta
     val view = Privacy.view
-    val aside = PlayNextStore.state.notNow
-    val list = WidgetStore.config.upNext
+    val kept = PlayNextStore.state
     val no = WeekStore.state.notForMe
-    LaunchedEffect(libs, meta, view, aside, list, no, room, strict) {
+    val look = PlayNextUi.look
+    LaunchedEffect(libs, meta, view, kept, no, look, room, strict) {
         if (room == IntSize.Zero) return@LaunchedEffect
+        // Something the ideas are made of changed while they show: they are made again under the highlight.
+        if (PlayNextUi.showing) PlayNextUi.refresh()
         withContext(Dispatchers.Default) {
             runCatching { PlayNextPicks.warm() }
-            val first = runCatching { PlayNextPicks.line() }.getOrNull() ?: return@withContext
-            warmArt(ctx, (0 until minOf(3, first.size)).mapNotNull { first.game(it) }, room, strict)
+            val made = runCatching { PlayNextPicks.board(look) }.getOrNull() ?: return@withContext
+            warmArt(ctx, made.board.spans.mapNotNull { made.game(made.board.lead(it)) }, room, strict)
         }
     }
     val showing = PlayNextUi.showing
@@ -552,43 +844,45 @@ fun PlayNextHost() {
     InterceptButtons(showing, front = true) { b: Button -> PlayNextUi.onButton(b) }
     val route = Nav.route
     LaunchedEffect(route) { PlayNextUi.routeIs(route) }
-    // The ideas on either side of the one in view, ready before they are asked for.
-    val at = PlayNextUi.index
-    val line = PlayNextUi.line
-    val shows = PlayNextStore.state.view
-    LaunchedEffect(showing, at, line, room, shows) {
-        if (!showing || line == null || line.size == 0 || room == IntSize.Zero) return@LaunchedEffect
-        val n = line.size
-        val near = listOf(at, at + 1, at + 2, at - 1).map { ((it % n) + n) % n }.distinct().mapNotNull { line.game(it) }
-        withContext(Dispatchers.Default) { warmArt(ctx, near, room, strict) }
+    // One at a time: the ideas on either side of the one in view, ready before they are asked for.
+    val near = if (showing && PlayNextUi.layout == ToolPlans.ONE) PlayNextUi.line().let { l -> val at = PlayNextUi.index(); listOf(at, at + 1, at - 1).mapNotNull { l.getOrNull(it)?.let(PlayNextUi::game) } } else emptyList()
+    LaunchedEffect(near.map { it.key }, room) {
+        if (near.isNotEmpty() && room != IntSize.Zero) withContext(Dispatchers.Default) { warmArt(ctx, near, room, strict) }
     }
     PlaceTurn(showing, Modifier.fillMaxSize()) {
-        PlayNextPage()
+        ToolStage(ToolChange.inTool) { PlayNextPage() }
     }
 }
 
-/**
- * Make it yours, on Ideas at once: the page itself under the Studio, so One and Three are seen where they act. Nothing
- * is opened by it, and a tap goes nowhere.
- */
+/** Make it yours, on Tools: the page itself over the home, in the layout being tried. A tap on it goes nowhere. */
 @Composable
 fun PlayNextPreview() {
-    val up = Studio.ideasHeld && !PlayNextUi.open
+    val up = Studio.toolHeld == PlayNextUi.plan && !PlayNextUi.open
     LaunchedEffect(up) { if (up) PlayNextUi.peek() }
-    AnimatedVisibility(up && PlayNextUi.line != null, Modifier.fillMaxSize(), enter = fadeIn(Motion.fade(160)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
-        PlayNextPage()
+    // What the panel, Undo or Before and after put on.
+    val look = PlayNextUi.look
+    LaunchedEffect(look) { if (up) PlayNextUi.relaid(true) }
+    ToolPreview(up && PlayNextUi.picks != null) { PlayNextPage() }
+}
+
+/** A tool's [page] over the home while Make it yours is on it. A tap on it goes nowhere. */
+@Composable
+internal fun ToolPreview(up: Boolean, page: @Composable () -> Unit) {
+    // Beside the panel on one screen it stands where the home does.
+    val step = StudioStep.of[LocalScreenSlot.current.ordinal]
+    val beside = ScreenRoles.alone
+    AnimatedVisibility(
+        up,
+        Modifier.fillMaxSize().graphicsLayer { if (beside) { scaleX = step.scale(); scaleY = scaleX; translationY = step.shift(); transformOrigin = androidx.compose.ui.graphics.TransformOrigin(step.pivot(), 0f) } },
+        enter = fadeIn(Motion.fade(160)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
+        page()
         Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } })
     }
 }
 
-/** Chooses and decodes the screen-filling picture of each of [games] for a [room] this size. Off the main thread. */
-private fun warmArt(ctx: Context, games: List<Game>, room: IntSize, strict: Boolean) {
+/** Chooses and decodes the wide picture of each of [games] for a [room] this size. Off the main thread. */
+internal fun warmArt(ctx: Context, games: List<Game>, room: IntSize, strict: Boolean) {
     val loader = coil.Coil.imageLoader(ctx)
-    // Three at once shows covers, not screen-filling pictures.
-    if (PlayNextUi.three) {
-        for (g in games) runCatching { Libraries.of(g)?.box(g)?.let { loader.enqueue(sizedRequest(ctx, it, 600)) } }
-        return
-    }
     for (g in games) runCatching {
         val cands = Libraries.of(g)?.screenBackdrops(g, strict).orEmpty()
         val choice = ArtPick.choose(cands, room.width, room.height, strict) ?: return@runCatching
@@ -596,327 +890,6 @@ private fun warmArt(ctx: Context, games: List<Game>, room: IntSize, strict: Bool
     }
 }
 
-@Composable
-private fun PlayNextPage() {
-    val line = PlayNextUi.line
-    val idea = PlayNextUi.idea
-    val game = PlayNextUi.game
-    val turn = PlayNextUi.turn
-    LaunchedEffect(turn) { withFrameNanos { }; PlayNextUi.drawn() }
-    val single = ScreenRoles.alone
-    Box(Modifier.fillMaxSize().background(Palette.NightDeep).pointerInput(Unit) { detectTapGestures { } }.testTag("playnext")) {
-        if (idea == null || game == null) {
-            PlayNextEmpty(line?.ideas?.note ?: PlayNote.NoGames)
-        } else if (PlayNextUi.three && line != null) {
-            PlayNextThree(line, PlayNextUi.index, single)
-        } else {
-            KeyedContent(game, Modifier.fillMaxSize(), transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(220)) }, contentKey = { it.key }, label = "playnext-art") { g ->
-                HeroArt(g, Modifier.fillMaxSize(), onShown = { PlayNextUi.artShown() })
-            }
-            // The words stand on the start side, on a shade that lets the picture through on the other.
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(if (isRtl) listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.55f), Palette.NightDeep.copy(alpha = 0.92f)) else listOf(Palette.NightDeep.copy(alpha = 0.92f), Palette.NightDeep.copy(alpha = 0.55f), Color.Transparent))))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Palette.NightDeep.copy(alpha = 0.85f))))
-            // On one screen the choices come up over the lower part: the words leave rather than show cut off above them.
-            val covered = single && PlayNextUi.spot != null
-            if (!covered) Column(Modifier.align(Alignment.CenterStart).padding(start = 56.dp, end = 56.dp, bottom = if (single) 70.dp else 0.dp).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                line?.ideas?.note?.let { Text(PlayText.note(it), color = Palette.Muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(9.dp).background(PlayText.color(idea.kind), CircleShape))
-                    Text(PlayText.kind(idea.kind), color = PlayText.color(idea.kind), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                Text(game.title, color = Palette.Text, fontSize = if (game.title.length > 22) 38.sp else 48.sp, lineHeight = if (game.title.length > 22) 44.sp else 54.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("playnext-title"))
-                Text(PlayText.reason(idea), color = Palette.Text.copy(alpha = 0.92f), fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (idea.whole > 0) PlayedBar(idea)
-                val facts = listOfNotNull(game.platform.name, game.meta.developer?.takeIf { it.isNotBlank() }).joinToString("  ·  ")
-                Text(facts, color = Palette.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (!covered && line != null && line.size > 1) FollowingIdeas(line, PlayNextUi.index, Modifier.align(Alignment.BottomStart).padding(start = 56.dp, end = 56.dp, bottom = if (single) 64.dp else 30.dp))
-        }
-        if (single) {
-            if (PlayNextUi.spot == null) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) { PlayHints() }
-            AnimatedVisibility(PlayNextUi.spot != null, Modifier.align(Alignment.BottomCenter), enter = fadeIn(Motion.fade(160)), exit = fadeOut(Motion.fade(120))) {
-                PlayNextDeck(Modifier.fillMaxWidth().fillMaxHeight(0.72f), compact = true)
-            }
-        }
-    }
-}
-
-/** How far along: played so far against the main story's stored length. Only drawn when both are known. */
-@Composable
-private fun PlayedBar(idea: PlayIdea) {
-    val share = (idea.played.toFloat() / idea.whole).coerceIn(0f, 1f)
-    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.fillMaxWidth().height(8.dp).background(Palette.Text.copy(alpha = 0.16f), CircleShape)) {
-            Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(PlayText.color(idea.kind), CircleShape))
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Tx.s(R.string.playnext_bar_played, formatPlayLong(idea.played)), color = Palette.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(Tx.s(R.string.playnext_bar_whole, PlayText.about(idea.whole)), color = Palette.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-/** The ideas after this one, small: what the D-pad brings next. */
-@Composable
-private fun FollowingIdeas(line: PlayNextPicks.Line, at: Int, modifier: Modifier) {
-    val n = line.size
-    val next = (1..minOf(4, n - 1)).map { (at + it) % n }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (i in next) {
-            val g = line.game(i) ?: continue
-            val idea = line[i] ?: continue
-            Row(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Card.copy(alpha = 0.82f)).clickable { PlayNextUi.goTo(i) }.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))) { GameCover(g, 40.dp, fill = true) }
-                Column(Modifier.widthIn(max = 132.dp)) {
-                    Text(g.title, color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(PlayText.kind(idea.kind), color = PlayText.color(idea.kind), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
-}
-
-/** No idea to show: Pip says why, kindly, and nothing is made up. */
-@Composable
-private fun PlayNextEmpty(note: PlayNote) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Pip(96.dp, mood = 1)
-            Text(PlayText.note(note), color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 520.dp).testTag("playnext-note"))
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------- other screen
-
-/** What the buttons do, for the foot of the choices (or of the page, with one screen). */
-@Composable
-private fun RowScope.PlayHints() {
-    if (PlayNextUi.spot == null) {
-        if (PlayNextUi.game != null) {
-            ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint)
-            if ((PlayNextUi.line?.size ?: 0) > 1) ButtonHint("◀▶", Tx.s(R.string.playnext_hint_next), Palette.Sky, tappable = false)
-            ButtonHint("X", Tx.s(R.string.playnext_hint_not_now), Palette.Sky)
-            if ((PlayNextUi.line?.size ?: 0) > 1) ButtonHint("Select", Tx.s(R.string.controls_command_surprise), Palette.Lavender)
-        }
-        ButtonHint("Y", Tx.s(R.string.playnext_view), Palette.Butter)
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-    } else {
-        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-        if (PlayNextUi.span != PlaySpan.Any || PlayNextUi.kind != null) ButtonHint("X", Tx.s(R.string.playnext_hint_clear), Palette.Sky)
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-    }
-}
-
-private val places = listOf(
-    Triple(TIcon.UpNext, R.string.playnext_title, 0), Triple(TIcon.Journal, R.string.apps_journal_title, 1),
-    Triple(TIcon.Trophy, R.string.apps_achievements_title, 2), Triple(TIcon.Stats, R.string.apps_stats_title, 3),
-)
-
-private val placeInk = listOf(Palette.Mint, Palette.Peach, Palette.Butter, Palette.Sky)
-
-/** The four places, the one we are at ([at]) lit: L1 and R1 go along it. */
-@Composable
-internal fun PlacesStrip(at: Int = 0, modifier: Modifier = Modifier, go: (Int) -> Unit = { PlayNextUi.goPlace(it) }) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ButtonHint("L1", "", Palette.Lavender)
-        Row(Modifier.weight(1f).background(Palette.Card, RoundedCornerShape(18.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for ((icon, name, i) in places) {
-                val here = i == at
-                Row(
-                    // Room by the length of the name, so a long one isn't cut while a short one has room to spare.
-                    Modifier.weight(Tx.s(name).length + 5f).clip(RoundedCornerShape(14.dp)).background(if (here) Palette.CardHigh else Color.Transparent).clickable(enabled = !here) { go(i) }.padding(horizontal = 6.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-                ) {
-                    // Each place in its own colour, its details cut out in the strip's.
-                    TIconGlyph(icon, if (here) placeInk[at] else Palette.Muted, Modifier.size(17.dp), cut = if (here) Palette.CardHigh else Palette.Card)
-                    Spacer(Modifier.width(6.dp))
-                    // A long name is written smaller before it is cut.
-                    FitText(Tx.s(name), LocalTextStyle.current.copy(fontSize = 13.sp, fontWeight = if (here) FontWeight.ExtraBold else FontWeight.SemiBold), Modifier.weight(1f, fill = false), color = if (here) Palette.Text else Palette.Muted, minScale = 0.72f)
-                }
-            }
-        }
-        ButtonHint("R1", "", Palette.Lavender)
-    }
-}
-
-/** A choice on the deck: lit while it is on, ringed (inside its own edge) while the highlight is on it. */
-@Composable
-private fun RowScope.DeckTile(spot: PlayNextUi.Spot, on: Boolean, modifier: Modifier = Modifier, glow: Color = Palette.Mint, content: @Composable () -> Unit) {
-    val focused = PlayNextUi.spot == spot
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        modifier.weight(1f).fillMaxHeight().clip(shape).background(if (on) Palette.CardHigh else Palette.Card)
-            .border(2.dp, if (focused) glow else Color.Transparent, shape).clickable { PlayNextUi.tap(spot) }.padding(horizontal = 8.dp, vertical = 4.dp)
-            .testTag("playnext-${spot.row}-${spot.col}"),
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-/** How much of a ring is full: a third for twenty minutes, two for an hour or two, all of it for the evening. */
-@Composable
-private fun SpanRing(span: PlaySpan, on: Boolean) {
-    val ink = Palette.Mint
-    val rest = Palette.Mint.copy(alpha = 0.22f)
-    androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
-        val w = size.minDimension * 0.2f
-        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        val inset = androidx.compose.ui.geometry.Offset(w / 2, w / 2)
-        val room = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
-        drawArc(rest, 0f, 360f, false, inset, room, style = stroke)
-        val sweep = when (span) { PlaySpan.Short -> 120f; PlaySpan.Hours -> 240f; else -> 360f }
-        drawArc(ink, -90f, sweep, false, inset, room, alpha = if (on) 1f else 0.9f, style = stroke)
-    }
-}
-
-/** A small sign for each kind: carry on (a bar and a play mark), something new (a spark), quick to finish (two short lines). */
-@Composable
-private fun KindSign(kind: PlayKind) {
-    val ink = PlayText.color(kind)
-    val rtl = isRtl
-    androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
-        val w = size.width
-        val h = size.height
-        when (kind) {
-            PlayKind.Carry -> scale(if (rtl) -1f else 1f, 1f) {
-                drawRoundRect(ink, androidx.compose.ui.geometry.Offset(w * 0.08f, h * 0.14f), androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.72f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f))
-                val p = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.4f, h * 0.12f); lineTo(w * 0.96f, h * 0.5f); lineTo(w * 0.4f, h * 0.88f); close() }
-                drawPath(p, ink)
-            }
-            PlayKind.Fresh -> {
-                val p = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.5f, 0f); quadraticTo(w * 0.56f, h * 0.44f, w, h * 0.5f); quadraticTo(w * 0.56f, h * 0.56f, w * 0.5f, h)
-                    quadraticTo(w * 0.44f, h * 0.56f, 0f, h * 0.5f); quadraticTo(w * 0.44f, h * 0.44f, w * 0.5f, 0f); close()
-                }
-                drawPath(p, ink)
-            }
-            PlayKind.Quick -> scale(if (rtl) -1f else 1f, 1f) {
-                val r = androidx.compose.ui.geometry.CornerRadius(h * 0.09f)
-                drawRoundRect(ink.copy(alpha = 0.3f), androidx.compose.ui.geometry.Offset(0f, h * 0.22f), androidx.compose.ui.geometry.Size(w, h * 0.18f), r)
-                drawRoundRect(ink, androidx.compose.ui.geometry.Offset(0f, h * 0.22f), androidx.compose.ui.geometry.Size(w * 0.42f, h * 0.18f), r)
-                drawRoundRect(ink.copy(alpha = 0.3f), androidx.compose.ui.geometry.Offset(0f, h * 0.6f), androidx.compose.ui.geometry.Size(w, h * 0.18f), r)
-                drawRoundRect(ink, androidx.compose.ui.geometry.Offset(0f, h * 0.6f), androidx.compose.ui.geometry.Size(w * 0.24f, h * 0.18f), r)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TileWords(top: String, bottom: String?, topColor: Color = Palette.Text, sign: (@Composable () -> Unit)? = null) {
-    if (sign != null) {
-        // A sign beside its word: one line, so three fit across the narrower screen at any length.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            sign()
-            Text(top, color = topColor, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, lineHeight = 17.sp, overflow = TextOverflow.Ellipsis)
-        }
-        return
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        Text(top, color = topColor, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-        if (bottom != null) Text(bottom, color = Palette.Muted, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = balanced())
-    }
-}
-
 /** The text style in use with lines of even length, so no word is left alone on the last one. */
 @Composable
 internal fun balanced() = androidx.compose.material3.LocalTextStyle.current.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
-
-/**
- * The choices: the places along the top, Pip asking how long there is, the time and the kind, what you have done in
- * the game in view (each leading to its place) and your own list. [compact]: over the lower part of the one screen.
- */
-@Composable
-fun PlayNextDeck(modifier: Modifier = Modifier, compact: Boolean = false) {
-    val idea = PlayNextUi.idea
-    val game = PlayNextUi.game
-    Column(
-        modifier.background(Palette.NightDeep).pointerInput(Unit) { detectTapGestures { } }.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp).testTag("playnext-deck"),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
-    ) {
-        if (!compact) PlacesStrip()
-        Row(Modifier.fillMaxWidth().height(if (compact) 38.dp else 50.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Pip(if (compact) 32.dp else 42.dp, mood = if (idea?.fits == true) 1 else 0, bounce = false)
-            val says = when {
-                idea?.fits == true -> Tx.s(R.string.playnext_pip_fits)
-                PlayNextUi.span == PlaySpan.Any -> Tx.s(R.string.playnext_ask_time)
-                idea != null -> Tx.s(R.string.playnext_pip_idea)
-                else -> PlayText.note(PlayNextUi.line?.ideas?.note ?: PlayNote.NothingFits)
-            }
-            Text(says, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.background(Palette.Card, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 9.dp).testTag("playnext-pip"))
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlayNextUi.spans.forEachIndexed { i, s ->
-                val on = PlayNextUi.span == s
-                DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_TIME, i), on) { TileWords(PlayText.span(s), null, if (on) Palette.Mint else Palette.Text) { SpanRing(s, on) } }
-            }
-        }
-        if (!compact) Text(Tx.s(R.string.playnext_ask_kind), color = Palette.Muted, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 4.dp))
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlayNextUi.kinds.forEachIndexed { i, k ->
-                val on = PlayNextUi.kind == k
-                DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_KIND, i), on, glow = PlayText.color(k)) { TileWords(PlayText.kind(k), null, if (on) PlayText.color(k) else Palette.Text) { KindSign(k) } }
-            }
-        }
-        // Your play: what this device knows of the game in view, each a way into the place that tells the rest.
-        Row(Modifier.fillMaxWidth().weight(1.25f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val m = game?.meta
-            // Each tile the same: the place, and under it what the place holds of this game, or nothing.
-            val last = game?.let { PlayFacts.lastPlayed(it) }?.takeIf { it > 0 }?.let { PlayText.fact(PlaySay.Last(PlayFacts.daysSince(it))) }
-            val ach = game?.let { g -> runCatching { RetroAchievements.cachedProgress(g) }.getOrNull()?.takeIf { it.total > 0 } }
-            // This game's whole time, and said to be that.
-            val time = m?.playSeconds?.takeIf { it > 0 }?.let { Tx.s(R.string.playnext_your_time, formatPlayLong(it)) }
-            DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_YOURS, 0), false, glow = Palette.Butter) { TileWords(Tx.s(R.string.apps_journal_title), last) }
-            DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_YOURS, 1), false, glow = Palette.Butter) {
-                TileWords(Tx.s(R.string.apps_achievements_title), ach?.let { Tx.s(R.string.playnext_your_trophies_of, it.earned, it.total) })
-            }
-            DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_YOURS, 2), false, glow = Palette.Butter) { TileWords(Tx.s(R.string.apps_stats_title), time) }
-        }
-        Row(Modifier.fillMaxWidth().height(if (compact) 34.dp else 40.dp)) {
-            DeckTile(PlayNextUi.Spot(PlayNextUi.ROW_LIST, 0), false, glow = Palette.Sky) {
-                // Centred like every tile: the sign, the name, then the first few games on it.
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TIconGlyph(TIcon.UpNext, Palette.Sky, Modifier.size(16.dp))
-                    Text(Tx.s(R.string.playnext_list), color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    // The games on it, first few: hidden ones stay out of sight here as everywhere.
-                    val listed = WidgetStore.config.upNext
-                    val libs = Libraries.all
-                    val view = Privacy.view
-                    val covers = remember(listed, libs, view) {
-                        val byKey = Libraries.games.associateBy { it.key }
-                        listed.mapNotNull { e -> e.key?.let { byKey[it] } }.filter { !Privacy.isHidden(it) }.take(6)
-                    }
-                    for (g in covers) Box(Modifier.size(if (compact) 22.dp else 28.dp).clip(RoundedCornerShape(7.dp))) { GameCover(g, 28.dp, fill = true) }
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            KeyHintBar { PlayHints() }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------- one or three
-
-/** A miniature of the page: one wide picture with its words at the start, or three posters with the middle one forward. */
-@Composable
-fun PlayViewLook(id: String) {
-    Box(Modifier.fillMaxSize().background(Palette.NightDeep, RoundedCornerShape(10.dp)).padding(8.dp), contentAlignment = Alignment.Center) {
-        if (id == PlayNextState.THREE) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.fillMaxHeight(0.62f).fillMaxWidth(0.2f).background(Palette.Sky.copy(alpha = 0.55f), RoundedCornerShape(5.dp)))
-                Box(Modifier.fillMaxHeight(0.84f).fillMaxWidth(0.34f).background(Palette.Mint, RoundedCornerShape(6.dp)))
-                Box(Modifier.fillMaxHeight(0.62f).fillMaxWidth(0.5f).background(Palette.Butter.copy(alpha = 0.55f), RoundedCornerShape(5.dp)))
-            }
-        } else {
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(if (isRtl) listOf(Palette.Mint.copy(alpha = 0.75f), Palette.Card) else listOf(Palette.Card, Palette.Mint.copy(alpha = 0.75f))), RoundedCornerShape(6.dp)).padding(8.dp), contentAlignment = Alignment.CenterStart) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.width(34.dp).height(7.dp).background(Palette.Text, CircleShape))
-                    Box(Modifier.width(22.dp).height(4.dp).background(Palette.Muted, CircleShape))
-                }
-            }
-        }
-    }
-}

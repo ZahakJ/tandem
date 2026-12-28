@@ -57,7 +57,6 @@ class PanelChoiceShot {
         ChoicePicker.close()
         ScreenRoles.hasBottom = true
         Store.updateSettings { it.copy(welcomeDone = true) }
-        Welcome.step = 0
     }
 
     private fun shoot(name: String, tag: String, on: On, s: MonitorSettings, kind: DeviceKind = DeviceKind.Retroid, access: Boolean = true, open: () -> Unit = {}) {
@@ -78,7 +77,6 @@ class PanelChoiceShot {
                     Box(Modifier.requiredSize((on.w * 160f / on.dpi).dp, (on.h * 160f / on.dpi).dp).background(Palette.Night)) {
                         if (Store.settings.welcomeDone) Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SettingsPage("controls/middle") }
                         ChoicePickerOverlay()
-                        WelcomeOverlay()
                         MonitorKeyPickOverlay()
                     }
                 }
@@ -101,7 +99,6 @@ class PanelChoiceShot {
     private val both = MonitorSettings(ownButton = true, shortcut = "device", middle = "split")
     private val own = MonitorSettings(ownButton = true, shortcut = "device")
     private fun cards(row: String): () -> Unit = { PictureStage.row("controls/middle", "Middle button & Monitor/$row")!!.let(ChoicePicker::open) }
-    private val welcome: () -> Unit = { Store.updateSettings { it.copy(welcomeDone = false) }; Welcome.step = 4 }
 
     @Test fun thorEn() = shoot("page", "en", On.Thor, MonitorSettings(), DeviceKind.Thor)
     @Test fun thorAr() = shoot("page", "ar", On.Thor, MonitorSettings(), DeviceKind.Thor)
@@ -118,9 +115,6 @@ class PanelChoiceShot {
     @Test fun duoNoAccess() = shoot("access", "en", On.Duo, picked, access = false)
     @Test fun duoPickEn() = shoot("pick", "en", On.Duo, both, open = { MonitorKeyPick.open { } })
     @Test fun duoPickAr() = shoot("pick", "ar", On.Duo, both, open = { MonitorKeyPick.open { } })
-    @Test fun duoWelcomeEn() = shoot("welcome", "en", On.Duo, MonitorSettings(), open = welcome)
-    @Test fun duoWelcomeAr() = shoot("welcome", "ar", On.Duo, MonitorSettings(), open = welcome)
-    @Test fun oneWelcome() = shoot("welcome", "ja", On.One, MonitorSettings(), open = welcome)
     @Test fun onePage() = shoot("page", "en", On.One, MonitorSettings(shortcut = "key", shortcutKey = 109), DeviceKind.Other)
     @Test fun oneBothPt() = shoot("both", "pt-BR", On.One, both)
 }

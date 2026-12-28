@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">Try on new looks: the community\'s, a friend\'s, or Tandem\'s own.</string>
     <string name="discover_empty_title">Tandem\'s own looks</string>
-    <string name="discover_empty_note">The community gallery is still filling up. Meanwhile, try one of these on: A wears it, A again takes it off.</string>
+    <string name="discover_empty_note">A puts one on. A again takes it off.</string>
     <string name="discover_starter_kind">By Tandem · try it on</string>
     <string name="discover_starter_worn">Wearing it · A again takes it off</string>
     <string name="discover_starter_try">A puts it on at once, both screens. Press A on it again to go back to how things were; anything else you pick keeps it.</string>

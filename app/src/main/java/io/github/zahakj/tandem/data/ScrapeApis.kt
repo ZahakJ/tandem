@@ -107,6 +107,12 @@ class Igdb(private val clientId: String, private val secret: String) {
     fun find(names: List<String>, game: Game): IgdbGame? =
         platformsFor(game).let { p -> byNames(names, { search(it, p) }) { n, g -> Match.similarity(g.name.orEmpty(), n) } }
 
+    /** The same, a [hack] by its own names first. */
+    internal fun find(names: List<String>, game: Game, hack: HackName?): IgdbGame? {
+        val p = platformsFor(game)
+        return if (hack == null) find(names, game) else hack.seek({ it.name }, { search(it, p) }) { find(names, game) }
+    }
+
     /** The closest game to [title] on IGDB [platforms] (or any platform when empty), if it's close enough. */
     fun search(title: String, platforms: List<Int>): IgdbGame? {
         val clean = Library.cleanTitle(title).replace("\"", "").replace("\\", "").trim()

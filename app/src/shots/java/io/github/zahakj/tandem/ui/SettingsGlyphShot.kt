@@ -97,6 +97,7 @@ class SettingsGlyphShot {
     @Test fun pass() = page("play/pass")
     @Test fun controls() = page("controls")
     @Test fun screens() = page("screens")
+    @Test fun companion() = page("screens/companion")
     @Test fun sound() = page("sound")
 
     @Test fun inventory() {

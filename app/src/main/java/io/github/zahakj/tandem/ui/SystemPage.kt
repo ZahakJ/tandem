@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +28,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -41,8 +47,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
@@ -72,11 +82,40 @@ import kotlinx.coroutines.withContext
 
 private val Gap = 10.dp
 /** How far the cards fade out under the header and at the page's foot. */
-private val PageFade = 36.dp
+private val PageFade = 18.dp
 /** The cards' room reaches over the panel's padding, to its edge. */
 private val PageBleed = 18.dp
+
+/** The room kept round what is highlighted. */
+private val PageRoom = 36.dp
 /** An emulator's card: a name of two lines, that it is suggested (a star alone once it is the default), and what A does. */
 private val EmuCard = 84.dp
+
+/** On a small handheld's one screen: lower cards and a shorter fade, so the page opens on whole rows of emulators. */
+private val EmuCardSmall = 68.dp
+private val SmallFade = 8.dp
+/** Over the first section's title, and under each title. */
+private val PageTop: Dp
+    @Composable get() = if (oneNarrow) 10.dp else 14.dp
+private val TitleGap = 8.dp
+
+private val emuHigh: Dp
+    @Composable get() = (if (oneNarrow) EmuCardSmall else EmuCard) * textRoom
+
+private val titleHigh: Dp
+    @Composable get() = with(LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() }
+
+/** No taller than the first section's title and as many whole rows of emulators as the room holds, with the highlight's room under them. */
+@Composable
+private fun Modifier.wholeEmulatorRows(): Modifier {
+    val head = PageTop + titleHigh + TitleGap
+    val row = emuHigh + Gap
+    return layout { m, c ->
+        val rows = if (c.hasBoundedHeight) (c.maxHeight - head.roundToPx()) / row.roundToPx() else 0
+        val p = m.measure(if (rows > 0) c.copy(minHeight = 0, maxHeight = head.roundToPx() + rows * row.roundToPx()) else c)
+        layout(p.width, p.height) { p.place(0, 0) }
+    }
+}
 
 @Composable
 internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: () -> Unit, onAddFolder: () -> Unit) {
@@ -93,7 +132,8 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     val shown = if (p.isApps) emptyList() else PlayerChoices.oneEdenDuo(p.listed.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) && (!io.github.zahakj.tandem.BananaNative.isVariant(it.packageName) || it in players) })
     val suggested = if (p.isApps) null else EmulatorsUi.suggested(ctx, p, shown)
     // Each keeps its number in the list, so its card is the same one wherever it stands.
-    val emus = PlayerChoices.onPage(shown, suggested) { it in players }.map { IndexedValue(shown.indexOf(it), it) }
+    // One that isn't here is shown only when Tandem can get it, or the person's own list says where it is.
+    val emus = PlayerChoices.onPage(shown, suggested) { it in players }.filter { it in players || it.component == LaunchSpec.ANY_APP || io.github.zahakj.tandem.Emulators.isInstalled(it.packageName) || it.ownPlace != null || EmulatorsUi.gets(ctx, it.packageName) }.map { IndexedValue(shown.indexOf(it), it) }
     val hasSecond = ScreenRoles.gamesHaveSecond
     val mode = GameCompanion.systemMode(p)
     val modes = GameCompanion.choices(DeckGames.suits(p.id, default?.packageName))
@@ -127,7 +167,10 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     // The cards' room: the panel less its padding and the highlight's room on each side.
     val inner = panelWidth - 36.dp - FocusRoomSide * 2
     // Four across like the bottom screen's choices, so a row of cards reads as one deliberate band.
-    val columns = if (inner >= 480.dp) 4 else 2
+    val small = oneNarrow
+    val columns = when { inner < 480.dp || small -> 2; ScreenRoles.alone && inner < 640.dp -> 3; else -> 4 }
+    // With one screen nothing else says what a card cuts, and a folder has the most to say.
+    val folderColumns = if (ScreenRoles.alone) (columns - 1).coerceAtLeast(2) else columns
 
     PanelSurface(Modifier.width(panelWidth).heightIn(max = maxHeight)) {
         Hero(e, Modifier.fillMaxWidth()) {
@@ -140,10 +183,12 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
         }
         Spacer(Modifier.height(8.dp))
         val scroll = rememberScrollState()
+        val whole = remember { WholeRows() }.takeIf { small }
+        whole?.Settles(scroll, Gap)
         // Into the panel's padding on both sides, or the glow of a highlighted card at a row's end is cut there.
         // Room above and below as long as the fade, so a card and its heading come in clear of it.
-        PaddedScrolling(PageFade) { Column(
-            Modifier.weight(1f, fill = false).bleed(PageBleed).fadingEdges(scroll, length = PageFade).verticalScroll(scroll).padding(start = FocusRoomSide + PageBleed, end = FocusRoomSide + PageBleed, top = 14.dp, bottom = 28.dp),
+        CompositionLocalProvider(LocalWholeRows provides whole) { PaddedScrolling(if (small) Gap else PageRoom) { Box(Modifier.weight(1f, fill = false)) { Column(
+            Modifier.then(if (small && !p.isApps) Modifier.wholeEmulatorRows() else Modifier).bleed(PageBleed).fadingEdges(scroll, length = if (small) SmallFade else PageFade).onPlaced { whole?.view = it }.verticalScroll(scroll).padding(start = FocusRoomSide + PageBleed, end = FocusRoomSide + PageBleed, top = PageTop, bottom = if (small) Gap else 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (!p.isApps) {
@@ -167,8 +212,8 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                                             Toasts.show(Tx.s(R.string.library_system_now_plays, PlayerChoices.label(spec), p.shortName))
                                         }
                                         RetroArchCores.needsDownload(spec) ->
-                                            if (!Emulators.openApp(ctx, spec.packageName)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
-                                        else -> if (!EmulatorsUi.get(ctx, spec.packageName, p.id) && !Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
+                                            if (!Emulators.openApp(ctx, spec.packageName)) Toasts.show(Tx.s(R.string.getemu_cant_open, PlayerChoices.label(spec)))
+                                        else -> if (!EmulatorsUi.get(ctx, spec.packageName, p.id) && !Emulators.openOwnPlace(ctx, spec)) Toasts.show(Tx.s(R.string.getemu_cant_open, PlayerChoices.label(spec)))
                                     }
                                 }
                             }
@@ -176,13 +221,13 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                         // Any app of the user's as the system's default: a port, or an emulator not listed (OtherAppPicker.kt).
                         OtherAppCard(Modifier.width(cell).focusAs(OTHER_APP)) { Sounds.toggle(); OtherAppPicker.open(p) }
                     }
-                    EsDeNotes(players, config.player, default, EsDeEmulators.report.left[p.id].orEmpty())
+                    Column(Modifier.shownWhole()) { EsDeNotes(players, config.player, default, EsDeEmulators.report.left[p.id].orEmpty()) }
                 }
             }
             if (hasSecond) {
                 val single = SystemPrefs.data.singleScreen
                 Section(Tx.s(R.string.library_system_start_on), Palette.Sky, Tx.s(if (single) R.string.library_system_start_single else R.string.library_system_start_note), scroll) {
-                    Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    Row(Modifier.fillMaxWidth().shownWhole(2).focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         for (bottom in listOf(false, true)) {
                             ScreenCard(bottom, chosen = config.bottomScreen == bottom, Modifier.weight(1f).focusAs(if (bottom) "screen:bottom" else "screen:top")) {
                                 if (config.bottomScreen != bottom) {
@@ -194,7 +239,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                     }
                 }
                 Section(Tx.s(R.string.library_system_bottom), Palette.Lavender, Tx.s(R.string.library_system_bottom_note), scroll) {
-                    Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    Row(Modifier.fillMaxWidth().shownWhole(modes.size).focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         modes.forEach { (m, label) ->
                             ModeCard(m, label, chosen = m == mode, Modifier.weight(1f).focusAs("mode:$m")) {
                                 if (m != mode) {
@@ -211,7 +256,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                     CoverShapeCards(p.id) { key -> Modifier.focusAs(key) }
                 }
                 Section(Tx.s(R.string.library_system_folders), Palette.Mint, Tx.s(R.string.library_system_folders_note, p.shortName), scroll) {
-                    CardGrid(columns) { cell ->
+                    CardGrid(folderColumns) { cell ->
                         present.forEach { folder ->
                             key(folder) {
                                 val dir = Library.folder(folder)
@@ -248,8 +293,42 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                     }
                 }
             }
-        } }
+        }
+            if (whole != null) MoreAbove(whole, Modifier.matchParentSize())
+        } } }
+        if (whole != null) MoreBelow(whole)
     }
+}
+
+/** What is over the first whole row, and the title of the section it belongs to. */
+@Composable
+private fun MoreAbove(rows: WholeRows, modifier: Modifier) {
+    // Where a cut row went the page would be bare: the title of the section you are in stands there, once the page rests.
+    val high = titleHigh
+    // Not before what stood there has gone, or the words lie over it.
+    val gone by remember(rows) { derivedStateOf { rows.rest.value >= 1f } }
+    val band = if (!rows.resting || !gone || rows.above == 0) 0.dp else with(LocalDensity.current) { rows.band.toDp() }
+    val shown by animateFloatAsState(if (band >= high) 1f else 0f, Motion.timed(120), label = "more-above")
+    if (band < high) return
+    val part = rows.part
+    Row(
+        modifier.wrapContentHeight(Alignment.Top).padding(top = minOf(PageTop, (band - high) / 2)).height(high).padding(start = FocusRoomSide + 2.dp, end = 6.dp).graphicsLayer { alpha = shown },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (part != null) {
+            Box(Modifier.size(8.dp).background(part.color, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Text(part.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        }
+        Text(Tx.p(R.plurals.library_more_above, rows.above), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, textAlign = TextAlign.End, maxLines = 1)
+    }
+}
+
+/** What is under the last whole row, in the words of Get emulators. Its room is always kept, so nothing moves when it goes. */
+@Composable
+private fun MoreBelow(rows: WholeRows) {
+    val n = rows.below
+    Text(if (n > 0) Tx.p(R.plurals.start_more_below, n) else "", Modifier.fillMaxWidth().padding(end = 6.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, textAlign = TextAlign.End, maxLines = 1)
 }
 
 /** A titled group of cards, with a short note on what A does there. */
@@ -258,8 +337,12 @@ private fun Section(title: String, color: Color, note: String?, scroll: ScrollSt
     // A card taking the highlight brings its section's title in with it, in one scroll, so you always see which
     // section you're in (on its own a card scrolled in with its title left under the header).
     val clear = with(LocalDensity.current) { 48.dp.roundToPx() } // most of the fades at both ends
-    Column(Modifier.showsFromTop(room = { scroll.viewportSize - clear })) {
-        Row(Modifier.padding(start = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val whole = LocalWholeRows.current
+    val key = remember { Any() }
+    DisposableEffect(whole) { onDispose { whole?.gone(key) } }
+    val watched = if (whole == null) Modifier else Modifier.onGloballyPositioned { c -> whole.top(c)?.let { whole.parts[key] = WholeRows.Part(title, color, it, it + c.size.height) } }
+    Column(Modifier.showsFromTop(room = { scroll.viewportSize - clear }).then(watched)) {
+        Row(Modifier.shownWhole(room = 60.dp).padding(start = 2.dp, bottom = TitleGap).then(if (oneNarrow) Modifier.height(titleHigh) else Modifier), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(color, CircleShape))
             Spacer(Modifier.width(8.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -278,7 +361,8 @@ private fun Hero(e: SystemEntry, modifier: Modifier, end: @Composable () -> Unit
     val p = e.platform
     val color = e.color
     val shape = RoundedCornerShape(20.dp)
-    Box(modifier.height(112.dp).background(Brush.linearGradient(listOf(color.copy(alpha = 0.5f), Palette.Card)), shape)) {
+    val small = oneNarrow
+    Box(modifier.height(if (small) 72.dp else 112.dp).background(Brush.linearGradient(listOf(color.copy(alpha = 0.5f), Palette.Card)), shape)) {
         val hero = e.hero
         if (hero != null) {
             AsyncImage(
@@ -289,10 +373,11 @@ private fun Hero(e: SystemEntry, modifier: Modifier, end: @Composable () -> Unit
         // Darker behind the words, so they read over any picture.
         Box(Modifier.matchParentSize().background(startGradient(listOf(Palette.Card.copy(alpha = 0.94f), Palette.Card.copy(alpha = 0.6f), Color.Transparent), isRtl), shape))
         Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            SystemArt(e, 84.dp)
+            SystemArt(e, if (small) 58.dp else 84.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(p.name, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (ScreenRoles.alone) NameText(p.name, MaterialTheme.typography.headlineSmall, minScale = 0.6f)
+                else Text(p.name, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(e.maker, Tx.p(R.plurals.library_games, e.games.size)).joinParts("  ·  "),
                     style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -349,10 +434,7 @@ private fun ScreenCard(bottom: Boolean, chosen: Boolean, modifier: Modifier, onC
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(Tx.s(if (bottom) R.string.library_bottom_screen else R.string.library_top_screen), style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                Text(
-                    Tx.s(if (bottom) R.string.library_system_bottom_detail else R.string.library_system_top_detail),
-                    style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                FitText(Tx.s(if (bottom) R.string.library_system_bottom_detail else R.string.library_system_top_detail), MaterialTheme.typography.labelMedium, color = Palette.Muted, minScale = 0.7f)
             }
         }
     }
@@ -387,14 +469,14 @@ private fun ModeCard(mode: String, label: String, chosen: Boolean, modifier: Mod
         GameCompanion.DECK -> Glyph.Text to Tx.s(R.string.library_system_mode_deck)
         else -> Glyph.Screens to Tx.s(R.string.library_system_mode_emulator)
     }
-    ChoiceCard(color, chosen, modifier.height(104.dp), onClick) {
+    ChoiceCard(color, chosen, modifier.height(104.dp * textRoom), onClick) {
         Column(Modifier.fillMaxSize().padding(10.dp)) {
             GlyphChip(glyph, if (chosen) color else Palette.Muted, size = 30.dp, round = true)
             Spacer(Modifier.weight(1f))
             ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
                 Text(GameCompanion.shortLabel(mode), style = MaterialTheme.typography.titleSmall, maxLines = 1)
             }
-            Text(note, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            ShrinkText(note, MaterialTheme.typography.labelSmall, color = Palette.Muted)
         }
     }
 }
@@ -407,7 +489,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Bool
         installed -> Palette.Butter
         else -> Palette.Peach
     }
-    ChoiceCard(color, isDefault, modifier.height(EmuCard), onClick) { focused ->
+    ChoiceCard(color, isDefault, modifier.height(emuHigh), onClick) { focused ->
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (installed && spec.component != LaunchSpec.ANY_APP) {
                 AppIcon(spec.packageName, Modifier.size(44.dp))
@@ -416,7 +498,9 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Bool
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).padding(end = if (isDefault) 18.dp else 0.dp)) {
-                NameText(PlayerChoices.label(spec), MaterialTheme.typography.titleSmall)
+                // Too long for one line, an app and its core stand under each other: no line ends in a dot.
+                val name = PlayerChoices.label(spec)
+                FirstThatFits(Modifier, { Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1) }, { NameText(name.replace(" · ", "\n"), MaterialTheme.typography.titleSmall) })
                 if (suggested && !isDefault) FitText("★ " + Tx.s(R.string.getemu_suggested), MaterialTheme.typography.labelMedium, color = Palette.Butter, minScale = 0.7f)
                 Text(
                     when {
@@ -439,13 +523,13 @@ private const val OTHER_APP = "emu:other"
 /** The card after the emulators: picks any app of the user's to play the system's games in. */
 @Composable
 private fun OtherAppCard(modifier: Modifier, onClick: () -> Unit) {
-    ChoiceCard(Palette.Sky, false, modifier.height(EmuCard), onClick) { _ ->
+    ChoiceCard(Palette.Sky, false, modifier.height(emuHigh), onClick) { _ ->
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(Glyph.Plus, Palette.Sky, size = 44.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(Tx.s(R.string.menus_emu_other), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(Tx.s(R.string.menus_emu_other_does), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                FitText(Tx.s(R.string.menus_emu_other), MaterialTheme.typography.titleSmall)
+                FitText(Tx.s(R.string.menus_emu_other_does), MaterialTheme.typography.labelMedium, color = Palette.Muted, minScale = 0.68f)
             }
         }
     }
@@ -463,7 +547,7 @@ private fun FolderCard(name: String, detail: String, state: String, color: Color
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).widthIn(min = 0.dp)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FitText(detail, MaterialTheme.typography.labelSmall, color = Palette.Muted, minScale = 0.8f)
                 Text(state, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -476,18 +560,39 @@ private fun FolderCard(name: String, detail: String, state: String, color: Color
  */
 @Composable
 private fun CardGrid(columns: Int, content: @Composable (cell: Dp) -> Unit) {
+    val density = LocalDensity.current
+    val whole = LocalWholeRows.current
+    val at = remember { mutableFloatStateOf(0f) }
+    val key = remember { Any() }
+    // Each row's height and how many cards stand in it, as last measured.
+    val tall = remember { ArrayList<Pair<Int, Int>>() }
+    DisposableEffect(whole) { onDispose { whole?.gone(key) } }
+    val watched = if (whole == null) Modifier else Modifier.onGloballyPositioned { c ->
+        val y = whole.top(c) ?: return@onGloballyPositioned
+        at.floatValue = y
+        whole.at(key, y, tall, with(density) { Gap.roundToPx() })
+    }.noTapWhere(whole) { y ->
+        val gap = with(density) { Gap.roundToPx() }
+        var top = 0f
+        tall.any { (high, _) -> (y >= top && y < top + high && whole.seen(at.floatValue + top, high.toFloat()) < 0.5f).also { top += high + gap } }
+    }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cell = (maxWidth - Gap * (columns - 1)) / columns
-        Layout({ content(cell) }) { measurables, constraints ->
+        Layout({ content(cell) }, watched) { measurables, constraints ->
             val gap = Gap.roundToPx()
             val width = constraints.maxWidth
             val cellPx = (width - gap * (columns - 1)) / columns
             val rows = measurables.map { it.measure(Constraints.fixedWidth(cellPx)) }.chunked(columns)
             val heights = rows.map { row -> row.maxOf { it.height } }
+            tall.clear(); rows.forEachIndexed { r, row -> tall += heights[r] to row.size }
             layout(width, heights.sum() + gap * (rows.size - 1).coerceAtLeast(0)) {
                 var y = 0
                 rows.forEachIndexed { r, row ->
-                    row.forEachIndexed { c, p -> p.placeRelative(c * (cellPx + gap), y) }
+                    val top = y
+                    row.forEachIndexed { c, p ->
+                        if (whole == null) p.placeRelative(c * (cellPx + gap), top)
+                        else p.placeRelativeWithLayer(c * (cellPx + gap), top) { alpha = whole.seen(at.floatValue + top, heights[r].toFloat()) }
+                    }
                     y += heights[r] + gap
                 }
             }

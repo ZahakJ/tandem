@@ -54,7 +54,7 @@ Tandem lance un petit assistant à lui, qui ne fait qu’une liste fixe de chose
 
 La reprise est la raison principale, mais une fois Shizuku lancé ou l’accès propre à la console activé, d’autres fonctions s’en servent aussi. Sans lui, chacune est simplement indisponible (son paramètre indique **Accès à l’appareil requis**), et tout le reste marche.
 
-| Fonction | Sans Shizuku |
+| Fonction | Sans l’accès à l’appareil |
 | --- | --- |
 | La [reprise](#what-resume-does), le badge **● Lancé**, le sélecteur de jeux | Les jeux repartent du début |
 | **Fermer le jeu précédent**, **Demander avant de fermer**, **Fermer le jeu** sur l’acolyte | Tandem ne ferme jamais les jeux |
@@ -67,7 +67,7 @@ La reprise est la raison principale, mais une fois Shizuku lancé ou l’accès 
 | Wi-Fi, Bluetooth et Mode Avion qui s’activent sur place dans les réglages rapides | Les raccourcis ouvrent la page des paramètres d’Android |
 | S’autoriser soi-même l’accès aux notifications et à Ne pas déranger | C’est toi qui les autorises dans les paramètres d’Android |
 | Installer une mise à jour de Tandem sans poser de question | Android te demande de confirmer |
-| Se donner l’autorisation de contrôle d’Eden Duo pour le bouton **Écran du jeu** | Tandem ne peut pas se l’accorder |
+| Se donner l’autorisation de contrôle d’Eden Duo pour le bouton **Écran du jeu** (il faut Shizuku) | Tandem ne peut pas se l’accorder |
 | [Peanuts Native](switch.md#peanuts-native) : les jeux Switch natifs et **Créer la version native** | Les jeux Switch tournent dans Eden Duo ou Eden |
 | **La fermer avec le jeu**, pour l’appli acolyte d’un jeu | L’appli reste ouverte |
 | **Jeux masqués hors ligne** ([mode privé](privacy.md#private-mode)) | Indisponible |
@@ -119,7 +119,7 @@ Avant de fermer un jeu qu’il a lancé, Tandem demande. Si un jeu lancé par Ta
 | **Annuler** (<kbd>B</kbd>) | Retour à la bibliothèque. |
 | **Ne plus demander** (<kbd>Y</kbd>) | Arrête de demander. Rien n’est fermé cette fois-ci ; appuie de nouveau sur <kbd>A</kbd> pour lancer. |
 
-Ça vaut partout où tu lances un jeu : grilles, recherche, collections, Prochains jeux, panneau Start, sélecteur de jeux et widgets. **Paramètres › En jeu › En jeu › Demander avant de fermer** fait revenir la question ou la désactive.
+Ça vaut partout où tu lances un jeu : grilles, recherche, collections, À jouer, panneau Start, sélecteur de jeux et widgets. **Paramètres › En jeu › En jeu › Demander avant de fermer** fait revenir la question ou la désactive.
 
 <details>
 <summary>Quand Tandem ferme sans demander</summary>

@@ -110,11 +110,10 @@
     <string name="library_system_back">عادت %1$s إلى مكتبتك</string>
     <string name="library_system_emulators">المحاكيات</string>
     <string name="library_system_emulators_none">لا محاكيات مُدرجة لهذه المنصّة</string>
-    <string name="library_system_emulators_none_installed">لا شيء مثبّت بعد: A على أحدها يجلبه</string>
+    <string name="library_system_emulators_none_installed">لا شيء بعد. اضغط A على أحدها لتنزيله.</string>
     <string name="library_system_emulators_default">A يجعل أحدها الافتراضي</string>
     <string name="library_system_already_plays">%1$s يشغّل ألعاب %2$s بالفعل</string>
     <string name="library_system_now_plays">%1$s يشغّل ألعاب %2$s الآن</string>
-    <string name="library_system_no_store">تعذّر فتح متجر لـ %1$s</string>
     <string name="library_system_start_on">تبدأ الألعاب على</string>
     <string name="library_system_start_single">وضع الشاشة الواحدة مفعّل، فالألعاب تبقى في الأعلى حاليًا</string>
     <string name="library_system_start_note">إعداد «تبدأ على» الخاص باللعبة (Y › تعديل اللعبة) هو الغالب</string>
@@ -774,5 +773,14 @@
         <item quantity="few">%1$d ملفات</item>
         <item quantity="many">%1$d ملفًا</item>
         <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <string name="library_held">لا يستطيع Tandem حفظ مكتبتك. تبقى التغييرات حتى يُغلق.</string>
+    <plurals name="library_more_above">
+        <item quantity="zero">لا مزيد أعلاه</item>
+        <item quantity="one">واحد آخر أعلاه</item>
+        <item quantity="two">اثنان آخران أعلاه</item>
+        <item quantity="few">%1$d أخرى أعلاه</item>
+        <item quantity="many">%1$d أخرى أعلاه</item>
+        <item quantity="other">%1$d أخرى أعلاه</item>
     </plurals>
 </resources>

@@ -7,7 +7,6 @@
     <!-- The R1 button hint beside the tabs. -->
 
     <!-- Overview, with nothing played yet. The button under it goes back. -->
-    <string name="stats_overview_empty">Lance un jeu et je compte tout ici, sans que rien ne quitte la console</string>
 
     <!-- Overview: the four tiles along the top. Each has a label, a big value and a small line under it. -->
     <!-- Under Total play: how many games the time is spread over. -->
@@ -21,7 +20,6 @@
     </plurals>
     <!-- Under Streak: the longest streak so far. -->
     <!-- Under Streak and Sessions when play time was imported but no session is recorded in Tandem yet. -->
-    <string name="stats_tile_sessions">Sessions</string>
     <!-- Under Sessions when the average session is under a minute. -->
     <!-- Under Sessions: the average session's length, like "about 45m each". -->
     <!-- Shown when a tile is pressed: its label, value and line, like "Total play: 12h 5m · across 8 games". -->
@@ -66,7 +64,8 @@
     <string name="stats_export_failed">Impossible d’écrire dans ROMs/tandem</string>
 
     <!-- Stats › Library, with no game given a status yet. -->
-    <string name="stats_library_empty">Y › Statut sur n’importe quel jeu le met dans ta pile À jouer, ou le marque Terminé. Ta bibliothèque se range toute seule ici</string>
+    <string name="stats_library_none">Aucun jeu n’a encore de statut.</string>
+    <string name="stats_library_empty">Y › Statut sur un jeu le met dans ta pile À jouer ou le marque Terminé.</string>
     <!-- Stats › Library: the four tiles. Under each a short line. -->
     <!-- Under Playing: the game most recently played. %1$s is its title. -->
     <string name="stats_library_playing_latest">dernier : %1$s</string>
@@ -76,8 +75,6 @@
     <!-- Under Completed before anything is finished. -->
     <!-- Under Completed: the share of finished games also completed, like "40% of finished games". -->
     <!-- A card under the tiles; pressing A starts sorting them. -->
-    <!-- The shelves, one per status, titled "Playing · 4". -->
-    <string name="stats_library_shelf_beaten">Terminés et complétés</string>
     <string name="stats_library_shelf_top">Tes mieux notés</string>
     <!-- Under a game on the Playing shelf with no progress known. -->
     <string name="stats_library_just_started">tout juste commencé</string>

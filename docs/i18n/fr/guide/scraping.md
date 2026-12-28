@@ -10,17 +10,15 @@ Tandem peut télécharger jaquettes, logos, bannières, captures et infos pour t
 Deux sources marchent sans la moindre inscription, et à elles deux elles couvrent la plupart des bibliothèques.
 
 - **LaunchBox** est une grosse base de jeux gratuite avec jaquettes, logos, fanarts, captures et infos, aussi solide sur les systèmes récents (Switch, Wii U, Vita, PC) que sur les classiques. Tandem télécharge son index une fois et cherche tes jeux directement sur la console : **rien sur tes jeux n’est envoyé nulle part**. Si tu viens de Cocoon, dont le scraper marche sans rien configurer, c’est ce qui s’en rapproche le plus dans Tandem.
-- **Miniatures libretro** est toujours prête. Parfaite pour les systèmes rétro, elle n’a rien pour les jeux Switch, Wii U ou PC.
+- **libretro** est toujours prête. Parfaite pour les systèmes rétro, elle n’a rien pour les jeux Switch, Wii U ou PC.
 
-![Configurer les sources : une vignette par source, dans l’ordre où elles sont interrogées, avec ce qu’il lui faut et ce qu’elle fournit.](../../site/assets/screenshots/guide/set-up-sources.webp "Paramètres › Bibliothèque et visuels › Configurer les sources")
+![Configurer les sources : une vignette par source, dans l’ordre où elles sont interrogées, avec ce qu’il lui faut et ce qu’elle fournit.](../../../../site/assets/screenshots/guide/set-up-sources.webp "Paramètres › Bibliothèque et visuels › Configurer les sources")
 
 1. Ouvre **Paramètres › Bibliothèque et visuels** (<kbd>Start</kbd> › **Paramètres**) et appuie sur <kbd>A</kbd> sur **Configurer les sources**. La fenêtre **Configurer les sources** montre chaque source en vignette, dans l’ordre où elles sont interrogées (de gauche à droite), avec ce qu’il lui faut et son état.
 2. Sélectionne **LaunchBox** (son état dit **Pas téléchargée**) et appuie sur <kbd>A</kbd>. Sa carte explique ce qu’elle fournit.
 3. Appuie sur <kbd>A</kbd> sur **Télécharger (105 Mo)**, puis **Télécharger** dans la question. Le Wi-Fi, c’est mieux ; sur une connexion limitée, la question te prévient. Pip annonce « LaunchBox est prêt : … jeux ✨ » quand c’est fini. Seuls tes systèmes sont gardés.
 4. Facultatif : **Tester** cherche un jeu très connu sur l’appareil et affiche ✓ avec ce qu’il a trouvé.
 5. **OK**, puis <kbd>B</kbd> pour fermer la liste. De retour sur Bibliothèque et visuels, appuie sur <kbd>A</kbd> sur **Scraper la bibliothèque**, et sur l’écran de scraping, sur <kbd>A</kbd> sur **Lancer le scraping**.
-
-![La carte de LaunchBox : Aucun compte requis et ses deux notes à gauche ; ce qu’elle fournit, ce qu’elle envoie et combien de jeux sont sur l’appareil à droite ; et les boutons Désactiver, Retélécharger, Tester et OK.](../../site/assets/screenshots/guide/launchbox-card.webp "La carte LaunchBox")
 
 Tu peux aussi sauter l’étape 3 : si tu lances un scraping alors que LaunchBox n’est pas téléchargée, Tandem demande **Télécharger la base de jeux de LaunchBox ?** avec **Télécharger et scraper** (la télécharger, puis scraper) ou **Passer LaunchBox** (scraper avec les autres sources).
 
@@ -43,9 +41,6 @@ Voici une session complète, du début à la fin. Tu as 40 jeux Switch, certains
 3. Sur l’écran de scraping, **Jeux** indique **Tous les systèmes** : appuie sur <kbd>◀</kbd> / <kbd>▶</kbd> jusqu’à **Nintendo Switch**. La partie droite affiche quelque chose comme « 40 jeux à vérifier · 12 encore sans jaquette », et en dessous les sources qui seront interrogées (sans clé, `LaunchBox › libretro`).
 4. Laisse **Mode** sur **Compléter ce qui manque** et appuie sur <kbd>A</kbd> sur **Lancer le scraping**. Avec deux écrans, Tandem revient à la bibliothèque et la carte de progression s’affiche sur l’écran du bas (« Scraping en arrière-plan ») ; la barre du haut indique **✦ Scraping 5/40**. Tu peux continuer à naviguer ; le scraping se met en pause pendant que tu joues. La carte compte les jeux **trouvés**, ceux **avec infos**, les **manquants** et ceux déjà **complets**, avec **Pause**, **Annuler** et **Fermer** à toucher.
 5. Une fois fini, la carte fait le bilan (« Nouveaux visuels pour 12 jeux · infos pour 30 ») pendant une demi-minute. **Scraper la bibliothèque** montre ensuite la session terminée : **Et voilà, c’est fini !**, les nouvelles jaquettes, et **Ratés**, les jeux qu’aucune source ne connaissait, pour leur choisir des visuels à la main (<kbd>Y</kbd> › **Modifier** › **Visuels**).
-
-![La carte de scraping sur l’écran du bas pendant un scraping : Je cherche des visuels…, 196 sur 198, la source interrogée et le temps restant, avec Pause et Annuler.](../../site/assets/screenshots/guide/scrape-running.webp "Un scraping en cours")
-![La carte de scraping en bas de l’écran du bas après un scraping : Nouveaux visuels pour 5 jeux · infos pour 173, avec les compteurs trouvés, avec infos, manquants, échecs et complets.](../../site/assets/screenshots/guide/scrape-done.webp "Un scraping terminé, sur l’écran du bas")
 
 ## Meilleure couverture avec des clés gratuites (facultatif)
 
@@ -77,7 +72,7 @@ Des jaquettes, bannières et logos faits par la communauté, associés par titre
 
 Pas de navigateur sur la console ? Récupère la clé sur un ordi ou un téléphone, puis <kbd>A</kbd> sur **Clé API** et tape-la sur le clavier à l’écran. Si tu l’as copiée autrement, <kbd>R1</kbd> sur le clavier la colle.
 
-![La carte de SteamGridDB : Compte gratuit et les trois étapes pour obtenir une clé à gauche, ce qu’elle fournit et envoie à droite, le champ Clé API sur Non défini, et Désactiver, Tester et OK.](../../site/assets/screenshots/guide/steamgriddb-card.webp "La carte SteamGridDB")
+![La carte de SteamGridDB : Compte gratuit et les trois étapes pour obtenir une clé à gauche, ce qu’elle fournit et envoie à droite, le champ Clé API sur Non défini, et Désactiver, Obtenir une clé, Tester et OK.](../../../../site/assets/screenshots/guide/steamgriddb-card.webp "La carte SteamGridDB")
 
 ### ScreenScraper (facultatif, identifiants développeur requis)
 
@@ -105,7 +100,7 @@ Le temps qu’il faut pour finir un jeu : histoire, histoire + extras et 100 %
 
 Une seule fenêtre réunit toutes les sources : les activer et les désactiver, ajouter des clés, les tester et choisir l’ordre dans lequel elles sont interrogées.
 
-**Paramètres › Bibliothèque et visuels › Configurer les sources** ouvre la fenêtre **Configurer les sources** (l’accueil du premier lancement a les mêmes sources à son étape Visuels et infos). Ces mêmes sources se retrouvent aussi sur l’écran de scraping, sous **Sources**.
+**Paramètres › Bibliothèque et visuels › Configurer les sources** ouvre la fenêtre **Configurer les sources**. Ces mêmes sources se retrouvent aussi sur l’écran de scraping, sous **Sources**.
 
 | Dans la liste | Ce que ça fait |
 | --- | --- |
@@ -149,7 +144,7 @@ Tu peux scraper toute la bibliothèque, un système ou un dossier, ou un seul je
 
 **Sur l’écran du bas**, une grande bannière passe en premier (recadrée sur sa partie la plus chargée), puis ce qui remplit l’écran avec netteté : une capture ou un écran titre en 16:9 l’emporte sur un petit bandeau de 1920 × 620, qui s’afficherait en fine bande, et entre images d’un même type, la plus grande gagne. Quand la meilleure reste trop petite pour remplir l’écran sans devenir floue, elle s’affiche en entier sur une copie floutée d’elle-même au lieu d’être agrandie. Pour choisir toi-même, prends une image pour chaque écran dans [Modifier › Visuels](library.md#the-pictures-on-the-screens).
 
-![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 172 jeux à vérifier, dont 1 qui a besoin de visuels et 34 d’infos, une note sur le mode et Lancer le scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
+![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 172 jeux à vérifier, dont 1 qui a besoin de visuels et 34 d’infos, une note sur le mode et Lancer le scraping.](../../../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
 
 Les options de l’écran de scraping :
 
@@ -288,5 +283,6 @@ Trouve ce que tu vois dans la colonne de gauche ; celle de droite dit pourquoi 
 | « Pour les infos, active LaunchBox, ScreenScraper ou IGDB » | libretro, SteamGridDB et HowLongToBeat ne donnent pas de descriptions |
 | « Rien de neuf cette fois » | Avec **Compléter ce qui manque**, un jeu qui a déjà ses visuels et ses infos est sauté. Utilise **Tout refaire**, ou **Trouver des visuels** pour un seul jeu |
 | Un jeu que tu as modifié garde ses anciens visuels ou son ancien nom | Tu l’as verrouillé en le modifiant, et un scraping ne remplace jamais ce que tu as choisi. Utilise <kbd>X</kbd> sur le champ dans **Modifier › Infos** pour le déverrouiller |
+| Un jeu de fans (un hack, un mod) porte le nom ou la jaquette de l’original | Tandem cherche d’abord le nom et les images du jeu de fans lui-même, lus dans son nom de fichier, comme `Star Drift (Night Tracks)`. Relance un scraping avec **Tout refaire**. Si aucune source n’a sa jaquette, celle de l’original peut rester : choisis-en une autre avec **Choisir une image** |
 | Des jeux sont sautés | Les jeux masqués ne sont jamais envoyés nulle part. Réaffiche le jeu pour le scraper |
 | **Introuvable** pour un jeu | Aucune source ne connaissait le titre. Renomme-le dans **Modifier › Infos** avec son vrai nom et **Trouver des visuels**, ou **Choisir une image** sur sa vignette de jaquette |

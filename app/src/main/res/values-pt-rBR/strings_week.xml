@@ -8,9 +8,9 @@
     <string name="week_none_action">Configurações</string>
     <string name="week_header_of">Semana de %1$s</string>
     <string name="week_hint_reroll">Sortear de novo</string>
-    <string name="week_reroll_upnext">“Próximos” é a sua própria lista: X sorteia de novo as outras linhas</string>
+    <string name="week_reroll_upnext">Esta linha é a sua própria lista: X sorteia de novo as outras linhas</string>
     <string name="week_reroll_none">Essas são todas as sugestões desta linha esta semana</string>
-    <string name="week_tag_upnext">Próximos</string>
+    <string name="week_tag_upnext">Sua lista</string>
     <string name="week_tag_pick">Escolha da semana</string>
     <string name="week_tag_resume">Volte a jogar</string>
     <string name="week_tag_almost">Quase lá</string>
@@ -22,7 +22,7 @@
     <string name="week_tag_new">Novo</string>
     <string name="week_tag_genre">Seu gênero</string>
     <string name="week_tag_explore">Algo diferente</string>
-    <string name="week_slot_upnext">Próximos</string>
+    <string name="week_slot_upnext">Sua lista</string>
     <string name="week_slot_pick">Escolha da semana</string>
     <string name="week_slot_resume">Continue de onde parou</string>
     <string name="week_slot_almost">Quase lá</string>

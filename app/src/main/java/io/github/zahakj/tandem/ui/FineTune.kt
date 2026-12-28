@@ -103,7 +103,7 @@ internal fun fineTuneSummary(): String {
 /** The Fine-tune rows (SettingsPlan places them on Look & feel › Fine-tune). */
 @Composable
 fun fineTuneSettings(): SettingSection {
-    val look = Store.allSettings.look
+    val look = RestedLook.look
     val base = Themes.withParts(Themes.byId(look.theme) ?: BuiltInThemes.PastelNight, look)
     // The theme's own value, by name: "Theme · Regular".
     fun themeOption(name: String) = "" to Tx.s(R.string.look_theme_decides, name)

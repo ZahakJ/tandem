@@ -12,8 +12,8 @@
     <string name="menus_game_play">开玩</string>
     <string name="menus_game_unfavorite">取消收藏</string>
     <string name="menus_game_favorite">收藏</string>
-    <string name="menus_game_upnext_remove">移出“接下来玩”</string>
-    <string name="menus_game_upnext_add">加入“接下来玩”</string>
+    <string name="menus_game_upnext_remove">移出清单</string>
+    <string name="menus_game_upnext_add">加入清单</string>
     <string name="menus_game_unpin_home">从主页取消固定</string>
     <string name="menus_game_pin_home">固定到主页</string>
     <string name="menus_game_native">构建原生版本</string>
@@ -165,16 +165,6 @@
     <string name="menus_keyboard_paste">粘贴</string>
     <string name="menus_keyboard_nothing_copied">还没有复制任何内容</string>
 
-    <string name="menus_time_short_under">不到 1 分</string>
-    <plurals name="menus_time_short_minutes">
-        <item quantity="other">%1$d 分</item>
-    </plurals>
-    <plurals name="menus_time_short_hours">
-        <item quantity="other">%1$d 时 %2$d 分</item>
-    </plurals>
-    <plurals name="menus_time_short_whole_hours">
-        <item quantity="other">%1$d 时</item>
-    </plurals>
     <string name="menus_time_long_under">不到一分钟</string>
     <plurals name="menus_time_long_minutes">
         <item quantity="other">%1$d 分钟</item>

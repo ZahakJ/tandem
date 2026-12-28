@@ -34,8 +34,8 @@
     <string name="widgets_achievements_needs">先に設定でRetroAchievementsにログインしてください</string>
     <string name="widgets_pip">ピップ</string>
     <string name="widgets_pip_blurb">小さな相棒。時間や連続プレイに気づいて声をかけてくれます。</string>
-    <string name="widgets_upnext">次に遊ぶ</string>
-    <string name="widgets_upnext_blurb">次に遊ぶゲームのリスト。どのゲームでも Y › 「次に遊ぶ」に追加。</string>
+    <string name="widgets_upnext">あなたのリスト</string>
+    <string name="widgets_upnext_blurb">次に遊ぶゲームを、好きな順番で。</string>
     <string name="widgets_sysmon">システムモニター</string>
     <string name="widgets_sysmon_blurb">空きメモリ、CPU温度（Androidが教えてくれるとき）、稼働時間。Aでシステム › メモリを開きます。</string>
     <string name="widgets_apps">アプリのショートカット</string>
@@ -95,12 +95,12 @@
 
     <string name="widgets_move_hint">十字ボタンで動かして、Aを押してください</string>
     <string name="widgets_moved">移動しました ✓</string>
-    <string name="widgets_upnext_removed">「次に遊ぶ」から外しました</string>
-    <string name="widgets_upnext_added">「次に遊ぶ」に追加しました ✓</string>
-    <string name="widgets_upnext_ask">「次に遊ぶ」に追加：ゲーム名かメモ</string>
+    <string name="widgets_upnext_removed">リストから外しました</string>
+    <string name="widgets_upnext_added">リストに追加しました ✓</string>
+    <string name="widgets_upnext_ask">リストに追加：ゲーム名かメモ</string>
     <string name="widgets_upnext_already">「%1$s」はもうリストにあります</string>
     <string name="widgets_upnext_added_game">「%1$s」を追加しました ✓</string>
-    <string name="widgets_upnext_added_note">「次に遊ぶ」にメモを追加しました ✓</string>
+    <string name="widgets_upnext_added_note">リストにメモを追加しました ✓</string>
     <string name="widgets_upnext_edit_note">メモを編集（空にすると削除）</string>
     <string name="widgets_title">ウィジェット</string>
     <string name="widgets_settings">ウィジェット</string>
@@ -162,7 +162,7 @@
     <string name="widgets_np_paused_in">● %1$sで一時停止中</string>
     <string name="widgets_np_more">ほか%1$d本</string>
 
-    <string name="widgets_strip_add_upnext">「次に遊ぶ」に追加</string>
+    <string name="widgets_strip_add_upnext">リストに追加</string>
     <string name="widgets_strip_add_first">＋最初のゲームを追加</string>
     <string name="widgets_strip_add">＋追加</string>
     <string name="widgets_continue_empty">まだ何も遊んでいません</string>
@@ -172,8 +172,8 @@
     <string name="widgets_recent_new">NEW</string>
     <string name="widgets_no_games">ゲームはまだありません</string>
     <string name="widgets_recent_empty_detail">設定 › ライブラリとアート › ゲームフォルダ でゲームのフォルダを選んでください</string>
-    <string name="widgets_upnext_empty">次に遊ぶゲームはありません</string>
-    <string name="widgets_upnext_empty_detail">ゲームで Y › 「次に遊ぶ」に追加</string>
+    <string name="widgets_upnext_empty">リストは空です</string>
+    <string name="widgets_upnext_empty_detail">ゲームで Y › リストに追加</string>
 
     <string name="widgets_random_none">まだ選べるものがありません</string>
     <string name="widgets_random_nothing">選べるものがありません</string>

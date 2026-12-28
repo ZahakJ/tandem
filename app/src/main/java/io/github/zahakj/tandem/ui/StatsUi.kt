@@ -1,12 +1,18 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.view.KeyEvent
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,13 +33,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.layout.Layout
-import androidx.compose.runtime.State
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
@@ -42,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,22 +54,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.Button
+import io.github.zahakj.tandem.CalendarSystem
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.Game
@@ -83,87 +84,189 @@ import io.github.zahakj.tandem.GameShot
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.JournalDay
+import io.github.zahakj.tandem.data.JournalDays
+import io.github.zahakj.tandem.data.Change
 import io.github.zahakj.tandem.data.Daypart
+import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.GameStatus
 import io.github.zahakj.tandem.data.HomeStore
+import io.github.zahakj.tandem.data.Mounts
 import io.github.zahakj.tandem.data.OwnStore
 import io.github.zahakj.tandem.data.PlaySession
 import io.github.zahakj.tandem.data.PlayStatus
-import io.github.zahakj.tandem.data.StatLead
+import io.github.zahakj.tandem.data.StatPage
 import io.github.zahakj.tandem.data.StatSpan
+import io.github.zahakj.tandem.data.StatTime
+import io.github.zahakj.tandem.data.StatTimes
 import io.github.zahakj.tandem.data.StatsStories
+import io.github.zahakj.tandem.data.ToolChoice
+import io.github.zahakj.tandem.data.ToolPlans
+import kotlin.math.min
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.clipToBounds
+import io.github.zahakj.tandem.data.ToolsStore
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.playStatus
 import io.github.zahakj.tandem.everPlayed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.TextStyle
 
 /*
- * Stats: your play as a range of hills, one per game, as tall as the hours. This week, this month and this year
- * are each one picture and one sentence over the list of what stands in it; Library is your games by where you are
- * with them. One step in (A on a status, or Y) are a status's games, all time, the systems and the last 30 days.
- * data/StatsStory.kt owns the spans and decides every claim the sentences make. The sessions themselves, their
- * editing and the CSV files are the Journal's. Like Play next it is a page over the home, driven by its own state.
+ * Stats: how much was played, on which days and against the time before. The top screen has the picture (a layout:
+ * the range, the hills or the hours) with the figures beside it; the other has the games ranked. On one screen the two
+ * stand side by side. L1 and R1 go between week, month and year, left and right to earlier ones, up and down through
+ * the games. Under Y: all time, by system, the library by status, the picture as a file and the spreadsheet.
+ * data/StatsRange.kt owns the times and decides what may be said; all sums are the Journal's. Like Play next it is a
+ * page over the home, driven by its own state.
  */
 
 /** One thing that stands in the picture and in the list. */
 internal class Hill(
     val key: String, val name: String, val amount: Long, val value: String, val sub: String,
-    /** Its game, for its picture and its colour; or the colour itself. */
+    /** Its game, for its picture and its color; or the color itself. */
     val game: Game? = null, val color: Color? = null,
+    /** What [sub] says: more than before (1), less (-1), neither (0). */
+    val way: Int = 0,
+    /** [value] where there is little room. */
+    val short: String = value,
+    /** Said after [sub] where the picked one is told in full. */
+    val more: String = "",
     val act: (() -> Unit)? = null,
 )
 
 /** What a view of Stats shows. */
 internal class StatView(
-    val title: String, val line: String, val hills: List<Hill>, val facts: List<Pair<String, String>>,
-    val kind: Kind = Kind.Hills,
+    val title: String, val hills: List<Hill>, val facts: List<Pair<String, String>> = emptyList(),
+    /** The large figure, and the lines under it: against the time before (and which way), and how many games and days. */
+    val figure: String = "", val change: String? = null, val way: Int = 0, val line: String = "",
+    /** [change] where there is little room: "+1 h 35 min". */
+    val less: String? = null,
+    /** The time before and its total. */
+    val before: String? = null,
+    /** The dates it covers. */
+    val dates: String = "",
     /** What A does on a row, as its hint says it. */
     val hint: String? = null,
-    /** Said when there are no hills at all. */
-    val none: String = "",
-    /** A day at a time (the last 30 days): each bar's amount, oldest first. */
-    val bars: List<Long> = emptyList(),
-) {
-    enum class Kind { Hills, Games, Days }
-}
+    /** Said when there is nothing. */
+    val none: String = "", val noneMore: String = "",
+    /** In the empty list's place: what to do for something to come there. */
+    val how: String? = null,
+    val page: StatPage? = null,
+    /** A status's games: each with its picture behind the figures. */
+    val games: Boolean = false,
+    /** [line] says what to do here, and is there in full however many lines it takes. */
+    val tip: Boolean = false,
+)
 
-/** What Stats draws from. Hidden games stay out of it while they are hidden. */
+/**
+ * What Stats draws from. Hidden games stay out of it while they are hidden. It is worked out beside the page whenever the
+ * play data changes, open or not, so the page opens on what is known already; [version] counts only what really differs.
+ */
 object StatsData {
     var version by mutableIntStateOf(0)
         private set
-    internal var sessions: List<PlaySession> = emptyList()
-    internal var games: List<Game> = emptyList()
-    internal var byKey: Map<String, Game> = emptyMap()
-    internal var today: LocalDate = LocalDate.now()
 
+    /** What everything here is worked out from. */
+    private class From(val sessions: List<PlaySession>, val meta: Map<String, GameMeta>, val libs: List<PlatformLibrary>?, val own: Any, val view: Any, val today: LocalDate, val zone: ZoneId) {
+        /** The same games may be told of, on the same day. */
+        fun near(o: From) = view == o.view && today == o.today && zone == o.zone
+        fun same(o: From) = sessions === o.sessions && meta === o.meta && libs === o.libs && own == o.own && near(o)
+
+        companion object {
+            fun now() = From(HomeStore.sessions, Store.meta, Libraries.all, OwnStore.data, Privacy.view, JournalData.clock?.invoke() ?: LocalDate.now(JournalData.zone), JournalData.zone)
+        }
+    }
+
+    private class Made(val sessions: List<PlaySession>, val days: Map<LocalDate, JournalDay>, val games: List<Game>, val byKey: Map<String, Game>, val perGame: Map<String, Long>, val today: LocalDate) {
+        val mounts = Mounts(days, today)
+    }
+
+    @Volatile private var from: From? = null
+    @Volatile private var made = Made(emptyList(), emptyMap(), emptyList(), emptyMap(), emptyMap(), LocalDate.now())
+
+    internal val sessions: List<PlaySession> get() = made.sessions
+    /** The days with play, every game of them. */
+    internal val days: Map<LocalDate, JournalDay> get() = made.days
+    internal val games: List<Game> get() = made.games
+    internal val byKey: Map<String, Game> get() = made.byKey
+    /** How long each game was played, the ones that are gone too ([PlayFacts.perGame]). */
+    internal val perGame: Map<String, Long> get() = made.perGame
+    internal val today: LocalDate get() = made.today
+    internal val mounts: Mounts get() = made.mounts
+
+    private fun make(f: From): Made {
+        val sessions = f.sessions.filter { Privacy.canShowKey(it.k) }
+        return Made(sessions, JournalDays.byDay(sessions, f.zone).filterKeys { it <= f.today }, Libraries.games.filter { Privacy.canShow(it) }, Libraries.games.associateBy { it.key }, PlayFacts.perGame(), f.today)
+    }
+
+    /** Whether [next], worked out from [now], says anything that is not known yet. */
+    private fun differs(now: From, next: Made): Boolean {
+        val f = from ?: return true
+        val m = made
+        return !f.near(now) || f.own != now.own || m.sessions != next.sessions || m.perGame != next.perGame || m.games != next.games || next.games.any { f.meta[it.key] != now.meta[it.key] }
+    }
+
+    private fun put(now: From, next: Made, differs: Boolean) {
+        from = now
+        if (differs) { made = next; version++ }
+    }
+
+    /** All of it, at once. */
     fun gather() {
-        JournalData.gather()
-        sessions = JournalData.sessions()
-        games = Libraries.games.filter { Privacy.canShow(it) }
-        byKey = Libraries.games.associateBy { it.key }
-        today = JournalData.today
-        version++
+        val now = From.now()
+        val next = make(now)
+        put(now, next, differs(now, next))
+    }
+
+    /** For the page as it opens: what is known stands, unless nothing is, it is of another day, or a game in it was hidden since. */
+    internal fun ready() {
+        val f = from
+        val now = From.now()
+        if (f == null || !f.near(now) || !f.same(now) && !(games.all { Privacy.canShow(it) } && perGame.keys.all { Privacy.canShowKey(it) })) gather()
+    }
+
+    /** Works it out again off the main thread, if anything it comes from has changed. */
+    internal suspend fun refresh() {
+        val had = from
+        val now = From.now()
+        if (had?.same(now) == true) return
+        val (next, differs) = withContext(Dispatchers.Default) { make(now).let { it to differs(now, it) } }
+        // A game was hidden, or the page opened, while this was being added up: that is taken care of there.
+        if (from === had && Privacy.view == now.view && Store.meta === now.meta) put(now, next, differs)
     }
 }
 
-object StatsUi {
-    enum class Tab { Week, Month, Year, Library }
+/** How Stats is laid out. */
+internal object StatsLook {
+    private val look get() = ToolsStore.of(ToolPlans.Stats)
+    /** One of the plan's layouts. */
+    val id: String get() = look.layout(ToolPlans.Stats)
+    val opensOn: StatSpan get() = span(look.value(ToolPlans.Stats, ToolPlans.OPENS))
+    /** The time before is drawn behind, and what changed is said. */
+    val before: Boolean get() = look.value(ToolPlans.Stats, ToolPlans.BEFORE) == ToolChoice.ON
 
-    /** One step in from the tabs. */
+    fun span(id: String): StatSpan = when (id) { "month" -> StatSpan.Month; "year" -> StatSpan.Year; else -> StatSpan.Week }
+}
+
+object StatsUi {
+    /** One step in from the week, month and year. */
     sealed interface Step {
         data object All : Step
         data object Systems : Step
-        data object Days : Step
+        data object Library : Step
         data class Status(val id: String) : Step
     }
 
@@ -171,25 +274,29 @@ object StatsUi {
         private set
     var away by mutableStateOf(false)
         private set
-    /** The Journal opened from a row stands over it; B there comes back here. */
-    val showing: Boolean get() = open && !away && !JournalUi.open
+    /** The Journal or Trophies opened from a row stand over it; B there comes back here. */
+    val showing: Boolean get() = open && !away && !JournalUi.open && (!TrophiesUi.open || overTrophies)
+
+    /** Opened from Trophies, on [entry]: B there goes back to them, and to what stood here before ([was]). */
+    private class Lent(val entry: Step, val was: (() -> Unit)?)
+    private var lent by mutableStateOf<Lent?>(null)
+    internal val overTrophies: Boolean get() = open && lent != null
     private var origin: Route? = null
 
-    var tab by mutableStateOf(Tab.Week)
+    var span by mutableStateOf(StatSpan.Week)
+        private set
+    /** How many weeks, months or years before this one. */
+    var back by mutableIntStateOf(0)
         private set
     var step by mutableStateOf<Step?>(null)
         private set
-    var row by mutableIntStateOf(ROW_LIST)
-        private set
     var at by mutableIntStateOf(0)
         private set
-    /** On one screen: the list is up over the lower part. */
-    var deck by mutableStateOf(false)
+    /** The player went to a game in the list: its part of the picture is lit. */
+    var picked by mutableStateOf(false)
         private set
-    private var kept = 0
+    private var kept = ArrayList<Int>()
 
-    const val ROW_VIEW = 0
-    const val ROW_LIST = 1
     internal const val TOP = "top"
     internal const val UNSORTED = "unsorted"
 
@@ -198,22 +305,75 @@ object StatsUi {
     internal var scene: StatView? = null
 
     private val size: Int get() = scene?.hills?.size ?: 0
-    internal val hill: Hill? get() = if (row == ROW_LIST) scene?.hills?.getOrNull(at) else null
+    internal val hill: Hill? get() = scene?.hills?.getOrNull(at)
+    val time: StatTime get() = StatTimes.back(span, back, StatsData.today, JournalData.first)
+    /** There is play before the time in view. */
+    val earlier: Boolean get() = StatsData.mounts.days.firstOrNull()?.let { it.from < time.from } ?: false
 
-    fun show(to: Tab? = null) {
+    fun show() {
         if (open) { away = false; return }
-        StatsData.gather()
-        tab = to ?: Tab.Week; step = null; row = ROW_LIST; at = 0; deck = false
-        scene = null
+        fresh()
         origin = Nav.route
         away = false
         open = true
         Sounds.page()
     }
 
+    /** The games finished, over Trophies; every status when none is. */
+    internal fun showFinished() {
+        val entry = if (io.github.zahakj.tandem.Libraries.games.any { it.meta.playStatus?.beaten == true }) Step.Status(GameStatus.Finished.id) else Step.Library
+        val s = step; val a = at; val k = ArrayList(kept)
+        val was = if (open) ({ step = s; at = a; picked = false; kept = k }) else null
+        // One over the other, never three: what is under Trophies then is the home.
+        JournalUi.close()
+        if (!open) { fresh(); origin = Nav.route; open = true }
+        away = false; ToolMenu.drop(MENU)
+        lent = Lent(entry, was)
+        step = entry; at = 0; picked = false; kept = ArrayList()
+        Sounds.page()
+    }
+
+    private fun giveBack() {
+        val l = lent ?: return
+        lent = null
+        l.was?.invoke() ?: close()
+    }
+
+    private fun fresh() {
+        StatsData.ready()
+        span = StatsLook.opensOn; back = 0; step = null; at = 0; picked = false; kept.clear()
+        scene = null; ToolMenu.drop(MENU)
+    }
+
+    /** The page as it opens, made without opening it: what [StatsPreview] shows. */
+    internal fun peek() { if (!open) fresh() }
+
+    /** Another layout or choice was put on ([ToolChange]): what it opens on is seen at once. */
+    internal fun relaid() {
+        if (span != StatsLook.opensOn || step != null) { span = StatsLook.opensOn; back = 0; step = null; kept.clear() }
+        at = 0; picked = false
+    }
+
+    /** Change layout, from the Y menu or from Tandem's own panel. */
+    fun changeLayout() {
+        if (!open) return
+        ToolChange.show(ToolPlans.Stats)
+    }
+
     fun close() {
         if (!open) return
-        open = false; away = false; origin = null
+        if (ToolChange.inTool) ToolChange.drop()
+        ToolMenu.drop(MENU)
+        open = false; away = false; origin = null; sheet = false; lent = null
+        shown(0)
+    }
+
+    private var pages = 0
+    /** Pages of Stats on a screen: once it is closed and the last has gone, so have its pictures. */
+    internal fun shown(by: Int) {
+        pages += by
+        if (pages > 0 || open) return
+        Peaks.clear(); StatsArt.clear(); StatsAhead.clear()
     }
 
     internal fun routeIs(route: Route) {
@@ -222,35 +382,73 @@ object StatsUi {
 
     internal fun made(s: StatView) {
         scene = s
-        at = at.coerceIn(0, (s.hills.size - 1).coerceAtLeast(0))
-        if (s.hills.isEmpty() && step == null) row = ROW_VIEW
+        val to = at.coerceIn(0, (s.hills.size - 1).coerceAtLeast(0))
+        if (to != at) at = to
     }
 
     private fun rtl() = Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
 
-    fun pickTab(t: Tab) {
-        if (t == tab && step == null) return
-        tab = t; step = null; at = 0
+    /** [to] with the same days in it: from a week to its month, from a month to the week it ends with or today's. */
+    fun pickSpan(to: StatSpan) {
+        if (to == span && step == null) return
+        val held = time
+        val day = if (StatsData.today in held) StatsData.today else held.to
+        span = to; back = StatTimes.stepsTo(to, day, StatsData.today, JournalData.first)
+        step = null; at = 0; picked = false; kept.clear()
         Sounds.select()
+    }
+
+    /** By [by] weeks, months or years: -1 is the one before. */
+    fun turn(by: Int) {
+        if (step != null) return
+        val to = back - by
+        if (to < 0 || by < 0 && !earlier) return
+        back = to; at = 0; picked = false
+        Sounds.move()
+    }
+
+    /** The month [day] is in, or its day in the Journal: a tap on a mountain. */
+    internal fun tapped(day: LocalDate) {
+        if (day > StatsData.today) return
+        if (span == StatSpan.Year) {
+            span = StatSpan.Month; back = StatTimes.stepsTo(StatSpan.Month, day, StatsData.today, JournalData.first); at = 0; picked = false
+            Sounds.select()
+        } else if ((StatsData.days[day]?.seconds ?: 0) > 0) {
+            Sounds.select()
+            JournalUi.want(day.atTime(12, 0).atZone(JournalData.zone).toInstant().toEpochMilli()); JournalUi.show()
+        }
     }
 
     fun goTo(i: Int) {
         if (i !in 0 until size) return
-        if (row == ROW_LIST && at == i) { act(); return }
-        row = ROW_LIST; at = i
+        if (at == i && picked) { act(); return }
+        at = i; picked = true
         Sounds.move()
     }
 
     internal fun stepIn(s: Step) {
-        kept = if (step == null) at else kept
-        step = s; at = 0; row = ROW_LIST
+        // Another way to look at it takes this one's place; only a status is a step further in.
+        if (s is Step.Status || step == null) kept.add(at) else while (kept.size > 1) kept.removeLastOrNull()
+        step = s; at = 0; picked = false
         Sounds.select()
     }
 
-    /** A: what the row in view opens. */
+    /** A: what the row in view opens; with nothing played at all, something to play. */
     fun act() {
+        if (size == 0 && step == null) { if (lent != null) TrophiesUi.close(); close(); PlayNextUi.show(); return }
         val a = hill?.act ?: run { Sounds.error(); return }
         a()
+    }
+
+    /** The first thing to earn in the game in view, when it has any. */
+    private fun feat(): String? = hill?.game?.key?.let { k -> TrophyFeats.whole.shelves.firstOrNull { it.game == k }?.tab(io.github.zahakj.tandem.data.ShelfTab.Closest)?.firstOrNull()?.key }
+    val hasTrophies: Boolean get() = feat() != null
+
+    /** X: the game's trophies. */
+    fun trophies() {
+        val f = feat() ?: run { Sounds.error(); return }
+        giveBack()
+        TrophiesUi.want(f); TrophiesUi.show()
     }
 
     internal fun play(g: Game) {
@@ -258,54 +456,50 @@ object StatsUi {
         Launcher.launch(Host.activity ?: c, g)
     }
 
-    /** Y: the other ways to look at it, and the picture as a file. */
+    /** Y: the other ways to look at it, and what can be saved. */
     fun more() {
-        Sounds.select()
-        ChoicePicker.open(
-            choice(
-                Tx.s(R.string.trophies_more), Glyph.Chart, Palette.Sky, Tx.s(R.string.story_more_help),
-                listOf("all" to Tx.s(R.string.story_all), "systems" to Tx.s(R.string.stats_by_system), "days" to Tx.s(R.string.story_days), "save" to Tx.s(R.string.story_save)), "",
-                en = "More",
-            ) { id ->
-                when (id) {
-                    "all" -> stepIn(Step.All)
-                    "systems" -> stepIn(Step.Systems)
-                    "days" -> stepIn(Step.Days)
-                    "save" -> savePicture()
-                }
-            },
-        )
+        val some = StatsData.sessions.isNotEmpty()
+        val hills = size > 0
+        ToolMenu.open(MENU, buildList {
+            fun item(id: String, label: Int, glyph: Glyph, color: Color, run: () -> Unit) = add(MenuAction(id, Tx.s(label), glyph, color, onClick = run))
+            if (hills) item("save", R.string.story_save, Glyph.Image, Palette.Sky) { savePicture() }
+            item("layout", R.string.tools_change, Glyph.Sliders, Palette.Butter) { changeLayout() }
+            if (step != Step.All) item("all", R.string.story_all, Glyph.Clock, Palette.Mint) { stepIn(Step.All) }
+            if (step != Step.Systems) item("systems", R.string.stats_by_system, Glyph.Gamepad, Palette.Lavender) { stepIn(Step.Systems) }
+            if (step != Step.Library) item("library", R.string.story_library, Glyph.Checklist, Palette.Peach) { stepIn(Step.Library) }
+            if (some) item("export", R.string.home_play_export, Glyph.Export, Palette.Sky) { (Host.activity ?: ctx)?.let { exportStats(it) } }
+        })
     }
-
-    /** The top screen as it stands, as a picture in ROMs/screenshots, where the Gallery finds it. */
     /** The picture saved last, for the tests to look at. */
     internal var saved: File? = null
 
-    private fun savePicture() {
-        val take = SwapFx.capturers[ScreenSlot.Top] ?: run { Toasts.show(Tx.s(R.string.story_save_failed)); return }
+    /** The sheet to save is being laid out ([StatsSheet]). */
+    internal var sheet by mutableStateOf(false)
+        private set
+
+    /** What is in view as a picture in ROMs/screenshots, where the Gallery finds it. */
+    private fun savePicture() { if (size > 0) sheet = true else Sounds.error() }
+
+    internal fun sheetDone(b: Bitmap?) {
+        sheet = false
         CoroutineScope(Dispatchers.Main).launch {
-            // The menu has to be gone from the picture first.
-            kotlinx.coroutines.delay(400)
-            val ok = runCatching {
-                val b = take().asAndroidBitmap()
+            val ok = b != null && runCatching {
                 withContext(Dispatchers.IO) {
-                    val dir = File(android.os.Environment.getExternalStorageDirectory(), "ROMs/screenshots").apply { mkdirs() }
+                    val dir = File(io.github.zahakj.tandem.Library.romsDir, "screenshots").apply { mkdirs() }
                     val f = File(dir, GameShot.fileName("Tandem Stats", LocalDateTime.now())) // tx-ok: a file's name
-                    f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.also { if (it) saved = f }
+                    // A layer's picture is the graphics chip's: read back before it is written.
+                    val own = if (b.config == Bitmap.Config.HARDWARE) checkNotNull(b.copy(Bitmap.Config.ARGB_8888, false)) else b
+                    check(f.outputStream().use { own.compress(Bitmap.CompressFormat.PNG, 100, it) }) { "not written" }
+                    saved = f
+                    true
                 }
             }.onFailure { android.util.Log.w("Tandem", "stats picture", it) }.getOrDefault(false)
             Toasts.show(Tx.s(if (ok) R.string.story_saved else R.string.story_save_failed))
         }
     }
 
-    /** The places along the strip: Play next, the Journal, Trophies, this one. */
-    fun goPlace(i: Int) {
-        when (i) {
-            0 -> { Sounds.select(); close(); PlayNextUi.show() }
-            1 -> { close(); JournalUi.show() }
-            2 -> { close(); TrophiesUi.show() }
-        }
-    }
+    /** Whose menu [ToolMenu] shows. */
+    const val MENU = "stats"
 
     private fun owning() = showing && !Nav.overlayOpen && ChoicePicker.row == null && StatusSorter.queue == null
 
@@ -316,50 +510,45 @@ object StatsUi {
         // B went back on its press: what is left of that press, repeats and release, belongs to nobody.
         if (code == spent) { if (!down) spent = 0; return true }
         if (!owning()) { aDown = false; return false }
+        if (ToolMenu.onKey(code, down, repeat)) return true
         val dx = when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
         val dy = when (code) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
         if (dx != 0 || dy != 0) { if (down) pad(if (rtl()) -dx else dx, dy); return true }
         val role = TryOnKeys.of(code) ?: return false
         if (down) {
             if (repeat == 0) { if (role == TryOnKeys.Role.Keep) aDown = true else { spent = code; back() } }
-        } else if (role == TryOnKeys.Role.Keep && aDown) { aDown = false; if (row == ROW_VIEW) Sounds.select() else act() }
+        } else if (role == TryOnKeys.Role.Keep && aDown) { aDown = false; if (ToolChange.inTool) ToolChange.a() else act() }
         return true
     }
 
     private fun pad(dx: Int, dy: Int) {
-        // On one screen the page turns through the tabs; up or down brings the list.
-        if (ScreenRoles.alone && !deck) {
-            if (dy != 0) { deck = true; Sounds.move() } else if (step == null) Tab.entries.getOrNull(tab.ordinal + dx)?.let { pickTab(it) }
-            return
-        }
-        when (row) {
-            ROW_VIEW -> when {
-                dx != 0 -> Tab.entries.getOrNull(tab.ordinal + dx)?.let { pickTab(it) }
-                dy > 0 && size > 0 -> { row = ROW_LIST; Sounds.move() }
-            }
-            else -> when {
-                dy < 0 && at == 0 -> if (step == null) { row = ROW_VIEW; Sounds.move() }
-                dy != 0 -> { val to = at + dy; if (to in 0 until size) { at = to; Sounds.move() } }
-            }
-        }
+        if (ToolChange.inTool) { ToolChange.pad(dx, dy); return }
+        if (dx != 0) { turn(dx); return }
+        // The first press lights the game the list stands on; from there it moves.
+        val to = if (picked) at + dy else at
+        if (to in 0 until size) { at = to; picked = true; Sounds.move() }
     }
 
     fun back() {
+        if (ToolChange.inTool) { ToolChange.b(); return }
         Sounds.back()
-        when {
-            step != null -> { step = null; at = kept; row = ROW_LIST }
-            deck && ScreenRoles.alone -> deck = false
-            else -> close()
-        }
+        if (lent?.let { step == null || step == it.entry } == true) { giveBack(); return }
+        if (step == null) { close(); return }
+        step = if (step is Step.Status) Step.Library else null
+        at = kept.removeLastOrNull() ?: 0; picked = false
     }
 
     fun onButton(b: Button): Boolean {
         if (!owning()) return false
+        if (b == Button.Screenshot || b == Button.Clip) return false
+        if (ToolChange.inTool) return ToolChange.onButton(b)
+        if (ToolMenu.isOf(MENU)) return ToolMenu.onButton(b)
         when (b) {
-            Button.R1 -> goPlace(0)
-            Button.L1 -> goPlace(2)
+            Button.R1 -> pickSpan(StatSpan.entries[if (step != null) span.ordinal else (span.ordinal + 1).coerceAtMost(2)])
+            Button.L1 -> pickSpan(StatSpan.entries[if (step != null) span.ordinal else (span.ordinal - 1).coerceAtLeast(0)])
+            Button.X -> trophies()
             Button.Y -> more()
-            Button.Start, Button.Screenshot, Button.Clip -> return false
+            Button.Start -> return false
             else -> Unit
         }
         return true
@@ -368,92 +557,136 @@ object StatsUi {
 
 // ---------------------------------------------------------------------------------------------------- the words
 
-/** Stats in words. Whether a thing is "most" or only "ahead" is data/StatsStory.kt's to say. */
+/** Stats in words. What may be said is data/StatsRange.kt's to decide. */
 internal object StatsText {
-    fun tab(t: StatsUi.Tab): String = Tx.s(when (t) { StatsUi.Tab.Week -> R.string.story_tab_week; StatsUi.Tab.Month -> R.string.story_tab_month; StatsUi.Tab.Year -> R.string.story_tab_year; StatsUi.Tab.Library -> R.string.story_tab_library })
-
+    fun span(s: StatSpan): String = Tx.s(when (s) { StatSpan.Week -> R.string.story_span_week; StatSpan.Month -> R.string.story_span_month; StatSpan.Year -> R.string.story_span_year })
     private fun pair(a: String, b: String) = Tx.s(R.string.story_pair, a, b)
 
-    /** "6 h 20 min across 4 games. Coral Quest most of all.": only what [lead] allows. */
-    fun line(seconds: Long, n: Int, lead: StatLead, name: String, systems: Boolean = false): String {
-        val time = formatPlayLong(seconds)
-        if (lead == StatLead.All) return Tx.s(if (systems) R.string.story_all_on else R.string.story_all_in, time, name)
-        val across = Tx.p(if (systems) R.plurals.story_across_systems else R.plurals.story_across, n, time, n)
-        return when (lead) {
-            StatLead.Most -> across + " " + Tx.s(if (systems) R.string.story_most_on else R.string.story_most, name)
-            StatLead.Ahead -> across + " " + Tx.s(R.string.story_ahead, name)
-            else -> across
-        }
+    /** Whole hours, to the nearest, from ten hours up: under that the minutes are too much of it to leave out. */
+    fun hours(seconds: Long): String = if (seconds < 36_000) formatPlayLong(seconds) else ((seconds + 1800) / 3600).toInt().let { Tx.p(R.plurals.menus_time_long_hours, it) }
+
+    private fun steps(t: StatTime) = StatTimes.stepsTo(t.span, t.from, StatsData.today, JournalData.first)
+
+    /** "This week", "Last week" or its dates; "December", with its year when it isn't this one; "2026". */
+    fun title(t: StatTime): String = when (t.span) {
+        StatSpan.Week -> when (steps(t)) { 0 -> Tx.s(R.string.story_tab_week); 1 -> Tx.s(R.string.story_last_week); else -> dates(t) }
+        StatSpan.Month -> if (Dates.choice.main == CalendarSystem.Gregorian && t.from.year == StatsData.today.year) t.from.month.getDisplayName(TextStyle.FULL_STANDALONE, Lang.locale).replaceFirstChar { it.titlecase(Lang.locale) } else Dates.main(t.from, DateKind.JournalMonth)
+        StatSpan.Year -> Tx.numbers(t.from.year.toString())
     }
 
-    private fun gameHill(key: String, seconds: Long, sub: String, act: (() -> Unit)?) =
-        Hill(key, sessionTitle(key, StatsData.byKey[key]), seconds, formatPlayLong(seconds), sub, game = StatsData.byKey[key], act = act)
+    /** What the time before [t] is called on the picture. */
+    fun before(t: StatTime): String = if (t.span == StatSpan.Week && steps(t) > 0) Tx.s(R.string.story_week_before) else title(t.before)
 
-    fun span(span: StatSpan): StatView {
+    /** "Dec 21 to 27", as the language and the handheld's region write it; a week over New Year names its year once at most, or its row has no room. */
+    fun dates(t: StatTime, today: LocalDate = StatsData.today): String {
+        if (t.span == StatSpan.Year) return Tx.numbers(t.from.year.toString())
+        if (Dates.choice.main != CalendarSystem.Gregorian) return Dates.main(t.from, DateKind.DayMonth) + " – " + Dates.main(t.to, DateKind.DayMonth)
+        val utc = android.icu.util.TimeZone.getTimeZone("UTC")
+        val near = today.year == t.from.year || today.year == t.to.year
+        val s = if (t.from.year != t.to.year) {
+            fun day(d: LocalDate, skeleton: String) = android.icu.text.DateFormat.getInstanceForSkeleton(skeleton, Lang.regional).apply { timeZone = utc }.format(java.util.Date(d.toEpochDay() * 86_400_000L))
+            day(t.from, "MMMd") + " – " + day(t.to, if (near) "MMMd" else "yMMMd")
+        } else android.icu.text.DateIntervalFormat.getInstance(if (near) "MMMd" else "yMMMd", Lang.regional).apply { timeZone = utc }
+            .format(android.icu.util.DateInterval(t.from.toEpochDay() * 86_400_000L, t.to.toEpochDay() * 86_400_000L))
+        return Tx.numbers(if (Lang.locale.language == "en") s.replace(DASH, " to ") else s)
+    }
+
+    /** The dash of a stretch of dates, with the thin spaces some regions write about it. */
+    private val DASH = Regex("[\\s\\u2009\\u202F\\u00A0]*–[\\s\\u2009\\u202F\\u00A0]*")
+
+    /** An hour on its own: "6 PM", or "18:00" on a 24-hour handheld. */
+    fun hour(h: Int): String {
+        val at = LocalDate.of(2026, 1, 1).atTime(h, 0).atZone(JournalData.zone).toInstant().toEpochMilli().let { java.util.Date(it) }
+        if (android.text.format.DateFormat.is24HourFormat(Tx.context)) return Tx.time(at)
+        return Tx.numbers(java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Lang.locale, "h"), Lang.locale).format(at)).replace('\u202F', ' ')
+    }
+
+    private fun change(t: StatTime, seconds: Long, before: Long): Pair<String, Int>? {
+        if (seconds == 0L || before == 0L) return null
+        val d = seconds - before
+        if (kotlin.math.abs(d) < 60) return Tx.s(R.string.story_same) to 0
+        val by = formatPlayLong(kotlin.math.abs(d))
+        val up = d > 0
+        val s = when {
+            t.span != StatSpan.Week -> Tx.s(if (up) R.string.story_named_more else R.string.story_named_less, by, title(t.before))
+            steps(t) == 0 -> Tx.s(if (up) R.string.story_week_more else R.string.story_week_less, by)
+            else -> Tx.s(if (up) R.string.story_prior_more else R.string.story_prior_less, by)
+        }
+        return s to if (up) 1 else -1
+    }
+
+    private fun sittings(n: Int) = Tx.p(R.plurals.stats_sessions_count, n, n)
+
+    fun time(t: StatTime): StatView {
         val zone = JournalData.zone
-        val st = StatsStories.of(StatsData.sessions, span, StatsData.today, zone, JournalData.first)
-        val hills = st.hills.map { h -> gameHill(h.key, h.seconds, Tx.p(R.plurals.stats_sessions_count, h.sessions, h.sessions)) { JournalUi.showGame(h.key) } }
-        val title = when (span) { StatSpan.Week -> Tx.s(R.string.story_week); StatSpan.Month -> Tx.s(R.string.story_month); StatSpan.Year -> Tx.s(R.string.story_year, StatsData.today.year) }
-        val none = Tx.s(when (span) { StatSpan.Week -> R.string.story_none_week; StatSpan.Month -> R.string.story_none_month; StatSpan.Year -> R.string.story_none_year })
+        val p = StatPage(t, StatsData.days, StatsData.today, zone)
+        val against = StatsLook.before && p.before > 0
+        // Not over yet: less than the whole of the time before says nothing about it.
+        val here = StatsData.today in t
+        // With nothing played before, all would be new: how often says more.
+        val first = p.games.all { it.change is Change.New }
+        val hills = p.games.map { r ->
+            val c = r.change
+            val (sub, way) = when {
+                !StatsLook.before || first -> sittings(r.sittings) to 0
+                c is Change.New -> Tx.s(R.string.story_change_new) to 1
+                c is Change.By && c.seconds >= 60 -> Tx.s(R.string.story_change_more, formatPlayLong(c.seconds)) to 1
+                c is Change.By && c.seconds <= -60 -> Tx.s(R.string.story_change_less, formatPlayLong(-c.seconds)) to if (here) 0 else -1
+                else -> Tx.s(R.string.story_change_same) to 0
+            }
+            Hill(r.key, sessionTitle(r.key, StatsData.byKey[r.key]), r.seconds, formatPlayLong(r.seconds), sub, game = StatsData.byKey[r.key], way = way, short = formatPlayLong(r.seconds)) { JournalUi.showGame(r.key) }
+        }
         val facts = ArrayList<Pair<String, String>>()
-        st.longest?.let { s ->
+        p.longest?.let { s ->
             val day = StatsStories.dayOf(s.s, zone)
-            val on = if (span == StatSpan.Week) day.dayOfWeek.getDisplayName(TextStyle.FULL, Lang.locale) else Dates.main(day, DateKind.WidgetDayMonth)
-            facts += Tx.s(R.string.story_longest) to pair(formatPlayLong(s.d), on)
+            facts += Tx.s(R.string.story_longest) to pair(formatPlayLong(s.d), if (t.span == StatSpan.Week) day.dayOfWeek.getDisplayName(TextStyle.FULL, Lang.locale) else Dates.main(day, DateKind.DayMonth))
         }
-        val busiest = st.busiest.takeIf { span == StatSpan.Year }
-        val part = st.daypart
-        when {
-            busiest != null -> facts += Tx.s(R.string.story_busiest) to pair(busiest.first.getDisplayName(TextStyle.FULL_STANDALONE, Lang.locale), formatPlayLong(busiest.second))
-            part != null -> facts += Tx.s(R.string.story_daypart) to Tx.s(when (part) { Daypart.Morning -> R.string.story_daypart_morning; Daypart.Afternoon -> R.string.story_daypart_afternoon; Daypart.Evening -> R.string.story_daypart_evening; Daypart.Night -> R.string.story_daypart_night })
-            st.days > 0 -> facts += Tx.s(R.string.story_days_played) to st.days.toString()
+        val b = p.daypart
+        if (b != null) facts += Tx.s(R.string.story_daypart) to Tx.s(when (b) { Daypart.Morning -> R.string.story_daypart_morning; Daypart.Afternoon -> R.string.story_daypart_afternoon; Daypart.Evening -> R.string.story_daypart_evening; Daypart.Night -> R.string.story_daypart_night })
+        else if (p.played > 0) facts += Tx.s(R.string.story_days_played) to p.played.toString()
+        val ever = StatsData.mounts.days.isNotEmpty()
+        val none = when {
+            !ever -> Tx.s(R.string.story_empty)
+            !here -> Tx.s(R.string.story_none_then)
+            else -> Tx.s(when (t.span) { StatSpan.Week -> R.string.story_none_week; StatSpan.Month -> R.string.story_none_month; StatSpan.Year -> R.string.story_none_year })
         }
-        val line = if (hills.isEmpty()) none else line(st.seconds, hills.size, st.lead, hills[0].name)
-        return StatView(title, line, hills, facts, hint = Tx.s(R.string.journal_hint_open), none = none)
+        val c = if (against) change(t, p.seconds, p.before) else null
+        val line = listOf(
+            Tx.p(R.plurals.story_games, hills.size, hills.size),
+            if (t.span == StatSpan.Week && p.toGo > 0) Tx.p(R.plurals.story_to_go, p.toGo) else Tx.p(R.plurals.story_days_count, p.played),
+        ).joinParts()
+        return StatView(
+            title(t), hills, facts, figure = if (hills.isEmpty()) "" else formatPlayLong(p.seconds), change = c?.first, way = c?.second?.let { if (here) kotlin.math.max(it, 0) else it } ?: 0, less = c?.takeIf { it.second != 0 }?.let { Tx.s(if (it.second > 0) R.string.story_change_more else R.string.story_change_less, formatPlayLong(kotlin.math.abs(p.seconds - p.before))) }, line = if (hills.isEmpty()) "" else line,
+            before = if (against) listOf(before(t), formatPlayLong(p.before)).joinParts() else null, dates = dates(t),
+            hint = Tx.s(R.string.story_hint_days), none = none, noneMore = if (ever) "" else Tx.s(R.string.story_empty_more), page = p,
+        )
     }
 
-    /** Everything ever played, imported time included: by what each game says of itself. */
+    /** Everything ever played, imported time included, and how many times: the history's, or what came with the game where it has none. */
     fun all(): StatView {
-        val timed = StatsData.games.filter { it.meta.playSeconds > 0 }
-        // A game that is gone but whose history was kept still stands, by its sessions: the total is the one the Journal and Trophies say.
-        val gone = StatsData.sessions.filter { it.k !in StatsData.byKey }.groupBy { it.k }.map { (k, s) -> Hill(k, sessionTitle(k, null), s.sumOf { it.d }, formatPlayLong(s.sumOf { it.d }), Tx.p(R.plurals.stats_sessions_count, s.size, s.size)) }
-        val hills = (timed.map { g -> Hill(g.key, g.title, g.meta.playSeconds, formatPlayLong(g.meta.playSeconds), g.platform.name, game = g) { StatsUi.play(g) } } + gone).sortedByDescending { it.amount }
-        val none = Tx.s(R.string.stats_overview_empty)
-        val line = if (hills.isEmpty()) none else line(hills.sumOf { it.amount }, hills.size, StatsStories.lead(hills.map { it.amount }), hills[0].name)
-        return StatView(Tx.s(R.string.story_all), line, hills, emptyList(), hint = Tx.s(R.string.apps_upnext_play), none = none)
+        val timed = StatsData.games.filter { it.key in StatsData.perGame }
+        // A game that is gone but whose history was kept still stands: the total is the one the Journal and Trophies say.
+        val times = StatsData.sessions.groupingBy { it.k }.eachCount()
+        val gone = StatsData.perGame.filterKeys { it !in StatsData.byKey }.map { (k, s) ->
+            val n = times[k] ?: 0
+            val on = SmartFolders.systemName(k.substringBefore('/'))
+            Hill(k, sessionTitle(k, null), s, formatPlayLong(s), if (n > 0) sittings(n) else on, short = formatPlayLong(s), more = if (n > 0) on else "")
+        }
+        val here = timed.map { g ->
+            val s = StatsData.perGame.getValue(g.key)
+            val n = times[g.key] ?: g.meta.playCount
+            Hill(g.key, g.title, s, formatPlayLong(s), if (n > 0) sittings(n) else g.platform.name, game = g, short = formatPlayLong(s), more = if (n > 0) g.platform.name else "") { StatsUi.play(g) }
+        }
+        val hills = (here + gone).sortedByDescending { it.amount }
+        return StatView(Tx.s(R.string.story_all), hills, figure = if (hills.isEmpty()) "" else formatPlayLong(hills.sumOf { it.amount }), line = Tx.p(R.plurals.story_games, hills.size, hills.size), hint = Tx.s(R.string.apps_upnext_play), none = Tx.s(R.string.story_empty), noneMore = Tx.s(R.string.story_empty_more))
     }
 
     /** As [all], by system: a game that is gone counts for the system it was on, so both pages say the same time. */
     fun systems(): StatView {
-        val played = StatsData.games.filter { it.meta.playSeconds > 0 }.map { Triple(it.platform.id, it.key, it.meta.playSeconds) } +
-            StatsData.sessions.filter { it.k !in StatsData.byKey }.map { Triple(it.k.substringBefore('/'), it.k, it.d) }
         val names = StatsData.games.associate { it.platform.id to it.platform.name }
-        val per = played.groupBy { it.first }.map { (id, l) -> Triple(id, l.sumOf { it.third }, l.distinctBy { it.second }.size) }.sortedByDescending { it.second }
-        val hills = per.map { (id, s, n) -> Hill("sys:$id", names[id] ?: SmartFolders.systemName(id), s, formatPlayLong(s), Tx.p(R.plurals.story_games, n, n), color = SystemColors.of(id)) }
-        val none = Tx.s(R.string.stats_overview_empty)
-        val line = if (hills.isEmpty()) none else line(per.sumOf { it.second }, hills.size, StatsStories.lead(per.map { it.second }), hills[0].name, systems = true)
-        return StatView(Tx.s(R.string.stats_by_system), line, hills, emptyList(), none = none)
-    }
-
-    fun days(): StatView {
-        val zone = JournalData.zone
-        val days = StatsStories.lastDays(StatsData.sessions, 30, StatsData.today, zone)
-        val from = days.first().first
-        val inRange = StatsData.sessions.filter { StatsStories.dayOf(it.s, zone).let { d -> d >= from && d <= StatsData.today } }
-        val count = inRange.groupBy { StatsStories.dayOf(it.s, zone) }.mapValues { it.value.size }
-        val played = days.filter { it.second > 0 }.asReversed()
-        val hills = played.map { (d, s) ->
-            Hill("day:$d", Dates.main(d, DateKind.RowDay), s, formatPlayLong(s), Tx.p(R.plurals.stats_sessions_count, count[d] ?: 0, count[d] ?: 0), color = Palette.Sky) {
-                JournalUi.want(d.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()); JournalUi.show()
-            }
-        }
-        val total = played.sumOf { it.second }
-        val none = Tx.s(R.string.story_none_days)
-        val facts = if (inRange.isEmpty()) emptyList() else listOf(
-            Tx.s(R.string.stats_tile_sessions) to inRange.size.toString(),
-            Tx.s(R.string.story_average) to formatPlayLong(inRange.sumOf { it.d } / inRange.size),
-        )
-        return StatView(Tx.s(R.string.story_days), if (hills.isEmpty()) none else Tx.p(R.plurals.story_on_days, hills.size, formatPlayLong(total), hills.size), hills, facts, StatView.Kind.Days, Tx.s(R.string.journal_hint_open), none, days.map { it.second })
+        val per = StatsData.perGame.entries.groupBy { (k, _) -> StatsData.byKey[k]?.platform?.id ?: k.substringBefore('/') }.map { (id, l) -> Triple(id, l.sumOf { it.value }, l.size) }.sortedByDescending { it.second }
+        val hills = per.map { (id, s, n) -> Hill("sys:$id", names[id] ?: SmartFolders.systemName(id), s, formatPlayLong(s), Tx.p(R.plurals.story_games, n, n), color = SystemColors.of(id), short = formatPlayLong(s)) }
+        return StatView(Tx.s(R.string.stats_by_system), hills, figure = if (hills.isEmpty()) "" else formatPlayLong(per.sumOf { it.second }), line = Tx.p(R.plurals.story_systems, hills.size), none = Tx.s(R.string.story_empty), noneMore = Tx.s(R.string.story_empty_more))
     }
 
     private class Shelf(val id: String, val name: String, val color: Color, val games: List<Game>, val sub: String, val caption: (Game) -> String)
@@ -462,7 +695,7 @@ internal object StatsText {
         val games = StatsData.games
         val by = games.filter { it.meta.playStatus != null }.groupBy { it.meta.playStatus!! }
         fun of(s: GameStatus) = by[s].orEmpty()
-        val playing = of(GameStatus.Playing).sortedByDescending { maxOf(it.meta.lastPlayed, it.meta.statusAt) }
+        val playing = of(GameStatus.Playing).sortedByDescending { maxOf(PlayFacts.lastPlayed(it), it.meta.statusAt) }
         val backlog = of(GameStatus.Backlog).sortedBy { it.meta.statusAt }
         val beaten = (of(GameStatus.Finished) + of(GameStatus.Completed)).sortedByDescending { it.meta.finishedAt }
         val top = games.filter { it.myRating != null }.sortedWith(compareByDescending<Game> { it.myRating }.thenBy { it.title }).take(20)
@@ -470,7 +703,7 @@ internal object StatsText {
         return (listOf(
             shelf(GameStatus.Playing, GameStatus.Playing.label, playing, playing.firstOrNull()?.let { Tx.s(R.string.stats_library_playing_latest, brief(it.title)) }.orEmpty()),
             shelf(GameStatus.Backlog, GameStatus.Backlog.label, backlog, ""),
-            shelf(GameStatus.Finished, Tx.s(R.string.stats_library_shelf_beaten), beaten, ""),
+            shelf(GameStatus.Finished, Tx.s(R.string.home_collection_finished), beaten, ""),
             shelf(GameStatus.Shelved, GameStatus.Shelved.label, of(GameStatus.Shelved).sortedByDescending { it.meta.statusAt }, ""),
             shelf(GameStatus.Endless, GameStatus.Endless.label, of(GameStatus.Endless).sortedByDescending { it.meta.playSeconds }, ""),
         ) + OwnStore.data.statuses.map { s ->
@@ -503,9 +736,6 @@ internal object StatsText {
         // Games played that have no status yet: A sorts them, one at a time.
         if (unsorted > 0) hills += Hill(StatsUi.UNSORTED, Tx.s(R.string.story_unsorted), unsorted.toLong(), Tx.p(R.plurals.story_games, unsorted, unsorted), Tx.s(R.string.story_unsorted_sub), color = Palette.Lavender) { Sounds.select(); StatusSorter.open() }
         val with = games.count { it.meta.playStatus != null }
-        val none = Tx.s(R.string.stats_library_empty)
-        val backlog = games.filter { it.meta.playStatus == GameStatus.Backlog }
-        val line = if (with == 0) none else listOfNotNull(Tx.p(R.plurals.story_library_line, with, with), backlogLeft(backlog)?.let { Tx.s(R.string.story_sentence, it) }).joinToString(" ")
         val beaten = games.filter { it.meta.playStatus?.beaten == true }
         val year = StatsData.today.year
         val thisYear = beaten.count { it.meta.finishedAt > 0 && StatsStories.dayOf(it.meta.finishedAt, JournalData.zone).year == year }
@@ -514,27 +744,25 @@ internal object StatsText {
             Tx.s(R.string.story_finished_year) to thisYear.toString(),
             GameStatus.Completed.label to Tx.s(R.string.story_completed_of, done, beaten.size),
         )
-        return StatView(Tx.s(R.string.story_library), line, hills, facts, hint = Tx.s(R.string.journal_hint_open), none = none)
+        return StatView(
+            Tx.s(R.string.story_library), hills, facts, figure = if (with == 0) "" else Tx.p(R.plurals.story_games, with, with),
+            line = if (with == 0) Tx.s(R.string.stats_library_empty) else backlogLeft(games.filter { it.meta.playStatus == GameStatus.Backlog }).orEmpty(), hint = Tx.s(R.string.journal_hint_open), none = Tx.s(R.string.stats_library_none), how = Tx.s(R.string.stats_library_empty), tip = with == 0,
+        )
     }
 
     /** A status's games, one step in: each with what its shelf says of it. */
     fun status(id: String): StatView {
-        val s = shelves().firstOrNull { it.id == id } ?: return StatView("", "", emptyList(), emptyList(), StatView.Kind.Games)
-        val hills = s.games.map { g -> Hill(g.key, g.title, g.meta.playSeconds, if (g.meta.playSeconds >= 60) formatPlayLong(g.meta.playSeconds) else "", s.caption(g), game = g, color = s.color) { StatsUi.play(g) } }
-        return StatView(s.name, Tx.p(R.plurals.story_games, hills.size, hills.size), hills, emptyList(), StatView.Kind.Games, Tx.s(R.string.apps_upnext_play))
+        val s = shelves().firstOrNull { it.id == id } ?: return StatView("", emptyList(), games = true)
+        val hills = s.games.map { g -> Hill(g.key, g.title, g.meta.playSeconds, if (g.meta.playSeconds >= 60) formatPlayLong(g.meta.playSeconds) else "", s.caption(g), game = g) { StatsUi.play(g) } }
+        return StatView(s.name, hills, line = Tx.p(R.plurals.story_games, hills.size, hills.size), hint = Tx.s(R.string.apps_upnext_play), games = true)
     }
 
-    fun scene(tab: StatsUi.Tab, step: StatsUi.Step?): StatView = when (step) {
+    fun scene(time: StatTime, step: StatsUi.Step?): StatView = when (step) {
         StatsUi.Step.All -> all()
         StatsUi.Step.Systems -> systems()
-        StatsUi.Step.Days -> days()
+        StatsUi.Step.Library -> library()
         is StatsUi.Step.Status -> status(step.id)
-        null -> when (tab) {
-            StatsUi.Tab.Week -> span(StatSpan.Week)
-            StatsUi.Tab.Month -> span(StatSpan.Month)
-            StatsUi.Tab.Year -> span(StatSpan.Year)
-            StatsUi.Tab.Library -> library()
-        }
+        null -> time(time)
     }
 }
 
@@ -555,96 +783,330 @@ fun StatsHost() {
     val libs = Libraries.all
     val view = Privacy.view
     val own = OwnStore.data
-    LaunchedEffect(open, sessions, meta, libs, view, own) { if (open) StatsData.gather() }
+    LaunchedEffect(open, sessions, meta, libs, view, own) {
+        // Closed there is time: many changes in a row, as while a library is read, are taken together.
+        if (open) StatsData.ready() else { if (libs == null) return@LaunchedEffect; delay(600) }
+        StatsData.refresh()
+        // The page it opens on, made too.
+        if (!open) withContext(Dispatchers.Default) { runCatching { StatsAhead.scene(StatTimes.back(StatsLook.opensOn, 0, StatsData.today, JournalData.first), null) } }
+    }
+    LaunchedEffect(open) { if (open) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { TrophyFeats.load() } } }
     BackHandler(showing && !Nav.overlayOpen && StatusSorter.queue == null) { StatsUi.back() }
     InterceptButtons(showing, front = true) { b: Button -> StatsUi.onButton(b) }
     val route = Nav.route
     LaunchedEffect(route) { StatsUi.routeIs(route) }
-    PlaceTurn(showing, Modifier.fillMaxSize()) {
-        StatsPage()
+    PlaceTurn(showing, Modifier.fillMaxSize(), still = true) {
+        ToolStage(ToolChange.inTool) { StatsPage() }
     }
     // Sorting the played games with no status, over the page.
     StatusSorterPopup()
 }
 
+/** Make it yours, on Tools: the page itself over the home, in the layout being tried. */
+@Composable
+fun StatsPreview() {
+    val up = Studio.toolHeld == ToolPlans.Stats && !StatsUi.open
+    LaunchedEffect(up) { if (up) StatsUi.peek() }
+    val opens = StatsLook.opensOn
+    LaunchedEffect(opens) { if (up) StatsUi.relaid() }
+    ToolPreview(up) { StatsPage() }
+}
+
 /** The scene in view, made again when what it draws from changes; the keys move in the one last made. */
 @Composable
 internal fun statsScene(): StatView {
-    val tab = StatsUi.tab
+    val time = StatsUi.time
     val step = StatsUi.step
     val v = StatsData.version
     val lang = Lang.revision.intValue
-    val s = remember(tab, step, v, lang) { StatsText.scene(tab, step) }
+    val calendar = Dates.choice
+    val before = StatsLook.before
+    val s = remember(time, step, v, lang, calendar, before) { StatsAhead.scene(time, step) }
     StatsUi.made(s)
     return s
 }
 
-private val hillInks = listOf(Color(0xFF7CC4FF), Color(0xFF7DE8C3), Color(0xFFFFB38A), Color(0xFFFFE08A), Color(0xFFC3A6FF), Color(0xFFFF9EC4))
+/** How many games have a color of their own; the rest share a quiet one. */
+internal const val NAMED = 5
 
-/** A hill's colour: its own, its game's cover's, or one of a few by where it stands. */
+/** The games that lead a week or a month of the range: each has a color and its art there, listed among the first or not. */
+private fun leading(scene: StatView): List<Hill> {
+    val t = scene.page?.time ?: return emptyList()
+    if (t.span == StatSpan.Week || StatsLook.id != ToolPlans.RANGE) return emptyList()
+    val keys = StatsData.mounts.of(t, JournalData.first).mapNotNullTo(HashSet()) { it.bands.firstOrNull()?.key }
+    return scene.hills.filter { it.key in keys }
+}
+
+/** The games with a color of their own. */
+private fun inked(scene: StatView): List<Hill> =
+    scene.hills.take(if (scene.page != null && StatsLook.id != ToolPlans.HILLS) NAMED else StatsStories.NAMED).let { l -> l + leading(scene).filter { it !in l }.take(4) }
+
+/** The games whose pictures are drawn. */
+internal fun pictured(scene: StatView): List<String> = (scene.hills.take(StatsStories.NAMED) + leading(scene)).filter { it.game != null }.map { it.key }.distinct()
+
+/** The colors and pictures [scene] will have, for painting it before it is asked for. */
+internal suspend fun dressed(ctx: android.content.Context, scene: StatView): Pair<Map<String, Color>, Map<String, Bitmap>> {
+    val keys = inked(scene).map { it.key }
+    val inks = StatsAhead.inks(keys, coversOf(ctx, keys), Themes.live)
+    return inks to pictured(scene).mapNotNull { k -> StatsArt.load(ctx, k)?.let { k to it } }.toMap()
+}
+
+/** The colors of what is in view, by key: the same on both screens. */
 @Composable
-private fun hillInk(h: Hill, i: Int): Color {
-    val ctx = LocalContext.current
-    return h.color ?: h.game?.let { CoverColors.of(ctx, it) }?.let { tone(it, Palette.Sky) } ?: hillInks[i % hillInks.size]
+internal fun inksOf(scene: StatView): Map<String, Color> {
+    val top = remember(scene, StatsLook.id) { inked(scene) }
+    if (top.any { it.color != null }) {
+        val look = Themes.live
+        return remember(top, look) { StatsAhead.inks(top.map { it.key }, top.map { it.color }, look) }
+    }
+    return rememberInks(top.map { it.key })
 }
 
 @Composable
 private fun StatsPage() {
-    val single = ScreenRoles.alone
     val scene = statsScene()
-    val rtl = isRtl
-    Box(Modifier.fillMaxSize().background(Palette.NightDeep).pointerInput(Unit) { detectTapGestures { } }.testTag("stats")) {
-        val shown = scene.hills.take(StatsStories.NAMED)
-        val inks = shown.mapIndexed { i, h -> hillInk(h, i) }
-        val lead = inks.firstOrNull() ?: Palette.Sky
-        val pick = StatsUi.hill
-        val game = pick?.game?.takeIf { scene.kind == StatView.Kind.Games }
-        // How far the title and its sentence reach as they stand now, along from the leading edge and down, for the hills' names to keep clear of.
-        val words = remember { mutableStateOf(Offset.Zero) }
-        if (game != null) {
-            key(game.key) { HeroArt(game, Modifier.fillMaxSize(), video = false) }
-            Box(Modifier.fillMaxSize().dayShade(Palette.NightDeep, rtl))
-        } else {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val w = maxWidth
-                val h = maxHeight
-                val peaks = remember(scene) { peaks(shown.map { it.amount }) }
-                Range(scene, peaks, inks, lead, rtl, if (StatsUi.row == StatsUi.ROW_LIST) StatsUi.at else -1)
-                // Each named hill's name and amount over its top.
-                if (scene.kind == StatView.Kind.Hills && !(single && StatsUi.deck)) HillLabels(shown, peaks, inks, if (StatsUi.row == StatsUi.ROW_LIST) pick?.key else null, words, w, h)
-            }
-        }
+    val inks = inksOf(scene)
+    val arts = rememberArts(remember(scene, StatsLook.id) { pictured(scene) })
+    val ctx = LocalContext.current
+    LaunchedEffect(scene) { if (scene.page != null) StatsAhead.arts(ctx, scene, ::pictured) }
+    DisposableEffect(Unit) { StatsUi.shown(1); onDispose { StatsUi.shown(-1) } }
+    val deep = Palette.NightDeep
+    Box(
+        Modifier.fillMaxSize().clipToBounds().background(deep).pointerInput(Unit) { detectTapGestures { } }.testTag("stats"),
+    ) {
+        StatsSky(leadOf(scene, inks), Modifier.fillMaxSize(), side = !ScreenRoles.alone, bare = if (ScreenRoles.alone) OneWords else TopWords)
+        if (ScreenRoles.alone) { StatsOne(scene, inks, arts) } else StatsTop(scene, inks, arts)
+        ToolMenuCard(StatsUi.MENU, page = true)
+        if (StatsUi.sheet) StatsSheet(scene, inks, arts, StatsUi::sheetDone)
+    }
+}
 
-        Row(Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 26.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(30.dp).background(Palette.Sky, CircleShape), contentAlignment = Alignment.Center) { TIconGlyph(TIcon.Stats, Palette.NightDeep, Modifier.size(17.dp), cut = Palette.Sky) }
-            Text(Tx.s(R.string.apps_stats_title), color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)
-        }
-        val covered = single && StatsUi.deck
-        if (!covered) {
-            val title = game?.title ?: scene.title
-            val line = if (game != null) pick?.sub.orEmpty() else scene.line
-            val ink = if (game != null) tone(CoverColors.of(LocalContext.current, game), Palette.Sky) else Palette.Sky
-            Column(
-                Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 76.dp, end = 56.dp).widthIn(max = if (game != null || scene.hills.isEmpty()) 520.dp else 300.dp)
-                    .onGloballyPositioned { c -> val b = c.boundsInParent(); val along = if (rtl) (c.parentLayoutCoordinates?.size?.width ?: 0) - b.left else b.right; if (words.value.x != along || words.value.y != b.bottom) words.value = Offset(along, b.bottom) },
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (game != null) Text(scene.title, color = Palette.Sky, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, style = LocalTextStyle.current.forNames())
-                LitTitle(title, ink, "stats-title", if (title.length > 14) 38.sp else 52.sp)
-                Text(
-                    line, color = Palette.Text, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("stats-line"),
-                    // A sentence of Tandem's goes the way of the language, whatever button it starts with.
-                    style = balanced().let { if (game != null) it.forNames() else it }.copy(shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 2f), 10f)),
-                )
+/** The color of the sky: the game played most, or the page's own. */
+internal fun leadOf(scene: StatView, inks: Map<String, Color>): Color = scene.hills.firstOrNull()?.let { inks[it.key] ?: it.color } ?: Palette.Sky
+
+/** The picture of what is in view, as the layout has it. */
+@Composable
+internal fun StatsPicture(scene: StatView, inks: Map<String, Color>, arts: Map<String, Bitmap>, small: Boolean, ground: Land, modifier: Modifier = Modifier, sheet: Boolean = false) {
+    val land = ground.lit(leadOf(scene, inks))
+    val focus = StatsUi.hill?.key?.takeIf { StatsUi.picked && !sheet }
+    val now = scene.page
+    val quiet = scene.hills.isEmpty() && now?.before?.takeIf { StatsLook.before } == null || scene.hills.isEmpty() && (now == null || now.before == 0L || now.time.span == StatSpan.Month)
+    val own = if (now == null || StatsLook.id !in listOf(ToolPlans.RANGE, ToolPlans.HOURS)) ToolPlans.HILLS else StatsLook.id
+    // The hills say nothing of the time before: with none of its own the land lies still.
+    val kind = if (quiet || own == ToolPlans.HILLS && scene.hills.isEmpty()) QUIET else own
+    // One ground under them all, or its color would jump where one takes over.
+    val light = groundLight(land.lead)
+    // One picture goes while the next is already coming: never an empty land between two.
+    val held = remember { arrayOf<StatPage?>(null) }
+    if (now != null) held[0] = now
+    var last by remember { mutableStateOf(kind) }
+    var on by remember { mutableStateOf(kind) }
+    if (on != kind) { last = on; on = kind }
+    val gone = remember(kind) { Animatable(if (last == kind || sheet || Motion.still) 1f else 0f) }
+    LaunchedEffect(kind) {
+        gone.animateTo(1f, tween(260))
+        last = kind
+    }
+    Box(modifier) {
+        for (k in listOf(last, kind).distinct()) key(k) {
+            val part = Modifier.fillMaxSize().graphicsLayer {
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+                alpha = if (k != kind) 1f - gone.value else if (last != kind && (k == ToolPlans.HOURS || last == ToolPlans.HOURS)) gone.value else 1f
             }
-            if (scene.hills.isEmpty()) Box(Modifier.align(Alignment.CenterEnd).padding(horizontal = 150.dp)) { Pip(96.dp, mood = 1) }
+            StatsPart(k, scene, held[0], inks, arts, focus, small, land, light, { if (k == kind) gone.value else 1f }, part, sheet)
         }
-        if (single) {
-            if (!StatsUi.deck) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) { StatsHints(scene) }
-            AnimatedVisibility(StatsUi.deck, Modifier.align(Alignment.BottomCenter), enter = fadeIn(Motion.fade(160)), exit = fadeOut(Motion.fade(120))) {
-                StatsDeck(Modifier.fillMaxWidth().fillMaxHeight(0.72f), compact = true)
+    }
+}
+
+private const val QUIET = "quiet"
+
+@Composable
+private fun StatsPart(kind: String, scene: StatView, page: StatPage?, inks: Map<String, Color>, arts: Map<String, Bitmap>, focus: String?, small: Boolean, land: Land, light: State<Color>, come: () -> Float, modifier: Modifier, sheet: Boolean) {
+    when {
+        kind == QUIET -> QuietLand(land, modifier, light, come)
+        page != null && kind == ToolPlans.RANGE -> RangeView(page, StatsData.mounts, StatsLook.before, inks, arts, focus, small, land, modifier, still = sheet, light = light) { StatsUi.tapped(it) }
+        page != null && kind == ToolPlans.HOURS -> HoursView(page, StatsLook.before, inks, arts, focus, small, if (small || sheet) modifier else modifier.padding(top = 28.dp, bottom = 24.dp), still = sheet) { StatsUi.tapped(it) }
+        else -> HillsView(scene.hills, inks, arts, StatsUi.hill?.key?.takeIf { !sheet }, small, land, modifier, still = sheet, paged = scene.page != null && !sheet, light = light) { StatsUi.goTo(it) }
+    }
+}
+
+@Composable
+private fun StatsTop(scene: StatView, inks: Map<String, Color>, arts: Map<String, Bitmap>) {
+    val shelf = StatsUi.hill?.game?.takeIf { scene.games }
+    if (shelf != null) {
+        key(shelf.key) { HeroArt(shelf, Modifier.fillMaxSize(), video = false) }
+        Box(Modifier.fillMaxSize().dayShade(Palette.NightDeep, isRtl))
+    }
+    Row(Modifier.fillMaxSize().padding(start = 44.dp, end = 32.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Column(Modifier.zIndex(1f).width(248.dp).fillMaxHeight().padding(top = 28.dp, bottom = 24.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { StatsHead(); DraftMark() }
+            Spacer(Modifier.height(24.dp))
+            // A frame after the picture, so a press moves it at once.
+            val late = lateBy(scene, 1)
+            StatsFigures(late, if (late === scene) inks else inksOf(late))
+        }
+        if (shelf == null) StatsPicture(scene, inks, arts, small = false, TopLand, Modifier.weight(1f).fillMaxHeight())
+    }
+}
+
+@Composable
+private fun StatsHead(named: Boolean = true) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(28.dp).background(Palette.Sky.copy(alpha = 0.18f), RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) { TIconGlyph(TIcon.Stats, Palette.Sky, Modifier.size(17.dp), cut = Palette.NightDeep) }
+        if (named) Text(Tx.s(R.string.apps_stats_title), color = Palette.Text, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Black)
+    }
+}
+
+/** Where the page has words and no stars: the figures at the side, or the head and the list. */
+private val TopWords = { x: Float, y: Float -> x < 0.34f && y > 0.04f }
+private val OneWords = { x: Float, y: Float -> y < 0.15f || x > 0.54f }
+
+/** On two screens the ground runs under the figures to both sides, and the days are written on it. */
+private val TopLand = Land(320.dp, 32.dp, 0.dp, 72.dp)
+
+/** Beside the list. As deep for every length, or the mountains would jump, and none made ahead would fit. */
+private fun oneLand(edge: Dp) = Land(edge, 900.dp, 200.dp, 28.dp)
+
+/** [now], [frames] later: what a press changes is spread over a few frames, the picture first, so none of them is late. */
+@Composable
+private fun <T> lateBy(now: T, frames: Int): T {
+    if (Motion.still || frames == 0) return now
+    var seen by remember { mutableStateOf(now) }
+    LaunchedEffect(now) { repeat(frames) { withFrameNanos { } }; seen = now }
+    return seen
+}
+
+/** The figures beside the picture: how much, against the time before, and the games it went to in their colors. */
+@Composable
+private fun StatsFigures(scene: StatView, inks: Map<String, Color>) {
+    // Every line there can be: a little closer, so the last stays clear of the ground.
+    val full = scene.before != null && scene.hills.size > NAMED
+    val small = LocalTextStyle.current.copy(fontSize = 13.sp, lineHeight = 18.sp)
+    Text(scene.title, Modifier.testTag("stats-title"), color = Palette.Muted, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    if (scene.hills.isEmpty()) {
+        Text(scene.none, Modifier.padding(top = 4.dp).testTag("stats-line"), color = Palette.Text, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Black, style = balanced())
+        if (scene.noneMore.isNotEmpty()) Text(scene.noneMore, Modifier.padding(top = 8.dp), color = Palette.Muted, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, style = balanced())
+    } else {
+        val pick = StatsUi.hill?.takeIf { scene.games }
+        val big = pick?.name ?: scene.figure
+        if (pick != null) Text(big, Modifier.testTag("stats-figure"), color = Palette.Text, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black, maxLines = 3, overflow = TextOverflow.Ellipsis, style = balanced().forNames())
+        else if (big.isNotEmpty()) FitText(big, LocalTextStyle.current.copy(fontSize = 38.sp, lineHeight = 46.sp, fontWeight = FontWeight.Black), Modifier.testTag("stats-figure"), color = Palette.Text, minScale = 0.6f)
+        scene.change?.let { Text(it, Modifier.testTag("stats-change"), color = wayInk(scene.way), style = small.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        val line = if (pick != null) listOf(pick.value, pick.sub, pick.more).filter { it.isNotEmpty() }.joinParts() else scene.line
+        if (line.isNotEmpty()) Text(line, Modifier.testTag("stats-line"), color = Palette.Muted, style = small.copy(fontWeight = FontWeight.SemiBold), maxLines = if (scene.tip) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+        if (pick == null) {
+            Spacer(Modifier.height(if (full) 12.dp else 18.dp))
+            val named = scene.hills.take(NAMED)
+            Column(verticalArrangement = Arrangement.spacedBy(if (full) 3.dp else 5.dp)) {
+                for (h in named) FigureRow(h.name, h.value, inks[h.key] ?: h.color ?: Palette.Muted, StatsUi.picked && StatsUi.hill?.key == h.key)
+                val more = scene.hills.drop(NAMED)
+                if (more.isNotEmpty()) FigureRow(Tx.p(R.plurals.story_more_games, more.size), if (scene.page != null) formatPlayLong(more.sumOf { it.amount }) else "", StatsInks.rest, StatsUi.picked && StatsUi.at >= NAMED)
             }
         }
     }
+    if (scene.before != null) {
+        Spacer(Modifier.height(if (full) 8.dp else 16.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val line = Palette.Muted
+            Box(Modifier.size(18.dp, 11.dp).drawBehind {
+                val p = Path().apply { moveTo(0f, size.height); quadraticBezierTo(size.width / 2, -size.height * 0.9f, size.width, size.height) }
+                drawPath(p, line, alpha = 0.28f)
+                drawPath(p, line, style = androidx.compose.ui.graphics.drawscope.Stroke(1.3.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.5.dp.toPx()))))
+            })
+            Text(scene.before, color = Palette.Muted, style = small.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** More than before, less, or neither, as words. */
+@Composable
+private fun wayInk(way: Int, on: Color = Palette.NightDeep): Color = if (way == 0) Palette.Muted else StatsInks.words(if (way > 0) Palette.Mint else Palette.Peach, on)
+
+@Composable
+private fun FigureRow(name: String, value: String, ink: Color, on: Boolean) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Box(Modifier.size(10.dp).background(ink, CircleShape))
+        Text(name, Modifier.weight(1f), color = Palette.Text, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = if (on) FontWeight.Black else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+        Text(value, color = if (on) Palette.Text else Palette.Muted, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+/** One screen: the picture and the games side by side under one line of figures. */
+@Composable
+private fun StatsOne(scene: StatView, inks: Map<String, Color>, arts: Map<String, Bitmap>) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val low = maxHeight < 360.dp
+        val wide = maxWidth / maxHeight > 1.5f
+        val tight = maxWidth < 480.dp
+        val edge = if (wide) 28.dp else 18.dp
+        Column(Modifier.fillMaxSize().padding(start = edge, end = edge, top = if (low) 10.dp else 16.dp, bottom = if (low) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 10.dp)) {
+            // The picture moves at once; the words follow a frame or two behind it, as on two screens.
+            val late = lateBy(scene, 1)
+            OneFigures(late, tight)
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (wide) 22.dp else 14.dp)) {
+                Box(Modifier.weight(if (wide) 0.57f else 0.52f).fillMaxHeight()) {
+                    StatsPicture(scene, inks, arts, small = true, oneLand(edge), Modifier.fillMaxSize())
+                }
+                val list = lateBy(scene, 2)
+                StatsList(list, if (list === scene) inks else inksOf(list), Modifier.weight(if (wide) 0.43f else 0.48f).fillMaxHeight(), narrow = true, facts = !low)
+            }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { KeyHintBar { StatsHints(late, one = true) } }
+        }
+    }
+}
+
+/** One screen's line of figures: how much, against the time before, and the dates. */
+@Composable
+private fun OneFigures(scene: StatView, tight: Boolean) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The smallest panels: the page's mark without its name, and shorter words.
+        StatsHead(named = !tight)
+        DraftMark()
+        Column(Modifier.weight(1f)) {
+            val said = if (scene.hills.isEmpty()) scene.title else listOf(scene.title, scene.figure).filter { it.isNotEmpty() }.joinParts()
+            PartsText(said, LocalTextStyle.current.copy(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Black), Modifier.testTag("stats-figure"), color = Palette.Text)
+            val under = (if (tight) scene.less else null) ?: scene.change ?: scene.line
+            // With no rows the list's place says what to do; here, that there is nothing yet.
+            if (scene.tip && scene.hills.isEmpty()) Text(scene.none, Modifier.testTag("stats-line"), color = Palette.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+            else if (scene.tip) Text(under, Modifier.testTag("stats-line"), color = Palette.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+            else if (under.isNotEmpty()) FitText(under, LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold), Modifier.testTag("stats-line"), color = if (scene.change != null) wayInk(scene.way) else Palette.Muted, minScale = 0.7f)
+        }
+        if (StatsUi.step == null) DatesRow(scene.dates)
+    }
+}
+
+/** Where nothing was played: low, still hills far off, and the ground. */
+@Composable
+private fun QuietLand(land: Land, modifier: Modifier, light: State<Color>, seen: () -> Float) {
+    val deep = Palette.NightDeep.copy(alpha = 1f)
+    val sky = Palette.Sky
+    val earth by light
+    val rtl = isRtl
+    val path = remember { Path() }
+    Box(modifier.testTag("stats-quiet").drawBehind {
+        val base = size.height - land.deep.toPx()
+        // The hills come softly over what goes; the ground is the same under both and stays.
+        farHills(land, base, sky, deep, path, rtl, 1f, seen())
+        ground(land, base, earth, deep, path, rtl)
+    })
+}
+
+@Composable
+internal fun RowScope.StatsHints(scene: StatView, one: Boolean = false) {
+    if (toolMenuHints(StatsUi.MENU)) return
+    if (scene.hills.isEmpty() && StatsUi.step == null) ButtonHint("A", Tx.s(R.string.story_play_something), Palette.Mint)
+    else if (StatsUi.hill?.act != null) ButtonHint("A", if (StatsUi.hill?.key == StatsUi.UNSORTED) Tx.s(R.string.story_hint_sort) else scene.hint.orEmpty(), Palette.Mint)
+    val feats = TrophyFeats.all
+    val has = remember(feats, StatsUi.hill?.key) { StatsUi.hasTrophies }
+    if (has) ButtonHint("X", Tx.s(R.string.story_hint_trophies), Palette.Sky)
+    ButtonHint("Y", Tx.s(R.string.trophies_more), Palette.Butter)
+    if (StatsUi.step == null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PairHint("L1", "R1", StatsText.span(StatsUi.span), Palette.Lavender)
+        }
+        if (!one && (StatsUi.earlier || StatsUi.back > 0)) ButtonHint("◀▶", Tx.s(if (StatsUi.earlier) R.string.story_hint_earlier else R.string.story_hint_later), Palette.Text, tappable = false)
+    }
+    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 
 /** A title in the light: white at the top into [ink], over the same words dark and a little lower with a tight glow. */
@@ -664,308 +1126,175 @@ internal fun LitTitle(text: String, ink: Color, tag: String, size: androidx.comp
     }
 }
 
-/** No two labels nearer than this, on any side. */
-private val LABEL_GAP = 6.dp
-/** The most of the width a name may take. */
-private const val LABEL_WIDE = 0.15f
-
-/** What a hill has over its top: its name and time, its time alone, or nothing. */
-internal enum class LabelKind { Full, Time, None }
-
-/** A hill's label: what it is, and where it stands from the leading edge and the top, in pixels. */
-internal class LabelSpot(val kind: LabelKind, val x: Int, val y: Int, val wide: Int, val high: Int)
-
-/**
- * What stands over each hill. A label stands only directly over its own top, so it always reads as that hill's.
- * The chosen hill always has its name and time, aside of the title's words if they are in its way. Of the others, largest first, one has its name and time where
- * that keeps [gap] from every label already standing, from the title's words ([reach]: how far along and down
- * they go) and from the screen's edge; where it does not, its time alone; where that does not either, nothing:
- * the list has it all, and the highlight brings the name up.
- * [full] and [time] are the sizes of the two labels, [cx] and [top] the hills' tops.
- */
-internal fun labelSpots(
-    amounts: List<Long>, cx: List<Int>, top: List<Int>, full: List<IntSize>, time: List<IntSize>,
-    picked: Int, w: Int, reach: Offset, gap: Int, edge: Int, lift: Int,
-): List<LabelSpot> {
-    val out = arrayOfNulls<LabelSpot>(amounts.size)
-    fun near(a: LabelSpot, x: Int, y: Int, s: IntSize) = x < a.x + a.wide + gap && a.x < x + s.width + gap && y < a.y + a.high + gap && a.y < y + s.height + gap
-    fun spot(i: Int, kind: LabelKind, s: IntSize, must: Boolean): LabelSpot? {
-        val y = top[i] - lift - s.height
-        var x = cx[i] - s.width / 2
-        if (must) {
-            // Aside of the title's words if they are in its way, never so far that its top is not under it.
-            if (x < reach.x + gap && y < reach.y + gap) x = minOf(reach.x.toInt() + gap, cx[i] - edge)
-            return LabelSpot(kind, x.coerceIn(edge, maxOf(edge, w - s.width - edge)), maxOf(y, edge), s.width, s.height)
-        }
-        if (x < edge || x + s.width > w - edge || y < edge) return null
-        if (x < reach.x + gap && y < reach.y + gap) return null
-        if (out.any { it != null && it.kind != LabelKind.None && near(it, x, y, s) }) return null
-        return LabelSpot(kind, x, y, s.width, s.height)
-    }
-    if (picked in amounts.indices) out[picked] = spot(picked, LabelKind.Full, full[picked], must = true)
-    for (i in amounts.indices.sortedByDescending { amounts[it] }) {
-        if (out[i] != null) continue
-        out[i] = spot(i, LabelKind.Full, full[i], false) ?: spot(i, LabelKind.Time, time[i], false) ?: LabelSpot(LabelKind.None, 0, 0, 0, 0)
-    }
-    return out.map { it!! }
-}
-
-/** The labels over the hills ([labelSpots]), on a page [w] by [h]. */
-@Composable
-private fun HillLabels(shown: List<Hill>, peaks: List<Peak>, inks: List<Color>, picked: String?, words: State<Offset>, w: Dp, h: Dp) {
-    val deep = Palette.NightDeep
-    val density = LocalDensity.current
-    val measurer = rememberTextMeasurer()
-    val shade = Shadow(Color.Black.copy(alpha = 0.75f), Offset(0f, 2f), 8f)
-    val nameStyle = balanced().forNames().copy(shadow = shade, color = Color.White, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-    val timeStyle = LocalTextStyle.current.copy(shadow = shade, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black)
-    val padX = 5.dp
-    val padY = 1.dp
-    val wPx = with(density) { w.roundToPx() }
-    val hPx = with(density) { h.roundToPx() }
-    val reach = words.value
-    val spots = remember(shown, peaks, picked, wPx, hPx, reach, nameStyle, timeStyle) {
-        with(density) {
-            val px = padX.roundToPx() * 2
-            val py = padY.roundToPx() * 2
-            val most = (wPx * LABEL_WIDE).toInt()
-            val times = shown.map { measurer.measure(it.value, timeStyle, maxLines = 1, softWrap = false).size }
-            val names = shown.map { measurer.measure(it.name, nameStyle, overflow = TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = most - px)).size }
-            labelSpots(
-                shown.map { it.amount }, peaks.map { (wPx * it.cx).toInt() }, peaks.map { (hPx * it.top).toInt() },
-                shown.indices.map { IntSize(maxOf(names[it].width, times[it].width) + px, names[it].height + times[it].height + py) }, times.map { IntSize(it.width + px, it.height + py) },
-                shown.indexOfFirst { it.key == picked }, wPx, reach, LABEL_GAP.roundToPx(), 8.dp.roundToPx(), 4.dp.roundToPx(),
-            )
-        }
-    }
-    for ((i, hill) in shown.withIndex()) {
-        val at = spots.getOrNull(i) ?: continue
-        if (at.kind == LabelKind.None) continue
-        val on = picked == null || picked == hill.key
-        Column(
-            // From the leading edge: the layout turns it round for right to left by itself. The night gathered behind
-            // the words: a hill's edge or the white line round the chosen one passes behind them.
-            Modifier.offset { IntOffset(at.x, at.y) }.testTag(if (at.kind == LabelKind.Full) "stats-hill-$i" else "stats-time-$i").drawBehind {
-                scale(1f, size.height / size.width) {
-                    drawCircle(Brush.radialGradient(0f to deep.copy(alpha = 0.5f), 0.55f to deep.copy(alpha = 0.34f), 1f to deep.copy(alpha = 0f), center = center, radius = size.width * 0.66f), radius = size.width * 0.66f)
-                }
-            }.padding(horizontal = padX, vertical = padY),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (at.kind == LabelKind.Full) Text(hill.name, Modifier.widthIn(max = with(density) { (at.wide - padX.roundToPx() * 2).toDp() }), maxLines = 2, overflow = TextOverflow.Ellipsis, style = nameStyle.copy(color = Color.White.copy(alpha = if (on) 1f else 0.82f)))
-            Text(hill.value, color = lerp(inks[i], Color.White, 0.35f).copy(alpha = if (on) 1f else 0.9f), maxLines = 1, softWrap = false, style = timeStyle)
-        }
-    }
-}
-
-/** A little of the page's light from the far top corner. */
-private fun Modifier.drawBehindGlow(ink: Color, rtl: Boolean): Modifier = drawBehind {
-    drawRect(Brush.radialGradient(listOf(lerp(Palette.NightDeep, ink, 0.26f), Palette.NightDeep.copy(alpha = 0f)), center = Offset(if (rtl) size.width * 0.12f else size.width * 0.88f, 0f), radius = size.width * 0.85f))
-}
-
-// The range, in parts of the screen: where it begins and how wide it is, and where the hills stand. It begins further
-// along when a tall hill would otherwise carry its name into the title's words.
-private const val RANGE_FROM = 0.31f
-private const val RANGE_SPAN = 0.64f
-private const val RANGE_FROM_TIGHT = 0.43f
-private const val RANGE_SPAN_TIGHT = 0.54f
-private const val RANGE_BASE = 0.86f
-private const val RANGE_END = 0.975f
-/** How far the title and its sentence reach, along and down. */
-private const val WORDS_ALONG = 0.43f
-private const val WORDS_DOWN = 0.46f
-
-/**
- * Where a hill stands, in parts of the width and the height: its middle counted from the leading edge, its top,
- * its height and width, and the room its name has.
- */
-internal class Peak(val cx: Float, val top: Float, val high: Float, val wide: Float, val label: Float)
-
-/** The hills for [amounts], in their order: the largest in the middle, the others by turns to either side of it. */
-internal fun peaks(amounts: List<Long>): List<Peak> {
-    val n = amounts.size
-    if (n == 0) return emptyList()
-    val max = amounts.max().coerceAtLeast(1)
-    val byRank = amounts.indices.sortedByDescending { amounts[it] }
-    val places = StatsStories.places(n)
-    val place = IntArray(n).also { for ((rank, i) in byRank.withIndex()) it[i] = places[rank] }
-    val slots = n.coerceAtLeast(3)
-    // Fewer than three stand in the middle of the range, not at its edge.
-    val shift = (slots - n) / 2f
-    fun high(i: Int) = 0.14f + 0.43f * (amounts[i].toFloat() / max).coerceIn(0f, 1f)
-    fun wide(i: Int) = 0.13f + high(i) * 0.36f
-    // The last hill's foot stays inside the screen: the middles are spread between the first one's and where that leaves the last.
-    val last = amounts.indices.maxByOrNull { place[it] } ?: 0
-    fun at(from: Float, span: Float, roomy: Float): List<Peak> {
-        val first = from + 0.5f * span / slots
-        val end = minOf(from + span - 0.5f * span / slots, RANGE_END - wide(last) / 2)
-        val gap = (end - first) / (slots - 1)
-        return amounts.indices.map { i ->
-            val cx = first + (place[i] + shift) * gap
-            Peak(cx, RANGE_BASE - high(i), high(i), wide(i), LABEL_WIDE)
-        }
-    }
-    val open = at(RANGE_FROM, RANGE_SPAN, 1.35f)
-    return if (open.none { it.cx - it.label / 2 < WORDS_ALONG && it.top - 0.1f < WORDS_DOWN }) open else at(RANGE_FROM_TIGHT, RANGE_SPAN_TIGHT, 1f)
-}
-
-/** The sky, the hills and the ground. The tallest is drawn first, so the lower ones stand before it. */
-@Composable
-private fun Range(scene: StatView, peaks: List<Peak>, inks: List<Color>, lead: Color, rtl: Boolean, picked: Int) {
-    val deep = Palette.NightDeep
-    val rest = (scene.hills.size - peaks.size).coerceAtLeast(0)
-    val tallest = peaks.minByOrNull { it.top }
-    Canvas(Modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(0f to deep, 0.5f to lerp(deep, lead, 0.3f), 1f to lerp(deep, lead, 0.62f)))
-        // The same few stars every time: a count of steps, no chance in it.
-        for (i in 0 until 60) drawCircle(Color.White.copy(alpha = 0.2f + (i % 5) * 0.11f), (1f + (i % 3) * 0.6f) * density, Offset(((i * 7919 + 13) % 1000) / 1000f * w, ((i * 5519 + 311) % 1000) / 1000f * h * 0.55f))
-        // The light stands behind the tallest of them.
-        val sunAt = tallest?.cx ?: 0.74f
-        val sun = Offset(w * (if (rtl) 1f - sunAt else sunAt), h * ((tallest?.top ?: 0.3f) + 0.04f).coerceAtMost(0.4f))
-        drawCircle(Brush.radialGradient(listOf(lerp(lead, Color.White, 0.5f).copy(alpha = 0.55f), lead.copy(alpha = 0f)), sun, w * 0.3f), w * 0.3f, sun)
-        val base = h * (RANGE_BASE + 0.04f)
-        if (scene.kind == StatView.Kind.Days) {
-            // A day a small hill, the oldest first, as high as that day's play; a day without is level ground.
-            val max = scene.bars.maxOrNull()?.coerceAtLeast(1) ?: 1
-            val n = scene.bars.size
-            val from = RANGE_FROM + 0.05f
-            val step = (RANGE_END - 0.05f - from) / (n - 1).coerceAtLeast(1)
-            val half = w * step * 3.2f
-            // The highest first, so a lower day stands before its neighbour.
-            for (i in scene.bars.indices.sortedByDescending { scene.bars[it] }) {
-                val v = scene.bars[i]
-                if (v <= 0) continue
-                val cx = w * (from + i * step).let { if (rtl) 1f - it else it }
-                val high = h * (0.05f + 0.16f * v / max)
-                val p = Path().apply { moveTo(cx - half, base); lineTo(cx - half * 0.22f, base - high * 0.7f); lineTo(cx, base - high); lineTo(cx + half * 0.26f, base - high * 0.66f); lineTo(cx + half, base); close() }
-                drawPath(p, Brush.verticalGradient(listOf(lerp(lead, Color.White, 0.3f), lerp(lead, deep, 0.72f)), base - high, base))
-                drawPath(p, deep.copy(alpha = 0.4f), style = Stroke(1.2f * density))
-            }
-        } else {
-            // The tallest first, so the lower ones stand before it.
-            for (i in peaks.indices.sortedBy { peaks[it].top }) {
-                val g = peaks[i]
-                val cx = w * (if (rtl) 1f - g.cx else g.cx)
-                val top = h * g.top
-                val high = h * g.high
-                val wide = w * g.wide
-                val ink = inks[i]
-                val p = Path().apply {
-                    moveTo(cx - wide / 2, base); lineTo(cx - wide * 0.2f, top + high * 0.42f); lineTo(cx - wide * 0.11f, top + high * 0.3f); lineTo(cx, top)
-                    lineTo(cx + wide * 0.13f, top + high * 0.36f); lineTo(cx + wide * 0.24f, top + high * 0.44f); lineTo(cx + wide / 2, base); close()
-                }
-                drawPath(p, Brush.verticalGradient(0f to lerp(ink, Color.White, 0.2f), 0.45f to lerp(ink, deep, 0.38f), 1f to lerp(ink, deep, 0.74f), startY = top, endY = base))
-                drawPath(p, if (i == picked) Color.White.copy(alpha = 0.9f) else deep.copy(alpha = 0.35f), style = Stroke(if (i == picked) 2f * density else 1.4f * density))
-                // Snow on its top.
-                drawPath(Path().apply { moveTo(cx, top); lineTo(cx - wide * 0.07f, top + high * 0.19f); lineTo(cx - wide * 0.02f, top + high * 0.14f); lineTo(cx + wide * 0.03f, top + high * 0.2f); lineTo(cx + wide * 0.07f, top + high * 0.19f); close() }, Color.White.copy(alpha = 0.85f))
-            }
-            // The rest stand together before them: low, unnamed, at most eight to be seen.
-            val low = minOf(rest, 8)
-            for (i in 0 until low) {
-                val x = RANGE_FROM_TIGHT - 0.12f + (i + 0.5f) * (RANGE_SPAN + 0.08f) / low
-                val cx = w * (if (rtl) 1f - x else x)
-                val half = w * (RANGE_SPAN + 0.08f) / low * 0.72f
-                val high = h * (0.07f + (i * 37 % 5) * 0.008f)
-                val p = Path().apply { moveTo(cx - half, base); quadraticBezierTo(cx, base - high * 2, cx + half, base); close() }
-                drawPath(p, lerp(deep, lead, 0.2f + (i % 3) * 0.05f))
-            }
-        }
-        // The ground they stand on.
-        val ground = Path().apply { moveTo(0f, h); lineTo(0f, h * 0.89f); quadraticBezierTo(w * 0.25f, h * 0.84f, w * 0.5f, h * 0.88f); quadraticBezierTo(w * 0.75f, h * 0.916f, w, h * 0.87f); lineTo(w, h); close() }
-        drawPath(ground, lerp(deep, Color.Black, 0.35f))
-    }
-}
-
-@Composable
-internal fun RowScope.StatsHints(scene: StatView) {
-    when {
-        StatsUi.row == StatsUi.ROW_VIEW -> ButtonHint("◀▶", Tx.s(R.string.common_choose), Palette.Sky, tappable = false)
-        StatsUi.hill?.act != null -> ButtonHint("A", if (StatsUi.hill?.key == StatsUi.UNSORTED) Tx.s(R.string.story_hint_sort) else scene.hint.orEmpty(), Palette.Mint)
-    }
-    ButtonHint("Y", Tx.s(R.string.trophies_more), Palette.Butter)
-    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-}
-
 // ---------------------------------------------------------------------------------------------------- the other screen
 
-/** The other screen: the places, the tabs (or where one step in leads), the list, two things worth saying, the hints. */
+/** The other screen: week, month or year and its dates (or where one step in leads), the games, two facts, the hints. */
 @Composable
-fun StatsDeck(modifier: Modifier = Modifier, compact: Boolean = false) {
-    val scene = statsScene()
-    val rtl = isRtl
-    Column(
-        modifier.background(Palette.NightDeep).drawBehindGlow(Palette.Sky, rtl).pointerInput(Unit) { detectTapGestures { } }.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp).testTag("stats-deck"),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp),
-    ) {
-        if (!compact) PlacesStrip(3) { StatsUi.goPlace(it) }
-        val shape = RoundedCornerShape(17.dp)
-        val tall = if (compact) 34.dp else 40.dp
-        if (StatsUi.step == null) Row(
-            Modifier.fillMaxWidth().height(tall).clip(shape).background(Palette.Card).border(2.dp, if (StatsUi.row == StatsUi.ROW_VIEW) Palette.Text else Color.Transparent, shape).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            for (t in StatsUi.Tab.entries) {
-                val on = StatsUi.tab == t
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(13.dp)).background(if (on) Palette.Sky else Color.Transparent).clickable { StatsUi.pickTab(t) }.testTag("stats-tab-${t.name}"),
-                    contentAlignment = Alignment.Center,
-                ) { FitText(StatsText.tab(t), MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = if (on) Palette.NightDeep else Palette.Text, minScale = 0.7f) }
-            }
-        } else Row(Modifier.fillMaxWidth().height(tall).clip(shape).background(Palette.Card).clickable { StatsUi.back() }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // One step in: where we are, and for a status the tab it belongs to.
-            Box(Modifier.size(9.dp).background(Palette.Sky, CircleShape))
-            Text(scene.title, color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames(), modifier = Modifier.weight(1f).testTag("stats-step"))
-            if (StatsUi.step is StatsUi.Step.Status) Text(StatsText.tab(StatsUi.tab), color = Palette.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
-        val n = scene.hills.size
-        val room = if (compact) 4 else if (scene.facts.isEmpty()) 6 else 5
-        val at = StatsUi.at
-        val start = (at - room / 2).coerceAtMost(n - room).coerceAtLeast(0)
-        val max = scene.hills.maxOfOrNull { it.amount }?.coerceAtLeast(1) ?: 1
-        Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 6.dp)) {
-            // With nothing to list, the sentence on the page says so: once is enough. On one screen the page is under the list.
-            if (n == 0 && compact) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(scene.none, color = Palette.Muted, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = balanced(), modifier = Modifier.padding(horizontal = 30.dp).testTag("stats-none"))
-            }
-            for (i in start until minOf(n, start + room)) HillRow(scene.hills[i], i, max, i == at && StatsUi.row == StatsUi.ROW_LIST, i == at, Modifier.weight(1f))
-            if (n > 0) repeat((room - (minOf(n, start + room) - start)).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
-        }
-        if (scene.facts.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((label, value) in scene.facts) Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(horizontal = 12.dp, vertical = if (compact) 5.dp else 8.dp).testTag("stats-fact")) {
-                Text(label, color = Palette.Muted, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(value, color = Palette.Text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
-            }
-        }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { KeyHintBar { StatsHints(scene) } }
+fun StatsDeck(modifier: Modifier = Modifier) {
+    if (ToolChange.inTool) { ToolChangeDeck(modifier); return }
+    Box(modifier) {
+        DeckRows(Modifier.fillMaxSize())
+        ToolMenuCard(StatsUi.MENU, page = false)
     }
 }
 
-/** The room for a row's amount and the line under it. */
-private val ROW_END = 118.dp
+@Composable
+private fun DeckRows(modifier: Modifier) {
+    val now = statsScene()
+    val scene = lateBy(now, 2)
+    Column(
+        modifier.background(Palette.NightDeep).pointerInput(Unit) { detectTapGestures { } }.padding(16.dp).testTag("stats-deck"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        StatsList(scene, inksOf(scene), Modifier.fillMaxWidth().weight(1f), narrow = false, facts = true)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { KeyHintBar { StatsHints(lateBy(now, 5)) } }
+    }
+}
+
+/** The dates in view between two arrows, each lit while it leads somewhere. */
+@Composable
+private fun DatesRow(dates: String, modifier: Modifier = Modifier, fixed: Boolean = false) {
+    @Composable fun arrow(by: Int, on: Boolean) = Box(
+        Modifier.size(32.dp).clip(ButtonShape).then(if (on) Modifier.clickable { StatsUi.turn(by) } else Modifier).testTag(if (by < 0) "stats-earlier" else "stats-later"),
+        contentAlignment = Alignment.Center,
+    ) { GlyphIcon(Glyph.Chevron, if (on) Palette.Text else Palette.Muted.copy(alpha = 0.3f), Modifier.size(15.dp).graphicsLayer { if (by < 0) rotationZ = 180f }) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        arrow(-1, StatsUi.earlier)
+        FitText(dates, LocalTextStyle.current.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold), (if (fixed) Modifier.weight(1f).wrapContentWidth() else Modifier).testTag("stats-dates"), color = Palette.Muted, minScale = 0.7f)
+        arrow(1, StatsUi.back > 0)
+    }
+}
 
 @Composable
-private fun HillRow(h: Hill, i: Int, max: Long, focused: Boolean, here: Boolean, modifier: Modifier) {
-    val shape = RoundedCornerShape(14.dp)
-    val ink = hillInk(h, i)
-    Row(
-        modifier.fillMaxWidth().clip(shape).background(if (here) Palette.CardHigh else Palette.Card).border(2.dp, if (focused) Palette.Text else Color.Transparent, shape).clickable { StatsUi.goTo(i) }
-            .padding(horizontal = 8.dp, vertical = 3.dp).testTag("stats-row"),
+private fun StatsList(scene: StatView, inks: Map<String, Color>, modifier: Modifier, narrow: Boolean, facts: Boolean) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 10.dp)) {
+        ListHead(scene, narrow)
+        ListRows(scene, inks, Modifier.fillMaxWidth().weight(1f), narrow)
+        // Their room is there or gone with the list itself, or its rows would change their height on the way.
+        val late = lateBy(scene, 3)
+        if (facts) ListFacts(if (late.facts.isEmpty() == scene.facts.isEmpty()) late else scene, narrow)
+    }
+}
+
+@Composable
+private fun ListHead(scene: StatView, narrow: Boolean) {
+    if (StatsUi.step == null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val spans = StatSpan.entries
+        SegmentTrack(spans.map { StatsText.span(it) }, spans.indexOf(StatsUi.span), Palette.Sky, Modifier.weight(0.64f).testTag("stats-spans")) { StatsUi.pickSpan(spans[it]) }
+        // As wide whatever the dates: the three beside them never move.
+        if (!narrow) DatesRow(scene.dates, Modifier.weight(0.36f), fixed = true)
+    } else Row(
+        Modifier.fillMaxWidth().height(36.dp).clip(ButtonShape).background(Palette.Card).clickable { StatsUi.back() }.padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (h.game != null) Box(Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(8.dp))) { DayArt(h.key) }
-        else Box(Modifier.size(52.dp, 32.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(16.dp).background(ink, CircleShape)) }
-        // A day is one line; a name may take two.
-        Text(h.name, Modifier.weight(1f), color = Palette.Text, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = if (h.key.startsWith("day:")) 1 else 2, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
-        // How it stands beside the largest. The bar and the words after it have a column each, the same in every row.
-        if (h.amount <= 0) Spacer(Modifier.weight(0.7f))
-        else Box(Modifier.weight(0.7f).height(6.dp).testTag("stats-bar").clip(CircleShape).background(Palette.CardHigh.copy(alpha = if (here) 0.4f else 1f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth((h.amount.toFloat() / max).coerceIn(0.02f, 1f)).background(lerp(ink, Color.White, 0.15f), CircleShape))
+        // One step in: where we are, and the way back.
+        GlyphIcon(Glyph.Chevron, Palette.Text, Modifier.size(14.dp).graphicsLayer { rotationZ = 180f })
+        Text(scene.title, color = Palette.Text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames(), modifier = Modifier.weight(1f).testTag("stats-step"))
+    }
+}
+
+@Composable
+private fun ListRows(scene: StatView, inks: Map<String, Color>, modifier: Modifier, narrow: Boolean) {
+    // Where the list grows, a row that was not there comes after the others, one in a frame.
+    val n = scene.hills.size
+    var rows by remember { mutableIntStateOf(n) }
+    LaunchedEffect(n) {
+        if (!Motion.still) { if (rows > 0) repeat(2) { withFrameNanos { } }; while (rows < minOf(n, 5)) { rows++; withFrameNanos { } } }
+        rows = n
+    }
+    if (scene.hills.isEmpty()) Box(modifier.clip(RoundedCornerShape(16.dp)).background(Palette.Card).padding(horizontal = if (narrow) 8.dp else 20.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(scene.how ?: if (narrow) scene.none else Tx.s(R.string.story_empty_list), Modifier.testTag("stats-none"), color = Palette.Muted, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = balanced())
+            if (StatsUi.step == null) PillButton(Tx.s(R.string.story_play_something), Palette.Mint, Modifier, filled = true) { StatsUi.act() }
         }
-        Column(Modifier.width(ROW_END), horizontalAlignment = Alignment.End) {
-            if (h.value.isNotEmpty()) Text(h.value, color = Palette.Text, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (h.sub.isNotEmpty()) Text(h.sub, color = Palette.Muted, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+    } else BoxWithConstraints(modifier) {
+        // Whole rows only: as many as stand at a good height, and the rest by going down or by touch.
+        val gap = if (narrow) 6.dp else 8.dp
+        val tight = maxWidth < 236.dp
+        val room = ((maxHeight + gap) / ((if (narrow) 42.dp else 50.dp) + gap)).toInt().coerceIn(2, 5)
+        val tall = (maxHeight - gap * (room - 1)) / room
+        val at = StatsUi.at
+        val list = rememberLazyListState()
+        LaunchedEffect(scene) { list.scrollToItem(0) }
+        LaunchedEffect(at, room, n) {
+            val from = (at - room / 2).coerceIn(0, (n - room).coerceAtLeast(0))
+            if (Motion.still) list.scrollToItem(from) else list.animateScrollToItem(from)
+        }
+        val max = scene.hills.maxOf { it.amount }.coerceAtLeast(1)
+        val rest = StatsInks.rest
+        // The cards of the rows still to come are there from the first frame, or the sky would show through.
+        val card = Palette.Card
+        LazyColumn(Modifier.fillMaxSize().drawBehind {
+            for (i in rows until minOf(n, room)) drawRoundRect(card, Offset(0f, (tall + gap).toPx() * i), Size(size.width, tall.toPx()), CornerRadius(14.dp.toPx()))
+        }, list, verticalArrangement = Arrangement.spacedBy(gap)) {
+            items(minOf(rows, n), key = { it }) { i ->
+                val h = scene.hills[i]
+                // From the top down, two in a frame.
+                val say = lateBy(RowSay(h, max, inks[h.key] ?: h.color ?: rest), i.coerceAtMost(4) / 2)
+                StatRow(say.hill, i, say.max, say.ink, i == at, tall, narrow, tight)
+            }
+        }
+    }
+}
+
+/** What a row says, all of it changing at once. */
+private data class RowSay(val hill: Hill, val max: Long, val ink: Color)
+
+@Composable
+private fun ListFacts(scene: StatView, narrow: Boolean) {
+    if (scene.facts.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((label, value) in scene.facts) Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(horizontal = if (narrow) 10.dp else 14.dp, vertical = if (narrow) 6.dp else 9.dp).testTag("stats-fact")) {
+            FitText(label, LocalTextStyle.current.copy(fontSize = if (narrow) 11.sp else 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold), color = Palette.Muted, minScale = 0.7f)
+            FitText(value, LocalTextStyle.current.copy(fontSize = if (narrow) 12.sp else 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Black), color = Palette.Text, minScale = 0.6f)
+        }
+    }
+}
+
+/** A game's picture in the list: at once where it was read ahead. */
+@Composable
+private fun RowArt(key: String) {
+    val b = remember(key, StatsData.version, StatsArt.changes) { StatsArt.row(key) }
+    if (b != null) Image(remember(b) { b.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium) else DayArt(key)
+}
+
+@Composable
+private fun StatRow(h: Hill, i: Int, max: Long, ink: Color, here: Boolean, tall: Dp, narrow: Boolean, tight: Boolean) {
+    val shape = RoundedCornerShape(14.dp)
+    val ground = if (here) Palette.CardHigh else Palette.Card
+    Row(
+        Modifier.fillMaxWidth().height(tall).clip(shape).background(ground).border(2.dp, if (here) chosenInk else Color.Transparent, shape).clickable { StatsUi.goTo(i) }
+            .padding(start = 8.dp, end = if (narrow) 10.dp else 14.dp).testTag("stats-row"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val high = (tall - 12.dp).coerceIn(24.dp, 40.dp)
+        if (h.game != null || h.color == null) Box(Modifier.size(if (tight) high else high * 1.45f, high).clip(RoundedCornerShape(8.dp))) { RowArt(h.key) }
+        else Box(Modifier.width(high), contentAlignment = Alignment.Center) { Box(Modifier.size(14.dp).background(ink, CircleShape)) }
+        if (tight) {
+            // The name on a line of its own, the time and the change under it.
+            Column(Modifier.weight(1f)) {
+                FitText(h.name, LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.ExtraBold).forNames(), color = Palette.Text, minScale = 0.66f)
+                val value: @Composable () -> Unit = { if (h.value.isNotEmpty()) Text(h.short, color = Palette.Text, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Black, maxLines = 1) }
+                if (h.sub.isEmpty() || StatsUi.step == StatsUi.Step.Library) value()
+                else {
+                    val sub: @Composable () -> Unit = { Text(h.sub, color = wayInk(h.way, ground), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = LocalTextStyle.current.forNames()) }
+                    // Beside each other, else under each other: every row's words are one size. A low row says the time.
+                    FirstThatFits(
+                        Modifier.fillMaxWidth(),
+                        { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { value(); sub() } },
+                        { if (tall >= 50.dp * LocalDensity.current.fontScale) Column { value(); sub() } else value() },
+                    )
+                }
+            }
+            return@Row
+        }
+        Text(h.name, Modifier.weight(1f), color = Palette.Text, fontSize = if (narrow) 12.sp else 14.sp, lineHeight = if (narrow) 15.sp else 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+        // How it stands beside the largest: the same column in every row.
+        if (!narrow) Box(Modifier.width(76.dp).height(5.dp).testTag("stats-bar").clip(CircleShape).background(if (here && Themes.live.dark) Palette.NightDeep.copy(alpha = 0.35f) else StatsInks.none)) {
+            if (h.amount > 0) Box(Modifier.fillMaxHeight().fillMaxWidth((h.amount.toFloat() / max).coerceIn(0.02f, 1f)).background(ink, CircleShape))
+        }
+        Column(Modifier.width(if (narrow) 78.dp else 96.dp), horizontalAlignment = Alignment.End) {
+            if (h.value.isNotEmpty()) FitText(h.value, LocalTextStyle.current.copy(fontSize = if (narrow) 12.sp else 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black), color = Palette.Text, minScale = 0.7f)
+            if (h.sub.isNotEmpty()) FitText(h.sub, LocalTextStyle.current.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold).forNames(), color = wayInk(h.way, ground), minScale = 0.7f)
         }
     }
 }

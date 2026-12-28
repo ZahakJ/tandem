@@ -113,8 +113,10 @@ fun OverlayPanel(
     fullscreen: Boolean = false,
     /** A touch beside the panel, where that isn't simply closing it. */
     onBeside: () -> Unit = onClose,
+    /** A folder: the details go on saying what the buttons do for what is highlighted in it ([KeyHints.Scope]). */
+    withDetails: Boolean = false,
     content: @Composable () -> Unit,
-) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen, onBeside = onBeside) { progress ->
+) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen, onBeside = onBeside, withDetails = withDetails) { progress ->
     val inner: @Composable () -> Unit = { if (morph != null && progress != null) MorphBox(morph, progress) { if (rememberNextFrame(morph)) content() } else content() }
     if (fullscreen) Box(Modifier.fillMaxSize()) { inner() } else PopupRoom {
         val sheet = LocalSheet.current
@@ -148,6 +150,7 @@ private fun Scrim(
     // The panel fills the screen but for its margin (told by one that doesn't use OverlayPanel, which measures it).
     whole: Boolean = false,
     onBeside: () -> Unit = onClose,
+    withDetails: Boolean = false,
     content: @Composable (progress: (() -> Float)?) -> Unit,
 ) {
     val layer = rememberLayer(visible)
@@ -162,8 +165,9 @@ private fun Scrim(
     // so one closed while it is still opening turns round without a jump.
     val out = if (visible) Motion.turnOutMs else Motion.turnOutMs * 3 / 5
     val into = if (visible) Motion.turnInMs else Motion.turnInMs * 3 / 5
+    val screen = Modifier.overFoot()
     AnimatedVisibility(
-        visible,
+        visible, screen,
         enter = fadeIn(if (opaque) Motion.timed(out, easing = LinearEasing) else if (moving) Motion.timed(120, easing = Motion.Prompt) else Motion.timed(180)),
         exit = fadeOut(if (sheet.on) Motion.timed(out, (Sheet.ms(out, into) - out).coerceAtLeast(0), LinearEasing) else Motion.timed(120, easing = Motion.Prompt)),
     ) {
@@ -173,7 +177,7 @@ private fun Scrim(
     // One growing out of a tile is made in the frame after the press: the dim answers the press alone, and in time.
     val next = rememberNextFrame(visible)
     AnimatedVisibility(
-        visible && (next || !moving),
+        visible && (next || !moving), screen,
         enter = if (side) sideIn(rtl) else EnterTransition.None,
         exit = if (side) sideOut(rtl) else ExitTransition.None,
     ) {
@@ -224,7 +228,11 @@ private fun Scrim(
                         alpha = if (sheet.on) Sheet.content(turn(), out, into) else Motion.ahead(fade.value, visible)
                     },
                 ) {
-                    CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus, LocalSheet provides sheet) { content(progress) }
+                    CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus, LocalSheet provides sheet) {
+                        // Its buttons are the lower screen's, in front of the page's. One that writes none has the two
+                        // every popup has, unless the details below still say what the buttons do (a folder).
+                        KeyHints.Scope(KeyHints.OVERLAY, open = visible, withDetails = withDetails, fallback = if (detailsCovered()) ({ AskHints() }) else null) { content(progress) }
+                    }
                 }
             }
         }
@@ -297,60 +305,33 @@ fun MenuRow(
     MenuItem(label, value, Modifier.takesFocus(routeKey, key, key == target), color, glyph, onSide, choices, onClick)
 }
 
-/** How tall a popup row is: rounded right off at the ends, so a list of them reads as bubbles. */
-private val MenuRowHeight = 42.dp
-
 /** A popup row for something that can't be undone: it acts only when held until its ring fills (HoldConfirm.kt). */
 @Composable
 fun HoldMenuRow(label: String, key: String, routeKey: String, target: String?, color: Color = Palette.Peach, onConfirm: () -> Unit) {
-    val hold = rememberHold(holdHint(label.lowercase()), onConfirm)
-    val requester = remember { androidx.compose.ui.focus.FocusRequester() }
-    FocusCard(
-        Modifier.fillMaxWidth().height(MenuRowHeight).takesFocus(routeKey, key, key == target).focusRequester(requester).holdToConfirm(hold, requester),
-        glow = color, shape = RoundedCornerShape(50), lifts = false, onClick = {},
-    ) {
-        Row(Modifier.fillMaxSize().holdFill(hold, color, MenuRowHeight / 2).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(8.dp))
-            HoldRing(hold, color)
-        }
-    }
+    HoldButton(label, color, Modifier.fillMaxWidth().takesFocus(routeKey, key, key == target), onConfirm = onConfirm)
 }
 
 @Composable
 private fun MenuItem(label: String, value: String?, focus: Modifier, color: Color, glyph: Glyph?, onSide: ((Int) -> Unit)?, choices: List<String>?, onClick: () -> Unit) {
     val at = choices?.indexOf(value) ?: -1
-    FocusCard(
-        Modifier.fillMaxWidth().height(MenuRowHeight).then(focus).sideSteps(onSide),
-        glow = color, shape = RoundedCornerShape(50), lifts = false, onClick = onClick,
-    ) {
-        Row(Modifier.fillMaxSize().padding(start = if (glyph != null) rowIconInset else 16.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (glyph != null) {
-                GlyphChip(glyph, color, size = 30.dp, round = true)
-                Spacer(Modifier.width(10.dp))
-            }
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (choices != null && at >= 0) {
-                Spacer(Modifier.width(8.dp))
-                // A tap on an option steps there.
-                SegmentTrack(
-                    choices, at, color, Modifier.width((choices.size * 84).dp.coerceAtMost(280.dp)),
-                    onPick = { i -> if (i != at) onSide?.invoke(i - at) },
-                )
-            } else if (value != null) { Spacer(Modifier.width(8.dp)); ValueChip(value, color, cycles = onSide != null) }
-        }
-    }
+    // A few short words show as a track; a tap on one steps there.
+    val track: (@Composable () -> Unit)? = if (choices == null || at < 0) null else ({
+        SegmentTrack(choices, at, color, Modifier.width((choices.size * 84).dp.coerceAtMost(280.dp)), onPick = { i -> if (i != at) onSide?.invoke(i - at) })
+    })
+    RowButton(
+        Answer(label, value.takeIf { track == null }, arrows = onSide != null, quiet = true, icon = glyph?.let { g -> { GlyphChip(g, color, size = it) } }, end = track),
+        focus.sideSteps(onSide), color, wide = true, onClick = onClick,
+    )
 }
 
 /**
- * A row's value as a coloured chip; with [cycles] it shows ◂ ▸, for a choice that Left and Right step through
+ * A row's value in plain coloured words; with [cycles] it shows ◂ ▸, for a choice that Left and Right step through
  * ([sideSteps]).
  */
 @Composable
 internal fun ValueChip(value: String, color: Color, cycles: Boolean = false, modifier: Modifier = Modifier, maxWidth: Dp = 180.dp) {
     Row(
-        modifier.widthIn(max = maxWidth).background(color.copy(alpha = 0.18f), RoundedCornerShape(50))
-            .padding(horizontal = if (cycles) 7.dp else 10.dp, vertical = 4.dp),
+        modifier.widthIn(max = maxWidth).padding(horizontal = if (cycles) 4.dp else 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val arrow = color.copy(alpha = 0.6f)
@@ -604,7 +585,11 @@ data class ConfirmRequest(
     val no: () -> Unit = {},
     /** Drawn between the title and [detail]: a list that is read row by row. */
     val body: (@Composable () -> Unit)? = null,
-)
+    /** A plain question with nothing to lose: [yes] isn't in the warning colour, and [no] says "Not now", as nothing is taken back. */
+    val calm: Boolean = false,
+) {
+    val noWords: String get() = Tx.s(if (calm) R.string.start_not_now else R.string.menus_confirm_cancel)
+}
 
 /** Favourites [g], or takes it out again, with its sound and an Undo: the Y menu's row and the Favourite button. */
 internal fun toggleFavorite(g: Game) {
@@ -618,9 +603,9 @@ internal fun toggleFavorite(g: Game) {
 object Confirm {
     var request by mutableStateOf<ConfirmRequest?>(null)
 
-    fun ask(title: () -> String, detail: () -> String, yes: () -> String, alt: (() -> String)? = null, altAction: () -> Unit = {}, no: () -> Unit = {}, body: (@Composable () -> Unit)? = null, action: () -> Unit) {
+    fun ask(title: () -> String, detail: () -> String, yes: () -> String, alt: (() -> String)? = null, altAction: () -> Unit = {}, no: () -> Unit = {}, body: (@Composable () -> Unit)? = null, calm: Boolean = false, action: () -> Unit) {
         FocusMemory.forget("confirm")
-        request = ConfirmRequest(title, detail, yes, action, alt, altAction, no = no, body = body)
+        request = ConfirmRequest(title, detail, yes, action, alt, altAction, no = no, body = body, calm = calm)
     }
 
     /** [ask] with words that are what they are. */
@@ -650,6 +635,8 @@ fun ConfirmOverlay() {
     InterceptButtons(req != null) { true }
     OverlayPanel(req != null, onClose = { Confirm.back() }) {
         val r = shown ?: return@OverlayPanel
+        // The other screen has the page's buttons, which do nothing while this asks.
+        if (req != null) HintsBelow.Show(ownsA = true) { ConfirmHints(r) }
         val target = rememberFocusTarget("confirm", listOfNotNull("no", "alt".takeIf { r.alt != null }, "yes"))
         PanelSurface(Modifier.width(if (r.body != null) 680.dp else if (r.alt != null) 560.dp else 470.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -667,8 +654,8 @@ fun ConfirmOverlay() {
                     Text(r.title(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(r.detail(), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 }
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.back() }
+                RowButtons(Modifier.padding(top = 8.dp)) {
+                    PillButton(r.noWords, Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.back() }
                     if (r.alt != null) PillButton(r.alt.invoke(), Palette.Lavender, Modifier.takesFocus("confirm", "alt", target == "alt")) {
                         Confirm.close()
                         r.altAction()
@@ -676,18 +663,21 @@ fun ConfirmOverlay() {
                     if (r.hold) HoldButton(r.yes(), Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
-                    } else PillButton(r.yes(), Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
+                    } else PillButton(r.yes(), if (r.calm) Palette.Sky else Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
                     }
                 }
-                if (ScreenRoles.alone && r.body == null) FitHints(Modifier.padding(top = 6.dp)) {
-                    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-                    ButtonHint("B", Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, onClick = { Confirm.back() })
-                }
+                if (ScreenRoles.alone && r.body == null) FitHints(Modifier.padding(top = 6.dp)) { ConfirmHints(r) }
             }
         }
     }
+}
+
+@Composable
+private fun ConfirmHints(r: ConfirmRequest) {
+    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    ButtonHint("B", r.noWords, Palette.Lavender, onClick = { Confirm.back() })
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -705,6 +695,8 @@ object SearchState {
     var filter by mutableStateOf(io.github.zahakj.tandem.data.SearchFilter())
     /** Whether the filter row holds the focus (it counts as the results' side too). */
     var inFilters by mutableStateOf(false)
+    /** The Library was just put on, or a game in it asked for: a row gets the highlight, though a chip may be given it on the way. */
+    var toRow = false
     /** The chip whose sheet of values is open. */
     var sheet by mutableStateOf<io.github.zahakj.tandem.data.SearchFilter.Chip?>(null)
 
@@ -800,12 +792,34 @@ fun SearchOverlay() {
         }
         LaunchedEffect(results.isEmpty() && finds.isEmpty()) { if (results.isEmpty() && finds.isEmpty() && !SearchState.inFilters) SearchState.inResults = false }
         // B in the results goes back to the keyboard first.
-        BackHandler(enabled = open && SearchState.inResults && Nav.menuFor == null) { SearchState.inResults = false; SearchState.inFilters = false }
+        BackHandler(enabled = open && SearchState.inResults && Nav.menuFor == null) {
+            SearchState.inResults = false; SearchState.inFilters = false
+            // The highlight goes with it. Before the tick: the results are asked for their target again with it.
+            FocusMemory.forget("search:results")
+            Nav.focusTick++
+        }
         val layout = remember(Lang.revision.intValue) { KeyLayout.search(keyTag) }
         val keyTarget = rememberFocusTarget("search", layout.focusKeys)
         val resultKeys = finds.map { it.key } + results.map { it.key }
         val resultTarget = rememberFocusTarget("search:results", resultKeys)
-        Row(Modifier.fillMaxSize().padding(PanelMargin).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(14.dp)) {
+        val alone = ScreenRoles.alone
+        val keyHints: @Composable RowScope.() -> Unit = {
+            ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
+            ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
+            if (resultKeys.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.menus_search_results), Palette.Sky)
+            ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
+        }
+        val resultHints: @Composable RowScope.() -> Unit = {
+            if (SearchState.inFilters) {
+                ButtonHint("L1 R1", Tx.s(R.string.menus_search_filter_move), Palette.Sky)
+                ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+            } else {
+                ButtonHint("A", results.firstOrNull { it.key == resultTarget }?.let(ShopWords::press) ?: Tx.s(if (SearchState.only != null) R.string.menus_search_go_to else R.string.menus_search_play), Palette.Mint)
+                ButtonHint("Y", Tx.s(R.string.menus_search_options), Palette.Butter)
+            }
+            ButtonHint("B", Tx.s(R.string.menus_search_keys), Palette.Lavender)
+        }
+        Column(Modifier.fillMaxSize().padding(PanelMargin).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) { Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.width(SearchKeysWidth).onFocusChanged { if (it.hasFocus) SearchState.inResults = false }) {
                 Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)) {
                     if (query.isEmpty()) {
@@ -816,12 +830,8 @@ fun SearchOverlay() {
                 }
                 Spacer(Modifier.height(4.dp))
                 SearchKeys(layout, "search", keyTarget.takeIf { !SearchState.inResults }, Palette.Mint, query) { SearchState.query = it }
-                if (!SearchState.inResults) KeyHints.Show(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), open) {
-                    ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
-                    ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
-                    ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-                    if (resultKeys.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.menus_search_results), Palette.Sky)
-                }
+                // With the screens swapped the results' too: the results are narrow there, and cut them.
+                if (!alone && (!SearchState.inResults || ScreenRoles.libraryOnBottom)) KeyHints.Show(open = open, hints = if (SearchState.inResults) resultHints else keyHints)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -878,31 +888,21 @@ fun SearchOverlay() {
                                 count()
                             }
                         }
-                        // Beside the hints where they fit, else above them.
-                        val narrow = oneNarrow
-                        if (narrow && SearchState.scope == null) Box(Modifier.padding(horizontal = 18.dp)) { count() }
-                        val hints: @Composable RowScope.() -> Unit = {
-                            if (SearchState.inFilters) {
-                                ButtonHint("L1 R1", Tx.s(R.string.menus_search_filter_move), Palette.Sky)
-                                ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
-                            } else {
-                                ButtonHint("A", results.firstOrNull { it.key == resultTarget }?.let(ShopWords::press) ?: Tx.s(if (SearchState.only != null) R.string.menus_search_go_to else R.string.menus_search_play), Palette.Mint)
-                                ButtonHint("Y", Tx.s(R.string.menus_search_options), Palette.Butter)
-                            }
-                            ButtonHint("B", Tx.s(R.string.menus_search_keys), Palette.Lavender)
-                        }
-                        if (narrow) {
-                            // On the keys their own hints are under them, and these buttons do nothing yet.
-                            if (SearchState.inResults) FitHints(Modifier.padding(horizontal = 10.dp, vertical = 2.dp), hints)
+                        // With one screen the buttons stand along the foot of the whole card.
+                        if (alone) {
+                            if (SearchState.scope == null) Box(Modifier.padding(horizontal = 18.dp)) { count() }
                         } else Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (SearchState.scope == null) count()
                             Spacer(Modifier.weight(1f))
-                            hints()
+                            if (!ScreenRoles.libraryOnBottom) resultHints()
                         }
                     }
                 }
                 }
             }
+        }
+            // What the buttons do where the highlight is: the keys or the results.
+            if (alone) FitHints(Modifier.padding(top = 8.dp), if (SearchState.inResults) resultHints else keyHints)
         }
     }
     // A chip's values (SearchFilters.kt), over the search.
@@ -940,18 +940,7 @@ fun normalize(s: String): String =
     Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
         .map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").replace(SPACES, " ").trim()
 
-/** Compact play time for pills and stats: "45m", "2h", "2h 5m". */
-fun formatPlayTime(seconds: Long): String {
-    val m = seconds / 60
-    return when {
-        m < 1 -> Tx.s(R.string.menus_time_short_under)
-        m < 60 -> Tx.p(R.plurals.menus_time_short_minutes, m.toInt())
-        m % 60 == 0L -> Tx.p(R.plurals.menus_time_short_whole_hours, (m / 60).toInt())
-        else -> (m / 60).toInt().let { h -> Tx.p(R.plurals.menus_time_short_hours, h, h, (m % 60).toInt()) }
-    }
-}
-
-/** Play time in words: "1 min", "45 min", "2 h 5 min". */
+/** Play time, the same everywhere: "1 min", "45 min", "2 h 5 min". */
 fun formatPlayLong(seconds: Long): String {
     val m = seconds / 60
     return when {

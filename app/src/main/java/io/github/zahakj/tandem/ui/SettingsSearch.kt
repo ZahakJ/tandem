@@ -336,19 +336,25 @@ private fun SearchPanes(query: String, q: String, results: List<Hit>) {
     val keyTarget = rememberFocusTarget(KEYS_ROUTE, layout.focusKeys)
     val resultKeys = results.map { it.key + "|" + it.where }
     val resultTarget = rememberFocusTarget(RESULTS_ROUTE, resultKeys)
-    Row(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(14.dp)) {
+    val alone = ScreenRoles.alone
+    val keyHints: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
+        ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
+        if (results.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.settings_search_results), Palette.Sky)
+        ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
+    }
+    val resultHints: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        ButtonHint("A", Tx.s(R.string.settings_search_go), Palette.Mint)
+        ButtonHint("B", Tx.s(R.string.settings_search_keys), Palette.Lavender)
+    }
+    Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) { Row(Modifier.fillMaxWidth().weight(1f)) {
         Column(Modifier.width(SearchKeysWidth).fillMaxHeight().onFocusChanged { if (it.hasFocus) SettingsSearch.inResults = false }) {
             Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().background(Palette.NightDeep, RoundedCornerShape(14.dp)).padding(12.dp)) {
                 if (query.isEmpty()) Text(Tx.s(R.string.settings_search_box), style = MaterialTheme.typography.titleLarge, color = Palette.Muted, maxLines = 1)
                 else TailText("⌕ $query", Palette.Text)
             }
             SearchKeys(layout, KEYS_ROUTE, keyTarget.takeIf { !SettingsSearch.inResults }, Palette.Sky, query, leaves = results.isNotEmpty()) { SettingsSearch.query = it }
-            if (!SettingsSearch.inResults) KeyHints.Show(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), SettingsSearch.open) {
-                ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
-                ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
-                if (results.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.settings_search_results), Palette.Sky)
-                ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-            }
+            if (!SettingsSearch.inResults && !alone) KeyHints.Show(open = SettingsSearch.open, hints = keyHints)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -389,12 +395,11 @@ private fun SearchPanes(query: String, q: String, results: List<Hit>) {
                     }
                 } }
                 // Only while a result is highlighted: on the keys A types and B closes.
-                Row(Modifier.padding(horizontal = FocusRoomSide, vertical = 2.dp).graphicsLayer { alpha = if (SettingsSearch.inResults) 1f else 0f }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ButtonHint("A", Tx.s(R.string.settings_search_go), Palette.Mint)
-                    ButtonHint("B", Tx.s(R.string.settings_search_keys), Palette.Lavender)
-                }
+                if (!alone) Row(Modifier.padding(horizontal = FocusRoomSide, vertical = 2.dp).graphicsLayer { alpha = if (SettingsSearch.inResults) 1f else 0f }, horizontalArrangement = Arrangement.spacedBy(12.dp), content = resultHints)
             }
         }
+    }
+        if (alone) FitHints(Modifier.padding(top = 8.dp), if (SettingsSearch.inResults) resultHints else keyHints)
     }
 }
 
@@ -409,7 +414,7 @@ private fun ResultRow(h: Hit, modifier: Modifier, onClick: () -> Unit) {
             if (h.icon != null) { GlyphChip(h.icon, h.color); Spacer(Modifier.width(SettingsGrid.IconGap)) }
             Column(Modifier.weight(1f)) {
                 Text(h.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                ShrinkText(h.where, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
+                ShrinkText(h.where, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = if (oneNarrow) 2 else 1)
             }
             if (h.value.isNotEmpty() && !oneNarrow) {
                 Spacer(Modifier.width(8.dp))

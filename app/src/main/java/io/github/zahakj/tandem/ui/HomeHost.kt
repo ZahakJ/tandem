@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,13 +50,17 @@ import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.Chords
 import io.github.zahakj.tandem.Idle
 import io.github.zahakj.tandem.MainActivity
+import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RetroAchievements
 import io.github.zahakj.tandem.RunningGames
+import io.github.zahakj.tandem.SaverRule
 import io.github.zahakj.tandem.Screensaver
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.HomeStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
@@ -155,12 +160,36 @@ fun HomeHost() {
             Screensaver.wake()
             // The idle budget's timer runs from the first frame in front, before any input.
             Ambient.keepTime()
+            var low = false
+            var askedAt = 0L
             while (true) {
-                delay(5_000)
-                val minutes = HomeStore.settings.screensaverMinutes
-                if (minutes > 0 && !Screensaver.active && android.os.SystemClock.elapsedRealtime() - Idle.last > minutes * 60_000L) Screensaver.start()
+                val s = HomeStore.settings
+                val shown = Screensaver.shownMs
+                val now = android.os.SystemClock.elapsedRealtime()
+                val idle = now - Idle.last
+                // The battery is only asked about while it matters: once a minute until the time is near.
+                val near = shown != null || idle > (s.screensaverMinutes - 1) * 60_000L
+                if (shown != null || s.screensaverMinutes > 0) {
+                    if (askedAt == 0L || near || now - askedAt >= 60_000L) { askedAt = now; low = io.github.zahakj.tandem.DeviceInfo.battery(activity).let { SaverRule.low(it.level, it.plugged) } }
+                } else askedAt = 0L
+                val step = SaverRule.step(s.screensaverMinutes, s.saverRun, s.saver, idle, shown, saverWouldIntrude(), low)
+                keepScreenOn(activity, SaverRule.holds(step))
+                when (step) {
+                    SaverRule.Step.Show -> if (shown == null) Screensaver.start()
+                    SaverRule.Step.Dark -> if (shown == null) Screensaver.start(dark = true) else Screensaver.darken()
+                    else -> Unit
+                }
+                // Started or ended by hand, or switched on or off: looked at again at once.
+                val was = Screensaver.active to s.screensaverMinutes
+                kotlinx.coroutines.withTimeoutOrNull(5_000) { androidx.compose.runtime.snapshotFlow { Screensaver.active to HomeStore.settings.screensaverMinutes }.first { it != was } }
             }
         }
+    }
+    DisposableEffect(activity) {
+        // With a game or an app in front the screen is theirs again.
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) keepScreenOn(activity, false) }
+        activity.lifecycle.addObserver(observer)
+        onDispose { activity.lifecycle.removeObserver(observer); keepScreenOn(activity, false) }
     }
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) Chords.reset() }
@@ -218,6 +247,24 @@ fun HomeHost() {
     ScreensaverOverlay()
 }
 
+/** Something waits for an answer, a game is starting, or an app has the other screen: no screensaver comes over that. */
+internal fun saverWouldIntrude(): Boolean =
+    ScreenRoles.bottomTaken || io.github.zahakj.tandem.LibraryGuest.up || ScreenRoles.plainSecond && RunningGames.list.isNotEmpty() ||
+        TextEntry.request != null || Confirm.request != null || RowOffer.open || DeleteGame.request != null || ArchiveGame.open || LaunchFx.busy ||
+        io.github.zahakj.tandem.ui.setup.Setup.open || io.github.zahakj.tandem.ui.setup.Opening.on || io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open || somethingIsTyped()
+
+/** A field or a keyboard is open: a search, a PIN, a note. [TextEntry] is asked above. */
+internal fun somethingIsTyped(): Boolean =
+    Nav.search || SettingsSearch.open || PinPad.ask != null || NoteInput.request != null ||
+        CompanionNotes.typing != null && io.github.zahakj.tandem.GameCompanion.up()
+
+/** Whether the screen stays on while Tandem shows, whatever the device's own timeout. */
+private fun keepScreenOn(a: ComponentActivity, on: Boolean) {
+    val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+    if (on == (a.window.attributes.flags and flag != 0)) return
+    if (on) a.window.addFlags(flag) else a.window.clearFlags(flag)
+}
+
 /**
  * When Tandem is the Home app, Back on the home screen has nowhere to go and must not close the launcher. Composed
  * first so every other Back handler wins over it.
@@ -232,17 +279,27 @@ fun HomeBackGuard() {
 
 /**
  * The rounded card popups are drawn on. Taps on it don't fall through and close the popup. With one screen the
- * popup's buttons are along its foot ([PopupWithHints]), never pushed off by a card as tall as the screen.
+ * popup's buttons are along its foot ([PopupWithHints], or [buttons]), never pushed off by a card as tall as the screen.
+ * [fills]: the card is as tall as it may be, and so is what is on it.
  */
 @Composable
-fun PanelSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun PanelSurface(modifier: Modifier = Modifier, buttons: (@Composable RowScope.() -> Unit)? = null, fills: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val card = modifier.trapFocus().clip(RoundedCornerShape(26.dp)).background(Palette.Card).swallowTaps()
-    val foot = LocalCardFoot.current
-    if (foot == null) return Column(card.padding(18.dp), content = content)
+    val foot = buttons?.takeIf { KeyHints.here } ?: LocalCardFoot.current
+    // With the details below, that screen says a popup's buttons: its own, the ones written on the card, or the two
+    // every popup has.
+    if (foot == null) return KeyHints.Scope(KeyHints.POPUP, fallback = buttons ?: { AskHints() }) { Column(card.padding(18.dp), content = content) }
     Column(card.padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        CompositionLocalProvider(LocalCardFoot provides null) { Column(Modifier.weight(1f, fill = false), content = content) }
+        CompositionLocalProvider(LocalCardFoot provides null) { Column(Modifier.weight(1f, fill = fills), content = content) }
         FitHints(Modifier.padding(top = 12.dp), foot)
     }
+}
+
+/** The buttons of a popup that asks something: its rows are chosen with A, and B goes back. */
+@Composable
+internal fun RowScope.AskHints() {
+    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 
 /**
@@ -281,8 +338,9 @@ fun Modifier.swallowTaps(onTap: () -> Unit = {}): Modifier = pointerInput(onTap)
 /**
  * A translucent backing in the theme's deepest ground, so a chip stays readable over any artwork: dark on a dark theme,
  * light on a light one. What sits on it takes the theme's accents, or [Palette.OnChip] for plain words and glyphs.
+ * [shape]: [MarkShape] for a mark, which isn't pressed.
  */
-fun Modifier.darkChip(): Modifier = clip(RoundedCornerShape(50)).background(Palette.Chip)
+fun Modifier.darkChip(shape: androidx.compose.ui.graphics.Shape = MarkShape): Modifier = clip(shape).background(Palette.Chip)
 
 /** App icons as bitmaps, cached. */
 object AppIcons {

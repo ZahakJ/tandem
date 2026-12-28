@@ -122,8 +122,7 @@ fun SettingsScreen() {
 }
 
 /** The theme and the home layout in use, for Make it yours. */
-internal fun studioSummary(): String {
-    val look = io.github.zahakj.tandem.data.Store.allSettings.look
+internal fun studioSummary(look: io.github.zahakj.tandem.data.Look = io.github.zahakj.tandem.data.Store.allSettings.look): String {
     return listOfNotNull(Themes.resolve(look).name, HomeLayouts.firstOrNull { it.first == look.homeLayout }?.second).joinToString(" · ")
 }
 
@@ -133,7 +132,7 @@ private fun StudioPanel() {
     Column(Modifier.fillMaxSize()) {
         StudioAbout(Modifier.weight(1f))
         HintsBelow.Show(ownsA = true) {
-            ButtonHint("A", Tx.s(R.string.settings_a_open), Palette.Accent)
+            ButtonHint("A", Tx.s(R.string.settings_a_open), Palette.Mint)
             ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Accent, glyph = Glyph.Search)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
@@ -143,12 +142,13 @@ private fun StudioPanel() {
 /** What [StudioPanel] shows (drawn ahead too: SettingsAhead.kt). */
 @Composable
 internal fun StudioAbout(modifier: Modifier = Modifier) {
+    val look = RestedLook.look
     Column(modifier.fillMaxWidth()) {
-        PanelHeader(Glyph.Sparkle, Palette.Accent, Tx.s(R.string.studio_title), studioSummary(), Palette.readable(Palette.Accent))
+        PanelHeader(Glyph.Sparkle, Palette.Accent, Tx.s(R.string.studio_title), studioSummary(look), Palette.readable(Palette.Accent))
         Spacer(Modifier.height(SettingsGrid.PanelGap))
         PanelHelp(Tx.s(R.string.studio_blurb))
         Spacer(Modifier.height(SettingsGrid.PanelGap))
-        ThemeMiniature(io.github.zahakj.tandem.data.Store.allSettings.look, Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(16.dp)))
+        ThemeMiniature(look, Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(16.dp)))
     }
 }
 
@@ -183,14 +183,13 @@ fun CategoryPanel(c: SettingsCategory, inside: Boolean = false, tint: Color? = n
         // The hints go to the details screen (HintsBelow), the only screen with button hints.
         if (!inside) {
             HintsBelow.Show(ownsA = true) {
-                ButtonHint("A", Tx.s(R.string.settings_a_open), tint ?: c.color)
+                ButtonHint("A", Tx.s(R.string.settings_a_open), Palette.Mint)
                 ButtonHint("X", Tx.s(R.string.settings_hint_search), tint ?: Palette.Sky, glyph = Glyph.Search)
                 ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
         } else {
             HintsBelow.Show {
-                ButtonHint("L1", "")
-                ButtonHint("R1", Tx.s(R.string.settings_home_pages), Palette.Lavender)
+                PairHint("L1", "R1", Tx.s(R.string.settings_home_pages), Palette.Lavender)
                 ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky, glyph = Glyph.Search)
                 // A subpage goes back to its page.
                 if (c.parent != null) ButtonHint("B", SettingsCategories.title(c.parent), Palette.Lavender)
@@ -206,7 +205,7 @@ private fun SearchPanel() {
         Spacer(Modifier.height(SettingsGrid.PanelGap))
         ShrinkText(Tx.s(R.string.settings_home_search_help), MaterialTheme.typography.bodyLarge, color = Palette.Text.copy(alpha = 0.88f), maxLines = 8)
         HintsBelow.Show(ownsA = true) {
-            ButtonHint("A", Tx.s(R.string.settings_hint_search), Palette.Accent)
+            ButtonHint("A", Tx.s(R.string.settings_hint_search), Palette.Mint)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
     }

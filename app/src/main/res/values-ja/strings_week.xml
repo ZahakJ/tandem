@@ -7,10 +7,10 @@
     <string name="week_none_action">設定</string>
     <string name="week_header_of">%1$sからの1週間</string>
     <string name="week_hint_reroll">引き直す</string>
-    <string name="week_reroll_upnext">「次に遊ぶ」は自分で作るリストです。Xで引き直せるのはほかの列です</string>
+    <string name="week_reroll_upnext">この列は自分のリストです。Xで引き直せるのはほかの列です</string>
     <string name="week_reroll_none">今週のこの列は、これで全部です</string>
 
-    <string name="week_tag_upnext">次に遊ぶ</string>
+    <string name="week_tag_upnext">あなたのリスト</string>
     <string name="week_tag_pick">今週の一本</string>
     <string name="week_tag_resume">続きから</string>
     <string name="week_tag_almost">あと少し</string>
@@ -23,7 +23,7 @@
     <string name="week_tag_genre">好きなジャンル</string>
     <string name="week_tag_explore">気分転換</string>
 
-    <string name="week_slot_upnext">次に遊ぶ</string>
+    <string name="week_slot_upnext">あなたのリスト</string>
     <string name="week_slot_pick">今週の一本</string>
     <string name="week_slot_resume">前回の続きから</string>
     <string name="week_slot_almost">クリアまであと少し</string>

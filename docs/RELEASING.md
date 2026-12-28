@@ -342,7 +342,7 @@ style can leave them unable to reach Settings, and so unable to update. Before p
 2. **Common setups.** On the upgraded copy, try each built-in theme (OLED included: it uses the Pulse highlight),
    each highlight style, a theme pack and Arabic. On each: the home grid to the dock and back, Start and its rows,
    Settings and a page or two, a Y menu, search.
-3. **A fresh install.** The welcome, then the same walk.
+3. **A fresh install.** The first setup, then the same walk.
 4. **The update check.** With `-PupdateFrom` set to the last release, the Start panel row and the update preview
    appear, and on a release build `Updates.daily` writes `checked_at` in `shared_prefs/updates.xml`.
 5. **A release that can lock players out** (focus lost, Settings unreachable) gets a fix release at once. The update

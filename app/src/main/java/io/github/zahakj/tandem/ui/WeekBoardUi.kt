@@ -68,7 +68,7 @@ import io.github.zahakj.tandem.data.WeekRow
 import io.github.zahakj.tandem.data.WeekSlot
 import io.github.zahakj.tandem.data.WeekStore
 import io.github.zahakj.tandem.data.WeekWhy
-import io.github.zahakj.tandem.data.WidgetStore
+import io.github.zahakj.tandem.data.PlayNextStore
 import java.time.ZoneId
 
 /*
@@ -217,15 +217,6 @@ object WeekBoardOn {
     }
 }
 
-/** The board's own buttons, in its header (or the popup's). */
-@Composable
-fun WeekBoardHints() {
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
-    }
-}
-
 /** "Week of 23 Nov", under the board's title. */
 fun weekOfText(): String =
     Tx.s(R.string.week_header_of, Dates.text(WeekBoard.mondayOf(System.currentTimeMillis(), ZoneId.systemDefault()), DateKind.DayMonth))
@@ -238,7 +229,7 @@ fun weekOfText(): String =
 @Composable
 fun WeekBoardScreen(routeKey: String, popup: Boolean = false) {
     // Rebuilt (cheaply, from the cache) when the library, the details, what is hidden, Up next or the board's own file change.
-    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, WidgetStore.config.upNext, Lang.revision.intValue) { ThisWeek.board() }
+    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, PlayNextStore.list, Lang.revision.intValue) { ThisWeek.board() }
     val games = remember(board) { ThisWeek.games().associateBy { it.key } }
     val fresh = remember(board, games) { board.rows.map { r -> r to r.picks.mapNotNull { p -> games[p.key]?.let { p to it } } }.filter { it.second.isNotEmpty() } }
     if (fresh.isEmpty()) {
@@ -303,7 +294,7 @@ fun WeekBoardScreen(routeKey: String, popup: Boolean = false) {
     }
     val outer = rememberRouteListState(routeKey)
     val targetRow = rows.indexOfFirst { (_, picks) -> picks.any { (p, _) -> "w:${p.key}" == target } }
-    // In a popup the header (the week, X and Y) is the popup's own; on a page it stays put above the rows, so it never
+    // In a popup the header (the week) is the popup's own; on a page it stays put above the rows, so it never
     // scrolls under the top bar (a highlighted first row nudged the list just enough to fade it out).
     KeepInView(outer, targetRow)
     Column(Modifier.fillMaxSize()) {
@@ -313,7 +304,6 @@ fun WeekBoardScreen(routeKey: String, popup: Boolean = false) {
             weekOfText(), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Muted,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        WeekBoardHints()
     }
     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         // Sized as before, when the header scrolled with the rows: the cards keep their size.
@@ -407,21 +397,25 @@ private val BoardBottom = 10.dp
 private val BoardHead = 36.dp
 private val CardRoom = 9.dp
 private val CardGap = 12.dp
-/** Cards a row shows across; a longer row shows one fewer and a part of the next, which peeks in at the end. */
+/** Cards a row shows across at the most; a longer row shows one fewer and a part of the next, which peeks in at the end. */
 private const val Across = 4
+/** The least room for a card's chip and a game's name in whole words, beside its box: a narrow screen shows fewer across. */
+private val LeastWords = 100.dp
 /** A card this wide has room for the whole reason, under the game's name. */
 private val WideCard = 300.dp
 
 /**
  * How big the board's pieces are in the room it has: the Pick of the week banner and two whole rows always show, and
  * the cards take what is left (bigger on a page than in a popup, smaller with large fonts). A row's cards share its
- * width, up to four across, so a short row fills it too; a longer one scrolls.
+ * width, up to four across (three on a narrow screen), so a short row fills it too; a longer one scrolls.
  */
 private class BoardFit(val hero: Dp, val card: Dp, private val room: Dp) {
     fun cardWidth(n: Int): Dp {
-        if (n <= Across) return (room - CardGap * (n - 1)) / n.coerceAtLeast(1)
-        // More than fit: three whole and part of the next, wide enough for the chip and the name.
-        return (room - CardGap * (Across - 1)) / (Across - 0.6f)
+        // With the other screen beside it there is room for all four.
+        val across = if (!ScreenRoles.alone) Across else ((room + CardGap) / (card * 0.85f + LeastWords + CardGap)).toInt().coerceIn(2, Across)
+        if (n <= across) return (room - CardGap * (n - 1)) / n.coerceAtLeast(1)
+        // More than fit: all but one whole and part of the next, wide enough for the chip and the name.
+        return (room - CardGap * (across - 1)) / (across - 0.6f)
     }
 }
 
@@ -465,7 +459,7 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
                         Spacer(Modifier.width(10.dp))
                         Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArtInk(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodyMedium.onArtInk(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    WeekText.why(p)?.let { ShrinkText(it, MaterialTheme.typography.bodyMedium.onArtInk(), color = Palette.Text, maxLines = 2, minScale = 0.72f) }
                 }
             }
         }
@@ -486,11 +480,11 @@ private fun PickCard(g: Game, p: WeekPick, modifier: Modifier, wide: Boolean, on
                 Modifier.weight(1f).fillMaxHeight().padding(horizontal = 9.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.2f)).padding(horizontal = 8.dp, vertical = 1.dp)) {
+                Box(Modifier.clip(MarkShape).background(c.copy(alpha = 0.2f)).padding(horizontal = 8.dp, vertical = 1.dp)) {
                     Text(WeekText.chip(p), style = MaterialTheme.typography.labelSmall, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
-                if (wide) WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                if (wide) WeekText.why(p)?.let { ShrinkText(it, MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, minScale = 0.75f) }
             }
         }
     }
@@ -508,18 +502,18 @@ private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphi
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false) {
-    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, WidgetStore.config.upNext) { ThisWeek.board() }
+    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, PlayNextStore.list) { ThisWeek.board() }
     val p = remember(board, game.key) { if (ThisWeek.enabled) board.pickOf(game.key) else null } ?: return
     val c = WeekText.color(p.slot)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Pill(Tx.s(R.string.week_title), Palette.readable(c), if (onArt) Modifier.darkChip() else Modifier)
+        Pill(Tx.s(R.string.week_title), Palette.readable(c), if (onArt) Modifier.darkChip(MarkShape) else Modifier)
         Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (onArt) it.onArtInk() else it }, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     val big = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
     WeekText.why(p)?.let { Text(it, style = big.let { s -> if (onArt) s.onArtInk() else s }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
     val facts = WeekText.facts(p).take(3)
     if (facts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (f in facts) if (onArt) Pill(f, Palette.readable(Palette.Sky), Modifier.darkChip()) else Pill(f, Palette.Sky)
+        for (f in facts) if (onArt) Pill(f, Palette.readable(Palette.Sky), Modifier.darkChip(MarkShape)) else Pill(f, Palette.Sky)
     }
 }
 
@@ -550,18 +544,13 @@ fun weekMenuActions(g: Game, close: () -> Unit): List<MenuAction> {
 /** Focus key of the Weekly picks row (its group and label), for the empty board's button. */
 internal val WeekOnKey get() = rowKey("Between games", "Weekly picks")
 
-/** Play next's "Ideas at once": One or Three, each with a small picture of the page it gives. Also the page's own Y menu. */
-fun playViewRow(): SettingRow {
-    val now = io.github.zahakj.tandem.data.PlayNextStore.state.view
-    return choice(
-        Tx.s(R.string.playnext_view), Glyph.Covers, Palette.Mint, Tx.s(R.string.playnext_view_help),
-        listOf(io.github.zahakj.tandem.data.PlayNextState.ONE to Tx.s(R.string.playnext_view_one), io.github.zahakj.tandem.data.PlayNextState.THREE to Tx.s(R.string.playnext_view_three)), now,
-        look = { id -> PlayViewLook(id) }, en = "Ideas at once",
-    ) { id -> io.github.zahakj.tandem.data.PlayNextStore.update { it.copy(view = id) } }
-        .copy(keywords = "play next ideas at once one three posters what to play suggestions surprise")
-}
+/** Play next's layout, by its name: opens Make it yours on Tools, where it is changed on the page itself. */
+private fun playLayoutRow(): SettingRow = SettingRow(
+    Tx.s(R.string.tools_row), ToolText.layout(PlayNextUi.layout), Palette.Mint, Glyph.Covers, Tx.s(R.string.tools_row_help),
+    en = "Play next layout", keywords = "play next up next your list layout three windows one at a time lengths reasons ideas what to play suggestions surprise",
+) { Studio.pickTool(io.github.zahakj.tandem.data.ToolPlans.PlayNext); Studio.show(tab = Studio.Tab.Tools) }
 
-/** Home & layout › How games show › This week: the switch, Play next's ideas at once and Reset suggestions. */
+/** Home & layout › How games show › This week: the switch, Play next's layout and Reset suggestions. */
 @Composable
 fun weekSettings(): SettingSection {
     val s = WeekStore.state
@@ -570,7 +559,7 @@ fun weekSettings(): SettingSection {
             toggle(Tx.s(R.string.week_settings_on), Glyph.Star, Palette.Butter, Tx.s(R.string.week_settings_on_help), s.on, en = "Weekly picks") { on ->
                 ThisWeek.setOn(on)
             }.copy(keywords = "this week weekly picks recommendations suggestions discover discovery pick of the week board what to play next"),
-            playViewRow(),
+            playLayoutRow(),
             SettingRow(
                 Tx.s(R.string.week_settings_reset),
                 if (s.notForMe.isEmpty()) "" else Tx.p(R.plurals.week_settings_reset_value, s.notForMe.size, s.notForMe.size),

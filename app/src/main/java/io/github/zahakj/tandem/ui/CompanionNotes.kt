@@ -142,7 +142,7 @@ private const val OWNER = "companion"
 private fun Header(title: String, back: String, onBack: () -> Unit, onTitle: (() -> Unit)? = null, right: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val chevron = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "›" else "‹"
-        PanelChip("$chevron ${back.removePrefix("‹").trim()}", Palette.Lavender, onTap = onBack)
+        PanelChip("$chevron ${back.removePrefix("‹").trim()}", onTap = onBack)
         Text(
             title, Modifier.weight(1f).then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier),
             style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -152,21 +152,15 @@ private fun Header(title: String, back: String, onBack: () -> Unit, onTitle: (()
 }
 
 @Composable
-private fun PanelChip(text: String, color: Color, strong: Boolean = false, focus: androidx.compose.ui.focus.FocusRequester? = null, onTap: () -> Unit) {
-    Box(
-        Modifier.height(40.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).padFocus(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(color.copy(alpha = if (strong) 0.32f else 0.18f)).clickable(onClick = onTap)
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (strong) Palette.Text else color, maxLines = 1) }
-}
+private fun PanelChip(text: String, strong: Boolean = false, focus: androidx.compose.ui.focus.FocusRequester? = null, onTap: () -> Unit) =
+    TapButton(text, (if (focus != null) Modifier.focusRequester(focus) else Modifier).padFocus(ButtonShape), strong, onTap = onTap)
 
 /** The buttons along the bottom: what can be added. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddRow(vararg buttons: Pair<String, () -> Unit>, first: androidx.compose.ui.focus.FocusRequester? = null) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val colors = listOf(Palette.Mint, Palette.Sky, Palette.Butter, Palette.Lavender, Palette.Peach)
-        buttons.forEachIndexed { i, (label, act) -> PanelChip(label, colors[i % colors.size], focus = first.takeIf { i == 0 }, onTap = act) }
+        buttons.forEachIndexed { i, (label, act) -> PanelChip(label, focus = first.takeIf { i == 0 }, onTap = act) }
     }
 }
 
@@ -458,7 +452,7 @@ private fun drawCell(note: OpenNote, i: Int, r: Int, k: Int, say: (String) -> Un
 private fun ColumnScope.TypingPage(t: CompanionNotes.Typing) {
     val text = remember(t) { mutableStateOf(TextFieldValue(t.initial, TextRange(t.initial.length))) }
     val done = { CompanionNotes.typing = null; t.onDone(text.value.text) }
-    Header(t.title, Tx.s(R.string.apps_note_cancel), { CompanionNotes.typing = null }) { PanelChip(Tx.s(R.string.apps_note_done), Palette.Mint, strong = true, onTap = done) }
+    Header(t.title, Tx.s(R.string.apps_note_cancel), { CompanionNotes.typing = null }) { PanelChip(Tx.s(R.string.apps_note_done), strong = true, onTap = done) }
     Column(Modifier.fillMaxWidth().weight(1f).imePadding()) {
         InlineTextField(text, t.multiLine, Modifier.fillMaxWidth().then(if (t.multiLine) Modifier.weight(1f) else Modifier), onDone = done)
     }
@@ -466,7 +460,7 @@ private fun ColumnScope.TypingPage(t: CompanionNotes.Typing) {
 
 @Composable
 private fun ColumnScope.SketchPage(s: SketchSession) {
-    Header(s.title, Tx.s(R.string.apps_cnotes_discard), { SketchPad.discard() }) { PanelChip(Tx.s(R.string.apps_note_done), Palette.Mint, strong = true) { SketchPad.done() } }
+    Header(s.title, Tx.s(R.string.apps_cnotes_discard), { SketchPad.discard() }) { PanelChip(Tx.s(R.string.apps_note_done), strong = true) { SketchPad.done() } }
     SketchTools(s.state, Modifier.fillMaxWidth())
     SketchCanvas(s.state, Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)))
 }

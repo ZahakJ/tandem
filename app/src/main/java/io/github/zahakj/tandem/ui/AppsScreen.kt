@@ -104,14 +104,14 @@ fun AppsScreen() {
     val open: (AndroidApps.App) -> Unit = { app -> Dock.open(ctx, app.packageName) }
 
     Column(Modifier.fillMaxSize()) {
-        // The search field and two tabs with their counts, as on the Systems screen: the choice is in sight, not a
+        // The search field and two tabs, as on the Systems screen: the choice is in sight, not a
         // button that flips between two words.
         val header: () -> Unit = { focused = null; Selection.current = Selected.Home }
         val matching = remember(list, q) { list.filter { q.isEmpty() || it.label.lowercase().contains(q) } }
         Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 6.dp).focusRow(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             SearchField(query, Tx.s(R.string.library_apps_search), Modifier.weight(1f).remembersFocus(routeKey, "search", false), onFocus = header, onClick = search)
-            FilterTab(Tx.s(R.string.library_apps_all), matching.size, Palette.Sky, !gamesOnly, Modifier.remembersFocus(routeKey, "filter", false), onFocus = header) { gamesOnly = false }
-            FilterTab(Tx.s(R.string.library_apps_games), matching.count { it.isGame }, Palette.Butter, gamesOnly, Modifier.remembersFocus(routeKey, "games", false), onFocus = header) { gamesOnly = true }
+            FilterTab(Tx.s(R.string.library_apps_all), Palette.Sky, !gamesOnly, Modifier.remembersFocus(routeKey, "filter", false), onFocus = header) { gamesOnly = false }
+            FilterTab(Tx.s(R.string.library_apps_games), Palette.Butter, gamesOnly, Modifier.remembersFocus(routeKey, "games", false), onFocus = header) { gamesOnly = true }
         }
         if (shown.isEmpty()) {
             // Nothing to highlight: the other screen need not wait for it.

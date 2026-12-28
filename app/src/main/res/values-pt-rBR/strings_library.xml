@@ -92,11 +92,10 @@
     <string name="library_system_back">%1$s voltou para a sua biblioteca</string>
     <string name="library_system_emulators">Emuladores</string>
     <string name="library_system_emulators_none">Nenhum listado para este sistema</string>
-    <string name="library_system_emulators_none_installed">Nenhum instalado ainda: o A em um o obtém</string>
+    <string name="library_system_emulators_none_installed">Nenhum ainda. Aperte A em um para baixar.</string>
     <string name="library_system_emulators_default">O A torna um o padrão</string>
     <string name="library_system_already_plays">%1$s já roda os jogos de %2$s</string>
     <string name="library_system_now_plays">%1$s agora roda os jogos de %2$s</string>
-    <string name="library_system_no_store">Não foi possível abrir uma loja para %1$s</string>
     <string name="library_system_start_on">Iniciar jogos na</string>
     <string name="library_system_start_single">O modo de tela única está ativado, então os jogos ficam em cima por ora</string>
     <string name="library_system_start_note">O “Iniciar na” de cada jogo (Y › Editar jogo) tem prioridade</string>
@@ -134,7 +133,7 @@
     <string name="library_roots_internal">Armazenamento interno</string>
     <string name="library_folders_took_out">%1$s tirada. Os jogos dela saíram de vista; os detalhes ficam guardados</string>
     <string name="library_folders_where">Onde os jogos ficam</string>
-    <string name="library_folders_roms_detail">A pasta do próprio Tandem · sempre incluída</string>
+    <string name="library_folders_roms_detail">Pasta do Tandem · sempre incluída</string>
     <string name="library_folders_roms_help">A pasta do Tandem. Está sempre incluída.</string>
     <string name="library_folders_options">Opções</string>
     <string name="library_folders_roms_always">A pasta ROMs sempre está incluída. Adicione as suas pastas de jogos ao lado dela</string>
@@ -655,5 +654,10 @@
         <item quantity="one">%1$d arquivo</item>
         <item quantity="many">%1$d arquivos</item>
         <item quantity="other">%1$d arquivos</item>
+    </plurals>
+    <string name="library_held">O Tandem não consegue salvar sua biblioteca. As mudanças duram até ele fechar.</string>
+    <plurals name="library_more_above">
+        <item quantity="one">mais %1$d acima</item>
+        <item quantity="other">mais %1$d acima</item>
     </plurals>
 </resources>

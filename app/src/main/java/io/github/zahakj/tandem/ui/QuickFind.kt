@@ -70,7 +70,7 @@ fun rememberQuickFinds(q: String): List<QuickFind> {
     }
     // Tandem's own apps by name (in the language and in English), System also by what it is for ("ram", "storage").
     val builtIns = BuiltInApps.all.filter { a ->
-        val words = listOf(a.title, a.titleEn) + if (a.id == SystemUi.ID) listOf(Tx.s(R.string.system_search_words), Tx.en(R.string.system_search_words)) else emptyList()
+        val words = listOf(a.title, a.titleEn) + if (a.id == SystemUi.ID) listOf(Tx.s(R.string.system_search_words), Tx.en(R.string.system_search_words)) else if (a.id == "upnext") listOf(Tx.s(R.string.playnext_list), Tx.en(R.string.playnext_list), "Up next") else emptyList() // tx-ok: its old name
         words.any { w -> normalize(w).split(" ").any { it.startsWith(q) } }
     }.take(2).map { a ->
         QuickFind("qf:t:${a.id}", a.title, Tx.s(R.string.home_find_app), a.color, { Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))) { TandemIconTile(a.icon, a.color) } }) {
@@ -105,8 +105,10 @@ fun QuickFindRow(finds: List<QuickFind>, routeKey: String, active: Boolean, targ
                         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { f.icon() }
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text(f.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(f.kind, style = MaterialTheme.typography.labelMedium, color = f.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            OneLine(f.title, MaterialTheme.typography.titleSmall.forNames())
+                            val kind: @Composable (String) -> Unit = { Text(it, style = MaterialTheme.typography.labelMedium, color = f.color, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            // Where the way there has no room, where it begins.
+                            FirstThatFits(Modifier, { kind(f.kind) }, { OneLine(f.kind.substringBefore(" › "), MaterialTheme.typography.labelMedium, color = f.color) })
                         }
                     }
                 }

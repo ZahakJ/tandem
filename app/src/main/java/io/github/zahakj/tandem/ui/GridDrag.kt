@@ -538,7 +538,7 @@ internal fun DragGhost() {
             else -> TileArtView(item.art, with(density) { d.tilePx.toDp() })
         }
         if (armedGlow > 0.01f) Box(
-            Modifier.align(Alignment.Center).graphicsLayer { alpha = armedGlow }.clip(RoundedCornerShape(50))
+            Modifier.align(Alignment.Center).graphicsLayer { alpha = armedGlow }.clip(MarkShape)
                 .background(Palette.NightDeep.copy(alpha = 0.8f)).padding(horizontal = 8.dp, vertical = 3.dp),
         ) { Text(Tx.s(if (d.dwellAct == GridDrop.Action.INTO_FOLDER) R.string.grid_drag_into_folder else R.string.grid_drag_new_folder), style = MaterialTheme.typography.labelMedium, color = Palette.Text, maxLines = 1) }
     } }
@@ -563,13 +563,18 @@ internal fun Modifier.gridTouch(key: String, from: String?, item: GridItem?, spa
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val wasFocused = focused[0]
+            // Where it is in the window: on a grid that is moving already the tile goes along under the finger, which by the
+            // tile's own measure rests, and came up with a tile it only meant to scroll past.
+            fun inWindow(p: Offset) = coords[0]?.takeIf { it.isAttached }?.localToWindow(p)
+            val downAt = inWindow(down.position)
+            fun movedInWindow(p: Offset) = downAt != null && inWindow(p)?.let { (it - downAt).getDistance() > viewConfiguration.touchSlop } == true
             val holdMs = if (watchOnly) viewConfiguration.longPressTimeoutMillis * 3 / 4 else viewConfiguration.longPressTimeoutMillis
             // false: moved off (a scroll) or gone; a change: lifted; null: held.
             val outcome = withTimeoutOrNull(holdMs) {
                 while (true) {
                     val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull false
                     if (!c.pressed) return@withTimeoutOrNull c
-                    if (c.isConsumed || (c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull false
+                    if (c.isConsumed || (c.position - down.position).getDistance() > viewConfiguration.touchSlop || movedInWindow(c.position)) return@withTimeoutOrNull false
                 }
                 @Suppress("UNREACHABLE_CODE") false
             }

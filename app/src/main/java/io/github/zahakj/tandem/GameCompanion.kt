@@ -159,7 +159,7 @@ object GameCompanion {
             logo = lib?.logo(game)?.path,
             mode = mode,
             pkg = pkg,
-            start = System.currentTimeMillis(),
+            start = io.github.zahakj.tandem.ui.WallClock.now(),
             earlier = earlierMs,
             manual = Manuals.forGame(game)?.path,
         )
@@ -424,6 +424,9 @@ object GameCompanion {
     /** Lights a dimmed or dark panel (ScreenOff.kt): Home brought the game and its companion back. Safe from any thread. */
     fun wake() { main.post { current?.get()?.takeIf { !it.isFinishing }?.wake() } }
 
+    /** The companion that is up, if one is. */
+    internal fun shown(): CompanionActivity? = current?.get()?.takeIf { !it.isFinishing }
+
     /** Brings the companion's task to the front of the bottom screen (it never takes the focus). Blocking. */
     fun toFront(ctx: Context): Boolean {
         val name = CompanionActivity::class.java.name
@@ -552,6 +555,8 @@ object CompanionFocus {
  * stays with the game on the top screen; touch still works. Kept out of Recents, in its own task.
  */
 class CompanionActivity : ComponentActivity() {
+    override fun startActivity(intent: android.content.Intent?, options: Bundle?) { if (!ShutDoor.stops(intent)) super.startActivity(intent, options) }
+
     internal val info = mutableStateOf<CompanionInfo?>(null)
 
     /** The face shown while the panel is lit: Tandem's companion, the Deck, or the game's art (a Screen off panel lights to the art). */
@@ -906,9 +911,12 @@ class CompanionActivity : ComponentActivity() {
      * strip's levels), so the middle button's first press shows it whole, never filling in a beat later.
      */
     var shelf: List<String>? = null
-    @Volatile var closeable = false
+    var closeable by androidx.compose.runtime.mutableStateOf(false)
     /** The app row's names, read ahead with it. */
     val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Which of the setup's pages the companion is on (bottom/Bottom.kt); today's setup has the one. */
+    val bottomPage = androidx.compose.runtime.mutableIntStateOf(0)
     internal val levels = io.github.zahakj.tandem.ui.CompanionLevels()
 
     private fun readAhead() {
@@ -952,7 +960,7 @@ class CompanionActivity : ComponentActivity() {
     private var visible = false
 
     /** For the screenshots: Close game offered as with Shizuku. */
-    internal var closeDemo = false
+    internal var closeDemo by androidx.compose.runtime.mutableStateOf(false)
 
     /** What A (false) or Y (true) does on a companion item: set by the companion's face while it shows. */
     var companionPress: ((CompanionItem, Boolean) -> Unit)? = null
@@ -1189,8 +1197,12 @@ class CompanionActivity : ComponentActivity() {
                 face.value == GameCompanion.DECK -> showCompanion()
                 else -> putBack()
             }
-            P.L1 -> showGame()
-            P.R1 -> showCompanion()
+            // The shoulders step through Game and the setup's pages, in the order of the tabs.
+            P.L1 -> if (companion && bottomPage.intValue > 0) bottomPage.intValue-- else showGame()
+            P.R1 -> {
+                val pages = info.value?.let { io.github.zahakj.tandem.bottom.BottomStore.whole(it.systemId, it.key).faces.size } ?: 1
+                if (companion && bottomPage.intValue < pages - 1) bottomPage.intValue++ else showCompanion()
+            }
             P.Up, P.Down, P.Left, P.Right -> if (companion) nav.move(pad, rtl) else if (face.value != GameCompanion.TANDEM) showCompanion()
             P.A -> if (companion) nav.at()?.let { companionPress?.invoke(it, false) } else if (face.value != GameCompanion.TANDEM) showCompanion()
             P.Y -> if (companion) nav.at()?.let { companionPress?.invoke(it, true) }

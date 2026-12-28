@@ -103,8 +103,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 42
-        versionName = "0.16.2"
+        versionCode = 43
+        versionName = "0.17.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")
@@ -149,6 +149,7 @@ android {
         if (buildPrograms != null) getByName("main").jniLibs.srcDir(padlinkLibs)
         if (shots) {
             getByName("test").java.srcDir("src/shots/java")
+            getByName("test").resources.srcDir("src/shots/resources")
             // As below: the pictures say Tandem.
             getByName("debug").res.setSrcDirs(emptyList<Any>())
         }
@@ -360,6 +361,11 @@ val packHandbook = tasks.register<PackHandbook>("packHandbook") {
     output.set(layout.buildDirectory.dir("generated/handbook"))
 }
 androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(packHandbook, PackHandbook::output) }
+
+// Test classes run side by side, each in a process of its own: a quarter of the computer's threads, or -Ptandem.forks.
+tasks.withType<Test>().configureEach {
+    maxParallelForks = providers.gradleProperty("tandem.forks").orNull?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
+}
 
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).
 if (shots) tasks.withType<Test>().configureEach {

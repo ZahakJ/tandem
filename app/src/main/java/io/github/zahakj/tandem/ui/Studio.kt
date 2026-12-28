@@ -18,7 +18,10 @@ import io.github.zahakj.tandem.data.HomeSettings
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.IconGridConfig
 import io.github.zahakj.tandem.data.IconGridStore
-import io.github.zahakj.tandem.data.PlayNextStore
+import io.github.zahakj.tandem.data.ToolPlan
+import io.github.zahakj.tandem.data.ToolPlans
+import io.github.zahakj.tandem.data.ToolsState
+import io.github.zahakj.tandem.data.ToolsStore
 import io.github.zahakj.tandem.data.WidgetConfig
 import io.github.zahakj.tandem.data.WidgetStore
 import io.github.zahakj.tandem.data.SetupStore
@@ -50,6 +53,7 @@ object Studio {
         Discover(R.string.studio_tab_discover, Glyph.Sparkle),
         Parts(R.string.studio_tab_parts, Glyph.Grid),
         Setups(R.string.setups_title, Glyph.Home),
+        Tools(R.string.tools_tab, Glyph.Layers),
         Tune(R.string.tune_title, Glyph.Sliders),
         Share(R.string.studio_tab_share, Glyph.Share),
     }
@@ -138,10 +142,10 @@ object Studio {
     private var bDown = false
 
     /** Everything a draft holds, as it is at one moment. */
-    internal class Snap(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig, val ideas: String) {
-        fun differs(o: Snap) = settings != o.settings || home != o.home || extras != o.extras || grid != o.grid || widgets != o.widgets || ideas != o.ideas
+    internal class Snap(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig, val tools: ToolsState) {
+        fun differs(o: Snap) = settings != o.settings || home != o.home || extras != o.extras || grid != o.grid || widgets != o.widgets || tools != o.tools
 
-        fun with(s: Settings) = Snap(s, home, extras, grid, widgets, ideas)
+        fun with(s: Settings) = Snap(s, home, extras, grid, widgets, tools)
 
         /** Puts it on: into the draft while one is open, saved otherwise (Undo once the Studio has closed). */
         fun put() {
@@ -150,12 +154,11 @@ object Studio {
             if (ExtrasStore.settings != extras) ExtrasStore.update { extras }
             if (IconGridStore.config != grid) IconGridStore.put(grid)
             if (WidgetStore.config != widgets) WidgetStore.update { widgets }
-            // Play next's Ideas at once, alone: what it keeps beside it is no part of a look.
-            if (PlayNextStore.state.view != ideas) PlayNextStore.update { it.copy(view = ideas) }
+            if (ToolsStore.state != tools) ToolsStore.update { tools }
         }
 
         companion object {
-            fun take() = Snap(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config, PlayNextStore.state.view)
+            fun take() = Snap(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config, ToolsStore.state)
         }
     }
 
@@ -243,6 +246,7 @@ object Studio {
         val s = start
         if (s != null && s.grid != IconGridStore.config) lines += Tx.s(R.string.studio_change_tiles)
         if (s != null && s.widgets != WidgetStore.config && lines.none { it.startsWith(Tx.s(R.string.studio_part_widgets)) }) lines += Tx.s(R.string.studio_part_widgets)
+        if (s != null) lines += ToolText.changes(s.tools)
         if (lines.isEmpty()) lines += Tx.s(R.string.studio_change_other)
         if (lines != changes) changes = lines
     }
@@ -368,7 +372,7 @@ object Studio {
         return StudioPlan.State(
             look.homeLayout, systemBar = look.systemBar, barEmpty = SystemBar.shownIds().isEmpty(), dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal",
             picture = pictureIs, gridSpotlight = look.gridDetails == "spotlight", still = Store.settings.reduceMotion, gridReadout = StudioPlan.GRID_READOUT, view = look.openView, gifTiles = AnimatedArt.anyTile(),
-            oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null,
+            oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null, rowHints = rowHintsBelow(),
             setWorn = look.artSet != null, tilesDrawn = look.tileArt != null || look.iconStyle != null, oneScreen = ScreenRoles.oneScreen,
             folderPanel = FolderOpen.style() == FolderOpen.POPUP, packFrames = ThemePacks.framesOn,
         )
@@ -458,8 +462,16 @@ object Studio {
     val tilesHeld: Boolean get() = showing && !comparing && onBoard && (tab == Tab.Parts || tab == Tab.Tune) && row()?.en.let { it == "System tiles" || it in SYSTEM_ART }
     private val SYSTEM_ART = setOf("Icon art", "Drawings show")
 
-    /** Ideas at once is the option in focus: Play next's page stands over the home, where the option acts (PlayNextPreview). */
-    val ideasHeld: Boolean get() = showing && !comparing && onBoard && (tab == Tab.Parts || tab == Tab.Tune) && row()?.en == "Ideas at once"
+    /** The tool the Tools tab is on: its page stands over the home, where its layout and choices act (PlayNextPreview). */
+    val toolHeld: ToolPlan? get() = if (showing && tab == Tab.Tools) tool else null
+    /** The tool chosen there. */
+    var tool by mutableStateOf(ToolPlans.all.first())
+        private set
+    fun pickTool(p: ToolPlan) { if (p != tool) { tool = p; Sounds.select() } }
+    internal fun stepTool(by: Int, round: Boolean) { val all = ToolPlans.all; val to = all.indexOf(tool) + by; all.getOrNull(if (round) Math.floorMod(to, all.size) else to)?.let(::pickTool) }
+
+    /** A tool's layout or choice is about to change on the Tools tab: that is a step Y takes back. */
+    internal fun toolChanging() { if (open) mark() }
 
     /** Home rows is held: the home's own row names are what is worked on (RowPicker), and it shows the one under the highlight. */
     val rowsHeld: Boolean get() = showing && !comparing && holdsRows
@@ -527,6 +539,9 @@ object Studio {
             while (Nav.back()) Unit
             if (Nav.route != Route.Home) Nav.replace(Route.Home)
         }
+        // Over one of the places: that is left, with what was tried on it and not saved, before the draft begins.
+        ToolChange.rest()
+        Places.closeAll()
         if (!open) {
             Draft.begin()
             touched.clear()
@@ -693,6 +708,7 @@ object Studio {
 
     private fun pad(dx: Int, dy: Int) {
         when (tab) {
+            Tab.Tools -> tool.let { p -> if (dy != 0) ToolChange.moveRow(p, dy) else ToolChange.step(p, along(dx)) }
             Tab.Discover -> if (side) moveCardDown(along(dx), dy) else moveCard(along(dx), dy)
             Tab.Setups -> {
                 val n = StudioLooks.setups().size
@@ -720,6 +736,7 @@ object Studio {
 
     private fun a() {
         when (tab) {
+            Tab.Tools -> ToolChange.step(tool, 1, round = true)
             Tab.Discover -> wearFocused()
             Tab.Setups -> pressSetup()
             else -> when {
@@ -753,6 +770,7 @@ object Studio {
         putBack()
         settle()
         tab = t
+        ToolChange.rest()
         level = if (t == Tab.Parts) Level.Spots else Level.Board
         knobKey = null
         Sounds.page()

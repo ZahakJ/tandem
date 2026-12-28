@@ -94,8 +94,7 @@ A arte e o logotipo do jogo em destaque aparecem quando disponíveis. Pressione 
 
 A grade de ícones é o início mais parecido com o menu de um console: blocos grandes que você mesmo arruma.
 
-![A grade de ícones no tema padrão Noite Pastel: ícones arredondados de sistemas em três fileiras e um dock com os apps do Tandem.](../../site/assets/screenshots/home-top.webp "A grade de ícones no Noite Pastel, o tema padrão")
-![O cartão de título de Super Mario 3D Land na tela inferior: a arte do jogo pela tela com o logo na frente.](../../site/assets/screenshots/game-art-bottom.webp "O cartão de título de um jogo selecionado na outra tela")
+![A grade de ícones no tema padrão Noite Pastel: ícones arredondados de sistemas em três fileiras e um dock com os apps do Tandem.](../../../../site/assets/screenshots/home-top.webp "A grade de ícones no Noite Pastel, o tema padrão")
 
 - **Tamanho:** **Tamanho dos ícones** (de 5 a 9 na largura). <kbd>L1</kbd> / <kbd>R1</kbd> o mudam na própria grade, e <kbd>L1</kbd> além do maior fixa as linhas, de 1 a 5 (1 a 3 na tela inferior).
 - **Rolagem** para o lado, por páginas, ou para cima e para baixo; além do arredondamento dos ícones (de Anguloso a Círculo, mostrado ao vivo; um bloco pode ter o próprio, veja [Cantos](controls.md#corners)), o espaço entre os ícones e os nomes sob eles.
@@ -153,7 +152,7 @@ O Destaque é o início tranquilo, com o jogo em primeiro lugar: a arte do jogo 
 - **O lado do jogo** ocupa o resto da tela. O logo (ou o nome) fica sobre a arte com até três capturas de tela ao lado. Embaixo, o texto fica direto sobre a arte, que escurece e se dissolve suavemente no fundo do tema a partir de um pouco acima de onde ele começa (em um tema claro, ela clareia), para continuar fácil de ler sobre qualquer imagem: uma linha discreta de informações (sistema, ano, nota), a história com os **detalhes** ao lado (os gêneros, desenvolvedora, distribuidora, jogadores, cada um por extenso) e o que você jogou dele: tempo, última vez, sessões, status e conquistas, o que houver. Os botões e o tempo de jogo sempre cabem; uma história longa cede linhas a eles. Um jogo sem história diz como conseguir uma.
 - **A tela inferior** também é do jogo: a arte dele enche a tela, com o logo, uma linha de informações, o tempo de jogo e a descrição.
 
-![O Destaque em Blue Prince, no grupo PC: o trilho de capas à esquerda com a selecionada grande e nomeada, a arte atrás e, sobre a própria arte, o logo, duas capturas de tela, uma linha de informações, história, detalhes e tempo de jogo.](../../site/assets/screenshots/guide/spotlight-layout.webp "Destaque")
+![O Destaque em Meadow Makers: as capas em um trilho à esquerda, a selecionada grande e com o nome, a arte atrás e, sobre a arte, o logo, a história, os detalhes e o tempo de jogo.](../../../../site/assets/screenshots/guide/spotlight-layout.webp "Destaque")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> passam pelos grupos: cada sistema com jogos, depois as coleções (Jogados recentemente, com o último jogo que você jogou no topo, Favoritos, Mais jogados e as suas), depois Apps, os do Tandem e os do seu dock. Um jogo ainda aberto tem um ponto verde-menta na capa e diz Retomar.
 
@@ -193,9 +192,9 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 - **A faixa** de nomes curtos no topo mostra onde você está entre as páginas; o nome e o tamanho do grupo ficam embaixo à esquerda, e o que <kbd>A</kbd> e <kbd>Y</kbd> fazem, embaixo à direita.
 - **A tela inferior** mostra o jogo como em todo layout; ao virar a página, ela mostra antes, por um instante, o cartão do grupo.
 
-![O Palco na página do Nintendo 3DS: a faixa de grupos no topo, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de capas de 3DS, e A Jogar, Y Opções, X Buscar.](../../site/assets/screenshots/guide/stage.webp "Palco")
+![O Palco em Continuar: a faixa de grupos no topo, o logo e as informações de Meadow Makers sobre a arte, uma fileira de capas e o dock.](../../../../site/assets/screenshots/guide/stage.webp "Palco")
 
-![A busca na página do Super Nintendo no Palco: “la” no teclado e, ao lado, só os jogos desse sistema.](../../site/assets/screenshots/guide/stage-find.webp "X no Palco: Buscar em Super Nintendo")
+![A busca na página do Super Nintendo no Palco: “la” no teclado e, ao lado, só os jogos desse sistema.](../../../../site/assets/screenshots/guide/stage-find.webp "X no Palco: Buscar em Super Nintendo")
 
 | Aperte | O que faz |
 | --- | --- |
@@ -207,7 +206,7 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 | <kbd>A</kbd> | Jogar (ou Retomar), abrir **Ver tudo** ou o app |
 | <kbd>Y</kbd> | O menu do jogo; em um jogo em execução, aperte duas vezes para fechá-lo |
 | <kbd>B</kbd> | Voltar à primeira capa; dali, para Continuar |
-| <kbd>Select</kbd> | Próximo jogo: uma ideia do que jogar agora |
+| <kbd>Select</kbd> | Próximo jogo: um jogo para o tempo que você tem |
 | <kbd>X</kbd> | **Buscar** nesta página: o teclado de busca e os filtros só sobre os jogos desta página; <kbd>A</kbd> em um resultado vai até ele aqui em vez de iniciá-lo (com **Configurações › Controles › Botão X** em **Trocar em todo lugar**, ele troca as telas) |
 
 **Configurações do Palco.** Três linhas em **Configurações › Do seu jeito** o moldam enquanto o Palco está em uso: **O que o Palco leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas), **Tamanho das capas** (pequeno, médio, grande; <kbd>L2</kbd> / <kbd>R2</kbd> enquanto experimenta layouts pelo <kbd>Start</kbd>) e **Fundo do Palco** (a arte, a capa desfocada, ou a cor do tema). Pelo toque, arraste para o lado para virar a página, toque em uma capa para selecioná-la e de novo para jogar, e toque em um nome da faixa para ir até lá. Com **Reduzir animações** as páginas se dissolvem uma na outra em vez de deslizar.
@@ -220,9 +219,9 @@ O Carrossel é o cinema: um jogo por vez. A arte principal enche a tela, a caixa
 - **O verso da caixa.** <kbd>X</kbd> vira a caixa: a história, o ano, o criador, os gêneros e os jogadores, duas capturas de tela e o que você jogou dele. <kbd>X</kbd> ou <kbd>B</kbd> a desvira; passar para outro jogo também. Uma história longa rola sozinha no verso, e <kbd>R3</kbd> ou um toque nela mostra tudo.
 - <kbd>A</kbd> joga, <kbd>Y</kbd> abre as opções do jogo, <kbd>▼</kbd> chega ao dock.
 
-![O Carrossel no rolo Recentes: a caixa de Mario Kart 8 no meio, as caixas dos lados se virando para trás, a arte atrás, os rolos Recentes, Todos os jogos e os sistemas em cima, o logo e as informações embaixo.](../../site/assets/screenshots/guide/carousel.webp "Carrossel")
+![O Carrossel no rolo Recentes: a caixa de Lantern Bay no meio, as caixas dos lados se virando para trás, a arte atrás, os rolos Recentes, Todos os jogos e os sistemas em cima, o logo e as informações embaixo.](../../../../site/assets/screenshots/guide/carousel.webp "Carrossel")
 
-![O Carrossel com a caixa virada: o nome, as informações, a história, uma captura de tela e o tempo de jogo no verso, e X Frente.](../../site/assets/screenshots/guide/carousel-back.webp "O verso da caixa")
+![O Carrossel com a caixa de Comet Courier virada: o nome, as informações, a história e o tempo de jogo no verso.](../../../../site/assets/screenshots/guide/carousel-back.webp "O verso da caixa")
 
 ### Biblioteca
 
@@ -233,7 +232,7 @@ A Biblioteca é a exibição avançada, para coleções grandes: todos os jogos 
 - <kbd>L2</kbd> / <kbd>R2</kbd> pulam para a letra anterior ou seguinte (por nome; de dez em dez jogos nas outras ordens). <kbd>X</kbd> digita para achar um jogo entre os mostrados, e <kbd>A</kbd> em um resultado vai até ele na lista.
 - **O painel** ao lado da lista mostra o jogo selecionado: a arte e o logo, o sistema, o ano, o criador, os gêneros e os jogadores, a história (rolando sozinha quando é longa; <kbd>R3</kbd> ou um toque mostra tudo) e o que você jogou dele.
 
-![A Biblioteca na ordem de mais jogados: 192 jogos, os filtros, uma lista de jogos em que cada um termina com o tempo de jogo, e a arte, as informações e a história de Chants of Sennaar ao lado.](../../site/assets/screenshots/guide/library.webp "Biblioteca")
+![A Biblioteca: os filtros no topo, uma lista de jogos com o tempo de jogo, e a arte, as informações e a história de Drift Island ao lado.](../../../../site/assets/screenshots/guide/library.webp "Biblioteca")
 
 ### Console
 
@@ -245,13 +244,11 @@ O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar
 
 **Um jogo ainda em execução** recebe você. Voltar ao Tandem cai no cartão dele, o primeiro em Continuar (ou o primeiro em Recentes no mundo do sistema dele, quando esse mundo está aberto), e ele mostra que está vivo: um ponto verde-menta pulsando no cartão e ao lado da aba Continuar e, no lugar das informações, **Jogando agora** com o tempo desde que foi aberto, contando, e o emulador em que roda. Embaixo ficam os dois botões: <kbd>A</kbd> **Retomar** o traz de volta direto, <kbd>Y</kbd> **Fechar jogo** o fecha. Fechar pergunta uma vez, no próprio botão: o primeiro <kbd>Y</kbd> o transforma em **De novo para fechar** com uma linha que se esgota em quatro segundos, e o cartão diz **Fechar?**; um segundo <kbd>Y</kbd> nesse tempo fecha o jogo, qualquer outra coisa o deixa como está. Os dois botões podem ser tocados. Um toque longo no cartão abre as opções do jogo (com **Fechar jogo** abaixo de Retomar), nunca fecha. A tela inferior mostra o mesmo: a imagem do jogo com **Jogando** e o tempo, e <kbd>Y</kbd> Fechar, que pergunta do mesmo jeito.
 
-![O Console com Pokémon Emerald ainda em execução: Jogando agora, 4:53 nesta sessão no RetroArch, A Retomar e Y Fechar jogo na área principal, um ponto ao lado de Continuar e ▶ 1 aberto na barra superior.](../../site/assets/screenshots/guide/console-running.webp "Um jogo ainda em execução")
-
 **Mundos dos sistemas.** <kbd>A</kbd> em um sistema transforma o Console inteiro no mundo daquele sistema: o chão ganha a cor do sistema, a arte enche o fundo, o logo (ou o nome) encabeça a tela, e as abas passam a ser as dele: **Recentes**, **Mais jogados**, **Todos os jogos** e **Mais** (as pastas dele, **Opções do sistema** com o emulador, e **Todos os jogos, como uma página**). <kbd>L1</kbd> / <kbd>R1</kbd> passam por elas, <kbd>B</kbd> volta a Sistemas no mesmo sistema. Um mundo abre em **Recentes** assim que você jogou algo ali; **Configurações › Do seu jeito › Jogos › Sistemas abrem em** troca para **Todos os jogos**, ou **Onde parei** (a aba onde você estava da última vez). Continuar fica no próprio Console, com todos os sistemas. Para abrir os sistemas como página, defina **Visualização dos jogos** com outra exibição enquanto o Console for o seu layout.
 
-![O mundo do Nintendo 3DS no Console: o nome no topo, as abas Recentes, Mais jogados, Todos os jogos e Mais, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de capas de 3DS, e B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "O mundo de um sistema")
+![O mundo do Super Nintendo no Console: o nome no topo, as abas Recentes, Mais jogados, Todos os jogos e Mais, o logo e as informações de Comet Courier sobre a arte, e uma fileira dos seus jogos.](../../../../site/assets/screenshots/guide/console-world.webp "O mundo de um sistema")
 
-![O Console em Continuar: as abas no topo, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de jogos recentes do 3DS, Wii U, PC e DS, todas as capas do mesmo tamanho, e o dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![O Console em Continuar: as abas no topo, o logo e as informações de Thunder Pass sobre a arte, uma fileira de jogos recentes, todas as capas do mesmo tamanho, e o dock.](../../../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Design de pasta
 
@@ -327,9 +324,39 @@ Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com 
 
 - **Salvar este setup** guarda a tela inicial do jeito que está: o layout, o tema e todas as configurações de aparência, os papéis de parede, os ícones (arte dos sistemas e pacote de ícones de apps), o estilo da outra tela, o dock (os apps e se aparece) e os widgets. Dê um nome ou fique com o sugerido.
 - **Seus setups.** O <kbd>A</kbd> pergunta e veste; o <kbd>X</kbd> salva, o <kbd>Y</kbd> desfaz. **Gerenciar**, nessa pergunta, salva por cima ou remove. Um pontinho marca o que está em uso.
-- **Pontos de partida**: as quatro telas iniciais da boas-vindas, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
+- **Pontos de partida**: as quatro telas iniciais da primeira configuração, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
 
 Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e não vão num visual compartilhado. A busca encontra cada um pelo nome.
+
+## No jogo
+
+O que a tela de baixo mostra enquanto você joga é você quem monta. **Configurações › Duas telas › Companheiro e capturas › No jogo** abre isso, e <kbd>L1</kbd> / <kbd>R1</kbd> trocam entre as cinco abas:
+
+![No jogo na tela de cima: cinco abas (Meus setups, Peças, Visuais, Movimento e Minhas coisas), o setup Race night grande com uma imagem, o tempo de jogo, um relógio e o jogo, e outros ao lado.](../../../../site/assets/screenshots/guide/ingame-setups.webp "No jogo: seus setups")
+
+- **Meus setups**: telas de baixo inteiras, prontas para usar. <kbd>A</kbd> coloca uma.
+- **Peças**: mova, mude o tamanho e adicione o que está na página: um relógio, suas notas, troféus, os quadros por segundo ou uma peça feita por você.
+- **Visuais**: cores, bordas, letras e o fundo.
+- **Movimento**: como as páginas chegam e saem, com movimentos que você pode criar.
+- **Minhas coisas**: o que você fez ou pegou de outras pessoas.
+
+Cada mudança aparece na hora. Ela fica quando você aperta <kbd>X</kbd>, **Salvar**.
+
+### Compartilhar pelo No jogo
+
+**Dar.** Aperte <kbd>Y</kbd> em um setup, ou em um visual, uma peça ou um movimento seu, e escolha **Compartilhar**. Vira um só arquivo `.tandem`, enviado do mesmo jeito que [um visual do Tandem](#sharing-looks). Em um setup, **Só o visual** envia apenas as cores e o fundo. O cartão diz o que entra no arquivo e o que fica aqui: seus jogos, notas, tempo de jogo, apps e contas nunca saem. Os nomes e as palavras que você escreveu vão, e o cartão mostra quais; de uma imagem, só a parte que você vê.
+
+**Pegar.** **Buscar mais**, em Minhas coisas, abre **Obter um visual**, onde esses arquivos também abrem. O cartão mostra o que tem dentro, e a tela de baixo mostra no tamanho real. Nada muda até você escolher:
+
+![O cartão do setup de outra pessoa, Race night de Mossfern: a imagem, o que tem dentro e quatro opções: Usar, Só o visual, Guardar e Agora não.](../../../../site/assets/screenshots/guide/ingame-share.webp "Um setup compartilhado")
+
+- **Usar** coloca. Uma peça vai para a sua página; um movimento, para entre as suas páginas.
+- **Só o visual** pega as cores e o fundo e mantém as suas peças.
+- **Guardar** deixa em Minhas coisas para depois. Um visual mantém o fundo dele.
+
+**Desfazer** (<kbd>Select</kbd>) volta tudo ao que era. Se o arquivo foi feito com um Tandem mais novo, as peças que o seu não conhece ficam de fora, e o cartão diz quantas são.
+
+**Uma tela só.** O Tandem usa as cores, e o cartão diz o que só aparece em uma segunda tela.
 
 ## Compartilhar visuais
 

@@ -3,7 +3,7 @@
 <resources>
     <string name="discover_banner_detail">Essaie de nouveaux looks : la communauté, un ami ou Tandem lui-même.</string>
     <string name="discover_empty_title">Les looks de Tandem</string>
-    <string name="discover_empty_note">La galerie de la communauté se remplit encore. En attendant, essaie l’un de ceux-ci : A pour l’enfiler, A encore pour l’enlever.</string>
+    <string name="discover_empty_note">A pour l’enfiler. A encore pour l’enlever.</string>
     <string name="discover_starter_kind">Signé Tandem · à essayer</string>
     <string name="discover_starter_worn">Tu le portes · A encore pour l’enlever</string>
     <string name="discover_starter_try">A l’applique tout de suite, sur les deux écrans. Appuie encore sur A pour revenir comme avant ; choisis autre chose et il reste.</string>

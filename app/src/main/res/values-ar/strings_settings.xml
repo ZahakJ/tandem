@@ -319,7 +319,7 @@
     <string name="settings_report_making">جارٍ حفظ تقرير الخطأ…</string>
     <string name="settings_report_failed">تعذّر حفظ تقرير الخطأ</string>
     <string name="settings_report_saved">تقرير الخطأ جاهز</string>
-    <string name="settings_report_saved_detail">يضمّ جهازك وإعداداتك ومنصّاتك وسجلّ Tandem، بلا مفاتيح ولا حسابات ولا أسماء ألعاب أو ملفات. لا يُرسَل شيء ما لم تشاركه.</string>
+    <string name="settings_report_saved_detail">يضمّ جهازك وإعداداتك ومنصّاتك وسجلّ Tandem وآخر أعطاله، بلا مفاتيح ولا حسابات ولا أسماء ألعاب أو ملفات. لا يُرسَل شيء ما لم تشاركه.</string>
     <string name="settings_report_share">مشاركة…</string>
     <string name="settings_report_share_failed">تعذّرت المشاركة؛ أنشئ تقريرًا جديدًا لتحاول مرة أخرى</string>
     <string name="settings_sub_companion">الرفيق والالتقاط</string>

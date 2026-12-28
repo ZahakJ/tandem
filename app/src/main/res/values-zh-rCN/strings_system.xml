@@ -65,7 +65,7 @@
     </plurals>
     <string name="system_mem_bulk_failed">无法关闭</string>
     <string name="system_mem_shizuku_button">打开权限</string>
-    <string name="system_mem_only_tandem">没有“设备权限”，Tandem 只能看到自己。打开后就能看到所有应用（包括在 Tandem 之外打开的），并关闭它们。</string>
+    <string name="system_mem_only_tandem">打开“设备权限”，就能看到并关闭所有应用，包括在 Tandem 之外打开的。</string>
     <string name="system_mem_breakdown">内存的去向</string>
     <string name="system_mem_part_apps">应用</string>
     <string name="system_mem_part_android">Android</string>

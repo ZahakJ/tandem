@@ -207,7 +207,6 @@
     <string name="home_spotlight_hint_resume">Retomar</string>
     <string name="home_spotlight_hint_play">Jogar</string>
     <string name="home_spotlight_hint_open">Abrir</string>
-    <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Menos</string>
     <string name="home_spotlight_hint_more">Mais</string>
     <string name="home_story_read">Ler mais</string>
@@ -282,7 +281,6 @@
         <item quantity="other">Detalhes de %1$d jogos trazidos ✨</item>
     </plurals>
     <string name="home_favourite_needs_game">Selecione um jogo para favoritá-lo</string>
-    <string name="home_surprise">Que tal %1$s?</string>
     <string name="home_crumb_games">Jogos</string>
     <string name="home_crumb_genres">Gêneros</string>
     <string name="home_crumb_settings">Configurações</string>
@@ -298,17 +296,6 @@
     <string name="home_crumb_rebind">Remapear botões</string>
     <string name="home_crumb_manual">Manual</string>
     <string name="home_splash_gathering">Reunindo os seus jogos…</string>
-    <string name="home_setup_hi">Oi, eu sou o Pip!</string>
-    <string name="home_setup_lets_find">Vamos encontrar os seus jogos.</string>
-    <string name="home_setup_files">Ler os seus jogos</string>
-    <string name="home_setup_files_detail">Permita o acesso a todos os arquivos, para eu poder olhar os seus jogos e a arte deles.</string>
-    <string name="home_setup_tree">Escolha a sua pasta de jogos</string>
-    <string name="home_setup_tree_detail">Escolha a pasta onde estão os seus jogos, organizada como quiser, e toque em “Usar esta pasta”. ROMs também serve. Alguns emuladores só abrem jogos compartilhados deste jeito.</string>
-    <string name="home_setup_step_one_first">Primeiro o passo 1, depois este</string>
-    <string name="home_setup_shizuku">Retomar jogos (opcional)</string>
-    <string name="home_setup_shizuku_detail">Autorize-me no Shizuku, para eu poder trazer um jogo de volta exatamente de onde você o deixou.</string>
-    <string name="home_setup_done">Pronto ✓</string>
-    <string name="home_setup_todo">Configurar</string>
     <string name="home_dock_removed">Removido do dock</string>
     <string name="home_dock_added">Adicionado ao dock ★</string>
     <string name="home_app_wont_open">Esse app não abre</string>
@@ -362,11 +349,22 @@
     </plurals>
     <string name="home_play_dock_help">Escolha quais apps ficam no dock e em que ordem.</string>
     <string name="home_play_screensaver">Protetor de tela</string>
-    <string name="home_play_screensaver_help">Escolha quando o protetor de tela começa.</string>
+    <string name="home_play_screensaver_help">Usa um pouco de bateria enquanto aparece.</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="one">Após %1$d min</item>
         <item quantity="other">Após %1$d min</item>
     </plurals>
+    <string name="home_saver_page_help">O que as telas mostram quando ninguém joga.</string>
+    <string name="home_saver_style">Estilo</string>
+    <string name="home_saver_covers">Capas à deriva</string>
+    <string name="home_saver_art">Arte em tela cheia</string>
+    <string name="home_saver_lake">Lago das lanternas</string>
+    <string name="home_saver_wall">Mural de capas</string>
+    <string name="home_saver_clock">Relógio</string>
+    <string name="home_saver_shuffle">Aleatório</string>
+    <string name="home_saver_dark">Tela preta</string>
+    <string name="home_saver_starts">Começa</string>
+    <string name="home_saver_ends">Apaga</string>
     <string name="home_play_freeze">Pausar na suspensão</string>
     <string name="home_play_needs_root">Shizuku com root</string>
     <string name="home_play_freeze_help">Pausa os jogos abertos enquanto a tela está desligada.</string>
@@ -383,7 +381,7 @@
     <string name="home_play_pin_not_set">Não definido</string>
     <string name="home_play_pin_help">Mude o PIN que destranca os jogos ocultos.</string>
     <string name="home_play_pin_change">Alterar</string>
-    <string name="home_play_export">Exportar estatísticas de jogo</string>
+    <string name="home_play_export">Exportar estatísticas</string>
     <string name="home_play_export_help">Salve o seu histórico de jogo em uma planilha.</string>
     <string name="home_collection_playing">Jogando</string>
     <string name="home_collection_backlog">Fila</string>

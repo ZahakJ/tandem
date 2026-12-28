@@ -26,7 +26,7 @@ croiser du monde, un téléphone comme une console.
 
 ## Moi : ton Duo
 
-![Moi sur l’onglet Tête : ton Duo à gauche sur une petite scène éclairée au crépuscule, et à droite des rangées du même Duo avec chaque forme de tête, couleur de coque, contour d’écran et finition.](../../site/assets/screenshots/guide/me-editor.webp "Moi, sur l’onglet Tête")
+![Moi sur l’onglet Tête : ton Duo à gauche sur une petite scène éclairée au crépuscule, et à droite des rangées du même Duo avec chaque forme de tête, couleur de coque, contour d’écran et finition.](../../../../site/assets/screenshots/guide/me-editor.webp "Moi, sur l’onglet Tête")
 
 Sur la Place, tout le monde est un **Duo**, les petits personnages maison de Tandem, faits comme ta console et comme
 l’icône de Tandem : deux écrans arrondis, une **tête** et un **corps**, reliés par une charnière. Les yeux et la
@@ -86,8 +86,8 @@ Les jeux masqués ne vont jamais sur une carte, même si tu en avais choisi un c
 
 ## La Place
 
-![La Place au crépuscule : un ponton rond qui flotte au-dessus d’une mer de nuages, des tours de nuages et des îlots flottants à l’horizon, la tour du Phare au milieu avec les deux écrans de Pip pour lanterne, des guirlandes lumineuses des lampadaires à la tour, des Duos un peu partout avec leur reflet sur le ponton, une constellation dans le ciel, la carte du Duo sélectionné, et une rangée de pastilles à leur nom en bas.](../../site/assets/screenshots/guide/plaza.webp "La Place")
-![L’écran du bas sur la Place : la vue depuis le bord du ponton jusqu’aux nuages, le Duo sélectionné sur une petite plateforme flottante, avec sa salutation, son nom, son jeu préféré et combien de fois vous vous êtes croisés.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
+![La Place au crépuscule : un ponton rond qui flotte au-dessus d’une mer de nuages, des tours de nuages et des îlots flottants à l’horizon, la tour du Phare au milieu avec les deux écrans de Pip pour lanterne, des guirlandes lumineuses des lampadaires à la tour, des Duos un peu partout avec leur reflet sur le ponton, une constellation dans le ciel, la carte du Duo sélectionné, et une rangée de pastilles à leur nom en bas.](../../../../site/assets/screenshots/guide/plaza.webp "La Place")
+![L’écran du bas sur la Place : la vue depuis le bord du ponton jusqu’aux nuages, le Duo sélectionné sur une petite plateforme flottante, avec sa salutation, son nom, son jeu préféré et combien de fois vous vous êtes croisés.](../../../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
 
 Toutes les personnes que tu as croisées, réunies sur **le ponton** : une terrasse ronde qui flotte très haut au-dessus
 d’une mer de nuages, avec des tours de nuages à l’horizon, de petits îlots qui passent en flottant et, au fond,

@@ -90,11 +90,10 @@
     <string name="library_system_back">%1$sがライブラリに戻りました</string>
     <string name="library_system_emulators">エミュレーター</string>
     <string name="library_system_emulators_none">この機種に登録されたものはありません</string>
-    <string name="library_system_emulators_none_installed">まだインストールされていません。Aで入手できます</string>
+    <string name="library_system_emulators_none_installed">まだありません。Aで入手できます</string>
     <string name="library_system_emulators_default">Aでデフォルトにします</string>
     <string name="library_system_already_plays">%2$sのゲームはすでに%1$sで遊ぶ設定です</string>
     <string name="library_system_now_plays">%2$sのゲームは%1$sで遊ぶようになりました</string>
-    <string name="library_system_no_store">%1$sのストアを開けませんでした</string>
     <string name="library_system_start_on">ゲームを起動する画面</string>
     <string name="library_system_start_single">1画面モードがオンなので、今はゲームは上画面のままです</string>
     <string name="library_system_start_note">ゲームごとの「起動する画面」（Y › ゲームを編集）が優先です</string>
@@ -639,5 +638,9 @@
     </plurals>
     <plurals name="library_pictures_count_files">
         <item quantity="other">%1$d件</item>
+    </plurals>
+    <string name="library_held">ライブラリを保存できません。変更はTandemを閉じるまで残ります。</string>
+    <plurals name="library_more_above">
+        <item quantity="other">上にあと%1$d件</item>
     </plurals>
 </resources>

@@ -73,8 +73,6 @@ Peanuts Native compile un jeu Switch à partir de ta propre copie, une seule foi
 
 Aucune ligne ne s’affiche pour un jeu dont Peanuts n’a pas de profil. La progression s’affiche aussi dans l’appli Peanuts elle-même.
 
-![L’écran du bas avec un jeu Switch compilé par Peanuts Native sélectionné : ses visuels, son logo et le badge ⚡ Natif.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Un jeu compilé par Peanuts Native")
-
 **L’écran du bas.** Peanuts Native dessine lui-même le second écran d’un jeu quand il fournit un compagnon pour ce jeu : Tandem lui laisse donc l’écran du bas (le style **Laisser à l’émulateur**). Pour un jeu compilé sans compagnon, l’écran du bas affiche les Visuels du jeu de Tandem, comme pour n’importe quel autre jeu. <kbd>Y</kbd> › **Modifier** › **Lancement** › **Écran du bas en jeu** le change jeu par jeu.
 
 <details>
@@ -117,7 +115,7 @@ Quand il copie, Pip dit **Reprise depuis ta sauvegarde Eden Duo** ou **Reprise d
 <details>
 <summary>Pourquoi il faut le root</summary>
 
-Les deux sauvegardes sont dans les dossiers privés d’autres applis, et une sauvegarde doit garder son propriétaire et son étiquette SELinux, sinon le jeu la déclare endommagée : la copie se fait donc en root (`su`) via Shizuku.
+Les deux sauvegardes sont dans les dossiers privés d’autres applis, et une sauvegarde doit garder son propriétaire et son étiquette SELinux, sinon le jeu la déclare endommagée : la copie se fait donc en root, via l’accès propre à la console ou Shizuku.
 
 </details>
 

@@ -16,7 +16,7 @@ refresh rate it is set to), a video wallpaper on each screen, a game suspended (
 | Frames over 16.7 ms in the first 500 ms after a Home return | 0 | 0 to 2 (one run in four up to 4), worst 17 to 27 ms (was about 9, worst 35 to 48 ms) |
 | D-pad held on the grid | janky < 1 %, p95 ≤ 8.3 ms | janky 0.4 to 0.6 %, p95 9 ms, p99 14 to 17 ms (was 0.9 %, 10, 15) |
 | Idle CPU on the home | < 3 % of one core (still wallpaper), < 15 % (drawn backdrop or video) | 13 to 15 % (video; was about 30 %) |
-| Idle CPU in the screensaver | as on the home | about 16 % (not measured again) |
+| Idle CPU in the screensaver | ≤ 25 % of one core | clock 13 %, drifting covers and big art 20 %, lantern lake 25 %, cover wall 26 % (a fast build on the Thor, 25 s each, plugged in) |
 | PSS | ≤ 220 MB | 200 to 237 MB, 265 with both videos playing (was 229 to 326) |
 | Rescan with no folder changed | ≤ 250 ms | about 30 ms |
 | UI thread blocked by scraping or a running game | never over 8 ms | not measured by the script |
@@ -245,8 +245,8 @@ without a Shizuku call while the screen is off.
   edges (about 2.4 ms of RenderThread a frame). Idle on the home, the top screen draws only for Pip.
 - **Covered means stopped.** Under a popup, the Start panel, a menu or the launch animation, the clock stops and
   videos hold their frame. Under the screensaver only its own scene runs. A running game stops everything.
-- **The screensaver** runs for hours, so its scene (both screens) moves on a 30 fps `SteadyClock`, not on every
-  vsync.
+- **The screensaver** runs for hours, so one clock moves all of its scene on a screen, at the rate its speed needs (`Saver.fps`:
+  10 to 30 a second), not on every vsync, and what lies under it rests, the small pictures in Settings too.
 - **Clocks tick once a minute**, on the minute (`rememberMinute`), so a time on screen recomposes nothing in
   between.
 - **Video wallpapers** draw to a `SurfaceView`, so frames go straight to the compositor; video only (no audio

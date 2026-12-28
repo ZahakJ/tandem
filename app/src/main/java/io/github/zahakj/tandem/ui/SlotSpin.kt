@@ -16,10 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,11 +33,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Game
-import io.github.zahakj.tandem.R
-import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -41,8 +45,10 @@ import kotlin.math.floor
  * Surprise me as a slot machine: once Select has picked a game (the pick itself is the caller's), a reel of covers
  * spins past for about a second, slowing down, and lands on the pick with a little bounce. Each cover passing ticks
  * (the move sound, felt as Feel each move says); landing plays the confirm sound. The list underneath has already
- * gone to the game, so the reel fades away onto it. Reduce motion (or animations off) skips the reel: the toast
- * alone says what was picked. Any button stops it early. Pure timing lives in [SlotReel], unit tested.
+ * gone to the game, so the reel fades away onto it. Reduce motion (or animations off) skips the reel:
+ * the highlight has gone to the game, which says it all. The reel shows once its covers are read, a moment after the
+ * page has gone dim; one that takes too long is left out, so no card is ever empty. Any button stops it early.
+ * Pure timing lives in [SlotReel], unit tested.
  */
 object SlotSpin {
     /** One spin: the covers in reel order, the pick last. */
@@ -55,12 +61,8 @@ object SlotSpin {
     fun roll(pick: Game, pool: List<Game>) {
         val still = Store.settings.reduceMotion || Motion.style == AnimationStyle.Off
         val others = pool.filter { it.key != pick.key }.shuffled().take(SlotReel.COVERS - 1)
-        if (still || others.isEmpty()) { landed(pick); return }
+        if (still || others.isEmpty()) { Sounds.confirm(); return }
         spin = Spin(others + pick, System.nanoTime())
-    }
-
-    internal fun landed(pick: Game) {
-        Toasts.show(Tx.s(R.string.home_surprise, pick.title))
     }
 
     fun stop() { spin = null }
@@ -71,6 +73,9 @@ object SlotReel {
     /** Covers on the reel, the pick included. */
     const val COVERS = 14
     const val SPIN_MS = 950
+    /** How long the reel waits for its covers, and the fewest it rolls with. */
+    const val WAIT_MS = 700L
+    const val LEAST = 4
     /** How far past the pick the reel runs before springing back, in covers. */
     const val OVERSHOOT = 0.22f
     /** Fast at first, a long slow end: a reel losing speed. */
@@ -86,11 +91,23 @@ object SlotReel {
 @Composable
 fun SlotSpinOverlay() {
     val spin = SlotSpin.spin ?: return
-    InterceptButtons(true) { SlotSpin.stop(); SlotSpin.landed(spin.reel.last()); true }
+    InterceptButtons(true) { SlotSpin.stop(); true }
     val pos = remember(spin.id) { Animatable(0f) }
     val fade = remember(spin.id) { Animatable(1f) }
-    val last = (spin.reel.size - 1).toFloat()
+    // The covers read so far, and the reel that rolls: null until they are.
+    val read = remember(spin.id) { mutableStateMapOf<String, Boolean>() }
+    var made by remember(spin.id) { mutableIntStateOf(0) }
+    var reel by remember(spin.id) { mutableStateOf<List<Game>?>(null) }
+    val here = remember(spin.id) { Animatable(0f) }
     LaunchedEffect(spin.id) {
+        // A few at a time: all of them in one frame would be a long one.
+        while (made < spin.reel.size) { withFrameNanos { }; made = (made + 3).coerceAtMost(spin.reel.size) }
+        withTimeoutOrNull(SlotReel.WAIT_MS) { snapshotFlow { spin.reel.all { it.key in read } }.first { it } }
+        val there = spin.reel.filter { it.key in read || it === spin.reel.last() }
+        if (there.size < SlotReel.LEAST) { Sounds.confirm(); SlotSpin.stop(); return@LaunchedEffect }
+        reel = there
+        val last = (there.size - 1).toFloat()
+        launch { here.animateTo(1f, Motion.timed(90)) }
         var at = 0f
         // A tick per cover passing (the move sound and Feel each move's tick).
         val ticks = launch {
@@ -101,7 +118,6 @@ fun SlotSpinOverlay() {
         ticks.cancel()
         Sounds.confirm()
         Feel.thump()
-        SlotSpin.landed(spin.reel.last())
         delay(380)
         fade.animateTo(0f, Motion.timed(220))
         SlotSpin.stop()
@@ -110,22 +126,23 @@ fun SlotSpinOverlay() {
     val step = with(LocalDensity.current) { 196.dp.toPx() }
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }.background(Palette.NightDeep.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
         Box(Modifier.width(900.dp).height(300.dp), contentAlignment = Alignment.Center) {
-            val p = pos.value
-            for ((i, g) in spin.reel.withIndex()) {
-                val d = i - p
-                if (abs(d) > 2.6f) continue
-                val near = 1f - (abs(d) / 2.6f).coerceIn(0f, 1f)
+            for (g in spin.reel.take(made)) key(g.key) {
+                val i = reel?.indexOf(g) ?: -1
                 Box(
                     Modifier.size(170.dp, 230.dp).graphicsLayer {
+                        // Read while drawing: the reel moves without being composed again.
+                        val d = i - pos.value
+                        if (i < 0 || abs(d) > 2.6f) { alpha = 0f; return@graphicsLayer }
+                        val near = 1f - (abs(d) / 2.6f).coerceIn(0f, 1f)
                         translationX = d * step * (if (rtl) -1 else 1)
                         val s = 0.78f + 0.22f * near
                         scaleX = s; scaleY = s
-                        alpha = 0.25f + 0.75f * near
+                        alpha = (0.25f + 0.75f * near) * here.value
                     }.clip(RoundedCornerShape(18.dp)),
-                ) { GameArt(g) }
+                ) { GameArt(g, still = true, onShown = { read[g.key] = true }) }
             }
             // The marker the pick lands in.
-            Box(Modifier.size(184.dp, 244.dp).border(4.dp, Palette.Butter, RoundedCornerShape(22.dp)))
+            Box(Modifier.size(184.dp, 244.dp).graphicsLayer { alpha = here.value }.border(4.dp, Palette.Butter, RoundedCornerShape(22.dp)))
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Chaque ligne des Paramètres de Tandem, page par page : ce qu’elle fait, en clair, et sa valeur tant que tu n’y touches pas. Ouvre les Paramètres avec <kbd>Start</kbd> › **Paramètres**.
 
-![Les Paramètres : À ta façon en haut, avec Rechercher à côté, puis Deux écrans, Son et musique, Commandes, Bibliothèque et visuels, En jeu et Tandem.](../../site/assets/screenshots/guide/settings-home.webp "Paramètres : une vignette par page, et la recherche")
+![Les Paramètres : À ta façon en haut, avec Rechercher à côté, puis Deux écrans, Son et musique, Commandes, Bibliothèque et visuels, En jeu et Tandem.](../../../../site/assets/screenshots/guide/settings-home.webp "Paramètres : une vignette par page, et la recherche")
 
 **Trouver un paramètre.** Les Paramètres s’ouvrent sur huit grosses vignettes en trois rangées : **À ta façon**, sur deux colonnes, avec **Rechercher un paramètre** à côté, puis les six pages, trois par rangée. Chacune porte son pictogramme et son nom en haut. Elles prennent toutes la couleur d’accent de ton thème et montrent un petit croquis de ce qui est réglé dedans, pour tout voir d’un coup d’œil (seul le croquis de la vignette sélectionnée bouge ; les autres restent immobiles) : les couleurs de ton thème et la disposition de ton accueil sur **À ta façon**, l’écran qui a les jeux sur **Deux écrans** (l’autre n’est qu’un contour avec un seul écran), un égaliseur sur **Son et musique** qui danse tant que les sons ou la musique sont actifs, les boutons qui valident et reviennent sur **Commandes**, ton nombre de jeux sur **Bibliothèque et visuels**, un signe de lecture sur **En jeu**, et la batterie (avec un point quand une mise à jour attend) sur **Tandem**. Le panneau à côté liste les principaux réglages de la page sélectionnée avec leurs valeurs. Une page, c’est quelques groupes courts, les réglages les plus changés d’abord, et rien n’est replié.
 
@@ -18,9 +18,9 @@ Chaque ligne a son petit pictogramme, pour retrouver un réglage rien qu’à so
 
 **Tu vois ce que change un réglage d’apparence.** Pour tout réglage qui change l’allure de quelque chose, le panneau à côté des lignes en fait la démo : un interrupteur montre tour à tour Désactivé et Activé, un choix chacune de ses options, avec une pastille qui nomme ce qui est à l’écran et **Actuel** sur le tien. Avec Réduire les animations, tout s’affiche côte à côte, immobile.
 
-![Commandes avec Icônes des boutons sélectionné : ses choix sont sur la ligne, et le panneau à côté montre chacun en image.](../../site/assets/screenshots/guide/settings-showcase.webp "Des choix sur la ligne, et une démo")
+![Commandes avec Icônes des boutons sélectionné : ses choix sont sur la ligne, et le panneau à côté montre chacun en image.](../../../../site/assets/screenshots/guide/settings-showcase.webp "Des choix sur la ligne, et une démo")
 
-![Sons de l’interface ouvert en cartes, une par ensemble de sons, celui utilisé étant coché.](../../site/assets/screenshots/guide/settings-picker.webp "Un choix à options nombreuses s’ouvre en cartes")
+![Sons de l’interface ouvert en cartes, une par ensemble de sons, celui utilisé étant coché.](../../../../site/assets/screenshots/guide/settings-picker.webp "Un choix à options nombreuses s’ouvre en cartes")
 
 > [!NOTE]
 > Une valeur par défaut « du thème » veut dire que la ligne suit le thème que tu portes, jusqu’à ce que tu choisisses autre chose. Certaines lignes n’apparaissent qu’avec la disposition de l’accueil qui les concerne (celles de la grille d’icônes seulement avec la grille d’icônes, celles d’Orbite seulement avec Orbite, etc.), et quelques-unes seulement quand elles servent à quelque chose (Discord dans les versions officielles de Tandem, et dans une version compilée soi-même seulement avec le SDK de Discord ; le groupe Pack de thème seulement si ton pack de thème apporte de la musique ou des sons).
@@ -47,7 +47,7 @@ Les tableaux ci-dessous listent chaque réglage, selon l’élément qui le port
 | Batterie | Pourcentage | La batterie à côté de l’horloge : Désactivé, Icône, Pourcentage ou Icône et pourcentage. Elle est la même partout : l’accueil, le panneau Start, l’horloge de l’écran du bas et l’acolyte pendant que tu joues. Un éclair s’affiche pendant la charge. |
 | Aide au zoom | Activé | <kbd>L1</kbd> et <kbd>R1</kbd> en haut de la grille d’icônes. Masquée, les deux zooment toujours et l’écran du bas le rappelle encore. |
 | Boutons Stats et Rapide | Désactivé | Les pastilles **★ Stats** et **◐ Réglages** dans la barre du haut. <kbd>Start</kbd> et un appui long sur <kbd>Start</kbd> les ouvrent de toute façon. |
-| Barre système | Activé | La Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux (et les Paramètres, s’ils ne sont pas dans le dock) en boutons ronds colorés au milieu de la barre du haut, dans toutes les dispositions (dans le bandeau de titre sur la grille d’icônes). Haut les atteint ; celui en surbrillance affiche son nom et ses nouveautés, et l’autre écran en montre l’aperçu. Leurs tuiles quittent la grille ; Start › Outils les réunit toutes, plus Fichiers, Notes, Test manette, Thèmes et le Guide. Désactivée, les tuiles reviennent. |
+| Barre système | Activé | La Place, les Stats, les Trophées, le Journal, la Galerie et À jouer (et les Paramètres, s’ils ne sont pas dans le dock) en boutons ronds colorés au milieu de la barre du haut, dans toutes les dispositions (dans le bandeau de titre sur la grille d’icônes). Haut les atteint ; celui en surbrillance affiche son nom et ses nouveautés, et l’autre écran en montre l’aperçu. Leurs tuiles quittent la grille ; Start › Outils les réunit toutes, plus Fichiers, Notes, Test manette, Thèmes et le Guide. Désactivée, les tuiles reviennent. |
 | Boutons de la barre | Colorés | Les boutons ronds de la barre système : **Colorés** donne à chacun sa couleur, **Discrets** les met tous dans un même gris discret, aux dessins clairs. |
 | Icônes de la barre | Toutes | Les boutons de la barre système à afficher. <kbd>◀</kbd> / <kbd>▶</kbd> passent de l’un à l’autre, <kbd>A</kbd> en masque un ou le remet, <kbd>B</kbd> termine. Ceux que tu masques restent dans Start › Outils, et les Paramètres restent dans Start. |
 
@@ -57,9 +57,9 @@ Les tableaux ci-dessous listent chaque réglage, selon l’élément qui le port
 | --- | --- | --- | --- |
 | Toutes | Disposition de l'accueil | Rayons | La façon dont ton accueil est disposé : neuf au choix. Voir [Dispositions de l’accueil](themes.md#home-layouts). |
 | Grille d’icônes | Taille des icônes | 3 rangées | La taille des icônes, à partir de 1 rangée ; en défilement vertical, par colonnes. <kbd>L1</kbd> / <kbd>R1</kbd> dans la grille la changent aussi. |
-| Grille d’icônes | Une rangée | Vitrine | L’allure d’une seule rangée d’icônes (Taille des icônes sur 1 rangée). **Vitrine** : l’icône choisie reste au milieu, en grand, avec son nom et ce qu’elle contient en dessous, et une bannière sur l’autre écran. **Défilé** : des icônes de même taille, la choisie au début. **Classique** : la rangée simple, celle que tu gardes après une mise à jour. |
-| Grille d’icônes | Icône choisie, Taille de l’icône choisie, Icônes voisines, Espacement de la rangée | Au milieu, Moyen, Plus petites et estompées, Normal | Où reste l’icône choisie, jusqu’où elle grandit, comment les autres s’effacent, et l’espace entre elles. Avec Vitrine ou Défilé. |
-| Grille d’icônes | Nom sous la rangée, Infos sous la rangée, Sous la rangée, Jaquettes sous la rangée, Image derrière la rangée, Couleur sur l’écran de la grille, Couleur sur l’autre écran, Avec une rangée | Grand, Activé, Ce qu’il y a dedans, Moyenne, Activé, Vif, Doux, Bannière et Reprendre | Ce qui se trouve sous la rangée et derrière elle, et ce que montre l’autre écran. Sur un jeu, son image remplit l’écran avec ses captures en dessous ; l’autre écran donne son histoire, le temps joué, les succès, le statut et ta note. Sur un système ou un dossier, il montre une bannière et le jeu à continuer. Avec Vitrine ou Défilé. |
+| Grille d’icônes | Une rangée | Vitrine | L’allure d’une seule rangée d’icônes (Taille des icônes sur 1 rangée). **Vitrine** : l’icône choisie reste au milieu, en grand, avec son nom et ce qu’elle contient en dessous, et une bannière sur l’autre écran. **Défilé** : des icônes de même taille, la choisie au début. **Grande affiche** : la bannière d’un jeu au-dessus des icônes. **Panorama** : les jeux qu’elle contient, en rang au-dessus. **Classique** : la rangée simple, celle que tu gardes après une mise à jour. |
+| Grille d’icônes | Icône choisie, Taille de l’icône choisie, Icônes voisines, Espacement de la rangée | Au milieu, Moyen, Plus petites et estompées, Normal | Où reste l’icône choisie, jusqu’où elle grandit, comment les autres s’effacent, et l’espace entre elles. Avec toutes sauf Classique. |
+| Grille d’icônes | Nom sous la rangée, Place du nom, Infos sous la rangée, Au-dessus des icônes, Sous les icônes, Jaquettes sous la rangée, Image derrière la rangée, Couleur sur l’écran de la grille, Couleur sur l’autre écran, Avec une rangée | Grand, Sous les icônes, Activé, Rien, Ce qu’il y a dedans, Moyenne, Activé, Vif, Doux, Bannière et Reprendre | Ce qui se trouve au-dessus de la rangée, en dessous et derrière elle, et ce que montre l’autre écran. À chaque place : ce qu’il y a dedans, les infos en grand, la **Bannière d’un jeu** ou rien. La bannière montre un jeu du système ou du dossier (touche-la pour l’ouvrir), et un autre quand tu reviens plus tard. Sur un jeu, son image remplit l’écran avec ses captures en dessous ; l’autre écran donne son histoire, le temps joué, les succès, le statut et ta note. Sur un système ou un dossier, il montre une bannière et le jeu à continuer. Avec toutes sauf Classique. |
 | Grille d’icônes | Arrondi des icônes, Espace entre icônes | Arrondi (20 %), 26 % | Les coins, de Net à Cercle, chaque cran nommé et montré sur de vraies vignettes ; l’écart entre les icônes. Une vignette peut garder ses propres coins (Y › Modifier › Allure › Coins). |
 | Grille d’icônes | Nombre de jeux | Dossiers intelligents | Le nombre de jeux dans le coin d’une icône : Désactivé, sur les Dossiers intelligents seulement, ou sur Tous les dossiers (les systèmes aussi). Un dossier vide n’en affiche pas. |
 | Grille d’icônes | Défilement | Latéral | Latéral, Pages (une page à la fois, comme sur 3DS) ou Vertical. |
@@ -179,7 +179,7 @@ Tu peux avoir 12 rayons, et un jeu peut être dans plusieurs. Un rayon vide n’
 | Packs de thèmes <!-- row: Manage theme packs --> | | Ajoute, modifie ou retire des packs de thèmes. Voir [Packs de thèmes](themes.md#theme-packs). |
 | Réinitialiser le look | | Retour au look d’origine de Tandem (Nuit pastel) : thème, disposition, fonds d’écran, icônes et animations. Tes boutons, écrans, sons, musique et ta bibliothèque ne bougent pas. Maintiens <kbd>A</kbd> pour confirmer ; une sauvegarde automatique est faite avant. |
 
-![Les Paramètres en arabe : les vignettes se lisent de droite à gauche, À ta façon est sélectionné en haut à droite et son panneau est à gauche.](../../site/assets/screenshots/guide/settings-arabic.webp "العربية : tous les écrans en miroir")
+![Les Paramètres en arabe : les vignettes se lisent de droite à gauche, À ta façon est sélectionné en haut à droite et son panneau est à gauche.](../../../../site/assets/screenshots/guide/settings-arabic.webp "العربية : tous les écrans en miroir")
 
 ## Deux écrans
 
@@ -190,7 +190,7 @@ Quel écran montre quoi, quand tu navigues et quand tu joues.
 | Écrans | Un seul écran | Désactivé | N’utilise que l’écran du haut ; les jeux s’y lancent toujours aussi. S’active tout seul quand il n’y a qu’un écran. |
 | Écrans | Inverser les écrans | Désactivé | La bibliothèque passe sur l’écran du bas (tactile) et les infos montent en haut. <kbd>X</kbd> le fait sur la grille d’icônes et Orbite. Les jeux s’ouvrent toujours sur l’écran du haut. |
 | Écrans | Ouvrir les applis sur | Auto | Où s’ouvre une appli Android qui n’a pas son propre écran : Auto (l’écran d’où tu la lances), Écran du haut ou Écran du bas. Voir [Applis Android](apps.md#choosing-a-screen-for-apps). |
-| Écrans | Maintenir Retour pour déplacer | Applis | Maintiens Retour un instant dans une appli pour l’envoyer sur l’autre écran : **Applis**, **Applis + jeux** (un jeu au premier plan suit aussi), ou **Non**. Il faut Shizuku et le service du bouton Home des manettes ; la ligne dit ce qui manque. |
+| Écrans | Maintenir Retour pour déplacer | Applis | Maintiens Retour un instant dans une appli pour l’envoyer sur l’autre écran : **Applis**, **Applis + jeux** (un jeu au premier plan suit aussi), ou **Non**. Il faut l’accès à l’appareil et le service du bouton Home des manettes ; la ligne dit ce qui manque. |
 | Écrans | Rotation automatique <!-- row: Auto-rotate --> | Désactivé | Désactivée, Tandem empêche les écrans de pivoter : la Thor réactive parfois la rotation automatique toute seule, et Tandem la coupe à chacun de tes retours. |
 | Autre écran (grille d’icônes) | Autre écran | Vedette | Ce que l’autre écran montre pour la vignette sélectionnée : Vedette (l’icône en grand, le visuel d’un jeu en plein écran) ou Classique (les infos de Tandem). |
 | Autre écran (toutes les dispositions sauf la grille d’icônes et Vedette) | Style | Infos | Infos (le visuel qui se fond dans les infos du jeu), Visuel + infos, Visuel animé ou Horloge. |
@@ -205,6 +205,7 @@ Quel écran montre quoi, quand tu navigues et quand tu joues.
 
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
+| En jeu | Classique | L’écran du bas pendant une partie : choisis un agencement tout prêt ou compose le tien avec des pièces, avec son style et ses mouvements. Un système ou un jeu peut avoir le sien. |
 | Applis de l’acolyte | Ton navigateur et Discord | Les quelques applis (trois au plus) de la rangée de l’acolyte, qui s’ouvrent sur l’écran du bas à côté du jeu ; A sur une appli l’ajoute ou la retire. **Choisir les applis** dans l’acolyte (Y sur sa rangée) fait la même chose. |
 | Ta voix dans les clips | Activé | Les clips de 15 secondes de l’acolyte enregistrent ton micro en plus du son du jeu. |
 | Avis de capture | Activé | Une petite carte avec une miniature en haut de l’écran du bas quand une capture d’écran ou un clip est enregistré, jamais par-dessus le jeu. Désactivé, les captures s’enregistrent en silence ; une capture ratée dit quand même pourquoi. |
@@ -238,7 +239,7 @@ Clics, carillons, la voix de Pip et la musique pendant que tu navigues.
 | Sons | Volume des sons | 50 % | Le volume des sons de l’interface, par rapport au volume du système. |
 | Sons | Voix de Pip | Activé | Pip fredonne quelques notes douces quand il a quelque chose à te dire. |
 | Musique | Musique | Ma musique | La musique pendant que tu navigues, et d’où elle vient : **Désactivé**, **Ma musique** (tes morceaux de `ROMs/tandem/music` : MP3, OGG, Opus, FLAC, M4A, WAV), ou une bande-son intégrée : **Cloud** (des accords lents et doux, sans rythme), **Lamp** (un piano électrique tout doux en fin de soirée), **Shore** (des notes de verre sur une mer calme, la nuit), **Lagoon** (une bossa au kalimba au bord de l’eau, au crépuscule), **Plaza** (marimba et balais sur une place ensoleillée) ou **Terrace** (guitare en picking un matin de soleil). Un dossier vide joue la bande-son intégrée : Cloud sur un Tandem tout neuf, et toujours Plaza sur un Tandem configuré avant Cloud, sauf si tu en choisis une autre (celle que tu as choisie reste la tienne). Elle s’efface pendant qu’un jeu tourne et se tait pendant qu’une autre appli joue du son. |
-| Musique | Volume de la musique | 40 % | Le volume de la musique. |
+| Musique | Volume de la musique | 40 % | Le volume de la musique. À zéro, ou quand le son de la console est coupé jusqu’au bout, la musique se met en pause, et elle reprend au même endroit dès que tu remontes le son. |
 | Musique | Ma musique en aléatoire | Activé | Joue ton dossier de musique dans un ordre au hasard. |
 | Musique | Morceau suivant | | Passe à un autre morceau. |
 | Musique | Extraits sonores <!-- row: Game soundbites --> | Désactivé | Attarde-toi sur un jeu et il te joue un petit extrait venu d’iiDB. Il faut iiDB avec ta clé (Bibliothèque et visuels › Configurer les sources) : active ceci, puis scrape tes jeux pour récupérer les extraits. La musique se fait discrète pendant qu’un extrait joue. Choisis quand il démarre : Désactivé, Rapide, Normal ou Lent. |
@@ -254,14 +255,13 @@ Comment les boutons sont dessinés et attribués, et quelle manette joue dans te
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
 | Boutons | Icônes des boutons | Tandem | Comment les boutons sont dessinés dans l’aide : Tandem, Xbox, PlayStation ou Nintendo (+ et − pour Start et Select). |
-| Boutons | Aide des boutons | Icônes | Comment se lit l’aide de l’écran du bas : **Icônes** met un petit dessin à côté du bouton (une loupe pour la recherche, deux flèches pour échanger les écrans, trois traits pour un menu, une loupe avec un + pour le zoom, une croix pour fermer), **Mots** écrit tout en toutes lettres. Un lecteur d’écran dit les mots dans les deux cas. Voir [Aide des boutons](controls.md#button-hints). |
+| Boutons | Aide des boutons | Icônes | Comment se lit l’aide de l’écran du bas : **Icônes** met un petit dessin à côté du bouton (une loupe pour la recherche, deux flèches pour échanger les écrans, trois traits pour un menu, une loupe avec un + pour le zoom), **Mots** écrit tout en toutes lettres. Un lecteur d’écran dit les mots dans les deux cas. Voir [Aide des boutons](controls.md#button-hints). |
 | Boutons | Vibration <!-- row: Feel each move --> | Léger | Un tic très léger du moteur à chaque mouvement du curseur, et un plus marqué quand tu saisis ou poses une vignette : Léger, Franc ou Désactivé. Le retour haptique d’Android doit être activé. Voir [Sentir chaque déplacement](controls.md#feel-each-move). |
 | Boutons | Inverser A et B | Désactivé | Valide avec <kbd>B</kbd> et reviens avec <kbd>A</kbd>, comme sur une console Nintendo. |
 | Boutons | Inverser X et Y | Désactivé | Recherche avec <kbd>Y</kbd>, options avec <kbd>X</kbd>. |
-| Boutons | Bouton X | Inverser sur grille et Orbite | Ce que fait <kbd>X</kbd> : inverser les écrans sur les accueils Grille d’icônes et Orbite (rechercher partout ailleurs), Inverser partout, ou Rechercher. Carrousel, Scène et Bibliothèque gardent <kbd>X</kbd> pour leur propre usage (retourner la boîte, Trouver) sauf avec Inverser partout ; l’histoire de Vedette aussi, sauf avec Inverser partout ou Rechercher. |
-| Boutons | Réassigner les boutons | Par défaut | Mets n’importe quelle commande de Tandem sur un autre bouton, un combo ou un appui long. Voir [Réassigner les boutons](controls.md#rebinding-buttons). Rechercher démarre sur <kbd>L3</kbd>, le clic du stick gauche. |
-| Boutons | Aide dans le coin | Désactivé | Un petit pense-bête des boutons dans un coin de l’écran du haut. |
-| Manettes | Manette en jeu | Intégrée | La manette qui joue comme la manette intégrée dans tous les émulateurs. Le choix apparaît dès qu’une autre manette est connectée. Il faut Shizuku ou le root. Voir [Jouer avec une manette](controls.md#play-with-a-controller-passthrough). |
+| Boutons | Bouton X | Inverser sur grille et Orbite | Ce que fait <kbd>X</kbd> : inverser les écrans sur les accueils Grille d’icônes et Orbite (rechercher partout ailleurs), Inverser partout, ou Rechercher. Carrousel, Scène et Bibliothèque gardent <kbd>X</kbd> pour leur propre usage (retourner la boîte, Rechercher) sauf avec Inverser partout ; l’histoire de Vedette aussi, sauf avec Inverser partout ou Rechercher. |
+| Boutons | Réassigner les boutons | Aucun changement | Mets n’importe quelle commande de Tandem sur un autre bouton, un combo ou un appui long. Voir [Réassigner les boutons](controls.md#rebinding-buttons). Rechercher démarre sur <kbd>L3</kbd>, le clic du stick gauche. |
+| Manettes | Manette en jeu | Intégrée | La manette qui joue comme la manette intégrée dans tous les émulateurs. Le choix apparaît dès qu’une autre manette est connectée. Il faut l’accès à l’appareil ou le root. Voir [Jouer avec une manette](controls.md#play-with-a-controller-passthrough). |
 | Manettes | Changer automatiquement <!-- row: Always use a connected pad --> | Désactivé | Une manette qui se connecte joue tout de suite comme la manette intégrée, sans rien demander. |
 | Manettes | Manettes connectées › | | Ouvre **Manettes connectées** (plus bas). |
 | Manettes | Deck › | | Ouvre **Deck** (plus bas). |
@@ -286,7 +286,7 @@ Comment les boutons sont dessinés et attribués, et quelle manette joue dans te
 
 Où sont tes jeux, comment ils sont triés, et d’où viennent leurs visuels et leurs succès.
 
-![La page Bibliothèque et visuels avec Jeux du PC sélectionné, parmi Réanalyser les jeux, Dossiers de jeux, Systèmes et émulateurs et Tri et disques.](../../site/assets/screenshots/guide/settings-library-art.webp "Paramètres › Bibliothèque et visuels")
+![La page Bibliothèque et visuels avec Jeux du PC sélectionné, parmi Réanalyser les jeux, Dossiers de jeux, Systèmes et émulateurs et Tri et disques.](../../../../site/assets/screenshots/guide/settings-library-art.webp "Paramètres › Bibliothèque et visuels")
 
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
@@ -303,6 +303,8 @@ Où sont tes jeux, comment ils sont triés, et d’où viennent leurs visuels et
 | Visuels et comptes | Scraper la bibliothèque | | L’écran de scraping : quoi récupérer (quelles images, quelles infos), pour quels jeux, la région et la langue, la forme des jaquettes, et les sources. Voir [Visuels et scraping](scraping.md). |
 | Visuels et comptes | Configurer les sources | | Les sources de visuels en vignettes, dans l’ordre où elles sont interrogées (<kbd>L1</kbd> / <kbd>R1</kbd> le changent), chacune avec sa carte : **Obtenir une clé** ouvre la page de la clé dans le navigateur, une clé copiée se colle d’un seul appui, et elle est testée aussitôt. Voir [Configurer les sources](scraping.md#setting-up-sources). |
 | Visuels et comptes | Images des jeux | Activé | Les jeux sans visuel affichent l’image contenue dans leur fichier. Voir [Ta bibliothèque](library.md#artwork). |
+| Visuels et comptes | Enregistrer les visuels dans | Dossier ROMs de Tandem | Où sont gardées les images et vidéos téléchargées : `ROMs`, **Avec les jeux** (un jeu sur une carte y a ses visuels) ou un dossier de ton choix. Voir [Ta bibliothèque](library.md#where-games-live). |
+| Visuels et comptes | Déplacer les visuels téléchargés | | Déplace ce que Tandem a téléchargé vers l’endroit choisi. Présent seulement tant qu’il reste quelque chose ailleurs. |
 | Visuels et comptes | Effacer les médias téléchargés | | Supprime ce que le scraping a téléchargé (jamais tes propres visuels), pour un système ou pour tous. Maintiens <kbd>A</kbd> pour confirmer. |
 | Visuels et comptes | Comptes › | | Ouvre **Comptes** (plus bas). |
 
@@ -363,15 +365,15 @@ Ce qui se passe quand tu lances un jeu, et ce que fait Tandem entre deux jeux.
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
 | En jeu | Accès à l’appareil | | Comment Tandem peut voir et fermer les jeux lancés, faire des captures et régler les connexions : **Intégré** (AYN et Retroid), **Shizuku** ou désactivé. Voir [Reprendre et Shizuku](resume.md). |
-| En jeu | Fermer le jeu précédent | Activé | Lancer un autre jeu ferme d’abord celui qui tourne encore. Il faut Shizuku. |
-| En jeu | Demander avant de fermer <!-- row: Ask before closing a game --> | Activé | Avant de fermer ainsi un jeu lancé par Tandem, il te demande : le reprendre, ou le fermer et lancer le nouveau. Il faut Shizuku. |
+| En jeu | Fermer le jeu précédent | Activé | Lancer un autre jeu ferme d’abord celui qui tourne encore. Il faut l’accès à l’appareil. |
+| En jeu | Demander avant de fermer <!-- row: Ask before closing a game --> | Activé | Avant de fermer ainsi un jeu lancé par Tandem, il te demande : le reprendre, ou le fermer et lancer le nouveau. Il faut l’accès à l’appareil. |
 | En jeu | Mode immersion | Activé | Ne pas déranger pendant une partie, remis comme avant à ton retour. Il faut l’accès à Ne pas déranger ; <kbd>A</kbd> l’autorise. |
 | En jeu | Animation de lancement | Activé | Le visuel du jeu zoome pendant que son émulateur démarre. |
 | En jeu | Performances et veille › | | Ouvre **Performances et veille** (plus bas). |
 | En jeu | Panneau du moniteur › | | Ouvre **Panneau du moniteur** (plus bas) : quel panneau s’ouvre, avec quel bouton, et où. |
-| Entre deux jeux | Économiseur d’écran | Désactivé | Après 2, 5, 10, 15 ou 30 minutes sans toucher un bouton, tes jaquettes dérivent dans un ciel étoilé pendant que Pip fait la sieste, pour que rien ne marque l’écran. N’importe quel bouton ou un toucher le réveille, et cet appui ne fait rien d’autre. **Économiseur d’écran** dans les Réglages rapides (maintiens <kbd>Start</kbd>) le lance tout de suite. |
+| Entre deux jeux | Économiseur d’écran › | | Ouvre **Économiseur d’écran** (plus bas) : s’il y en a un, lequel et quand. |
 | Entre deux jeux | Choix de la semaine | Activé | La collection **Cette semaine** : des jeux choisis pour toi chaque semaine, chacun avec sa raison (voir [Cette semaine](library.md#this-week)). Calculé sur la console. |
-| Entre deux jeux | Idées à la fois | Une | Comment **À jouer** (<kbd>Select</kbd>) montre ses idées : une en grand, ou trois côte à côte. Aussi avec <kbd>Y</kbd> sur la page elle-même. |
+| Entre deux jeux | Disposition d’À jouer | Trois fenêtres | La disposition d’**À jouer** (<kbd>Select</kbd>). Ouvre **À ta façon** › **Outils**, avec aussi ses durées, ses raisons et ses idées. |
 | Entre deux jeux | Réinitialiser les suggestions | | Oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine. |
 | Entre deux jeux | Feuilleter les jeux récents <!-- row: Flip through recent games --> | Activé | L2 / R2 sur la carte Continuer font défiler tes derniers jeux. Désactivé : la carte ne montre que le dernier, et L2 / R2 ouvrent le bandeau Joués récemment et le panneau latéral, comme partout ailleurs sur l’accueil. |
 
@@ -386,14 +388,27 @@ Ce qui se passe quand tu lances un jeu, et ce que fait Tandem entre deux jeux.
 | S’ouvre sur <!-- row: Monitor screen --> | Écran du bas | L’écran où s’ouvre le panneau de Tandem : celui du bas, ou celui du haut par-dessus le jeu. |
 | Affiché d’abord en jeu <!-- row: Middle button opens --> | Acolyte | En jeu, ce que le bouton central (ou ton bouton du moniteur) affiche sur l’écran du bas : l’**Acolyte**, avec le Moniteur un cran plus loin, ou directement le **Moniteur**. Hors jeu, c’est toujours le Moniteur. Voir [Le bouton central](monitor.md#the-middle-button). |
 | Actif avec un autre accueil <!-- row: Also when Tandem isn't Home --> | Désactivé | Sur une AYN Thor : si le bouton central reste à Tandem quand une autre app est ton écran d’accueil. Désactivé, c’est le panneau d’AYN qui répond, comme si Tandem n’était pas installé ; il revient à Tandem dès que Tandem est l’écran d’accueil. |
-| Masquer le panneau d’AYN <!-- row: Switch off AYN's panel --> | Désactivé | Sur une AYN Thor, avec Shizuku : tant que Tandem est l’écran d’accueil et que son panneau a le bouton central, le panneau d’AYN est coupé et ne surgit jamais avec celui de Tandem. Il revient dès que tu désactives ceci, rends le bouton ou choisis un autre écran d’accueil. Android garde ce changement même sans Tandem : désactive-le avant de désinstaller Tandem ou d’effacer ses données. Voir [Le panneau d’AYN](monitor.md#ayns-panel). |
+| Masquer le panneau d’AYN <!-- row: Switch off AYN's panel --> | Désactivé | Sur une AYN Thor, avec l’accès propre à la console, ou Shizuku sur une console rootée : tant que Tandem est l’écran d’accueil et que son panneau a le bouton central, le panneau d’AYN est coupé et ne surgit jamais avec celui de Tandem. Il revient dès que tu désactives ceci, rends le bouton ou choisis un autre écran d’accueil. Android garde ce changement même sans Tandem : désactive-le avant de désinstaller Tandem ou d’effacer ses données. Voir [Le panneau d’AYN](monitor.md#ayns-panel). |
 | Rétablir le panneau d’AYN | (seulement si besoin) | Apparaît quand le panneau d’AYN est coupé alors qu’il ne devrait pas l’être (les anciennes versions de Tandem le coupaient chez tout le monde) : le rallume tout de suite. |
+
+**En jeu › Économiseur d’écran**
+
+| Paramètre | Par défaut | Ce que ça fait |
+| --- | --- | --- |
+| Économiseur d’écran | Désactivé | Quand personne n’appuie sur rien pendant un moment, tes écrans affichent un économiseur d’écran fait de tes propres jeux. Tandem garde l’écran allumé pour lui, sur batterie aussi, puis le laisse s’éteindre. Il ne vient jamais par-dessus un jeu ou une question, et à 15 % de batterie ou moins l’écran s’éteint directement. N’importe quel bouton ou un toucher le réveille, et cet appui ne fait rien d’autre. **Économiseur d’écran** dans les Réglages rapides (maintiens <kbd>Start</kbd>) le lance tout de suite. Pendant l’affichage, il consomme un peu plus de batterie que l’accueil au repos. |
+| Style <!-- row: Screensaver style --> | Jaquettes flottantes | **Jaquettes flottantes** autour de l’horloge pendant que Pip fait la sieste, **Grand visuel** d’un jeu après l’autre, **Lac aux lanternes** avec tes jaquettes en lanternes la nuit et sous des ballons le jour, le **Mur de jaquettes**, une simple **Horloge**, **Aléatoire** pour en voir un autre à chaque fois, ou un **Écran noir**. Les cartes bougent comme les vrais ; <kbd>A</kbd> sur l’une d’elles le lance aussitôt. Les jeux masqués n’apparaissent jamais. |
+| Démarre <!-- row: Screensaver starts --> | Après 2 min | Combien de temps sans appui avant qu’il vienne : 2, 5, 10, 15 ou 30 minutes. |
+| S’éteint <!-- row: Screensaver goes dark --> | Après 10 min | Combien de temps il dure avant que l’écran s’éteigne : 5, 10, 30 ou 60 minutes. |
+
+![Lac aux lanternes : des jaquettes de jeux flottent en lanternes au-dessus d’un lac la nuit, avec la lune, l’heure et la date.](../../../../site/assets/screenshots/guide/screensaver-lake.webp "Lac aux lanternes")
+
+L’économiseur d’écran d’Android peut aussi être celui de Tandem (dans les paramètres d’Android, en général sous Écran) : il montre le même style pendant la même durée. C’est Android qui décide quand celui-là démarre, sur beaucoup de consoles seulement pendant la charge.
 
 **En jeu › Performances et veille**
 
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
-| Mode performance, Mode du ventilateur, Fréquence d’actualisation <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Ne pas changer | Consoles AYN : les modes pendant n’importe quel jeu ; Ne pas changer n’y touche pas. Il faut Shizuku. Ailleurs, une seule ligne **Profils de performance** explique pourquoi ils manquent. Voir [Profils de performance](ayn-thor.md#performance-profiles). |
+| Mode performance, Mode du ventilateur, Fréquence d’actualisation <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Ne pas changer | Consoles AYN : les modes pendant n’importe quel jeu ; Ne pas changer n’y touche pas. Il faut l’accès à l’appareil. Ailleurs, une seule ligne **Profils de performance** explique pourquoi ils manquent. Voir [Profils de performance](ayn-thor.md#performance-profiles). |
 | Pause en veille <!-- row: Pause games in sleep --> | Activé | Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause pour que la console dorme vraiment. Il faut l’accès propre à la console, ou Shizuku lancé en root. Tant qu’un jeu est ouvert, Tandem peut garder pour cela une notification discrète. |
 | AynRamScript | — | Consulte le dernier rapport et choisis les applis à surveiller. Choisis Enregistrer la liste, puis lance ou relance le script toi-même. Le rapport peut dater un peu. Tandem ne modifie que la liste APPS de dropcache.conf. N’apparaît que si le dossier AYNRAMSCRIPT est dans Download, ou là où tu l’as choisi avant. |
 
@@ -411,10 +426,11 @@ Tandem lui-même : Bump, la confidentialité, tes données, l’écran d’accue
 | Plus | Guide | | Ce guide, sur la console (voir [Le Guide](handbook.md)). <kbd>Y</kbd> sur n’importe quelle ligne des Paramètres y ouvre cette ligne. |
 | Plus | Bump › | | Ouvre **Bump** (plus bas). |
 | Plus | Appli d’accueil <!-- row: Use Tandem as the Home screen --> | Désactivé | Demande à Android de faire de Tandem ton appli d’écran d’accueil. |
+| Plus | Refaire la configuration | | Reprend la première configuration, une question à la fois. Rien ne change tant que tu ne choisis pas de réponse. |
 | Plus | Pour les bidouilleurs › | | Ouvre **Pour les bidouilleurs** (plus bas). |
-| Plus | Rapport de bug <!-- row: Send a bug report --> | | Crée `tandem-report-<date>.zip` dans le stockage privé de Tandem (les trois derniers sont gardés) : `report.txt` (la version de Tandem, l’appareil, Android, les réglages qui changent le comportement, le nombre de jeux et l’émulateur de chaque système) et `logcat.txt` (les lignes de journal de Tandem lui-même). Expurgé d’abord : clés et identifiants de comptes, mots de passe, jetons, adresses e-mail et IP, noms des jeux masqués, clé et nom de fichier de chaque jeu, liens `file://` et `content://`, et tout nom de dossier ou de fichier dans un chemin, sauf ceux de Tandem et des systèmes. Aucune autre appli ne peut le lire ; **Partager…** ouvre le menu de partage d’Android, et rien n’est jamais envoyé tout seul. Voir [Signaler un bug](faq.md#reporting-a-bug). |
+| Plus | Rapport de bug <!-- row: Send a bug report --> | | Crée `tandem-report-<date>.zip` dans le stockage privé de Tandem (les trois derniers sont gardés) : `report.txt` (la version de Tandem, l’appareil, Android, les réglages qui changent le comportement, le nombre de jeux et l’émulateur de chaque système), `crashes.txt` (les derniers plantages de Tandem et comment Android dit qu’il s’est terminé : quand, pourquoi, combien de mémoire, à quel endroit du code), `sizes.txt` (à quelle taille les choses sont dessinées sur l’accueil) et `logcat.txt` (les lignes de journal de Tandem lui-même). Expurgé d’abord : clés et identifiants de comptes, mots de passe, jetons, adresses e-mail et IP, noms des jeux masqués, clé et nom de fichier de chaque jeu, liens `file://` et `content://`, et tout nom de dossier ou de fichier dans un chemin, sauf ceux de Tandem et des systèmes. Aucune autre appli ne peut le lire ; **Partager…** ouvre le menu de partage d’Android, et rien n’est jamais envoyé tout seul. Voir [Signaler un bug](faq.md#reporting-a-bug). |
 
-![Les cartes du Calendrier : grégorien, hégirien, chinois, et le grégorien avec l’un ou l’autre, toutes au même jour.](../../site/assets/screenshots/guide/settings-calendar.webp "Paramètres › Tandem › Calendrier")
+![Les cartes du Calendrier : grégorien, hégirien, chinois, et le grégorien avec l’un ou l’autre, toutes au même jour.](../../../../site/assets/screenshots/guide/settings-calendar.webp "Paramètres › Tandem › Calendrier")
 
 **Tandem › Bump**
 
@@ -435,7 +451,7 @@ Tandem lui-même : Bump, la confidentialité, tes données, l’écran d’accue
 | --- | --- | --- |
 | Mode privé | Désactivé | Les jeux masqués restent cachés jusqu’à ce que ton code PIN les fasse sortir, et Tandem reste hors ligne. Voir [Mode privé](privacy.md#private-mode). |
 | Afficher les jeux masqués | Désactivé | Les jeux, dossiers et systèmes masqués s’affichent, estompés. En mode privé, il faut ton code PIN. <kbd>Start</kbd> › **Masqués** liste tout ce qui est masqué, chacun avec Réafficher. |
-| Jeux masqués hors ligne <!-- row: Offline for hidden games --> | Désactivé | En mode privé, le mode Avion s’active pendant qu’un jeu masqué tourne : **Pendant la partie** (de nouveau en ligne quand tu reviens dans Tandem), **Jusqu’à la fermeture** (hors ligne jusqu’à ce que l’appli du jeu soit fermée), ou **Désactivé**. Il faut Shizuku. |
+| Jeux masqués hors ligne <!-- row: Offline for hidden games --> | Désactivé | En mode privé, le mode Avion s’active pendant qu’un jeu masqué tourne : **Pendant la partie** (de nouveau en ligne quand tu reviens dans Tandem), **Jusqu’à la fermeture** (hors ligne jusqu’à ce que l’appli du jeu soit fermée), ou **Désactivé**. Il faut l’accès à l’appareil. |
 | Code PIN du mode privé | | Change le code PIN de 4 à 6 chiffres. |
 
 **Tandem › Tes données**
@@ -477,8 +493,8 @@ Quelques réglages vivent sur l’écran qui les concerne, et la recherche des P
 
 Les réglages rapides regroupent les interrupteurs de l’appareil ; le panneau Start, les endroits où aller. Ouvre-les en maintenant <kbd>Start</kbd>, avec la pastille **◐ Réglages** de la barre du haut (quand elle est activée), <kbd>A</kbd> sur le widget Batterie, ou le haut du panneau latéral <kbd>R2</kbd>.
 
-- Curseurs **Luminosité** et **Volume** : <kbd>◀</kbd> / <kbd>▶</kbd> les règlent, <kbd>A</kbd> bascule la luminosité auto ou coupe le son. Changer la luminosité demande Shizuku, ou l’autorisation Android **Modifier les paramètres système** pour Tandem.
-- **Wi-Fi**, **Bluetooth** et **Mode Avion** : basculés sur place avec Shizuku, sinon ils ouvrent la page d’Android et le disent. Wi-Fi et Bluetooth indiquent à quoi ils sont connectés (le réseau, l’appareil, ou combien), et changent d’allure selon qu’ils sont activés, connectés ou désactivés. Maintiens <kbd>A</kbd> sur Wi-Fi ou Bluetooth pour la liste des réseaux ou appareils où te connecter (voir [Listes Wi-Fi et Bluetooth](controls.md#wi-fi-and-bluetooth-lists)).
+- Curseurs **Luminosité** et **Volume** : <kbd>◀</kbd> / <kbd>▶</kbd> les règlent, <kbd>A</kbd> bascule la luminosité auto ou coupe le son. Changer la luminosité demande l’accès à l’appareil, ou l’autorisation Android **Modifier les paramètres système** pour Tandem.
+- **Wi-Fi**, **Bluetooth** et **Mode Avion** : basculés sur place avec l’accès à l’appareil, sinon ils ouvrent la page d’Android et le disent. Wi-Fi et Bluetooth indiquent à quoi ils sont connectés (le réseau, l’appareil, ou combien), et changent d’allure selon qu’ils sont activés, connectés ou désactivés. Maintiens <kbd>A</kbd> sur Wi-Fi ou Bluetooth pour la liste des réseaux ou appareils où te connecter (voir [Listes Wi-Fi et Bluetooth](controls.md#wi-fi-and-bluetooth-lists)).
 - **Manette** (seulement là où le passage de manette peut marcher) et **Discord** (une fois connecté).
 - **Économiseur de batterie** : active Réduire les animations et le style d’animation Sobre, et coupe les aperçus vidéo, les visuels animés et la musique, d’un coup. Désactivé, il remet exactement ces cinq-là et rien d’autre.
 - **Mode privé**, **Économiseur d’écran** (met les écrans au repos tout de suite) et **Android** (les paramètres d’Android).

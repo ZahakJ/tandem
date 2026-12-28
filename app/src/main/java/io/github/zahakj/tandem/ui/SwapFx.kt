@@ -1,5 +1,12 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.ui.setup.Opening
+import io.github.zahakj.tandem.ui.setup.HomeTravel
+import io.github.zahakj.tandem.ui.setup.OpeningRest
+import io.github.zahakj.tandem.ui.setup.OpeningStage
+import io.github.zahakj.tandem.ui.setup.homeSlot
+import io.github.zahakj.tandem.ui.setup.SetupStage
+import io.github.zahakj.tandem.ui.setup.BesideSetup
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -10,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -27,6 +35,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -326,16 +335,23 @@ private fun smooth(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c *
 fun Modifier.swapArrive(
     slot: ScreenSlot, delayMs: Float, fromX: Float, fromY: Float, fromScale: Float = 1f, fadeMs: Float = 160f,
     damping: Float = 0.62f,
-): Modifier = graphicsLayer {
-    val t = SwapFx.clock(slot).floatValue
-    if (t >= SwapFx.IDLE / 2f || !SwapFx.custom(slot)) return@graphicsLayer
-    val ms = t - delayMs
-    val p = springAt(ms, damping)
-    translationX = fromX * (1f - p)
-    translationY = fromY * (1f - p)
-    val s = fromScale + (1f - fromScale) * p
-    scaleX = s; scaleY = s
-    fadeWhole((ms / fadeMs).coerceIn(0f, 1f))
+): Modifier = graphicsLayer(Arrival(slot, delayMs, fromX, fromY, fromScale, fadeMs, damping))
+
+/** The same for the same numbers: a layer made of a new function each time had everything with one composed again with its page. */
+internal data class Arrival(
+    val slot: ScreenSlot, val delayMs: Float, val fromX: Float, val fromY: Float, val fromScale: Float, val fadeMs: Float, val damping: Float,
+) : (androidx.compose.ui.graphics.GraphicsLayerScope) -> Unit {
+    override fun invoke(layer: androidx.compose.ui.graphics.GraphicsLayerScope) = with(layer) {
+        val t = SwapFx.clock(slot).floatValue
+        if (t >= SwapFx.IDLE / 2f || !SwapFx.custom(slot)) return@with
+        val ms = t - delayMs
+        val p = springAt(ms, damping)
+        translationX = fromX * (1f - p)
+        translationY = fromY * (1f - p)
+        val s = fromScale + (1f - fromScale) * p
+        scaleX = s; scaleY = s
+        fadeWhole((ms / fadeMs).coerceIn(0f, 1f))
+    }
 }
 
 /** The Spotlight's colour band or hero sweeping in diagonally, from the top right (bottom right on the bottom screen). */
@@ -372,7 +388,7 @@ private fun selectionTint(slot: ScreenSlot): Color = when (val s = if (slot == S
 fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
     val layer = rememberGraphicsLayer()
     DisposableEffect(slot, layer) {
-        val c: suspend () -> ImageBitmap = { layer.toImageBitmap() }
+        val c: suspend () -> ImageBitmap = { layer.picture() }
         SwapFx.capturers[slot] = c
         onDispose { if (SwapFx.capturers[slot] === c) SwapFx.capturers.remove(slot) }
     }
@@ -384,11 +400,14 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
     val density = LocalDensity.current.density
     CompositionLocalProvider(LocalScreenSlot provides slot) {
         Box(Modifier.fillMaxSize()) {
+            // A new Tandem's opening: until its light has settled, nothing under it is composed.
+            if (Opening.wall(slot)) {
             TandemTheme { Wallpaper(slot, selectionTint(slot), Modifier.recordWallpaper(slot)); OneRowGlow(slot) }
             androidx.compose.runtime.CompositionLocalProvider(LocalOnStage provides true) { Box(
                 Modifier.fillMaxSize()
                     // Content without its own choreography arrives whole, the way the chosen style moves (Look.swapStyle).
                     .graphicsLayer {
+                        if (ThemeFade.through) { alpha = ThemeFade.come(); return@graphicsLayer }
                         val t = SwapFx.clock(slot).floatValue
                         if (t >= SwapFx.IDLE / 2f || SwapFx.custom(slot)) return@graphicsLayer
                         val f = SwapFx.flow(slot)
@@ -418,16 +437,25 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
                         }
                     }
                     .drawWithContent {
+                        // Under a new Tandem's opening the home is composed in one frame and drawn in another.
+                        if (!Opening.paints(slot)) return@drawWithContent
                         layer.record { this@drawWithContent.drawContent() }
-                        drawLayer(layer)
+                        if (!HomeTravel.on || slot != homeSlot) drawLayer(layer)
+                        // Its tiles are travelling instead. A dot of it stays on: a page not drawn at all lets go of what it holds, and its picture would be empty.
+                        else clipRect(0f, 0f, 1f, 1f) { this@drawWithContent.drawLayer(layer) }
                     },
-            ) { content() } }
+            ) { BesideSetup(slot) { if (Opening.page(slot)) { content(); if (slot == ScreenSlot.Top) androidx.compose.runtime.SideEffect(Opening::homeComposed) } } } }
+            if (slot == homeSlot) HomeTravel.Overlay()
             // Adjusting a screen's picture takes both screens whole (ArtFraming.kt).
             ArtFramingStage(slot)
             // Above the arriving layer, so the splash fades on its own while the content comes in under it.
             StartSplash(slot)
             SwapOverlay(slot)
             ThemeFadeOverlay(slot)
+            }
+            if (Opening.asks(slot)) Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (Opening.veiled) 0f else 1f }) { SetupStage(slot) }
+            OpeningStage(slot)
+            if (slot == ScreenSlot.Top) OpeningRest()
         }
     }
 }
@@ -549,6 +577,13 @@ internal object ArtLoads {
     fun end() { if (open.decrementAndGet() < 0) open.set(0) }
     val idle: Boolean get() = open.get() <= 0
 
+    /** One picture's own count: once however often it starts over, and not at all once it has left ([rememberArtLoad]). */
+    class One {
+        private var on = false
+        fun begin() { if (!on) { on = true; ArtLoads.begin() } }
+        fun end() { if (on) { on = false; ArtLoads.end() } }
+    }
+
     /** Waits out the pictures' own fade when any were read since the last look; true when there were (look again). */
     suspend fun settle(): Boolean {
         if (!began) return false
@@ -556,6 +591,17 @@ internal object ArtLoads {
         kotlinx.coroutines.delay(FADE_MS)
         return true
     }
+}
+
+/**
+ * For a picture drawn here. One scrolled away while it was still being read never says that it is in: counted for good, it
+ * kept Tandem from ever being at rest, and the pictures gone from the screens from being let go (MemoryRest).
+ */
+@Composable
+internal fun rememberArtLoad(): ArtLoads.One {
+    val one = androidx.compose.runtime.remember { ArtLoads.One() }
+    androidx.compose.runtime.DisposableEffect(one) { onDispose { one.end() } }
+    return one
 }
 
 object ThemeFade {
@@ -569,6 +615,12 @@ object ThemeFade {
     internal fun wallKept(slot: ScreenSlot) { if (walls[slot.ordinal] != null) { walls[slot.ordinal] = null; version++ } }
     internal var version by mutableIntStateOf(0)
     internal val gone = androidx.compose.animation.core.Animatable(1f)
+    /** This fade is between two arrangements of one home: the old goes before the new comes, over the wallpaper they share, so nothing on it is seen twice. */
+    internal var through by mutableStateOf(false)
+        private set
+    internal fun come(): Float = ((gone.value - 0.4f) / 0.6f).coerceIn(0f, 1f)
+    internal fun left(): Float = if (through) (1f - gone.value / 0.5f).coerceIn(0f, 1f) else 1f - gone.value
+
     /** A fade is in flight: whatever changes under it meanwhile needs none of its own. */
     internal var busy = false
         private set
@@ -580,7 +632,7 @@ object ThemeFade {
      * the old picture (a video isn't: it plays on), so one drawn in the theme's colours never shows in the new ones
      * under the old tiles; the new one goes on at once under it (Wallpaper) and its picture is waited for with [art].
      */
-    suspend fun run(apply: () -> Unit, millis: Int, hold: Long = 0, art: Boolean = false): Boolean {
+    suspend fun run(apply: () -> Unit, millis: Int, hold: Long = 0, art: Boolean = false, through: Boolean = false): Boolean {
         if (busy || SwapFx.shots.any { it != null } || SwapFx.capturers.isEmpty()) return false
         val taken = ScreenSlot.entries.mapNotNull { slot ->
             val c = SwapFx.capturers[slot] ?: return@mapNotNull null
@@ -590,7 +642,7 @@ object ThemeFade {
         val behind = taken.map { (slot, _) ->
             val key = wallpaperKey(slot, look.wallTop, look.wallBottom, Themes.live)
             if (key.startsWith("file:") && isVideoKey(key)) null
-            else ActionMenu.wallpapers[slot]?.let { l -> withTimeoutOrNull(160) { runCatching { l.toImageBitmap() }.getOrNull() } }
+            else ActionMenu.wallpapers[slot]?.let { l -> withTimeoutOrNull(160) { runCatching { l.picture() }.getOrNull() } }
         }
         busy = true
         try {
@@ -600,6 +652,7 @@ object ThemeFade {
                 val step = StudioStep.of[slot.ordinal]
                 stood[slot.ordinal][0] = step.scale(); stood[slot.ordinal][1] = step.shift()
             }
+            this.through = through
             version++
             if (art) ArtLoads.watch()
             apply()
@@ -622,6 +675,7 @@ object ThemeFade {
         } finally {
             shots.fill(null)
             walls.fill(null)
+            this.through = false
             version++
             busy = false
         }
@@ -638,7 +692,7 @@ internal fun ThemeFadeOverlay(slot: ScreenSlot) {
     // One layer for both, so the old screen fades as one picture.
     val step = StudioStep.of[slot.ordinal]
     val stood = ThemeFade.stood[slot.ordinal]
-    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - ThemeFade.gone.value }) {
+    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = ThemeFade.left() }) {
         if (wall != null) drawImage(wall)
         // A home that is stepping back or coming forward under the fade (the Studio closing on a look put back): its
         // old picture moves with it, so the two stay one home.

@@ -90,7 +90,7 @@
     </plurals>
     <string name="system_mem_bulk_failed">تعذّر إغلاقها</string>
     <string name="system_mem_shizuku_button">فعّل الصلاحيات</string>
-    <string name="system_mem_only_tandem">بلا «صلاحيات الجهاز» لا يرى Tandem إلا نفسه. فعّلها لترى كل التطبيقات، حتى المفتوحة خارج Tandem، وتغلقها.</string>
+    <string name="system_mem_only_tandem">فعّل «صلاحيات الجهاز» لترى كل التطبيقات، حتى المفتوحة خارج Tandem، وتغلقها.</string>
     <string name="system_mem_breakdown">أين تذهب ذاكرتك</string>
     <string name="system_mem_part_apps">التطبيقات</string>
     <string name="system_mem_part_android">Android</string>

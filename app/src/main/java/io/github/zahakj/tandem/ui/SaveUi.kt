@@ -223,13 +223,8 @@ private fun SaveHead(title: String, sub: String?) {
 }
 
 @Composable
-private fun SaveChoice(id: String, target: String?, label: String, color: Color, value: String? = null, center: Boolean = false, onClick: () -> Unit) {
-    FocusCard(Modifier.fillMaxWidth().height(52.dp).takesFocus(SaveUi.ROUTE, id, id == target), glow = color, shape = RoundedCornerShape(16.dp), onClick = onClick) {
-        Row(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = if (center) TextAlign.Center else TextAlign.Start, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1)
-        }
-    }
+private fun SaveChoice(id: String, target: String?, label: String, color: Color, value: String? = null, onClick: () -> Unit) {
+    RowButton(Answer(label, value, quiet = true), Modifier.takesFocus(SaveUi.ROUTE, id, id == target), color, wide = true, onClick = onClick)
 }
 
 /** The small sheet: how the save stands, when it last travelled, and the two things to do. */
@@ -327,12 +322,12 @@ private fun SaveQuestion() {
                     SaveSide("other", target, Modifier.weight(1f), Tx.s(if (own) R.string.saves_q_own else R.string.saves_q_other), it, s.mine, Tx.s(R.string.saves_keep_other)) { SaveUi.choose(it.id) }
                 }
             }
-            if (bare) SaveChoice("look", target, Tx.s(R.string.saves_look_again), Palette.Sky, center = true) { SaveUi.desk.syncNow(g.key) }
+            if (bare) SaveChoice("look", target, Tx.s(R.string.saves_look_again), Palette.Sky) { SaveUi.desk.syncNow(g.key) }
             else Text(Tx.s(R.string.saves_q_kept), Modifier.fillMaxWidth().padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 2)
         }
         Spacer(Modifier.height(if (bare) 8.dp else 12.dp))
         Box(Modifier.align(Alignment.CenterHorizontally).then(if (bare) Modifier.fillMaxWidth() else Modifier.width(300.dp))) {
-            SaveChoice("later", target, Tx.s(R.string.saves_later), Palette.Lavender, center = true) { SaveUi.close() }
+            SaveChoice("later", target, Tx.s(R.string.saves_later), Palette.Lavender) { SaveUi.close() }
         }
     }
 }
@@ -371,9 +366,7 @@ internal fun SaveHoldPanel() {
                     Box(Modifier.fillMaxWidth(h.progress.coerceIn(0f, 1f)).height(6.dp).clip(CircleShape).background(Palette.Mint))
                 }
                 Spacer(Modifier.height(14.dp))
-                FocusCard(Modifier.fillMaxWidth().height(52.dp).takesFocus(HOLD_ROUTE, "play", target == "play"), glow = Palette.Mint, shape = RoundedCornerShape(16.dp), onClick = { h.answer(SaveHold.Answer.Play) }) {
-                    Text(Tx.s(R.string.saves_wait_play), Modifier.align(Alignment.Center), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                }
+                RowButton(Answer(Tx.s(R.string.saves_wait_play)), Modifier.takesFocus(HOLD_ROUTE, "play", target == "play"), wide = true) { h.answer(SaveHold.Answer.Play) }
                 Text(Tx.s(R.string.saves_wait_play_help), Modifier.fillMaxWidth().padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -402,7 +395,7 @@ private fun SaveTurnOn() {
         if (desk.setUp == null && desk.place == null) {
             Text(Tx.s(R.string.saves_on_need_folder), Modifier.fillMaxWidth().padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 2)
             Spacer(Modifier.height(12.dp))
-            SaveChoice("on", target, Tx.s(R.string.saves_close), Palette.Lavender, center = true) { SaveUi.close() }
+            SaveChoice("on", target, Tx.s(R.string.saves_close), Palette.Lavender) { SaveUi.close() }
             return@PanelSurface
         }
         desk.setUp?.let { c ->
@@ -436,7 +429,7 @@ private fun SaveTurnOn() {
         if (said != null) Text(Tx.s(said), Modifier.fillMaxWidth().padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = if (turned == TurnedOn.Existing) Palette.Text else Palette.Muted, textAlign = TextAlign.Center, maxLines = 2)
         Spacer(Modifier.height(12.dp))
         val label = when { SaveUi.asking -> R.string.saves_on_asking; turned == TurnedOn.Existing -> R.string.saves_on_join; turned != null -> R.string.shop_try_again; else -> R.string.saves_turn_on }
-        SaveChoice("on", target, Tx.s(label), Palette.Mint, center = true) { if (!SaveUi.asking) SaveUi.turnOn(join = turned == TurnedOn.Existing) }
+        SaveChoice("on", target, Tx.s(label), Palette.Mint) { if (!SaveUi.asking) SaveUi.turnOn(join = turned == TurnedOn.Existing) }
     }
 }
 

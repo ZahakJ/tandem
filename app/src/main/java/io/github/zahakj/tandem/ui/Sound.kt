@@ -577,6 +577,73 @@ object Music {
                 override fun onReceive(c: Context, i: android.content.Intent) { if (interactive()) wake() else sleep() }
             }, filter)
         }
+        // Whatever can make the music heard or unheard says so itself; nothing here asks every few seconds.
+        val volume = android.content.IntentFilter().apply { VOLUME_REPORTS.forEach(::addAction) }
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(ctx.applicationContext, object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, i: android.content.Intent) { if (visible) listen() }
+            }, volume, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+        }
+        runCatching {
+            audio()?.registerAudioDeviceCallback(object : android.media.AudioDeviceCallback() {
+                // The sound moves to it (or away) a moment after.
+                override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>?) = later()
+                override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>?) = later()
+                private fun later() { main.removeCallbacksAndMessages(ROUTE); main.postAtTime({ if (visible) listen() }, ROUTE, SystemClock.uptimeMillis() + 400) }
+            }, main)
+        }
+        runCatching {
+            ctx.contentResolver.registerContentObserver(android.provider.Settings.System.getUriFor(BOTTOM_VOLUME), false, object : android.database.ContentObserver(main) {
+                override fun onChange(self: Boolean) { if (visible) listen() }
+            })
+        }
+    }
+
+    private const val BOTTOM_VOLUME = io.github.zahakj.tandem.monitor.AynKeys.BOTTOM_VOLUME
+    private val ROUTE = Any()
+    /** Android's own words for a volume that changed, a mute, and sound that goes somewhere else (hidden from the SDK). */
+    private val VOLUME_REPORTS = listOf(io.github.zahakj.tandem.monitor.MonitorService.VOLUME_CHANGED, "android.media.STREAM_MUTE_CHANGED_ACTION", "android.media.STREAM_DEVICES_CHANGED_ACTION")
+
+    /** Nobody can hear the music ([io.github.zahakj.tandem.audio.Heard]): it rests where it is until somebody can. */
+    @Volatile private var unheard = false
+
+    private fun nobodyHears(): Boolean {
+        val am = audio() ?: return false
+        return runCatching {
+            io.github.zahakj.tandem.audio.Heard.nobody(
+                am.getStreamVolume(AudioManager.STREAM_MUSIC), am.isStreamMute(AudioManager.STREAM_MUSIC),
+                app?.let { android.provider.Settings.System.getInt(it.contentResolver, BOTTOM_VOLUME, 0) }, am.isVolumeFixed,
+                Store.settings.look.musicVolume,
+            )
+        }.getOrDefault(false)
+    }
+
+    private val KEY = Any()
+    private var lookedAt = 0L
+
+    /** A volume key went by (Android has it): the volume moves a moment later, and on while the key is held. */
+    fun volumeKey() {
+        if (!visible) return
+        main.removeCallbacksAndMessages(KEY)
+        main.postAtTime({ if (visible) listen() }, KEY, SystemClock.uptimeMillis() + 250)
+    }
+
+    /**
+     * Somebody is there: a button, a touch, or the focus back from the volume panel. A device that never says that its
+     * volume changed would keep the music at rest, so it is looked at again then. Costs nothing while music is heard.
+     */
+    fun somebodyThere() { if (unheard && visible && SystemClock.uptimeMillis() - lookedAt > 1_000L) listen() }
+
+    /** Looks whether the music can be heard, and has it rest or come back when that changed. */
+    private fun listen() {
+        lookedAt = SystemClock.uptimeMillis()
+        val now = nobodyHears()
+        if (now == unheard) return
+        unheard = now
+        SynthEngine.rest(now)
+        // A jingle is news of the moment: it doesn't wait for somebody to turn the sound up.
+        if (now) jingling = false
+        refresh()
     }
 
     private fun interactive(): Boolean = app?.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
@@ -671,7 +738,7 @@ object Music {
             if (!interactive()) { sleep(); return }
             main.postDelayed(this, HEAL_MS)
             val look = Store.settings.look
-            if (gameUp || jingling || playing) return
+            if (gameUp || jingling || playing || (unheard && player != null)) return
             if (yielded) {
                 if (audio()?.isMusicActive == true) return
                 yielded = false
@@ -700,17 +767,24 @@ object Music {
         silence()
     }
 
+    /** No music for now, whatever the settings say: a new Tandem's opening has a sound of its own. */
+    var hushed = false
+        set(value) { if (field != value) { field = value; refresh() } }
+
     /** Re-reads the settings: starts, stops, switches track or changes volume. */
     fun refresh() {
         val look = Store.settings.look
-        if (!look.music || !visible || asleep || yielded || gameUp) { stopAll(); holdWanted(); return }
+        if (!look.music || !visible || asleep || yielded || gameUp || hushed) { stopAll(); holdWanted(); return }
         if (!holdFocus(FocusHold.Gain.Music)) { stopAll(); return }
+        listen()
         val files = files()
         if (files.isNotEmpty()) {
             SynthEngine.stop()
             if (files != queueFrom) { stopFile(); queue.clear(); queueFrom = files }
             val p = player
-            if (p == null) next() else {
+            if (p == null) next() else if (unheard) {
+                if (p.isPlaying) fadeTo(0f) { player?.runCatching { pause() } }
+            } else {
                 if (!p.isPlaying) runCatching { p.start() }
                 fadeTo(1f)
             }
@@ -773,7 +847,7 @@ object Music {
             val now = SystemClock.uptimeMillis()
             val look = Store.settings.look
             val song = Tracks.jingle
-            if (jingling || now - lastJingle < 60_000 || !look.music || !visible || asleep || yielded || gameUp) return@post
+            if (jingling || now - lastJingle < 60_000 || !look.music || !visible || asleep || yielded || gameUp || unheard) return@post
             if (!SynthEngine.running || playsFiles) return@post
             val ctx = app ?: return@post
             lastJingle = now
@@ -821,7 +895,8 @@ object Music {
     fun dim(on: Boolean) { dim = if (on) 0.45f else 1f; applyVolume() }
 
     /** Peak levels of the soundtrack's instruments (0..1), for the visualizer; empty when nothing is playing. */
-    fun levels(): FloatArray? = SynthEngine.player?.meters?.takeIf { SynthEngine.running }
+    fun levels(): FloatArray? = SynthEngine.player?.meters?.takeIf { SynthEngine.running }?.let { if (SynthEngine.asleep) flat else it }
+    private val flat = FloatArray(1)
 
     val playing: Boolean get() = SynthEngine.running || player?.isPlaying == true
 
@@ -960,19 +1035,28 @@ object Music {
             player = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 setDataSource(file.path)
+                openFile = file
                 setOnCompletionListener { stopFile(); if (visible && !asleep && Store.settings.look.music) next() }
                 setOnErrorListener { _, _, _ -> main.post { stopFile(); if (visible && !asleep && Store.settings.look.music) next() }; true }
                 prepare()
                 setVolume(0f, 0f)
-                start()
+                if (!unheard) start()
             }
             fade = 0f
             now = NowPlaying("file", file.nameWithoutExtension, own = true)
-            fadeTo(1f)
+            // Opened while nobody can hear it, it waits at its start, silent, and swells in later.
+            if (!unheard) fadeTo(1f)
         }.onFailure { Log.w("Tandem", "Couldn't play ${io.github.zahakj.tandem.LogSafe.file(file)}", it); stopFile() }
     }
 
+    /** The file [player] has open. */
+    private var openFile: File? = null
+
+    /** A tune on a card that is leaving stops, so that Android needn't close Tandem to let the card go. */
+    fun cardLeaves() { main.post { if (openFile?.let { io.github.zahakj.tandem.data.CardLeaving.has(it) } == true) { stopFile(); queue.clear() } } }
+
     private fun stopFile() {
+        openFile = null
         main.removeCallbacksAndMessages(FADE)
         player?.runCatching { stop(); release() }
         player = null

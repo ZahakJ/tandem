@@ -2,9 +2,6 @@
 <resources>
     <string name="handbook_title">ガイドブック</string>
     <string name="handbook_blurb">Tandemのガイドを、まるごとここで</string>
-    <plurals name="handbook_pages">
-        <item quantity="other">%1$dページ</item>
-    </plurals>
     <string name="handbook_search">ガイドブックを検索</string>
     <string name="handbook_search_none">「%1$s」はまだ見つかりません。別の言葉で探してみて。</string>
     <plurals name="handbook_hits">

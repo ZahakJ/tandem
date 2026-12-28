@@ -255,4 +255,27 @@
     <string name="whatsnew_0160_quiet_title">休眠时安安静静</string>
     <string name="whatsnew_0160_quiet_body">掌机休眠时，音乐、时钟和视频都会停下。还有三首新曲：Cloud、Lamp 和 Shore。</string>
     <string name="whatsnew_0160_quiet_short">休眠与音乐</string>
+    <!-- 0.17 -->
+    <string name="whatsnew_0170_tagline">全新开始，由你做主</string>
+    <string name="whatsnew_0170_setup_title">全新的初次设置</string>
+    <string name="whatsnew_0170_setup_body">一点微光开启 Tandem，接着每次只问你一件事。</string>
+    <string name="whatsnew_0170_setup_short">初次设置</string>
+    <string name="whatsnew_0170_lower_title">自己做的下屏</string>
+    <string name="whatsnew_0170_lower_body">有两块屏幕时，可以自己拼出游戏下方的页面，也可以选一个现成的。</string>
+    <string name="whatsnew_0170_lower_short">下屏</string>
+    <string name="whatsnew_0170_emu_title">模拟器来自开发者</string>
+    <string name="whatsnew_0170_emu_body">大多数模拟器现在可以直接在 Tandem 里下载，都来自各自的开发者。</string>
+    <string name="whatsnew_0170_emu_short">模拟器</string>
+    <string name="whatsnew_0170_tools_title">四个工具，布局随你</string>
+    <string name="whatsnew_0170_tools_body">奖杯、日记、统计和接下来玩都有了新布局：按 Y，再选“更改布局”。</string>
+    <string name="whatsnew_0170_tools_short">工具布局</string>
+    <string name="whatsnew_0170_savers_title">五种屏保</string>
+    <string name="whatsnew_0170_savers_body">在 设置 › 游玩 里选一个，也可以一直关着。</string>
+    <string name="whatsnew_0170_savers_short">屏保</string>
+    <string name="whatsnew_0170_share_title">分享你的方案</string>
+    <string name="whatsnew_0170_share_body">有两块屏幕？把你的下屏存成一个文件发出去；收到的文件，使用前可以先看里面有什么。</string>
+    <string name="whatsnew_0170_share_short">分享</string>
+    <string name="whatsnew_0170_artplace_title">图片放哪儿，你来定</string>
+    <string name="whatsnew_0170_artplace_body">下载的图片可以放在 SD 卡、游戏旁边或任何文件夹里。</string>
+    <string name="whatsnew_0170_artplace_short">图片位置</string>
 </resources>

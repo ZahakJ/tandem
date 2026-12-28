@@ -69,7 +69,7 @@ private fun calendarRow(): SettingRow = choice(
 private fun CalendarLook(c: CalendarChoice) {
     val (first, second) = Dates.lines(SampleTime.date.time, DateKind.Date, c)
     Column(
-        Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ShrinkToFit(Modifier.fillMaxWidth()) {
             Text(first, style = MaterialTheme.typography.headlineSmall, color = Palette.Text, maxLines = 1, textAlign = TextAlign.Center)
