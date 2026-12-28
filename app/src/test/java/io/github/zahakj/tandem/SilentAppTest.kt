@@ -48,6 +48,9 @@ class SilentAppTest {
         pm.addOrUpdateProvider(ProviderInfo().apply { authority = DroidDeckContract.AUTHORITY; packageName = DroidDeckContract.PACKAGE; name = Provider::class.java.name; applicationInfo = ApplicationInfo().apply { packageName = DroidDeckContract.PACKAGE } })
         shadowOf(app).grantPermissions(DroidDeckContract.PERMISSION)
         Robolectric.setupContentProvider(Provider::class.java, DroidDeckContract.AUTHORITY)
+        // A test before this one in the same process: its folder is still the one written to.
+        AppLibraries::class.java.getDeclaredField("dir").apply { isAccessible = true }.set(AppLibraries, null)
+        AppLibraries.init(app)
         fun here() = java.io.File(app.filesDir, "app-games/games").listFiles().orEmpty().map { it.name }.sorted()
 
         assertTrue(AppLibraries.sync(app, emptyList(), force = true))

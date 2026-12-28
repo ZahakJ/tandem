@@ -57,6 +57,10 @@ class PlayTotalsTest {
     @Before fun start() {
         Lang.init(ctx); Lang.choose("en")
         Store.init(ctx); HomeStore.init(ctx); ExtrasStore.init(ctx)
+        // Games of tests before this one in the same process count as gone ones, whose time is kept.
+        (Store.meta.keys + HomeStore.sessions.map { it.k }).forEach { Store.remove(it); HomeStore.forgetGame(it) }
+        // One of them reads settings with "show hidden games" on, which stay in memory.
+        Store.updateSettings { it.copy(showHidden = false) }
         JournalData.clock = { today }; JournalData.weekStart = DayOfWeek.MONDAY
         Libraries.all = listOf(coral, owl, kite).groupBy { it.platform }.map { (p, g) -> PlatformLibrary(p, g, ArtIndex(listOf(p.id), true, emptyList())) }
         played(owl, at(21, 14), 40)

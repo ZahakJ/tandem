@@ -172,7 +172,9 @@ it, as Android would. In private mode the cards show only the app and the time.
   line of the error in `no_backup/crashes.txt` (`crashes-monitor.txt` for its Monitor), the last three each. That line can
   name a game, a file or an address; no other app can read it and no backup takes it. A bug report
   (`files/reports/`, the last three) is made only when you ask, holds those notes, why Android says Tandem ended,
-  its settings, how large things on the home are drawn, and its own log, and is redacted first (`Redactor`). Nothing is
+  its settings, how large things on the home are drawn with the last twenty things
+  that happened there (an app or a game opened, the rows changed; never which) and the seconds between them, and its own
+  log, and is redacted first (`Redactor`). Nothing is
   sent unless you share it.
 - Sizes on the home: when a widget, tile or dock icon is drawn at another size than it has, Tandem notes it in
   `no_backup/sizes.txt`: the date and time, its version, the device's maker and model, the sizes, what kind of widget it
