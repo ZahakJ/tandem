@@ -196,6 +196,8 @@
     <string name="apps_files_delete_file">سيُحذف %1$s من مساحة التخزين. ولا رجعة في ذلك.</string>
     <string name="apps_files_delete">حذف</string>
     <string name="apps_files_deleted">حُذف %1$s</string>
+    <string name="apps_files_deleted_part">حُذف جزء فقط من %1$s</string>
+    <string name="apps_files_not_deleted">تعذّر حذف %1$s</string>
     <string name="apps_files_open">فتح</string>
     <string name="apps_files_open_use">فتح · استخدم %1$s</string>
     <string name="apps_files_up">لأعلى</string>

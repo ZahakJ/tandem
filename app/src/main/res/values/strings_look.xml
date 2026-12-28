@@ -256,7 +256,9 @@
 
     <string name="look_controls_prompts">Button prompts</string>
     <string name="look_controls_prompts_help">Choose how buttons are drawn in hints.</string>
-    <string name="look_controls_hints">Button hints</string>
+    <string name="look_hints_at">Button hints</string>
+    <string name="look_hints_at_help">Shows what the buttons do on your home.</string>
+    <string name="look_controls_hints">Hint style</string>
     <string name="look_controls_hints_icons">Icons</string>
     <string name="look_controls_hints_words">Words</string>
     <string name="look_controls_swap_ab">Swap A and B</string>
@@ -594,7 +596,7 @@
     <string name="look_game_counts_smart">Smart folders</string>
     <string name="look_game_counts_all">All folders</string>
     <string name="look_zoom_hint">Zoom hint</string>
-    <string name="look_zoom_hint_help">Shows L1 and R1 above the icon grid.</string>
+    <string name="look_zoom_hint_help">Shows L1 and R1 for zooming the icon grid.</string>
     <string name="look_corner_buttons">X and Y buttons</string>
     <string name="look_corner_buttons_help">Shows X and Y beside the dock.</string>
     <string name="look_group_app_icons">App icons</string>

@@ -198,6 +198,8 @@ class DeckSweepShot {
                 Studio.tapKnob(r.en)
                 settle()
                 if (Studio.level != Studio.Level.Adjust) continue
+                // On the one that may stand in the dock: it is the last, off the edge otherwise.
+                if (r.en == BarPicker.ROW) { BarPicker.go("settings"); settle() }
                 see("$label › ${r.en}", lazy = true)
                 Studio.tapB()
                 settle()
@@ -255,10 +257,11 @@ class DeckSweepShot {
         report("share")
     }
 
-    /** The top bar's part alone, two of the bar's icons put away, every strip held, in English and Arabic. */
+    /** The top bar's part alone, two of the bar's icons put away and Settings in the dock, every strip held, in English and Arabic. */
     @Test fun topBar() {
         start()
         Store.updateSettings { it.copy(look = it.look.copy(barHidden = listOf("achievements", "gallery"))) }
+        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook", "tandem:settings")) }
         for (lang in listOf("en", "ar")) sweep("grid", lang, 1f, shots = true, held = true, only = Studio.Tab.Parts, part = "topbar")
         sheetOut("topbar")
         report("topbar")

@@ -117,6 +117,31 @@ class HandbookShot {
     /** The Handbook's own page, translated: Arabic reads from the right. */
     @Test fun translatedArabic() = top("ar", "translated") { HandbookUi.open(HbLink.Page("handbook", "")) }
 
+    /** A translated page comes with its English one, by which links name its headings: a jump is made as the page shows, with nothing left to load. */
+    @Test fun translatedJumpsAtOnce() {
+        setUp("ar")
+        val anchor = Handbook.page("settings", "en")!!.headings.last { it.level == 2 }.id
+        @Suppress("UNCHECKED_CAST")
+        val parsed = Handbook::class.java.getDeclaredField("parsed").apply { isAccessible = true }.get(Handbook) as MutableMap<String, *>
+        synchronized(parsed) { parsed.clear() }
+        HandbookUi.page = null
+        HandbookUi.open(HbLink.Page("settings", anchor))
+        rule.mainClock.autoAdvance = false
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) { TandemTheme { Box(Modifier.fillMaxSize()) { HandbookScreen() } } } }
+        var there = false
+        for (i in 0 until 600) {
+            rule.mainClock.advanceTimeByFrame()
+            if (HandbookUi.page?.slug == "settings") { there = synchronized(parsed) { "en/settings" in parsed }; break }
+            Thread.sleep(5)
+        }
+        org.junit.Assert.assertEquals("ar", HandbookUi.page?.lang)
+        org.junit.Assert.assertTrue("the English page is there with it", there)
+        repeat(20) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+        org.junit.Assert.assertNull("the jump is made", HandbookUi.pending)
+        org.junit.Assert.assertTrue("to its place", (HandbookUi.placeNow()?.item ?: 0) > 0)
+        shoot("handbook-jump-ar")
+    }
+
     /** Settings › Play & system › Updates: the Handbook's row, and Y Learn more beside every row. */
     private fun settings(tag: String) {
         setUp(tag)

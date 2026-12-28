@@ -433,7 +433,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
 
         val headerH = 46.dp
         // With one screen the buttons have the foot, under the rail and the panel ([HomeFoot]).
-        val foot = if (ScreenRoles.alone && !LayoutSwitch.open) OneFoot.room else 0.dp
+        val foot = if (ScreenRoles.alone && !LayoutSwitch.open && !HomeHints.off) OneFoot.room else 0.dp
         val low = if (foot > 0.dp) foot + 4.dp else 16.dp
         val viewH = h - headerH - maxOf(10.dp, foot)
         val railW = frame.railW.dp
@@ -1135,6 +1135,7 @@ private fun AppPanel(item: GridItem) {
 @Composable
 private fun PanelHints(game: Game?, item: GridItem?, expanded: Boolean, above: Dp) {
     if (ScreenRoles.alone) return
+    if (hintsHere()) HomeHints.SaysA()
     Spacer(Modifier.height(above))
     // Trying layouts, every one of these buttons means something else (the try-on pill says what).
     FlowRow(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SpotHints(game, item, expanded) }
@@ -1148,10 +1149,10 @@ private fun RowScope.SpotHints(game: Game?, item: GridItem?, expanded: Boolean) 
         if (item?.kind == TileKind.App) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
         return
     }
-    val running = RunningGames.list.any { it.game?.key == game.key }
-    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), Palette.Mint)
+    val running = runningOf(game)
+    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running != null) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), Palette.Mint)
     // A game still running: Y closes it (press twice), as everywhere on the home screen.
-    if (running) ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
+    if (running != null) CloseHint(running, Tx.s(R.string.home_running_hint_close))
     else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
     if (!game.meta.description.isNullOrBlank() && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
 }

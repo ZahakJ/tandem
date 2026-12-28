@@ -299,7 +299,7 @@
     <string name="home_dock_removed">ドックから外しました</string>
     <string name="home_dock_added">ドックに追加しました ★</string>
     <string name="home_app_wont_open">そのアプリは開けません</string>
-    <string name="home_dock_all_apps">すべてのアプリ</string>
+    <string name="home_dock_all_apps">アプリ</string>
 
     <string name="home_apps_title">すべてのアプリ</string>
     <string name="home_apps_hint_open">開く</string>

@@ -83,12 +83,17 @@ object FocusMemory {
     fun remember(route: String, item: String) {
         if (promised?.let { it.route == route && it.item != item } == true) promised = null
         keys[route] = item
+        if (route == Route.Home.key) onGridTile = item != HomeExtras.RESUME && item != "now" && !item.startsWith("recent:")
         if (item !in passing) steady[route] = item
     }
     fun get(route: String): String? = keys[route]
 
+    /** The home's last item is, on the icon grid, a tile: not the wide card, Now playing or the Recently played strip. */
+    var onGridTile by mutableStateOf(false)
+        private set
+
     /** Forget a popup's last item, so it opens on its first row again. */
-    fun forget(route: String) { keys.remove(route) }
+    fun forget(route: String) { keys.remove(route); if (route == Route.Home.key) onGridTile = false }
 
     /**
      * What each open popup's items recorded as they took focus (popup layer to route to item). A popup opened afresh
@@ -110,7 +115,7 @@ object FocusMemory {
         for ((route, item) in mine) if (keys[route] == item) { keys.remove(route); steady.remove(route) }
     }
 
-    private class Promise(val route: String, val item: String, val at: Long)
+    private class Promise(val route: String, val item: String, val at: Long, val here: () -> Boolean)
     private var promised: Promise? = null
 
     /**
@@ -118,10 +123,11 @@ object FocusMemory {
      * that scrolls another way now). When the item that had it goes in the meantime, Android gives the focus to the
      * first thing it finds, and that counted as the one you moved to: the dock, a tile of the page before. So until
      * [item] has it no other item on [route] takes it ([mayTake]), or something is pressed ([pressed]). One that has it
-     * needs none, unless it [goes] now and comes back.
+     * needs none, unless it [goes] now and comes back. It counts only while the page that made it is [here]: every home
+     * layout is the same route, and one put on in the grid's place got no highlight at all, for a tile that never came.
      */
-    fun promise(route: String, item: String, goes: Boolean = false, now: Long = android.os.SystemClock.uptimeMillis()) {
-        if (goes || holder(route) != item) promised = Promise(route, item, now)
+    fun promise(route: String, item: String, goes: Boolean = false, now: Long = android.os.SystemClock.uptimeMillis(), here: () -> Boolean = { true }) {
+        if (goes || holder(route) != item) promised = Promise(route, item, now, here)
     }
 
     /** A button or a finger: whatever it moves the highlight to is meant. */
@@ -129,7 +135,7 @@ object FocusMemory {
 
     /** [item] on [route] may take the focus: it isn't [promise]d to another one. */
     fun mayTake(route: String, item: String, now: Long = android.os.SystemClock.uptimeMillis()): Boolean =
-        promised?.let { it.route != route || it.item == item || now - it.at > PROMISE_MS } ?: true
+        promised?.let { it.route != route || it.item == item || now - it.at > PROMISE_MS || !it.here() } ?: true
 
     /** Something that never comes doesn't keep the highlight from the rest for longer than this. */
     const val PROMISE_MS = 3000L
@@ -337,6 +343,30 @@ object PageFocus {
         val all = synchronized(entries) { entries.values.filter { it.root === root && it.shown } }
         for (e in all.filter { it.route == route } + all.filter { it.route != route }) if (take(e.requester, done)) return true
         return false
+    }
+}
+
+/**
+ * Only one screen shows a highlight: the one with the library. The other window's content can't take the focus at all,
+ * so nothing lights up there, whoever gives it: Android (a new window's first card after a button press, the end of
+ * touching), a tap on a card, or a key the library had no use for. Taps work there as ever.
+ */
+object OneHighlight {
+    /** [content], a window's whole content, may have the highlight ([here]) or not; one it had goes. */
+    fun set(content: android.view.ViewGroup, here: Boolean) {
+        val want = if (here) android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS else android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        if (content.descendantFocusability != want) content.descendantFocusability = want
+        if (!here && content.hasFocus()) content.clearFocus()
+    }
+
+    /** The same from inside a window, as the library comes and goes. Before the content, which asks for the focus as it comes. */
+    @Composable
+    fun Rule(here: Boolean) {
+        val content = androidx.compose.ui.platform.LocalView.current.parent as? android.view.ViewGroup ?: return
+        DisposableEffect(content, here) {
+            set(content, here)
+            onDispose { }
+        }
     }
 }
 

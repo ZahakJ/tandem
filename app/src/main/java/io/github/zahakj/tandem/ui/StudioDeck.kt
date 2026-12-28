@@ -872,7 +872,7 @@ private fun HeldBar(row: SettingRow) {
                 val on = BarPicker.shown(id)
                 val ink by animateFloatAsState(if (on) 1f else 0.35f, Motion.fade(160), label = "bar-icon")
                 OptionCard(
-                    SystemBar.item(id)?.title.orEmpty(), null, focused = i == at, inUse = on, color = row.color, bleed = false,
+                    SystemBar.item(id)?.title.orEmpty(), if (BarPicker.docked(id)) Tx.s(R.string.studio_part_dock) else null, focused = i == at, inUse = on, color = row.color, bleed = false,
                     onTap = { Studio.tapBarIcon(id) },
                 ) { FitPicture { Box(Modifier.graphicsLayer { alpha = ink }.testTag(PictureFit.INK)) { BarButton(id, 52.dp) } } }
             }

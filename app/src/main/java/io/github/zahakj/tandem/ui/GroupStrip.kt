@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -80,7 +81,7 @@ fun GroupStrip(
                 val density = LocalDensity.current
                 val room = remember(groups, at, about, constraints.maxWidth, style, density) { with(density) {
                     val edge = 20.dp.roundToPx()
-                    val most = 120.dp.roundToPx()
+                    val most = ChipMost.roundToPx()
                     (about downTo 2).firstOrNull { n ->
                         val run = GroupPaging.window(groups.size, at, n)
                         run.sumOf { minOf(most, words.measure(groups[it].label, style, maxLines = 1).size.width + edge) } + (n - 1) * 6.dp.roundToPx() <= constraints.maxWidth
@@ -141,11 +142,14 @@ private fun Current(groups: List<StripGroup>, at: Int) {
     }
 }
 
+/** A name longer than this ends in "…". */
+private val ChipMost = 220.dp
+
 @Composable
 private fun Chip(g: StripGroup, on: Boolean, onPick: ((String) -> Unit)?) {
     val lit by animateFloatAsState(if (on) 1f else 0f, Motion.soft(), label = "strip-chip")
     Box(
-        Modifier.height(26.dp).widthIn(max = 120.dp)
+        Modifier.height(26.dp).widthIn(max = ChipMost)
             .graphicsLayer { val s = 1f + 0.06f * lit; scaleX = s; scaleY = s }
             .clip(ButtonShape)
             // A tab not chosen sits on the card colour over the art: nearly solid on a light theme, whose dark words on a
@@ -155,10 +159,9 @@ private fun Chip(g: StripGroup, on: Boolean, onPick: ((String) -> Unit)?) {
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // A long name is set a little smaller before it is ever cut (Adicionados recentemente).
-        FitText(
-            g.label, MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
-            color = if (on) badgeInk(g.color, Themes.live) else Palette.Text.copy(alpha = if (Themes.live.dark) 0.8f else 1f), minScale = 0.7f,
+        Text(
+            g.label, Modifier.testTag("strip-chip"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
+            color = if (on) badgeInk(g.color, Themes.live) else Palette.Text.copy(alpha = if (Themes.live.dark) 0.8f else 1f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
         )
     }
 }

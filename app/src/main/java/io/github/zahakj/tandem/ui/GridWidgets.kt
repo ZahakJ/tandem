@@ -319,7 +319,7 @@ internal fun GridWidgetCell(widget: Widget, span: GridSpan, tile: Dp, cell: Dp, 
     val h = cell * span.h + gap * (span.h - 1) - label
     // Being moved, it rises a little off the grid and glides from cell to cell.
     val raise = androidx.compose.animation.core.animateFloatAsState(if (moving) 1f else 0f, Motion.move(), label = "widget-raise")
-    if (seen != null) androidx.compose.runtime.SideEffect { seen.raised = { raise.value } }
+    if (seen != null) androidx.compose.runtime.remember(seen, raise) { seen.raised = { raise.value } }
     Box(
         Modifier.spill(tile, cell, w, h).then(drag).graphicsLayer {
             val r = raise.value

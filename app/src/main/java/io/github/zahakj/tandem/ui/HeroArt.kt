@@ -401,7 +401,7 @@ fun ArtWithInfo(game: Game, resumable: Boolean, info: @Composable ColumnScope.()
         HeroArt(game, Modifier.fillMaxSize().fadeMask(0.3f to 1f, 0.7f to 0.12f, 1f to 0f))
         if (resumable) Pill(Tx.s(R.string.home_hero_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip(MarkShape))
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().gameWords().padding(16.dp)
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().wordsAboveTheButtons().gameWords().padding(16.dp)
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) { info() }

@@ -172,16 +172,18 @@ it, as Android would. In private mode the cards show only the app and the time.
   line of the error in `no_backup/crashes.txt` (`crashes-monitor.txt` for its Monitor), the last three each. That line can
   name a game, a file or an address; no other app can read it and no backup takes it. A bug report
   (`files/reports/`, the last three) is made only when you ask, holds those notes, why Android says Tandem ended,
-  its settings, how large things on the home are drawn with the last twenty things
-  that happened there (an app or a game opened, the rows changed; never which) and the seconds between them, and its own
-  log, and is redacted first (`Redactor`). Nothing is
-  sent unless you share it.
+  its settings, how large things on the home are drawn with the last twenty things that happened there (an app or a game
+  opened, the rows changed; never which) and the seconds between them, what kind of thing had the highlight last, and its
+  own log, and is redacted first (`Redactor`). Nothing is sent unless you share it.
 - Sizes on the home: when a widget, tile or dock icon is drawn at another size than it has, Tandem notes it in
   `no_backup/sizes.txt`: the date and time, its version, the device's maker and model, the sizes, what kind of widget it
-  is, what its layers held, the home's settings that bear on it, and the last twenty things that happened to the home (an
-  app or a game opened, the rows changed) with the seconds between them. It never says which: no name of a game, an app,
-  a file, a theme or a person. The last ten notes are kept until newer ones take their place or Tandem is uninstalled.
-  No other app can read them and no backup takes them. They leave only in a bug report you share.
+  is, what kind of thing had the highlight last and how long ago, what its layers held, the size and density of the
+  window it was in, which display that is on, whether the window had the focus, its state and when that last changed,
+  whether Tandem built it anew and whether that put it right, the home's settings that bear on it, and the last twenty
+  things that happened to the home (an app or a game opened, the rows changed) with the seconds between them. It never
+  says which: no name of a game, an app, a file, a theme or a person. The last ten notes are kept until newer ones take
+  their place or Tandem is uninstalled. No other app can read them and no backup takes them. They leave only in a bug
+  report you share.
 - Game details: Tandem's private `library.json`.
 - This week (`data/WeekBoard.kt`, `WeekPicks.kt`): worked out on the device from the library's details, play history,
   statuses, HowLongToBeat times already scraped and achievements already cached; it makes no network call of its own,

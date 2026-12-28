@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.RunningGame
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
@@ -95,23 +98,46 @@ object RunningClose {
     private val confirm = PressTwice()
     /** Games whose Close hint is on screen now, counted (both screens can show one). */
     private val shown = mutableStateMapOf<String, Int>()
+    /** Those of them that stand in a page itself, not in the row beside it. */
+    private val placed = mutableStateMapOf<String, Int>()
+    /** Those in the home's corner strip ([HomeCornerHints]). */
+    private val cornered = mutableStateMapOf<String, Int>()
 
     /** True from the first press until the window for the second runs out. */
     fun armed(pkg: String): Boolean = confirm.armed == pkg
 
     fun press(ctx: android.content.Context, r: RunningGame) {
-        val prompt = if ((shown[r.pkg] ?: 0) > 0) null else Tx.s(R.string.home_resume_close_again, r.game?.title ?: r.appName)
+        val prompt = if (asksInHint(r.pkg)) null else Tx.s(R.string.home_resume_close_again, r.game?.title ?: r.appName)
         if (!confirm.press(r.pkg, prompt)) { if (prompt == null) Sounds.move(); return }
         closeRunning(ctx, r) { Nav.focusTick++ }
+    }
+
+    /**
+     * The running game that Y closes with [game] highlighted, asked by the key and by the hints alike: on the home with
+     * nothing open over it. A tile of the icon grid has its own menu on Y, running or not.
+     */
+    fun byY(game: Game?): RunningGame? = runningOf(game)?.takeIf {
+        Nav.route == Route.Home && FolderPopup.route == null && IconGrid.openFolder == null && !(IconGrid.enabled && FocusMemory.onGridTile)
     }
 
     /** Forgets a first press (a screenshot starting afresh). */
     internal fun cancel() = confirm.cancel()
 
-    internal fun showing(pkg: String, on: Boolean) {
-        val n = (shown[pkg] ?: 0) + if (on) 1 else -1
-        if (n > 0) shown[pkg] = n else shown.remove(pkg)
+    internal fun showing(pkg: String, on: Boolean, home: Boolean = true, corner: Boolean = false) {
+        for (m in listOfNotNull(shown, placed.takeIf { home }, cornered.takeIf { corner })) {
+            val n = (m[pkg] ?: 0) + if (on) 1 else -1
+            if (n > 0) m[pkg] = n else m.remove(pkg)
+        }
     }
+
+    /** The page has a Close for the game where the game is. */
+    internal fun onHome(pkg: String): Boolean = (placed[pkg] ?: 0) > 0
+
+    /** The home's corner strip has one. */
+    internal fun inCorner(pkg: String): Boolean = (cornered[pkg] ?: 0) > 0
+
+    /** The question has a hint to stand in: no toast asks it. */
+    internal fun asksInHint(pkg: String): Boolean = (shown[pkg] ?: 0) > 0
 
     /** The game being closed now: from the press until it has gone, so its card can answer at once: the emulator takes
      * half a second or more to go (FocusCard's going). */
@@ -177,14 +203,20 @@ internal fun Modifier.closingPill(armed: Boolean): Modifier {
 /**
  * Y Close game for [r], in a row of button hints. Pressed once it becomes the question itself, "Y Again to close", on
  * the peach of closing with the time left to answer in its outline ([closingPill]); left alone it turns back.
+ * It stands in one place: with the game on the home, else in the home's corner strip ([spare]), else in the details' row
+ * ([LocalHintsAway]). One that isn't drawn doesn't count as shown, so a toast asks then; nor does one on a card that
+ * isn't highlighted ([lit] false): that only says what Y would do there, and may be scrolled half away.
  */
 @Composable
-fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close)) {
-    DisposableEffect(r.pkg) {
-        RunningClose.showing(r.pkg, true)
-        onDispose { RunningClose.showing(r.pkg, false) }
+fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close), spare: Boolean = false, lit: Boolean = true) {
+    val row = "Y" in LocalHintsAway.current
+    if (LocalHintSink.current?.quiet == true || row && HomeHints.off || (row || spare) && RunningClose.onHome(r.pkg) || row && RunningClose.inCorner(r.pkg)) return
+    if (!lit) return CloseHintPill(armed = false, label)
+    DisposableEffect(r.pkg, row, spare) {
+        RunningClose.showing(r.pkg, true, home = !row && !spare, corner = spare)
+        onDispose { RunningClose.showing(r.pkg, false, home = !row && !spare, corner = spare) }
     }
-    CloseHintPill(RunningClose.armed(r.pkg), label)
+    CompositionLocalProvider(LocalHintsAway provides emptySet()) { CloseHintPill(RunningClose.armed(r.pkg), label) }
 }
 
 /** [CloseHint]'s look. */
@@ -194,7 +226,8 @@ internal fun CloseHintPill(armed: Boolean, label: String) {
     Box(
         // The same height armed or not, and its width eases to the longer words, so nothing around it jumps when it asks.
         // It stays in a row that gives way (FitHints): Y asks here, and nowhere else while this is up.
-        Modifier.layoutId(HintPart.Stays).closingPill(armed).animateContentSize(Motion.timed(200)).padding(horizontal = 10.dp, vertical = 6.dp),
+        // A row too low for it keeps its height, and the pill stands over its edges rather than squash the badge.
+        Modifier.layoutId(HintPart.Stays).wrapContentHeight(unbounded = true).closingPill(armed).animateContentSize(Motion.timed(200)).padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         ButtonHint("Y", if (armed) Tx.s(R.string.home_live_close_armed) else label, Palette.Peach)
     }

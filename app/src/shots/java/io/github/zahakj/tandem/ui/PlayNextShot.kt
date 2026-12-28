@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -218,6 +219,33 @@ class PlayNextShot {
         key(before); repeat(4) { rule.mainClock.advanceTimeByFrame() }; key(next); repeat(3) { rule.mainClock.advanceTimeByFrame() }; rule.waitForIdle()
         val b = SettingsClarityShot.picture(rule.activity)
         assertTrue(apart(art(b, from), closing) < 6)
+        ui { PlayNextUi.close() }; settle()
+    }
+
+    /** What the rows on the other screen say, from the top. */
+    private fun rowsSaid(): List<String> = (0 until PlayNextUi.rows.size).map { i ->
+        rule.onAllNodes(androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("playnext-row-$i")), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text).orEmpty() }.joinToString(" ") { it.text }
+    }
+
+    /** The press's frame has only the windows to do: the ideas under them change right after it, a row a frame, never a mixed one. */
+    @Test fun theIdeasFollowTheWindow() {
+        open("en")
+        ui { PlayNextUi.show() }; settle(2500)
+        val old = rowsSaid()
+        rule.runOnUiThread { PlayNextUi.onKey(next, true, 0); PlayNextUi.onKey(next, false, 0) }
+        val seen = (0 until 10).map { rule.mainClock.advanceTimeByFrame(); rowsSaid() }
+        settle(2500)
+        val new = rowsSaid()
+        assertTrue("other ideas for another length: $old", old != new && old.any { it.isNotEmpty() })
+        assertEquals("not in the frame of the press", old, seen[0])
+        for (n in 1..3) { val (a, b) = seen[n - 1] to seen[n]; assertTrue("frame $n does more than a row: $a, $b", b.indices.count { b[it] != a.getOrNull(it) } <= 1 || b.size != a.size) }
+        assertTrue("a mixed row: $seen", seen.all { f -> f.indices.all { f[it] == old.getOrNull(it) || f[it] == new.getOrNull(it) } })
+        assertEquals("there within eight frames", new, seen[7])
+        // Going down into them at once, they are the new ones already.
+        rule.runOnUiThread { PlayNextUi.onKey(before, true, 0); PlayNextUi.onKey(before, false, 0); PlayNextUi.onKey(down, true, 0); PlayNextUi.onKey(down, false, 0) }
+        rule.mainClock.advanceTimeByFrame(); rule.mainClock.advanceTimeByFrame()
+        assertEquals(old, rowsSaid())
         ui { PlayNextUi.close() }; settle()
     }
 

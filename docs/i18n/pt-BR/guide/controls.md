@@ -41,7 +41,7 @@ Em todos os layouts do início os botões de ombro fazem o próximo movimento ma
 | Destaque | O grupo anterior ou o próximo, a partir do começo | Como nas Prateleiras | Dos dois lados do nome do grupo, acima do trilho |
 | Palco | Desliza para a página anterior ou a próxima | Na linha: a letra anterior ou a próxima | A faixa de nomes curtos no alto |
 | Prism | Categoria anterior ou seguinte, ou sistema ao navegar pelos jogos | Como nas Prateleiras | A fileira horizontal de ícones |
-| Grade de ícones | Ícones maiores ou menores (a grade é você quem arruma, então não há grupos para paginar) | <kbd>L2</kbd> a faixa Jogados recentemente; no cartão Continuar, o jogo anterior ou o próximo | <kbd>L1</kbd> e <kbd>R1</kbd> em volta de uma lupa (ou **Zoom**) no canto superior |
+| Grade de ícones | Ícones maiores ou menores (a grade é você quem arruma, então não há grupos para paginar) | <kbd>L2</kbd> a faixa Jogados recentemente; no cartão Continuar, o jogo anterior ou o próximo | <kbd>L1</kbd> e <kbd>R1</kbd> em volta de uma lupa (ou **Zoom**) na tela de baixo (ou onde a **Dica de zoom** os colocar) |
 
 Nas Prateleiras, na Órbita e na grade de ícones, a pílula de botões da outra tela também nomeia os botões de ombro (**L1 R1 Linhas**, **Grupos**, **Zoom**). Os outros layouts já os mostram na tela superior (as abas, os rolos, a ordem, a faixa), então não os repetem embaixo.
 
@@ -70,9 +70,11 @@ Gatilhos analógicos que só informam o quanto foram puxados (sem eventos de bot
 
 ### Dicas de botões
 
-As dicas de botões moram na tela de baixo, numa pílula suave no canto: seja o que for que esteja em cima, a tela de baixo conta o que cada botão faz ali. Tocar numa dica é o mesmo que apertar o botão dela. A grade de ícones guarda algumas lá em cima, onde fazem falta: o zoom no canto enquanto você navega, e <kbd>X</kbd> e <kbd>Y</kbd> como botõezinhos redondos dos dois lados do dock.
+O início diz o que os botões fazem na tela que está na sua frente: <kbd>X</kbd> e <kbd>Y</kbd> dos dois lados do dock na grade de ícones, e a fileira inteira embaixo do título no Carrossel, no Palco e no Destaque. Os outros layouts deixam isso para a tela de baixo, que completa o que não aparece em cima. Abra uma página, um menu ou uma ferramenta e as dicas ficam na tela de baixo. Tocar numa dica é o mesmo que apertar o botão dela.
 
-**Configurações › Controles › Dicas de botões** escolhe como elas aparecem:
+**Configurações › Controles › Dicas de botões** põe as dicas do início na **Tela superior**, na **Tela inferior** ou em **Desativado**, em todos os layouts. **Dica de zoom** faz o mesmo com <kbd>L1</kbd> e <kbd>R1</kbd> na grade de ícones; eles começam na tela de baixo. Com uma tela só, as duas ficam em **Visíveis** ou **Desativado**. Os botões funcionam de qualquer jeito.
+
+**Configurações › Controles › Estilo das dicas** escolhe como elas aparecem:
 
 - **Ícones** (o padrão): um desenhinho do lado do botão. A lupa é buscar, duas setas (uma pra cima, outra pra baixo) trocam as telas, três tracinhos abrem um menu e uma lupa com um mais dá zoom. Uma dica cujo sentido muda (a próxima exibição, Retomar) fica com as palavras.
 - **Palavras**: cada dica escrita por extenso; o desenhinho só aparece onde a palavra não cabe.
@@ -365,7 +367,7 @@ Então um toque vai para a tela inicial do Android a partir de qualquer app (o i
 
 Muitos controles no modo X-input enviam o botão Home como `KEYCODE_BUTTON_MODE`, e não como Home, então o Android o ignora fora do Tandem.
 
-- É um serviço de acessibilidade só para poder ver esse único botão. Ele não lê a tela e só retém o botão Home de controles externos (Bluetooth ou USB); todo o resto, inclusive os controles embutidos do Thor, passa direto.
+- É um serviço de acessibilidade só para poder ver esse único botão. Ele não lê a tela e só retém o botão Home de controles externos (Bluetooth ou USB); todo o resto, inclusive os controles embutidos do portátil, passa direto.
 - Emuladores que mapeiam o botão guia por conta própria (para abrir o próprio menu, por exemplo) não vão vê-lo enquanto isto estiver ativado. Desative nas configurações de Acessibilidade se preferir que vejam.
 - No Thor, ele também nota os botões de volume, para o volume da tela de baixo acompanhar o de cima. Os botões continuam chegando ao Android.
 

@@ -103,6 +103,9 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val barButtons: String by field { look().barButtons }
     val barHidden: List<String> by field { look().barHidden }
     val zoomHint: Boolean by field { look().zoomHint }
+    val zoomHintAt: String? by field { look().zoomHintAt }
+    val hintsAt: String? by field { look().hintsAt }
+    val cornerHints: Boolean by field { look().cornerHints }
     val gameCounts: String by field { look().gameCounts }
     val cornerButtons: Boolean by field { look().cornerButtons }
     val dockStyle: String by field { look().dockStyle }

@@ -283,6 +283,35 @@ class ColourPickerShot {
     @Test fun tileColour() = tile("en")
     @Test fun tileColourArabic() = tile("ar")
 
+    /** B on Design, Color: until it is gone its title and its lit tab are Color's (frame by frame: colour/closing-<lang>-<n>.png). */
+    private fun closing(lang: String) {
+        start(lang)
+        val games = Libraries.all.orEmpty().flatMap { it.games }.take(4)
+        IconGridStore.update { c -> c.copy(folders = c.folders + HomeFolder("mine", if (lang == "ar") "ألعابي" else "Mine", games.map { "game:${it.key}" })) }
+        rule.runOnUiThread { FolderDesign.open(GridTree.folderKey("mine"), FolderDesign.Page.Colour) }
+        settle(2500)
+        fun said(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(t), useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val title = Tx.s(R.string.grid_design_page, FolderDesign.Page.Colour.label)
+        val rows = Tx.s(R.string.grid_design_title_main)
+        assertEquals("open on Color", 1 to 0, said(title) to said(rows))
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        assertNull("B closes it", FolderDesign.key)
+        Snapshot.sendApplyNotifications()
+        val seen = ArrayList<Pair<Int, Int>>()
+        for (i in 0 until 24) {
+            rule.mainClock.advanceTimeByFrame()
+            seen += said(title) to said(rows)
+            if (i < 12) picture("closing-$lang-${"%02d".format(i)}")
+        }
+        assertTrue("it fades out over several frames: $seen", seen.count { it.first == 1 } >= 3)
+        assertTrue("never the rows' title: $seen", seen.all { it.second == 0 })
+        settle()
+        assertEquals("gone", 0, said(title))
+    }
+
+    @Test fun closingKeepsItsTitle() = closing("en")
+    @Test fun closingKeepsItsTitleArabic() = closing("ar")
+
     /** GIF icons: on no page and no part without a tile that wears a GIF, found by search with how to get one; there with one. */
     @Test fun gifIconsOnlyWithAGifTile() {
         start("en")

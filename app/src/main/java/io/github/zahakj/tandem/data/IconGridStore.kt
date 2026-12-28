@@ -78,6 +78,8 @@ data class IconGridConfig(
     val version: Int = 0,
     /** Systems the user turned back into a plain list (Show as a plain list); every other opens like a folder. */
     val plainSystems: List<String> = emptyList(),
+    /** 1: the twins an import left of Tandem's own tiles are gone ([BarTiles.withoutTwins]). */
+    val own: Int = 0,
 )
 
 /** A widget's size on the icon grid: [w] columns by [h] rows. */

@@ -299,7 +299,7 @@
     <string name="home_dock_removed">Quitado del dock</string>
     <string name="home_dock_added">Agregado al dock ★</string>
     <string name="home_app_wont_open">Esa app no abre</string>
-    <string name="home_dock_all_apps">Todas las apps</string>
+    <string name="home_dock_all_apps">Apps</string>
     <string name="home_apps_title">Todas las apps</string>
     <string name="home_apps_hint_open">Abrir</string>
     <string name="home_apps_hint_options">Opciones</string>

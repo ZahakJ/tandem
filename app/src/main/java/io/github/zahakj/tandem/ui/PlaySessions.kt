@@ -234,7 +234,7 @@ private fun SessionMenu() {
                 }
             }
             HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                ChooseHint()
                 ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
             }
         }

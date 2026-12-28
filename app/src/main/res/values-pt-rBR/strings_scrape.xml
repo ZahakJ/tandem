@@ -58,7 +58,7 @@
     <string name="scrape_background_bottom">Buscando em segundo plano: o progresso está na tela inferior</string>
     <string name="scrape_scope_all">Todos os sistemas</string>
     <string name="scrape_scope_one">Um jogo</string>
-    <string name="scrape_tile_hero">Arte principal</string>
+    <string name="scrape_tile_hero">Banner</string>
     <string name="scrape_tile_gameplay">Jogo</string>
     <string name="scrape_tile_video">Vídeo</string>
     <string name="scrape_tile_physical">Caixa física</string>
@@ -66,10 +66,11 @@
     <string name="scrape_tile_hero_detail">Arte larga para a tela inferior</string>
     <string name="scrape_tile_hero_detail_one">Arte larga atrás de um jogo</string>
     <string name="scrape_tile_logo_detail">O nome, sobre o banner</string>
-    <string name="scrape_tile_title_detail">A tela de título do jogo</string>
+    <string name="scrape_tile_title">Título</string>
+    <string name="scrape_tile_title_detail">Na abertura</string>
     <string name="scrape_tile_gameplay_detail">Um momento do jogo</string>
-    <string name="scrape_tile_video_detail">Um clipe curto, 3 MB por jogo</string>
-    <string name="scrape_tile_physical_detail">Caixa e lombada, para a Estante</string>
+    <string name="scrape_tile_video_detail">3 MB por jogo</string>
+    <string name="scrape_tile_physical_detail">Caixa e lombada</string>
     <string name="scrape_tile_video_size">~%1$s no total</string>
     <string name="scrape_tile_always">Sempre buscado</string>
     <string name="scrape_tile_always_toast">Sempre buscado: todo layout usa isso</string>

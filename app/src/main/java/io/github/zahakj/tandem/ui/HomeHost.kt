@@ -298,7 +298,7 @@ fun PanelSurface(modifier: Modifier = Modifier, buttons: (@Composable RowScope.(
 /** The buttons of a popup that asks something: its rows are chosen with A, and B goes back. */
 @Composable
 internal fun RowScope.AskHints() {
-    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    ChooseHint()
     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 

@@ -41,7 +41,7 @@ On every home layout the shoulders make the next bigger move than the D-pad. Whe
 | Spotlight | The group before or after, from its top | As on Shelves | Either side of the group's name over the rail |
 | Stage | Slide to the page before or after | On the row: the letter before or after | The strip of short names along the top |
 | Prism | The previous or next category, or system while browsing games | As on Shelves | The horizontal row of icons |
-| Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | <kbd>L1</kbd> and <kbd>R1</kbd> round a magnifier (or **Zoom**) in the top corner |
+| Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | <kbd>L1</kbd> and <kbd>R1</kbd> round a magnifier (or **Zoom**) on the bottom screen (or where **Zoom hint** puts them) |
 
 On Shelves, Orbit and the icon grid the other screen's button pill names the shoulders too (**L1 R1 Rows**, **Groups**, **Zoom**). The other layouts show them on the top screen already (the tabs, the reels, the order, the strip), so they don't repeat them below.
 
@@ -70,9 +70,11 @@ Analog triggers that only report how far they are pulled (no button events) pres
 
 ### Button hints
 
-Button hints live on the bottom screen, in a soft pill in its corner: whatever is on top, the screen below says what each button does there. A tap on a hint presses its button. The icon grid keeps a few on top, where you need them: the zoom in its corner while you browse, and <kbd>X</kbd> and <kbd>Y</kbd> as small round buttons either side of the dock.
+Your home says what its buttons do on the screen in front of you: <kbd>X</kbd> and <kbd>Y</kbd> either side of the icon grid's dock, the whole row under the title on Carousel, Stage and Spotlight. The other layouts leave it to the bottom screen, which adds whatever isn't said above. Open a page, a menu or a tool and its hints are on the bottom screen. A tap on a hint presses its button.
 
-**Settings › Controls › Button hints** picks how they read:
+**Settings › Controls › Button hints** puts your home's hints on the **Top screen**, on the **Bottom screen** or **Off**, on every layout. **Zoom hint** does the same for <kbd>L1</kbd> and <kbd>R1</kbd> on the icon grid; they start on the bottom screen. With one screen both are **Shown** or **Off**. The buttons work either way.
+
+**Settings › Controls › Hint style** picks how they read:
 
 - **Icons** (the default): a small picture beside the button. A magnifier is search, two arrows (one up, one down) swap the screens, three lines open a menu, and a magnifier with a plus zooms. A hint whose meaning changes (the next view, Resume) keeps its words.
 - **Words**: every hint spelled out; a small picture steps in only where a row has no room for the word.
@@ -365,7 +367,7 @@ Then a tap goes to Android's Home screen from any app (Tandem's home screen, whe
 
 Many controllers in X-input mode send their Home button as `KEYCODE_BUTTON_MODE`, not as Home, so Android ignores it outside Tandem.
 
-- It is an accessibility service only so it can see that one button. It does not read the screen, and it only keeps the Home button of external (Bluetooth or USB) controllers; everything else, including the Thor's built-in controls, passes straight through.
+- It is an accessibility service only so it can see that one button. It does not read the screen, and it only keeps the Home button of external (Bluetooth or USB) controllers; everything else, including the handheld's own controls, passes straight through.
 - Emulators that map the guide button themselves (to open their own menu, say) won't see it while this is on. Turn it off in Accessibility settings if you'd rather they did.
 - On the Thor it also notices the volume keys, so the bottom screen's volume follows the top's. The keys still go to Android.
 

@@ -673,7 +673,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
             else -> { a.onClick(); Sounds.select() }
         }
     }
-    val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…"))) { a.onClick() } else null
+    val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…")), a.label.removeSuffix("…")) { a.onClick() } else null
     val color = a.color
     val tall = LocalLiftRow.current
     Row(
@@ -742,7 +742,7 @@ internal fun RowScope.LiftFace(a: MenuAction, focused: Boolean, tall: androidx.c
     LabelFirst(Modifier.weight(1f), label = { Column(Modifier.padding(vertical = if (two) 4.dp else 0.dp)) {
         ShrinkText(a.label, if (two) MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp) else MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = if (oneNarrow && a.sub == null) 2 else 1, minScale = if (oneNarrow && a.sub == null) 0.8f else 0.72f)
         // Two lines for the line under it: beside a value ("Peanuts Native") one line left it as "Plays the ve…".
-        if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth(), maxLines = if (tall < LiftRowHeight) 1 else 2, minScale = 0.66f, color = Palette.Muted)
+        if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth().testTag("row-sub"), maxLines = if (tall < LiftRowHeight) 1 else 2, minScale = 0.66f, color = Palette.Muted)
     } }, value = if (a.preview != null) ({ a.preview.invoke(RowPictureHeight) })
         else if (a.value != null && oneNarrow && " · " in a.value) ({ HalvesChip(a.value, color, 96.dp) })
         else if (a.value != null) ({ ValueChip(a.value, color, cycles = a.step != null && a.choices == null, maxWidth = 96.dp) }) else null, gives = a.preview == null && a.sub == null)

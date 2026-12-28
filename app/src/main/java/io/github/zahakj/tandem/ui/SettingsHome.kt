@@ -73,9 +73,10 @@ fun SettingsScreen() {
             Modifier.weight(SettingsGrid.List).fillMaxHeight().padding(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.PanelBottom),
         ) {
             val col = (maxWidth - gap * 2) / 3
+            val tight = narrow || col < NarrowTile
             val rowH = (maxHeight - gap * (rows.size - 1)) / rows.size
             // Every name in one size, the size the set fits in.
-            val nameStyle = tileNameStyle(cats.map { it.title } + Tx.s(R.string.settings_hint_search) + Tx.s(R.string.studio_title), col - if (narrow) NarrowTileInset else TileNameInset)
+            val nameStyle = tileNameStyle(cats.map { it.title } + Tx.s(R.string.settings_hint_search) + Tx.s(R.string.studio_title), col - if (tight) NarrowTileInset else TileNameInset)
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 rows.forEach { row ->
                     Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -87,12 +88,14 @@ fun SettingsScreen() {
                                     Tx.s(R.string.studio_title), nameStyle, Glyph.Sparkle, tileMod.takesFocus(routeKey, STUDIO_KEY, target == STUDIO_KEY), shape,
                                     onFocus = { onFocus(STUDIO_KEY, Tx.s(R.string.studio_title), studioSummary(), Tx.s(R.string.studio_blurb), Tx.s(R.string.settings_a_open)) },
                                     onClick = { Studio.show() },
+                                    narrow = tight,
                                 ) { SettingsTileHint(STUDIO_KEY) }
                             } else if (id == SEARCH_KEY) {
                                 SettingsHomeTile(
                                     Tx.s(R.string.settings_hint_search), nameStyle, Glyph.Search, tileMod.takesFocus(routeKey, SEARCH_KEY, target == SEARCH_KEY), shape,
                                     onFocus = { onFocus(SEARCH_KEY, Tx.s(R.string.settings_home_search), "", Tx.s(R.string.settings_home_search_help), Tx.s(R.string.settings_hint_search)) },
                                     onClick = { SettingsSearch.show() },
+                                    narrow = tight,
                                 ) { SettingsTileHint(SEARCH_KEY) }
                             } else {
                                 val c = cats.first { it.id == id }
@@ -101,6 +104,7 @@ fun SettingsScreen() {
                                     c.title, nameStyle, c.icon, tileMod.takesFocus(routeKey, key, key == target), shape,
                                     onFocus = { onFocus(key, c.title, c.summary, c.blurb, Tx.s(R.string.settings_a_open)) },
                                     onClick = { Nav.go(c.route) },
+                                    narrow = tight,
                                 ) { SettingsTileHint(id) }
                             }
                         }

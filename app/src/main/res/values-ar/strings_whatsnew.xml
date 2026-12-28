@@ -100,7 +100,7 @@
 
     <string name="whatsnew_0110_tagline">أصدقاء جدد بالصدفة</string>
     <string name="whatsnew_0110_pass_title">يا محاسن الصدف!</string>
-    <string name="whatsnew_0110_pass_body">صادِف جهاز Tandem آخر لتتبادلا البطاقات: شخصيتك وتحيتك ولعبتك المفضلة. عبر البلوتوث فقط، و«صدفة» متوقفة حتى تشغّلها من الإعدادات › اللعب والنظام › صدفة.</string>
+    <string name="whatsnew_0110_pass_body">صادِف جهاز Tandem آخر لتتبادلا البطاقات: شخصيتك وتحيتك ولعبتك المفضلة. عبر البلوتوث فقط، والميزة متوقفة حتى تشغّلها من الإعدادات › اللعب والنظام › صدفة.</string>
     <string name="whatsnew_0110_pass_short">صدفة</string>
 
     <string name="whatsnew_0110_plaza_title">الساحة</string>
@@ -154,8 +154,8 @@
     <string name="whatsnew_0120_switch_body">اللعبة التي يحفظها Peanuts Native حزمةَ ‎.nup فقط تظهر الآن في مكتبتك وتعمل برقم تعريفها. واللعبة التي عندك منها نسخة وحزمة معًا تظهر مرة واحدة.</string>
     <string name="whatsnew_0120_switch_short">حزم Switch</string>
 
-    <string name="whatsnew_0120_icon_title">Pip عن قرب</string>
-    <string name="whatsnew_0120_icon_body">لـ Tandem أيقونة جديدة: وجه Pip عن قرب. تناسب أي شكل يقصّ به المشغّل أيقوناته، وتأخذ لون سمتك حين تكون الأيقونات المنسّقة مع السمة مفعّلة.</string>
+    <string name="whatsnew_0120_icon_title">بيب عن قرب</string>
+    <string name="whatsnew_0120_icon_body">لـ Tandem أيقونة جديدة: وجه بيب عن قرب. تناسب أي شكل يقصّ به المشغّل أيقوناته، وتأخذ لون سمتك حين تكون الأيقونات المنسّقة مع السمة مفعّلة.</string>
     <string name="whatsnew_0120_icon_short">أيقونة جديدة</string>
 
     <!-- 0.13 -->

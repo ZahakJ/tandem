@@ -16,7 +16,13 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.Bindings
@@ -87,10 +93,10 @@ class ClosedRestShot {
 
     private enum class Screens { Two, Swapped, One }
 
-    private fun open(screens: Screens) {
+    private fun open(screens: Screens, tag: String = "en") {
         SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
         HomeLayoutsShot().apply { library(); loader() }
-        Lang.choose("en")
+        Lang.choose(tag)
         val swapped = screens == Screens.Swapped
         ScreenRoles.hasBottom = screens != Screens.One
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, rowOffered = true, autoImportDone = true, look = it.look.copy(homeLayout = "grid", swapScreens = swapped)) }
@@ -124,7 +130,7 @@ class ClosedRestShot {
     /** Nobody presses anything until all that waits for that has been done. */
     private fun rests() = repeat(3) { io.github.zahakj.tandem.rest(600); settle(1600) }
 
-    @After fun away() { ui { calm(); ScreenRoles.hasBottom = true } }
+    @After fun away() { ui { calm(); ScreenRoles.hasBottom = true; ScreenRoles.bottomShowing = false; Lang.choose("en") } }
 
     @OptIn(InternalComposeTracingApi::class)
     private fun composed(what: () -> Unit): Map<String, Int> {
@@ -217,6 +223,53 @@ class ClosedRestShot {
         assertEquals("Settings stands where it was", at, FocusMemory.get(Route.Settings.key))
         save("$screens-settings-again")
     }
+
+    /** Stats on the lower screen: its buttons on the upper one stand aside for Start, which has its own, and come back after it. */
+    @Test fun startOverStatsHasTheOnlyButtonsSwapped() {
+        open(Screens.Swapped)
+        ui { ScreenRoles.bottomShowing = true }; settle(500)
+        assertTrue(ScreenRoles.libraryOnBottom)
+        ui { openTool(rule.activity, "stats") }; settle(2500); save("Swapped-buttons-before")
+        fun buttons() = rule.onAllNodes(hasText(rule.activity.getString(io.github.zahakj.tandem.R.string.common_back)) and hasAnyAncestor(hasTestTag("stats-deck")), useUnmergedTree = true)
+            .fetchSemanticsNodes().count { n -> generateSequence(n.layoutInfo) { it.parentInfo }.all { it.isPlaced } }
+        assertEquals("its own to begin with", 1, buttons())
+        ui { StartMenu.show() }; settle(1500); save("Swapped-buttons-start")
+        assertEquals("no other row takes its place: it goes for Start", null, KeyHints.row)
+        assertEquals("under Start", 0, buttons())
+        ui { StartMenu.close() }; settle(1500); save("Swapped-buttons-after")
+        assertEquals("back again", 1, buttons())
+    }
+
+    /** Settings on the lower screen, whose tiles are narrow: no word of a name is broken or cut. */
+    private fun names(tag: String) {
+        open(Screens.Swapped, tag)
+        ui { ScreenRoles.bottomShowing = true }; settle(500)
+        ui { Nav.go(Route.Settings) }; settle(3000); save("Swapped-settings-$tag")
+        val c = io.github.zahakj.tandem.Tx
+        val all = SharedCatalog.latest!!.filter { it.parent == null }.map { it.title } + c.s(io.github.zahakj.tandem.R.string.settings_hint_search)
+        val wrong = ArrayList<String>()
+        for (name in all) {
+            // A Japanese name is put on two lines at a phrase, with a line break of its own.
+            val nodes = rule.onAllNodes(SemanticsMatcher(name) { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.replace("\n", "") == name } == true }, useUnmergedTree = true)
+                .fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+            if (nodes.isEmpty()) wrong += "$name isn't there"
+            for (n in nodes) {
+                val l = ArrayList<androidx.compose.ui.text.TextLayoutResult>().also { n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.firstOrNull() ?: continue
+                if (l.multiParagraph.didExceedMaxLines || (0 until l.lineCount).any { l.isLineEllipsized(it) }) wrong += "$name is cut"
+                // A line that ends inside a run of letters. (Japanese and Chinese may break between any two signs.)
+                if (tag != "ja" && tag != "zh-CN") for (i in 0 until l.lineCount - 1) l.getLineEnd(i).let { e -> if (name[e - 1].isLetter() && name[e].isLetter()) wrong += "$name breaks after ${name.take(e)}" }
+            }
+        }
+        assertEquals(tag, emptyList<String>(), wrong)
+    }
+
+    @Test fun settingsNamesAreWholeSwappedEnglish() = names("en")
+    @Test fun settingsNamesAreWholeSwappedFrench() = names("fr")
+    @Test fun settingsNamesAreWholeSwappedSpanish() = names("es")
+    @Test fun settingsNamesAreWholeSwappedPortuguese() = names("pt-BR")
+    @Test fun settingsNamesAreWholeSwappedArabic() = names("ar")
+    @Test fun settingsNamesAreWholeSwappedJapanese() = names("ja")
+    @Test fun settingsNamesAreWholeSwappedChinese() = names("zh-CN")
 
     @Test fun openedTheyAreTrue() = fresh(Screens.Two)
     @Test fun openedTheyAreTrueSwapped() = fresh(Screens.Swapped)

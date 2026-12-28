@@ -48,11 +48,11 @@ class Igdb(private val clientId: String, private val secret: String) {
     @Volatile private var token: String? = null
 
     /** Gets an app access token from Twitch. Throws [SourceDown] when the id or secret is wrong. */
-    fun signIn() {
+    fun signIn(): String {
         val body = "client_id=${Net.enc(clientId)}&client_secret=${Net.enc(secret)}&grant_type=client_credentials"
-        try {
+        return try {
             val o = JSONObject(Net.post("https://id.twitch.tv/oauth2/token", body, contentType = "application/x-www-form-urlencoded"))
-            token = o.optString("access_token").takeIf { it.isNotBlank() } ?: throw SourceDown(Tx.s(R.string.scrape_down_twitch_pass))
+            (o.optString("access_token").takeIf { it.isNotBlank() } ?: throw SourceDown(Tx.s(R.string.scrape_down_twitch_pass))).also { token = it }
         } catch (e: HttpError) {
             if (e.code in 400..403) throw SourceDown(Tx.s(R.string.scrape_down_twitch_keys)) else throw e
         } catch (e: JSONException) {
@@ -63,7 +63,7 @@ class Igdb(private val clientId: String, private val secret: String) {
     private fun query(endpoint: String, body: String): JSONArray {
         var retried = false
         while (true) {
-            val t = token ?: run { signIn(); token!! }
+            val t = token ?: signIn()
             try {
                 val headers = mapOf("Client-ID" to clientId, "Authorization" to "Bearer $t", "Accept" to "application/json")
                 return JSONArray(Net.post("https://api.igdb.com/v4/$endpoint", body, headers, contentType = "text/plain"))
@@ -181,9 +181,9 @@ class Hltb {
     private var discovered = false
     private val headers = mapOf("Referer" to "$base/", "Origin" to base, "Accept" to "application/json")
 
-    private fun init() {
+    private fun init(): String {
         val o = JSONObject(Net.text("$base$initPath?t=${System.currentTimeMillis()}", headers))
-        token = o.optString("token").takeIf { it.isNotBlank() } ?: throw IOException("no token")
+        return (o.optString("token").takeIf { it.isNotBlank() } ?: throw IOException("no token")).also { token = it }
     }
 
     /** Finds the search addresses in the site's scripts, for when they move. */
@@ -231,8 +231,9 @@ class Hltb {
         while (true) {
             attempt++
             try {
-                if (token == null) init()
-                val res = JSONObject(Net.post(base + searchPath, body(clean), headers + ("x-auth-token" to token!!)))
+                // Kept here: another game's answer may take it away meanwhile.
+                val t = token ?: init()
+                val res = JSONObject(Net.post(base + searchPath, body(clean), headers + ("x-auth-token" to t)))
                 return pick(res.optJSONArray("data").objects(), clean)
             } catch (e: HttpError) {
                 token = null

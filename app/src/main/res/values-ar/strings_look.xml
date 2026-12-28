@@ -253,7 +253,9 @@
 
     <string name="look_controls_prompts">رموز الأزرار</string>
     <string name="look_controls_prompts_help">اختر شكل الأزرار في التلميحات.</string>
-    <string name="look_controls_hints">تلميحات الأزرار</string>
+    <string name="look_hints_at">تلميحات الأزرار</string>
+    <string name="look_hints_at_help">يعرض وظائف الأزرار في الشاشة الرئيسية.</string>
+    <string name="look_controls_hints">شكل التلميحات</string>
     <string name="look_controls_hints_icons">رسوم</string>
     <string name="look_controls_hints_words">كلمات</string>
     <string name="look_controls_swap_ab">تبديل A وB</string>
@@ -566,7 +568,7 @@
     <string name="look_game_counts_smart">المجلدات الذكية</string>
     <string name="look_game_counts_all">كل المجلدات</string>
     <string name="look_zoom_hint">تلميح التكبير</string>
-    <string name="look_zoom_hint_help">يعرض L1 وR1 فوق شبكة الأيقونات.</string>
+    <string name="look_zoom_hint_help">يعرض L1 وR1 لتكبير شبكة الأيقونات.</string>
     <string name="look_corner_buttons">زرّا X وY</string>
     <string name="look_corner_buttons_help">يعرض X وY بجانب شريط التطبيقات.</string>
     <string name="look_group_app_icons">أيقونات التطبيقات</string>

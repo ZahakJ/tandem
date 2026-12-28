@@ -740,6 +740,7 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
         if (!ScreenRoles.alone) {
             // Said by the lower screen they are three of its row; here they are one that gives way together.
             val here = hintsHere()
+            if (here && e != null) HomeHints.SaysA()
             HintPill(Modifier.awayWhileTrying()) { if (here) FitHints { StageHints(page, e) } else StageHints(page, e) }
         }
     }
@@ -749,12 +750,13 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
 @Composable
 private fun RowScope.StageHints(page: StagePage, e: StageEntry?) {
     val g = e?.game
-    val runs = g != null && RunningGames.list.any { it.game?.key == g.key }
+    val running = runningOf(g)
     ButtonHint(
-        "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
+        "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play),
         Palette.Mint,
     )
-    if (g != null) ButtonHint("Y", Tx.s(if (runs) R.string.common_close else R.string.screens_hint_options), if (runs) Palette.Peach else Palette.Butter, glyph = if (runs) null else Glyph.Menu)
+    if (running != null) CloseHint(running, Tx.s(R.string.common_close))
+    else if (g != null) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
     if (page.games > 1) ButtonHint("X", Tx.s(R.string.screens_hint_search), Palette.Sky, glyph = Glyph.Search)
 }
 

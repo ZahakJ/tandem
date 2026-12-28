@@ -539,7 +539,7 @@ fun SmartPreview() {
     val f = SmartFolderForm
     val games = f.matches
     val rule = f.rule
-    Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().clearOfNowPlaying().aboveTheButtons(own = 22.dp).padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(f.name.ifBlank { Tx.s(R.string.grid_type_smart_folder) }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             when {

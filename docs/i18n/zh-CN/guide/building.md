@@ -66,6 +66,8 @@ Windows 上用 `gradlew.bat assembleDebug`（PowerShell 里是 `.\gradlew assemb
 
 不带 Discord SDK 的 release 构建会停下来并说明原因，除非你加上 `-Ptandem.noDiscord`（[Discord 状态](#discord-status)）。Debug 构建永远用不着它，但运行得慢一些：想感受 Tandem 真正的手感，请用 release 构建。
 
+Debug 构建也不会动你的文件：无论你按什么，它都不会删除、移动或覆盖自己文件夹以外的存储内容，只有存储根目录下名为 `TandemTest` 的文件夹例外。想试删除功能，就把游戏放在那里。
+
 你构建的版本用你自己的密钥签名，官方正式版用项目的密钥签名。两者的应用 ID 相同，所以 Android 不会让其中一个直接覆盖另一个：想换用另一个，得先卸载。
 
 > [!WARNING]

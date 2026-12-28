@@ -118,6 +118,9 @@ internal class RowGlide {
     /** The sizes tiles had as the row was left for more rows, by key, easing away with [gone]. */
     private var was: Map<String, Pair<Float, Float>> = emptyMap()
     private var gone by mutableFloatStateOf(0f)
+    /** Counts [leave]: what lets go of those sizes starts with each one ([RowDriver]), not only when the row goes away. */
+    var left by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
 
     fun place(at: Float, half: Float) { this.at = at; this.half = half }
 
@@ -174,6 +177,7 @@ internal class RowGlide {
         was = ((near - 8)..(near + 9)).mapNotNull { i -> keys.getOrNull(i)?.let { k -> k to (i + (widths(i) - 1f) / 2f).let { c -> sizeOf(c, widths(i), s) to lightOf(c, widths(i), s) } } }.toMap()
         shape = null
         gone = if (Motion.still) 0f else 1f
+        left++
     }
 
     /** What tile [key] is still larger by, after [leave]. */
@@ -189,13 +193,32 @@ internal class RowGlide {
     }
 
     /** What it holds, for a note about a tile drawn at another size than it has ([SizeWatch]). */
-    fun words(key: String): String = "at %.2f, whole %.2f, left behind %.2f".format(java.util.Locale.ROOT, at, whole, lingering(key))
+    fun words(key: String): String = "at %.2f, whole %.2f, left behind %.2f (held %.2f, %.2f of it still there, ${if (easing) "easing" else "nothing easing it"})".format(java.util.Locale.ROOT, at, whole, lingering(key), was[key]?.first ?: 1f, gone)
 
+    /** [settleLeft] is at it. */
+    private var easing = false
+
+    /** Something held from the one-row view should be gone by now: it is eased away again ([RowDriver]). */
+    fun letGo() { if (was.isNotEmpty()) left++ }
+
+    /**
+     * Eases the sizes kept by [leave] away and lets go of them. Cut short (the row is back, the page went away), it lets
+     * go at once all the same: a size left standing here would be drawn for good, on a tile nothing else resizes.
+     */
     suspend fun settleLeft() {
-        if (was.isEmpty()) return
-        if (gone > 0f) animate(gone, 0f, animationSpec = Motion.timed(200)) { v, _ -> gone = v }
-        was = emptyMap()
+        val mine = was
+        if (mine.isEmpty()) return
+        easing = true
+        try {
+            if (gone > 0f) animate(gone, 0f, animationSpec = Motion.timed(200)) { v, _ -> gone = v }
+        } finally {
+            // Left again meanwhile: those sizes are the next one's to ease away.
+            if (was === mine) { was = emptyMap(); gone = 0f; easing = false }
+        }
     }
+
+    /** Whether a size from the one-row view is still held ([leave]). */
+    val holds: Boolean get() = was.isNotEmpty()
 
     companion object {
         /** Where the first slot is now, in px from its place with the first tile chosen: from any slot laid out. */
@@ -287,7 +310,7 @@ internal fun RowDriver(glide: RowGlide, shape: RowForm?, flat: Boolean, keys: Li
     val on = shape != null
     // From more rows it starts with every tile one size, as they were, in the very frame the rows change.
     if (arrives) remember(shape) { if (!Motion.still) glide.whole = 0f }
-    LaunchedEffect(on) { if (!on) glide.settleLeft() }
+    LaunchedEffect(on, glide.left) { if (!on) glide.settleLeft() }
     LaunchedEffect(on, flat) {
         if (!on) return@LaunchedEffect
         val to = if (flat) 0f else 1f
@@ -432,11 +455,11 @@ private class RowWay {
     }
 }
 
-/** The icon grid's button hints are with the details on the other screen, not on this one: one place for them ([KeyHints]). */
-internal fun rowHintsBelow(): Boolean = !ScreenRoles.alone && Store.settings.look.homeLayout == "grid"
+/** The icon grid says no buttons itself: they are with the details on the other screen, or nowhere ([HomeHints]). */
+internal fun rowHintsBelow(): Boolean = !HomeHints.withHome && Store.settings.look.homeLayout == "grid"
 
 /** The one-row view has this screen alone: all its hints are at its foot, the zoom's too. */
-internal fun rowHintsAtFoot(): Boolean = oneRowOf() != null && ScreenRoles.alone && Store.settings.look.cornerButtons
+internal fun rowHintsAtFoot(): Boolean = oneRowOf() != null && ScreenRoles.alone && Store.settings.look.cornerButtons && !HomeHints.off
 
 /** The one-row view in use, or null: more rows, up-and-down scrolling, another layout, or Classic. */
 internal fun oneRowOf(look: io.github.zahakj.tandem.data.LiveLook = Store.settings.look): OneRow? =

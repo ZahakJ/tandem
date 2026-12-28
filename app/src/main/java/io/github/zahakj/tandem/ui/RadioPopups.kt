@@ -23,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -1801,7 +1802,7 @@ internal fun btBars(rssi: Int): Int = BtOrder.bars(rssi)
 /** The highlighted network or device, large, with what Android says about it. */
 @Composable
 fun RadioBottomView() {
-    Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().padding(22.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().aboveTheButtons(own = 22.dp).padding(22.dp), contentAlignment = Alignment.Center) {
         when (RadioPanel.open) {
             RadioPanel.Kind.Wifi -> WifiBottom()
             RadioPanel.Kind.Bluetooth -> BtBottom()
@@ -1822,18 +1823,21 @@ private fun BottomHero(
     color: Color, title: String, state: String?, linked: Boolean, icon: @Composable () -> Unit,
     signal: Int?, bars: Int, facts: List<BottomFact>,
 ) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    // With little height the picture gives way first; what is still too tall is drawn smaller as a whole.
+    val part = if (signal != null && maxHeight < 430.dp) 0.72f else 1f
+    Column(Modifier.fillMaxWidth().wholeInItsRoom(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(150.dp * part), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension / 2
                 drawCircle(color.copy(alpha = 0.07f), r)
                 drawCircle(color.copy(alpha = 0.16f), r, style = Stroke(1.5.dp.toPx()))
                 drawCircle(color.copy(alpha = 0.12f), r * 0.8f)
             }
-            Box(Modifier.size(92.dp).clip(CircleShape).background(color.copy(alpha = 0.24f)), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(54.dp)) { icon() }
+            Box(Modifier.size(92.dp * part).clip(CircleShape).background(color.copy(alpha = 0.24f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(54.dp * part)) { icon() }
             }
-            if (linked) LinkBadge(Modifier.align(Alignment.BottomEnd).offset(x = (-14).dp, y = (-14).dp).size(34.dp))
+            if (linked) LinkBadge(Modifier.align(Alignment.BottomEnd).offset(x = (-14).dp * part, y = (-14).dp * part).size(34.dp * part))
         }
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
@@ -1876,6 +1880,7 @@ private fun BottomHero(
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+    }
     }
 }
 

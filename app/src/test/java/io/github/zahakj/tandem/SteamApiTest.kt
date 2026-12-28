@@ -57,6 +57,11 @@ class SteamApiTest {
         assertEquals("", s[2].description)
     }
 
+    @Test fun anAchievementSentTwiceIsShownOnce() {
+        val a = SteamAchievement(id = "A", name = "A", description = "", icon = "", iconGray = "", hidden = false, unlocked = false, unlockedAt = 0L, percent = 5f)
+        assertEquals(listOf("A", "B"), SteamApi.displayOrder(listOf(a, a.copy(id = "B", percent = 2f), a)).map { it.id })
+    }
+
     @Test fun schemaOfAGameWithoutAchievementsIsEmpty() {
         assertEquals(emptyList<SteamApi.SchemaEntry>(), SteamApi.parseSchema("""{"game":{}}"""))
         assertEquals(emptyList<SteamApi.SchemaEntry>(), SteamApi.parseSchema("""{"game":{"gameName":"X","availableGameStats":{"stats":[]}}}"""))

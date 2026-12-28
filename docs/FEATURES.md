@@ -87,7 +87,7 @@ The bottom screen follows the highlight above. When nothing is highlighted, it s
 - **While you play,** two tabs: **Game**, the emulator's own bottom screen or the game's art and session time, and **Companion**, with Pip playing along, Close game, the Monitor, screenshots, notes, the manual and your few apps.
 - **Or build your own:** see [Your own bottom screen](#your-own-bottom-screen).
 - **Manuals on the bottom screen,** or turn it off while you play.
-- **Button hints live below,** as little pictures or in words, so the top screen stays clear.
+- **Button hints where you want them:** on the top screen, on the bottom one or off, as little pictures or in words.
 - **15 widgets:** storage, battery, play stats, your list, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews.
 
 ![The Game art style while a game runs: its art and name, the Switch and Playing chips with this session's time and the frame rate, the total play time, and the Game and Companion tabs at the top.](../site/assets/screenshots/guide/fps-pill.webp "Game art, the default while you play")
@@ -236,7 +236,7 @@ More: [Controller reference](guide/controls.md).
 - **Switch games, one save.** Games Peanuts Native has built play natively; one built in both Peanuts apps plays in the official one. On a rooted handheld the newer save follows the game between Eden Duo and Peanuts. Unpacked game folders and games kept only as a Peanuts `.nup` package count as games, and a game you have both ways shows once.
 - **Organized your way.** Folders, collections, favorites and your list of what to play. Hide games you'd rather not see.
 - **Long stories, whole.** A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.
-- **Screensavers, if you want one.** Five of them, all from your own games: covers drifting round the clock while Pip naps, big art, a lake with your covers as lanterns, a wall of covers and a plain clock. Choose one, shuffle them, or have a dark screen. Also available as Android's own screensaver.
+- **Screensavers, if you want one.** Five of them, all from your own games: covers that drift by and give way to others while Pip naps, big art, a lake with your covers as lanterns, a wall of covers and a plain clock. Choose one, shuffle them, or have a dark screen. Also available as Android's own screensaver.
 - **Open data.** Systems and emulators live in an editable `platforms.json`. Your library and settings are plain JSON, with backup and restore.
 - **The system bar.** The Plaza, Stats, Trophies, Journal, Gallery and Play next as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Files, Notes and the other tools are in Start › Tools.
 - **Any app can play.** Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.

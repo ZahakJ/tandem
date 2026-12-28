@@ -930,9 +930,13 @@ private fun Modifier.parallaxFill(shift: () -> Float, share: Float): Modifier = 
 fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     KeyHints.Details()
     val back = !ScreenRoles.alone && (Nav.route != Route.Home || FolderPopup.route != null) && HintsBelow.content == null
-    KeyHintBar(modifier.testTag("hint-pill")) {
-        content()
-        if (HomeExtras.recentUp && Nav.route == Route.Home) ButtonHint("L2", Tx.s(R.string.home_recent_hint_hide), Palette.Lavender)
+    // On the home itself, only what is said nowhere else; a row with nothing left is not there.
+    val home = !ScreenRoles.alone && Nav.route == Route.Home && FolderPopup.route == null && IconGrid.openFolder == null && HintsBelow.content == null && IconGrid.moving == null
+    KeyHintBar(modifier.testTag("hint-pill").goneWhenEmpty(14.dp)) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalHintsAway provides if (home) HomeHints.saidElsewhere() else emptySet()) {
+            content()
+            if (HomeExtras.recentUp && Nav.route == Route.Home) ButtonHint("L2", Tx.s(R.string.home_recent_hint_hide), Palette.Lavender)
+        }
         if (back) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }
 }
@@ -974,7 +978,10 @@ private fun SpotHints(s: Spot, modifier: Modifier) {
         } else {
             val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", ShopWords.press(s.game.takeIf { s.app == null }) ?: Tx.s(if (s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
-            if (s.menu) ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
+            // A game still open: Y closes it (twice) where the key does.
+            val running = RunningClose.byY(s.game)
+            if (running != null) CloseHint(running, Tx.s(R.string.common_close))
+            else if (s.menu) ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
             if (HomeExtras.xSwitches) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
             else if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
             if (ScreenRoles.xSwaps()) StickSearchHint()

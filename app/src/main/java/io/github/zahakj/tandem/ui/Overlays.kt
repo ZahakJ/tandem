@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
@@ -161,6 +162,7 @@ private fun Scrim(
     // Known once the panel is laid out, before it is first drawn.
     val sheet = remember { Sheet() }
     sheet.whole = when { side || moving -> false; opaque || whole -> true; else -> null }
+    if (visible && !side && (opaque || whole || sheet.large)) DisposableEffect(Unit) { Sheet.open++; onDispose { Sheet.open-- } }
     // Going needn't take as long as coming did: what is under it is there already. All of it is quicker by the same amount,
     // so one closed while it is still opening turns round without a jump.
     val out = if (visible) Motion.turnOutMs else Motion.turnOutMs * 3 / 5
@@ -252,7 +254,10 @@ internal class Sheet {
     /** Told rather than measured. */
     var whole by mutableStateOf<Boolean?>(null)
 
-    val on: Boolean get() = whole ?: (screen.width > 0 && panel.width >= screen.width * 0.8f && panel.height >= screen.height * 0.7f)
+    val on: Boolean get() = whole ?: large
+
+    /** It leaves next to nothing of the screen, however it came. */
+    val large: Boolean get() = screen.width > 0 && panel.width >= screen.width * 0.8f && panel.height >= screen.height * 0.7f
 
     fun plate(scope: DrawScope, turn: Float, out: Int, into: Int, color: Color, edge: Boolean): Unit = with(scope) {
         val a = cover(turn, out, into)
@@ -267,6 +272,9 @@ internal class Sheet {
     companion object {
         /** Sheets on their way out, by how much of each still shows: what opens in their place waits for it. */
         val leaving = mutableStateListOf<() -> Float>()
+
+        /** How many are open: the top bar steps aside for them, or its icons show cut over the panel's edge. */
+        var open by mutableIntStateOf(0)
 
         /** The panel's words start while the screen's still fade, both faint, so an empty card is never all there is to see. */
         private fun lead(out: Int) = out / 3
@@ -676,7 +684,7 @@ fun ConfirmOverlay() {
 
 @Composable
 private fun ConfirmHints(r: ConfirmRequest) {
-    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    ChooseHint()
     ButtonHint("B", r.noWords, Palette.Lavender, onClick = { Confirm.back() })
 }
 

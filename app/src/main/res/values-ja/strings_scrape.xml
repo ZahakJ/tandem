@@ -75,10 +75,11 @@
     <string name="scrape_tile_hero_detail">下画面用の横長アート</string>
     <string name="scrape_tile_hero_detail_one">ゲームの後ろの横長アート</string>
     <string name="scrape_tile_logo_detail">キービジュアルに重ねる名前</string>
-    <string name="scrape_tile_title_detail">ゲームのタイトル画面</string>
+    <string name="scrape_tile_title">タイトル</string>
+    <string name="scrape_tile_title_detail">最初の画面</string>
     <string name="scrape_tile_gameplay_detail">プレイ中のひとコマ</string>
-    <string name="scrape_tile_video_detail">短い動画、1本あたり3 MB</string>
-    <string name="scrape_tile_physical_detail">本棚用の表面と背</string>
+    <string name="scrape_tile_video_detail">1本3 MB</string>
+    <string name="scrape_tile_physical_detail">表面と背</string>
     <string name="scrape_tile_video_size">合計約%1$s</string>
     <string name="scrape_tile_always">いつも取得</string>
     <string name="scrape_tile_always_toast">いつも取得します：どのレイアウトでも使うので</string>

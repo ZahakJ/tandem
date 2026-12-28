@@ -24,7 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
 
-/** The lower screen's own words beside System's pages and the Handbook: whole, and above its row of buttons. */
+/** The lower screen's own words beside a page: whole, and above its row of buttons. */
 class LowerFootShot : OneScreenPages() {
     private val gb = 1024L * 1024 * 1024
     private val mb = 1024L * 1024
@@ -96,7 +96,35 @@ class LowerFootShot : OneScreenPages() {
         Triple("monitor", { memory(); MonitorDemo.snap = io.github.zahakj.tandem.monitor.Snapshot(); MonitorDemo.disk = 61 * gb to 238 * gb; SystemUi.open(SystemUi.MONITOR) }, {}),
         Triple("handbook contents", { handbook() }, {}),
         Triple("handbook picture", { handbook() }, { HandbookUi.bottomPicture = true }),
-    )
+        Triple("wifi here", { wifi() }, { WifiPanel.focused = WifiPanel.CURRENT }),
+        Triple("wifi other", { wifi() }, { WifiPanel.focused = WifiPanel.netKey("Harbour Cafe") }),
+        Triple("bluetooth here", { bluetooth() }, { BtPanel.focused = "dev:aa:00:00:00:00:01" }),
+        Triple("bluetooth near", { bluetooth() }, { BtPanel.focused = "dev:aa:00:00:00:00:02" }),
+        Triple("smart folder", { SmartFolderForm.openNew(); SmartFolderForm.name = "Long evenings by the lake" }, {
+            SmartFolderForm.matches = io.github.zahakj.tandem.Libraries.all.orEmpty().flatMap { it.games }.let { g -> List(60) { g[it % g.size] } }
+        }),
+        Triple("share code", { Nav.goNow(Route.ShareLook); LookQr.title = "Coral Quest"; LookQr.link = "https://example.com/look" }, {}),
+    ) + pages().filter { it.first in setOf("sources", "keyboard", "status editor") }.map { Triple("story behind " + it.first, it.third, {}) }
+
+    private fun wifi() {
+        WifiPanel.still = true; WifiPanel.shizuku = true; WifiPanel.listed = true
+        WifiPanel.status = io.github.zahakj.tandem.WifiStatus(true, io.github.zahakj.tandem.WifiLink("Maple House", -47, 5180, "192.0.2.23", 0, 866))
+        WifiPanel.scans = listOf(
+            io.github.zahakj.tandem.WifiScan("02:00:5e:10:20:a4", "Maple House", 5180, -47, "[RSN-PSK-CCMP][ESS]", 2.0),
+            io.github.zahakj.tandem.WifiScan("02:00:5e:10:20:a5", "Harbour Cafe", 2437, -61, "[RSN-PSK-CCMP][ESS]", 2.0),
+        )
+        WifiPanel.saved = listOf(io.github.zahakj.tandem.WifiSaved(0, "Maple House", io.github.zahakj.tandem.WifiSecurity.Wpa2))
+        RadioPanel.show(RadioPanel.Kind.Wifi)
+    }
+
+    private fun bluetooth() {
+        BtPanel.still = true; BtPanel.granted = true; BtPanel.enabled = true
+        BtPanel.items = listOf(
+            io.github.zahakj.tandem.BtItem("aa:00:00:00:00:01", "Birchwood Pad", io.github.zahakj.tandem.BtKind.Controller, bonded = true, connected = true, battery = 80),
+            io.github.zahakj.tandem.BtItem("aa:00:00:00:00:02", "Meadow Buds", io.github.zahakj.tandem.BtKind.Controller, bonded = false, connected = false, rssi = -58),
+        )
+        RadioPanel.show(RadioPanel.Kind.Bluetooth)
+    }
 
     private fun handbook() {
         io.github.zahakj.tandem.data.Handbook.init(rule.activity)
@@ -137,6 +165,8 @@ class LowerFootShot : OneScreenPages() {
         MemoryPage.still = false; MemoryPage.info = null; MemoryPage.rows = null; MemoryPage.focused = null
         StoragePage.still = false; StoragePage.report = null; StoragePage.focused = null
         MonitorDemo.snap = null; MonitorDemo.disk = null
-        HandbookUi.bottomPicture = false
+        HandbookUi.bottomPicture = false; LookQr.link = null
+        WifiPanel.still = false; WifiPanel.shizuku = false; WifiPanel.listed = false; WifiPanel.status = null; WifiPanel.scans = emptyList(); WifiPanel.saved = emptyList(); WifiPanel.focused = null
+        BtPanel.still = false; BtPanel.items = emptyList(); BtPanel.focused = null
     }
 }

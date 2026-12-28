@@ -260,7 +260,7 @@ internal fun RowScope.JournalHints() {
     val some = aFrameLater { JournalUi.items.isNotEmpty() }
     if (Nav.menuFor != null) {
         // A game's own menu is open over the page.
-        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+        ChooseHint()
         ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         return
     }

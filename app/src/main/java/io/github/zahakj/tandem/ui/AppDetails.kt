@@ -352,7 +352,7 @@ fun AppHints(pkg: String) {
  */
 @Composable
 fun StickSearchHint() {
-    if (io.github.zahakj.tandem.data.ControllerStore.binding(io.github.zahakj.tandem.Command.Search) == null) return
+    if ("Search" in LocalHintsAway.current || io.github.zahakj.tandem.data.ControllerStore.binding(io.github.zahakj.tandem.Command.Search) == null) return
     Box(Modifier.testTag("search-hint")) { ButtonHint("Search", Tx.s(R.string.screens_hint_search), Palette.Sky, glyph = Glyph.Search) }
 }
 

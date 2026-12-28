@@ -83,6 +83,27 @@ object CocoonSetup {
 
     fun init(ctx: Context) { canUndo = undoFile(ctx).isFile }
 
+    /** Once: Tandem's own tiles an import left on the grid beside the bar go ([BarTiles.withoutTwins]). */
+    fun dropTwins(ctx: Context) {
+        // With the bar off the tiles are where these things are.
+        if (IconGridStore.config.own >= 1 || !Store.allSettings.look.systemBar) return
+        val record = readUndo(ctx)
+        val was = IconGridStore.config
+        val now = io.github.zahakj.tandem.data.BarTiles.withoutTwins(was, record?.imported?.added.orEmpty(), taken())
+        IconGridStore.update { now }
+        // An arrangement not touched since the import still counts as the import's own.
+        if (record != null && record.imported == was) writeUndo(ctx, record.copy(imported = now))
+    }
+
+    /**
+     * Tandem's own tiles that stand in the bar, the dock or only in Start instead of on the grid. A button put away in
+     * Bar icons isn't in the bar: its tile is the one place it has on the home, and stays.
+     */
+    private fun taken(): Set<String> {
+        val away = Store.allSettings.look.barHidden.toSet()
+        return BuiltInApps.all.filter { SystemBar.takesTile(it.id) && (it.id !in away || BarPicker.docked(it.id)) }.map { it.key }.toSet()
+    }
+
     /** The newest complete Cocoon backup, or null. */
     fun newestBackup(): File? = File(Library.romsDir, "backups").listFiles().orEmpty()
         .filter { d ->
@@ -319,17 +340,21 @@ object CocoonSetup {
     private fun apply(ctx: Context, plan: Plan) {
         val defaults = GridCatalog(ctx, Libraries.all.orEmpty()).defaults
         val inFolders = plan.folders.flatMap { it.items }.toSet()
-        val left = defaults.filter { it !in plan.order && it !in inFolders }
+        // Tandem's own tiles only where the bar hasn't got them.
+        val taken = taken()
+        val home = plan.order.filter { it !in taken }
+        val left = defaults.filter { it !in home && it !in inFolders }
         // One taken off the grid by hand before stays off.
         val off = IconGridStore.config.hidden.toSet()
         fun stays(key: String) = key.startsWith("s:") && key !in off
-        val grid = if (plan.order.isEmpty()) IconGridStore.config else IconGridConfig(
+        val grid = if (home.isEmpty()) IconGridStore.config else IconGridConfig(
             // A system with games is never lost to an import: one the backup's home lacks goes after the rest.
-            order = plan.order + left.filter(::stays),
+            order = home + left.filter(::stays),
             // Of everything else only what the backup's home shows goes on the grid (Y › Add to home brings the rest back).
             hidden = left.filterNot(::stays),
-            added = (plan.order + inFolders).filter { it !in defaults && !it.startsWith("folder:") }.distinct(),
+            added = (home + inFolders).filter { it !in defaults && !it.startsWith("folder:") }.distinct(),
             folders = plan.folders,
+            own = if (taken.isEmpty()) 0 else 1,
         )
         // Keep what was there before the first import, however often this runs.
         val old = readUndo(ctx)

@@ -999,6 +999,7 @@ private fun LiveLine(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier)
 private fun LiveActions(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier) {
     // On two screens the lower one says them (KeyHints): no empty chip on the art.
     if (!hintsHere()) return
+    HomeHints.SaysA()
     FitHints(modifier.darkChip().padding(start = 14.dp, end = 6.dp, top = 3.dp, bottom = 3.dp)) {
         ButtonHint("A", Tx.s(R.string.home_resume_hint_resume), Palette.Mint)
         CloseHint(r)
@@ -1265,9 +1266,9 @@ fun DockBar(inList: Boolean = false) {
     val iconShape = if (look.dockIconShape == "circle" || look.dockIconShape == "square") dockIconShape else RoundedCornerShape(32)
     val outer = Modifier.quietInSetup().fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp)
     val align = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center
-    // [fit]: the icon size for one line without names, where the apps don't fit the list's column with them.
-    val line: @Composable (androidx.compose.ui.unit.Dp?) -> Unit = { fit ->
-        val size = fit ?: iconSize
+    // [fit]: the icon size for one line without names, where the apps don't fit the width with them; else each name has [room].
+    val line: @Composable (androidx.compose.ui.unit.Dp?, androidx.compose.ui.unit.Dp) -> Unit = { fit, room ->
+        val size = if (fit == null) iconSize else minOf(fit, iconSize)
         val named = labels && fit == null
         val side = if (fit == null) 8.dp else DockFit.SIDE.dp
         // Names that don't fit the line: the highlighted app alone has its name, in a line of its own under the apps.
@@ -1296,7 +1297,7 @@ fun DockBar(inList: Boolean = false) {
                     Column(Modifier.padding(horizontal = side, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         AppIcon(pkg, Modifier.size(size).clip(iconShape))
                         AnimatedVisibility(named) {
-                            DockTileName(io.github.zahakj.tandem.RunningGames.appLabel(ctx, pkg))
+                            DockTileName(io.github.zahakj.tandem.RunningGames.appLabel(ctx, pkg), room)
                         }
                     }
                 }
@@ -1312,27 +1313,40 @@ fun DockBar(inList: Boolean = false) {
                         GlyphIcon(Glyph.Grid, Palette.Sky, Modifier.padding(size * 0.2f))
                     }
                     AnimatedVisibility(named) {
-                        DockTileName(Tx.s(R.string.home_dock_all_apps))
+                        DockTileName(Tx.s(R.string.home_dock_all_apps), room)
                     }
                 }
             }
         }
         if (caption) Column(ground) {
-            DockLine(inList, Modifier.fillMaxWidth(), tiles)
+            DockLine(true, Modifier.fillMaxWidth(), tiles)
             // In the Studio nothing in the dock has the highlight: the first app shows how a name stands.
             val at = if (lit >= 0) lit else if (Studio.dockLit && !inside) 0 else -1
             DockName(dock.map { io.github.zahakj.tandem.RunningGames.appLabel(ctx, it) } + Tx.s(R.string.home_dock_all_apps), at, size, side)
         } else DockLine(inList, ground, tiles)
     }
-    // At the end of a list the dock has the list's column, not the screen's width.
-    if (inList) androidx.compose.foundation.layout.BoxWithConstraints(outer, contentAlignment = align) { line(DockFit.icon(maxWidth.value, dock.size + 1, labels)?.dp) }
-    else Box(outer, contentAlignment = align) { line(null) }
+    // The list's column, or the screen's width: a small screen has no room for eight apps with their names either.
+    val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    androidx.compose.foundation.layout.BoxWithConstraints(outer, contentAlignment = align) {
+        // By the setting, not by [labels]: a dock that hides away keeps its line while its names come and go.
+        val names = look.dockStyle != "minimal"
+        line(DockFit.icon(maxWidth.value, dock.size + 1, names, text)?.dp, DockFit.name(text).dp)
+    }
 }
 
-/** A dock tile's name under it, a little smaller before it is ever cut. */
+/**
+ * A dock tile's name under it in [room], a little smaller before it is ever cut: with large text down to the size it
+ * may have without. A line is as high for a smaller name, so the tiles are of one height.
+ */
 @Composable
-private fun DockTileName(name: String) =
-    Box(Modifier.width(60.dp).padding(top = 3.dp), contentAlignment = Alignment.Center) { FitText(name, MaterialTheme.typography.labelSmall) }
+private fun DockTileName(name: String, room: androidx.compose.ui.unit.Dp) =
+    Box(Modifier.width(room).padding(top = 3.dp).height(dockNameLine()), contentAlignment = Alignment.Center) {
+        FitText(name, MaterialTheme.typography.labelSmall, minScale = 0.75f / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f))
+    }
+
+/** The height of a name's line in the dock, at the text size in use. */
+@Composable
+private fun dockNameLine(): androidx.compose.ui.unit.Dp = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
 
 /**
  * The name of the app at [at] in a line of its own under the dock's tiles (an [icon] with [side] each way, in the
@@ -1342,7 +1356,7 @@ private fun DockTileName(name: String) =
  */
 @Composable
 private fun DockName(names: List<String>, at: Int, icon: androidx.compose.ui.unit.Dp, side: androidx.compose.ui.unit.Dp) {
-    androidx.compose.animation.Crossfade(at, Modifier.fillMaxWidth().height(16.dp), animationSpec = Motion.focus(), label = "dock-name") { i ->
+    androidx.compose.animation.Crossfade(at, Modifier.fillMaxWidth().height(dockNameLine()), animationSpec = Motion.focus(), label = "dock-name") { i ->
         val name = names.getOrNull(i)
         if (name != null) Text(
             name,
@@ -1371,15 +1385,19 @@ internal const val DOCK_APP_TAG = "dock-app"
 internal object DockFit {
     const val SIDE = 6
     const val GAP = 8
+    private const val NAME = 60
     private const val INSET = 8
 
-    /** The icon size in dp for [tiles] in one line of [width] dp, or null when they fit as they are. */
-    fun icon(width: Float, tiles: Int, named: Boolean): Float? {
-        val whole = tiles * ((if (named) 60 else 44) + 16) + (tiles - 1) * GAP + INSET * 2
+    /** The icon size in dp for [tiles] in one line of [width] dp, or null when they fit as they are, their names at the [text] size. */
+    fun icon(width: Float, tiles: Int, named: Boolean, text: Float = 1f): Float? {
+        val whole = tiles * ((if (named) name(text) else 44f) + 16) + (tiles - 1) * GAP + INSET * 2
         if (tiles <= 0 || whole <= width) return null
         // A dp less than the sum allows: each part comes to whole pixels on its own, and a line a pixel too long wraps.
         return (kotlin.math.floor((width - INSET * 2 - (tiles - 1) * GAP) / tiles - SIDE * 2) - 1f).coerceIn(22f, 44f)
     }
+
+    /** The room in dp for each app's name: more with larger [text], so no name is cut that isn't without it. */
+    fun name(text: Float): Float = NAME * text.coerceAtLeast(1f)
 }
 
 /**

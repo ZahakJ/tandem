@@ -55,7 +55,6 @@ import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.R
-import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
@@ -208,10 +207,11 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
 /** What the buttons do for the box in the middle. */
 @Composable
 private fun RowScope.CarouselHints(game: Game, turned: Boolean) {
-    val running = RunningGames.list.any { it.game?.key == game.key }
-    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
+    val running = runningOf(game)
+    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
     if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
-    ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+    if (running != null) CloseHint(running, Tx.s(R.string.common_close))
+    else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
 }
 
 /** The highlighted game's key art across the whole screen, up under the top bar, fading into the night at the bottom. */
@@ -262,7 +262,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
         }
         // With one screen they stand at its foot, under the dock ([HomeFoot]).
         if (!ScreenRoles.alone) {
-            if (hintsHere()) Spacer(Modifier.height(6.dp))
+            if (hintsHere()) { HomeHints.SaysA(); Spacer(Modifier.height(6.dp)) }
             FitHints(Modifier.awayWhileTrying()) { CarouselHints(game, turned) }
         }
       }

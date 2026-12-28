@@ -547,6 +547,94 @@ class QuickReachShot {
         }
     }
 
+    // --- Words in one size --------------------------------------------------------------------------------------------
+
+    private class Word(val said: String, val size: Float, val cut: Boolean)
+
+    private fun below(n: androidx.compose.ui.semantics.SemanticsNode): List<androidx.compose.ui.semantics.SemanticsNode> = listOf(n) + n.children.flatMap { below(it) }
+
+    /** The texts marked [tag]: how large each is really drawn, and whether anything of it is missing. */
+    private fun words(tag: String): List<Word> = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.mapNotNull { n ->
+        val key = androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult
+        // (Of a dock tile the name, the last text in it.)
+        val text = below(n).lastOrNull { it.config.getOrNull(key) != null && it.layoutInfo.isPlaced && it.boundsInRoot.width > 0f } ?: return@mapNotNull null
+        val l = mutableListOf<androidx.compose.ui.text.TextLayoutResult>().also { text.config[key].action!!(it) }.first()
+        // Shrunk in its layer rather than set smaller. (The chosen tab is drawn a little larger: that is no shrinking.)
+        val drawn = (text.boundsInRoot.width / text.size.width).coerceAtMost(1f)
+        Word(l.layoutInput.text.text, l.layoutInput.style.fontSize.value * drawn, l.multiParagraph.didExceedMaxLines || (0 until l.lineCount).any { l.isLineEllipsized(it) })
+    }
+
+    private fun oneSize(where: String, tag: String, wrong: MutableList<String>) {
+        val all = words(tag)
+        log.append("$where: ${all.joinToString { "${it.said} ${it.size}${if (it.cut) " CUT" else ""}" }}\n")
+        if (all.isEmpty()) { wrong += "$where: nothing there"; return }
+        val size = all.maxOf { it.size }
+        for (w in all) if (w.cut || w.size < size * 0.97f) wrong += "$where: \"${w.said}\" ${if (w.cut) "is cut" else "is ${w.size}, its neighbours are $size"}"
+    }
+
+    /** Tabs, dock names, the lines under an edit page's rows and those on the kinds of art: whole, and none smaller than its neighbours. */
+    private fun oneSize(tag: String) {
+        open("stage", tag)
+        val wrong = ArrayList<String>()
+        save("size-$tag-stage")
+        oneSize("$tag tabs", "strip-chip", wrong); oneSize("$tag dock", DOCK_APP_TAG, wrong)
+        // The last tab, which has the longest name.
+        repeat(8) { button(KeyEvent.KEYCODE_BUTTON_R1) }; settle(1500)
+        save("size-$tag-stage-last"); oneSize("$tag last tabs", "strip-chip", wrong)
+        // Search has the screen: the bar is not there, and is back after it.
+        if (tag == "en") {
+            assertTrue("the bar is not there to begin with", StudioAnchors.barShown)
+            ui { Nav.search = true }; settle(2000)
+            save("size-search"); if (StudioAnchors.barShown) wrong += "search: the bar shows over its edge"
+            ui { Nav.closeOverlays() }; settle(2000)
+            assertTrue("the bar did not come back", StudioAnchors.barShown)
+        }
+        layout("grid")
+        sizesOfPages(tag, wrong)
+        done("size-$tag")
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** The same on the narrow screen, with the screens the other way round. */
+    private fun oneSizeNarrow(tag: String) {
+        swapped = true
+        open("grid", tag)
+        val wrong = ArrayList<String>()
+        sizesOfPages("$tag-narrow", wrong)
+        done("size-$tag-narrow")
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    private fun sizesOfPages(tag: String, wrong: MutableList<String>) {
+        val id = Libraries.all.orEmpty().first { it.games.isNotEmpty() }.platform.id
+        ui { TileEditor.open("s:$id", null) }; settle(3000)
+        if (StudioAnchors.barShown) wrong += "$tag edit: the bar shows over its edge"
+        for (s in EditSection.entries) {
+            ui { TileEditor.section = s; TileEditor.chosen = true }; settle(1500)
+            save("size-$tag-${s.name.lowercase()}")
+            if (s == EditSection.Look) { oneSize("$tag look", "row-sub", wrong); oneSize("$tag logo", "logo-sample", wrong) } else if (words("row-sub").isNotEmpty()) oneSize("$tag ${s.name}", "row-sub", wrong)
+        }
+        ui { TileEditor.close(); Nav::class.java.getDeclaredField("lastGo").apply { isAccessible = true }.setLong(Nav, -100_000L); ScrapeUi.open(io.github.zahakj.tandem.data.ScrapeScope.System(id), now = true) }; settle(3000)
+        save("size-$tag-scrape"); oneSize("$tag scrape", "art-detail", wrong)
+        words("art-name").filter { it.cut }.forEach { wrong += "$tag scrape: \"${it.said}\" is cut" }
+        ui { while (Nav.back()) Unit; Nav.route = Route.Home; Store.updateSettings { it.copy(look = it.look.copy(swapScreens = false)) } }; settle(800)
+    }
+
+    @Test fun oneSizeEnglish() = oneSize("en")
+    @Test fun oneSizeFrench() = oneSize("fr")
+    @Test fun oneSizeArabic() = oneSize("ar")
+    @Test fun oneSizeSpanish() = oneSize("es")
+    @Test fun oneSizePortuguese() = oneSize("pt-BR")
+    @Test fun oneSizeJapanese() = oneSize("ja")
+    @Test fun oneSizeChinese() = oneSize("zh-CN")
+    @Test fun oneSizeNarrowEnglish() = oneSizeNarrow("en")
+    @Test fun oneSizeNarrowFrench() = oneSizeNarrow("fr")
+    @Test fun oneSizeNarrowArabic() = oneSizeNarrow("ar")
+    @Test fun oneSizeNarrowSpanish() = oneSizeNarrow("es")
+    @Test fun oneSizeNarrowPortuguese() = oneSizeNarrow("pt-BR")
+    @Test fun oneSizeNarrowJapanese() = oneSizeNarrow("ja")
+    @Test fun oneSizeNarrowChinese() = oneSizeNarrow("zh-CN")
+
     // --- Its hint ------------------------------------------------------------------------------------------------------
 
     /** Every hint pill is whole on its screen, and the search hint is inside one. How many search hints show. */

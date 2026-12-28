@@ -628,7 +628,7 @@ internal fun EditorTop(
     val name = MaterialTheme.typography.titleLarge.forNames()
     val done = @Composable { ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender, onClick = onDone) }
     // Above there is no room to say it; the lower screen's row has it.
-    if (!hintsHere()) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+    if (!hintsHere()) ChooseHint()
     val oneLine = @Composable {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(Glyph.Pencil, color, 30.dp)

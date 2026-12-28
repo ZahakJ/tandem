@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
 import io.github.zahakj.tandem.Privacy
 
 import androidx.compose.animation.AnimatedVisibility
@@ -224,6 +226,7 @@ private enum class ScrapePick { Scope, Folder, Language }
 /** One kind of artwork as a tile: a short name, a line on it, and a picture of it from one of your games when there is one. */
 private fun kindLabel(k: MediaKind) = when (k) {
     MediaKind.Hero -> Tx.s(R.string.scrape_tile_hero)
+    MediaKind.Title -> Tx.s(R.string.scrape_tile_title)
     MediaKind.Gameplay -> Tx.s(R.string.scrape_tile_gameplay)
     MediaKind.Video -> Tx.s(R.string.scrape_tile_video)
     MediaKind.Front, MediaKind.Spine -> Tx.s(R.string.scrape_tile_physical)
@@ -282,8 +285,8 @@ private fun ArtTile(label: String, detail: String, on: Boolean, color: Color, gl
                 TickBadge(on, color, Modifier.align(Alignment.TopEnd).padding(5.dp))
             }
             Spacer(Modifier.height(6.dp))
-            FitText(label, MaterialTheme.typography.titleSmall, color = if (on) Palette.Text else Palette.Text.copy(alpha = 0.7f), minScale = 0.7f)
-            Text(detail, Modifier.height(30.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2)
+            FitText(label, MaterialTheme.typography.titleSmall, Modifier.testTag("art-name"), color = if (on) Palette.Text else Palette.Text.copy(alpha = 0.7f), minScale = 0.7f)
+            Box(Modifier.height(30.dp)) { ShrinkText(detail, MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp), Modifier.testTag("art-detail"), maxLines = 2, minScale = 0.7f, color = Palette.Muted) }
         }
     }
 }

@@ -228,7 +228,9 @@
 
     <string name="look_controls_prompts">ボタンガイド</string>
     <string name="look_controls_prompts_help">ヒントに表示するボタンの見た目を選びます。</string>
-    <string name="look_controls_hints">ボタンのヒント</string>
+    <string name="look_hints_at">ボタンのヒント</string>
+    <string name="look_hints_at_help">ホームでボタンの役割を表示します。</string>
+    <string name="look_controls_hints">ヒントの種類</string>
     <string name="look_controls_hints_icons">アイコン</string>
     <string name="look_controls_hints_words">文字</string>
     <string name="look_controls_swap_ab">AとBを入れ替え</string>
@@ -500,7 +502,7 @@
     <string name="look_game_counts_smart">スマートフォルダ</string>
     <string name="look_game_counts_all">すべてのフォルダ</string>
     <string name="look_zoom_hint">ズームのヒント</string>
-    <string name="look_zoom_hint_help">アイコングリッドの上にL1とR1を表示します。</string>
+    <string name="look_zoom_hint_help">アイコングリッドをズームするL1とR1を表示します。</string>
     <string name="look_corner_buttons">XとYのボタン</string>
     <string name="look_corner_buttons_help">ドックの横にXとYを表示します。</string>
     <string name="look_group_app_icons">アプリアイコン</string>

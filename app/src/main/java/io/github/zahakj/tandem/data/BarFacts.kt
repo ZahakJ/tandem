@@ -62,5 +62,17 @@ object BarFacts {
  * alone, so turning the bar off, or a layout without it, finds every tile where it was.
  */
 object BarTiles {
+    /**
+     * An import from another frontend wrote Tandem's own tiles down as put there by hand, so they stayed on the grid
+     * while the bar or the dock had them too. Once ([IconGridConfig.own]): the ones in its record ([imported]) that the
+     * bar has [taken] go, and their slots close up. A tile in a folder stays there, and so does any other.
+     */
+    fun withoutTwins(c: IconGridConfig, imported: Collection<String>, taken: Set<String>): IconGridConfig {
+        if (c.own >= 1) return c
+        val inFolders = c.folders.flatMap { it.items }.toSet()
+        val gone = c.added.filter { it in imported && it in taken && it !in inFolders }.toSet()
+        return c.copy(own = 1, added = c.added.filter { it !in gone }, order = closeUp(c.order, gone))
+    }
+
     fun closeUp(order: List<String>, gone: Set<String>): List<String> = if (gone.isEmpty()) order else order.filter { it !in gone }
 }

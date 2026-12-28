@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -318,6 +319,8 @@ private fun Window(span: PlaySpan, idea: PlayIdea?, game: Game?, open: () -> Flo
     // The words have the same room in all three, so the pictures are of one height.
     val words = (if (low) (if (reasons) 62.dp else 40.dp) else if (reasons) (if (single) 150.dp else 166.dp) else 90.dp) * textRoom
     val art = (high - pad * 2 - 22.dp - gap * 2 - words).coerceAtLeast(if (low) 34.dp else 60.dp)
+    // The others that fit are made a few frames into the opening, long before they show.
+    val opened = aFrameLater(4) { chosen }
     Box(
         modifier.clip(WindowShape).background(if (chosen) ToolTileHigh else ToolTile).border(3.dp, if (lit) chosenInk else Color.Transparent, WindowShape).swallowTaps(tap),
     ) {
@@ -351,7 +354,7 @@ private fun Window(span: PlaySpan, idea: PlayIdea?, game: Game?, open: () -> Flo
                     if (!low && reasons && idea.whole > 0 && chosen) PlayedBar(idea, Modifier.fillMaxWidth().padding(top = 2.dp).graphicsLayer { alpha = open().coerceIn(0f, 1f) })
                 }
                 // Seen once there is room for it. With one screen there is none, and Ideas stands right beside.
-                if (chosen && !low && !single) AlsoFits(span, Modifier.graphicsLayer { alpha = ((open() - 0.7f) / 0.3f).coerceIn(0f, 1f) })
+                if (chosen && opened && !low && !single) AlsoFits(span, Modifier.graphicsLayer { alpha = ((open() - 0.7f) / 0.3f).coerceIn(0f, 1f) })
             }
         }
     }
@@ -539,23 +542,25 @@ private fun best(i: PlayIdea, span: PlaySpan): PlaySpan? = if (span in i.fits) s
  */
 @Composable
 private fun SideRows(modifier: Modifier, split: Boolean) {
+    // Another window brings other ideas: made two frames after it, so the press's own frame has only the windows to do.
+    // Not while the rows themselves are gone along: there they are what the press is about.
+    val (span, ideas) = if (PlayNextUi.area == PlayNextUi.Area.Rows) PlayNextUi.span to PlayNextUi.ideas else aFrameLater(2) { PlayNextUi.span to PlayNextUi.ideas }
     val leads = PlayNextUi.layout == ToolPlans.LIST
     val list = if (leads) emptyList() else PlayNextUi.list
-    val ideas = PlayNextUi.ideas
     val at = if (PlayNextUi.area == PlayNextUi.Area.Rows) PlayNextUi.row else -1
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (PlayNextUi.layout == ToolPlans.ONE) Chips(split)
         if (split && !leads) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Rows(Modifier.weight(1f).fillMaxHeight(), at) { yours(list, at, narrow = true) }
-            Rows(Modifier.weight(1f).fillMaxHeight(), if (at < 0) -1 else at - list.size) { suggested(ideas, list.size, at, narrow = true) }
+            Rows(Modifier.weight(1f).fillMaxHeight(), at) { yours(list, at, narrow = true, span) }
+            Rows(Modifier.weight(1f).fillMaxHeight(), if (at < 0) -1 else at - list.size) { suggested(ideas, list.size, at, narrow = true, span) }
         } else BoxWithConstraints(Modifier.fillMaxSize()) {
             // The names come before the tags where a row has no room for both.
             val narrow = maxWidth < 480.dp
             // One list of both, the headings among its items.
             val onto = if (at < 0) -1 else if (leads) at + 1 else if (at < list.size) at + 1 else at + 2 + (if (list.isEmpty()) 1 else 0)
             Rows(Modifier.fillMaxSize(), onto, exact = true) {
-                if (!leads) yours(list, at, narrow)
-                suggested(ideas, list.size, at, narrow)
+                if (!leads) yours(list, at, narrow, span)
+                suggested(ideas, list.size, at, narrow, span)
             }
         }
     }
@@ -570,20 +575,25 @@ private fun Rows(modifier: Modifier, at: Int, exact: Boolean = false, content: L
     LazyColumn(modifier.fadingEdges(state, dpad = false), state = state, verticalArrangement = Arrangement.spacedBy(7.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 8.dp), content = content)
 }
 
-private fun LazyListScope.yours(list: List<PlayNextUi.Row>, at: Int, narrow: Boolean) {
-    item("yours") { Heading(Tx.s(R.string.playnext_list), null, PlayNextUi.span.takeIf { PlayNextUi.layout == ToolPlans.WINDOWS && it != PlaySpan.Any }) }
+private fun LazyListScope.yours(list: List<PlayNextUi.Row>, at: Int, narrow: Boolean, span: PlaySpan) {
+    item("yours") { Heading(Tx.s(R.string.playnext_list), null, span.takeIf { PlayNextUi.layout == ToolPlans.WINDOWS && it != PlaySpan.Any }) }
     if (list.isEmpty()) item("empty") { EmptyList(Modifier.fillMaxWidth(), false, leads = false) }
     val tell = tells(list)
-    itemsIndexed(list, key = { _, r -> r.key }) { i, r ->
-        ListRow(r, i, i == at, narrow || !tell, Modifier.dragToMove(r, i), number = i + 1)
+    itemsIndexed(list, key = { _, r -> r.key }, contentType = { _, _ -> "yours" }) { i, r ->
+        ListRow(r, i, i == at, narrow || !tell, r.idea?.let { best(it, span) }, Modifier.dragToMove(r, i), number = i + 1)
     }
 }
 
-private fun LazyListScope.suggested(ideas: List<PlayNextUi.Row>, from: Int, at: Int, narrow: Boolean) {
+private fun LazyListScope.suggested(ideas: List<PlayNextUi.Row>, from: Int, at: Int, narrow: Boolean, span: PlaySpan) {
     if (ideas.isEmpty()) return
     item("ideas") { Heading(Tx.s(R.string.playnext_ideas), Tx.s(if (PlayNextUi.board.learning) R.string.playnext_ideas_library else R.string.playnext_ideas_play)) }
     val tell = tells(ideas)
-    itemsIndexed(ideas, key = { _, r -> r.key }) { i, r -> ListRow(r, from + i, from + i == at, narrow || !tell, Modifier) }
+    // By place, not by game: other ideas are written into the rows that are there, one row a frame from the top.
+    items(ideas.size, key = { "idea-$it" }, contentType = { "idea" }) { i ->
+        val now = ideas[i] to ideas[i].idea?.let { best(it, span) }
+        val (r, fits) = if (at >= 0) now else aFrameLater(i) { now }
+        key(r.key) { ListRow(r, from + i, from + i == at, narrow || !tell, fits, Modifier) }
+    }
 }
 
 @Composable
@@ -625,8 +635,7 @@ private fun Modifier.dragToMove(r: PlayNextUi.Row, i: Int): Modifier {
 
 /** A game on one line: [number] in your list, or an idea with its reason and "+ List". */
 @Composable
-private fun ListRow(r: PlayNextUi.Row, i: Int, lit: Boolean, plain: Boolean, modifier: Modifier, number: Int? = null) {
-    val span = PlayNextUi.span
+private fun ListRow(r: PlayNextUi.Row, i: Int, lit: Boolean, plain: Boolean, fits: PlaySpan?, modifier: Modifier, number: Int? = null) {
     val lifted = r.entry != null && PlayNextUi.moving == r.entry
     val name = r.game?.title ?: r.entry?.note.orEmpty()
     // A long name takes the second line instead of the reason.
@@ -645,7 +654,7 @@ private fun ListRow(r: PlayNextUi.Row, i: Int, lit: Boolean, plain: Boolean, mod
             if (number == null && !long && PlayNextUi.reasons) r.idea?.lead?.let { ShrinkText(PlayText.fact(it), LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold), maxLines = 2, minScale = 0.8f, color = Palette.Muted) }
         }
         // The length it is proven to fit; nothing when that isn't known, nor on the smallest screen, where the name and its reason need the room.
-        if (!oneNarrow) r.idea?.let { best(it, span) }?.let { SpanRing(it, Palette.Mint) }
+        if (!oneNarrow && fits != null) SpanRing(fits, Palette.Mint)
         if (done(r)) PlayedTag() else if (r.idea != null && !plain && r.idea.kind != PlayKind.Fresh) KindTag(r.idea.kind)
         if (number == null) Text(
             Tx.s(R.string.playnext_add), color = Palette.Text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,

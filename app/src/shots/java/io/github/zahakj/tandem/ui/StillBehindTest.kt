@@ -99,6 +99,7 @@ class StillBehindTest {
     @Before fun freshFrames() {
         val d = AndroidUiDispatcher.CurrentThread[kotlin.coroutines.ContinuationInterceptor]!!
         for (f in listOf("scheduledTrampolineDispatch", "scheduledFrameDispatch")) ReflectionHelpers.setField(d, f, false)
+        forgetScan()
     }
 
     private val paper = RenderNode("paper").apply { setPosition(0, 0, 3200, 1080) }
@@ -203,7 +204,8 @@ class StillBehindTest {
         home("grid")
         Libraries.all = null
         IconGrid.home = null; IconGrid.menuData = null
-        SystemPrefs.update { it.copy(roots = listOf(File(roms.parentFile, "Games").path)) }
+        // Another test may have left Tandem on one screen.
+        SystemPrefs.update { it.copy(singleScreen = false, roots = listOf(File(roms.parentFile, "Games").path)) }
         val id = ShadowDisplayManager.addDisplay("w1280dp-h1080dp-land-mdpi", 2)
         val c = Robolectric.buildActivity(MainActivity::class.java)
         var base: Context = c.get()

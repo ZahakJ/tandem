@@ -136,6 +136,8 @@ data class Look(
     val barHidden: List<String> = emptyList(),
     /** The icon grid's L1 and R1 around a magnifier, at the end of the strip above it. Both zoom with it hidden too. */
     val zoomHint: Boolean = true,
+    /** Which screen has that hint ([HintsAt]); null in settings from before there was a choice: [zoomHint] says it. */
+    val zoomHintAt: String? = null,
     /** The icon grid's X and Y in the corners beside the dock. Both work with them hidden too. */
     val cornerButtons: Boolean = true,
 
@@ -196,6 +198,10 @@ data class Look(
     val prompts: String = "tandem",
     /** How the everyday hints (search, swap, menu, zoom) say what a button does: "icons", or "words" (a sign only where a row has no room). */
     val hintStyle: String = "icons",
+    /** Which screen says what the home's buttons do ([HintsAt]); null: never chosen, each layout as it has always been. */
+    val hintsAt: String? = null,
+    /** From before [hintsAt]: X and Y asked for in the home's corner, on the layouts with no place of their own for them. */
+    val cornerHints: Boolean = false,
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,
 

@@ -74,10 +74,11 @@
     <string name="scrape_tile_hero_detail">下屏用的宽幅图</string>
     <string name="scrape_tile_hero_detail_one">游戏背后的宽幅图</string>
     <string name="scrape_tile_logo_detail">叠在主视觉上的游戏名</string>
-    <string name="scrape_tile_title_detail">游戏的标题画面</string>
+    <string name="scrape_tile_title">标题画面</string>
+    <string name="scrape_tile_title_detail">第一个画面</string>
     <string name="scrape_tile_gameplay_detail">游戏中的一个瞬间</string>
-    <string name="scrape_tile_video_detail">一段短片，每款约 3 MB</string>
-    <string name="scrape_tile_physical_detail">包装和侧脊，给书架用</string>
+    <string name="scrape_tile_video_detail">每款约 3 MB</string>
+    <string name="scrape_tile_physical_detail">包装和侧脊</string>
     <string name="scrape_tile_video_size">共约 %1$s</string>
     <string name="scrape_tile_always">总会获取</string>
     <string name="scrape_tile_always_toast">总会获取：每种布局都用得上</string>

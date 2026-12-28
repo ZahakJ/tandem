@@ -227,7 +227,9 @@
 
     <string name="look_controls_prompts">按键图标</string>
     <string name="look_controls_prompts_help">选择提示中按键的样式。</string>
-    <string name="look_controls_hints">按键提示</string>
+    <string name="look_hints_at">按键提示</string>
+    <string name="look_hints_at_help">在主屏幕显示按键的作用。</string>
+    <string name="look_controls_hints">提示样式</string>
     <string name="look_controls_hints_icons">图标</string>
     <string name="look_controls_hints_words">文字</string>
     <string name="look_controls_swap_ab">交换 A 和 B</string>
@@ -499,7 +501,7 @@
     <string name="look_game_counts_smart">智能文件夹</string>
     <string name="look_game_counts_all">所有文件夹</string>
     <string name="look_zoom_hint">缩放提示</string>
-    <string name="look_zoom_hint_help">在图标网格上方显示 L1 和 R1。</string>
+    <string name="look_zoom_hint_help">显示用于缩放图标网格的 L1 和 R1。</string>
     <string name="look_corner_buttons">X 和 Y 按钮</string>
     <string name="look_corner_buttons_help">在程序坞旁显示 X 和 Y。</string>
     <string name="look_group_app_icons">应用图标</string>

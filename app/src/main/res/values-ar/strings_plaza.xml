@@ -27,7 +27,7 @@
     <string name="plaza_tab_colour">اللون</string>
     <string name="plaza_tab_card">البطاقة</string>
     <string name="plaza_part_shape">شكل الرأس</string>
-    <string name="plaza_part_skin">لون الصدفة</string>
+    <string name="plaza_part_skin">لون الهيكل</string>
     <string name="plaza_part_eyes">العيون</string>
     <string name="plaza_part_eye_color">لون التوهّج</string>
     <string name="plaza_part_brows">الحواجب</string>
@@ -87,7 +87,7 @@
     <string name="plaza_status_passing">بانتظار الصدف</string>
     <string name="plaza_status_find_only">بانتظار الصدف: تَرى ولا تُرى</string>
     <string name="plaza_status_paused">متوقف مؤقتًا أثناء اللعب</string>
-    <string name="plaza_status_off">«صدفة» متوقفة</string>
+    <string name="plaza_status_off">ميزة «صدفة» متوقفة</string>
     <string name="plaza_status_not_made">اصنع «أنا» أولًا</string>
     <string name="plaza_status_needs">يحتاج إذن البلوتوث</string>
     <string name="plaza_status_bt_off">البلوتوث متوقف</string>
@@ -97,7 +97,7 @@
     <string name="plaza_empty_new">لا وجوه جديدة منذ آخر زيارة.</string>
     <string name="plaza_empty_new_action">اعرض الجميع</string>
     <string name="plaza_private_title">الساحة تستريح</string>
-    <string name="plaza_private_detail">الوضع الخاص مفعّل: تتوقف «صدفة» مؤقتًا وتبقى الساحة مغلقة.</string>
+    <string name="plaza_private_detail">الوضع الخاص مفعّل: تتوقف ميزة «صدفة» مؤقتًا وتبقى الساحة مغلقة.</string>
     <string name="plaza_hint_options">خيارات</string>
     <string name="plaza_hint_me">عدّل «أنا»</string>
     <string name="plaza_new_badge">جديد</string>
@@ -156,7 +156,7 @@
         <item quantity="many">%1$d جديدًا</item>
         <item quantity="other">%1$d جديد</item>
     </plurals>
-    <string name="plaza_start_off">«صدفة» متوقفة</string>
+    <string name="plaza_start_off">ميزة «صدفة» متوقفة</string>
 
     <string name="plaza_settings_title">صدفة</string>
     <string name="plaza_settings_sub_help">التقِ بلاعبي Tandem القريبين.</string>
@@ -203,16 +203,16 @@
     <string name="plaza_settings_id_lost_help">أنشئ معرّفًا جديدًا لمواصلة استخدام «صدفة».</string>
     <string name="plaza_settings_id_reset">بداية جديدة</string>
     <string name="plaza_id_reset_title">هل تنشئ معرّفًا جديدًا؟</string>
-    <string name="plaza_settings_id_reset_done">صُنع مفتاح «صدفة» جديد.</string>
+    <string name="plaza_settings_id_reset_done">صُنع مفتاح جديد لميزة «صدفة».</string>
 
     <string name="plaza_on_toast">«صدفة» تعمل. أجمل الصدف بانتظارك!</string>
     <string name="plaza_bt_off_toast">«صدفة» تعمل. شغّل البلوتوث لتبدأ الصدف.</string>
-    <string name="plaza_old_android">تحتاج «صدفة» إلى Android 12 أو أحدث.</string>
+    <string name="plaza_old_android">تحتاج ميزة «صدفة» إلى Android 12 أو أحدث.</string>
     <string name="plaza_no_bluetooth">لا يدعم هذا الجهاز بلوتوث LE.</string>
 
-    <string name="plaza_primer_title">«صدفة» تستخدم البلوتوث</string>
+    <string name="plaza_primer_title">ميزة «صدفة» تستخدم البلوتوث</string>
     <string name="plaza_primer_intro">سيسألك Android عن «الأجهزة المجاورة». إليك ما يفعله Tandem بهذا الإذن:</string>
-    <string name="plaza_primer_denied">دون إذن الأجهزة المجاورة تبقى «صدفة» متوقفة. يمكنك السماح به من إعدادات Android.</string>
+    <string name="plaza_primer_denied">دون إذن الأجهزة المجاورة تبقى ميزة «صدفة» متوقفة. يمكنك السماح به من إعدادات Android.</string>
     <string name="plaza_primer_scan_title">يبحث</string>
     <string name="plaza_primer_scan">يبحث عن أجهزة Tandem القريبة، بضع ثوانٍ في كل مرة.</string>
     <string name="plaza_primer_advertise_title">يُعثر عليه</string>
@@ -248,8 +248,8 @@
     <string name="plaza_privacy_close">فهمت</string>
 
     <string name="plaza_note_channel">صدفة</string>
-    <string name="plaza_note_title">«صدفة» تعمل</string>
-    <string name="plaza_note_text">تبحث عن صدف مع أجهزة Tandem الأخرى عبر البلوتوث وأنت تلعب.</string>
+    <string name="plaza_note_title">ميزة «صدفة» تعمل</string>
+    <string name="plaza_note_text">تبحث عن لاعبي Tandem القريبين عبر البلوتوث وأنت تلعب.</string>
     <string name="plaza_tab_top">الرأس</string>
     <string name="plaza_tab_crest">العُرف</string>
     <string name="plaza_tab_build">البنية</string>
@@ -260,7 +260,7 @@
     <string name="plaza_part_theme_hint">يلوّن المفصل والإطار والملصقات أيضًا</string>
     <string name="plaza_option_of">%1$d من %2$d</string>
     <string name="plaza_me_tip_title">كل شخصية هنا ثنائي: رأس وجسم.</string>
-    <string name="plaza_me_tip">امزج الأصداف والطلاءات والوجوه والأعراف وشاشات البطن، ولن تجد اثنين متشابهين.</string>
+    <string name="plaza_me_tip">امزج الهياكل والطلاءات والوجوه والأعراف وشاشات البطن، ولن تجد اثنين متشابهين.</string>
     <string name="plaza_bump_first">أول صدفة</string>
     <string name="plaza_bump_second">ثاني صدفة</string>
     <string name="plaza_bump_third">ثالث صدفة</string>

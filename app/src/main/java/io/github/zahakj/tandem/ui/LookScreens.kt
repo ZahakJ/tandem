@@ -251,7 +251,7 @@ private fun QrPanel(link: String, title: String) {
 @Composable
 fun LookQrScreen() {
     val link = LookQr.link ?: return
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().aboveTheButtons(own = 24.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(LookQr.title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(12.dp))
         Box(Modifier.weight(1f, fill = false).aspectRatio(1f), contentAlignment = Alignment.Center) { QrCode(link, Modifier.fillMaxSize()) }

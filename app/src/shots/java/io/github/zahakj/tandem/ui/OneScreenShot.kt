@@ -575,6 +575,40 @@ class OneScreenButtonsShot : OneScreenPages() {
         rule.runOnUiThread { FilesState.stack.clear() }
     }
 
+    /** What can't be deleted in Files is said, on one screen and on two: a folder that went in part, and one that didn't. */
+    @Test fun whatCouldNotBeDeletedIsSaid() = stays("one", "en", "ar")
+    @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun whatCouldNotBeDeletedIsSaidOnTwo() { size = Size(832, 468); other = Size(538, 468); stays("two", "en") }
+
+    private fun stays(screens: String, vararg langs: String) {
+        open()
+        val locked = File(Library.romsDir, "snes/locked")
+        for (lang in langs) {
+            go("carousel", lang, then = {
+                locked.mkdirs(); File(locked, "Stays.sfc").writeBytes(ByteArray(2_000_000)); File(locked.parentFile, "Goes.sfc").writeBytes(ByteArray(3_000_000))
+                assertTrue("it can be locked here", locked.setWritable(false) && !locked.canWrite())
+            }) { FilesState.stack.clear(); FilesState.sizes.clear(); FilesState.version++; Nav.goNow(Route.Tool("files")) }
+            try {
+                fun delete(f: File) {
+                    rule.runOnUiThread { FocusMemory.remember("${Route.Tool("files").key}:${FilesState.current.path}", f.path); Nav.focusTick++ }; settle(800)
+                    rule.runOnUiThread { io.github.zahakj.tandem.Buttons.press(io.github.zahakj.tandem.Button.Y) }; settle(600)
+                    rule.runOnUiThread { val r = Confirm.request!!; assertEquals(Tx.s(R.string.apps_files_delete_ask, f.name), r.title()); Confirm.close(); r.action() }; settle(1500)
+                }
+                val on = "$lang $screens"
+                delete(locked.parentFile!!)
+                assertEquals(Tx.s(R.string.apps_files_deleted_part, "snes"), Toasts.message)
+                assertTrue(File(locked, "Stays.sfc").exists()); assertTrue(!File(locked.parentFile, "Goes.sfc").exists())
+                assertEquals("its size is what is left", 2_000_000L, FilesState.sizes[locked.parentFile!!.path])
+                shoot("$on part")
+                rule.runOnUiThread { FilesState.stack.add(locked.parentFile!!); Nav.focusTick++ }; settle(1500)
+                delete(locked)
+                assertEquals(Tx.s(R.string.apps_files_not_deleted, "locked"), Toasts.message)
+                shoot("$on nothing")
+            } finally { locked.setWritable(true) }
+            rule.runOnUiThread { FilesState.stack.clear() }
+        }
+        sheetOut("files-stays-$screens")
+    }
+
     /** Button hints that stand aside while a layout is tried take no finger there, and do again after. */
     @Test fun hintsAwayWhileTryingTakeNoFinger() {
         var pressed = 0
@@ -948,13 +982,28 @@ class OneScreenCutShot : OneScreenPages() {
     @Test fun french() = look("fr", 1f)
     @Test fun arabicLarge() = look("ar", 1.3f)
 
+    /** The pages that say Bump's and Pip's names in Arabic: a whole sentence stands where English has one word. */
+    @Test fun namesArabic() = look("ar", 1f, "names-ar", ::named)
+    @Test fun namesArabicLarge() = look("ar", 1.3f, "names-ar-large", ::named)
+
+    private fun named(): List<Triple<String, String, () -> Unit>> {
+        fun plaza(on: Boolean, go: () -> Unit): () -> Unit = { io.github.zahakj.tandem.data.PlazaStore.update { it.copy(made = true, on = on) }; go() }
+        return (pages() + asks()).filter { it.first in setOf("side panel", "me", "widgets", "plaza primer", "settings sound", "settings play/pass", "choose art") } + listOf(
+            Triple("bump off", "carousel", plaza(false) { PlazaUi.open() }),
+            Triple("bump off start", "carousel", plaza(false) { StartMenu.show(); FocusMemory.remember(StartMenu.ROUTE + ":main", "plaza"); Nav.focusTick++ }),
+        )
+    }
+
     /** Every language's clock at its widest, whole on the homes, beside the first setup's questions and in Settings. */
     @Test fun clocks() = clocks("one", nova, null)
     @Test fun clocksLarge() = clocks("one-large", nova.copy(font = 1.3f), null)
+    /** The 12-hour clock chosen where the language writes 24: "12:58 p. m." is the widest there is. */
+    @Test fun clocksTwelve() = clocks("one-twelve", nova, null, twelve = true)
+    @Test fun clocksTwelveLarge() = clocks("one-twelve-large", nova.copy(font = 1.3f), null, twelve = true)
     @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun clocksTwoScreens() = clocks("two", Size(832, 468), Size(537, 468))
     @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun clocksSwapped() { swap = true; clocks("swapped", Size(537, 468), Size(832, 468)) }
 
-    private fun clocks(name: String, s: Size, with: Size?) {
+    private fun clocks(name: String, s: Size, with: Size?, twelve: Boolean = false) {
         size = s; other = with
         open()
         val cut = LinkedHashSet<String>()
@@ -962,7 +1011,7 @@ class OneScreenCutShot : OneScreenPages() {
         for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) {
             val asked = questions().filter { q -> listOf("Cocoon", "Home", "Covers", "HomeScreen").any { q.first == "setup $it" } }
             for ((page, layout, open) in asked + pages().filter { it.first.startsWith("home ") || it.first in setOf("settings", "system page", "start", "side panel", "app monitor") }) {
-                val failed = runCatching { go(layout, lang, open = open) }.exceptionOrNull()
+                val failed = runCatching { go(layout, lang, then = { if (twelve) Store.updateSettings { it.copy(look = it.look.copy(clock = "12")) } }, open = open) }.exceptionOrNull()
                 if (failed != null) { cut += "$lang $page: doesn't open: $failed"; settle(2000); continue }
                 var seen = 0
                 shoot("$lang $page") { now ->
@@ -986,13 +1035,104 @@ class OneScreenCutShot : OneScreenPages() {
         assertTrue(cut.joinToString("\n"), cut.isEmpty())
     }
 
+    /** The names under the dock's apps are whole in every language, in tiles of one height, and no tile is past the screen: with the two of a new Tandem and with all nine. */
+    @Test fun dockNames() = dock("one", nova)
+    @Test fun dockNamesLarge() = dock("one-large", nova.copy(font = 1.3f))
+    @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun dockNamesTwoScreensLarge() = dock("two-large", Size(832, 468, 1.3f), Size(537, 468))
+
+    private fun dock(name: String, s: Size, with: Size? = null) {
+        size = s; other = with
+        open()
+        val cut = LinkedHashSet<String>()
+        val seen = LinkedHashSet<String>()
+        val full = listOf("achievements", "upnext", "pad", "gallery", "journal", "files", "stats", "themes").map { "tandem:$it" }
+        fun placed(m: SemanticsMatcher) = rule.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+        for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) for (layout in listOf("carousel", "console", "stage", "shelves", "spotlight", "list")) for (apps in listOf(null, full)) {
+            val page = "$lang $layout ${if (apps == null) "new" else "full"}"
+            go(layout, lang, then = { io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(dock = apps) } }) { FocusMemory.remember(Route.Home.key, "app:*"); Nav.focusTick++ }
+            val tiles = placed(hasTestTag(DOCK_APP_TAG))
+            if (tiles.isEmpty()) continue
+            seen += "$layout ${if (apps == null) "new" else "full"}: ${tiles.size} tiles"
+            shoot(page)
+            if (apps != null && tiles.size != 9) cut += "$page: ${tiles.size} tiles"
+            if (tiles.map { it.size.height }.distinct().size > 1) cut += "$page: tiles of ${tiles.map { it.size.height / 2 }.distinct()} dp"
+            for (t in tiles) { val x = t.positionInRoot.x; if (x < 0 || x + t.size.width > s.w * 2) cut += "$page: a tile at ${(x / 2).toInt()} to ${((x + t.size.width) / 2).toInt()} dp" }
+            for (n in placed(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and hasAnyAncestor(hasTestTag(DOCK_TAG)))) {
+                val lines = ArrayList<TextLayoutResult>().also { l -> n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) }
+                if (lines.any { l -> l.isLineEllipsized(0) || l.multiParagraph.maxIntrinsicWidth - l.size.width > 1 }) cut += "$page: \"${n.config[SemanticsProperties.Text].joinToString(" ")}\" is cut"
+            }
+        }
+        rule.runOnUiThread { io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(dock = null) } }
+        sheetOut("dock-$name")
+        File(File(System.getProperty("tandem.shots") ?: "build/shots", "onescreen"), "dock-$name.txt").writeText((seen + "" + cut).joinToString("\n"))
+        assertTrue("no dock seen", seen.isNotEmpty())
+        assertTrue(cut.joinToString("\n"), cut.isEmpty())
+    }
+
+    /** Every system's name on its own page, whole and clear of the layout's button, with a full battery at 12:58. */
+    @Test fun systemNames() = names("normal", nova)
+    @Test fun systemNamesLarge() = names("large", nova.copy(font = 1.3f))
+    @Test fun systemNamesRunning() = names("running", nova, running = true)
+    @Test fun systemNamesSquare() = names("square", Size(640, 480), few = true)
+    @Test fun systemNamesWide() = names("wide", Size(854, 480), few = true)
+    @Test fun systemNamesWideLarge() = names("wide-large", Size(854, 480, 1.3f), few = true)
+    @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun systemNamesTwoScreens() = names("two", Size(832, 468), few = true, with = Size(537, 468))
+    @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun systemNamesSwapped() { swap = true; names("swapped", Size(537, 468), few = true, with = Size(832, 468)) }
+
+    private fun names(name: String, s: Size, running: Boolean = false, few: Boolean = false, with: Size? = null) {
+        size = s; other = with
+        val main = if (swap) (s.w * 2f)..((s.w + with!!.w) * 2f) else 0f..(s.w * 2f)
+        val slim = with == null && s.w < 700
+        open()
+        val all = io.github.zahakj.tandem.Platforms.all(rule.activity)
+        // A game of its own for each: two with the same key can't stand in one list.
+        val art = Libraries.byId("snes")!!.art
+        val libraries = all.map { io.github.zahakj.tandem.PlatformLibrary(it, listOf(Game(it, File("/sdcard/ROMs/${it.id}/Comet Courier.bin"), "Comet Courier", null)), art) }
+        val open = RunningGames::class.java.getDeclaredField("list\$delegate").apply { isAccessible = true }
+        fun play(on: Boolean) { @Suppress("UNCHECKED_CAST") (open.get(RunningGames) as androidx.compose.runtime.MutableState<List<io.github.zahakj.tandem.RunningGame>>).value = if (on) listOf(io.github.zahakj.tandem.RunningGame("one.player", "Player", libraries.first().games.first(), System.currentTimeMillis())) else emptyList() }
+        val cut = LinkedHashSet<String>(); var seen = 0
+        try { for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) {
+            go("carousel", lang) { Libraries.all = libraries; play(running) }
+            val starts = LinkedHashSet<Int>()
+            for (p in all.filter { it.name.length > (if (slim) 0 else 12) }.sortedByDescending { it.name.length }.let { l -> if (few) l.take(10) + l.filter { it.name in listOf("Super Nintendo", "Nintendo Switch") } else l }.distinct()) {
+                rule.runOnUiThread { while (Nav.back()) Unit; Nav.goNow(Route.System(p.id)); play(running) }
+                settle(900)
+                // Tandem looks for itself now and then, and finds none.
+                if (running) for (i in 1..5) { rule.runOnUiThread { play(true) }; settle(200); if (RunningGames.list.isNotEmpty()) break }
+                val texts = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced && it.boundsInRoot.top < 40 * 2 && it.boundsInRoot.center.x in main }
+                val title = texts.firstOrNull { n -> "›" in n.config[SemanticsProperties.Text].joinToString("") && p.name in n.config[SemanticsProperties.Text].joinToString("") }
+                if (title == null) { cut += "$lang ${p.name}: no title"; continue }
+                if (running && RunningGames.list.isEmpty()) { cut += "$lang ${p.name}: no game running"; continue }
+                seen++
+                if (slim) {
+                    // Where the name itself starts, not the arrow before it.
+                    val laid = ArrayList<TextLayoutResult>().also { title.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.first()
+                    val from = laid.layoutInput.text.text.indexOf(p.name)
+                    val letters = (from until from + p.name.length).map(laid::getBoundingBox)
+                    starts += (title.positionInRoot.x + if (lang == "ar") letters.maxOf { it.right } else letters.minOf { it.left }).toInt()
+                    if (texts.any { it.config[SemanticsProperties.Text].joinToString("") == "Tandem" }) cut += "$lang ${p.name}: the word Tandem"
+                }
+                val l = ArrayList<TextLayoutResult>().also { title.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.first()
+                // The nearest words after it are a button's, which stand 12 dp inside it, or 24 with the live dot.
+                val mid = title.boundsInRoot.center.x
+                val gap = texts.filter { it !== title && if (lang == "ar") it.boundsInRoot.center.x < mid else it.boundsInRoot.center.x > mid }.minOf { if (lang == "ar") title.boundsInRoot.left - it.boundsInRoot.right else it.boundsInRoot.left - title.boundsInRoot.right }
+                val side = if (running) 24 else 12
+                if (l.isLineEllipsized(0)) cut += "$lang ${p.name}: cut" else if (gap / 2 - side < 6) cut += "$lang ${p.name}: ${(gap / 2 - side).toInt()} dp from the button"
+                if (p.name in listOf("Super Nintendo", "Game Boy Advance", "PlayStation Portable", "Nintendo Entertainment System")) shoot("$lang ${p.name}")
+            }
+            if (slim && starts.max() - starts.min() > 2) cut += "$lang: the names start at $starts"
+        } } finally { rule.runOnUiThread { play(false) } }
+        sheetOut("names-$name")
+        File(File(System.getProperty("tandem.shots") ?: "build/shots", "onescreen"), "names-$name.txt").writeText("$seen names\n" + cut.joinToString("\n"))
+        assertTrue(cut.joinToString("\n"), cut.isEmpty())
+    }
+
     /** What may be cut or small, and only on these pages: the page, the words, and why. */
     private class Let(val page: String, val words: Regex, val why: String)
     private val let = listOf<Let>(
         Let("home prism|settings|app settings|taken settings|settings search|app themes", Regex("SNES|Switch|GBA|PS2"), "written on the picture of a console"),
         Let("app themes", Regex("[LR]1|[AXY]|Recent|Récents|الأحدث|All games|Tous les jeux|كل الألعاب|.*Kite Works.*|Play|Jouer|العب|Back of the box|Dos de la boîte|ظهر العلبة|Options|خيارات|Handbook|Guide|الدليل|All apps|Applis|كل التطبيقات|\\d+:\\d\\d.*"), "the home itself, shown small over the choices"),
         Let("app themes", Regex("\\W*100\\W*"), "the battery in the small picture of the home"),
-        Let("system page|taken system", Regex(".*Super Nintendo.*"), "still to do: with a battery and large text the title has little room beside the layout's button"),
         Let("whats new", Regex("Discover|Découvrir|The lake after sunset|Le lac après le coucher du soleil"), "a drawing of the Studio"),
         Let("settings play/pass", Regex("WHAT OTHERS SEE|CE QUE LES AUTRES VOIENT|ما يراه الآخرون|Hi there!|Coucou !|أهلًا وسهلًا!|Friend|Ami·e|صديق|Has bumped into 0 Tandems|A croisé 0 Tandem|لم يصادف أي جهاز Tandem بعد"), "your card shown small; What others see has it large"),
         Let("plaza privacy", Regex("CE QUE LES AUTRES VOIENT"), "the card's own heading, which stands large beside it"),
@@ -1008,12 +1148,12 @@ class OneScreenCutShot : OneScreenPages() {
     private fun modes(on: Boolean?) = io.github.zahakj.tandem.Performance::class.java.getDeclaredField("ayn").run { isAccessible = true; set(io.github.zahakj.tandem.Performance, on) }
     @org.junit.After fun noModes() = modes(null)
 
-    private fun look(lang: String, font: Float) {
+    private fun look(lang: String, font: Float, name: String = "cut-$lang", all: () -> List<Triple<String, String, () -> Unit>> = { pages() + asks() }) {
         open()
         modes(true)
         size = nova.copy(font = font)
         val cut = LinkedHashSet<String>()
-        for ((page, layout, open) in pages() + asks()) {
+        for ((page, layout, open) in all()) {
             val failed = runCatching { go(layout, lang, open = open) }.exceptionOrNull()
             if (failed != null) { cut += "$page: doesn't open: $failed"; settle(2000); continue }
             if (page in setOf("search results", "update", "shop connected")) settle(900)
@@ -1034,8 +1174,8 @@ class OneScreenCutShot : OneScreenPages() {
                 }
             }
         }
-        sheetOut("cut-$lang")
-        File(File(System.getProperty("tandem.shots") ?: "build/shots", "onescreen"), "cut-$lang.txt").writeText(cut.joinToString("\n"))
+        sheetOut(name)
+        File(File(System.getProperty("tandem.shots") ?: "build/shots", "onescreen"), "$name.txt").writeText(cut.joinToString("\n"))
         assertTrue(cut.joinToString("\n"), cut.isEmpty())
     }
 }

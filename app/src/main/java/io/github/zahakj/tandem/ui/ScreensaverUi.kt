@@ -15,13 +15,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.State
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -86,54 +95,79 @@ fun SaverScreen(bottom: Boolean, alone: Boolean, modifier: Modifier = Modifier, 
     }
 }
 
-/** Covers drifting slowly round the clock on the night sky while Pip naps. Colors, type and backdrop come from the theme. */
+/** Where the ways of the drifting covers are found. */
+internal var saverPlans: CoroutineDispatcher = Dispatchers.Default
+
+/** Covers drifting over the night sky, each its own way, coming and going one after another, while Pip naps. Colors, type and
+ * backdrop come from the theme. */
 @Composable
 internal fun CoversScene(run: SaverRun, t: State<Long>) {
-    val period = if (Store.settings.reduceMotion) 600_000 else 300_000
+    val pace = if (Store.settings.reduceMotion) 0.5f else 1f
     Box(Modifier.fillMaxSize().background(Palette.NightDeep)) {
         // The theme's sky holds still: one clock moves all of the scene, so each screen draws once a step.
         CompositionLocalProvider(LocalInScreensaver provides false) { AnimatedBackdrop(MaterialTheme.colorScheme.primary, Modifier.graphicsLayer { alpha = 0.6f }) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val ring = remember(maxWidth, maxHeight) { CoverRing(maxWidth.value, maxHeight.value) }
-            val n = minOf(run.covers.size, 9)
-            for (i in 0 until n) RingCover(run.covers[i], i, n, ring, t, period, Modifier.align(Alignment.Center))
-            Clock(ring, Modifier.align(Alignment.Center), t)
+            val drift = remember(run, maxWidth, maxHeight, pace) {
+                CoverDrift(maxWidth.value, maxHeight.value, run.covers.map { it.tall }, run.covers.map { it.title.ifEmpty { it.cover!!.path } }, t.value, pace)
+            }
+            // All of it anew for another run or size: old ways are not for the new games.
+            key(drift) {
+                // Finding a way takes a while, so it is done beside the frames and seconds ahead: they only read what is there.
+                val shown by produceState(emptyList<Drifting>()) {
+                    snapshotFlow { t.value / 1_000 }.conflate().collect { s -> value = withContext(saverPlans) { drift.shown(s * 1_000) } }
+                }
+                // The first ones come up together, softly, whenever they are ready.
+                val come = remember { Animatable(0f) }
+                LaunchedEffect(shown.isEmpty()) { if (shown.isNotEmpty()) come.animateTo(1f, tween(900)) }
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = come.value }) {
+                    for (d in shown) key(d.id) { DriftingCover(run.covers[d.game], d, t, Modifier.align(Alignment.Center)) }
+                }
+            }
+            Clock(drift, Modifier.align(Alignment.Center), t)
             // The room around him is for the z's: a layer that is half seen cuts off what stands outside it.
-            SleepyPip(Modifier.align(Alignment.Center).graphicsLayer { translationX = ring.pipX(t.value).dp.toPx(); translationY = ring.pipY(t.value).dp.toPx(); alpha = ring.pipSeen(t.value) }.padding((ring.pip * 0.7f).dp), ring.pip.dp, t) { ring.pipX(t.value) < 0f }
+            SleepyPip(Modifier.align(Alignment.Center).graphicsLayer { translationX = drift.pipX(t.value).dp.toPx(); translationY = drift.pipY(t.value).dp.toPx(); alpha = drift.pipSeen(t.value) }.padding((drift.pip * 0.7f).dp), drift.pip.dp, t) { drift.pipX(t.value) < 0f }
         }
     }
 }
 
+/** One cover, whole: the nearer, the larger and the clearer. */
 @Composable
-private fun RingCover(g: SaverGame, i: Int, n: Int, ring: CoverRing, t: State<Long>, period: Int, modifier: Modifier) {
-    val side = ring.side(i).dp
-    val root = kotlin.math.sqrt(g.tall)
+private fun DriftingCover(g: SaverGame, d: Drifting, t: State<Long>, modifier: Modifier) {
+    val corner = RoundedCornerShape((d.side * 0.1f).dp)
+    val shade = (3 + 7 * d.near).dp
     AsyncImage(
-        rememberSizedRequest(g.cover!!, tilePx(side * 1.3f)), null,
+        rememberSizedRequest(g.cover!!, tilePx((d.side * 1.3f).dp)), null,
         modifier
-            .size(side / root, side * root)
             .graphicsLayer {
-                val (x, y) = ring.at(i, n, (t.value % period).toFloat() / period)
-                translationX = x.dp.toPx()
-                translationY = y.dp.toPx()
-                rotationZ = 6f * sin((t.value % 26_000) / 26_000f * TWO_PI + i * 1.7f)
-                alpha = 0.72f + 0.16f * sin((t.value % 34_000) / 34_000f * TWO_PI + i * 2.3f)
+                val ms = t.value
+                val seen = d.seen(ms)
+                translationX = d.x(ms).dp.toPx()
+                translationY = d.y(ms).dp.toPx()
+                rotationZ = d.tilt(ms)
+                alpha = seen
+                // Out of the depth, and back into it.
+                scaleX = 0.93f + 0.07f * seen; scaleY = scaleX
             }
-            .shadow(10.dp, RoundedCornerShape(side * 0.12f))
-            .clip(RoundedCornerShape(side * 0.12f)),
+            // Room for its shadow, which a half seen layer would cut off.
+            .padding(shade * 1.5f)
+            .size(d.wide.dp, d.high.dp)
+            .shadow(shade, corner)
+            .clip(corner),
         contentScale = ContentScale.Crop,
+        // Fainter by the night's color and not see-through, for it may pass behind a nearer one.
+        colorFilter = ColorFilter.tint(Palette.NightDeep.copy(alpha = 0.55f * (1f - d.near)), BlendMode.SrcAtop),
     )
 }
 
 @Composable
-private fun Clock(ring: CoverRing, modifier: Modifier, t: State<Long>) {
-    val u = ring.u
+private fun Clock(drift: CoverDrift, modifier: Modifier, t: State<Long>) {
+    val u = drift.u
     val now = saverNow()
     val accent = MaterialTheme.colorScheme.primary
     Column(
         modifier.graphicsLayer {
-            translationX = ring.clockX(t.value).dp.toPx()
-            translationY = ring.clockY(t.value).dp.toPx()
+            translationX = drift.clockX(t.value).dp.toPx()
+            translationY = drift.clockY(t.value).dp.toPx()
         },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

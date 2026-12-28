@@ -214,7 +214,9 @@
     <string name="look_top_clock_hidden">Oculto</string>
     <string name="look_controls_prompts">Indicações de botões</string>
     <string name="look_controls_prompts_help">Escolha como os botões aparecem nas dicas.</string>
-    <string name="look_controls_hints">Dicas de botões</string>
+    <string name="look_hints_at">Dicas de botões</string>
+    <string name="look_hints_at_help">Mostra o que os botões fazem na tela inicial.</string>
+    <string name="look_controls_hints">Estilo das dicas</string>
     <string name="look_controls_hints_icons">Ícones</string>
     <string name="look_controls_hints_words">Palavras</string>
     <string name="look_controls_swap_ab">Trocar A e B</string>
@@ -478,7 +480,7 @@
     <string name="look_game_counts_smart">Pastas inteligentes</string>
     <string name="look_game_counts_all">Todas as pastas</string>
     <string name="look_zoom_hint">Dica de zoom</string>
-    <string name="look_zoom_hint_help">Mostra L1 e R1 acima da grade de ícones.</string>
+    <string name="look_zoom_hint_help">Mostra L1 e R1 para o zoom da grade de ícones.</string>
     <string name="look_corner_buttons">Botões X e Y</string>
     <string name="look_corner_buttons_help">Mostra X e Y ao lado do dock.</string>
     <string name="look_group_app_icons">Ícones de apps</string>

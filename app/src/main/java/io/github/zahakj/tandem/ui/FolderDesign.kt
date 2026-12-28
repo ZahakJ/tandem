@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.platform.testTag
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.R
 import android.content.Context
@@ -111,8 +112,9 @@ object FolderDesign {
         key = k
     }
 
+    /** [page] stays as it is: the editor still shows while it fades out, and [open] sets it anew. */
     fun close() {
-        key = null; page = null; direct = false
+        key = null; direct = false
         Nav.focusTick++
     }
 
@@ -798,7 +800,11 @@ internal fun TitleArt(item: GridItem, scale: Float) {
     when {
         st.logo == FolderStyle.LOGO_TEXT -> FolderTitle(item.title, st, Modifier.padding(6.dp), scale)
         logo != null -> AsyncImage(rememberSizedRequest(logo, 480), null, Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.7f), contentScale = ContentScale.Fit)
-        else -> Text(item.title, Modifier.padding(6.dp), style = MaterialTheme.typography.labelLarge.forNames().onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Whole, on two lines and smaller where the sample is small.
+        else -> ShrinkText(
+            item.title, MaterialTheme.typography.labelLarge.forNames().onArt().let { it.copy(lineHeight = it.fontSize * 1.1f) },
+            Modifier.padding(horizontal = 6.dp, vertical = 2.dp).testTag("logo-sample"), maxLines = 2, minScale = 0.5f, color = Color.White, textAlign = TextAlign.Center,
+        )
     }
 }
 

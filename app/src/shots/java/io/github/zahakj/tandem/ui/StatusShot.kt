@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
@@ -55,7 +56,7 @@ class StatusShot {
     private val wrong = ArrayList<String>()
     private var font by mutableStateOf(1f)
 
-    @After fun tidy() { Charge.sample = null }
+    @After fun tidy() { Charge.sample = null; WallClock.now = { System.currentTimeMillis() } }
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
@@ -66,6 +67,8 @@ class StatusShot {
 
     private fun open() {
         SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
+        // At its widest, whatever the time of day the test runs at.
+        WallClock.now = { java.util.GregorianCalendar(2025, java.util.Calendar.JUNE, 14, 12, 58).timeInMillis }
         HomeLayoutsShot().apply { library(); loader() }
         Lang.choose("en")
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true) }
@@ -234,6 +237,40 @@ class StatusShot {
             if (times != if (clock == "off") 0 else places) wrong += "$show $clock: $times clocks"
             save("clocks-$show-$clock", SettingsClarityShot.picture(rule.activity))
         }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** The big clocks at their widest, the 12-hour one in every language: whole in the narrowest widget and on a whole lower screen. */
+    @Test fun bigClocksHoldTheWidestTime() {
+        SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
+        rule.mainClock.autoAdvance = false
+        val at = java.util.GregorianCalendar(2025, java.util.Calendar.JUNE, 14, 12, 58).timeInMillis
+        WallClock.now = { at }
+        var on by mutableStateOf(Triple(0, 537, 1f))
+        rule.setContent {
+            val (what, wide, large) = on
+            CompositionLocalProvider(LocalDensity provides Density(2f, large)) { TandemTheme { androidx.compose.runtime.key(on, Lang.locale) {
+                Box(Modifier.size(wide.dp, 300.dp).background(Palette.Night).clipToBounds(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    when (what) { 0 -> IdleClock(at, null, 12, Modifier.fillMaxSize()); 1 -> HomeClock(at, null, null); else -> ClockFace() }
+                }
+            } } }
+        }
+        var clocks = 0
+        for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) for (what in 0..2) for (wide in if (what == 0) listOf(110, 160, 220, 300, 420, 537) else listOf(489, 537)) for (large in listOf(1f, 1.3f)) {
+            rule.runOnUiThread { Lang.choose(lang); look { it.copy(clock = "12") }; on = Triple(what, wide, large) }
+            settle(400)
+            val all = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+            for (n in all) {
+                val said = n.config[SemanticsProperties.Text].joinToString { it.text }
+                if (!Regex(".*(12|0):58.*").matches(said)) continue
+                clocks++
+                val lines = ArrayList<androidx.compose.ui.text.TextLayoutResult>().also { l -> n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(l) }
+                val short = maxOf(lines.maxOfOrNull { it.multiParagraph.maxIntrinsicWidth - it.size.width } ?: 0f, n.size.width - n.boundsInRoot.width)
+                if (short > 1.5f) wrong += "$lang ${listOf("idle", "home", "face")[what]} $wide dp x$large: \"$said\" lacks ${(short / 2).toInt()} dp"
+            }
+        }
+        File(dir, "big-clocks.txt").writeText("$clocks clocks\n" + wrong.joinToString("\n"))
+        assertEquals("clocks seen", 7 * 10 * 2, clocks)
         assertEquals(emptyList<String>(), wrong)
     }
 

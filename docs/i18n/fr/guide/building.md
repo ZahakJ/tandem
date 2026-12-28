@@ -66,6 +66,8 @@ Sous Windows, utilise `gradlew.bat assembleDebug` (ou `.\gradlew assembleDebug` 
 
 Une version release sans le SDK de Discord s’arrête et le dit, sauf si tu passes `-Ptandem.noDiscord` ([Statut Discord](#discord-status)). Les versions debug n’en ont jamais besoin, mais elles tournent plus lentement : pour juger des sensations de Tandem, prends une version release.
 
+Une version debug ne touche pas non plus à tes fichiers : quoi que tu presses, elle ne supprime, ne déplace et n’écrase rien sur le stockage hors de ses propres dossiers, sauf dans un dossier nommé `TandemTest` à la racine du stockage. Mets-y des jeux pour essayer la suppression.
+
 Tes versions sont signées avec ta propre clé, les versions officielles avec celle du projet. Les deux ont le même identifiant d’appli, donc Android n’installera pas l’une par-dessus l’autre : passer de l’une à l’autre oblige à désinstaller d’abord.
 
 > [!WARNING]

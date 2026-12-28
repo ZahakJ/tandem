@@ -370,7 +370,7 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
         if (io.github.zahakj.tandem.BuildConfig.DEBUG) error(why) else android.util.Log.e("Tandem", why)
     }
     KeyHints.Scope(KeyHints.POPUP, open = visible, fallback = {
-        ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+        ChooseHint()
         ButtonHint("B", Tx.s(if (ActionMenu.group != null || ActionMenu.choosing != null) R.string.common_back else R.string.common_close), Palette.Lavender)
     }) { ActionMenuBody(visible, onClose, spec) }
 }

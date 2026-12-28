@@ -152,6 +152,8 @@
     <string name="apps_files_delete_file">Esto borra %1$s de tu almacenamiento. Esto no se puede deshacer.</string>
     <string name="apps_files_delete">Borrar</string>
     <string name="apps_files_deleted">%1$s borrado</string>
+    <string name="apps_files_deleted_part">Solo se borró una parte de %1$s</string>
+    <string name="apps_files_not_deleted">No se pudo borrar %1$s</string>
     <string name="apps_files_open">Abrir</string>
     <string name="apps_files_open_use">Abrir · usar %1$s</string>
     <string name="apps_files_up">Subir</string>

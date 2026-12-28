@@ -53,7 +53,7 @@ object SetupRules {
     fun restore(setup: SavedSetup, settings: Settings, home: HomeSettings, widgets: WidgetConfig): Triple<Settings, HomeSettings, WidgetConfig> {
         val now = settings.look
         val look = setup.look.copy(
-            prompts = now.prompts, hintStyle = now.hintStyle, swapAB = now.swapAB, swapXY = now.swapXY, xButton = now.xButton,
+            prompts = now.prompts, hintStyle = now.hintStyle, hintsAt = now.hintsAt, zoomHintAt = now.zoomHintAt, cornerHints = now.cornerHints, swapAB = now.swapAB, swapXY = now.swapXY, xButton = now.xButton,
             singleScreen = now.singleScreen, swapScreens = now.swapScreens,
             sounds = now.sounds, soundVolume = now.soundVolume, soundPack = now.soundPack, soundFiles = now.soundFiles,
             music = now.music, musicVolume = now.musicVolume, myMusic = now.myMusic, soundtrack = now.soundtrack,

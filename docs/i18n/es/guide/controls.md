@@ -41,7 +41,7 @@ En todos los diseños del inicio, los botones superiores dan el siguiente salto 
 | Spotlight | El grupo anterior o siguiente, desde su inicio | Como en Estantes | A cada lado del nombre del grupo, sobre el riel |
 | Escenario | Desliza a la página anterior o siguiente | En la fila: la letra anterior o siguiente | La franja de nombres cortos arriba |
 | Prism | Categoría anterior o siguiente, o sistema al explorar juegos | Como en Estantes | La fila horizontal de iconos |
-| Cuadrícula de íconos | Íconos más grandes o más pequeños (la cuadrícula la organizas tú, así que no tiene grupos que pasar) | <kbd>L2</kbd> la franja Jugados recientemente; en la tarjeta Continuar, el juego anterior o siguiente | <kbd>L1</kbd> y <kbd>R1</kbd> alrededor de una lupa (o **Zoom**) en la esquina de arriba |
+| Cuadrícula de íconos | Íconos más grandes o más pequeños (la cuadrícula la organizas tú, así que no tiene grupos que pasar) | <kbd>L2</kbd> la franja Jugados recientemente; en la tarjeta Continuar, el juego anterior o siguiente | <kbd>L1</kbd> y <kbd>R1</kbd> alrededor de una lupa (o **Zoom**) en la pantalla de abajo (o donde los ponga **Indicación de zoom**) |
 
 En Estantes, Órbita y la cuadrícula de íconos, la píldora de botones de la otra pantalla también nombra los botones superiores (**L1 R1 Filas**, **Grupos**, **Zoom**). Los otros diseños ya los muestran en la pantalla de arriba (las pestañas, los carretes, el orden, la franja), así que no los repiten abajo.
 
@@ -70,9 +70,11 @@ Los gatillos analógicos que solo informan cuánto se presionan (sin eventos de 
 
 ### Ayudas de botones
 
-Las ayudas de botones viven en la pantalla de abajo, en una píldora suave en su esquina: tengas lo que tengas arriba, la pantalla de abajo te dice qué hace cada botón ahí. Toca una ayuda y es como presionar su botón. La cuadrícula de íconos se queda con unas pocas arriba, justo donde hacen falta: el zoom en su esquina mientras navegas, y <kbd>X</kbd> y <kbd>Y</kbd> como botoncitos redondos a cada lado del dock.
+El inicio dice qué hacen sus botones en la pantalla que tienes delante: <kbd>X</kbd> y <kbd>Y</kbd> a cada lado del dock en la cuadrícula de íconos, y la fila entera bajo el título en Carrusel, Escenario y Spotlight. Los demás diseños se lo dejan a la pantalla de abajo, que añade lo que arriba no se dice. Al abrir una página, un menú o una herramienta, sus ayudas están en la pantalla de abajo. Toca una ayuda y es como presionar su botón.
 
-**Ajustes › Controles › Ayudas de botones** elige cómo se leen:
+**Ajustes › Controles › Ayudas de botones** pone las ayudas del inicio en la **Pantalla de arriba**, en la **Pantalla de abajo** o en **Desactivado**, en todos los diseños. **Indicación de zoom** hace lo mismo con <kbd>L1</kbd> y <kbd>R1</kbd> en la cuadrícula de íconos; al principio están en la pantalla de abajo. Con una sola pantalla, ambas son **Visibles** o **Desactivado**. Los botones funcionan siempre.
+
+**Ajustes › Controles › Estilo de las ayudas** elige cómo se leen:
 
 - **Iconos** (de serie): un dibujito al lado del botón. La lupa es buscar, dos flechas (una arriba, otra abajo) intercambian las pantallas, tres rayas abren un menú y una lupa con un más hace zoom. Una ayuda cuyo sentido cambia (la vista siguiente, Continuar) se queda con sus palabras.
 - **Palabras**: cada ayuda escrita con todas sus letras; el dibujito solo aparece donde la palabra no cabe.
@@ -365,7 +367,7 @@ A partir de ahí, una pulsación va a la pantalla de inicio de Android desde cua
 
 Muchos mandos en modo X-input envían su botón Home como `KEYCODE_BUTTON_MODE`, no como Home, así que Android lo ignora fuera de Tandem.
 
-- Es un servicio de accesibilidad solo para poder ver ese botón. No lee la pantalla, y solo se queda con el botón Home de los mandos externos (Bluetooth o USB); todo lo demás, incluidos los controles integrados de la Thor, pasa directo.
+- Es un servicio de accesibilidad solo para poder ver ese botón. No lee la pantalla, y solo se queda con el botón Home de los mandos externos (Bluetooth o USB); todo lo demás, incluidos los controles integrados de la consola, pasa directo.
 - Los emuladores que asignan el botón guía por su cuenta (para abrir su propio menú, por ejemplo) no lo verán mientras esto esté activado. Desactívalo en los ajustes de Accesibilidad si prefieres que sí lo vean.
 - En la Thor también se fija en los botones de volumen, para que el volumen de la pantalla de abajo siga al de arriba. Los botones siguen llegando a Android.
 

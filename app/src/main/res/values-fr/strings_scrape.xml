@@ -90,10 +90,11 @@
     <string name="scrape_tile_hero_detail">Grand visuel pour l’écran du bas</string>
     <string name="scrape_tile_hero_detail_one">Grand visuel derrière un jeu</string>
     <string name="scrape_tile_logo_detail">Le nom, sur la bannière</string>
-    <string name="scrape_tile_title_detail">L’écran titre du jeu</string>
+    <string name="scrape_tile_title">Écran titre</string>
+    <string name="scrape_tile_title_detail">Au lancement</string>
     <string name="scrape_tile_gameplay_detail">Un instant de partie</string>
-    <string name="scrape_tile_video_detail">Un court clip, 3 Mo par jeu</string>
-    <string name="scrape_tile_physical_detail">Face et tranche, pour l’Étagère</string>
+    <string name="scrape_tile_video_detail">3 Mo par jeu</string>
+    <string name="scrape_tile_physical_detail">Face et tranche</string>
     <!-- On the Video tile: roughly how much all the clips take, "~120 MB in all". -->
     <string name="scrape_tile_video_size">~%1$s au total</string>
     <string name="scrape_tile_always">Toujours récupéré</string>

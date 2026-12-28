@@ -45,7 +45,6 @@ The tables below list every setting, by the part that holds it.
 | --- | --- | --- |
 | Clock | System | 12-hour, 24-hour, like the system (System), or Hidden. |
 | Battery | Percentage | The battery beside the clock: Off, Icon, Percentage, or Icon and percentage. It is the same everywhere: the home, the Start panel, the bottom screen's clock, and the companion while you play. A bolt shows while charging. |
-| Zoom hint | On | <kbd>L1</kbd> and <kbd>R1</kbd> at the top of the icon grid. Hidden, both still zoom, and the bottom screen still says so. |
 | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Play next (and Settings, unless it is on the dock) as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has all of them, plus Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
 | Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs. |
@@ -255,7 +254,9 @@ How buttons are drawn and mapped, and which controller plays in your games.
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
 | Buttons | Button prompts | Tandem | How buttons are drawn in hints: Tandem, Xbox, PlayStation or Nintendo (+ and − for Start and Select). |
-| Buttons | Button hints | Icons | How the hints on the bottom screen read: **Icons** puts a small picture beside the button (a magnifier for search, two arrows for swapping the screens, three lines for a menu, a magnifier with a plus for zoom), **Words** spells every one out. A screen reader says the words either way. See [Button hints](controls.md#button-hints). |
+| Buttons | Button hints | By layout | Which screen says what your home's buttons do: Top screen, Bottom screen or Off (Shown or Off with one screen). Until you choose, the icon grid, Carousel, Stage and Spotlight say it themselves and the others leave it to the bottom screen. See [Button hints](controls.md#button-hints). |
+| Buttons | Zoom hint | Bottom screen | Which screen shows <kbd>L1</kbd> and <kbd>R1</kbd> for zooming the icon grid: Top screen, Bottom screen or Off (Shown or Off with one screen). Both zoom either way. |
+| Buttons | Hint style | Icons | How the hints read: **Icons** puts a small picture beside the button (a magnifier for search, two arrows for swapping the screens, three lines for a menu, a magnifier with a plus for zoom), **Words** spells every one out. A screen reader says the words either way. See [Button hints](controls.md#button-hints). |
 | Buttons | Vibration <!-- row: Feel each move --> | Light | A very light tick from the motor on every highlight move, and a fuller one when a tile is picked up or dropped: Light, Firm or Off. Needs Android's touch feedback on. See [Feel each move](controls.md#feel-each-move). |
 | Buttons | Swap A and B | Off | Confirm with <kbd>B</kbd> and go back with <kbd>A</kbd>, like a Nintendo console. |
 | Buttons | Swap X and Y | Off | Search with <kbd>Y</kbd>, options with <kbd>X</kbd>. |
@@ -396,7 +397,7 @@ What happens when you start a game, and what Tandem does between games.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Screensaver | Off | When nobody presses anything for a while, your screens show a screensaver made of your own games. Tandem keeps the screen on for it, also on battery, and then lets it go dark. It never comes over a game or a question, and with 15 % battery or less the screen goes dark instead. Any button or touch wakes it, and that press does nothing else. **Screensaver** in Quick settings (hold <kbd>Start</kbd>) starts it at once. It uses a little more battery than the home at rest. |
-| Style <!-- row: Screensaver style --> | Drifting covers | **Drifting covers** round the clock while Pip naps, **Big art** one game at a time, **Lantern lake** with your covers as lanterns by night and under balloons by day, the **Cover wall**, a plain **Clock**, **Shuffle** for another one each time, or a **Dark screen**. The cards move as the real ones do; <kbd>A</kbd> on one plays it at once. Hidden games never appear. |
+| Style <!-- row: Screensaver style --> | Drifting covers | **Drifting covers** that come and go, each its own way, while Pip naps, **Big art** one game at a time, **Lantern lake** with your covers as lanterns by night and under balloons by day, the **Cover wall**, a plain **Clock**, **Shuffle** for another one each time, or a **Dark screen**. The cards move as the real ones do; <kbd>A</kbd> on one plays it at once. Hidden games never appear. |
 | Starts <!-- row: Screensaver starts --> | After 2 min | How long nobody presses anything before it comes: 2, 5, 10, 15 or 30 minutes. |
 | Goes dark <!-- row: Screensaver goes dark --> | After 10 min | How long it plays before the screen goes dark: 5, 10, 30 or 60 minutes. |
 

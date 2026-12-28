@@ -21,6 +21,14 @@ class SizeNotesTest {
         assertEquals(SizeNotes.LONGEST, SizeNotes(file).read().last().length)
     }
 
+    /** Two copies of the home each tell of the same thing. */
+    @Test fun oneThingToldTwiceIsOneStep() {
+        var now = 1000L
+        val steps = SizeSteps { now }
+        steps.add("rows changed"); now += 5; steps.add("rows changed"); now += 300; steps.add("rows changed"); now += 200
+        assertEquals("rows changed, 0.3 s, rows changed, 0.2 s", steps.text())
+    }
+
     @Test fun stepsSayHowLongEachWasBeforeTheNext() {
         var now = 1000L
         val steps = SizeSteps { now }

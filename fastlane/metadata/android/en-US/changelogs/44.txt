@@ -1,0 +1,8 @@
+Tandem 0.17.1
+- X and Y are back on the top screen, the zoom hint is at the bottom, and you choose where each one goes, or turn it off.
+- The Drifting covers screensaver drifts again.
+- An import no longer leaves an app twice on the grid.
+- AYANEO Pocket DS: its own controller is known, and PadLink works.
+- Where you hold a button to confirm, the hint says so.
+- Fixed: a folder that hangs holds up one scan at most.
+Thanks btd1337!

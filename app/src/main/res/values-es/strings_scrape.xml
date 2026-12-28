@@ -66,10 +66,11 @@
     <string name="scrape_tile_hero_detail">Arte ancho para la pantalla de abajo</string>
     <string name="scrape_tile_hero_detail_one">Arte ancho detrás de un juego</string>
     <string name="scrape_tile_logo_detail">El nombre, sobre la imagen destacada</string>
-    <string name="scrape_tile_title_detail">La pantalla de título del juego</string>
+    <string name="scrape_tile_title">Título</string>
+    <string name="scrape_tile_title_detail">Primera pantalla</string>
     <string name="scrape_tile_gameplay_detail">Un momento de juego</string>
-    <string name="scrape_tile_video_detail">Un clip corto, 3 MB por juego</string>
-    <string name="scrape_tile_physical_detail">Caja y lomo, para el Estante</string>
+    <string name="scrape_tile_video_detail">3 MB por juego</string>
+    <string name="scrape_tile_physical_detail">Caja y lomo</string>
     <string name="scrape_tile_video_size">~%1$s en total</string>
     <string name="scrape_tile_always">Siempre se trae</string>
     <string name="scrape_tile_always_toast">Siempre se trae: todos los diseños lo usan</string>

@@ -372,7 +372,7 @@ object Studio {
         return StudioPlan.State(
             look.homeLayout, systemBar = look.systemBar, barEmpty = SystemBar.shownIds().isEmpty(), dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal",
             picture = pictureIs, gridSpotlight = look.gridDetails == "spotlight", still = Store.settings.reduceMotion, gridReadout = StudioPlan.GRID_READOUT, view = look.openView, gifTiles = AnimatedArt.anyTile(),
-            oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null, rowHints = rowHintsBelow(),
+            oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null, rowHints = !ScreenRoles.alone || rowHintsBelow(),
             setWorn = look.artSet != null, tilesDrawn = look.tileArt != null || look.iconStyle != null, oneScreen = ScreenRoles.oneScreen,
             folderPanel = FolderOpen.style() == FolderOpen.POPUP, packFrames = ThemePacks.framesOn,
         )

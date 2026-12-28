@@ -230,7 +230,7 @@ object SettingsPlan {
         "controls" to listOf(
             Group(
                 "Buttons", R.string.settings_group_buttons,
-                p("Controls", "Swap A and B", "Swap X and Y", "Feel each move") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Button prompts", "Button hints"),
+                p("Controls", "Swap A and B", "Swap X and Y", "Feel each move") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Button prompts", "Button hints") + p("Top bar", "Zoom hint") + p("Controls", "Hint style"),
                 // Replaced with the live bindings when the page is built (buttonsNote).
                 note = R.string.settings_group_buttons_note,
             ),
@@ -386,7 +386,7 @@ object SettingsPlan {
         "Music" to Glyph.Music, "Music volume" to Glyph.Headphones, "Shuffle my music" to Glyph.Shuffle, "Next song" to Glyph.Skip,
         "Game soundbites" to Glyph.Play, "Soundbite volume" to Glyph.Speaker,
         // Controls
-        "Button prompts" to Glyph.Buttons, "Button hints" to Glyph.Menu, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
+        "Button prompts" to Glyph.Buttons, "Button hints" to Glyph.TopScreen, "Hint style" to Glyph.Menu, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
         "Rebind buttons" to Glyph.Rebind, "Feel each move" to Glyph.Vibrate,
         "Controller in games" to Glyph.Plug, "Always use a connected pad" to Glyph.Link,
         "Controller Home button" to Glyph.HomeButton, "Hold the Home button" to Glyph.HoldButton,
@@ -460,7 +460,8 @@ private val Synonyms = mapOf(
     "UI sounds" to "clicks beeps sfx effects mute sound pack recorded cocoon",
     "Music" to "soundtrack bgm mute quiet background music from folder songs built-in cloud lamp shore lagoon plaza terrace calm ambient grooves",
     "Button prompts" to "xbox playstation nintendo glyphs",
-    "Button hints" to "icons words pictures labels symbols",
+    "Button hints" to "top bottom screen hide off corner x y",
+    "Hint style" to "icons words pictures labels symbols",
     "Swap A and B" to "nintendo confirm cancel back",
     "Swap X and Y" to "search options",
     "Rebind buttons" to "remap controller mapping chord hold bind shortcut",

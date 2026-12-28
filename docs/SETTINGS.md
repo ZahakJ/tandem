@@ -156,7 +156,7 @@ A "›" step after a page is its subpage.
 | `HomeSettings.showDock`, `dock`, `Look.dockStyle`, `dockTop`, `dockAutoHide` | Make it yours › Dock › Apps dock / Choose dock apps / Dock style / Dock on top / Auto-hide dock | toggle / link / choice |
 | `Look.systemBar`, `barButtons`, `barHidden` | Make it yours › Top bar › System bar / Bar buttons (colorful, muted) / Bar icons (which show) | toggle / choice / strip |
 | `Look.gameCounts` | Make it yours › Layout & icons › Game counts (off, smart folders, all folders; icon grid; `ui/GameCounts.kt`) | choice |
-| `Look.zoomHint` | Make it yours › Top bar › Zoom hint (icon grid) | toggle |
+| `Look.zoomHintAt` | Controls › Buttons › Zoom hint, Make it yours › Top bar (icon grid; top screen, bottom screen, off; null reads the older `zoomHint`) | choice |
 | `Look.cornerButtons` | Make it yours › Dock › X and Y buttons (icon grid) | toggle |
 | `WidgetStore.widgets`, `WidgetConfig.homeEnabled` | Make it yours › Widgets › Customize widgets / Widgets on the home screen | link / toggle |
 | `WidgetConfig.gridPlace` | Make it yours › Widgets › Widgets on the grid (icon grid: In cells, As a row) | choice |
@@ -187,7 +187,8 @@ A "›" step after a page is its subpage.
 | `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Cloud, Lamp, Shore, Lagoon, Plaza, Terrace; `soundtrack` null reads as Cloud, the default; picking one sets `soundtrackPicked`; settings from before Cloud, which have no `calmDefault`, are given `"plaza"` on their first load when they name none or one long gone such as `"calm"`, so they go on playing what they played; after that an id Tandem doesn't know is forgotten on load) / Music volume | choice / slider |
 | `Look.musicShuffle` | Sound & music › Music › Shuffle my music | toggle |
 | (next song) | Sound & music › Music › Next song | action |
-| `Look.hintStyle` | Controls › Buttons › Button hints (icons, words: how the bottom screen's hints read) | choice |
+| `Look.hintsAt` | Controls › Buttons › Button hints, Make it yours › Top bar (top screen, bottom screen, off; null: as the layout has always been, or the older `cornerHints`) | choice |
+| `Look.hintStyle` | Controls › Buttons › Hint style (icons, words) | choice |
 | `Look.prompts`, `xButton` | Controls › Buttons › Button prompts / X button (swap on the icon grid and Orbit homes, everywhere, or search; on Spotlight the first opens the story) | choice |
 | `ControllerSettings.bindings` (Swap A and B, Swap X and Y) | Controls › Buttons › Swap A and B (Open on B, Back on A) / Swap X and Y | toggle |
 | `ControllerSettings.bindings` | Controls › Buttons › Rebind buttons (a page: every command with its button, chord or hold; A listens for 5 s, X resets one, Y clears one, Reset all) | link |

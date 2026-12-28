@@ -258,10 +258,10 @@ Dates keep Western digits like every number.
 
 | English | Arabic | Why |
 | --- | --- | --- |
-| Bump (the feature; code and old builds: Tandem Pass) | صدفة | From «يا محاسن الصدف»: warm, everyday, no console maker's word. Feminine: «صدفة» تعمل / متوقفة. Quoted «صدفة» inside a sentence, bare as a title, switch or channel name |
+| Bump (the feature; code and old builds: Tandem Pass) | صدفة | From «يا محاسن الصدف»: warm, everyday, no console maker's word. Feminine: «صدفة» تعمل / متوقفة. Quoted «صدفة» inside a sentence, bare as a title, switch or channel name. Where a reader may meet it for the first time, «ميزة «صدفة»» (the Bump feature); never جهّز «صدفة», which reads as preparing a coincidence. The word means nothing else in Tandem |
 | the Plaza (where the people you bumped into gather) | الساحة | The feature is translated; the soundtrack Plaza stays Plaza |
 | Me (the character maker) | «أنا» | Quoted when it names the screen: عدّل «أنا» |
-| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | ثنائي؛ في الواجهة «شخصيتك» | Top → الرأس، Bottom → الجسم، shell → الصدفة، glow → التوهّج، crest → العُرف، hinge → المفصل، belly screen → شاشة البطن، the Dock → رصيف الساحة، finish → الطلاء، bezel → إطار الشاشة، decal → ملصق، charm → دلّاية، Bottom shape → شكل الجسم |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | ثنائي؛ في الواجهة «شخصيتك» | Top → الرأس، Bottom → الجسم، shell → الهيكل (never الصدفة: that word is Bump's)، glow → التوهّج، crest → العُرف، hinge → المفصل، belly screen → شاشة البطن، the Dock → رصيف الساحة، finish → الطلاء، bezel → إطار الشاشة، decal → ملصق، charm → دلّاية، Bottom shape → شكل الجسم |
 | bump into (someone) / bumped / bumping | صادف / صادفت / بانتظار الصدف | "التقيتما صدفةً 3 مرات" for bumping into each other; toast «يا محاسن الصدف! صادفت سام»; never مرّ بـ or التمرير |
 | card (what is swapped) | بطاقة | |
 | Face details (Me: freckles, face paint, a plaster...) | لمسات على الوجه | Light and playful; تفاصيل الوجه reads like a form |

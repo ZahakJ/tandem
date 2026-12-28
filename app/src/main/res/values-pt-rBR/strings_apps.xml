@@ -157,6 +157,8 @@
     <string name="apps_files_delete_file">Isso exclui %1$s do seu armazenamento. Isso não pode ser desfeito.</string>
     <string name="apps_files_delete">Excluir</string>
     <string name="apps_files_deleted">%1$s excluído</string>
+    <string name="apps_files_deleted_part">Só uma parte de %1$s foi excluída</string>
+    <string name="apps_files_not_deleted">Não foi possível excluir %1$s</string>
     <string name="apps_files_open">Abrir</string>
     <string name="apps_files_open_use">Abrir · usar %1$s</string>
     <string name="apps_files_up">Subir</string>

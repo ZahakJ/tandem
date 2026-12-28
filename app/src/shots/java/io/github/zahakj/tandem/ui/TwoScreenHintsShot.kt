@@ -11,7 +11,7 @@ import org.robolectric.annotation.Config
 
 /** Two screens: what the buttons do is said on the lower one only ([KeyHints]), and with the screens swapped on one of them. */
 class TwoScreenHintsShot : OneScreenPages() {
-    @org.junit.After fun back() { ScreenRoles.bottomShowing = false; clear() }
+    @org.junit.After fun back() { ScreenRoles.bottomShowing = false; clear(); io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(hintsAt = null, zoomHintAt = null)) } }
 
     /**
      * With the details on the lower screen that screen alone says the buttons: no hint with a word is drawn on the upper
@@ -67,7 +67,8 @@ class TwoScreenHintsShot : OneScreenPages() {
         )
     }
 
-    private fun clear() { LaunchFx.problem = null; CoreStepsPanel.close(); EmulatorSetup.reset(); IconGrid.moving = null; HomeExtras.recentOpen = false; running() }
+    /** The home's own hints with the details, whichever screen that is: every other place for them is HomeHintsShot's. */
+    private fun clear() { io.github.zahakj.tandem.data.Store.updateSettings { s -> (if (swap) "top" else "bottom").let { s.copy(look = s.look.copy(hintsAt = it, zoomHintAt = it)) } }; LaunchFx.problem = null; CoreStepsPanel.close(); EmulatorSetup.reset(); IconGrid.moving = null; HomeExtras.recentOpen = false; running() }
 
     private fun running(vararg g: io.github.zahakj.tandem.Game) {
         val f = io.github.zahakj.tandem.RunningGames::class.java.getDeclaredField("list\$delegate").apply { isAccessible = true }

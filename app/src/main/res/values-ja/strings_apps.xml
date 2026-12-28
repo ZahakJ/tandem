@@ -145,6 +145,8 @@
     <string name="apps_files_delete_file">%1$sをストレージから削除します。元に戻せません。</string>
     <string name="apps_files_delete">削除</string>
     <string name="apps_files_deleted">%1$sを削除しました</string>
+    <string name="apps_files_deleted_part">%1$sは一部しか削除できませんでした</string>
+    <string name="apps_files_not_deleted">%1$sを削除できませんでした</string>
     <string name="apps_files_open">開く</string>
     <string name="apps_files_open_use">開く · %1$sを使う</string>
     <string name="apps_files_up">上へ</string>

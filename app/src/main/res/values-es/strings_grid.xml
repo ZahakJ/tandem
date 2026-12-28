@@ -478,7 +478,7 @@
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">El título sobre la imagen destacada</string>
     <string name="grid_edit_name_card">Tarjeta del nombre</string>
-    <string name="grid_edit_name_card_sub">El nombre y la cantidad de juegos en la otra pantalla</string>
+    <string name="grid_edit_name_card_sub">Nombre y juegos, en la otra pantalla</string>
     <string name="grid_edit_name_card_help">Apagada, desaparece la tarjeta con el nombre, el tipo y la cantidad de juegos bajo el logo en la otra pantalla, y la imagen destacada luce sola cuando ya dice qué es.</string>
     <string name="grid_edit_shape_grid">De la cuadrícula</string>
     <string name="grid_edit_corners">Esquinas</string>
@@ -561,7 +561,7 @@
     </plurals>
     <string name="grid_smart_any_of">Cualquiera de: %1$s</string>
     <string name="grid_menu_size">Tamaño</string>
-    <string name="grid_menu_size_sub">En grande luce el arte y el logo de la consola</string>
+    <string name="grid_menu_size_sub">En grande muestra el arte y el logo</string>
     <string name="grid_add_widgets_tab">Widgets</string>
     <string name="grid_add_tiles_tab">Íconos</string>
     <string name="grid_add_widget_sizes">Todos los widgets, tal como se verán. L1 / R1 elige el tamaño, A lo añade.</string>

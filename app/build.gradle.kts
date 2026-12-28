@@ -103,8 +103,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 43
-        versionName = "0.17.0"
+        versionCode = 44
+        versionName = "0.17.1"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")
@@ -227,6 +227,132 @@ android {
         buildConfig = true
         prefab = withDiscord
     }
+}
+
+/**
+ * Debug builds only, the test app among them: every call that deletes, moves, renames or overwrites a file, and every
+ * command, goes through TestGuard (src/debug), which refuses it on the handheld's real files. Done to the compiled
+ * classes, so no page has to know of it, and code to come is covered too. A way to change files that TestGuard doesn't
+ * know stops the build: give it one there and here. A release is never touched.
+ */
+abstract class GuardCalls : com.android.build.api.instrumentation.AsmClassVisitorFactory<com.android.build.api.instrumentation.InstrumentationParameters.None> {
+    override fun isInstrumentable(classData: com.android.build.api.instrumentation.ClassData) = !classData.className.startsWith("io.github.zahakj.tandem.TestGuard")
+
+    override fun createClassVisitor(classContext: com.android.build.api.instrumentation.ClassContext, nextClassVisitor: org.objectweb.asm.ClassVisitor): org.objectweb.asm.ClassVisitor =
+        GuardedClass(classContext.currentClassData.className.replace('.', '/'), nextClassVisitor)
+}
+
+class GuardedClass(private val name: String, next: org.objectweb.asm.ClassVisitor) : org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, next) {
+    private val guard = "io/github/zahakj/tandem/TestGuard"
+    private val file = "Ljava/io/File;"; private val path = "Ljava/nio/file/Path;"; private val text = "Ljava/lang/String;"
+
+    /** The calls that go to TestGuard's function of the same name, with what they were made on as the first argument. */
+    private val known = setOf(
+        "java/io/File.delete()Z", "java/io/File.createNewFile()Z", "java/io/File.renameTo($file)Z",
+        "kotlin/io/FilesKt.deleteRecursively($file)Z",
+        "kotlin/io/FilesKt.writeText($file${text}Ljava/nio/charset/Charset;)V", "kotlin/io/FilesKt.writeText\$default($file${text}Ljava/nio/charset/Charset;ILjava/lang/Object;)V",
+        "kotlin/io/FilesKt.appendText($file${text}Ljava/nio/charset/Charset;)V", "kotlin/io/FilesKt.appendText\$default($file${text}Ljava/nio/charset/Charset;ILjava/lang/Object;)V",
+        "kotlin/io/FilesKt.writeBytes($file[B)V", "kotlin/io/FilesKt.appendBytes($file[B)V",
+        "kotlin/io/FilesKt.copyTo($file${file}ZI)$file", "kotlin/io/FilesKt.copyTo\$default($file${file}ZIILjava/lang/Object;)$file",
+        "kotlin/io/FilesKt.copyRecursively($file${file}ZLkotlin/jvm/functions/Function2;)Z", "kotlin/io/FilesKt.copyRecursively\$default($file${file}ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)Z",
+        "java/nio/file/Files.delete($path)V", "java/nio/file/Files.deleteIfExists($path)Z",
+        "java/nio/file/Files.move($path$path[Ljava/nio/file/CopyOption;)$path", "java/nio/file/Files.copy($path$path[Ljava/nio/file/CopyOption;)$path",
+        "java/nio/file/Files.copy(Ljava/io/InputStream;$path[Ljava/nio/file/CopyOption;)J",
+        "java/nio/file/Files.write($path[B[Ljava/nio/file/OpenOption;)$path", "java/nio/file/Files.newOutputStream($path[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;",
+        "java/nio/channels/FileChannel.open($path[Ljava/nio/file/OpenOption;)Ljava/nio/channels/FileChannel;",
+        "android/os/ParcelFileDescriptor.open(${file}I)Landroid/os/ParcelFileDescriptor;",
+        "android/content/ContentResolver.openOutputStream(Landroid/net/Uri;)Ljava/io/OutputStream;",
+        "java/lang/ProcessBuilder.start()Ljava/lang/Process;", "java/lang/ProcessBuilder.redirectOutput($file)Ljava/lang/ProcessBuilder;", "java/lang/ProcessBuilder.redirectError($file)Ljava/lang/ProcessBuilder;", "java/lang/Process.getOutputStream()Ljava/io/OutputStream;",
+    )
+
+    /** What a constructor that opens a file for writing may be given: TestGuard's `opens` looks at it first. */
+    private val opening = setOf("($file)V", "(${file}Z)V", "($file$text)V", "($text)V", "(${text}Z)V", "($text$text)V", "(${text}I)V")
+    private val opens = Regex("java/io/(FileOutputStream|RandomAccessFile|FileWriter|PrintWriter|PrintStream)|android/media/MediaMuxer|android(x/core)?/util/AtomicFile")
+
+    /** Where a command leaves by another way than ProcessBuilder: the function's own start, and what it is given. */
+    private val doors = when (name) {
+        "io/github/zahakj/tandem/Shell" -> mapOf("shizukuProcess([Ljava/lang/String;)Ljava/lang/Process;" to ("command" to 1))
+        "io/github/zahakj/tandem/access/HelperLink" -> mapOf(
+            "start(Ljava/util/List;)Ljava/lang/Process;" to ("command" to 1), "script(${text}Ljava/util/List;)Ljava/lang/Process;" to ("script" to 2))
+        else -> emptyMap()
+    }
+    private val found = HashSet<String>()
+
+    /** Whether [call] of [owner] changes files. What is only read, or made where nothing is, isn't here. */
+    private fun changes(owner: String, call: String, desc: String): Boolean = when {
+        owner == "java/io/File" -> call == "delete" || call == "deleteOnExit" || call == "renameTo" || call == "createNewFile"
+        owner.startsWith("kotlin/io/FilesKt") || owner.startsWith("kotlin/io/path/") -> Regex("(write|append|copy|delete|move).*").matches(call)
+        owner == "java/nio/file/Files" -> Regex("(delete|move|copy|write).*|new(OutputStream|BufferedWriter|ByteChannel)").matches(call)
+        owner == "java/nio/channels/FileChannel" || owner == "java/nio/channels/AsynchronousFileChannel" || owner == "android/os/ParcelFileDescriptor" -> call.startsWith("open")
+        owner == "android/content/ContentResolver" || owner == "android/content/ContentProviderClient" ->
+            Regex("delete|update|insert|bulkInsert|applyBatch|openOutputStream|open(Typed)?(Asset)?File.*").matches(call)
+        owner == "android/provider/DocumentsContract" -> Regex("(delete|rename|move|remove|copy|create)Document").matches(call)
+        owner == "androidx/documentfile/provider/DocumentFile" -> call == "delete" || call == "renameTo"
+        owner == "android/system/Os" -> call in setOf("rename", "remove", "open", "truncate", "ftruncate", "link", "symlink")
+        owner == "android/database/sqlite/SQLiteDatabase" -> call == "openOrCreateDatabase" || call == "deleteDatabase"
+        owner == "android/media/MediaRecorder" -> call == "setOutputFile"
+        owner == "java/lang/ProcessBuilder" -> call.startsWith("start") || call == "redirectOutput" || call == "redirectError"
+        owner == "java/lang/Runtime" -> call == "exec"
+        call == "getOutputStream" -> owner == "java/lang/Process" || owner.endsWith("Process")
+        opens.matches(owner) -> call == "<init>" && !Regex("\\(Ljava/io/(FileDescriptor|OutputStream|Writer);.*").matches(desc)
+        else -> false
+    }
+
+    /** The name and arguments of TestGuard's function for a call, null when the call is left as it is. */
+    private fun instead(owner: String, call: String, desc: String, static: Boolean): Pair<String, String>? {
+        if (!changes(owner, call, desc)) return null
+        val on = if (call == "getOutputStream") "java/lang/Process" else owner
+        if (on == name || "$on.$call$desc" !in known) throw org.gradle.api.GradleException("$name: TestGuard doesn't know $owner.$call$desc. Add it there and to GuardCalls.")
+        return call to if (static) desc else "(L$on;" + desc.drop(1)
+    }
+
+    override fun visitMethod(access: Int, method: String, desc: String, signature: String?, exceptions: Array<out String>?): org.objectweb.asm.MethodVisitor {
+        val static = org.objectweb.asm.Opcodes.INVOKESTATIC
+        return object : org.objectweb.asm.MethodVisitor(api, super.visitMethod(access, method, desc, signature, exceptions)) {
+            private var more = 0
+
+            override fun visitCode() {
+                super.visitCode()
+                val (to, count) = doors[method + desc] ?: return
+                found += method + desc
+                for (i in 1..count) visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, i)
+                super.visitMethodInsn(static, guard, to, desc.substringBefore(')') + ")V", false)
+                more = maxOf(more, count)
+            }
+
+            override fun visitMethodInsn(op: Int, owner: String, call: String, to: String, own: Boolean) {
+                if (call == "<init>" && changes(owner, call, to)) {
+                    if (to !in opening) throw org.gradle.api.GradleException("$name: TestGuard doesn't know $owner$to. Add it there and to GuardCalls.")
+                    val two = to != "($file)V" && to != "($text)V"
+                    visitInsn(if (two) org.objectweb.asm.Opcodes.DUP2 else org.objectweb.asm.Opcodes.DUP)
+                    super.visitMethodInsn(static, guard, "opens", to, false)
+                    more = maxOf(more, 2)
+                    return super.visitMethodInsn(op, owner, call, to, own)
+                }
+                val (it, args) = instead(owner, call, to, op == static) ?: return super.visitMethodInsn(op, owner, call, to, own)
+                super.visitMethodInsn(static, guard, it, args, false)
+            }
+
+            /** `File::delete` and its like. */
+            override fun visitInvokeDynamicInsn(call: String, to: String, by: org.objectweb.asm.Handle, vararg given: Any) =
+                super.visitInvokeDynamicInsn(call, to, by, *Array(given.size) { i ->
+                    val h = given[i] as? org.objectweb.asm.Handle ?: return@Array given[i]
+                    val (it, args) = instead(h.owner, h.name, h.desc, h.tag == org.objectweb.asm.Opcodes.H_INVOKESTATIC) ?: return@Array h
+                    org.objectweb.asm.Handle(org.objectweb.asm.Opcodes.H_INVOKESTATIC, guard, it, args, false)
+                })
+
+            override fun visitMaxs(stack: Int, locals: Int) = super.visitMaxs(stack + more, locals)
+        }
+    }
+
+    override fun visitEnd() {
+        if (found != doors.keys) throw org.gradle.api.GradleException("$name: TestGuard looks for ${doors.keys - found}. Tell GuardCalls where commands leave now.")
+        super.visitEnd()
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { it.instrumentation.transformClassesWith(GuardCalls::class.java, com.android.build.api.instrumentation.InstrumentationScope.PROJECT) {} }
 }
 
 kotlin {

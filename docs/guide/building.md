@@ -66,6 +66,8 @@ On Windows, use `gradlew.bat assembleDebug` (or `.\gradlew assembleDebug` in Pow
 
 A release build without the Discord SDK stops and says so, unless you pass `-Ptandem.noDiscord` ([Discord status](#discord-status)). Debug builds never need it, but they run slower: for trying how Tandem feels, use a release build.
 
+A debug build also leaves your files alone: whatever you press in it, it deletes, moves or overwrites nothing on the storage outside its own folders, except in a folder named `TandemTest` at the top of the storage. Put games there to try deleting.
+
 Your builds are signed with your own key; official releases with the project's. Both use the same app id, so Android won't install one over the other: switching between them means uninstalling first.
 
 > [!WARNING]

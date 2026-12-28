@@ -119,6 +119,7 @@ import io.github.zahakj.tandem.data.Inl
 import io.github.zahakj.tandem.data.rowOf
 import io.github.zahakj.tandem.data.settingAnchor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -658,34 +659,40 @@ private class HbReader(val page: HbPage) {
 
 private const val PAGE = "hb:page"
 
+/** A page ready to show, read in one go: its pictures' shapes and, for a translated one, the [english] page its links name headings by. */
+private class HbLoaded(val reader: HbReader, val aspects: Map<String, Float>, val english: HbPage?)
+
+/** Reads the page [slug] in [lang], and its English one beside it; null when there is none. */
+private suspend fun loadPage(slug: String, lang: String): HbLoaded? = withContext(Dispatchers.IO) {
+    val english = async { if (lang == "en") null else Handbook.page(slug, "en") }
+    val p = Handbook.page(slug, lang) ?: return@withContext null
+    val aspects = HashMap<String, Float>()
+    fun walk(bs: List<HbBlock>) {
+        for (b in bs) when (b) {
+            is HbBlock.Shots -> b.images.forEach { im -> im.asset?.let { a -> Handbook.aspect(a)?.let { aspects[a] = it } } }
+            is HbBlock.Fold -> walk(b.blocks)
+            is HbBlock.Items -> b.items.forEach { walk(it.blocks) }
+            is HbBlock.Callout -> walk(b.blocks)
+            is HbBlock.Quote -> walk(b.blocks)
+            else -> Unit
+        }
+    }
+    walk(p.blocks)
+    HbLoaded(HbReader(p), aspects, english.await().takeIf { p.lang != "en" })
+}
+
 @Composable
 private fun PageView(slug: String, lang: String, active: Boolean) {
     val ctx = LocalContext.current
-    val loaded by produceState<Pair<HbReader, Map<String, Float>>?>(null, slug, lang) {
-        value = withContext(Dispatchers.IO) {
-            val p = Handbook.page(slug, lang) ?: return@withContext null
-            val aspects = HashMap<String, Float>()
-            fun walk(bs: List<HbBlock>) {
-                for (b in bs) when (b) {
-                    is HbBlock.Shots -> b.images.forEach { im -> im.asset?.let { a -> Handbook.aspect(a)?.let { aspects[a] = it } } }
-                    is HbBlock.Fold -> walk(b.blocks)
-                    is HbBlock.Items -> b.items.forEach { walk(it.blocks) }
-                    is HbBlock.Callout -> walk(b.blocks)
-                    is HbBlock.Quote -> walk(b.blocks)
-                    else -> Unit
-                }
-            }
-            walk(p.blocks)
-            HbReader(p) to aspects
-        }
-    }
+    val loaded by produceState<HbLoaded?>(null, slug, lang) { value = loadPage(slug, lang) }
     val index = rememberIndex(lang)
-    val pair = loaded
-    if (pair == null) {
+    val ready = loaded
+    if (ready == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Pip(56.dp, mood = 1) }
         return
     }
-    val (reader, aspects) = pair
+    val reader = ready.reader
+    val aspects = ready.aspects
     val page = reader.page
     val sectionEn = index?.sectionEn(slug) ?: Handbook.sectionOf(slug)
     val tint = sectionTint(sectionEn)
@@ -709,11 +716,10 @@ private fun PageView(slug: String, lang: String, active: Boolean) {
     }
     // Jumps: a heading, a setting's row, or (empty) the top; a place to come back to.
     LaunchedEffect(reader) {
-        // Links name headings by their English ids, so a translated page looks them up in the English one.
-        val english = if (page.lang == "en") null else withContext(Dispatchers.IO) { Handbook.page(slug, "en") }
         snapshotFlow { HandbookUi.pending }.collect { asked ->
             if (asked == null) return@collect
-            val anchor = english?.let { page.localAnchor(asked, it) } ?: asked
+            // Links name headings by their English ids, so a translated page looks them up in the English one.
+            val anchor = ready.english?.let { page.localAnchor(asked, it) } ?: asked
             HandbookUi.pending = null
             HandbookUi.pendingPlace = null
             val at = if (anchor.isEmpty()) 0 else reader.item(anchor)

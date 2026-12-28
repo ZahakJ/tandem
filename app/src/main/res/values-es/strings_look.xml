@@ -198,7 +198,7 @@
     <string name="look_game_counts_smart">Carpetas inteligentes</string>
     <string name="look_game_counts_all">Todas las carpetas</string>
     <string name="look_zoom_hint">Indicación de zoom</string>
-    <string name="look_zoom_hint_help">Muestra L1 y R1 sobre la cuadrícula de íconos.</string>
+    <string name="look_zoom_hint_help">Muestra L1 y R1 para el zoom de la cuadrícula.</string>
     <string name="look_corner_buttons">Botones X e Y</string>
     <string name="look_corner_buttons_help">Muestra X e Y junto al dock.</string>
     <string name="look_bottom_style">Estilo</string>
@@ -231,7 +231,9 @@
     <string name="look_top_clock_hidden">Oculto</string>
     <string name="look_controls_prompts">Indicaciones de botones</string>
     <string name="look_controls_prompts_help">Elige cómo se dibujan los botones en las ayudas.</string>
-    <string name="look_controls_hints">Ayudas de botones</string>
+    <string name="look_hints_at">Ayudas de botones</string>
+    <string name="look_hints_at_help">Muestra qué hacen los botones en el inicio.</string>
+    <string name="look_controls_hints">Estilo de las ayudas</string>
     <string name="look_controls_hints_icons">Iconos</string>
     <string name="look_controls_hints_words">Palabras</string>
     <string name="look_controls_swap_ab">Intercambiar A y B</string>

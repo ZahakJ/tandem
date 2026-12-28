@@ -255,7 +255,9 @@
 
     <string name="look_controls_prompts">Icônes des boutons</string>
     <string name="look_controls_prompts_help">Choisis le style des boutons dans les aides.</string>
-    <string name="look_controls_hints">Aide des boutons</string>
+    <string name="look_hints_at">Aide des boutons</string>
+    <string name="look_hints_at_help">Affiche le rôle des boutons sur l\'accueil.</string>
+    <string name="look_controls_hints">Style des aides</string>
     <string name="look_controls_hints_icons">Icônes</string>
     <string name="look_controls_hints_words">Mots</string>
     <string name="look_controls_swap_ab">Inverser A et B</string>
@@ -580,7 +582,7 @@
     <string name="look_game_counts_smart">Dossiers intelligents</string>
     <string name="look_game_counts_all">Tous les dossiers</string>
     <string name="look_zoom_hint">Aide au zoom</string>
-    <string name="look_zoom_hint_help">Affiche L1 et R1 au-dessus de la grille d\'icônes.</string>
+    <string name="look_zoom_hint_help">Affiche L1 et R1 pour zoomer la grille d\'icônes.</string>
     <string name="look_corner_buttons">Boutons X et Y</string>
     <string name="look_corner_buttons_help">Affiche X et Y à côté du dock.</string>
     <string name="look_group_app_icons">Icônes des applis</string>

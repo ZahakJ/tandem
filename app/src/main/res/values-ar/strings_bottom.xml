@@ -27,7 +27,7 @@
     <string name="bottom_piece_battery">البطارية</string>
     <string name="bottom_piece_playtime">وقت اللعب</string>
     <string name="bottom_piece_picture">الصورة</string>
-    <string name="bottom_piece_pip">Pip</string>
+    <string name="bottom_piece_pip">بيب</string>
     <string name="bottom_piece_logo">الشعار</string>
     <string name="bottom_piece_game">أزرار اللعبة</string>
     <string name="bottom_piece_apps">التطبيقات</string>
@@ -244,7 +244,7 @@
     <string name="bottom_motion_moment_wake">الاستيقاظ</string>
     <string name="bottom_move_classic">كما هي اليوم</string>
     <string name="bottom_move_glide">انزلاق</string>
-    <string name="bottom_move_clamshell">صدفة</string>
+    <string name="bottom_move_clamshell">طيّ وفتح</string>
     <string name="bottom_move_bloom">تفتّح</string>
     <string name="bottom_move_deal">توزيع</string>
     <string name="bottom_move_shutter">ستائر</string>

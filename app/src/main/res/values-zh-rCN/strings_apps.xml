@@ -144,6 +144,8 @@
     <string name="apps_files_delete_file">这会从存储中删除 %1$s。此操作无法撤销。</string>
     <string name="apps_files_delete">删除</string>
     <string name="apps_files_deleted">已删除 %1$s</string>
+    <string name="apps_files_deleted_part">%1$s 只删除了一部分</string>
+    <string name="apps_files_not_deleted">无法删除 %1$s</string>
     <string name="apps_files_open">打开</string>
     <string name="apps_files_open_use">打开 · 使用%1$s</string>
     <string name="apps_files_up">上一级</string>

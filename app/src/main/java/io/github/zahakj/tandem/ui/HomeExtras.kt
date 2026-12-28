@@ -275,11 +275,12 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                 )
                 PartsText(line.joinParts(), MaterialTheme.typography.labelLarge.onArt(), color = lerp(color, Color.White, 0.6f))
                 if (roomy && hintsHere()) {
+                    if (focused) HomeHints.SaysA()
                     Spacer(Modifier.height(8.dp))
                     FitHints(Modifier.graphicsLayer { alpha = if (focused) 1f else 0.75f }.darkChip().padding(horizontal = 12.dp, vertical = 6.dp)) {
                         if (running != null) {
                             ButtonHint("A", Tx.s(R.string.home_resume_hint_resume), Palette.Mint)
-                            CloseHint(running, Tx.s(R.string.common_close))
+                            CloseHint(running, Tx.s(R.string.common_close), lit = focused)
                             if (others > 0) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
                         } else {
                             ButtonHint("A", ShopWords.press(game) ?: Tx.s(R.string.home_continue_hint_play), Palette.Mint)
@@ -410,7 +411,7 @@ fun rememberRecentGames(): List<Game> {
  */
 @Composable
 internal fun HomeFoot(own: () -> Boolean, hints: @Composable RowScope.() -> Unit) {
-    if (!ScreenRoles.alone || LayoutSwitch.open) return
+    if (!ScreenRoles.alone || LayoutSwitch.open || HomeHints.off) return
     if (own()) OwnFoot(hints = hints) else OneFootRow(Nav.route == Route.Home, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels())
 }
 

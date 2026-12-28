@@ -54,7 +54,7 @@ class GridInkShot {
     private val read = ArrayList<String>()
     private val videos = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
-    @After fun tidy() { ScreenRoles.hasBottom = true; Charge.sample = null; WallpaperSurfaces.standIn = null }
+    @After fun tidy() { ScreenRoles.hasBottom = true; Charge.sample = null; WallpaperSurfaces.standIn = null; WallClock.now = { System.currentTimeMillis() } }
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
@@ -125,6 +125,9 @@ class GridInkShot {
         Lang.choose("en")
         WallpaperSurfaces.standIn = { videos[it.path] }
         Charge.sample = Charge(64, false)
+        // Always the same time: with every width the zoom hint before it stands on another spot of the wallpaper. This one had it at 4.4 to 1.
+        val then = java.util.GregorianCalendar(2025, java.util.Calendar.JUNE, 14, 12, 39).timeInMillis
+        WallClock.now = { then }
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = "grid", clock = "12", systemBar = false).withBattery(BatteryShow.PERCENT)) }
         while (Nav.back()) Unit
         Nav.route = Route.Home

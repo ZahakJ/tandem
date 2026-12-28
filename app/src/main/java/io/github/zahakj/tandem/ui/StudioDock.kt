@@ -93,11 +93,14 @@ internal object BarPicker {
     var at by mutableStateOf<String?>(null)
         private set
 
-    fun list(): List<String> = SystemBar.offeredIds()
+    fun list(): List<String> = SystemBar.there()
+
+    /** It stands in the dock, so not in the bar too: A moves it to the bar. */
+    fun docked(id: String): Boolean = Dock.shownNow() && "tandem:$id" in HomeStore.settings.dock.orEmpty()
 
     fun start() { at = list().firstOrNull() }
 
-    fun shown(id: String? = at): Boolean = id != null && id !in Store.settings.look.barHidden
+    fun shown(id: String? = at): Boolean = id != null && id !in Store.settings.look.barHidden && !docked(id)
 
     fun go(id: String) { at = id }
 
@@ -113,7 +116,10 @@ internal object BarPicker {
 
     fun toggle() {
         val id = at ?: return
-        Store.updateSettings { it.copy(look = it.look.copy(barHidden = toggled(it.look.barHidden, id))) }
+        if (docked(id)) {
+            HomeStore.updateSettings { it.copy(dock = it.dock.orEmpty() - "tandem:$id") }
+            Store.updateSettings { it.copy(look = it.look.copy(barHidden = it.look.barHidden - id)) }
+        } else Store.updateSettings { it.copy(look = it.look.copy(barHidden = toggled(it.look.barHidden, id))) }
     }
 
     /** Kept in the bar's order, so the same buttons put away are the same list, whichever went first. */

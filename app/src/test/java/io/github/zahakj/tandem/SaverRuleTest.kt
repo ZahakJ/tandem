@@ -1,7 +1,7 @@
 package io.github.zahakj.tandem
 
 import io.github.zahakj.tandem.SaverRule.Step
-import io.github.zahakj.tandem.ui.CoverRing
+import io.github.zahakj.tandem.ui.CoverDrift
 import io.github.zahakj.tandem.ui.Saver
 import io.github.zahakj.tandem.ui.SaverCare
 import io.github.zahakj.tandem.ui.SettingsSearch
@@ -95,38 +95,87 @@ class SaverRuleTest {
         assertTrue(SkyAt.at(1f).sun < 0f && SkyAt.at(1f).moon > 0f && SkyAt.at(1f).night == 1f)
     }
 
-    /** Drifting covers used to pass behind the clock and lie on each other. On the top screen, the Duo's kind of size and a small one. */
+    private val shapes = listOf(1f, 1.4f, 1.4f, 0.7f, 1.5f, 1f, 1.7f)
+    private fun drift(w: Float, h: Float, n: Int, start: Long = 0L) = CoverDrift(w, h, List(n) { shapes[it % shapes.size] }, List(n) { "Game $it" }, start)
+
+    /** For twenty minutes, on the top screen, the Duo's kind of size and two small ones: nothing ever passes the clock or Pip, only a far one passes behind a near one, and none leaves the screen. */
     @Test fun theDriftingCoversKeepOffTheClockPipAndEachOther() {
-        for ((w, h) in listOf(832f to 468f, 960f to 540f, 640f to 480f, 569f to 427f)) for (n in listOf(1, 5, 9)) for (s in 0 until 240) {
-            val ring = CoverRing(w, h)
-            val at = (0 until n).map { ring.at(it, n, s / 240f) }
-            val r = (0 until n).map { ring.reach(it) }
-            for (i in 0 until n) {
-                val (x, y) = at[i]
-                // Ring and clock keep different time, so in the end they meet in every way: the ring's place at each of the clock's.
-                for (m in 0 until 60) { val ms = m * 47_000L
-                val dx = (abs(x - ring.clockX(ms)) - ring.clockW / 2).coerceAtLeast(0f); val dy = (abs(y - ring.clockY(ms)) - ring.clockH / 2).coerceAtLeast(0f)
-                assertTrue("clock $w x $h, cover $i of $n at $s", hypot(dx, dy) > r[i])
-                assertTrue("Pip $w x $h, cover $i of $n at $s", hypot(x - ring.pipX(ms), y - ring.pipY(ms)) > r[i] + ring.pip * 0.6f) }
-                for (k in 0 until i) assertTrue("covers $i and $k of $n in $w x $h at $s", hypot(x - at[k].first, y - at[k].second) > r[i] + r[k])
+        for ((w, h) in listOf(832f to 468f, 960f to 540f, 640f to 480f, 569f to 427f)) for (n in listOf(1, 5, 9, 48)) {
+            val sky = drift(w, h, n)
+            var sum = 0; var least = 99; var steps = 0
+            for (s in 0 until 20 * 60 * 2) {
+                val ms = s * 500L
+                val there = sky.shown(ms).filter { it.seen(ms) > 0f }
+                assertTrue("a far one over a near one at $ms", there.zipWithNext().all { (a, b) -> a.near <= b.near })
+                steps++; sum += there.size; least = minOf(least, there.size)
+                for (d in there) {
+                    val x = d.x(ms); val y = d.y(ms); val at = "$w x $h, ${d.id} of $n at $ms"
+                    fun off(ox: Float, oy: Float, rx: Float, ry: Float) = abs(x - ox) > d.roomX + rx || abs(y - oy) > d.roomY + ry
+                    assertTrue("off the screen $at", abs(x) + d.roomX * (1 - CoverDrift.OVER) <= w / 2 && abs(y) + d.roomY * (1 - CoverDrift.OVER) <= h / 2)
+                    assertTrue("clock $at", off(sky.clockX(ms), sky.clockY(ms), sky.clockW / 2, sky.clockH / 2))
+                    if (sky.pipSeen(ms) > 0f) assertTrue("Pip $at", off(sky.pipX(ms), sky.pipY(ms), sky.pip * 0.55f, sky.pip * 0.55f))
+                    for (o in there) if (o !== d && abs(o.near - d.near) < CoverDrift.DEPTH) assertTrue("${o.id} and $at", off(o.x(ms), o.y(ms), o.roomX, o.roomY))
+                    // Nor do they pile up: the plan looks at every second, the test at every half.
+                    for (o in there) if (o !== d) assertTrue("${o.id} hides too much of $at", sky.hidden(d, o, ms) <= CoverDrift.HIDDEN + 0.05f)
+                }
             }
+            println("drifting covers, $n games on $w x $h: ${sum / steps.toFloat()} there, $least at least")
+            if (n == 48) assertTrue("only ${sum / steps.toFloat()} there, $least at least", sum >= steps * 6.5f && least >= 3)
         }
+    }
+
+    /** They come and go one after another, each game's turn before the first comes again, never the same one twice at a time. */
+    @Test fun aGameThatIsGoneMakesRoomForAnother() {
+        val sky = drift(832f, 468f, 48)
+        val seen = LinkedHashMap<Int, io.github.zahakj.tandem.ui.Drifting>()
+        var before = emptyMap<Int, Triple<Float, Float, Float>>()
+        for (s in 0 until 20 * 60 * 20) {
+            val ms = s * 50L
+            val there = sky.shown(ms)
+            assertEquals(there.size, there.map { it.game }.toSet().size)
+            for (d in there) seen[d.id] = d
+            val now = there.associate { it.id to Triple(it.x(ms), it.y(ms), it.seen(ms)) }
+            // No jump: a new one begins unseen, one that is gone had faded, and none moves a dp in a step.
+            if (s > 0) for (id in now.keys + before.keys) {
+                val a = before[id]; val b = now[id]
+                if (a == null || b == null) assertTrue("$id jumps at $ms", (a ?: b)!!.third < 0.001f)
+                else assertTrue("$id jumps at $ms", hypot(a.first - b.first, a.second - b.second) < 0.6f && abs(a.third - b.third) < 0.05f)
+            }
+            before = now
+        }
+        val all = seen.values.sortedBy { it.from }
+        assertTrue(all.zipWithNext().all { (a, b) -> b.from - a.from >= CoverDrift.APART })
+        assertTrue("${all.size} came", all.size > 100)
+        assertEquals(48, all.map { it.game }.toSet().size)
+        for ((a, b) in all.zipWithNext()) assertNotEquals(a.game, b.game)
+        // The nearer, the larger.
+        for ((a, b) in all.sortedBy { it.near }.zipWithNext()) assertTrue(a.side <= b.side)
+        assertTrue(all.maxOf { it.side } > 2 * all.minOf { it.side })
+    }
+
+    /** Of a game there for two systems only one is there at a time, and a library of one or none is no trouble. */
+    @Test fun neverTwoOfTheSameGame() {
+        val twice = CoverDrift(832f, 468f, List(12) { 1f }, List(12) { "Game ${it / 2}" })
+        for (s in 0 until 1200) { val l = twice.shown(s * 500L).filter { it.from <= s * 500L }; assertEquals(l.size, l.map { it.game / 2 }.toSet().size) }
+        assertTrue(drift(832f, 468f, 0).shown(5_000).isEmpty())
+        val one = drift(832f, 468f, 1)
+        assertTrue((0 until 1200).all { one.shown(it * 500L).count { d -> d.from <= it * 500L } <= 1 })
     }
 
     /** For OLED screens: over an hour nothing that is always there keeps a pixel lit for long, and none of it is seen to move. */
     @Test fun nothingBrightStaysInOnePlaceForAnHour() {
-        val ring = CoverRing(832f, 468f)
+        val sky = CoverDrift(832f, 468f)
         // How thick its lines are (the moon: how wide it is), and where its middle is. The moon at ten in the evening, going its way.
         val way = { ms: Long -> (4f + ms / 3_600_000f) / 13f }
         val things = listOf<Triple<String, Float, (Long) -> Pair<Float, Float>>>(
-            Triple("the covers' clock", 6f) { ring.clockX(it) to ring.clockY(it) },
-            Triple("the covers' Pip", 5f) { ring.pipX(it) to ring.pipY(it) },
+            Triple("the covers' clock", 6f) { sky.clockX(it) to sky.clockY(it) },
+            Triple("the covers' Pip", 5f) { sky.pipX(it) to sky.pipY(it) },
             Triple("the lake's clock", 4f) { SaverCare.lakeClockX(it) to SaverCare.lakeClockY(it) },
             Triple("the lake's moon", 42f) { 832 * SaverCare.lightX(way(it), it) to 421 * SaverCare.lightY(way(it), it) },
             Triple("the wall's gaps", 12f) { SaverCare.wallX(it) to 0f },
         )
         val step = 2_000L; val steps = 1_800
-        for (k in 1L..19L) assertTrue("Pip is seen changing corners", ring.pipSeen(k * CoverRing.PIP_STAY) == 0f && ring.pipSeen(k * CoverRing.PIP_STAY - 1) < 0.01f)
+        for (k in 1L..19L) assertTrue("Pip is seen changing corners", sky.pipSeen(k * CoverDrift.PIP_STAY) == 0f && sky.pipSeen(k * CoverDrift.PIP_STAY - 1) < 0.01f)
         for ((name, thick, at) in things) {
             val p = List(steps) { at(it * step) }
             var stay = 0; var lit = 0
@@ -136,7 +185,7 @@ class SaverRuleTest {
                 stay = maxOf(stay, n - i); lit = maxOf(lit, (0 until steps).count(::near))
             }
             // Pip changes corners out of sight; that is no movement.
-            val fastest = (1 until steps).filter { name != "the covers' Pip" || it * step % CoverRing.PIP_STAY != 0L }.maxOf { hypot(p[it].first - p[it - 1].first, p[it].second - p[it - 1].second) } / (step / 1000f)
+            val fastest = (1 until steps).filter { name != "the covers' Pip" || it * step % CoverDrift.PIP_STAY != 0L }.maxOf { hypot(p[it].first - p[it - 1].first, p[it].second - p[it - 1].second) } / (step / 1000f)
             println("$name: rests ${stay * step / 1000} s at most, over one place ${lit * 100 / steps} % of the hour, $fastest dp a second")
             assertTrue("$name rests ${stay * step / 1000} s", stay * step <= 5 * min)
             assertTrue("$name is over one place $lit of $steps", lit <= steps / 2)

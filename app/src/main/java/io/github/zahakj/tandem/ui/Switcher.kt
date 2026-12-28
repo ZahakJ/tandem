@@ -64,6 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
@@ -568,7 +569,8 @@ fun NowPlayingCard(r: RunningGame, target: String?, slim: Boolean = false) {
                     }
                     val hints = @Composable {
                         ButtonHint("A", Tx.s(R.string.home_running_hint_resume), Palette.Mint)
-                        CloseHint(r, Tx.s(R.string.home_running_hint_close))
+                        CloseHint(r, Tx.s(R.string.home_running_hint_close), lit = resumeFocused)
+                        if (resumeFocused && hintsHere()) HomeHints.SaysA()
                     }
                     if (slim) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { hints() }
                     else Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { hints() }
@@ -659,18 +661,17 @@ val TopChipsRoom = 110.dp
  * folds to its count when the full words don't fit, and the optional shortcuts give way first.
  */
 @Composable
-fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Infinity) {
+fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Infinity, short: Boolean = false) {
     val n = RunningGames.list.size
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         // The live pulse in front, as on every running game, instead of the ▶ the words carry for screen readers.
-        if (n > 0) TopChip(if (room >= TopChipsRoom) Tx.p(R.plurals.home_top_open, n).replace("▶", "").trim() else "$n", Palette.Mint, live = true) { Panels.openSwitcher() }
+        if (n > 0) TopChip(if (room >= TopChipsRoom && !short) openWords(n) else "$n", Palette.Mint, live = true) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
         // Not on This week: its board is its own, the view never applies there.
         // With the page itself: the home's own buttons still take up the bar until it has gone.
-        val page = frontRoute()
-        if (page is Route.System || (page as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
-            val view = Store.settings.look.openView
-            TopChip(Tx.s(R.string.home_top_view, GameViews.firstOrNull { it.first == view }?.second ?: Tx.s(R.string.home_view_grid)), Palette.Sky) {
+        if (viewShown(frontRoute())) {
+            val words = viewWords()
+            TopChip(if (short) Tx.s(R.string.home_top_view, "").trim() else words, Palette.Sky, said = words) {
                 Store.updateSettings { it.copy(look = it.look.withView(nextGameView(it.look.openView))) }
             }
         }
@@ -682,8 +683,24 @@ fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.D
     } }
 }
 
+private fun openWords(n: Int) = Tx.p(R.plurals.home_top_open, n).replace("▶", "").trim()
+internal fun viewShown(page: Route) = page is Route.System || (page as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }
+private fun viewWords() = Store.settings.look.openView.let { v -> Tx.s(R.string.home_top_view, GameViews.firstOrNull { it.first == v }?.second ?: Tx.s(R.string.home_view_grid)) }
+
+/** How wide [TopBarButtons]' running games and view stand on [page] with all their words, for the title beside them. */
 @Composable
-private fun TopChip(label: String, color: Color, live: Boolean = false, onClick: () -> Unit) {
+internal fun topButtonsWidth(page: Route): androidx.compose.ui.unit.Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val n = RunningGames.list.size
+    // The words and the chip's own sides, the live dot's among them.
+    fun chip(words: String, sides: Int) = with(d) { measurer.measure(words, style, maxLines = 1, softWrap = false).size.width.toDp() } + sides.dp
+    return (if (n > 0) chip(openWords(n), 36) + 8.dp else 0.dp) + if (viewShown(page)) chip(viewWords(), 24) else 0.dp
+}
+
+@Composable
+private fun TopChip(label: String, color: Color, live: Boolean = false, said: String = label, onClick: () -> Unit) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -712,7 +729,7 @@ private fun TopChip(label: String, color: Color, live: Boolean = false, onClick:
     ) {
         Row(Modifier.fillMaxHeight().background(color.copy(alpha = 0.16f)).padding(start = if (live) 10.dp else 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (live) { LiveDot(size = 7.dp, color = color); Spacer(Modifier.width(7.dp)) }
-            FitText(label, MaterialTheme.typography.labelLarge, color = color)
+            FitText(label, MaterialTheme.typography.labelLarge, if (said == label) Modifier else Modifier.semantics { this[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription] = listOf(said) }, color = color)
         }
     }
 }

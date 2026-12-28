@@ -208,20 +208,21 @@ class OneRowShot {
         rule.runOnUiThread { Store.update(first!!) { it.copy(hidden = false) } }
     }
 
-    /** With two screens the buttons are told on the bottom one only; with one, all at its foot. */
+    /** With two screens the buttons are told on the row's own, or only on the bottom one where that was chosen; with one, all at its foot. */
     @Test fun hints() {
         val was = ScreenRoles.hasBottom
         try {
             open("en", OneRow.MARQUEE)
-            for (two in listOf(true, false)) {
-                rule.runOnUiThread { ScreenRoles.hasBottom = two; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = !two) } }
+            for ((two, at) in listOf(true to null, true to "bottom", false to null)) {
+                val below = at == "bottom"
+                rule.runOnUiThread { Store.updateSettings { it.copy(look = it.look.copy(hintsAt = at)) }; ScreenRoles.hasBottom = two; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = !two) } }
                 settle(1500)
-                picture(if (two) "hints-two-screens" else "hints-one-screen")
-                assertEquals("two screens: $two", two, rowHintsBelow())
+                picture(if (below) "hints-two-screens-bottom" else if (two) "hints-two-screens" else "hints-one-screen")
+                assertEquals("two screens: $two, chosen: $at", below, rowHintsBelow())
                 assertEquals(!two, rowHintsAtFoot())
-                assertEquals("X is told on the other screen", two, xSwapHint())
+                assertEquals("X is told on the other screen, chosen: $at", below, xSwapHint())
             }
-        } finally { rule.runOnUiThread { ScreenRoles.hasBottom = was; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = false) } } }
+        } finally { rule.runOnUiThread { Store.updateSettings { it.copy(look = it.look.copy(hintsAt = null)) }; ScreenRoles.hasBottom = was; io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = false) } } }
     }
 
     /** No picture anywhere: the game's cover on its system's colour. */

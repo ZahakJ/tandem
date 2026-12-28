@@ -102,6 +102,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import kotlin.math.min
 
@@ -563,8 +564,9 @@ fun FocusCard(
     // On the home's grid a check from outside may ask what the layer below holds (SizeWatch.kt). Nothing here reads it.
     val asked = LocalSeen.current
     if (asked != null) androidx.compose.runtime.DisposableEffect(asked, focusScale, growPx) {
-        asked.layers = { "grown %.2f, lifted %.2f, growth %.2f with %.0f px of room".format(java.util.Locale.ROOT, grow.value, lift.value, focusScale, growPx) }
-        onDispose { asked.layers = null }
+        val says = { "grown %.2f, lifted %.2f, growth %.2f with %.0f px of room".format(java.util.Locale.ROOT, grow.value, lift.value, focusScale, growPx) }
+        asked.layers += says
+        onDispose { asked.layers -= says }
     }
     // A soft band of light sweeps across the card once each time it's highlighted.
     val shine = remember { Animatable(1f) }
@@ -749,6 +751,13 @@ fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, s
     }
 }
 
+/** Stands for the button in "Hold %1$s" while the words around it are taken apart. */
+private const val HOLD_BADGE = "\u0001"
+
+/** The words before and after the button in "Hold A", either of them empty by the language; without the marks an Arabic line puts around the button. */
+internal fun holdWords(): List<String> =
+    Tx.s(R.string.controls_binding_hold, HOLD_BADGE).filterNot { it in '\u2066'..'\u2069' }.split(HOLD_BADGE).map { it.trim() }
+
 /** The row of hints this is in has no room for every word ([KeyHintBar], [FitHints]). */
 internal val LocalTightHints = androidx.compose.runtime.compositionLocalOf { false }
 
@@ -758,15 +767,18 @@ internal val LocalTightHints = androidx.compose.runtime.compositionLocalOf { fal
  * Tapped, it presses its button through the same path as the controller ([HintPress], Touch.kt), or runs
  * [onClick] when given (for a hint whose button isn't routed the usual way). Not [tappable] (a legend), or inside
  * a [FocusCard], it leaves taps alone. The hit area grows to Android's minimum touch target (48 dp) on its own.
+ * [held]: the button has to be held for it, and the hint says so around the badge ("Hold A Clear"); a finger held on the
+ * hint does the same as the button. In a row with no room it is "Hold A" alone: the highlight is on the words.
  * [textColor] and [labelStyle] set the label's colour and type where the theme's won't do (the Plaza's dark glass).
  */
 @Composable
-fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null) {
+fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null, held: HoldState? = null) {
     // With the details on the lower screen that screen says the buttons (KeyHints.Scope). A bare button with no word
     // marks the thing it stands beside (L1 and R1 at the ends of a row of tabs) and stays there.
+    if (label.isNotEmpty() && button in LocalHintsAway.current) return
     val below = LocalHintSink.current
     if (below != null && label.isNotEmpty()) {
-        below.Say(button) { ButtonHint(button, label, color, onClick, tappable, glyph = glyph) }
+        below.Say(button) { ButtonHint(button, label, color, onClick, tappable, glyph = glyph, held = held) }
         return
     }
     // An everyday hint ([glyph]: search, swap, menu, zoom) shows a small picture in place of its word. Where the Button
@@ -788,12 +800,24 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
                 if (p > 0.01f) drawRoundRect(color.copy(alpha = 0.22f * p), Offset(-pad, -pad), Size(size.width + pad * 2, size.height + pad * 2), CornerRadius(r.x + pad))
             }
         }
-        .pointerInput(press) {
+        .pointerInput(press, held) {
             detectTapGestures(
-                onPress = { pressed = true; tryAwaitRelease(); pressed = false },
+                onPress = {
+                    pressed = true
+                    held?.start()
+                    try {
+                        val up = tryAwaitRelease()
+                        held?.release(early = up)
+                    } finally {
+                        // The hint itself gone from under the finger (a popup came, with buttons of its own): let go too.
+                        pressed = false
+                        held?.release(early = false)
+                    }
+                },
                 onTap = { at ->
                     val o = own
-                    if (o != null) o() else if (press != null) {
+                    // One that is held has had its answer by now.
+                    if (held != null) Unit else if (o != null) o() else if (press != null) {
                         val fraction = if (press is HintPress.Dpad && !press.horizontal) at.y / size.height else at.x / size.width
                         Touch.press(press, fraction.coerceIn(0f, 1f))
                     }
@@ -804,7 +828,12 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
     val said = if (pictured) Modifier.semantics(mergeDescendants = true) { contentDescription = "${Prompts.commandOf(button)?.let { Prompts.words(it) } ?: button}: $label" } else Modifier
     // Told to a row that has to give way (FitHints).
     val part = if (label.isEmpty()) HintPart.Leads else if (button == "B") HintPart.Stays else null
+    // "Hold" stands before the button or after it, by the language.
+    val hold = if (held != null) holdWords() else emptyList()
+    val words = labelStyle ?: MaterialTheme.typography.labelLarge
+    val ink = textColor.takeOrElse { Palette.Text }
     Row(touch.then(said).then(if (part != null) Modifier.layoutId(part) else Modifier).then(if (label.isNotEmpty()) Modifier.testTag("button-hint") else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        hold.firstOrNull()?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(end = 5.dp), style = words, color = ink, maxLines = 1) }
         if (button == "◀▶" || button == "▲▼") {
             DpadGlyph(horizontal = button == "◀▶", color = color)
         } else {
@@ -822,12 +851,14 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
                 Text(p.glyph, color = p.onColor ?: badgeInk(badge, Themes.live), style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
+        hold.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(start = 5.dp), style = words, color = ink, maxLines = 1) }
+        if (held != null && LocalTightHints.current) return@Row
         if (pictured) {
             Spacer(Modifier.width(5.dp))
             GlyphIcon(glyph!!, textColor.takeOrElse { Palette.Text }, Modifier.size(18.dp))
         } else if (label.isNotEmpty()) {
             Spacer(Modifier.width(5.dp))
-            FitText(label, labelStyle ?: MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false), color = textColor.takeOrElse { Palette.Text })
+            FitText(label, words, Modifier.weight(1f, fill = false), color = ink)
         }
     }
 }
@@ -882,6 +913,7 @@ object Radius {
  */
 @Composable
 fun PairHint(a: String, b: String, label: String, color: Color = Palette.Lavender, onA: (() -> Unit)? = null, onB: (() -> Unit)? = null, tapA: Boolean = true) {
+    if ("$a $b" in LocalHintsAway.current) return
     val both = @Composable { ButtonHint(a, "", color, onA, tapA); ButtonHint(b, label, color, onB) }
     val below = LocalHintSink.current ?: return both()
     below.Say("$a $b") { Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { both() } }

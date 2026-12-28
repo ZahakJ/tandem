@@ -94,6 +94,8 @@ class OptionSweepShot {
         "Highlight style" to "Pulse is Glow that moves",
         "Icon art/Console photos = Fanart backdrops" to "both put the photo on the icon; the backdrop beside a system on the other screen differs",
         "prism/Card corners/Sharp = Crisp" to "one small step, on the one system icon that wears it there; it is seen on the cards of the other homes",
+        "Button hints/Bottom screen = Off" to "only the home's own screen is looked at; the other one is in HomeHintsShot",
+        "Zoom hint/Bottom screen = Off" to "only the home's own screen is looked at; the other one is in HomeHintsShot",
     )
 
     private fun png(name: String, bmp: Bitmap): String {
@@ -473,9 +475,11 @@ class OptionSweepShot {
      */
     @Test fun barIcons() {
         start()
+        // Another test's dock may hold some of these buttons, and Bar icons lists those too (barIconsHasTheDocked).
+        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook")) }
         put("grid")
         val all = SystemBar.shownIds()
-        assertEquals("everything shows to begin with", SystemBar.offeredIds(), all)
+        assertEquals("everything shows to begin with", BarPicker.list(), all)
         Studio.show(spot = "topbar")
         settle()
         Studio.tapKnob(BarPicker.ROW)
@@ -483,7 +487,8 @@ class OptionSweepShot {
         assertTrue("held", Studio.holdsBar)
         Studio.tapA()
         settle()
-        assertEquals(all.drop(1), SystemBar.shownIds())
+        assertEquals("the first is put away", all.drop(1), SystemBar.shownIds())
+        assertEquals("and is still under the highlight", all[0], BarPicker.at)
         assertTrue("still held, and a change not saved", Studio.holdsBar && Studio.dirty)
         Studio.onKey(android.view.KeyEvent.KEYCODE_DPAD_RIGHT, true, 0)
         Studio.onKey(android.view.KeyEvent.KEYCODE_DPAD_RIGHT, false, 0)
@@ -505,6 +510,102 @@ class OptionSweepShot {
         if (Studio.leaving) Studio.leaveWith(1)
         settle()
         assertEquals("not saved: as it was", all, SystemBar.shownIds())
+    }
+
+    /** A button that stands in the dock is in Bar icons too, faint, and A moves it to the bar. */
+    @Test fun barIconsHasTheDocked() {
+        start()
+        put("grid")
+        val home = io.github.zahakj.tandem.data.HomeStore.settings
+        try {
+            io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook", "tandem:settings")) }
+            settle()
+            assertTrue("in the dock, not in the bar", "settings" !in SystemBar.shownIds())
+            Studio.show(spot = "topbar")
+            settle()
+            Studio.tapKnob(BarPicker.ROW)
+            settle()
+            assertTrue("offered", "settings" in BarPicker.list() && !BarPicker.shown("settings"))
+            shot().let { save(it, "bar-icons-docked"); it.recycle() }
+            Studio.tapBarIcon("settings")
+            settle()
+            assertTrue("in the bar", "settings" in SystemBar.shownIds())
+            assertEquals("and only there", listOf("tandem:handbook"), Dock.pinned(ApplicationProvider.getApplicationContext()))
+            Studio.close()
+            if (Studio.leaving) Studio.leaveWith(1)
+            settle()
+        } finally { io.github.zahakj.tandem.data.HomeStore.updateSettings { home } }
+    }
+
+    private val twins = listOf("tandem:themes", "tandem:journal", "tandem:gallery", "tandem:settings")
+
+    private fun added() = io.github.zahakj.tandem.data.IconGridStore.config.added.filter { it in twins }
+
+    /** The home and the grid as they were, whatever [what] did to them. It begins with none of the four in the dock. */
+    private fun keeping(what: (android.content.Context) -> Unit) {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val undo = File(ctx.filesDir, "cocoon-undo.json")
+        val home = io.github.zahakj.tandem.data.HomeStore.settings; val grid = io.github.zahakj.tandem.data.IconGridStore.config; val settings = Store.allSettings
+        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook")) }
+        try { what(ctx) } finally {
+            undo.delete()
+            Store.updateSettings { settings }
+            io.github.zahakj.tandem.data.HomeStore.updateSettings { home }
+            io.github.zahakj.tandem.data.IconGridStore.update { grid }
+        }
+    }
+
+    /** At the start, an import's tiles beside the bar go; one whose button was put away in Bar icons stays, and so does one no import made. */
+    @Test fun anImportsTwinsGoAtTheStart() {
+        start()
+        put("grid")
+        keeping { ctx ->
+            fun imported(own: Int, record: Boolean) {
+                val shown = twins + "s:switch" + "s:snes"
+                val c = io.github.zahakj.tandem.data.IconGridStore.config.copy(order = shown, hidden = emptyList(), added = twins, own = own)
+                io.github.zahakj.tandem.data.IconGridStore.update { c }
+                val made = twins.joinToString(",") { "\"$it\"" }
+                File(ctx.filesDir, "cocoon-undo.json").run { if (record) writeText("""{"grid":{},"look":{},"imported":{"added":[$made]}}""") else delete() }
+            }
+            imported(1, true)
+            FocusMemory.forget(Route.Home.key); settle(2500)
+            shot().let { save(it, "twins-before"); it.recycle() }
+            imported(0, true)
+            CocoonSetup.dropTwins(ctx); settle(2500)
+            assertEquals(emptyList<String>(), added())
+            shot().let { save(it, "twins-after"); it.recycle() }
+
+            Store.updateSettings { it.copy(look = it.look.copy(barHidden = listOf("gallery"))) }
+            imported(0, true)
+            CocoonSetup.dropTwins(ctx)
+            assertEquals("not in the bar, so its tile stays", listOf("tandem:gallery"), added())
+
+            Store.updateSettings { it.copy(look = it.look.copy(barHidden = emptyList())) }
+            imported(0, false)
+            CocoonSetup.dropTwins(ctx)
+            assertEquals("no import made these", twins, added())
+        }
+    }
+
+    /** A new import puts none of them on the grid beside the bar, but the one whose button was put away. */
+    @Test fun anImportBringsNoTwins() {
+        start()
+        put("grid")
+        val backup = File(io.github.zahakj.tandem.Library.romsDir, "backups/cocoon_backup_2026-12-01_10-00-00")
+        keeping { ctx ->
+            try {
+                val pods = listOf("silk", "log", "picnic", "settings").withIndex().joinToString(",") { (i, p) -> """{"screen":"home","col":$i,"row":0,"item_type":"APP","ref":{"path":"pod/$p"}}""" }
+                File(backup, "categories/layout/grid_v1.json").apply { parentFile!!.mkdirs() }
+                    .writeText("""{"folders":[],"placements":[$pods,{"screen":"home","col":4,"row":0,"item_type":"APP","ref":{"path":"switch/Game 0.bin"}}]}""")
+                Store.updateSettings { it.copy(look = it.look.copy(barHidden = listOf("gallery"))) }
+                var ok: Boolean? = null
+                CocoonSetup.run(ctx, quiet = true) { ok = it }
+                for (i in 1..200) { if (ok != null) break; Thread.sleep(50); org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS) }
+                assertEquals("the backup was read", true, ok)
+                assertEquals(listOf("tandem:gallery"), added())
+                assertTrue("the backup's game came", "game:switch/Game 0.bin" in io.github.zahakj.tandem.data.IconGridStore.config.order)
+            } finally { backup.deleteRecursively() }
+        }
     }
 
     private fun Studio.tapBarIconRow(id: String) { tapKnob(BarPicker.ROW); settle(); tapBarIcon(id) }

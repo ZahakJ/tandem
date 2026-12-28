@@ -345,6 +345,7 @@ fun TandemApp(activity: MainActivity) {
     Themes.Driver()
     // Swapped screens: the library is drawn on the bottom screen (BottomScreen.kt) and this one shows the details.
     // The stage stays put through a swap (its wallpaper too); only what's on it changes, with SwapFx's choreography.
+    OneHighlight.Rule(!ScreenRoles.libraryOnBottom)
     SwapStage(ScreenSlot.Top) {
         if (ScreenRoles.libraryOnBottom) TandemTheme { BottomContent() } else LibraryRoot(activity)
     }
@@ -423,6 +424,9 @@ object LibraryScan {
     /** The library from the scan cache with its systems, read on a thread of its own since [prefetch]. */
     @Volatile private var early: java.util.concurrent.FutureTask<Pair<List<io.github.zahakj.tandem.Platform>, List<io.github.zahakj.tandem.PlatformLibrary>>>? = null
 
+    /** What [prefetch] reads, while a pass waits for it. */
+    private var awaited: java.util.concurrent.FutureTask<*>? = null
+
     /** The library [prefetch] put up itself, for the scan's first pass ([scanOnce]) to take as the one shown. */
     private var adopted: List<io.github.zahakj.tandem.PlatformLibrary>? = null
 
@@ -465,8 +469,15 @@ object LibraryScan {
      */
     internal suspend fun takeEarly(): Triple<List<io.github.zahakj.tandem.Platform>, List<io.github.zahakj.tandem.PlatformLibrary>, Boolean>? {
         val task = early ?: return null
+        // A pass before this one waits for it still, and was given up ([ScanRunner]): this one reads for itself, or it and
+        // every pass after it would wait too, and no new game would show until Tandem starts again.
+        if (awaited === task) { early = null; awaited = null; return null }
+        awaited = task
         val read = withContext(Dispatchers.IO) { runCatching { task.get() }.getOrNull() }
+        // Given up meanwhile: what is read ahead now, if anything, is another pass's.
+        if (awaited !== task) return null
         early = null
+        awaited = null
         val up = adopted
         adopted = null
         return read?.let { (p, libs) -> Triple(p, libs, up != null && up === libs && Libraries.all === libs) }
@@ -658,9 +669,8 @@ internal fun Main(resumes: Int) {
                 // grid handles its own Y before this.
                 // Grab: Y held where nothing could be picked up after all; it is the menu, as a tap would be.
                 Button.Y, Button.Grab -> {
-                    val g = (Selection.current as? Selected.GameItem)?.game
-                    val running = g?.let { RunningGames.list.firstOrNull { r -> r.game?.key == it.key } }
-                    if (running != null && onHome) resumePageClose(ctx, running) else openMenuFor(Selection.current)
+                    val running = RunningClose.byY((Selection.current as? Selected.GameItem)?.game)
+                    if (running != null) resumePageClose(ctx, running) else openMenuFor(Selection.current)
                 }
                 // On the icon grid (or everywhere, if chosen) X swaps the two screens.
                 // In Settings, X searches the settings.
@@ -766,7 +776,7 @@ internal fun Main(resumes: Int) {
                         Box(Modifier.fillMaxSize().then(remember(turn, route) { turn.layer(route) }).padding(top = if (isFullscreen(route, iconGrid)) 0.dp else TopBarHeight)) {
                             // The home's buttons are the lower screen's own row; another page's are said there for it.
                             KeyHints.Scope(KeyHints.PAGE, open = Nav.route == route, quiet = route == Route.Home, withDetails = route !is Route.Tool, fallback = { AskHints() }) {
-                                OneFootPage(OneFoot.hasOwn(route), { Nav.route == route }) { RouteContent(route, libs) }
+                                OneFootPage(OneFoot.hasOwn(route) || route == Route.Home && HomeHints.off, { Nav.route == route }) { RouteContent(route, libs) }
                             }
                         }
                     }
@@ -774,11 +784,12 @@ internal fun Main(resumes: Int) {
             }
             // Trying layouts the bar steps aside: the try-on pill takes its place (LayoutSwitchHost).
             // The Gallery's picture zoomed in, a clip playing or a slideshow: the bar steps away too (GalleryApp.kt).
-            TopBarOverlay(coming = !fullscreen, front = !isFullscreen(turn.front, iconGrid), clear = !LayoutSwitch.open && !GalleryUi.immersive)
+            TopBarOverlay(coming = !fullscreen, front = !isFullscreen(turn.front, iconGrid), clear = !LayoutSwitch.open && !GalleryUi.immersive && Sheet.open == 0)
           }
         }
         // Under a new Tandem's opening, a few frames after the home itself.
         if (!Opening.part(1)) return@PaddedScrolling
+        HomeCornerHints()
         // Everything that opens over a page: its buttons are said by the lower screen too, in front of the page's.
         Over { ScrapeBadge(fullscreen) }
         Over { QuickJumpBubble() }
@@ -1143,17 +1154,25 @@ internal fun TopBar() {
         var endWidth by remember { androidx.compose.runtime.mutableStateOf(TightSide) }
         // Nobody sees the bar while the first setup asks, and its home may stand in half a screen: the clock gets that room.
         val side = if (!tight) centred.coerceAtLeast(0.dp) else if (io.github.zahakj.tandem.ui.setup.Setup.quiet) maxWidth - (pad + 26.dp + 12.dp) - pad else maxWidth * 0.45f
+        // The page's title goes before the buttons' words: these fold to their symbol and count where it wouldn't fit beside them.
+        var readouts by remember { androidx.compose.runtime.mutableStateOf(TightSide) }
+        val titled = page != Route.Home && crumb != null
+        // On a small handheld with one screen these pages have Pip's mark and the name alone: the word Tandem would stay
+        // beside a short name and go beside a long one, and the name would jump from system to system.
+        val slim = ScreenRoles.alone && viewShown(page) && maxWidth < SlimBar
+        val short = titled && maxWidth - pad * 2 - 26.dp - titleWidth(crumb.orEmpty()) - 8.dp - topButtonsWidth(page) - 12.dp - readouts < 0.dp
         val barRoom = maxWidth - (pad + 26.dp + 12.dp) - (endWidth + pad + 12.dp)
         val barScale = if (tight) (barRoom / bar).coerceIn(0.6f, 1f) else 1f
         val barShift = if (tight) pad + 26.dp + 12.dp + barRoom / 2 - maxWidth / 2 else 0.dp
         Row(Modifier.fillMaxSize().padding(horizontal = pad), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { Row(Modifier.widthIn(max = side).studioAnchor("topbar"), verticalAlignment = Alignment.CenterVertically) {
                 Pip(26.dp, bounce = false)
-                if (!tight) {
+                if (titled && !tight) PageTitle(crumb.orEmpty(), crumb?.substringAfterLast("  ›  ")?.takeIf { it != crumb }, !slim, Modifier.weight(1f, fill = false)) { turn?.fade ?: 1f }
+                else if (!tight) {
                     Spacer(Modifier.width(8.dp))
                     Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall.let { if (need > 0f) it.copy(shadow = wordShadow(need, null, glowPx)) else it }, maxLines = 1)
                     // The crumb gives way (with an ellipsis, then altogether) to the clock and buttons, and to the bar.
-                    androidx.compose.runtime.key(page) { Crumb(crumb, if (page == Route.Home) barName() else crumb?.substringAfterLast("  ›  ")?.takeIf { it != crumb }, Modifier.weight(1f, fill = false).graphicsLayer { alpha = turn?.fade ?: 1f }, need, glowPx, always = page != Route.Home) }
+                    androidx.compose.runtime.key(page) { Crumb(crumb, if (page == Route.Home) barName() else null, Modifier.weight(1f, fill = false).graphicsLayer { alpha = turn?.fade ?: 1f }, need, glowPx) }
                 }
             } }
             Row(Modifier.widthIn(max = side).onSizeChanged { endWidth = with(density) { it.width.toDp() } }.studioAnchor("topbar").yieldsToToast(), verticalAlignment = Alignment.CenterVertically) {
@@ -1162,16 +1181,18 @@ internal fun TopBar() {
                     val room = maxWidth
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (room >= TopChipsRoom + 170.dp) ScrapePill()
-                        TopBarButtons(room)
+                        TopBarButtons(room, short)
                     }
                 }
                 Spacer(Modifier.width(12.dp))
+                Row(Modifier.onSizeChanged { readouts = with(density) { it.width.toDp() } }, verticalAlignment = Alignment.CenterVertically) {
                 RadioStatusIcons(20.dp)
                 // The device's own readouts stay plain and neutral (the coloured buttons are Tandem's), with a soft shadow
                 // so they hold on bright art; the battery only takes a colour when it runs low.
                 val lift = wordShadow(need, TopBarLift, glowPx)
                 if (statusWanted()) Spacer(Modifier.width(12.dp))
                 StatusThatFits(shadow = lift)
+                }
             }
         }
         HeaderSystemBar(Modifier.align(Alignment.Center).offset(x = barShift).withHome().quietInSetup().graphicsLayer { scaleX = barScale; scaleY = barScale })
@@ -1220,15 +1241,49 @@ private fun Modifier.topBarShade(spot: ArtSpot, turn: PageTurn?): Modifier {
     } })
 }
 
+/** Narrower than this, one screen's bar has no room for the word Tandem beside a system's name and its buttons. */
+private val SlimBar = 700.dp
+
 /** The least room kept clear between the centred system bar and whatever sits either side of it. */
 private val BarGap = 20.dp
 
 /** Less room than this either side of a centred bar and the top bar packs tighter (no wordmark, the bar off centre). */
 private val TightSide = 190.dp
 
-/** [short]: what stands there instead of [crumb] where it doesn't fit whole; without one it ends in "…". [always]: never nothing at all. */
+/** The arrow and the name as the top bar writes them. */
 @Composable
-private fun Crumb(crumb: String?, short: String?, modifier: Modifier, need: Float = 0f, glowPx: Float = 0f, always: Boolean = false) {
+private fun titleStyle() = MaterialTheme.typography.titleMedium.let { if (isRtl) it.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl) else it }
+
+@Composable
+private fun titleWidth(path: String): androidx.compose.ui.unit.Dp {
+    val wide = androidx.compose.ui.text.rememberTextMeasurer().measure("  ›  $path", titleStyle(), maxLines = 1, softWrap = false).size.width
+    return with(androidx.compose.ui.platform.LocalDensity.current) { wide.toDp() }
+}
+
+/**
+ * A page's [path] beside Pip, whole: where it doesn't fit, its last [name] alone, then without the word Tandem, then
+ * smaller, and only then with an end of "…". [mark]: false where the word Tandem is never there.
+ */
+@Composable
+private fun PageTitle(path: String, name: String?, mark: Boolean, modifier: Modifier, fade: () -> Float) {
+    val style = titleStyle()
+    @Composable fun at(words: String, mark: Boolean, by: Float = 1f) = Row(verticalAlignment = Alignment.CenterVertically) {
+        if (mark) { Spacer(Modifier.width(8.dp)); Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall, maxLines = 1, softWrap = false) }
+        // Only the words get smaller: the arrow and the room round it stay, so every name starts at the same place.
+        val line = androidx.compose.ui.text.buildAnnotatedString {
+            append("  ›  ")
+            pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = style.fontSize * by)); append(words); pop()
+        }
+        Text(line, Modifier.graphicsLayer { alpha = fade() }, style = style, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    val end = name ?: path
+    // Clear of the button beside it.
+    FirstThatFits(modifier.padding(end = 8.dp), { at(path, mark) }, { at(end, mark) }, { at(end, false) }, { at(end, false, 0.85f) }, { at(end, false, 0.66f) })
+}
+
+/** [short]: what stands there instead of [crumb] where it doesn't fit whole; without one it ends in "…". */
+@Composable
+private fun Crumb(crumb: String?, short: String?, modifier: Modifier, need: Float = 0f, glowPx: Float = 0f) {
     val shown = rememberLatest(crumb?.let { it to short })
     // Too narrow for a word or two (beside the centred system bar), it goes altogether rather than show only "…".
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
@@ -1241,7 +1296,7 @@ private fun Crumb(crumb: String?, short: String?, modifier: Modifier, need: Floa
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             ) }
             val (whole, name) = shown ?: return@AnimatedVisibility
-            if (name == null) path(whole) else if (always) FirstThatFits(Modifier, { path(whole) }, { path(name) }) else FirstThatFits(Modifier, { path(whole) }, { path(name) }, {})
+            if (name == null) path(whole) else FirstThatFits(Modifier, { path(whole) }, { path(name) }, {})
         }
     }
 }

@@ -23,5 +23,12 @@
             android:authorities="${applicationId}.stagefolder"
             android:exported="false"
             android:initOrder="1000" />
+        <!-- And before the Monitor: its process never asks for root. -->
+        <provider
+            android:name="io.github.zahakj.tandem.ui.StageMonitor"
+            android:authorities="${applicationId}.stagemonitor"
+            android:process=":monitor"
+            android:exported="false"
+            android:initOrder="1000" />
     </application>
 </manifest>

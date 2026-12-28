@@ -769,12 +769,12 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
     val orb = st.orbs.firstOrNull { it.item.key == st.spot } ?: st.front ?: return
     // Nothing on the home is highlighted while the first setup stands over it: the orb in front is named.
     val off = !st.focused && !io.github.zahakj.tandem.ui.setup.Setup.open
-    val running = off && part != OrbitPart.Dock && sel is Selected.GameItem && runningOf(sel.game) != null
+    val running = (sel as? Selected.GameItem)?.takeIf { off && part != OrbitPart.Dock }?.let { runningOf(it.game) }
     val caption = when {
         off && part == OrbitPart.Continue && sel is Selected.GameItem ->
-            Caption(sel.game.title, Tx.s(if (running) R.string.home_orbit_caption_resume else R.string.home_orbit_caption_continue, sel.game.platform.name), Palette.Mint, running)
+            Caption(sel.game.title, Tx.s(if (running != null) R.string.home_orbit_caption_resume else R.string.home_orbit_caption_continue, sel.game.platform.name), Palette.Mint, running)
         off && part == OrbitPart.Fan && sel is Selected.GameItem -> Caption(
-            sel.game.title, if (running) Tx.s(R.string.home_orbit_caption_resume, sel.game.platform.name) else sel.game.platform.name,
+            sel.game.title, if (running != null) Tx.s(R.string.home_orbit_caption_resume, sel.game.platform.name) else sel.game.platform.name,
             SystemColors.of(sel.game.platform.id), running,
         )
         off && part == OrbitPart.Fan && sel is Selected.App ->
@@ -813,17 +813,17 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
                     color = Palette.Text.copy(alpha = 0.82f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 // Y on a running game closes it (press twice), as on the icon grid's Resume page.
-                if (closes) {
+                if (closes != null) {
                     Spacer(Modifier.width(12.dp))
-                    ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
+                    CloseHint(closes, Tx.s(R.string.home_running_hint_close))
                 }
             }
         }
     }
 }
 
-/** What [OrbitCaption] says: a name, a line about it in [color]'s dot, and whether Y closes the game ([closes]). */
-private data class Caption(val title: String, val detail: String, val color: Color, val closes: Boolean = false)
+/** What [OrbitCaption] says: a name, a line about it in [color]'s dot, and the running game that Y [closes]. */
+private data class Caption(val title: String, val detail: String, val color: Color, val closes: io.github.zahakj.tandem.RunningGame? = null)
 
 /** A soft shadow on the floor under a cover, so it stands on the stage rather than floating over it. */
 private fun Modifier.floorShadow(): Modifier = drawWithCache {

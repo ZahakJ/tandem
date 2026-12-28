@@ -11,15 +11,13 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import java.io.File
 import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
 
 /** Tandem's screensavers, by the id they are kept under. Each has a scene for the top screen and one for the bottom (SaverScenes.kt).
  * [fps] is what its speed needs and no more: all but the wall move less than a pixel from one picture to the next. */
 enum class Saver(val id: String, val fps: Int = 20) {
-    /** Covers drifting past a clock while Pip naps. */
+    /** Covers drifting over the sky, each its own way, coming and going, while Pip naps ([CoverDrift]). */
     Covers("covers"),
     /** One game's art at a time, filling the screen, with its name. */
     Art("art"),
@@ -133,64 +131,6 @@ class SkyAt(val top: Color, val middle: Color, val low: Color, val night: Float,
                 if (h in 6f..19f) (h - 6f) / 13f else -1f, if (moonFor <= 13f) moonFor / 13f else -1f,
             )
         }
-    }
-}
-
-/**
- * The way the drifting covers take round the clock on a screen of [w] x [h] dp: one ring, evenly spaced, so they never
- * pass behind the clock or Pip, nor over each other. Everything is counted from the middle of the screen.
- */
-class CoverRing(w: Float, h: Float) {
-    /** The scale of the scene: 1 on the top screen it was drawn for. */
-    val u = minOf(w / 832f, h / 468f)
-    val clockW = 282f * u
-    val clockH = 103f * u
-    val pip = 64f * u
-    private val right = w / 2
-    private val foot = h / 2
-    private val a = w / 2 - 92f * u
-    private val b = h / 2 - 66f * u
-    /** Points around it, and how far along the ring each one is (0..1). */
-    private val points = (0..STEPS).map { k -> val t = 2 * PI * k / STEPS; (a * cos(t)).toFloat() to (b * sin(t)).toFloat() }
-    private val along = FloatArray(STEPS + 1).also { l ->
-        for (k in 1..STEPS) l[k] = l[k - 1] + hypot(points[k].first - points[k - 1].first, points[k].second - points[k - 1].second)
-        for (k in 0..STEPS) l[k] = l[k] / l[STEPS]
-    }
-
-    /** The side of cover [i], as if it were square. */
-    fun side(i: Int): Float = (72 + (i * 37) % 21) * u
-
-    /** How far from its middle cover [i] can reach, however tall it is and however it is turned. */
-    fun reach(i: Int): Float = side(i) * 0.76f
-
-    /** Where the clock's middle is [ms] into the run: it wanders in the room the ring leaves. */
-    fun clockX(ms: Long): Float = 32f * u * SaverCare.sway(ms, 470_000)
-    fun clockY(ms: Long): Float = 16f * u * SaverCare.sway(ms, 290_000, 0.25f)
-
-    /** Where Pip's is: about its corner, higher the nearer to the edge, where the ring leaves more room. The corner alone is
-     * too small for an hour, so every three minutes it dozes in the other one below. */
-    fun pipX(ms: Long): Float = (right - (90f - 46f * SaverCare.part(ms, 520_000)) * u) * (if (ms / PIP_STAY % 2 == 0L) 1 else -1)
-    fun pipY(ms: Long): Float = foot - (42f + (2f + 36f * SaverCare.part(ms, 520_000)) * SaverCare.part(ms, 330_000, 0.2f)) * u
-
-    /** How much of Pip is seen, 0..1: it fades away and comes back in the other corner. */
-    fun pipSeen(ms: Long): Float {
-        val near = minOf(ms % PIP_STAY, PIP_STAY - ms % PIP_STAY)
-        return if (ms < PIP_STAY / 2) 1f else (near / 2_500f).coerceAtMost(1f)
-    }
-
-    /** Where cover [i] of [n] is at [turn] (0..1) of the way round. */
-    fun at(i: Int, n: Int, turn: Float): Pair<Float, Float> {
-        val s = (i.toFloat() / n + turn) % 1f
-        var lo = 0; var hi = STEPS
-        while (hi - lo > 1) { val m = (lo + hi) / 2; if (along[m] <= s) lo = m else hi = m }
-        val p = ((s - along[lo]) / (along[hi] - along[lo])).coerceIn(0f, 1f)
-        return points[lo].first + (points[hi].first - points[lo].first) * p to points[lo].second + (points[hi].second - points[lo].second) * p
-    }
-
-    companion object {
-        private const val STEPS = 180
-        /** How long Pip dozes in one corner. */
-        const val PIP_STAY = 180_000L
     }
 }
 

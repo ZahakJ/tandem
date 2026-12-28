@@ -41,7 +41,7 @@ class SaverShot {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val clock = WallClock.now
 
-    @After fun over() { WallClock.now = clock }
+    @After fun over() { WallClock.now = clock; saverPlans = kotlinx.coroutines.Dispatchers.Default }
 
     /** [saver] [seconds] into its run at [hour] o'clock. */
     private fun shoot(name: String, saver: Saver, bottom: Boolean = false, alone: Boolean = false, hour: Int = 22, seconds: Int = 40, tag: String = "en", density: Float = if (bottom) 2.3f else 369f / 160f) {
@@ -82,6 +82,8 @@ class SaverShot {
                 Box(Modifier.fillMaxSize()) { Box(Modifier.size(w.dp, h.dp)) { androidx.compose.runtime.key(at) { SaverStage(SaverRun(saver, games, head = at * step * 1000L), bottom, alone) } } }
             } }
         }
+        // Every picture is a new run and takes no real time, so its ways are found at once.
+        saverPlans = kotlinx.coroutines.Dispatchers.Unconfined
         repeat(10) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle(); Thread.sleep(80) }
         val n = 3600 / step
         val lit = IntArray(w * h); val now = IntArray(w * h); val most = IntArray(w * h); val px = IntArray(w * h)
@@ -89,7 +91,8 @@ class SaverShot {
         for (i in 0 until n) {
             rule.runOnUiThread { at = i }
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-            repeat(2) { rule.mainClock.advanceTimeBy(32); rule.waitForIdle() }
+            // And once more for the covers to have come up.
+            for (step in longArrayOf(32, 32, 32, 1_000)) { rule.mainClock.advanceTimeBy(step); rule.waitForIdle() }
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             rule.runOnUiThread { view.draw(android.graphics.Canvas(bmp)) }
             if (i == 60) File(System.getProperty("tandem.shots") ?: "build/shots", "savers").apply { mkdirs() }.let { File(it, "$name-minute20.png").outputStream().use { o -> bmp.compress(Bitmap.CompressFormat.PNG, 100, o) } }
@@ -189,6 +192,27 @@ class SaverShot {
     @Test fun settingPortuguese() = setting("pt-BR")
     @Test fun settingJapanese() = setting("ja")
     @Test fun settingChinese() = setting("zh-CN")
+
+    /** Another run with far fewer games, or another size, while the covers drift: the old ways are gone with the old games. */
+    @Test fun coversFewer() {
+        HomeLayoutsShot().apply { library(); loader() }
+        val some = SaverRun.pick().filter { it.cover != null }
+        val many = List(40) { val g = some[it % some.size]; SaverGame("Game $it", g.line, g.cover, g.art, g.logo, g.color) }
+        var run by androidx.compose.runtime.mutableStateOf(SaverRun(Saver.Covers, many, head = 200_000L))
+        var wide by androidx.compose.runtime.mutableIntStateOf(832)
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TandemTheme { CompositionLocalProvider(LocalDensity provides Density(1f), LocalInScreensaver provides true) {
+            Box(Modifier.size(wide.dp, 468.dp)) { SaverStage(run, bottom = false, alone = false) }
+        } } }
+        fun settle() = repeat(8) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle(); Thread.sleep(60) }
+        settle()
+        for (n in intArrayOf(2, 40, 1, 0, 40)) {
+            rule.runOnUiThread { run = SaverRun(Saver.Covers, many.take(n), head = 200_000L) }
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); settle()
+            rule.runOnUiThread { wide = if (wide == 832) 624 else 832 }
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); settle()
+        }
+    }
 
     @Test fun covers() = shoot("covers-top", Saver.Covers)
     // Pip in its other corner, and half faded: its z's whole.

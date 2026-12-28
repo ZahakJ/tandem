@@ -254,8 +254,8 @@ internal object KeyHints {
     /**
      * Everything in [content] is on the library's screen, with the details on the lower one: a button hint written in
      * it ([ButtonHint], [HintPill]) is not drawn there. The lower screen says them all in its one row, in the order
-     * they were written, for as long as [open]. Nothing written: [fallback], if any. With [quiet] they are only
-     * kept off the upper screen (the home, whose buttons the lower screen says by itself). A page's [fallback] waits
+     * they were written, for as long as [open]. Nothing written: [fallback], if any. With [quiet] (the home)
+     * they stand where the setting has them: here, or in the details' own row ([HomeHints]). A page's [fallback] waits
      * for the details of what is highlighted, which say more ([Details]).
      *
      * With the screens swapped the library is the lower one and draws its hints itself. Not [withDetails] (a home, a
@@ -263,10 +263,10 @@ internal object KeyHints {
      */
     @Composable
     fun Scope(level: Int, open: Boolean = true, quiet: Boolean = false, withDetails: Boolean = quiet, fallback: (@Composable RowScope.() -> Unit)? = null, content: @Composable () -> Unit) {
-        val sink = remember { HintSink() }
+        val sink = remember(quiet) { HintSink(quiet) }
         val here = ScreenRoles.alone || !withDetails && ScreenRoles.libraryOnBottom
         // The same tree either way: an app coming or going on the other screen starts nothing afresh in the page.
-        androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides sink.takeUnless { here }) { content() }
+        androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides sink.takeUnless { if (quiet) HomeHints.withHome else here }) { content() }
         if (here || !open || quiet) return
         // What opens over it with the screens swapped says its own where it is.
         if (ScreenRoles.libraryOnBottom && detailsCovered()) return
@@ -324,7 +324,8 @@ internal object KeyHints {
 }
 
 /** The hints written inside a [KeyHints.Scope], each with the place it was written in. */
-internal class HintSink {
+/** [quiet]: nobody reads it out (a home whose buttons the details say, or nobody). */
+internal class HintSink(val quiet: Boolean = false) {
     class Said(val button: String?, val at: Int, val hint: @Composable RowScope.() -> Unit)
 
     val said = mutableStateListOf<Said>()

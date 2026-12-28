@@ -92,10 +92,11 @@
     <!-- The line above on a handheld with one screen. -->
     <string name="scrape_tile_hero_detail_one">Wide art behind a game</string>
     <string name="scrape_tile_logo_detail">The name, over the hero</string>
-    <string name="scrape_tile_title_detail">The game\'s title screen</string>
+    <string name="scrape_tile_title">Title</string>
+    <string name="scrape_tile_title_detail">What you see first</string>
     <string name="scrape_tile_gameplay_detail">A moment of play</string>
-    <string name="scrape_tile_video_detail">A short clip, 3 MB a game</string>
-    <string name="scrape_tile_physical_detail">Box and spine, for the Shelf</string>
+    <string name="scrape_tile_video_detail">3 MB a game</string>
+    <string name="scrape_tile_physical_detail">Box and spine</string>
     <!-- On the Video tile: roughly how much all the clips take, "~120 MB in all". -->
     <string name="scrape_tile_video_size">~%1$s in all</string>
     <string name="scrape_tile_always">Always fetched</string>

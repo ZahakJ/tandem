@@ -197,10 +197,10 @@ object SteamApi {
         return after.achievements.filter { it.unlocked && it.id !in had }.sortedBy { it.unlockedAt }
     }
 
-    /** Unlocked ones first, newest unlock first; then the locked ones, the most commonly earned (the next to get) first. */
+    /** Unlocked ones first, newest unlock first; then the locked ones, the most commonly earned (the next to get) first. Each once: a list on screen throws on a second. */
     fun displayOrder(list: List<SteamAchievement>): List<SteamAchievement> =
-        list.filter { it.unlocked }.sortedByDescending { it.unlockedAt } +
-            list.filter { !it.unlocked }.sortedByDescending { if (it.percent < 0) -1f else it.percent }
+        (list.filter { it.unlocked }.sortedByDescending { it.unlockedAt } +
+            list.filter { !it.unlocked }.sortedByDescending { if (it.percent < 0) -1f else it.percent }).distinctBy { it.id }
 
     // --- Words ---------------------------------------------------------------------------------------------------
 

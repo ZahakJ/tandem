@@ -159,6 +159,8 @@ abstract class CompanionPanelShot(private val tag: String) {
     @Test fun topRow() {
         rule.mainClock.autoAdvance = false
         val a = rule.activity
+        // At its widest: a minute that is a digit shorter would hide a clock with too little room.
+        WallClock.now = { java.util.GregorianCalendar(2025, java.util.Calendar.JUNE, 14, 12, 58).timeInMillis }
         val wrong = ArrayList<String>()
         val level = io.github.zahakj.tandem.data.BatteryShow
         fun said(): List<Pair<String, androidx.compose.ui.geometry.Rect>> {

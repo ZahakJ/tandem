@@ -66,6 +66,8 @@ No Windows, use `gradlew.bat assembleDebug` (ou `.\gradlew assembleDebug` no Pow
 
 Uma compilação de lançamento sem o SDK do Discord para e avisa, a menos que você passe `-Ptandem.noDiscord` ([Status do Discord](#discord-status)). Compilações de depuração nunca precisam dele, mas rodam mais devagar: para sentir como o Tandem se comporta, use uma de lançamento.
 
+Uma compilação de depuração também não mexe nos seus arquivos: aperte o que apertar, ela não apaga, move nem substitui nada no armazenamento fora das próprias pastas, exceto em uma pasta chamada `TandemTest` na raiz do armazenamento. Coloque jogos ali para testar a exclusão.
+
 As suas compilações são assinadas com a sua chave; os lançamentos oficiais, com a do projeto. Os dois usam o mesmo id de app, então o Android não instala um sobre o outro: trocar entre eles exige desinstalar antes.
 
 > [!WARNING]

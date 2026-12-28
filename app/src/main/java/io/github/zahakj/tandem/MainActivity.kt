@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.AppPrefs.init(this)
         io.github.zahakj.tandem.data.IconGridStore.init(this)
         io.github.zahakj.tandem.ui.CocoonSetup.init(this)
+        io.github.zahakj.tandem.ui.CocoonSetup.dropTwins(this)
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
         io.github.zahakj.tandem.data.PlayNextStore.init(this)
@@ -541,7 +542,7 @@ class MainActivity : ComponentActivity() {
         bottomScreen = null
     }
 
-    private val dropParked = Runnable {
+    internal val dropParked = Runnable {
         if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) releaseBottom()
     }
 

@@ -110,6 +110,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -1075,9 +1076,10 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             val mode = if (oneRow != null) "horizontal" else look.gridScroll
             val rows = if (onBottom) GridScale.below(look.gridRows, look.gridRowsBelow) else look.gridRows
             // One row of big icons: the highlighted item's details move into the room above the row (RowDetails), so the
-            // bottom screen's header steps aside for them.
+            // bottom screen's header steps aside for them; the zoom hint keeps a strip where it stands.
             val single = rows == 1 && mode != "vertical"
-            val headerH = if (onBottom && !single) BottomHeaderHeight else 0.dp
+            val zoomBelow = onBottom && HomeHints.zoomWithHome
+            val headerH = if (!onBottom) 0.dp else if (!single) BottomHeaderHeight else if (zoomBelow) ZoomStrip else 0.dp
             // Pip and the highlighted item's name get their own strip on top; the grid (and its focus room) starts below it.
             val captionH = if (onBottom) 0.dp else CaptionHeight
             // The strip's words take their ink from the wallpaper behind them; where neither ink reads, one soft
@@ -1168,11 +1170,16 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             // Another way to scroll is another grid: the tile that had the highlight goes, and gets it back in the new one.
             val way = remember { arrayOf(look.gridScroll) }
             val turned = remember(look.gridScroll) { (way[0] != look.gridScroll).also { way[0] = look.gridScroll } }
-            if (turned) remember(look.gridScroll) { FocusMemory.get(route)?.let { FocusMemory.promise(route, it, goes = true) } }
+            // Off the screen (another layout put on, whether this one is let go or kept ready) it promises nothing.
+            val slotAsleep = LocalSlotAsleep.current
+            val gone = remember { booleanArrayOf(false) }
+            androidx.compose.runtime.DisposableEffect(Unit) { gone[0] = false; onDispose { gone[0] = true } }
+            val here = remember(slotAsleep) { { !gone[0] && !slotAsleep() } }
+            if (turned) remember(look.gridScroll) { FocusMemory.get(route)?.let { FocusMemory.promise(route, it, goes = true, here = here) } }
             LaunchedEffect(look.gridScroll) { if (turned) Nav.focusTick++ }
             val target = rememberFocusTarget(route, recentKeys + resumeKeys + focusKeys + dockKeys)
             // The highlight handed to another one, maybe pages away: nothing on the way there takes it.
-            remember(target) { target?.let { FocusMemory.promise(route, it) } }
+            remember(target) { target?.let { FocusMemory.promise(route, it, here = here) } }
             // Make it yours on Icon names: the highlight goes to the first tile for as long, since a card of another
             // kind has no name to show, and back where it was after.
             val named = Studio.namesHeld
@@ -1226,8 +1233,14 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             }
             // Over the grid's own place, so that it comes and goes with one row while the icons are on their way.
             if (onBottom) {
-                val header by animateFloatAsState(if (headerH > 0.dp) 1f else 0f, Motion.fade(if (headerH > 0.dp) 200 else 120), label = "grid-header")
-                if (header > 0f) BottomGridHeader(Modifier.fillMaxWidth().height(BottomHeaderHeight).graphicsLayer { alpha = header }.swapArrive(slot, 180f, 0f, -flow * 24f * px))
+                val header by animateFloatAsState(if (!single) 1f else 0f, Motion.fade(if (!single) 200 else 120), label = "grid-header")
+                var zoomW by remember { mutableStateOf(0.dp) }
+                if (header > 0f) BottomGridHeader(Modifier.fillMaxWidth().padding(end = if (zoomBelow) zoomW + 12.dp else 0.dp).height(BottomHeaderHeight).graphicsLayer { alpha = header }.swapArrive(slot, 180f, 0f, -flow * 24f * px))
+                // The caption strip's zoom hint, at the end of the header here; up into the strip as one row takes the header away.
+                if (zoomBelow) Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 18.dp).onSizeChanged { zoomW = (it.width / px).dp }
+                        .graphicsLayer { translationY = ((BottomHeaderHeight / 2 - 2.dp).toPx() - size.height / 2) * header }.swapArrive(slot, 180f, 0f, -flow * 24f * px),
+                ) { ZoomHint(null, Modifier, words = look.hintStyle == "words") }
             }
             if (showDock) PillDock(dock, target, maxWidth >= FootRoom, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).swapArrive(slot, 300f, 0f, 64f * px, 0.92f, 200f, damping = 0.7f).onPlaced { SwapFx.dock = it }.onFocusChanged { if (it.hasFocus) closeStrip() })
             GridCornerHints(maxWidth >= FootRoom, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dockH).swapArrive(slot, 340f, 0f, 20f * px))
@@ -1331,11 +1344,14 @@ private fun GridLogo(inks: StripInks, nameAllowed: Boolean, bar: Pair<String, St
 /** The line over the grid on the bottom screen: what is highlighted. */
 private val BottomHeaderHeight = 86.dp
 
+/** What the zoom hint takes at the top of the bottom screen where one row of icons has no header. */
+private val ZoomStrip = 44.dp
+
 /** The least room for a message in place of the highlighted item's name. */
 private val NoteRoom = 230.dp
 
-/** A folder, a panel of tiles or the Start panel is open over the icon grid. */
-private fun openOver() = IconGrid.openFolder != null || IconGrid.adding || FolderPopup.route != null || StartMenu.open
+/** A folder, a panel of tiles or the Start panel or anything as large as the screen is open over the icon grid. */
+private fun openOver() = IconGrid.openFolder != null || IconGrid.adding || FolderPopup.route != null || StartMenu.open || Sheet.open > 0
 
 /** The strip above the icon grid for Pip and the highlighted item's name. */
 private val CaptionHeight = 36.dp
@@ -1352,7 +1368,7 @@ private fun GridEnd(inks: StripInks, foot: Boolean, modifier: Modifier) {
         IconGrid.moving != null || IconGrid.selecting != null || LayoutSwitch.open
     val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.timed(90, easing = Motion.Prompt), label = "grid-status")
     val words = Store.settings.look.hintStyle == "words"
-    val hints = if (!Store.settings.look.zoomHint || rowHintsBelow() || foot && rowHintsAtFoot()) emptyList() else buildList<@Composable () -> Unit> {
+    val hints = if (!HomeHints.zoomWithHome || foot && rowHintsAtFoot()) emptyList() else buildList<@Composable () -> Unit> {
         if (words) add { ZoomHint(inks, Modifier, words = true) }
         add { ZoomHint(inks, Modifier, words = false) }
     }
@@ -1371,18 +1387,22 @@ private fun GridEnd(inks: StripInks, foot: Boolean, modifier: Modifier) {
     }
 }
 
-/** L1 and R1 around "Zoom", quiet in the caption strip; away while anything is open over the grid. */
+/** L1 and R1 around "Zoom", quiet in the caption strip; away while anything is open over the grid. No [inks]: on a ground of its own, as X and Y beside the dock. */
 @Composable
-private fun ZoomHint(inks: StripInks, modifier: Modifier, words: Boolean) {
+private fun ZoomHint(inks: StripInks?, modifier: Modifier, words: Boolean) {
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null || IconGrid.openFolder != null ||
         IconGrid.adding || FolderPopup.route != null || StartMenu.open || IconGrid.moving != null || IconGrid.selecting != null ||
         LayoutSwitch.open
     val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.timed(90, easing = Motion.Prompt), label = "grid-zoom-hint")
+    // As the readouts beside it: over a wallpaper, in the ink chosen for it, whole.
+    val seen = { if (inks != null && inks.now.end == null) alpha else (alpha / 0.85f).coerceIn(0f, 1f) }
+    val ground = if (inks == null) Modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.7f)).padding(horizontal = 7.dp, vertical = 6.dp) else Modifier
+    val ink = inks?.end ?: Palette.Text
     // A magnifier between L1 and R1 (Button hints: icons), or the word.
-    if (!words) return Box(modifier.graphicsLayer { this.alpha = alpha }) { ZoomGlyphHint(tappable = !covered, color = inks.end) }
-    Row(modifier.graphicsLayer { this.alpha = alpha }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (!words) return Box(modifier.graphicsLayer { this.alpha = seen() }.then(ground)) { ZoomGlyphHint(tappable = !covered, color = ink) }
+    Row(modifier.graphicsLayer { this.alpha = seen() }.then(ground), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ButtonHint("L1", "", Palette.Lavender, tappable = !covered)
-        Text(Tx.s(R.string.screens_switch_zoom), style = inks.style(MaterialTheme.typography.labelLarge, atEnd = true), color = inks.end, maxLines = 1)
+        Text(Tx.s(R.string.screens_switch_zoom), style = MaterialTheme.typography.labelLarge.let { inks?.style(it, atEnd = true) ?: it }, color = ink, maxLines = 1)
         ButtonHint("R1", "", Palette.Lavender, tappable = !covered)
     }
 }
@@ -1547,8 +1567,8 @@ private fun TileGrid(
     val watch = remember { SizeWatch.Grid() }
     androidx.compose.runtime.SideEffect {
         watch.zoom = zoom; watch.row = glide; watch.form = rowShape; watch.keys = keys; watch.lanes = lanes; watch.mode = mode; watch.slot = slot
-        watch.scrolling = { state.isScrollInProgress }
     }
+    remember(watch, state) { watch.scrolling = { state.isScrollInProgress } }
     SizeWatch.Follow(watch)
     val tileContent: @Composable (Int, GridItem?) -> Unit = { i, item ->
         val (c, r) = cell(i)
@@ -1600,8 +1620,8 @@ private fun TileGrid(
             }
             val span = spans[item.key] ?: io.github.zahakj.tandem.data.GridSpan.ONE
             val lifted by remember(item.key) { androidx.compose.runtime.derivedStateOf { GridDrag.lifted(item.key) } }
-            val seen = remember(item.key, w?.type) { SizeWatch.Seen(item.key, SizeWatch.WIDGET + w?.type) }
-            androidx.compose.runtime.SideEffect { seen.grid = watch; seen.span = span }
+            val seen = remember(item.key, w?.type) { SizeWatch.Seen(item.key, SizeWatch.WIDGET + w?.type).apply { grid = watch } }
+            remember(seen, span) { seen.span = span }
             if (w != null) GridWidgetCell(
                 w, fitSpan(span), m.tile, cellH, m.gap, labelRoom,
                 arrive.onTheWay(zoom, glide, key).swapTile(item.key).studioAnchor("widgets").takesFocus(route, item.key, item.key == target),
@@ -1627,8 +1647,8 @@ private fun TileGrid(
             val sized = turns.turnOf(m, zoom.gliding && plain, first = item.key == target || i == here, far = i - here) { zoom.shows(key) }
             // The D-pad moved to it before it was made: it takes the highlight now.
             if (plain) LaunchedEffect(sized == null) { if (sized != null && nav.pending == item.key) runCatching { nav.requester(item.key).requestFocus() } }
-            val seen = remember(item.key) { SizeWatch.Seen(item.key, "tile") }
-            androidx.compose.runtime.SideEffect { seen.grid = watch; seen.span = tileSpan }
+            val seen = remember(item.key) { SizeWatch.Seen(item.key, "tile").apply { grid = watch } }
+            remember(seen, tileSpan) { seen.span = tileSpan }
             // One not made yet is room and nothing else: there is no state of its own to keep, and no focus for it to take.
             if (sized == null) Spacer(Modifier.size(m.tile))
             else Box(arrive.onTheWay(zoom, glide, key).swapTile(item.key).takesFocus(route, item.key, item.key == target).let { if (plain) it.asWide(sized.tile, m.tile) else it }) { IconTile(
@@ -1736,7 +1756,8 @@ private fun TileGrid(
                     // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                     val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
                     val land = rememberLanding(keys[i])
-                    Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                    // Built anew where it was drawn at another size than it has (SizeWatch.kt).
+                    androidx.compose.runtime.key(SizeWatch.turn(keys[i])) { Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) } }
                 }
                 if (Widgets.homeVisible()) item("widgets", span = { GridItemSpan(maxLineSpan) }) {
                     // Its own row scrolls by focus as before; the grid glides to it (FollowSlots).
@@ -1782,7 +1803,8 @@ private fun TileGrid(
                         // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                         val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
                         val land = rememberLanding(keys[i])
-                        Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(rowSlotOf(i)), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                        // Built anew where it was drawn at another size than it has (SizeWatch.kt).
+                        androidx.compose.runtime.key(SizeWatch.turn(keys[i])) { Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(rowSlotOf(i)), contentAlignment = Alignment.Center) { tileContent(i, item) } }
                     }
                 }
                 ringLayer()
@@ -2161,9 +2183,11 @@ internal fun IconTile(
     // Whether it has the highlight as of now: [focused] says so a frame late, and an icon that lost it and moved in that
     // frame (a widget added above it) called the ring back, so there were two highlights.
     val has = remember { booleanArrayOf(false) }
-    if (seen != null) androidx.compose.runtime.SideEffect {
+    if (seen != null) androidx.compose.runtime.DisposableEffect(seen, scale, lift, raise) {
+        val says = { "grown %.2f, lifted %.2f".format(java.util.Locale.ROOT, scale.value, lift.value) }
         seen.raised = { raise.value }
-        seen.layers = { "grown %.2f, lifted %.2f".format(java.util.Locale.ROOT, scale.value, lift.value) }
+        seen.layers += says
+        onDispose { seen.layers -= says }
     }
     fun reportRing() {
         val r = travelRing ?: return
@@ -2769,7 +2793,7 @@ private fun PillDock(dock: List<String>, target: String?, wide: Boolean, modifie
         // long for the room between them scrolls (the highlighted icon is brought into view), fading at its ends.
         // A background in the pill shape, not a clip: a highlighted icon grows and glows past the pill.
         // Without them it has the whole width, less the same inset.
-        modifier.padding(horizontal = if (!look.cornerButtons || rowHintsBelow()) DockInset else if (rowHintsAtFoot() && look.zoomHint && wide) DockCornerClear + ZoomAtFoot else DockCornerClear)
+        modifier.padding(horizontal = if (!gridCorners()) DockInset else if (rowHintsAtFoot() && HomeHints.zoomWithHome && wide) DockCornerClear + ZoomAtFoot else DockCornerClear)
             .onFocusChanged { inside = it.hasFocus }
             // Tucked away: half the size and faint, shrunk towards the screen's edge (read while drawing).
             .graphicsLayer {
@@ -2817,7 +2841,7 @@ private fun DockIcon(
 ) {
     val seen = remember(key) { SizeWatch.Seen(key, "dock") }
     androidx.compose.runtime.SideEffect { seen.meant = tucked }
-    FocusCard(
+    androidx.compose.runtime.key(SizeWatch.turn(key)) { FocusCard(
         Modifier.size(42.dp).takesFocus(route, key, key == target).onFocusChanged { seen.lit = it.isFocused; if (!it.isFocused) onBlur() },
         glow = Palette.Sky, shape = shape,
         // No surface of its own at rest: behind a round icon in a rounded place its corners showed dark.
@@ -2831,7 +2855,7 @@ private fun DockIcon(
         },
         entry = key != "app:*",
         onClick = onClick,
-    ) { content(Modifier.sized(seen, inner = true)) }
+    ) { content(Modifier.sized(seen, inner = true)) } }
 }
 
 /** The Side panel command is on R2 alone (its default), so a press of it there is R2 to the Continue card. */
@@ -2848,10 +2872,13 @@ private val FootRoom = 640.dp
 /** The room at each end of a dock with no corner hints beside it. */
 private val DockInset = 18.dp
 
+/** X and Y stand beside the dock. With two screens one setting has them ([HomeHints]); one screen can put them away for its dock too. */
+private fun gridCorners(): Boolean = !rowHintsBelow() && (!ScreenRoles.alone || Store.settings.look.cornerButtons)
+
 /** Bottom corners: X swaps the screens (or searches), Y opens the tile menu. Tappable on a touch screen too. */
 @Composable
 private fun GridCornerHints(wide: Boolean, modifier: Modifier) {
-    if (!Store.settings.look.cornerButtons || rowHintsBelow()) return
+    if (!gridCorners()) return
     val ctx = LocalContext.current
     val swaps = ScreenRoles.xSwaps()
     // A tile in hand (or tiles marked): X and Y are the move's, and its pill over the grid says what they do.
@@ -2866,10 +2893,12 @@ private fun GridCornerHints(wide: Boolean, modifier: Modifier) {
             if (swaps) ScreenRoles.toggle(ctx) else Nav.search = true
         }
         Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (wide && rowHintsAtFoot() && Store.settings.look.zoomHint) Box(Modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.7f)).padding(horizontal = 7.dp, vertical = 6.dp)) {
+            if (wide && rowHintsAtFoot() && HomeHints.zoomWithHome) Box(Modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.7f)).padding(horizontal = 7.dp, vertical = 6.dp)) {
                 ZoomGlyphHint(tappable = !busy, color = Palette.Text)
             }
-            CornerButton("Y", Glyph.Menu, Modifier, Tx.s(R.string.home_spot_hint_options)) {
+            // Not the menu while Y closes the highlighted game: its own hint says so.
+            val closes by remember { androidx.compose.runtime.derivedStateOf { RunningClose.byY((Selection.current as? Selected.GameItem)?.game) != null } }
+            if (!closes) CornerButton("Y", Glyph.Menu, Modifier, Tx.s(R.string.home_spot_hint_options)) {
                 FocusMemory.get(Route.Home.key)?.let { k -> if (!k.startsWith("app:")) IconGrid.openMenu(k, null) }
             }
         }
@@ -2880,7 +2909,7 @@ private fun GridCornerHints(wide: Boolean, modifier: Modifier) {
 private fun CornerButton(button: String, glyph: Glyph, modifier: Modifier, label: String, onTap: () -> Unit) {
     Row(
         // A screen reader says what it does: the glyph alone says nothing to it.
-        modifier.clip(BarShape).background(Palette.Card.copy(alpha = 0.7f)).swallowTaps(onTap)
+        modifier.testTag("bare-hint").clip(BarShape).background(Palette.Card.copy(alpha = 0.7f)).swallowTaps(onTap)
             .semantics(mergeDescendants = true) { contentDescription = "$button: $label"; role = androidx.compose.ui.semantics.Role.Button }
             .padding(horizontal = 7.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),

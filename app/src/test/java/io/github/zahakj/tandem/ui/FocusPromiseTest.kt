@@ -43,6 +43,15 @@ class FocusPromiseTest {
         assertTrue(FocusMemory.mayTake(r, "dock", now = FocusMemory.PROMISE_MS + 1))
     }
 
+    /** The grid promises its tile the highlight, and Console is put on before it has it: the same route, another page. */
+    @Test fun aPageThatHasGoneHoldsNothingBack() {
+        var here = true
+        FocusMemory.promise(r, "far", now = 0) { here }
+        assertFalse(FocusMemory.mayTake(r, "dock", now = 10))
+        here = false
+        assertTrue(FocusMemory.mayTake(r, "dock", now = 10))
+    }
+
     @Test fun oneThatHasItNeedsNoneUnlessItGoes() {
         FocusMemory.hold(r, "far", true)
         FocusMemory.promise(r, "far", now = 0)

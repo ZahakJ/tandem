@@ -122,6 +122,8 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         window?.let { io.github.zahakj.tandem.StartLook.paint(it, io.github.zahakj.tandem.StartLook.colorOf(Themes.live)) }
         setContentView(
             ComposeView(context).apply {
+                // Android gives a new window's first card the highlight: none here until the library is ([OneHighlight.Rule]).
+                OneHighlight.set(this, false)
                 setViewTreeLifecycleOwner(activity)
                 setViewTreeSavedStateRegistryOwner(activity)
                 setViewTreeOnBackPressedDispatcherOwner(activity)
@@ -269,7 +271,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
 
     /** Home, or back with the library here: make sure it holds the controls (and its remembered item the focus). */
     fun takeControls() {
-        view?.let { if (!it.hasFocus()) it.requestFocus() }
+        if (ScreenRoles.libraryOnBottom) view?.let { if (!it.hasFocus()) it.requestFocus() }
         Nav.focusTick++
     }
 
@@ -355,6 +357,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
 @Composable
 private fun BottomRoot(activity: ComponentActivity, screen: BottomScreen, view: ComposeView) {
     val main = activity as? io.github.zahakj.tandem.MainActivity
+    OneHighlight.Rule(ScreenRoles.libraryOnBottom && main != null)
     SwapStage(ScreenSlot.Bottom) { BottomStageContent(activity, main, screen, view) }
 }
 
@@ -530,15 +533,18 @@ fun BottomContent() {
 /**
  * For a view of the lower screen that stands beside a page: it ends above the row of buttons that screen says for the page
  * ([KeysFoot]), so nothing to read lies under it, two lines of buttons included. [own]: the room the view leaves at its foot
- * already. With the screens swapped the page says its buttons itself, and the view keeps the whole screen.
+ * already, and [ownLarge] what twice the text size adds to that. With the screens swapped the page says its buttons itself, and the view keeps the whole screen.
  */
-internal fun Modifier.aboveTheButtons(own: Dp): Modifier = layout { m, c ->
+internal fun Modifier.aboveTheButtons(own: Dp, ownLarge: Dp = 0.dp): Modifier = layout { m, c ->
     // A row in one line has its room always, so nothing moves as it comes and goes; the row's own height counts where it is taller.
     val room = maxOf(64.dp.roundToPx(), if (KeyHints.row != null) KeyHints.foot - 6.dp.roundToPx() else 0)
-    val keep = if (KeyHints.here) 0 else (room - own.roundToPx()).coerceAtLeast(0)
+    val keep = if (KeyHints.here) 0 else (room - (own + ownLarge * (fontScale - 1f).coerceAtLeast(0f)).roundToPx()).coerceAtLeast(0)
     val p = m.measure(c.offset(vertical = -keep))
     layout(p.width, p.height + keep) { p.place(0, 0) }
 }
+
+/** ... for a game's words: their own row of buttons stands there, and makes way for the one in front. */
+internal fun Modifier.wordsAboveTheButtons(): Modifier = aboveTheButtons(own = 64.dp, ownLarge = 47.dp)
 
 /** What the buttons of a keyboard, or of sharing, on the other screen do: over a dimmed foot of whatever shows here. */
 @Composable
@@ -568,7 +574,7 @@ private fun underDeck(): Modifier {
 
 /**
  * The keyboard's own hints: every one whole, in one row wherever they can be. The hints of what lies behind
- * stand aside meanwhile ([awayUnderKeys]).
+ * stand aside meanwhile ([awayUnderKeys]), and for the Start panel, which has its own on the library's screen.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -577,7 +583,7 @@ internal fun KeyHintBar(modifier: Modifier = Modifier, /** The row of what is op
     // One row for as long as it can be: a little closer together, then signs for the everyday words, then a little smaller. Only then two rows, which
     // reach over what the screen shows above them.
     androidx.compose.ui.layout.SubcomposeLayout(
-        modifier.then(if (front) Modifier else Modifier.awayUnderKeys()).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier.then(if (front) Modifier else Modifier.awayUnderKeys().fades(StartMenu.open, "under-start")).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
     ) { room ->
         fun sized(id: Any, by: Float, tight: Boolean = false, hints: @Composable () -> Unit) = subcompose(id) {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * by, density.fontScale), LocalTightHints provides tight, content = hints)
@@ -861,7 +867,7 @@ private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
         }
         if (resumable) runningOf(game)?.let { LiveBadge(it, Modifier.align(Alignment.TopEnd).padding(16.dp)) }
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().gameWords().padding(horizontal = 26.dp, vertical = 20.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().wordsAboveTheButtons().gameWords().padding(horizontal = 26.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
@@ -971,7 +977,7 @@ internal fun GameHints(game: Game, resumable: Boolean) {
     ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (resumable) R.string.screens_hint_resume else R.string.screens_hint_play), Palette.Mint)
     val onBoard = WeekBoardOn.pickOf(game) != null
     // A game still open: Y closes it (twice), as on the icon grid's Resume card.
-    val running = if (resumable) runningOf(game) else null
+    val running = RunningClose.byY(game)
     if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
     // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
     // gave it away.
@@ -1085,9 +1091,9 @@ internal fun ListSwitchHint() {
         is Route.Collection -> if (r.id == io.github.zahakj.tandem.ThisWeek.ID) null else ShoulderJump.label(Store.settings.look.openView)
         // A system or collection open over Home: Zoom in its grid, a long jump in its other views (ShoulderJump.kt).
         Route.Home -> if (FolderPopup.route != null) ShoulderJump.label(Store.settings.look.openView) else when (Store.settings.look.homeLayout) {
-            "grid" -> R.string.screens_switch_zoom
-            "shelves" -> R.string.screens_switch_rows
-            "orbit" -> R.string.screens_switch_groups
+            "grid" -> R.string.screens_switch_zoom.takeIf { HomeHints.zoomInRow }
+            "shelves" -> R.string.screens_switch_rows.takeUnless { "L1 R1" in LocalHintsAway.current }
+            "orbit" -> R.string.screens_switch_groups.takeUnless { "L1 R1" in LocalHintsAway.current }
             // Carousel's reels, Library's order, Console's tabs, Spotlight's and Stage's strips show L1 and R1 on the
             // top screen already: no second hint for them here.
             else -> null
@@ -1108,7 +1114,7 @@ internal fun ListSwitchHint() {
 @Composable
 internal fun ZoomGlyphHint(tappable: Boolean = true, color: Color = Palette.Text) {
     Row(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = listOf("L1", "R1", Tx.s(R.string.screens_switch_zoom)).joinToString(" ") },
+        Modifier.testTag("bare-hint").semantics(mergeDescendants = true) { contentDescription = listOf("L1", "R1", Tx.s(R.string.screens_switch_zoom)).joinToString(" ") },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         ButtonHint("L1", "", Palette.Lavender, tappable = tappable)

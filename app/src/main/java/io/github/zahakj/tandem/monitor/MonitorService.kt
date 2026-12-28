@@ -65,6 +65,9 @@ class MonitorService : Service(), HubHost {
     private val main = Handler(Looper.getMainLooper())
     /** Shell work after a press (AYN's panel, the focus): one at a time, off the main thread. */
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "tandem-monitor-press") }
+    /** AYN's panel service alone, which may wait long for device access: on [worker] a held button (the screen off) waited behind it. */
+    private val aynWorker = Executors.newSingleThreadExecutor { r -> Thread(r, "tandem-monitor-ayn") }
+    private val aynAsked = java.util.concurrent.atomic.AtomicInteger()
     private var overlay: Overlay? = null
     private var sampler: Sampler? = null
     private var settings = MonitorSettings()
@@ -360,9 +363,16 @@ class MonitorService : Service(), HubHost {
         if (kind != DeviceKind.Thor) return
         val s = settings
         val answers = !cantShow
+        // Only the latest wish counts, leaving it alone too: one asked before is let go.
+        val asked = aynAsked.incrementAndGet()
         if (AynPanel.action(this, s, answers) == AynAction.Leave) return
         // Shizuku reaches a process that has just started a moment later: wait for it rather than leave AYN's panel as it is.
-        worker.execute { if (Shell.waitReady(30_000)) AynPanel.sync(this, s, answers) else Log.w(MonitorPrefs.TAG, "No Shizuku: AYN's panel service left as it is") }
+        aynWorker.execute {
+            if (asked != aynAsked.get()) return@execute
+            val ready = Shell.waitReady(30_000)
+            if (asked != aynAsked.get()) return@execute
+            if (ready) AynPanel.sync(this, s, answers) else Log.w(MonitorPrefs.TAG, "No Shizuku: AYN's panel service left as it is")
+        }
     }
 
     /** One screen went off or came back (the Screens chip, a held middle button). */
@@ -521,7 +531,18 @@ class MonitorService : Service(), HubHost {
 
         override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
             super.onWindowFocusChanged(hasWindowFocus)
-            this@MonitorService.overlay?.let { it.focused = hasWindowFocus; if (hasWindowFocus) it.hideBars() }
+            this@MonitorService.overlay?.let { it.focused = hasWindowFocus; if (hasWindowFocus) it.keepBars() }
+        }
+
+        // Without the focus this window has no say in the system's bars: what it sees then is how the game has them.
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            this@MonitorService.overlay?.found(rootWindowInsets)
+        }
+
+        override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
+            if (!hasWindowFocus()) this@MonitorService.overlay?.found(insets)
+            return super.onApplyWindowInsets(insets)
         }
     }
 
@@ -569,23 +590,32 @@ class MonitorService : Service(), HubHost {
         fun open() {
             owner.start()
             wm.addView(view, params())
-            hideBars()
+            if (displayId != Display.DEFAULT_DISPLAY) keepBars()
+        }
+
+        /** The system's bars that showed before the panel took the keys; null until that is known. */
+        private var showed: Int? = null
+
+        fun found(insets: android.view.WindowInsets?) {
+            showed = PanelBars.all.filter { (insets ?: return).isVisible(it) }.fold(0, Int::or)
+            keepBars()
         }
 
         /**
-         * Taking the keys makes the panel the bottom screen's focused window, and Android shows its navigation bar for
-         * it: the panel asks for the bars hidden (a swipe still brings them for a moment).
+         * Taking the keys makes the panel its screen's focused window, and Android asks it which bars show ([PanelBars]).
+         * A swipe still brings hidden ones for a moment.
          */
-        fun hideBars() {
+        fun keepBars() {
             runCatching {
                 view.windowInsetsController?.let {
                     it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    it.hide(android.view.WindowInsets.Type.systemBars())
+                    it.hide(PanelBars.hide(displayId, showed))
+                    PanelBars.show(displayId, showed).let { bars -> if (bars != 0) it.show(bars) }
                 }
             }
         }
 
-        fun relayout() { runCatching { wm.updateViewLayout(view, params()) }; hideBars() }
+        fun relayout() { runCatching { wm.updateViewLayout(view, params()) }; keepBars() }
 
         fun raise() {
             runCatching { wm.removeViewImmediate(view); wm.addView(view, params()) }
@@ -658,6 +688,7 @@ class MonitorService : Service(), HubHost {
         overlay = null
         announce(false)
         worker.shutdownNow()
+        aynWorker.shutdownNow()
         super.onDestroy()
     }
 
@@ -725,3 +756,17 @@ class MonitorService : Service(), HubHost {
     }
 }
 
+/**
+ * Which of the system's bars the panel hides, and which it lets show. Over the game they stay as the game has them: a bar
+ * coming or going would resize its picture. On any other screen the panel is all there is, and no bar shows.
+ */
+internal object PanelBars {
+    val all = listOf(android.view.WindowInsets.Type.statusBars(), android.view.WindowInsets.Type.navigationBars())
+
+    /** [showed]: the bars that showed before the panel; null when not known. */
+    fun hide(display: Int, showed: Int?): Int =
+        if (display != Display.DEFAULT_DISPLAY || showed == null) android.view.WindowInsets.Type.systemBars()
+        else all.filter { it and showed == 0 }.fold(0, Int::or)
+
+    fun show(display: Int, showed: Int?): Int = if (display != Display.DEFAULT_DISPLAY) 0 else showed ?: 0
+}

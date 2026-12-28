@@ -239,7 +239,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   real button glyphs, and **Y › Learn more** on any setting opens its part ([The Handbook](docs/guide/handbook.md)).
 - A tour of what's new after each update, updates in one press, and a bug report without adb.
 - Settings on eight tiles with a search, and a small glyph for every row.
-- Button hints on the bottom screen, as little pictures or in words.
+- Button hints on the top screen, on the bottom one or off, as little pictures or in words.
 - Light when idle: half a minute after your last press, Tandem stops animating and draws almost nothing.
 
 **Bump and the Plaza**

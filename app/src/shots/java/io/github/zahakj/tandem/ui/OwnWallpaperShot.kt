@@ -127,10 +127,17 @@ class OwnWallpaperShot {
         return out
     }
 
-    /** Wait for work on other threads (a copy, a file being read), up to [ms]. */
-    private fun until(ms: Int = 8000, done: () -> Boolean) {
-        var left = ms
-        while (!done() && left > 0) { Thread.sleep(50); settle(200); left -= 250 }
+    /**
+     * Wait for work on other threads (a copy, a file being read), up to [seconds] by the computer's own clock: that work
+     * takes real time, however far the test's clock has gone. Fails with [what] and what there was instead ([now]).
+     */
+    private fun until(what: String, seconds: Int = 30, now: () -> Any? = { null }, done: () -> Boolean) {
+        val began = System.nanoTime()
+        while (!done()) {
+            if (System.nanoTime() - began > seconds * 1_000_000_000L) throw AssertionError("$what: not within $seconds seconds" + (now()?.let { ", but $it" } ?: ""))
+            Thread.sleep(50)
+            settle(200)
+        }
     }
 
     private fun pick(lang: String) {
@@ -158,7 +165,7 @@ class OwnWallpaperShot {
         // The video is picked: copied whole into the wallpapers folder, and the bottom screen's wallpaper.
         rule.runOnUiThread { PictureBrowser.pick(File(from, "Rainy window.mp4"), ctx) }
         val made = File(wallpaperDir, "Rainy window.mp4")
-        until { Store.settings.look.wallBottom == "file:${made.path}" }
+        until("the video is the bottom wallpaper", now = { Store.settings.look.wallBottom }) { Store.settings.look.wallBottom == "file:${made.path}" }
         assertEquals("file:${made.path}", Store.settings.look.wallBottom)
         assertEquals("the top screen keeps its own", "theme", Store.settings.look.wallTop)
         assertEquals(2_000_000L, made.length())
@@ -168,7 +175,7 @@ class OwnWallpaperShot {
         rule.runOnUiThread { pickWallpaper(ctx, ScreenSlot.Top) }
         settle()
         rule.runOnUiThread { PictureBrowser.close(); PictureAsk.deliver(android.net.Uri.fromFile(File(from, "Old phone clip.mov"))) }
-        until { Toasts.message == Tx.s(R.string.look_wall_own_type) }
+        until("it says that it can't show it", now = { Toasts.message }) { Toasts.message == Tx.s(R.string.look_wall_own_type) }
         assertEquals(Tx.s(R.string.look_wall_own_type), Toasts.message)
         assertEquals("theme", Store.settings.look.wallTop)
         assertEquals(listOf("Rainy window.mp4"), wallpaperDir.list()!!.toList())
@@ -221,7 +228,7 @@ class OwnWallpaperShot {
                 }
             }
         }
-        until { moving().size == 2 }
+        until("a moving picture on each screen", now = { "${moving().size} there" }) { moving().size == 2 }
         settle(1500)
         assertEquals("one on each screen", 2, moving().size)
         // A moving picture starts with its next draw.

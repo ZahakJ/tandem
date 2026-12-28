@@ -83,6 +83,7 @@ internal fun SettingsHomeTile(
     shape: Shape,
     onFocus: () -> Unit,
     onClick: () -> Unit,
+    narrow: Boolean = oneNarrow,
     hint: @Composable () -> Unit,
 ) {
     FocusCard(modifier, glow = Palette.Accent, shape = shape, lifts = false, onFocus = onFocus, onClick = onClick) { focused ->
@@ -120,7 +121,6 @@ internal fun SettingsHomeTile(
                 )
             },
         )
-        val narrow = oneNarrow
         Column(Modifier.fillMaxSize().padding(if (narrow) 9.dp else 12.dp)) {
             // The header: the medallion and the page's name on one line, the same height on every tile, so names
             // line up across a row whether they take one line or two.
@@ -147,7 +147,7 @@ internal fun SettingsHomeTile(
                     contentAlignment = Alignment.Center,
                 ) { GlyphIcon(glyph, lerp(ink, t.onAccent, f.value), Modifier.padding(7.dp)) }
                 if (!narrow) Spacer(Modifier.width(8.dp))
-                TileName(name, nameStyle, Modifier.weight(1f).fillMaxHeight())
+                TileName(name, nameStyle, Modifier.weight(1f).fillMaxHeight(), narrow)
             }
             // The sketch: one box of one size under every header, the drawing centred in it.
             Box(
@@ -181,8 +181,11 @@ private val SketchHeight = 44.dp
 /** The room for a name in a one-column tile: the tile's width less its padding, the medallion and the gap after it. */
 internal val TileNameInset = 12.dp * 2 + 30.dp + 8.dp
 
-/** The same on a small one-screen handheld, whose tiles are too narrow for the medallion: the name has the line. */
+/** The same where tiles are too narrow for the medallion (a small one-screen handheld, the lower screen of two): the name has the line. */
 internal val NarrowTileInset = 9.dp * 2
+
+/** Under this a tile has no room for the medallion and a name: words broke in the middle there. */
+internal val NarrowTile = 128.dp
 
 /**
  * The one size of every tile's name: titleMedium, shrunk (to 84 % at most) until every name that can be one line
@@ -196,8 +199,9 @@ internal fun tileNameStyle(names: List<String>, width: Dp): TextStyle {
     return remember(names, base, room) {
         val scale = names.map { room / measurer.measure(it, base, maxLines = 1, softWrap = false).size.width }
             .filter { it >= 0.84f }.minOrNull()?.coerceAtMost(1f) ?: 1f
-        // Two lines break between words, never inside one: the longest single word always fits.
-        val word = names.flatMap { it.split(' ') }.filter { it.isNotEmpty() }
+        // Two lines break between words, never inside one: the longest single word always fits. Japanese and Chinese
+        // break at a phrase ([ShrinkText]).
+        val word = names.flatMap { n -> CjkBreaks.split(n)?.let { listOf(n.take(it), n.drop(it)) } ?: n.split(' ') }.filter { it.isNotEmpty() }
             .minOfOrNull { room / measurer.measure(it, base, maxLines = 1, softWrap = false).size.width } ?: 1f
         val size = minOf(scale, (word * 0.98f).coerceAtLeast(0.6f))
         base.copy(fontSize = base.fontSize * size, lineHeight = base.fontSize * size * 1.1f)
@@ -206,7 +210,7 @@ internal fun tileNameStyle(names: List<String>, width: Dp): TextStyle {
 
 /** A tile's name in the set's one [style]: one line when it fits, else two (shrinking only if two can't hold it). */
 @Composable
-private fun TileName(name: String, style: TextStyle, modifier: Modifier) {
+private fun TileName(name: String, style: TextStyle, modifier: Modifier, narrow: Boolean) {
     val measurer = rememberTextMeasurer()
     IntrinsicText(name, style, 2, modifier) { BoxWithConstraints(contentAlignment = Alignment.CenterStart) {
         val maxW = constraints.maxWidth
@@ -214,7 +218,7 @@ private fun TileName(name: String, style: TextStyle, modifier: Modifier) {
             maxW == Constraints.Infinity || measurer.measure(name, style, maxLines = 1, softWrap = false).size.width <= maxW
         }
         if (oneLine) FitText(name, style, minScale = 0.95f)
-        else ShrinkText(name, style, maxLines = 2, minScale = if (oneNarrow) 0.6f else 0.8f)
+        else ShrinkText(name, style, maxLines = 2, minScale = if (narrow) 0.6f else 0.8f)
     } }
 }
 

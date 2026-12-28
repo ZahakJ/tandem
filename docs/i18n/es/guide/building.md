@@ -66,6 +66,8 @@ En Windows, usa `gradlew.bat assembleDebug` (o `.\gradlew assembleDebug` en Powe
 
 Una compilación release sin el SDK de Discord se detiene y lo avisa, salvo que pases `-Ptandem.noDiscord` ([Estado de Discord](#discord-status)). Las compilaciones debug nunca lo necesitan, pero van más lentas: para probar cómo se siente Tandem, usa una compilación release.
 
+Una compilación debug tampoco toca tus archivos: pulses lo que pulses, no borra, mueve ni sobrescribe nada del almacenamiento fuera de sus propias carpetas, salvo en una carpeta llamada `TandemTest` en la raíz del almacenamiento. Pon ahí juegos para probar a borrarlos.
+
 Tus compilaciones se firman con tu propia clave; las versiones oficiales, con la del proyecto. Las dos usan el mismo id de app, así que Android no instala una encima de la otra: para cambiar entre ellas, primero hay que desinstalar.
 
 > [!WARNING]

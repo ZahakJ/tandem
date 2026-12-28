@@ -647,13 +647,18 @@ private class MadeUpPc(private val files: Map<String, Long>, private val newer: 
 }
 
 /** Tandem started again by itself or by adb still has the made-up games only ([PictureStage.ownFolder]). */
-class StageFolder : android.content.ContentProvider() {
+open class StageFolder : android.content.ContentProvider() {
     override fun onCreate(): Boolean { PictureStage.ownFolder(context!!); return true }
     override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor? = null
     override fun getType(u: android.net.Uri): String? = null
     override fun insert(u: android.net.Uri, v: android.content.ContentValues?): android.net.Uri? = null
     override fun delete(u: android.net.Uri, s: String?, a: Array<String>?): Int = 0
     override fun update(u: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?): Int = 0
+}
+
+/** The same for the Monitor, which runs in a process of its own: on a rooted handheld it would ask its owner for root. */
+class StageMonitor : StageFolder() {
+    override fun onCreate(): Boolean { io.github.zahakj.tandem.monitor.RootShell.there = { false }; return true }
 }
 
 @Volatile private var stageSaid = ""
@@ -705,6 +710,8 @@ class StageReceiver : BroadcastReceiver() {
             "sizenotes" -> { val now = SizeWatch.now(); thread { answer { SizeWatch.report(now) } } }
             // A clock widget left at 1.30 of its size on purpose, so the check has something to notice.
             "wrongsize" -> answer { PictureStage.wrongSize(); "ok" }
+            // A question that is held, about nothing: its ring, by a short press ("press"), a long one ("hold") and a finger.
+            "asking" -> answer { Confirm.hold({ "Clear all play sessions?" }, { "This can not be undone." }, { io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.common_clear) }) { stageSaid = "cleared" }; "ok" }
             "cover" -> answer { PictureStage.cover(MainActivity.live?.get() ?: error("Tandem is not open")); "ok" }
             // The Gallery with `many` made-up screenshots in the test app's own folder, for measuring.
             "gallery" -> thread { answer {
@@ -725,6 +732,12 @@ class StageReceiver : BroadcastReceiver() {
             } }
             // The D-pad held down as Android repeats it: `key`, `times`.
             "held" -> answer { PictureStage.held(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getIntExtra("key", android.view.KeyEvent.KEYCODE_DPAD_RIGHT), intent.getIntExtra("times", 60)); "ok" }
+            // While away: the hidden bottom screen goes, as it does by itself after five minutes in a game.
+            "longgame" -> answer {
+                val a = MainActivity.live?.get() ?: error("Tandem is not open")
+                if (a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) error("Tandem is in front")
+                a.dropParked.run(); "ok"
+            }
             // Getting a real emulator as far as Android's question ([EmulatorTrial]).
             "emu" -> answer { EmulatorTrial.act(ctx, intent) }
             // For looking after the highlight by hand: a page whose other screen has something to light, one screen and
@@ -747,8 +760,22 @@ class StageReceiver : BroadcastReceiver() {
                     // Start › Layout, then the real buttons; and which windows have a highlight.
                     "layout" -> { LayoutSwitch.show(LayoutSwitch.Kind.Home); "at " + LayoutSwitch.inUse() }
                     "count" -> litWindows().joinToString("; ") { r -> "display ${r.display?.displayId} card ${FocusCards.holds(r)} focus ${r.hasFocus()}" } + "; layout ${Store.settings.look.homeLayout} swapped ${ScreenRoles.libraryOnBottom} on ${FocusMemory.get(Nav.route.key)}"
+                    // The same app without the rule, until the screens change places again: both windows may have the focus.
+                    "ruleoff" -> { for (r in litWindows()) (composeIn(r)?.parent as? android.view.ViewGroup)?.descendantFocusability = android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS; "ok" }
                     else -> error("what?")
                 }
+            }
+            // A press of the middle button, as the accessibility service hands it on: this app has no such service, and the
+            // real button would open the installed Tandem's panel too. "ready" first: the button is this app's, not being Home.
+            "middle" -> answer {
+                val link = io.github.zahakj.tandem.monitor.MonitorLink
+                if (intent.getStringExtra("what") == "ready") link.update(ctx) { it.copy(middleAway = true) }
+                else link.javaClass.getDeclaredMethod("send", Context::class.java, Int::class.javaPrimitiveType, android.os.Bundle::class.java).apply { isAccessible = true }
+                    .invoke(link, ctx, io.github.zahakj.tandem.monitor.MonitorService.MSG_PRESS, android.os.Bundle().apply {
+                        putBoolean(io.github.zahakj.tandem.monitor.MonitorService.X_HOLD, false)
+                        putLong(io.github.zahakj.tandem.monitor.MonitorService.X_AT, android.os.SystemClock.uptimeMillis())
+                    })
+                "ok"
             }
             "back" -> answer { if (PictureStage.back(MainActivity.live?.get() ?: error("Tandem is not open"))) "ok" else "home: not sent" }
             // The music at a volume of zero: "rest" false keeps it at work as before, for measuring one against the other.

@@ -45,7 +45,7 @@ import java.io.File
 import java.time.Duration
 import java.util.zip.ZipFile
 
-/** Something on the home drawn at another size than it has is noticed and written down (SizeWatch.kt, issue #99). Only with `-Ptandem.shots`. */
+/** Something on the home drawn at another size than it has is noticed, written down and put right (SizeWatch.kt, issue #99). Only with `-Ptandem.shots`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-mdpi")
@@ -73,6 +73,7 @@ class SizeWatchShot {
     private fun picture(name: String) = File(dir, "$name.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
 
     private fun reset() {
+        if (Studio.open) { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }
         Places.closeAll(); StartMenu.close(); Nav.closeOverlays(); FolderPopup.close()
         IconGrid.openFolder = null; IconGrid.menu = null; IconGrid.moving = null; GridDrag.landing = null
         while (Nav.back()) Unit
@@ -97,11 +98,12 @@ class SizeWatchShot {
 
     private class Part(val seen: SizeWatch.Seen) { var layer: MutableState<Float>? = null }
 
-    private fun parts(vararg names: String): List<Part> {
+    /** [anew]: built anew as the grid's cells are. */
+    private fun parts(vararg names: String, anew: Boolean = false): List<Part> {
         val all = names.map { Part(SizeWatch.Seen(it, SizeWatch.WIDGET + "clock").apply { grid = SizeWatch.Grid() }) }
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
-                Column { for (p in all) {
+                Column { for (p in all) androidx.compose.runtime.key(if (anew) SizeWatch.turn(p.seen.key) else 0) {
                     val s = remember { mutableStateOf(1f) }
                     p.layer = s
                     Box(Modifier.size(100.dp, 50.dp).graphicsLayer { scaleX = s.value; scaleY = s.value }.sized(p.seen))
@@ -119,13 +121,43 @@ class SizeWatchShot {
         settle(3000)
         val said = notes().single()
         assertTrue(said, "widget clock 1x1: drawn 1.30 of its size, 260x130 for 200x100 px" in said)
-        assertTrue(said, "a second later: still 1.30" in said)
+        assertTrue(said, "built anew; a second later: still 1.30" in said)
         assertTrue(said, "test step" in said)
         assertTrue(said, Regex("""layers from the inside: 1\.30 at 0 .*, 1\.00 at \d""").containsMatchIn(said))
-        assertEquals("nothing is touched", 1.3f, bad.layer!!.value); assertEquals(1f, good.layer!!.value)
-        // One that stays is written once.
+        assertEquals(1f, good.layer!!.value); assertEquals("the right one is left alone", 0, SizeWatch.turn("a-good"))
+        // One that stays is written and built once.
         ui { SizeWatch.after("test step") }; settle(4000)
-        assertEquals(1, notes().size)
+        assertEquals(1, notes().size); assertEquals(1, SizeWatch.turn("a-bad"))
+    }
+
+    @Test fun oneBuiltAnewIsRightAgain() {
+        val (bad) = parts("f-bad", anew = true)
+        ui { bad.layer!!.value = 1.3f; SizeWatch.after("test step") }
+        settle(1400); assertEquals("not before it is sure", 1.3f, bad.layer!!.value)
+        settle(500); assertEquals("right within two seconds", 1f, bad.layer!!.value)
+        settle(1500)
+        val said = notes().single()
+        assertTrue(said, "drawn 1.30 of its size" in said && "built anew; a second later: its own size" in said)
+        // Wrong once more, it is put right once more.
+        ui { bad.layer!!.value = 1.3f; SizeWatch.after("test step") }; settle(3500)
+        assertEquals(1f, bad.layer!!.value); assertTrue(notes().last(), notes().size == 2 && "built anew before: 1" in notes().last())
+    }
+
+    /** Something opens in the second before the last look, and all is drawn smaller behind it: nothing is given up for that. */
+    @Test fun theLastLookWaitsToo() {
+        val (bad) = parts("g-bad", anew = true)
+        ui { bad.layer!!.value = 1.3f; SizeWatch.after("test step") }
+        settle(1900); assertEquals(1f, bad.layer!!.value)
+        ui { IconGrid.menu = TileMenuTarget("g-bad", null); bad.layer!!.value = 0.86f }
+        settle(1500); assertEquals("it waits", emptyList<String>(), notes())
+        ui { IconGrid.menu = null; bad.layer!!.value = 1f }; settle(1500)
+        assertTrue(notes().single(), Regex("""built anew; [23] seconds later: its own size""").containsMatchIn(notes().single()))
+        // Open for longer than it waits: written without a last look, and not given up either.
+        ui { bad.layer!!.value = 1.3f; SizeWatch.after("test step") }; settle(1900)
+        ui { GridDrag.landing = GridDrag.Landing("g-bad", null, 1f); bad.layer!!.value = 0.86f }
+        settle(7000); assertTrue(notes().last(), notes().size == 2 && "later: not looked at" in notes().last())
+        ui { GridDrag.landing = null; bad.layer!!.value = 1.3f; SizeWatch.after("test step") }; settle(3500)
+        assertEquals("still put right", 1f, bad.layer!!.value); assertEquals(3, SizeWatch.turn("g-bad"))
     }
 
     @Test fun theHighlightedOneAndOneThatComesBackByItselfAreLeft() {
@@ -141,7 +173,7 @@ class SizeWatchShot {
         val all = parts("d-0", "d-1", "d-2", "d-3", "d-4", "d-5", "d-6", "d-7", "d-8", "d-9")
         ui { SizeWatch.after("test step") }
         val from = SizeWatch.looks
-        for (i in 0 until 10) { ui { all.forEachIndexed { n, p -> p.seen.lit = n == i; p.layer!!.value = if (n == i || n == i - 1) 1.3f else 1f } }; settle(1000) }
+        for (i in 0 until 10) { ui { all.forEachIndexed { n, p -> p.seen.lit = n == i; p.layer!!.value = if (n == i || n == i - 1) 1.3f else 1f } }; settle(500) }
         assertTrue("${SizeWatch.looks - from} looks", SizeWatch.looks - from in 2..5)
         ui { all.forEach { it.seen.lit = false; it.layer!!.value = 1f } }
         settle(3000)
@@ -204,6 +236,7 @@ class SizeWatchShot {
         assertTrue("the clock is there", there.any { it.key == clock && it.card != null })
         assertTrue("tiles too: ${there.map { it.kind }}", there.count { it.kind == "tile" } >= tiles)
         assertTrue("and the dock", there.any { it.kind == "dock" })
+        val built = there.sumOf { SizeWatch.turn(it.key) }
         go(clock)
         assertTrue("highlighted", there.first { it.key == clock }.lit)
         ui { SizeWatch.after("test step") }; settle(3500)
@@ -213,6 +246,7 @@ class SizeWatchShot {
         val said = SizeWatch.now()
         assertTrue(said, Regex("""widget clock 2x1: (0\.9[89]|1\.0[01]), """).containsMatchIn(said))
         assertEquals("nothing is off", emptyList<String>(), notes())
+        assertEquals("and nothing built anew", built, SizeWatch.there.sumOf { SizeWatch.turn(it.key) })
         val looks = SizeWatch.looks
         settle(6000)
         assertEquals("nothing runs at rest", looks, SizeWatch.looks)
@@ -220,9 +254,26 @@ class SizeWatchShot {
 
     @Test fun anOrdinaryHomeIsRight() { home(); quiet(listOf(2, 4, 3)); picture("home") }
 
+    /** Behind the Studio the whole home is drawn smaller: that is no fault of its tiles. */
+    @Test fun theStudioLeavesAHealthyHomeAlone() {
+        home(); go("app:*")
+        val built = SizeWatch.there.sumOf { SizeWatch.turn(it.key) }
+        fun clockAt() = Regex("""widget clock 2x1: ([0-9.]+), """).find(SizeWatch.now())!!.groupValues[1].toFloat()
+        repeat(2) {
+            ui { StartMenu.show() }; settle(1500)
+            ui { StartMenu.close(); Studio.show() }; settle(6000)
+            picture("studio"); assertTrue("the home rests smaller: ${clockAt()}", clockAt() < 0.93f)
+            // Closed, and looked at while it comes forward.
+            ui { Studio.close(); if (Studio.leaving) Studio.leaveWith(1); SizeWatch.after("test step") }; settle(6000)
+            assertTrue("closed", !Studio.open); assertEquals(1f, clockAt(), 0.02f)
+        }
+        assertEquals("no note", emptyList<String>(), notes())
+        assertEquals("nothing built anew", built, SizeWatch.there.sumOf { SizeWatch.turn(it.key) })
+    }
+
     @Test fun oneRowToo() { home(one = true); picture("one-row-first"); quiet(listOf(3, 1), tiles = 0); picture("one-row") }
 
-    @Test fun aClockLeftLargeByTheRowsIsWritten() {
+    @Test fun aClockLeftLargeByTheRowsIsWrittenAndPutRight() {
         home()
         go("app:*")
         val seen = SizeWatch.there.first { it.key == clock }
@@ -235,22 +286,25 @@ class SizeWatchShot {
         }
         // The layer reads it when it is drawn again; the zoom's own state would do that.
         ui { Store.updateSettings { it.copy(look = it.look.copy(gridRows = 2)) } }; settle(300)
-        ui { Store.updateSettings { it.copy(look = it.look.copy(gridRows = 3)) } }; settle(6500)
-        picture("clock-large")
+        ui { Store.updateSettings { it.copy(look = it.look.copy(gridRows = 3)) } }; settle(900)
+        picture("clock-large"); assertTrue("it is large", "widget clock 2x1: 1.30" in SizeWatch.now())
+        settle(5600); picture("clock-right")
         val said = notes().single()
         assertTrue(said, "widget clock 2x1: drawn 1.30 of its size" in said)
-        assertTrue(said, "left behind 1.30" in said && "grown 0.00" in said)
-        assertTrue(said, "a second later: still 1.30" in said)
+        assertTrue(said, "left behind 1.30 (held 1.30, 1.00 of it still there, nothing easing it)" in said && "grown 0.00" in said)
+        assertTrue(said, "built anew; a second later: its own size" in said)
+        assertTrue(said, "1 of 1, horizontal" in said && "last highlighted: dock 1x1, " in said && "px a dp" in said)
         assertTrue(said, "rows changed" in said)
         // Not again and again.
         ui { SizeWatch.after("test step") }; settle(4500)
         assertEquals(1, notes().size)
+        go(clock); assertTrue("it takes the highlight as before", SizeWatch.there.first { it.key == clock }.lit); go("app:*")
 
         // The report has it, with the sizes now, and names nothing of the player's.
         val zip = BugReport.write(ctx, rule.runOnUiThread<String> { SizeWatch.now() })
         val part = ZipFile(zip).use { z -> z.getInputStream(z.getEntry("sizes.txt")).reader().readText() }
         File(dir, "sizes.txt").writeText(part)
-        assertTrue(part, part.startsWith("Sizes now:") && "widget clock 2x1: 1.30" in part && said.lineSequence().first() in part)
+        assertTrue(part, part.startsWith("Sizes now:") && "widget clock 2x1: 1.00" in part && said.lineSequence().first() in part)
         for (g in Libraries.games) for (name in listOf(g.title, g.fileTitle, g.key)) assertTrue("$name in $part", !part.contains(name, ignoreCase = true))
         assertTrue(part, Store.settings.look.theme !in part && "/" !in part && "com." !in part)
     }

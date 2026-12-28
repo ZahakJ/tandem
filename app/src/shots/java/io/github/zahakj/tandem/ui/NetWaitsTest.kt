@@ -74,6 +74,8 @@ class NetWaitsTest {
         screen = BottomScreen.showOn(a)!!
         // Nothing below yet, as between the games and the first tile.
         page.setContent { }
+        // This page stands for the library, which says itself that the highlight may be here (OneHighlight.Rule).
+        OneHighlight.set(page, true)
         pass(200)
         assertTrue("the library belongs below", ScreenRoles.libraryOnBottom)
         assertFalse("nothing below holds the focus", page.hasFocus() || page.requestFocus())

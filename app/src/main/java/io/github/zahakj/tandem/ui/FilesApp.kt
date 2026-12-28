@@ -52,6 +52,18 @@ object FilesState {
     val current: File get() = stack.lastOrNull() ?: Library.romsDir
 }
 
+/** What became of something that was to be deleted. */
+internal enum class Gone { All, Part, Nothing }
+
+/** Deletes [f] and all that is in it, going on past what can't be deleted, and says how much of it went. Blocking. */
+internal fun deleteAll(f: File, delete: (File) -> Boolean = File::delete): Gone {
+    var went = false; var stayed = false
+    for (x in f.walkBottomUp()) if (delete(x)) went = true else if (x.exists()) stayed = true
+    return when { !stayed -> Gone.All; went -> Gone.Part; else -> Gone.Nothing }
+}
+
+private fun folderSize(f: File): Long = runCatching { f.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L)
+
 private fun systemColorFor(f: File): Color {
     val rel = f.relativeToOrNull(Library.romsDir)?.path?.substringBefore('/') ?: return Palette.Muted
     return Libraries.all?.firstOrNull { it.platform.folders.any { d -> d.equals(rel, true) } }?.let { SystemColors.of(it.platform.id) } ?: Palette.Lavender
@@ -72,7 +84,7 @@ fun FilesScreen() {
     val list = entries
     androidx.compose.runtime.LaunchedEffect(list) {
         for (f in list.orEmpty().filter { it.isDirectory && it.path !in FilesState.sizes }) {
-            val size = withContext(Dispatchers.IO) { runCatching { f.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L) }
+            val size = withContext(Dispatchers.IO) { folderSize(f) }
             FilesState.sizes[f.path] = size
         }
     }
@@ -96,12 +108,18 @@ fun FilesScreen() {
             else -> Tx.s(R.string.apps_files_delete_file, f.name)
         }
         Confirm.hold({ Tx.s(R.string.apps_files_delete_ask, f.name) }, { detail() }, { Tx.s(R.string.apps_files_delete) }) {
-            inBackground({ f.deleteRecursively() }) {
+            var gone = Gone.Nothing
+            var left: Long? = null
+            inBackground({ gone = deleteAll(f); if (f.isDirectory) left = folderSize(f) }) {
                 FilesState.sizes.remove(f.path)
                 FilesState.sizes.keys.filter { f.path.startsWith(it) }.forEach { FilesState.sizes.remove(it) }
+                // Still in the list: measured here, as the list may not have changed.
+                left?.let { FilesState.sizes[f.path] = it }
                 FilesState.version++
-                Toasts.show(Tx.s(R.string.apps_files_deleted, f.name))
-                LibraryScan.rescan(ctx)
+                if (gone != Gone.All) Sounds.error()
+                Toasts.show(Tx.s(when (gone) { Gone.All -> R.string.apps_files_deleted; Gone.Part -> R.string.apps_files_deleted_part; Gone.Nothing -> R.string.apps_files_not_deleted }, f.name))
+                // The scan's own words would take the place of these at once: they are said only after a plain delete.
+                LibraryScan.request(ctx, announce = gone == Gone.All, onlyIfChanged = false)
             }
         }
         true

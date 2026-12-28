@@ -124,9 +124,10 @@ class HintStyleShot : OneScreenPages() {
         val wrong = ArrayList<String>()
         for (way in listOf(Way("en", 1f, "pastel-night"), Way("en", 1f, "paper"), Way("ar", 1.3f, "pastel-night"), Way("fr", 1.3f, "paper"), Way("en", 1f, "pastel-night", words = true))) {
             size = main.copy(font = way.font)
-            for (layout in HomeLayouts.map { it.first }) {
-                go(layout, way.lang, then = { Store.updateSettings { it.copy(look = it.look.copy(theme = way.theme, hintStyle = if (way.words) "words" else Look().hintStyle)) } }) {}
-                shoot(layout) { now -> wrong += check("$name $way $layout", now, way, if (beside == null) 0f else main.w * 2f) }
+            // With two screens: all of them below where that was chosen, and as it comes both screens taken together.
+            for (layout in HomeLayouts.map { it.first }) for (at in if (beside == null) listOf(null) else listOf("bottom", null)) {
+                go(layout, way.lang, then = { Store.updateSettings { it.copy(look = it.look.copy(theme = way.theme, hintStyle = if (way.words) "words" else Look().hintStyle, hintsAt = at)) } }) {}
+                shoot(listOfNotNull(layout, at).joinToString(" ")) { now -> wrong += check("$name $way $layout ${at ?: "as it comes"}", now, way, if (at == null) 0f else main.w * 2f) }
             }
             sheetOut("hints-$name-$way")
         }
@@ -139,14 +140,23 @@ class HintStyleShot : OneScreenPages() {
         fun seen(m: SemanticsMatcher) = rule.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced && it.boundsInRoot.left >= from && drawn(now, it.boundsInRoot) }
         val hints = seen(tag)
         if (hints.isEmpty()) return listOf("$what: no hints")
-        val edge = from + (other ?: size).w * 2f
+        val edge = (size.w + (other?.w ?: 0)) * 2f
+        fun low(r: androidx.compose.ui.geometry.Rect) = other != null && r.left >= size.w * 2f
         for (h in hints) if (h.boundsInRoot.right > edge) wrong += "$what: a hint leaves the screen, ${h.boundsInRoot}"
-        // One alone has to say what it does in words.
-        if (hints.size == 1 && hints[0].config.getOrNull(SemanticsProperties.ContentDescription) != null) wrong += "$what: a picture stands alone"
+        // One alone on its screen has to say what it does in words. Search may stand alone below while the home says the
+        // rest: it is the one button the home leaves out, and its magnifier is known from every other row.
+        val search = ": ${Tx.s(R.string.screens_hint_search)}"
+        val (below, above) = hints.partition { low(it.boundsInRoot) }
+        for (row in listOf(below, above)) {
+            val sign = row.singleOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: continue
+            if (!(row === below && above.isNotEmpty() && sign.endsWith(search))) wrong += "$what: a picture stands alone, $sign"
+        }
         // The menu is its three lines, heard as Options.
         val options = Tx.s(R.string.screens_hint_options)
         val menu = seen(tag and hasContentDescription(": $options", substring = true)).size
-        if (!way.words && menu != 1) wrong += "$what: the menu's sign is there $menu times"
+        // (The icon grid may have it beside the dock alone, as a sign of its own.)
+        val corner = seen(hasTestTag("bare-hint") and hasContentDescription(": $options", substring = true)).size
+        if (!way.words && menu != 1 && !(menu == 0 && corner == 1)) wrong += "$what: the menu's sign is there $menu times"
         for (n in seen(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and hasAnyAncestor(tag))) {
             val said = n.config[SemanticsProperties.Text].joinToString(" ")
             if (!way.words && said == options) wrong += "$what: the menu is a word"
@@ -156,7 +166,7 @@ class HintStyleShot : OneScreenPages() {
         // Side by side in one row, all as far apart. (L1 and R1 with the magnifier may stand between two of them.)
         val zoom = seen(hasText("L1")).map { it.boundsInRoot.center }
         val gaps = hints.map { it.boundsInRoot }.sortedBy { it.left }.zipWithNext()
-            .filter { (a, b) -> abs(a.center.y - b.center.y) < 8f && b.left >= a.right && zoom.none { it.x in a.right..b.left && abs(it.y - a.center.y) < 24f } }.map { (a, b) -> b.left - a.right }
+            .filter { (a, b) -> low(a) == low(b) && abs(a.center.y - b.center.y) < 8f && b.left >= a.right && zoom.none { it.x in a.right..b.left && abs(it.y - a.center.y) < 24f } }.map { (a, b) -> b.left - a.right }
         if (gaps.isNotEmpty() && gaps.max() - gaps.min() > 3f) wrong += "$what: the gaps are $gaps"
         return wrong
     }

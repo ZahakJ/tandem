@@ -52,11 +52,14 @@ object StudioPlan {
     private val sounds = p("Sound & music", "UI sounds", "Music", "Sound volume", "Music volume")
     private val otherScreen = on("grid", "Icon grid", "Other screen") + on("other", "Bottom screen", "Style") + p("Widgets", "Bottom screen when idle")
 
+    /** Where the home's hints stand: with the buttons in Settings too. */
+    private val hints = p("Controls", "Button hints") + on("grid", "Top bar", "Zoom hint")
+
     /** The bottom screen during a game, from its pieces (InGameStudio.kt): the Studio's own door to it. */
     private val inGame = p("Make it yours", "In game")
 
     val spots: List<Spot> = listOf(
-        Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + on("grid", "Top bar", "Zoom hint") + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar", "Bar buttons", "Bar icons")),
+        Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + hints + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar", "Bar buttons", "Bar icons"), mirrors = hints.toSet()),
         Spot(
             "tiles", R.string.studio_part_tiles, Glyph.Grid,
             p("Make it yours", "Home layout") +
@@ -126,7 +129,7 @@ object StudioPlan {
 
     /** Rows without a picture of their own: the home itself changes under them, on every layout that offers them. */
     val onHome = setOf(
-        "System bar", "Bar buttons", "Bar icons", "Zoom hint", "X and Y buttons", "Home rows", "Orbit holds", "Spotlight rail", "Stage holds", "Stage cover size", "Continue ribbon",
+        "System bar", "Bar buttons", "Bar icons", "X and Y buttons", "Home rows", "Orbit holds", "Spotlight rail", "Stage holds", "Stage cover size", "Continue ribbon",
         "Spotlight backdrop", "Stage backdrop", "Spotlight motion",
     )
 
@@ -200,7 +203,9 @@ object StudioPlan {
             "System bar" -> Place.Home
             "Bar buttons" -> home(s.systemBar && !s.barEmpty)
             "Bar icons" -> home(s.systemBar)
-            "Zoom hint", "X and Y buttons" -> if (s.rowHints) Place.Nowhere else only("grid")
+            "Button hints" -> Place.Home
+            "Zoom hint" -> only("grid")
+            "X and Y buttons" -> if (s.rowHints) Place.Nowhere else only("grid")
             // The layout and its icons.
             "Home layout", "Icon pack", "Fit other apps" -> Place.Home
             "Animated icons" -> if (s.gifTiles) only("grid") else Place.Nowhere

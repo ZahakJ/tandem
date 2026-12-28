@@ -35,6 +35,9 @@ class SizeSteps(private val clock: () -> Long) {
 
     /** [step] is one of Tandem's own words, never a name. */
     fun add(step: String) {
+        // Two copies of the home tell of the same thing in the same moment.
+        val last = (next + KEEP - 1) % KEEP
+        if (what[last] == step && clock() - at[last] < SAME) return
         what[next] = step
         at[next] = clock()
         next = (next + 1) % KEEP
@@ -49,5 +52,5 @@ class SizeSteps(private val clock: () -> Long) {
         }
     }
 
-    companion object { const val KEEP = 20 }
+    companion object { const val KEEP = 20; const val SAME = 100L }
 }

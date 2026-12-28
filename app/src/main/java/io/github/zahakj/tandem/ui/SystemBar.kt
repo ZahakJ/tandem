@@ -160,9 +160,11 @@ object SystemBar {
         val home = HomeStore.settings
         // Only where this layout shows the dock: in Prism a pinned button would be gone from both.
         val docked = if (Dock.shownNow()) home.dock.orEmpty().toSet() else emptySet()
-        // The Shop is there once a PC is connected (remote/).
-        return ids.filter { "tandem:$it" !in docked && (it != ShopUi.ID || io.github.zahakj.tandem.remote.PcGames.on) }
+        return there().filter { "tandem:$it" !in docked }
     }
+
+    /** Every button there can be, the docked ones too. The Shop is there once a PC is connected (remote/). */
+    fun there(): List<String> = ids.filter { it != ShopUi.ID || io.github.zahakj.tandem.remote.PcGames.on }
 
     fun item(id: String): BuiltInApp? = BuiltInApps.byId(id)
 

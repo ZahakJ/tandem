@@ -11,7 +11,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** Corner hints was a setting up to 0.16.2: what was written with it reads as it does without it, all the rest in place. */
+/** Corner hints was a setting of its own up to 0.16.2: what was written with it still says where the hints stand, all the rest in place. */
 class GoneSettingTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -28,7 +28,7 @@ class GoneSettingTest {
     @Test fun theSettingsFile() {
         val s = read(settings(gone))
         whole(s); assertTrue(s.welcomeDone)
-        assertEquals(read(settings("")), s)
+        assertEquals(read(settings("")).let { it.copy(look = it.look.copy(cornerHints = true)) }, s)
     }
 
     /** Button hints: icons for whoever never touched the setting, and words stay with whoever chose them (only what was changed is written down). */
@@ -40,6 +40,20 @@ class GoneSettingTest {
         assertEquals("words", words.look.hintStyle); whole(words)
         assertEquals("written again and read, still words", "words", read(Store.json.encodeToString(Settings.serializer(), words)).look.hintStyle)
         assertEquals("words", SetupRules.decode("""[{"id":"a","name":"Mine","saved":5,"look":{"hintStyle":"words"}}]""")[0].look.hintStyle)
+    }
+
+    /** Where the hints stand: a choice counts, and before there was one the layout and the older settings say it. */
+    @Test fun wherePlacesComeFrom() {
+        val never = read(settings("")).look
+        assertEquals(null, never.hintsAt); assertEquals(null, never.zoomHintAt)
+        assertEquals("top", HintsAt.hints(null, withHome = true, homeBelow = false)); assertEquals("bottom", HintsAt.hints(null, withHome = false, homeBelow = false))
+        // The home on the lower screen: its own hints are there with it.
+        assertEquals("bottom", HintsAt.hints(null, withHome = true, homeBelow = true)); assertEquals("top", HintsAt.hints(null, withHome = false, homeBelow = true))
+        for (v in listOf("top", "bottom", "off")) { assertEquals(v, HintsAt.hints(v, withHome = false, homeBelow = true)); assertEquals(v, HintsAt.zoom(v, shown = false)) }
+        assertEquals("a place Tandem doesn't know", "top", HintsAt.hints("side", withHome = true, homeBelow = false))
+        assertEquals("bottom", HintsAt.zoom(null, never.zoomHint))
+        val hidden = read(settings("\"zoomHint\":false,")).look
+        assertEquals("off", HintsAt.zoom(hidden.zoomHintAt, hidden.zoomHint))
     }
 
     @Test fun aBackup() {
@@ -54,7 +68,7 @@ class GoneSettingTest {
         fun list(extra: String) = SetupRules.decode("""[{"id":"a","name":"Mine","saved":5,"look":{"theme":"oled",$extra"dockCount":7}},{"id":"b","name":"Other"}]""")
         assertEquals(listOf("Mine", "Other"), list(gone).map { it.name })
         assertEquals(7, list(gone)[0].look.dockCount)
-        assertEquals(list(""), list(gone))
+        assertEquals(list("").map { it.look.copy(cornerHints = it.name == "Mine") }, list(gone).map { it.look })
     }
 
     @Test fun aSharedLook() {

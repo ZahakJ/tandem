@@ -21,9 +21,10 @@
  * forwarding stops (w, q, end of input, a signal, the source going) every key it holds down on the target goes up
  * and every axis it moved goes back to rest before the grab is released, so nothing is ever left stuck.
  *
- * The D-pad (ABS_HAT0X/Y) is held by raising the axis fuzz, but only on a target that resets it (the Pocket DS); the
- * first press tells which, and a target that keeps the value is not touched. See flush_hat_frame.
+ * A target that keeps putting its D-pad back to rest by itself (the Pocket DS, known by its name) has it held by
+ * raising the axis fuzz, see hold_hat. On every other target the D-pad is written like any axis.
  */
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/input.h>
@@ -38,7 +39,7 @@
 
 #define MAX_OUT 4
 #define HAT_FUZZ 4
-#define HAT_WATCH_MS 5
+#define HAT_TRIES 8
 #define QUEUE 64
 
 struct axis_out { int abs; int key; int invert; };
@@ -60,8 +61,8 @@ static unsigned char stale[KEY_CNT];
 /* Source keys seen going down while watching (only a full press accepts). */
 static unsigned char watch_down[KEY_CNT];
 
-enum hat_mode { HAT_UNKNOWN, HAT_HOLDS, HAT_REASSERTED, HAT_UNSUPPORTED };
-static unsigned char hat_state[ABS_CNT];
+/* Whether the target resets its own D-pad, so a direction has to be held on it. */
+static int resets_hat;
 
 static struct input_event queue[QUEUE];
 static int queued;
@@ -94,60 +95,53 @@ static int set_fuzz(int abs, int fuzz, int set_value, int value) {
     return ioctl(dst, EVIOCSABS(abs), &i);
 }
 
-static int hat_event_needs_care(const struct input_event *e) {
-    return e->type == EV_ABS && is_hat(e->code) && hat_state[e->code] != HAT_HOLDS && hat_state[e->code] != HAT_UNSUPPORTED;
-}
-
-/* Whether the target put the value back to rest within a few milliseconds: 1 yes, 0 it kept it, -1 unclear. */
-static int hat_was_reasserted(int abs, int wrote) {
-    for (int ms = 0; ms < HAT_WATCH_MS; ms++) {
-        usleep(1000);
-        struct input_absinfo now;
-        if (ioctl(dst, EVIOCGABS(abs), &now) != 0) return -1;
-        if (now.value == rest_of(abs)) return 1;
-        if (now.value != wrote) return -1;
-    }
-    return 0;
-}
+static int is_held_hat(const struct input_event *e) { return resets_hat && e->type == EV_ABS && is_hat(e->code); }
 
 /*
  * Problem: on the Pocket DS the target is a USB HID controller that reports about 1000 times a second and sets its
  * hat on every report, so a D-pad value written here is back at rest within a millisecond and the game never sees it.
- * Fix: for a hat that proved to be reset (see hat_was_reasserted), raise the axis fuzz right after the write and before
- * the frame's SYN_REPORT; the kernel then drops the controller's reports within fuzz/2 of the held value. The original
- * fuzz returns on release. The first press of a hat comes here too, to find out which kind of target this is; once it
- * is known to keep the value (HAT_HOLDS) the frame takes the plain path.
+ * Fix: raise the axis fuzz; the kernel then drops the controller's reports within fuzz/2 of the held value.
+ * It drops ours too if it lies that near the value the axis has, so the axis is first said to be far off, in the same
+ * call that raises the fuzz. A report that lands before our write takes that place: then the value read back isn't
+ * ours, and it goes again (the window is a few microseconds, the reports a millisecond apart).
  */
+static int hold_hat(const struct input_event *e) {
+    for (int i = 0; i < HAT_TRIES; i++) {
+        struct input_absinfo now;
+        if (set_fuzz(e->code, HAT_FUZZ, 1, e->value + 16 * HAT_FUZZ) != 0 || write_events(e, 1) != 0) break;
+        if (ioctl(dst, EVIOCGABS(e->code), &now) != 0) break;
+        if (now.value == e->value) return 0;
+    }
+    set_fuzz(e->code, target_info[e->code].fuzz, 1, rest_of(e->code));
+    return -1;
+}
+
+/* A frame for a target that resets its D-pad: a direction is held, rest gives the axis back as it was. */
 static int flush_hat_frame(void) {
-    int n = queued;
-    for (int i = 0; i < n; i++)
-        if (hat_event_needs_care(&queue[i]) && hat_state[queue[i].code] == HAT_REASSERTED) set_fuzz(queue[i].code, 0, 0, 0);
-    if (write_events(queue, n) != 0) return -1;
-    for (int i = 0; i < n; i++) {
+    int result = 0;
+    for (int i = 0; i < queued && result == 0; i++) {
         const struct input_event *e = &queue[i];
-        if (!hat_event_needs_care(e) || hat_state[e->code] != HAT_REASSERTED) continue;
-        int ok = e->value != rest_of(e->code) ? set_fuzz(e->code, HAT_FUZZ, 1, e->value)
-                                              : set_fuzz(e->code, target_info[e->code].fuzz, 0, 0);
-        if (ok != 0) hat_state[e->code] = HAT_UNSUPPORTED;
+        if (is_held_hat(e) && e->value != rest_of(e->code)) { hold_hat(e); continue; }
+        if (is_held_hat(e)) set_fuzz(e->code, 0, 0, 0);
+        result = write_events(e, 1);
+        if (is_held_hat(e) && target_info[e->code].fuzz != 0) set_fuzz(e->code, target_info[e->code].fuzz, 0, 0);
     }
-    int result = write_syn();
-    for (int i = 0; i < n && result == 0; i++) {
-        struct input_event e = queue[i];
-        if (!hat_event_needs_care(&e) || hat_state[e.code] != HAT_UNKNOWN || e.value == rest_of(e.code)) continue;
-        int reasserted = hat_was_reasserted(e.code, e.value);
-        if (reasserted == 0) hat_state[e.code] = HAT_HOLDS;
-        if (reasserted != 1) continue;
-        hat_state[e.code] = HAT_REASSERTED;
-        if (write_events(&e, 1) != 0 || set_fuzz(e.code, HAT_FUZZ, 1, e.value) != 0) { hat_state[e.code] = HAT_UNSUPPORTED; continue; }
-        result = write_syn();
-    }
-    return result;
+    return result == 0 ? write_syn() : result;
+}
+
+/*
+ * A helper that was killed while it held a direction left the fuzz up, and the controller's own D-pad stuck: down it
+ * goes, and the next report puts the D-pad right. A hat has no fuzz of its own, so any there is was left over.
+ */
+static void drop_left_over_fuzz(void) {
+    for (int a = ABS_HAT0X; a <= ABS_HAT3Y; a++)
+        if (target_has[a] && target_info[a].fuzz != 0 && set_fuzz(a, 0, 0, 0) == 0) target_info[a].fuzz = 0;
 }
 
 static int flush_queue(void) {
     if (!queued) return 0;
     int care = 0;
-    for (int i = 0; i < queued; i++) if (hat_event_needs_care(&queue[i])) care = 1;
+    for (int i = 0; i < queued; i++) if (is_held_hat(&queue[i])) care = 1;
     if (care) {
         int r = flush_hat_frame();
         queued = 0;
@@ -354,6 +348,9 @@ int main(int argc, char **argv) {
         if (axes[a].count && ioctl(src, EVIOCGABS(a), &axes[a].info) == 0 && axes[a].info.maximum > axes[a].info.minimum) axes[a].have_info = 1;
         if (axes[a].count && !axes[a].have_info) axes[a].count = 0;
     }
+    char name[256] = "";
+    resets_hat = ioctl(dst, EVIOCGNAME(sizeof name - 1), name) >= 0 && strcasestr(name, "ayaneo controller") != NULL;
+    if (resets_hat) drop_left_over_fuzz();
     say("ready");
     if (strcmp(argv[3], "link") == 0 && do_link() != 0) return 4;
     if (!linked) say("watching");

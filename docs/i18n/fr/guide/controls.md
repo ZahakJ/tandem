@@ -41,7 +41,7 @@ Sur toutes les dispositions de l’accueil, les boutons de tranche font un cran 
 | Vedette | Le groupe d’avant ou d’après, depuis son début | Comme sur Rayons | De part et d’autre du nom du groupe, au-dessus du bandeau |
 | Scène | Glisse vers la page d’avant ou d’après | Sur la rangée : la lettre d’avant ou d’après | La bande de noms courts en haut |
 | Prism | Catégorie précédente ou suivante, ou système pendant la navigation dans les jeux | Comme sur Rayons | La rangée horizontale d’icônes |
-| Grille d’icônes | Icônes plus grandes ou plus petites (la grille, c’est toi qui l’arranges, donc pas de groupes à feuilleter) | <kbd>L2</kbd> le bandeau Joués récemment ; sur la carte Continuer, le jeu d’avant ou d’après | <kbd>L1</kbd> et <kbd>R1</kbd> autour d’une loupe (ou **Zoom**) dans le coin du haut |
+| Grille d’icônes | Icônes plus grandes ou plus petites (la grille, c’est toi qui l’arranges, donc pas de groupes à feuilleter) | <kbd>L2</kbd> le bandeau Joués récemment ; sur la carte Continuer, le jeu d’avant ou d’après | <kbd>L1</kbd> et <kbd>R1</kbd> autour d’une loupe (ou **Zoom**) sur l’écran du bas (ou là où **Aide au zoom** les place) |
 
 Sur Rayons, Orbite et la grille d’icônes, la pastille de boutons de l’autre écran nomme aussi ce que font les boutons de tranche (**L1 R1 Rayons**, **Groupes**, **Zoom**). Les autres dispositions les montrent déjà sur l’écran du haut (les onglets, les bobines, l’ordre, la bande) : pas besoin de les répéter en bas.
 
@@ -70,9 +70,11 @@ Les gâchettes analogiques qui indiquent seulement de combien elles sont enfonc�
 
 ### Aide des boutons
 
-L’aide des boutons vit sur l’écran du bas, dans une pastille douce posée dans son coin : quoi qu’il y ait en haut, l’écran du dessous te dit ce que fait chaque bouton. Toucher une aide appuie sur son bouton. La grille d’icônes en garde quelques-unes en haut, là où tu en as besoin : le zoom dans son coin pendant que tu navigues, et <kbd>X</kbd> et <kbd>Y</kbd> en petits boutons ronds de chaque côté du dock.
+L’accueil dit ce que font ses boutons sur l’écran que tu as devant toi : <kbd>X</kbd> et <kbd>Y</kbd> de chaque côté du dock sur la grille d’icônes, toute la rangée sous le titre sur Carrousel, Scène et Spotlight. Les autres dispositions laissent ça à l’écran du bas, qui ajoute ce qui n’est pas dit en haut. Ouvre une page, un menu ou un outil : son aide est sur l’écran du bas. Toucher une aide appuie sur son bouton.
 
-**Paramètres › Commandes › Aide des boutons** choisit comment elle se lit :
+**Paramètres › Commandes › Aide des boutons** met l’aide de l’accueil sur l’**Écran du haut**, sur l’**Écran du bas** ou sur **Désactivé**, dans toutes les dispositions. **Aide au zoom** fait pareil pour <kbd>L1</kbd> et <kbd>R1</kbd> sur la grille d’icônes ; au départ, ils sont sur l’écran du bas. Avec un seul écran, c’est **Affichées** ou **Désactivé**. Les boutons marchent dans tous les cas.
+
+**Paramètres › Commandes › Style des aides** choisit comment elles se lisent :
 
 - **Icônes** (par défaut) : un petit dessin à côté du bouton. Une loupe pour chercher, deux flèches (une vers le haut, une vers le bas) pour échanger les écrans, trois traits pour un menu et une loupe avec un plus pour zoomer. Une aide dont le sens change (la vue suivante, Reprendre) garde ses mots.
 - **Mots** : chaque aide écrite en toutes lettres ; le petit dessin ne sert que là où le mot ne tient pas.
@@ -365,7 +367,7 @@ Ensuite, un appui va à l’écran d’accueil d’Android depuis n’importe qu
 
 Beaucoup de manettes en mode X-input envoient leur bouton Home comme `KEYCODE_BUTTON_MODE`, pas comme Home : hors de Tandem, Android l’ignore donc.
 
-- C’est un service d’accessibilité uniquement pour voir ce bouton-là. Il ne lit pas l’écran, et ne garde que le bouton Home des manettes externes (Bluetooth ou USB) ; tout le reste, y compris les commandes intégrées de la Thor, passe sans s’arrêter.
+- C’est un service d’accessibilité uniquement pour voir ce bouton-là. Il ne lit pas l’écran, et ne garde que le bouton Home des manettes externes (Bluetooth ou USB) ; tout le reste, y compris les commandes intégrées de la console, passe sans s’arrêter.
 - Les émulateurs qui gèrent eux-mêmes le bouton guide (pour ouvrir leur propre menu, par exemple) ne le verront plus tant que c’est activé. Désactive-le dans les paramètres d’accessibilité si tu préfères qu’ils le voient.
 - Sur la Thor, il remarque aussi les touches de volume, pour que le volume de l’écran du bas suive celui du haut. Les touches arrivent toujours à Android.
 

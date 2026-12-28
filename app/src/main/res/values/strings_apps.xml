@@ -185,6 +185,8 @@
     <string name="apps_files_delete_file">This deletes %1$s from your storage. This can\'t be undone.</string>
     <string name="apps_files_delete">Delete</string>
     <string name="apps_files_deleted">Deleted %1$s</string>
+    <string name="apps_files_deleted_part">Only part of %1$s was deleted</string>
+    <string name="apps_files_not_deleted">Couldn\'t delete %1$s</string>
     <!-- Button hints. Open · use…: when choosing a picture; %1$s is what is chosen ("picture"). -->
     <string name="apps_files_open">Open</string>
     <string name="apps_files_open_use">Open · use %1$s</string>

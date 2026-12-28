@@ -68,6 +68,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.HintsAt
 import io.github.zahakj.tandem.data.ControllerStore
 import io.github.zahakj.tandem.data.Ids
 import io.github.zahakj.tandem.data.Look
@@ -251,10 +252,17 @@ private fun toggleRow(
 
 internal fun pct(v: Float) = Tx.s(R.string.common_percent, Math.round(v * 100))
 
+/** Where hints can stand; with one screen they are there or not. */
+private fun hintPlaces(): List<Pair<String, String>> =
+    if (ScreenRoles.alone) listOf(HintsAt.TOP to Tx.s(R.string.tools_shown), HintsAt.OFF to Tx.s(R.string.common_off))
+    else listOf(HintsAt.TOP to Tx.s(R.string.library_top_screen), HintsAt.BOTTOM to Tx.s(R.string.library_bottom_screen), HintsAt.OFF to Tx.s(R.string.common_off))
+
+private fun hintPlace(at: String): String = if (ScreenRoles.alone && at != HintsAt.OFF) HintsAt.TOP else at
+
 /** What a new setup looks like (Look's defaults and the one-row view it gets), keeping [old]'s buttons, screens, sounds and music. */
 internal fun resetLook(old: Look): Look = Look().copy(
     oneRow = io.github.zahakj.tandem.data.OneRow.SHOWCASE,
-    prompts = old.prompts, hintStyle = old.hintStyle, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
+    prompts = old.prompts, hintStyle = old.hintStyle, hintsAt = old.hintsAt, zoomHintAt = old.zoomHintAt, cornerHints = old.cornerHints, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
     singleScreen = old.singleScreen, swapScreens = old.swapScreens,
     sounds = old.sounds, soundVolume = old.soundVolume, soundPack = old.soundPack, soundFiles = old.soundFiles,
     music = old.music, musicVolume = old.musicVolume, myMusic = old.myMusic, soundtrack = old.soundtrack, soundtrackPicked = old.soundtrackPicked, musicShuffle = old.musicShuffle,
@@ -678,7 +686,7 @@ fun appearanceSections(): List<SettingSection> {
             ) { v -> updateLook { it.copy(barButtons = v) } },
             // Which of them show: held in the Studio as a strip of its own (BarPicker).
             SettingRow(
-                Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, SystemBar.offeredIds().size),
+                Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, SystemBar.there().size),
                 Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
                 opens = true, keywords = "hide remove top icons shop plaza stats trophies journal gallery up next settings", en = BarPicker.ROW,
             ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) },
@@ -754,11 +762,13 @@ fun appearanceSections(): List<SettingSection> {
                 look = { on -> BarScene(look.clock, look.battery, on) },
                 en = "Stats and Quick buttons",
             ) { on -> updateLook { it.copy(topShortcuts = on) } },
-            // The icon grid's L1 and R1 at the end of its strip.
-            toggle(
-                Tx.s(R.string.look_zoom_hint), Glyph.Zoom, Palette.Butter, Tx.s(R.string.look_zoom_hint_help), look.zoomHint,
+            // The icon grid's L1 and R1: at the end of its strip, or with the details.
+            choice(
+                Tx.s(R.string.look_zoom_hint), Glyph.Zoom, Palette.Butter, Tx.s(R.string.look_zoom_hint_help),
+                hintPlaces(), hintPlace(HomeHints.zoomAt),
+                look = { v -> HintPlaceScene(v, zoom = true) },
                 en = "Zoom hint",
-            ) { on -> updateLook { it.copy(zoomHint = on) } }.copy(keywords = "hide remove magnifier l1 r1 top icon size").takeIf { ScreenRoles.alone },
+            ) { v -> updateLook { it.copy(zoomHintAt = v, zoomHint = v != HintsAt.OFF) } }.copy(keywords = "hide remove magnifier l1 r1 top bottom icon size"),
         )),
         SettingSection(Tx.s(R.string.look_group_controls), en = "Controls", rows = listOf(
             choice(
@@ -767,12 +777,19 @@ fun appearanceSections(): List<SettingSection> {
                 look = { v -> PromptsScene(v) },
                 en = "Button prompts",
             ) { v -> updateLook { it.copy(prompts = v) } },
+            // What the home's buttons do: on the top screen, on the bottom one, or nowhere.
+            choice(
+                Tx.s(R.string.look_hints_at), Glyph.TopScreen, Palette.Lavender, Tx.s(R.string.look_hints_at_help),
+                hintPlaces(), hintPlace(HomeHints.at),
+                look = { v -> HintPlaceScene(v, zoom = false) },
+                en = "Button hints",
+            ) { v -> updateLook { it.copy(hintsAt = v) } }.copy(keywords = "hide remove corner top bottom screen x y buttons"),
             // A small picture for the everyday hints (search, swap, menu, zoom), or words for all of them.
             choice(
                 Tx.s(R.string.look_controls_hints), Glyph.Menu, Palette.Lavender, Tx.s(R.string.look_controls_hints_help),
                 listOf("icons" to Tx.s(R.string.look_controls_hints_icons), "words" to Tx.s(R.string.look_controls_hints_words)), look.hintStyle,
                 look = { v -> HintStyleScene(v) },
-                en = "Button hints",
+                en = "Hint style",
             ) { v -> updateLook { it.copy(hintStyle = v) } },
             // The swaps are bindings (Bindings.swap): Open on B and Back on A, Options on X and Action on Y.
             toggle(
