@@ -155,6 +155,15 @@ object InputNodes {
         flush()
         return nodes
     }
+
+    /**
+     * The node of the device with this [descriptor]. A device can have several nodes under one descriptor (the Pocket DS
+     * lists its "AYANEO Controller aya_haptic" vibrator before the controller), so the one named [name] wins.
+     */
+    fun find(nodes: List<Node>, descriptor: String, name: String?): Node? {
+        val same = nodes.filter { it.descriptor == descriptor }
+        return same.firstOrNull { it.name == name } ?: same.firstOrNull()
+    }
 }
 
 /**

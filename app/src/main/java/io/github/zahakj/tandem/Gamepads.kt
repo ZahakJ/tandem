@@ -15,11 +15,14 @@ import io.github.zahakj.tandem.ui.Host
 import io.github.zahakj.tandem.ui.Panels
 
 /**
- * Game controllers other than the Thor's own: which ones are connected, their per-controller button swap, and their
- * Home (guide) button. The built-in "Odin Controller" is never touched here (controller passthrough, which plays an
- * external pad as the built-in one, is PadLink.kt).
+ * Game controllers other than the handheld's own: which ones are connected, their per-controller button swap, and
+ * their Home (guide) button. The handheld's own controller (the Thor's "Odin Controller", the Pocket DS's "AYANEO
+ * Controller") is never touched here (controller passthrough, which plays an external pad as the built-in one, is
+ * PadLink.kt).
  */
 object Gamepads {
+    private val BUILT_IN_NAMES = listOf("odin", "ayaneo controller")
+
     /** Whether a Tandem window has input focus, so its own key handling gets the controller's buttons. */
     @Volatile
     var tandemFocused = false
@@ -43,8 +46,17 @@ object Gamepads {
         return s and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD || s and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
     }
 
-    /** The handheld's own controls: the Odin Controller (AYN names it so), or anything not plugged in or paired. */
-    fun isBuiltIn(d: InputDevice): Boolean = d.name.orEmpty().contains("odin", ignoreCase = true) || !d.isExternal
+    /**
+     * The handheld's own controls: a controller named like a built-in one, or anything not plugged in or paired.
+     * The names are needed because these handhelds' firmware flags their own controller as external.
+     */
+    fun isBuiltIn(d: InputDevice): Boolean = isBuiltInName(d.name) || !d.isExternal
+
+    /** The Odin Controller (AYN) and the AYANEO Controller (Pocket DS) are the handheld's own, whatever Android flags. */
+    internal fun isBuiltInName(name: String?): Boolean {
+        val given = name.orEmpty()
+        return BUILT_IN_NAMES.any { given.contains(it, ignoreCase = true) }
+    }
 
     /** A controller connected over Bluetooth or USB. */
     fun isExternal(d: InputDevice?): Boolean = isPad(d) && !isBuiltIn(d!!)

@@ -207,7 +207,7 @@ object PadLink {
         val target = builtIn() ?: return null
         val nodes = InputNodes.parse(command("dumpsys", "input") ?: return null)
         val from = nodes.firstOrNull { it.descriptor == want.pad } ?: return null.also { Log.w(TAG, "No input node for the pad") }
-        val to = nodes.firstOrNull { it.descriptor == target.descriptor } ?: return null.also { Log.w(TAG, "No input node for ${target.name}") }
+        val to = InputNodes.find(nodes, target.descriptor, target.name) ?: return null.also { Log.w(TAG, "No input node for ${target.name}") }
         // The helper runs as root on these: only /dev/input/eventN (a pad's name, which it chooses itself, never goes there).
         if (!PadArgs.node(from.path) || !PadArgs.node(to.path)) return null.also { Log.w(TAG, "Unexpected input node path") }
         val nintendo = want.pad in ControllerStore.nintendo
