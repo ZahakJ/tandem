@@ -344,11 +344,13 @@ What the bottom screen shows while you play is yours to build. **Settings › Tw
 ![In game on the top screen: five tabs, Setups, Pieces, Looks, Motion and My things; the setup Race night drawn large with a picture, the play time, a clock and the game; and other setups beside it.](../../site/assets/screenshots/guide/ingame-setups.webp "In game: your setups")
 
 - **Setups**: whole bottom screens, ready to use. <kbd>A</kbd> puts one on.
-- **Pieces**: move, resize and add what is on the page: a clock, your notes, trophies, the frame rate, or a piece you
+- **Pieces**: move, resize and add what is on the page: a clock, your notes, achievements, the frame rate, or a piece you
   make yourself.
 - **Looks**: colors, edges, letters and the background.
 - **Motion**: how pages come and go, with moves you can make yourself.
 - **My things**: what you made or got from others.
+- **The Game page** and **the Monitor** are made of pieces too: put **Game page and Monitor** on in Setups, then change what you like.
+- **Back to the original**, in <kbd>Y</kbd> on a page or a piece you changed, brings back how it came.
 
 You see every change at once. It stays when you press <kbd>X</kbd>, **Save**.
 
@@ -431,6 +433,22 @@ format is in [the theme format](../THEMES.md#shared-looks-tandem).
 
 </details>
 
+## Fonts
+
+**Make it yours › Font** shows every font in its own letters, and both screens change as you move through them.
+
+| Font | Its letters |
+|---|---|
+| **Tandem** | Tandem's own, clear and round |
+| **Bubble** | Chunky and soft |
+| **Storybook** | A warm book face |
+| **Racer** | Square and fast |
+| **Pixel** | Built from small squares |
+| **Easy reading** | Plain letters, wide apart |
+| **Clean**, **Book**, **Terminal**, **Narrow**, **Handwritten** | The ones your device brings |
+
+Letters a font doesn't have, such as Arabic or Japanese, come from Android.
+
 ## Wallpapers
 
 Each screen can have a wallpaper of your own: a picture, a GIF or a video. In **Settings › Make it yours › Wallpaper & screens**, open **Top screen** or **Bottom screen** and choose **Your own picture or video…**. Tandem's browser shows what it can play (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP), copies the one you pick into `ROMs/tandem/wallpapers/` and puts it on that screen. **Files app** and **Photos** in the browser reach files elsewhere.
@@ -451,11 +469,10 @@ Videos and GIFs play silent and looping. They hold still under a menu, in Settin
   - **Cloud** (what a new Tandem starts with): soft pads that swell into each other, a deep bass and a glassy note now and then, in D, a chord every eight seconds and no beat at all.
   - **Lamp**: a soft electric piano, a low chord left to ring and two notes that answer it, over a round bass, in A-flat at 63 BPM.
   - **Shore**: long glassy notes that grow and fade like breath, a low pad and a distant wave from one side, then the other, in E, in three at 66 BPM.
-  - **Lagoon**: a kalimba picking the chords on a slow, dreamy bossa figure, a plucked bass, a rim clicking a clave and a shaker, in E-flat at 96 BPM.
   - **Plaza**: soft marimba chords on a swinging two-bar "took took" figure, a plucked bass and brushes, in B-flat at 104 BPM.
   - **Terrace**: a fingerpicked nylon guitar letting each chord ring, a round bass, a shaker and a soft rim, in G at 100 BPM.
 
-  Cloud, Lamp and Shore are calm and airy: slow, wide chords in a long hall, with hardly a rhythm and no tune. Lagoon, Plaza and Terrace are rhythm beds, like a console menu's idle music: the same small rhythm every bar on a few slowly changing chords, with no tune, no ornaments and no fills. All six loop without a seam. A Tandem set up before Cloud keeps playing Plaza until you pick another. The one you pick plays everywhere: on the home screen, in Settings and under the screensaver (quieter there). **Passby**, a short jingle, cuts in for good news (new games found, a new trophy or achievement) at most once a minute, whichever you pick.
+  Cloud, Lamp and Shore are calm and airy: slow, wide chords in a long hall, with hardly a rhythm and no tune. Plaza and Terrace are rhythm beds, like a console menu's idle music: the same small rhythm every bar on a few slowly changing chords, with no tune, no ornaments and no fills. All five loop without a seam. A Tandem set up before Cloud keeps playing Plaza until you pick another. The one you pick plays everywhere: on the home screen, in Settings and under the screensaver (quieter there). **Passby**, a short, soft tune, rings out for good news (new games found, a new achievement, somebody you bump into), at most once a minute. It plays over the soundtrack, in its key and with its sound; the music only steps back a little and goes on.
 
   **Music volume** and **Next song** sit below it. **Next song** moves on to the next groove for a while; picking a soundtrack again goes back to it. **Shuffle my music** mixes up your own. Music fades out when a game starts and back in when you return.
 

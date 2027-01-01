@@ -17,8 +17,8 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableLongStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.LaunchBoxDb
 import io.github.zahakj.tandem.data.LibretroHost

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="achievements_view_closest">Mais perto</string>
+    <string name="achievements_view_all">Todas</string>
+    <string name="achievements_view_missable">Dá para perder</string>
+    <string name="achievements_earned">Conquistada</string>
+    <string name="achievements_earned_on">Conquistada em %1$s</string>
+    <string name="achievements_next">Próxima</string>
+    <string name="achievements_have_it">%1$d%% têm</string>
+    <string name="achievements_have_it_under">Menos de 1%% têm</string>
+    <string name="achievements_players_have">%1$d%% dos jogadores têm</string>
+    <string name="achievements_players_under">Menos de 1%% dos jogadores têm</string>
+    <string name="achievements_under_one">Menos de 1%%</string>
+    <string name="achievements_more">Mais</string>
+    <string name="achievements_softcore">%1$d softcore</string>
+    <plurals name="achievements_points">
+        <item quantity="one">%1$d ponto</item>
+        <item quantity="many">%1$d pontos</item>
+        <item quantity="other">%1$d pontos</item>
+    </plurals>
+    <plurals name="achievements_left">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="many">Faltam %1$d</item>
+        <item quantity="other">Faltam %1$d</item>
+    </plurals>
+    <plurals name="achievements_all_earned">
+        <item quantity="one">%1$d de %1$d, completo</item>
+        <item quantity="many">Todas as %1$d conquistadas</item>
+        <item quantity="other">Todas as %1$d conquistadas</item>
+    </plurals>
+    <string name="achievements_none">Nenhuma conquista aqui.</string>
+    <string name="achievements_none_yet">Nenhuma conquistada ainda</string>
+    <string name="achievements_none_missable">Nada dá para perder aqui.</string>
+    <string name="achievements_none_locked">Todas conquistadas.</string>
+    <string name="achievements_days">Dias</string>
+    <string name="achievements_secret">Conquista secreta</string>
+    <string name="achievements_secret_how">O jogo esconde até você conquistar.</string>
+    <string name="achievements_secrets">Secretas</string>
+    <string name="achievements_secrets_shown">Visíveis</string>
+    <string name="achievements_secrets_hidden">Ocultas</string>
+    <string name="achievements_sign_in">Entre na sua conta para ver suas conquistas.</string>
+    <string name="achievements_only_reads">O Tandem só lê o que você conquistou.</string>
+    <string name="achievements_looking">Procurando conquistas…</string>
+    <string name="achievements_empty_how">Os jogos com conquistas aparecem aqui quando você joga.</string>
+    <string name="achievements_new">Conquista: %1$s</string>
+    <plurals name="achievements_new_many">
+        <item quantity="one">%1$d conquista em %2$s</item>
+        <item quantity="many">%1$d conquistas em %2$s</item>
+        <item quantity="other">%1$d conquistas em %2$s</item>
+    </plurals>
+    <string name="achievements_sort">Ordenar por</string>
+    <string name="achievements_by_played">Último jogado</string>
+    <string name="achievements_by_earned">Mais conquistas</string>
+    <string name="achievements_by_nearest">Mais perto do fim</string>
+    <string name="achievements_by_latest">Últimas conquistas</string>
+    <string name="achievements_order_likeliest">Mais fáceis primeiro</string>
+    <string name="achievements_from">Origem</string>
+    <string name="achievements_from_everywhere">Tudo</string>
+    <string name="achievements_points_title">Pontos</string>
+    <string name="achievements_finished_games">Jogos zerados</string>
+</resources>

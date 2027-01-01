@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -28,6 +32,7 @@ import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.TimeToBeat
 import io.github.zahakj.tandem.data.WeekSlot
 import io.github.zahakj.tandem.data.WeekStore
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,6 +62,8 @@ class WeekBoardShot {
         "Lantern", "Hollow", "Silver", "Wild", "Paper",
     )
     private val nouns = listOf("Quest", "Saga", "Knights", "Racer", "Tactics", "Legends", "Odyssey", "Drift", "Kingdom", "Runner", "Chronicle", "Heroes")
+    private val longWords = listOf("Extraordinary", "Midnight", "Thunderstruck", "Kaleidoscopic", "Tiny")
+    private val longNouns = listOf("Battlegrounds", "Harbour", "Misadventures", "Championship")
     private val genres = listOf("Role-Playing", "Action", "Platform", "Puzzle", "Racing", "Shooter", "Sports", "Strategy", "Fighting", "Adventure")
 
     private fun art(name: String, w: Int, h: Int, seed: Int): String {
@@ -81,7 +88,7 @@ class WeekBoardShot {
      * [perSystem] games on each of eight systems (300 by default): a quarter played, some finished lately,
      * HowLongToBeat and ratings for most, box art for all.
      */
-    private fun library(perSystem: Int = 38) {
+    private fun library(perSystem: Int = 38, long: Boolean = false) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         Store.init(ctx)
         WeekStore.init(ctx)
@@ -94,7 +101,7 @@ class WeekBoardShot {
         val metas = HashMap<String, (GameMeta) -> GameMeta>()
         val libs = platforms.map { pf ->
             val games = (1..perSystem).map { i ->
-                val title = "${words[r.nextInt(words.size)]} ${nouns[r.nextInt(nouns.size)]}" + (if (r.nextInt(3) == 0) " ${r.nextInt(2, 5)}" else "")
+                val title = "${(if (long) longWords else words).let { it[r.nextInt(it.size)] }} ${(if (long) longNouns else nouns).let { it[r.nextInt(it.size)] }}" + (if (r.nextInt(3) == 0) " ${r.nextInt(2, 5)}" else "")
                 val g = Game(pf, File("/sdcard/ROMs/${pf.id}/${pf.id}-$i.bin"), title, null)
                 val played = r.nextInt(4) == 0
                 val beaten = played && r.nextInt(3) == 0
@@ -126,13 +133,13 @@ class WeekBoardShot {
         Libraries.all = libs
     }
 
-    private fun content(popup: Boolean) {
+    private fun content(popup: Boolean, density: Float = 369f / 160f, font: Float = 1f) {
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+            androidx.compose.runtime.key(opened.intValue) { CompositionLocalProvider(LocalDensity provides Density(density, font)) {
                 TandemTheme {
                     if (popup) {
                         Box(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
-                            FolderSheet(androidx.compose.ui.res.stringResource(io.github.zahakj.tandem.R.string.week_title), weekOfText(), Palette.Lavender, onBack = {}) {
+                            FolderSheet(io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.week_title), weekOfText(), Palette.Lavender, onBack = {}) {
                                 WeekBoardScreen(route, popup = true)
                             }
                         }
@@ -140,9 +147,12 @@ class WeekBoardShot {
                         Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { WeekBoardScreen(route, popup = false) }
                     }
                 }
-            }
+            } }
         }
     }
+
+    /** One more: the board is opened anew. */
+    private val opened = androidx.compose.runtime.mutableIntStateOf(0)
 
     private fun settle(ms: Long = 2500) {
         // Coil decodes the art on its own threads: let them finish between frames.
@@ -180,6 +190,60 @@ class WeekBoardShot {
         save(grab(), name)
         File(dir, "$name.txt").writeText(ThisWeek.board().rows.joinToString("\n") { r -> "${r.slot} ${r.subject.orEmpty()}: ${r.picks.size}" })
     }
+
+    /** The words broken in the middle or cut to dots: never a chip's, a name's or a reason's. */
+    private fun broken(): List<String> = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.mapNotNull { n ->
+        val l = ArrayList<TextLayoutResult>().also { n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.firstOrNull() ?: return@mapNotNull null
+        val t = l.layoutInput.text.text.replace('\u00A0', ' ')
+        fun inWord(i: Int) = i in t.indices && t[i].isLetter()
+        val split = (0 until l.lineCount - 1).map { l.getLineEnd(it) }.firstOrNull { e -> inWord(e - 1) && inWord(e) }
+        val names = ThisWeek.games().associate { it.key to it.title }
+        val whole = ThisWeek.board().rows.flatMap { r -> r.picks.flatMap { listOf(WeekText.chip(it), WeekText.why(it), names[it.key]) } }
+        if (split != null) "${t.substring(0, split)}|${t.substring(split)}" else if (t in whole && (0 until l.lineCount).any { l.isLineEllipsized(it) }) "$t: dots" else null
+    }
+
+    private fun narrow(tag: String, name: String, popup: Boolean, density: Float, font: Float = 1f, alone: Boolean = false) {
+        library(long = true)
+        Lang.choose(tag)
+        val had = ScreenRoles.hasBottom
+        ScreenRoles.hasBottom = !alone
+        try {
+            highlight()
+            rule.mainClock.autoAdvance = false
+            content(popup, density, font)
+            settle()
+            save(grab(), name)
+            val wrong = LinkedHashSet(broken())
+            // Opened anew at every row, on its middle card: that card is there, and a whole one stands at the start.
+            for (r in ThisWeek.board().rows) {
+                val p = r.picks[r.picks.size / 2]
+                val title = ThisWeek.games().first { it.key == p.key }.title
+                rule.runOnUiThread {
+                    for (o in ThisWeek.board().rows) ScrollMemory.put("$route:${o.slot.id}", 0, 0)
+                    ScrollMemory.put(route, 0, 0)
+                    FocusMemory.remember(route, "w:${p.key}")
+                    opened.intValue++
+                }
+                settle(1500)
+                wrong += broken()
+                if (rule.onAllNodes(SemanticsMatcher("shows $title") { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.any { it.text.replace('\u00A0', ' ') == title } == true && !n.boundsInRoot.isEmpty }, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) wrong += "${r.slot}: $title is not there"
+                save(grab(), "$name-${r.slot.id}")
+            }
+            assertEquals("$name: broken words", emptySet<String>(), wrong)
+        } finally { ScreenRoles.hasBottom = had }
+    }
+
+    /** Swapped, the board is on the lower, narrower screen (1240 by 1080): no name breaks inside a word, no chip is dots. */
+    @Config(qualifiers = "w1240dp-h1080dp-land-mdpi")
+    @Test fun lowerScreen() = narrow("en", "week-lower-en", true, 369f / 160f)
+    @Config(qualifiers = "w1240dp-h1080dp-land-mdpi")
+    @Test fun lowerScreenFrench() = narrow("fr", "week-lower-fr", true, 369f / 160f, 1.3f)
+    @Config(qualifiers = "w640dp-h480dp-land-mdpi")
+    @Test fun oneSmallScreen() = narrow("es", "week-one-es", false, 1f, alone = true)
+    /** One wide screen, where the hints under the board take of its height: the cards are at their lowest. */
+    @Config(qualifiers = "w1920dp-h970dp-land-mdpi")
+    @Test fun lowCards() = narrow("en", "week-low-en", true, 369f / 160f, alone = true)
+    @Test fun upperScreenLong() = narrow("pt-BR", "week-upper-pt", true, 369f / 160f)
 
     @Test fun pageEnglish() = board("en", false, "week-page-en")
     @Test fun popupEnglish() = board("en", true, "week-popup-en")

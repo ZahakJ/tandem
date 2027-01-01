@@ -16,7 +16,7 @@ Armazenamento não mede apps nem dados de emuladores; os dois avisam.
 
 ## Memória
 
-![O Sistema na aba Memória: um anel dizendo 23% em uso e 12 GB livres de 16 GB, um gráfico do último minuto, usada, cache e swap, e Fechar 2 apps em segundo plano; à direita os apps abertos, do maior para o menor: o próprio Android, o Tandem (Em primeiro plano), a IU do sistema, o Armazenamento de mídia e os serviços do Google Play.](../../../../site/assets/screenshots/guide/system-memory.webp "Memória")
+![Sistema na aba Memória: um anel com 60% em uso e 4,9 GB livres de 12 GB, um gráfico do último minuto, a memória usada, o cache e o swap; à direita o que está aberto: Coral Quest em segundo plano, Tandem na frente, o próprio Android e dois apps.](../../../../site/assets/screenshots/guide/system-memory.webp "Memória")
 
 - **Memória livre** é o que os apps podem usar agora (o número "disponível" do próprio Android, incluindo o cache que
   ele pode devolver). O gráfico mostra o último minuto. Atualiza cerca de uma vez por segundo enquanto você usa o
@@ -33,7 +33,7 @@ Armazenamento não mede apps nem dados de emuladores; os dois avisam.
 
 ## Armazenamento
 
-![O Sistema na aba Armazenamento: 238 GB livres com uma barra colorida e a lista do que ocupa o espaço (Jogos, Jogos de PC, Arte e vídeos, Dados de emuladores, Tandem); à direita os Locais: Armazenamento interno, ROMs, Maiores arquivos, Caches de emuladores e Caches de shaders antigos, cada um com o tamanho.](../../../../site/assets/screenshots/guide/system-storage.webp "Armazenamento")
+![O Sistema na aba Armazenamento: 113 GB livres com uma barra colorida e a lista do que ocupa o espaço (Jogos, Jogos de PC, Arte e vídeos, Dados de emuladores, Tandem); à direita os Locais: Armazenamento interno, ROMs, Maiores arquivos, Caches de emuladores e Caches de shaders antigos, cada um com o tamanho.](../../../../site/assets/screenshots/guide/system-storage.webp "Armazenamento")
 
 - **Espaço livre** e uma barra do que ocupa o resto: **Jogos** (as pastas de jogos, por sistema), **Jogos de PC**,
   **Arte e vídeos** (o que o Tandem baixou), **Dados de emuladores**, **Tandem**, **Apps** e **Outros**. <kbd>A</kbd> em

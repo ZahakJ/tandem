@@ -88,7 +88,7 @@ class SaverRuleTest {
 
     @Test fun theSkyHasNoSeamsAndTheSunOnlyByDay() {
         val day = (0 until 24 * 60).map { SkyAt.at(it / 60f) } + SkyAt.at(23.999f) + SkyAt.at(0f)
-        for ((a, b) in day.zipWithNext()) for ((x, y) in listOf(a.top to b.top, a.middle to b.middle, a.low to b.low)) {
+        for ((a, b) in day.zipWithNext()) for ((x, y) in a.colors zip b.colors) {
             assertTrue(abs(x.red - y.red) < 0.02f && abs(x.green - y.green) < 0.02f && abs(x.blue - y.blue) < 0.02f)
         }
         assertTrue(SkyAt.at(13f).sun > 0f && SkyAt.at(13f).moon < 0f && SkyAt.at(13f).night == 0f)

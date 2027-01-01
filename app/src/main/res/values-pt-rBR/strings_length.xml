@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="length_name">Duração</string>
+    <string name="length_left">Tempo restante</string>
+    <string name="length_evening">Uma noite</string>
+    <string name="length_weekend">Um fim de semana</string>
+    <string name="length_weeks">Algumas semanas</string>
+    <string name="length_long">Longo</string>
+    <string name="length_unknown">Desconhecida</string>
+    <string name="length_unknown_detail">Ainda sem duração</string>
+    <string name="length_sort">Duração</string>
+    <string name="length_sort_progress">Progresso</string>
+    <string name="length_none">Nenhum jogo tem duração ainda</string>
+    <string name="length_from">As durações vêm de %1$s.</string>
+    <string name="length_get">Buscar as durações</string>
+    <string name="length_getting">Buscando as durações: %1$d de %2$d</string>
+    <string name="length_getting_run">Buscando as durações…</string>
+    <string name="length_wait">Pode demorar se você tiver muitos jogos.</string>
+    <string name="length_by">Durações: %1$s</string>
+    <string name="length_help">Quanto tempo se costuma levar para zerar um jogo.</string>
+    <string name="length_left_help">Quanto falta de um jogo já começado.</string>
+    <plurals name="length_up_to">
+        <item quantity="one">Até %1$d hora</item>
+        <item quantity="many">Até %1$d horas</item>
+        <item quantity="other">Até %1$d horas</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="one">Mais de %1$d hora</item>
+        <item quantity="many">Mais de %1$d horas</item>
+        <item quantity="other">Mais de %1$d horas</item>
+    </plurals>
+</resources>

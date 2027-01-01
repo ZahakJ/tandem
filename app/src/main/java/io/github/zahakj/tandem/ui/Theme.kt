@@ -12,10 +12,10 @@ import androidx.compose.animation.core.tween
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
+import io.github.zahakj.tandem.data.derivedStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -156,6 +156,8 @@ data class ThemeSpec(
     val animation: AnimationStyle = AnimationStyle.Bouncy,
     val backdrop: BackdropStyle = BackdropStyle.Blobs,
     val overlay: ScreenOverlay = ScreenOverlay.None,
+    /** The type it is set in, one of [io.github.zahakj.tandem.data.Ids.font]; null for Tandem's own. */
+    val font: String? = null,
     /** Picture or video wallpapers that come with a theme pack (absolute files). */
     val wallpaperTop: File? = null,
     val wallpaperBottom: File? = null,
@@ -512,16 +514,62 @@ fun Color.toHex(): String = "#%06X".format(0xFFFFFF and (
     ((red * 255).toInt() shl 16) or ((green * 255).toInt() shl 8) or (blue * 255).toInt()))
 
 /** Animation specs that follow the theme's [AnimationStyle]. */
+/**
+ * [spec] from [AHEAD] on: an animation draws the value it starts from once more in its first frame, so a press showed
+ * nothing until the frame after. This one has already set off in it, with the speed that goes with it.
+ */
+internal data class Ahead<T>(val spec: FiniteAnimationSpec<T>) : FiniteAnimationSpec<T> {
+    override fun <V : androidx.compose.animation.core.AnimationVector> vectorize(converter: androidx.compose.animation.core.TwoWayConverter<T, V>): androidx.compose.animation.core.VectorizedFiniteAnimationSpec<V> {
+        val s = spec.vectorize(converter)
+        return object : androidx.compose.animation.core.VectorizedFiniteAnimationSpec<V> {
+            override fun getValueFromNanos(playTimeNanos: Long, initialValue: V, targetValue: V, initialVelocity: V): V =
+                s.getValueFromNanos(playTimeNanos + AHEAD, initialValue, targetValue, initialVelocity)
+            override fun getVelocityFromNanos(playTimeNanos: Long, initialValue: V, targetValue: V, initialVelocity: V): V =
+                s.getVelocityFromNanos(playTimeNanos + AHEAD, initialValue, targetValue, initialVelocity)
+            override fun getDurationNanos(initialValue: V, targetValue: V, initialVelocity: V): Long =
+                (s.getDurationNanos(initialValue, targetValue, initialVelocity) - AHEAD).coerceAtLeast(0L)
+            override fun getEndVelocity(initialValue: V, targetValue: V, initialVelocity: V): V = s.getEndVelocity(initialValue, targetValue, initialVelocity)
+        }
+    }
+
+    companion object { const val AHEAD = 20_000_000L }
+}
+
 object Motion {
     val style: AnimationStyle get() = Themes.live.animation
 
-    /** Focus grow/shrink. */
-    fun <T> focus(): FiniteAnimationSpec<T> = when (style) {
-        AnimationStyle.Bouncy -> spring(0.6f, 800f)
-        AnimationStyle.Smooth -> spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)
-        AnimationStyle.Minimal -> tween(110)
+    /**
+     * One step of the highlight: the ring's way, the tile growing under it and the one it left shrinking all go by this, so
+     * they arrive together. Quick, a hair past its place (3%) and still within a quarter of a second; a step along
+     * already in its first frame ([Ahead]).
+     */
+    fun <T> focus(): FiniteAnimationSpec<T> = focus(style)
+
+    internal fun <T> focus(style: AnimationStyle): FiniteAnimationSpec<T> = when (style) {
+        AnimationStyle.Bouncy -> Ahead(spring(0.75f, 900f))
+        AnimationStyle.Smooth -> Ahead(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
+        AnimationStyle.Minimal -> Ahead(tween(110))
         AnimationStyle.Off -> snap()
     }
+
+    /**
+     * What comes up with the highlight and must not swing past its end (a ring's or a shadow's strength, a case opening):
+     * there with [focus], already begun in its first frame.
+     */
+    fun <T> lift(): FiniteAnimationSpec<T> = if (style == AnimationStyle.Bouncy) Ahead(spring(Spring.DampingRatioNoBouncy, 900f)) else focus()
+
+    /**
+     * What is pressed gives way under the thumb ([down]): at once and with no swing, so that even a short tap is seen, and
+     * springs back as it is let go.
+     */
+    fun <T> press(down: Boolean): FiniteAnimationSpec<T> = when {
+        style != AnimationStyle.Bouncy -> focus()
+        down -> Ahead(spring(Spring.DampingRatioNoBouncy, 1400f))
+        else -> Ahead(spring(0.6f, 900f))
+    }
+
+    /** [focus] for what moves by itself to where the highlight is: there at once with less motion. */
+    fun <T> glide(): FiniteAnimationSpec<T> = if (still) snap() else focus()
 
     /** [spec] for a highlight coming ([on]) or going: at once where a popup has only just come or gone. */
     fun <T> lit(on: Boolean, spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (on && Layers.handedBack) snap() else spec
@@ -573,8 +621,8 @@ object Motion {
         else -> 130
     }
 
-    /** Nothing moves (Off, or Reduce motion): changes are a plain fade, or none. */
-    val still: Boolean get() = style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
+    /** Nothing moves (Off, Reduce motion, or Android's own Remove animations): changes are a plain fade, or none. */
+    val still: Boolean get() = style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion || !android.animation.ValueAnimator.areAnimatorsEnabled()
 
     /**
      * For what answers a press: a curve that has already begun in its first frame. An ordinary one draws its start value

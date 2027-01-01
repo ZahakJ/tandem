@@ -3,7 +3,7 @@ package io.github.zahakj.tandem.ui
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.github.zahakj.tandem.Emulators
@@ -83,25 +83,10 @@ object CocoonSetup {
 
     fun init(ctx: Context) { canUndo = undoFile(ctx).isFile }
 
-    /** Once: Tandem's own tiles an import left on the grid beside the bar go ([BarTiles.withoutTwins]). */
-    fun dropTwins(ctx: Context) {
-        // With the bar off the tiles are where these things are.
-        if (IconGridStore.config.own >= 1 || !Store.allSettings.look.systemBar) return
-        val record = readUndo(ctx)
-        val was = IconGridStore.config
-        val now = io.github.zahakj.tandem.data.BarTiles.withoutTwins(was, record?.imported?.added.orEmpty(), taken())
-        IconGridStore.update { now }
-        // An arrangement not touched since the import still counts as the import's own.
-        if (record != null && record.imported == was) writeUndo(ctx, record.copy(imported = now))
-    }
-
-    /**
-     * Tandem's own tiles that stand in the bar, the dock or only in Start instead of on the grid. A button put away in
-     * Bar icons isn't in the bar: its tile is the one place it has on the home, and stays.
-     */
-    private fun taken(): Set<String> {
-        val away = Store.allSettings.look.barHidden.toSet()
-        return BuiltInApps.all.filter { SystemBar.takesTile(it.id) && (it.id !in away || BarPicker.docked(it.id)) }.map { it.key }.toSet()
+    /** [OwnApps.tidy] went over the home: one not touched since the import still counts as the import's own. */
+    internal fun tidied(ctx: Context, was: IconGridConfig, now: IconGridConfig) {
+        val record = readUndo(ctx) ?: return
+        if (record.imported == was) writeUndo(ctx, record.copy(imported = now))
     }
 
     /** The newest complete Cocoon backup, or null. */
@@ -340,21 +325,25 @@ object CocoonSetup {
     private fun apply(ctx: Context, plan: Plan) {
         val defaults = GridCatalog(ctx, Libraries.all.orEmpty()).defaults
         val inFolders = plan.folders.flatMap { it.items }.toSet()
-        // Tandem's own tiles only where the bar hasn't got them.
-        val taken = taken()
-        val home = plan.order.filter { it !in taken }
+        // Tandem's own apps go on the grid only where the home is their place: the rest stand in the bar,
+        // the dock or Start. One taken off the bar comes as the tile the backup's home has.
+        val own = OwnApps.state(ctx)
+        // Without a bar all the backup has on its home stay.
+        val home = plan.order.filter { !it.startsWith("tandem:") || !own.barOn || it in defaults || io.github.zahakj.tandem.data.OwnPlaces.takenOff(own, it.removePrefix("tandem:")) }
         val left = defaults.filter { it !in home && it !in inFolders }
         // One taken off the grid by hand before stays off.
         val off = IconGridStore.config.hidden.toSet()
         fun stays(key: String) = key.startsWith("s:") && key !in off
+        // Tandem's own apps the player has on the grid stay on it: the backup can't know them.
+        val mine = IconGridStore.config.added.filter { io.github.zahakj.tandem.data.OwnPlaces.idOf(it) != null && it !in home && it !in inFolders }
         val grid = if (home.isEmpty()) IconGridStore.config else IconGridConfig(
             // A system with games is never lost to an import: one the backup's home lacks goes after the rest.
-            order = home + left.filter(::stays),
+            order = home + left.filter(::stays) + mine,
             // Of everything else only what the backup's home shows goes on the grid (Y › Add to home brings the rest back).
-            hidden = left.filterNot(::stays),
-            added = (home + inFolders).filter { it !in defaults && !it.startsWith("folder:") }.distinct(),
+            hidden = left.filterNot { stays(it) || it.startsWith("tandem:") && Store.allSettings.look.systemBar },
+            added = (home + inFolders + mine).filter { it !in defaults && !it.startsWith("folder:") }.distinct(),
             folders = plan.folders,
-            own = if (taken.isEmpty()) 0 else 1,
+            own = io.github.zahakj.tandem.data.OwnPlaces.VERSION,
         )
         // Keep what was there before the first import, however often this runs.
         val old = readUndo(ctx)
@@ -414,6 +403,9 @@ object CocoonSetup {
 
     private fun readUndo(ctx: Context): CocoonUndo? =
         runCatching { json.decodeFromString<CocoonUndo>(undoFile(ctx).readText()) }.getOrNull()
+
+    /** The tiles the last import put on the home, by its own record: not put there by hand, which those there before it were. */
+    internal fun imported(ctx: Context): Set<String> = readUndo(ctx)?.let { u -> u.imported?.added.orEmpty().toSet() - u.grid.added.toSet() }.orEmpty()
 
     private fun writeUndo(ctx: Context, u: CocoonUndo) {
         runCatching { undoFile(ctx).writeText(json.encodeToString(u)) }

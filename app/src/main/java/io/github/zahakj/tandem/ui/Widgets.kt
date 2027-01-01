@@ -365,6 +365,7 @@ object Widgets {
     }
 
     fun setOption(id: String, key: String, value: String) = WidgetStore.updateWidget(id) { it.copy(options = it.options + (key to value)) }
+    fun dropOption(id: String, key: String) = WidgetStore.updateWidget(id) { it.copy(options = it.options - key) }
     fun setSize(id: String, size: WidgetSize) = WidgetStore.updateWidget(id) { it.copy(size = size) }
     fun setPlace(id: String, place: WidgetPlace) = WidgetStore.updateWidget(id) { it.copy(place = place) }
 }
@@ -501,6 +502,8 @@ fun WidgetCard(
     vertical: Boolean = false,
     // False: no card under it, the words straight on the wallpaper (the Greeting's clock).
     surface: Boolean = true,
+    // True: nothing behind it at rest at all, the focus card's own surface neither (a sticker).
+    bare: Boolean = false,
     onClick: (Int) -> Unit = {},
     content: @Composable BoxScope.(focused: Boolean, cursor: Int) -> Unit,
 ) {
@@ -515,6 +518,7 @@ fun WidgetCard(
         cursorCount = cursorCount,
         vertical = vertical,
         drawSurface = surface,
+        bare = bare,
         onFocus = {
             // The bottom screen never has controller focus; only the top screen tracks it (for Y).
             if (scope.area == WidgetArea.Top) {
@@ -536,6 +540,7 @@ fun FocusFrame(
     modifier: Modifier,
     accent: Color,
     drawSurface: Boolean = true,
+    bare: Boolean = false,
     cursorCount: Int = 0,
     vertical: Boolean = false,
     onFocus: () -> Unit,
@@ -568,6 +573,7 @@ fun FocusFrame(
                 true
             },
         glow = accent,
+        bare = bare,
         onFocus = onFocus,
         onLongPress = onLongPress,
         onClick = { onClick(cursor) },
@@ -692,7 +698,7 @@ fun BottomWidgets(fallback: @Composable () -> Unit) {
     }
     // Below the now-playing banner (it takes its own room off the top), never pushed down past the bottom edge.
     val topPad = 16.dp
-    BoxWithConstraints(Modifier.fillMaxSize().clearOfNowPlaying()) {
+    BoxWithConstraints(Modifier.fillMaxSize().clearOfNowPlaying(corners = true)) {
         val pad = 16.dp
         val gap = 12.dp
         val placed = Widgets.pack(list, WidgetArea.Bottom)

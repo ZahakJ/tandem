@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -194,11 +196,13 @@ class SaverShot {
     @Test fun settingChinese() = setting("zh-CN")
 
     /** Another run with far fewer games, or another size, while the covers drift: the old ways are gone with the old games. */
-    @Test fun coversFewer() {
+    @Test fun coversFewer() = fewer(Saver.Covers)
+    @Test fun lakeFewer() = fewer(Saver.Lake)
+    private fun fewer(saver: Saver) {
         HomeLayoutsShot().apply { library(); loader() }
         val some = SaverRun.pick().filter { it.cover != null }
         val many = List(40) { val g = some[it % some.size]; SaverGame("Game $it", g.line, g.cover, g.art, g.logo, g.color) }
-        var run by androidx.compose.runtime.mutableStateOf(SaverRun(Saver.Covers, many, head = 200_000L))
+        var run by androidx.compose.runtime.mutableStateOf(SaverRun(saver, many, head = 200_000L))
         var wide by androidx.compose.runtime.mutableIntStateOf(832)
         rule.mainClock.autoAdvance = false
         rule.setContent { TandemTheme { CompositionLocalProvider(LocalDensity provides Density(1f), LocalInScreensaver provides true) {
@@ -207,11 +211,25 @@ class SaverShot {
         fun settle() = repeat(8) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle(); Thread.sleep(60) }
         settle()
         for (n in intArrayOf(2, 40, 1, 0, 40)) {
-            rule.runOnUiThread { run = SaverRun(Saver.Covers, many.take(n), head = 200_000L) }
+            rule.runOnUiThread { run = SaverRun(saver, many.take(n), head = 200_000L) }
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); settle()
             rule.runOnUiThread { wide = if (wide == 832) 624 else 832 }
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); settle()
         }
+    }
+
+    /** The buttons of a page are gone from the lower screen while any screensaver runs, and back after it. */
+    @Test fun lakeWithoutButtons() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TandemTheme { KeyHints.Scope(KeyHints.OVERLAY, fallback = { androidx.compose.material3.Text("Choose") }) {}; KeysFoot() } }
+        fun rows(): Int { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); repeat(4) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
+            return rule.onAllNodes(androidx.compose.ui.test.hasTestTag("keys-foot"), useUnmergedTree = true).fetchSemanticsNodes().size }
+        org.junit.Assert.assertEquals("a page says its buttons", 1, rows())
+        try {
+            rule.runOnUiThread { io.github.zahakj.tandem.Screensaver.start(dark = true) }
+            org.junit.Assert.assertEquals("over the screensaver", 0, rows())
+        } finally { rule.runOnUiThread { io.github.zahakj.tandem.Screensaver.wake() } }
+        org.junit.Assert.assertEquals("back again", 1, rows())
     }
 
     @Test fun covers() = shoot("covers-top", Saver.Covers)
@@ -239,6 +257,32 @@ class SaverShot {
     @Test @Config(qualifiers = SMALL) fun wallSmall() = shoot("one-640-wall", Saver.Wall, alone = true, density = 1.5f)
     @Test fun lakeArabic() = shoot("lake-top-ar", Saver.Lake, hour = 13, tag = "ar")
     @Test fun coversArabic() = shoot("covers-top-ar", Saver.Covers, tag = "ar")
+    @Test fun lakeAloneDawn() = shoot("lake-one-dawn", Saver.Lake, alone = true, hour = 6)
+    @Test fun lakeAloneDay() = shoot("lake-one-day", Saver.Lake, alone = true, hour = 13)
+    @Test @Config(qualifiers = BOTTOM) fun lakeBottomDawn() = shoot("lake-bottom-dawn", Saver.Lake, bottom = true, hour = 6)
+    @Test @Config(qualifiers = FOUR) fun lakeFourNight() = shoot("one-43-lake-night", Saver.Lake, alone = true, density = 1.9f)
+
+    /** Lanterns with a dark cover, a white one, a busy one, a square one and none, lit and by day. */
+    @Test fun lakeLanterns() {
+        fun cover(h: Int, draw: (android.graphics.Canvas, android.graphics.Paint) -> Unit) = Bitmap.createBitmap(300, h, Bitmap.Config.ARGB_8888).also { draw(android.graphics.Canvas(it), android.graphics.Paint(1).apply { textAlign = android.graphics.Paint.Align.CENTER; isFakeBoldText = true }) }
+        val r = kotlin.random.Random(5)
+        // As wide as the cover: its first and last letters have to be there.
+        fun say(c: android.graphics.Canvas, p: android.graphics.Paint, t: String, y: Float, size: Float, color: Int) { p.color = color; p.textSize = size; p.textSize = size * 286f / p.measureText(t); c.drawText(t, 150f, y, p) }
+        val covers = listOf(
+            cover(420) { c, p -> c.drawColor(0xFF0B0C12.toInt()); p.color = 0xFF5A2230.toInt(); c.drawCircle(150f, 250f, 100f, p); p.color = 0xFF050508.toInt(); c.drawCircle(150f, 240f, 60f, p); say(c, p, "GLOOM", 80f, 66f, 0xFFC9CCD8.toInt()) },
+            cover(420) { c, p -> c.drawColor(0xFFFAFAFA.toInt()); p.color = 0xFFE23B4A.toInt(); c.drawCircle(150f, 240f, 78f, p); say(c, p, "PAPER", 90f, 66f, 0xFF222222.toInt()) },
+            cover(420) { c, p -> c.drawColor(0xFF1B3F8F.toInt()); repeat(160) { p.color = Color.hsv(r.nextFloat() * 360f, 0.8f, 0.9f).toArgb(); c.drawCircle(r.nextFloat() * 300, 90 + r.nextFloat() * 420, 8 + r.nextFloat() * 26, p) }; p.color = 0xFFFFD21E.toInt(); c.drawRect(0f, 20f, 300f, 104f, p); say(c, p, "PARTY", 86f, 66f, 0xFFD01030.toInt()) },
+            cover(300) { c, p -> c.drawColor(0xFF2AA7D8.toInt()); p.color = 0xFFFFF0A8.toInt(); c.drawCircle(150f, 170f, 70f, p); say(c, p, "LANTERN BAY", 60f, 60f, -1) },
+            cover(210) { c, p -> c.drawColor(0xFF7A3FA8.toInt()); p.color = 0xFFFFC94A.toInt(); c.drawCircle(150f, 140f, 50f, p); say(c, p, "TINY TACTICS", 60f, 60f, -1) },
+            cover(510) { c, p -> c.drawColor(0xFF1F6B4A.toInt()); p.color = 0xFFE9F5C8.toInt(); c.drawCircle(150f, 300f, 90f, p); say(c, p, "CORAL QUEST", 70f, 60f, -1) },
+            null,
+        )
+        val out = Bitmap.createBitmap(1810, 860, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(out)
+        c.drawColor(0xFF10183C.toInt()); c.drawRect(0f, 430f, 1810f, 860f, android.graphics.Paint().apply { color = 0xFF69A6DC.toInt() })
+        covers.forEachIndexed { i, b -> for ((k, lit) in listOf(1f, 0f).withIndex()) c.drawBitmap(LakeArt.lantern(210, b, lit), 20f + i * 255, 20f + k * 430, null) }
+        File(System.getProperty("tandem.shots") ?: "build/shots", "savers").apply { mkdirs() }.let { File(it, "lanterns.png").outputStream().use { o -> out.compress(Bitmap.CompressFormat.PNG, 100, o) } }
+    }
+
     @Test fun wall() = shoot("wall-top", Saver.Wall)
     @Test fun clock() = shoot("clock-top", Saver.Clock)
     @Test fun clockAlone() = shoot("clock-later", Saver.Clock, seconds = 105)

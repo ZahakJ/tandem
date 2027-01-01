@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import io.github.zahakj.tandem.Privacy
@@ -70,6 +71,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -350,12 +352,14 @@ private fun samplesOf(games: List<Game>): Map<MediaKind, String> {
 private fun ScrapeSetup() {
     val cfg = ScrapeConfig.settings
     val scope = ScrapeUi.scope
+    // How many games are known: counted again when there are more, not for each thing learnt of one.
+    val known by remember { derivedStateOf { Store.meta.size } }
     val libs = Libraries.all.orEmpty()
     val kinds = cfg.kinds
     val route = ScrapeRoute
     var picking by remember { mutableStateOf<ScrapePick?>(null) }
     // Counted with the run's own rule (Scraper.needsOf), so the numbers are what a run will really go after.
-    val preview by produceState<ScrapePreview?>(null, scope, Store.meta.size, cfg.kinds, cfg.metadata, cfg.details, cfg.active) {
+    val preview by produceState<ScrapePreview?>(null, scope, known, cfg.kinds, cfg.metadata, cfg.details, cfg.active) {
         value = withContext(Dispatchers.IO) {
             val games = Scraper.gamesIn(scope)
             val hidden = when (scope) {
@@ -370,7 +374,7 @@ private fun ScrapeSetup() {
         }
     }
     // A picture of each kind of artwork from your own games, the ones in scope first.
-    val samples by produceState<Map<MediaKind, String>>(emptyMap(), scope, Store.meta.size) {
+    val samples by produceState<Map<MediaKind, String>>(emptyMap(), scope, known) {
         value = withContext(Dispatchers.IO) {
             runCatching { samplesOf(Scraper.gamesIn(scope) + Libraries.games) }.getOrDefault(emptyMap())
         }
@@ -383,7 +387,7 @@ private fun ScrapeSetup() {
     val shaped = if (systemId != null) CoverShape.forSystem(systemId) != CoverShape.Box else cfg.coverShape != CoverShape.Box || shapes.values.any { it != CoverShape.Box }
     // Or where the covers have an order or a style of their own.
     val redoes = shaped || cfg.chosenOrders.containsKey(MediaKind.Box) || (cfg.coverStyle != CoverStyle.Any && stylesReady())
-    val toReshape by produceState<Int?>(null, scope, cfg.coverShape, shapes, cfg.coverStyle, cfg.chosenOrders, cfg.active, Store.meta.size, Scraper.run?.state) {
+    val toReshape by produceState<Int?>(null, scope, cfg.coverShape, shapes, cfg.coverStyle, cfg.chosenOrders, cfg.active, known, Scraper.run?.state) {
         value = null
         if (redoes) value = withContext(Dispatchers.IO) {
             val o = ScrapeOptions.reshape(cfg)
@@ -512,7 +516,7 @@ private fun ScrapeSetup() {
                     ) {
                         MetaType.entries.forEach { t ->
                             val on = t in cfg.details
-                            val needsHltb = t == MetaType.TimeToBeat && ScrapeSource.Hltb !in cfg.active
+                            val needsHltb = t == MetaType.TimeToBeat && cfg.active.none { t in it.details }
                             DetailChip(
                                 t.label, on, Palette.Sky, if (on && needsHltb) Tx.s(R.string.scrape_setup_needs_hltb) else null,
                                 Modifier.weight(1f).remembersFocus(route, "m:${t.name}", false),
@@ -819,7 +823,7 @@ private fun Stat(color: Color, text: String) {
 /** The headline for a run, on the scrape screen and the progress card. */
 private fun runTitle(run: ScrapeRun): String = Tx.s(
     when (run.state) {
-        RunState.Running -> if (run.prep != null || run.done == 0) R.string.scrape_run_getting_ready else R.string.scrape_run_finding
+        RunState.Running -> if (run.prep != null || run.done == 0) R.string.scrape_run_getting_ready else if (GameTimes.only(run)) R.string.length_getting_run else R.string.scrape_run_finding
         RunState.Paused -> if (run.held) R.string.scrape_run_paused else R.string.scrape_run_paused_play
         RunState.Done -> R.string.scrape_run_all_done
         RunState.Cancelled -> R.string.scrape_run_stopped
@@ -830,8 +834,7 @@ private fun runTitle(run: ScrapeRun): String = Tx.s(
 private fun runFooter(run: ScrapeRun): String? {
     if (run.finished) return null
     val eta = run.eta?.let { s ->
-        if (s < 60) Tx.s(R.string.scrape_run_eta_under_minute) else if (s < 120) Tx.s(R.string.scrape_run_eta_minute)
-        else Tx.p(R.plurals.scrape_run_eta_minutes, (s / 60).toInt())
+        etaWords(s)
     }
     return listOfNotNull(run.source.ifEmpty { null }, eta, run.bytes.takeIf { it > 0 }?.let(::formatBytes)).joinParts().ifEmpty { null }
 }
@@ -844,6 +847,13 @@ internal fun runSummary(run: ScrapeRun, size: Boolean = true): String = listOfNo
     run.failed.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_card_failed, it) },
     run.bytes.takeIf { it > 0 && size }?.let(::formatBytes),
 ).joinParts().replaceFirstChar { it.uppercase(Lang.locale) }.ifEmpty { Tx.s(R.string.scrape_run_nothing_new) }
+
+/** [s] seconds left of a run: "about 5 min left". */
+internal fun etaWords(s: Int): String = when {
+    s < 60 -> Tx.s(R.string.scrape_run_eta_under_minute)
+    s < 120 -> Tx.s(R.string.scrape_run_eta_minute)
+    else -> Tx.p(R.plurals.scrape_run_eta_minutes, s / 60)
+}
 
 /**
  * A progress bar. The fill animates in the draw phase only, so a moving bar never recomposes (or re-lays out)
@@ -945,7 +955,14 @@ fun ScrapeCard() {
     val shown = rememberLatest(run.takeIf { show })
     // Going away: the screen above takes its room back as the card starts sliding out.
     androidx.compose.runtime.SideEffect { if (!show) ScrapeCardState.height = 0 }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    // Over the row of buttons said for a page on the other screen (KeysFoot), which covered its counts, and in front of the
+    // dimmed foot under that row. Behind the screensaver, a setup somebody shares and In game as ever: those have this screen whole.
+    val keys = KeyHints.row != null && !io.github.zahakj.tandem.Screensaver.active && BottomSharing.looking == null && !InGameStudio.open
+    val under = with(androidx.compose.ui.platform.LocalDensity.current) { 20.dp.toPx() }
+    val lift by androidx.compose.animation.core.animateFloatAsState(
+        if (keys) (KeyHints.foot - under).coerceAtLeast(0f) else 0f, if (Motion.still) androidx.compose.animation.core.snap() else Motion.timed(180), label = "scrape-card",
+    )
+    Box(Modifier.fillMaxSize().zIndex(if (keys) 1f else 0f).graphicsLayer { translationY = -lift }, contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(show, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             shown?.let { ScrapeCardBody(it, Modifier.onSizeChanged { size -> if (show) ScrapeCardState.height = size.height }) }
         }
@@ -1003,7 +1020,7 @@ private fun ScrapeCardBody(run: ScrapeRun, modifier: Modifier = Modifier) {
             androidx.compose.foundation.layout.FlowRow(
                 Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Count(Palette.Mint, Tx.p(R.plurals.scrape_card_found, run.withArt))
+                if (!GameTimes.only(run)) Count(Palette.Mint, Tx.p(R.plurals.scrape_card_found, run.withArt))
                 if (run.options.types.isNotEmpty()) Count(Palette.Sky, Tx.p(R.plurals.scrape_card_details, run.withDetails))
                 Count(Palette.Peach, Tx.p(R.plurals.scrape_run_not_found, run.notFound))
                 if (run.failed > 0) Count(Palette.Butter, Tx.p(R.plurals.scrape_card_failed, run.failed))
@@ -1103,10 +1120,11 @@ fun scrapingSettings(): SettingSection {
         rows = listOfNotNull(
             SettingRow(
                 Tx.s(R.string.scrape_settings_scrape),
-                Scraper.run?.takeIf { !it.finished }?.let { "${it.done}/${it.total}" } ?: Tx.s(R.string.scrape_settings_scrape_value),
+                Tx.s(R.string.scrape_settings_scrape_value),
                 Palette.Butter, Glyph.Download,
                 Tx.s(R.string.scrape_settings_scrape_help),
                 opens = true, keywords = "scraper download artwork media metadata covers boxart", en = "Scrape library",
+                live = { Scraper.run?.takeIf { !it.finished }?.let { "${it.done}/${it.total}" } },
             ) { ScrapeUi.open() },
             SettingRow(
                 Tx.s(R.string.scrape_sources_set_up), Tx.s(R.string.scrape_settings_sources_value, s.active.size, ScrapeSource.entries.size), Palette.Butter, Glyph.Sources,

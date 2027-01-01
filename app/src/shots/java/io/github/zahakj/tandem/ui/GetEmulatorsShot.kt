@@ -175,6 +175,8 @@ class GetEmulatorsShot {
         "one" to { EmulatorsUi.open(ApplicationProvider.getApplicationContext(), Libraries.all!!.first { it.platform.id == "nds" }.platform) },
     ))
 
+    @Test fun thePageArabic() = show("page-big-ar", big, strong, many, lang = "ar", done = true, then = listOf("all" to { EmulatorsUi.open() }))
+
     /** A game that nothing plays, the page of its system, and what their buttons lead to. */
     private fun ways(name: String, s: Screen, on: Handheld, lang: String = "en") = show(name, s, on, listOf("nds", "snes"), lang = lang, done = true, words = mapOf("problem" to listOf(R.string.getemu_problem), "core" to listOf(R.string.play_problem_open_retroarch), "system" to listOf(R.string.library_system_emulators), "system-other" to listOf(R.string.menus_emu_other), "system-shape" to listOf(R.string.scrape_shape_title), "system-last" to listOf(R.string.library_system_add_folder), "old" to listOf(R.string.getemu_elsewhere), "lacks-all" to listOf(R.string.getemu_problem), "lacks" to listOf(R.string.getemu_pick_other)), then = listOf(
         "problem" to { LaunchFx.problem = io.github.zahakj.tandem.LaunchProblem.NoEmulator(Libraries.all!!.first().games.first(), Libraries.all!!.first().platform.allPlayers.first()) },

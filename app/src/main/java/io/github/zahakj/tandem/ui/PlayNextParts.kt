@@ -151,7 +151,7 @@ internal fun ToolGround(game: Game?, veil: Float = 0.45f) {
     val top = if (Themes.live.dark) veil else veil + 0.2f
     val foot = if (Themes.live.dark) (veil + 0.22f).coerceAtMost(1f) else 0.88f
     val strict = LocalScreenSlot.current == ScreenSlot.Bottom
-    val file = remember(game?.key, Store.meta, Libraries.all, strict) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, strict) ?: it.box(g) } } }
+    val file = remember(game?.key, game?.meta, Libraries.all, strict) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, strict) ?: it.box(g) } } }
     var shown by remember { mutableStateOf(file?.takeIf { Stills.cached(it, true) != null }) }
     LaunchedEffect(file) {
         // Passing over a game asks for nothing; the last art stays until the new one can be drawn whole.
@@ -753,7 +753,7 @@ private fun RowScope.Hints() {
     else if (r?.entry != null) ButtonHint("A", Tx.s(R.string.playnext_menu_note), Palette.Mint)
     if (r?.entry == null && r?.game != null) ButtonHint("X", Tx.s(R.string.playnext_hint_not_now), Palette.Sky)
     else if (r?.entry != null && PlayNextUi.layout == ToolPlans.LIST) ButtonHint("X", Tx.s(R.string.playnext_hint_off), Palette.Sky)
-    ButtonHint("Y", Tx.s(R.string.playnext_hint_more), Palette.Butter)
+    ButtonHint("Y", Tx.s(R.string.playnext_hint_more), Palette.Butter, glyph = Glyph.Menu)
     if (r?.game != null) ButtonHint("Select", Tx.s(R.string.controls_command_surprise), Palette.Lavender)
     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }

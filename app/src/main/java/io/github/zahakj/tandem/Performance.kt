@@ -10,7 +10,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.BackupFiles
 import io.github.zahakj.tandem.data.HomeStore

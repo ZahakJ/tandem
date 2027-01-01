@@ -117,12 +117,11 @@
     <string name="accounts_ra_loading">プロフィールを読みこみ中…</string>
     <string name="accounts_ra_member_since">%1$sからのメンバー</string>
     <string name="accounts_achievements_recent">この30日間に獲得</string>
-    <string name="accounts_achievements_failed">トロフィーを取得できませんでした</string>
-    <string name="accounts_achievements_loading">トロフィーを取得中…</string>
+    <string name="accounts_achievements_failed">実績を取得できませんでした</string>
+    <string name="accounts_achievements_loading">実績を取得中…</string>
     <string name="accounts_achievements_loading_text">少々お待ちください。</string>
     <string name="accounts_achievements_none">今月は新しい実績なし</string>
     <string name="accounts_steam_games">Steamのゲーム</string>
-    <string name="accounts_achievements_mastered">マスター ✨</string>
     <string name="accounts_steam_key">Steam APIキー</string>
     <string name="accounts_steam_key_set">設定済み</string>
     <string name="accounts_steam_key_not_set">未設定</string>
@@ -164,18 +163,9 @@
     <string name="accounts_steam_bad_key">SteamがAPIキーを受け付けませんでした。設定 › ライブラリとアート › アカウント で確認してください</string>
     <string name="accounts_steam_private">Steamによると、ゲームの詳細が非公開になっています。Steamで：プロフィール › プロフィールを編集 › プライバシー設定 › ゲームの詳細 › 公開</string>
     <string name="accounts_steam_all_done">コンプリート ✨</string>
-    <string name="accounts_steam_asking_again">Steamにもう一度問い合わせ中…</string>
-    <string name="accounts_steam_unreachable">Steamにつながりませんでした</string>
-    <string name="accounts_steam_up_to_date">最新：%2$d個中%1$d個を解除</string>
-    <string name="accounts_steam_none_listed">Steamにはこのゲームの実績がありません</string>
-    <string name="accounts_steam_unlocked_looked">%2$d個中%1$d個を解除 · 最終確認 %3$s</string>
     <string name="accounts_steam_fetching">実績を取得中…</string>
     <string name="accounts_steam_nothing">ここには解除するものがありません</string>
-    <string name="accounts_steam_nothing_text">Steamにはこのゲームの実績がありません。</string>
-    <string name="accounts_steam_details">説明</string>
     <string name="accounts_steam_look_again">もう一度調べる</string>
-    <string name="accounts_steam_hidden">解除するまでヒミツ</string>
-    <string name="accounts_steam_players_have_it">プレイヤーの%1$sが獲得</string>
     <string name="accounts_steam_of_players">プレイヤーの%1$s</string>
     <string name="accounts_steam_unlocked">解除済み</string>
     <string name="accounts_steam_unlocked_on">解除済み · %1$s</string>
@@ -199,7 +189,6 @@
     </plurals>
     <string name="accounts_ra_list_all">すべて</string>
     <string name="accounts_ra_list_locked">未解除</string>
-    <string name="accounts_ra_list_unlocked">解除済み</string>
     <string name="accounts_ra_list_missable">取り逃し注意</string>
     <string name="accounts_ra_list_filter">絞り込み</string>
     <string name="accounts_ra_list_sort_default">本来の順</string>
@@ -208,16 +197,11 @@
     <string name="accounts_ra_list_hints">ヒント</string>
     <string name="accounts_ra_list_asking">RetroAchievementsに問い合わせ中…</string>
     <string name="accounts_ra_list_failed">RetroAchievementsにつながりませんでした</string>
-    <string name="accounts_ra_list_failed_text">前に保存したものもありません。Xでもう一度。</string>
+    <string name="accounts_ra_list_failed_text">前に保存したものもありません。</string>
     <string name="accounts_ra_list_private">プライベートモード中はオフライン。保存済みの内容を表示しています</string>
     <string name="accounts_ra_list_none_text">RetroAchievementsにはこのゲームの実績がありません。</string>
-    <string name="accounts_ra_list_empty">ここには何もありません</string>
-    <string name="accounts_ra_list_empty_text">この絞り込みに合う実績はありません。L1とR1でほかを選べます。</string>
     <string name="accounts_ra_list_hardcore_on">ハードコア · %1$s</string>
     <string name="accounts_ra_list_hardcore_unlocked">ハードコアで解除</string>
-    <plurals name="accounts_ra_list_points">
-        <item quantity="other">%1$d / %2$dポイント</item>
-    </plurals>
     <plurals name="accounts_ra_list_hardcore">
         <item quantity="other">ハードコア%1$d</item>
     </plurals>

@@ -11,7 +11,7 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
@@ -28,6 +28,8 @@ import java.lang.ref.WeakReference
 
 /** How long a middle-button press takes to settle (the panel's window in or out, the controller moved) before the next. */
 private const val PRESS_SETTLE_MS = 500L
+/** The least a press of A on the companion is drawn for. */
+private const val PRESS_SEEN_MS = 90L
 
 /**
  * The bottom screen while a game plays on the top one.
@@ -367,9 +369,11 @@ object GameCompanion {
      * The middle button, or the Monitor shortcut (MonitorService asks, on the main thread): the companion held up over
      * the bottom screen on its Monitor view, or toggled between Monitor and the game's view when it already is
      * (CompanionPanel). For a game without a companion, one is opened for this. False when there is no game, no second
-     * screen, or the window is refused: then Tandem Monitor shows on its own.
+     * screen, or the window is refused: then Tandem Monitor shows on its own. A handheld with one screen gets the menu over
+     * the game instead (InGameMenu.kt).
      */
     fun panelPress(ctx: Context): Boolean {
+        if (InGameMenu.offered(ctx)) return InGameMenu.press(ctx)
         if (SystemPrefs.data.singleScreen) return false
         current()?.let { return it.panelPress() }
         // One already on its way (a quick second press before it was made): it counts the press when it is.
@@ -396,6 +400,9 @@ object GameCompanion {
 
     /** The game started on the bottom screen (no companion there), while it runs. */
     @Volatile private var bottomGame: String? = null
+
+    /** The game Tandem started has the bottom screen. */
+    fun gameBelow(): Boolean = bottomGame?.let { InGameMenu.below(Processes.alive(it), io.github.zahakj.tandem.ui.ScreenRoles.bottomTaken, SecondaryHome.inFront) } == true
 
     /** True while the companion is up, which means a game Tandem started is running. */
     fun up(): Boolean = current?.get() != null
@@ -620,8 +627,8 @@ class CompanionActivity : ComponentActivity() {
         }
         // A companion app covers this at once and it may never be started: watch for the game's end from here.
         if (CompanionApps.covering) watchGame()
-        // Held up (CompanionPanel), the companion draws in its own window over this one: one at a time.
-        setGatedContent { TandemTheme { info.value?.takeIf { !panel.up }?.let { CompanionScreen(it, this) } } }
+        // Held up (CompanionPanel), the companion draws in its own window over this one: this one goes once that hides it.
+        setGatedContent { TandemTheme { info.value?.takeIf { !panel.covers }?.let { CompanionScreen(it, this) } } }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
         // Opened by the middle button for a game without a companion: straight up, on the Monitor.
         if (intent.getBooleanExtra(GameCompanion.X_PANEL, false)) {
@@ -771,7 +778,7 @@ class CompanionActivity : ComponentActivity() {
         if (clipStarting.value) return
         val title = info.value?.title ?: return
         // At once: the press is seen before the screen-capture grant and the recorder are ready.
-        CaptureNotice.clipStarting(this, displayId(), GameClip.SECONDS)
+        CaptureNotice.clipStarting(this, displayId(), GameClip.length())
         val voice = io.github.zahakj.tandem.data.SystemPrefs.data.clipVoice
         val app = applicationContext
         // The game's sound needs the screen-capture grant: given through Shizuku, Android's ask returns at once.
@@ -875,6 +882,7 @@ class CompanionActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         // Volume: the bottom screen's follows Android's on a handheld that has one (VolumeKeys); the key goes on.
         io.github.zahakj.tandem.audio.VolumeKeys.onKey(this, event)
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.Sounds.pressed(event.keyCode)
         return Dreaming.onKey(event) || super.dispatchKeyEvent(event)
     }
 
@@ -896,7 +904,11 @@ class CompanionActivity : ComponentActivity() {
     val panel = CompanionPanel(this)
 
     /** Opened by the middle button for a game whose emulator uses both screens: it closes when the panel goes. */
-    private var forPanel = false
+    internal var forPanel = false
+        private set
+
+    /** The game whose companion comes back from under the held-up window just now: it is there whole, without its entrance. */
+    internal var backFor: String? = null
 
     /** What the bottom screen showed before the middle button held the companion up: it shows that again after. */
     private var faceBefore = GameCompanion.ART
@@ -911,12 +923,12 @@ class CompanionActivity : ComponentActivity() {
      * strip's levels), so the middle button's first press shows it whole, never filling in a beat later.
      */
     var shelf: List<String>? = null
-    var closeable by androidx.compose.runtime.mutableStateOf(false)
+    var closeable by io.github.zahakj.tandem.data.mutableStateOf(false)
     /** The app row's names, read ahead with it. */
     val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** Which of the setup's pages the companion is on (bottom/Bottom.kt); today's setup has the one. */
-    val bottomPage = androidx.compose.runtime.mutableIntStateOf(0)
+    val bottomPage = io.github.zahakj.tandem.data.mutableIntStateOf(0)
     internal val levels = io.github.zahakj.tandem.ui.CompanionLevels()
 
     private fun readAhead() {
@@ -954,13 +966,14 @@ class CompanionActivity : ComponentActivity() {
     /** Whether the companion's own face is on screen now, with its foot free for a notice. */
     fun noticeSlotShows(): Boolean =
         face.value == GameCompanion.TANDEM && picker.mode == null && (panel.up || visible) &&
-            !io.github.zahakj.tandem.ui.CompanionNotes.open && !io.github.zahakj.tandem.ui.CompanionManual.open && !io.github.zahakj.tandem.ui.CompanionAchievements.open
+            !io.github.zahakj.tandem.ui.CompanionNotes.open && !io.github.zahakj.tandem.ui.CompanionManual.open && !io.github.zahakj.tandem.ui.CompanionAchievements.open &&
+            !io.github.zahakj.tandem.ui.CompanionMusic.open
 
     /** Started (on screen, as far as Android says). */
     private var visible = false
 
     /** For the screenshots: Close game offered as with Shizuku. */
-    internal var closeDemo by androidx.compose.runtime.mutableStateOf(false)
+    internal var closeDemo by io.github.zahakj.tandem.data.mutableStateOf(false)
 
     /** What A (false) or Y (true) does on a companion item: set by the companion's face while it shows. */
     var companionPress: ((CompanionItem, Boolean) -> Unit)? = null
@@ -1045,7 +1058,7 @@ class CompanionActivity : ComponentActivity() {
         val pkg = gamePackage
         if (screenAway) { screenAway = false; Thread({ io.github.zahakj.tandem.monitor.GameFeed.secondScreen(pkg, true) }, "companion-game-screen").start() }
         // The controller to the game (the panel does it as it goes; without one, here).
-        if (panel.up) panel.close() else refocusGame()
+        if (panel.up) panel.close(leaving = forPanel) else refocusGame()
         // Opened only for the panel (the emulator uses both screens): the bottom screen is the emulator's again.
         if (forPanel) finishQuietly()
     }
@@ -1157,12 +1170,28 @@ class CompanionActivity : ComponentActivity() {
     private fun panelPage(): Any = listOf(
         face.value, picker.mode, io.github.zahakj.tandem.ui.CompanionNotes.open, io.github.zahakj.tandem.ui.CompanionManual.open,
         io.github.zahakj.tandem.ui.CompanionAchievements.open, io.github.zahakj.tandem.ui.CompanionNotes.note, io.github.zahakj.tandem.ui.CompanionNotes.typing,
+        io.github.zahakj.tandem.ui.CompanionMusic.open, io.github.zahakj.tandem.ui.CompanionMusic.albums,
     )
+
+    /** What A is down on, for the page to draw pressed in: for as long as it is, and always long enough to be seen. */
+    val pressedOn = io.github.zahakj.tandem.data.mutableStateOf<CompanionItem?>(null)
+    private var pressedAt = 0L
+    private val letGo = Runnable { pressedOn.value = null }
+    private fun buttonDown(i: CompanionItem) { pressHandler.removeCallbacks(letGo); pressedAt = android.os.SystemClock.uptimeMillis(); pressedOn.value = i }
+    private fun buttonUp() {
+        pressHandler.removeCallbacks(letGo)
+        pressHandler.postDelayed(letGo, (pressedAt + PRESS_SEEN_MS - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0))
+    }
+
+    /** One start for however many presses: the next one counts only once this has had its time. */
+    private val oneStart = StartOnce()
+    fun startGame(g: Game) { if (oneStart.allows(android.os.SystemClock.uptimeMillis())) Launcher.launch(io.github.zahakj.tandem.ui.Host.activity ?: this, g) }
 
     /** A controller button reaching the held-up panel. True when it was used. */
     internal fun panelKey(e: android.view.KeyEvent): Boolean {
         val pad = P.of(e.keyCode) ?: return false
         val down = e.action == android.view.KeyEvent.ACTION_DOWN
+        if (pad == P.A && !down) buttonUp()
         // What is left of a press that began on another page does nothing on this one.
         val key = when (pad) { P.A -> HeldPress.Key.A; P.B -> HeldPress.Key.B; else -> null }
         if (key != null && !held.passes(key, down, e.repeatCount, panelPage())) return true
@@ -1179,6 +1208,12 @@ class CompanionActivity : ComponentActivity() {
         // The app picker over the companion: its own grid.
         if (picker.mode != null) {
             if (down) picker.onPad(this, pad, rtl)
+            return true
+        }
+        // The music page beside the game: its own way through (CompanionMusic.kt).
+        if (io.github.zahakj.tandem.ui.CompanionMusic.open && face.value == GameCompanion.TANDEM) {
+            val moves = pad == P.Up || pad == P.Down || pad == P.Left || pad == P.Right
+            if (down && (e.repeatCount == 0 || moves)) { if (pad == P.Start) putBack() else io.github.zahakj.tandem.ui.CompanionMusic.onPad(this, pad, rtl) }
             return true
         }
         val notes = io.github.zahakj.tandem.ui.CompanionNotes.open
@@ -1203,8 +1238,11 @@ class CompanionActivity : ComponentActivity() {
                 val pages = info.value?.let { io.github.zahakj.tandem.bottom.BottomStore.whole(it.systemId, it.key).faces.size } ?: 1
                 if (companion && bottomPage.intValue < pages - 1) bottomPage.intValue++ else showCompanion()
             }
-            P.Up, P.Down, P.Left, P.Right -> if (companion) nav.move(pad, rtl) else if (face.value != GameCompanion.TANDEM) showCompanion()
-            P.A -> if (companion) nav.at()?.let { companionPress?.invoke(it, false) } else if (face.value != GameCompanion.TANDEM) showCompanion()
+            P.Up, P.Down, P.Left, P.Right -> if (companion) {
+                val by = nav.slides(pad, rtl)
+                if (by != null) (nav.at() as? CompanionItem.Level)?.let { levels.step(this, it.what, by) } ?: (nav.at() as? CompanionItem.Music)?.let { io.github.zahakj.tandem.ui.MusicControl.step(it.what, by) } else nav.move(pad, rtl)
+            } else if (face.value != GameCompanion.TANDEM) showCompanion()
+            P.A -> if (companion) nav.at()?.let { buttonDown(it); companionPress?.invoke(it, false) } else if (face.value != GameCompanion.TANDEM) showCompanion()
             P.Y -> if (companion) nav.at()?.let { companionPress?.invoke(it, true) }
             P.Start -> putBack()
             else -> Unit
@@ -1213,7 +1251,7 @@ class CompanionActivity : ComponentActivity() {
     }
 
     fun finishQuietly() {
-        panel.close()
+        panel.close(leaving = true)
         finish()
         @Suppress("DEPRECATION") overridePendingTransition(0, 0)
     }
@@ -1237,7 +1275,7 @@ class CompanionActivity : ComponentActivity() {
         if (on == levelsWatched) return
         levelsWatched = on
         if (on) {
-            runCatching { contentResolver.registerContentObserver(android.provider.Settings.System.getUriFor(io.github.zahakj.tandem.monitor.AynKeys.BOTTOM_VOLUME), false, levelsChanged) }
+            for (key in listOf(io.github.zahakj.tandem.monitor.AynKeys.BOTTOM_VOLUME, android.provider.Settings.System.SCREEN_BRIGHTNESS)) runCatching { contentResolver.registerContentObserver(android.provider.Settings.System.getUriFor(key), false, levelsChanged) }
             androidx.core.content.ContextCompat.registerReceiver(this, volumeChanged, android.content.IntentFilter(io.github.zahakj.tandem.monitor.MonitorService.VOLUME_CHANGED), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
         } else {
             runCatching { contentResolver.unregisterContentObserver(levelsChanged) }
@@ -1247,10 +1285,18 @@ class CompanionActivity : ComponentActivity() {
 
     private var levelsWatched = false
     private val levelsChanged = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) { hubMade?.levels() }
+        override fun onChange(selfChange: Boolean) = levelsMoved()
     }
     private val volumeChanged = object : android.content.BroadcastReceiver() {
-        override fun onReceive(c: Context?, i: Intent?) { hubMade?.levels() }
+        override fun onReceive(c: Context?, i: Intent?) = levelsMoved()
+    }
+    private var following: kotlinx.coroutines.Job? = null
+
+    /** The volume buttons or Android's own slider: the Monitor's sliders and the companion's go along. */
+    private fun levelsMoved() {
+        hubMade?.levels()
+        following?.cancel()
+        following = lifecycleScope.launch { levels.follow(this@CompanionActivity) }
     }
 
     override fun onDestroy() {

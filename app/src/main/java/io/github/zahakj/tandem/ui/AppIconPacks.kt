@@ -56,7 +56,8 @@ object AppIconPacks {
 
     /** [pkg]'s icon: the pack's own, the app's fitted to the pack, or the app's. Blocking. */
     fun icon(ctx: Context, pkg: String): Drawable? {
-        val own = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull()
+        // One of its own for whoever asks: a tile and the stage draw the same app at once, each at its size.
+        val own = runCatching { ctx.packageManager.getApplicationIcon(pkg).let { it.constantState?.newDrawable(ctx.resources) ?: it } }.getOrNull()
         val p = current(ctx) ?: return own
         val activity = runCatching { ctx.packageManager.getLaunchIntentForPackage(pkg)?.component?.className }.getOrNull()
         p.filter.drawableFor(pkg, activity)?.let { name -> drawable(p, name)?.let { return it } }

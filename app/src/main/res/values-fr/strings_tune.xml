@@ -41,6 +41,10 @@
 
     <string name="tune_folder_logo">Taille du logo des dossiers</string>
     <string name="tune_folder_logo_help">Règle la largeur du logo sur son image.</string>
+    <string name="tune_wrap">Emballer les nouveaux jeux</string>
+    <string name="tune_wrap_help">Un nouveau jeu arrive emballé et s’ouvre la première fois que tu le sélectionnes.</string>
+    <string name="tune_captures">Tes captures</string>
+    <string name="tune_captures_help">Affiche une petite pile de tes images sur un jeu.</string>
     <string name="tune_folder_logo_auto">Celle de Tandem</string>
     <string name="tune_folder_logo_small">Petit</string>
     <string name="tune_folder_logo_medium">Moyen</string>

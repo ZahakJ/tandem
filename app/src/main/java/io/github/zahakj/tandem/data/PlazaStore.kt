@@ -9,7 +9,6 @@ import io.github.zahakj.tandem.pass.PlazaData
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * `plaza.json` in the app's files folder: Tandem Pass's switches, your card (Me), the people met and the keys
@@ -20,7 +19,7 @@ import java.util.concurrent.Executors
 object PlazaStore {
     const val FILE = "plaza.json"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var data by mutableStateOf(PlazaData())
@@ -46,12 +45,7 @@ object PlazaStore {
         if (snapshot == before) return
         val d = dir ?: return
         // Encoded on the writer thread too, in order: the people met make it long, and Me saves on every change.
-        writer.execute {
-            val text = json.encodeToString(snapshot)
-            val tmp = File(d, "$FILE.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(File(d, FILE))
-        }
+        writer.execute { SafeSave.text(File(d, FILE), writer) { json.encodeToString(snapshot) } }
     }
 
     fun encode(s: PlazaData): String = json.encodeToString(s)

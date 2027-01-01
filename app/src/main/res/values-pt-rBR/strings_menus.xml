@@ -85,7 +85,6 @@
     <string name="menus_game_hide">Ocultar este jogo</string>
     <string name="menus_game_folder_hidden">Pasta oculta</string>
     <string name="menus_game_folder_hidden_help">A pasta dele está oculta, então ele continua oculto com ela, não importa o que isto diga.</string>
-    <string name="menus_game_sessions">Sessões de jogo…</string>
     <string name="menus_game_reset">Redefinir histórico de jogo</string>
     <string name="menus_game_reset_help">O tempo de jogo até agora. Redefinir o esquece, junto com a contagem de partidas e as sessões.</string>
     <string name="menus_game_reset_title">Redefinir o histórico de jogo?</string>
@@ -246,6 +245,6 @@
         <item quantity="other">%1$d★ ou mais</item>
     </plurals>
     <string name="menus_search_filter_none">Nenhum jogo passa por estes filtros</string>
-    <string name="menus_search_filter_tip">Ou aperte para cima para ver filtros: sistema, gênero, ano…</string>
+    <string name="menus_search_filter_tip">Ou aperte para cima para ver filtros: sistema, gênero, ano</string>
     <string name="menus_search_filter_move">Próximo filtro</string>
 </resources>

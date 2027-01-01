@@ -54,6 +54,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -416,11 +419,16 @@ const val ADJUST_TAG = "adjust-chip"
 @Composable
 internal fun AdjustChip(modifier: Modifier = Modifier, onClick: () -> Unit) {
     // On two screens the lower one says it (KeyHints), and takes the tap there.
-    if (!hintsHere()) return ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = onClick)
+    if (LocalHintSink.current?.foot == false) return ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = onClick)
     val go by androidx.compose.runtime.rememberUpdatedState(onClick)
-    Box(modifier.testTag(ADJUST_TAG).pointerInput(Unit) { detectTapGestures { go() } }.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 6.dp)) {
-        Row(Modifier.darkChip().padding(start = 5.dp, end = 11.dp, top = 4.dp, bottom = 4.dp)) { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, tappable = false) }
+    val said = Tx.s(R.string.frame_adjust)
+    val chip = @Composable { side: Dp, word: String ->
+        Box(Modifier.padding(start = side, end = side, top = 14.dp, bottom = 6.dp).then(if (word.isEmpty()) Modifier.semantics { contentDescription = said } else Modifier)) {
+            Row(Modifier.darkChip().padding(start = 5.dp, end = if (word.isEmpty()) 5.dp else 11.dp, top = 4.dp, bottom = 4.dp)) { CompositionLocalProvider(LocalHintSink provides null) { ButtonHint("R2", word, Palette.Sky, tappable = false) } }
+        }
     }
+    // Never wider than the picture it is on: on a narrow one the button alone.
+    FirstThatFits(modifier.testTag(ADJUST_TAG).pointerInput(Unit) { detectTapGestures { go() } }, { chip(12.dp, said) }, { chip(0.dp, said) }, { chip(0.dp, "") })
 }
 
 /** The result as the screen will show it. */

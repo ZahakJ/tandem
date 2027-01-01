@@ -15,7 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import io.github.zahakj.tandem.Shell
@@ -80,6 +80,7 @@ object MonitorLink {
         val a = ctx.applicationContext
         app = a
         settings = MonitorPrefs.load(a)
+        Brightness.start(a)
         io.github.zahakj.tandem.ShizukuPeers.ask = { if (messenger != null) hello() }
         ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
@@ -202,6 +203,11 @@ object MonitorLink {
     fun show(ctx: Context, display: Int = -1, pkg: String? = null) =
         send(ctx, MonitorService.MSG_SHOW, Bundle().apply { putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
 
+    /** Shows the monitor over the game on the one screen, with the controller (the in-game menu's Monitor). */
+    fun showWithKeys(ctx: Context) = send(ctx, MonitorService.MSG_SHOW, Bundle().apply {
+        putInt(MonitorService.X_DISPLAY, android.view.Display.DEFAULT_DISPLAY); putBoolean(MonitorService.X_CONTROLLER, true)
+    })
+
     fun hide(ctx: Context) = send(ctx, MonitorService.MSG_HIDE)
 
     fun toggle(ctx: Context, display: Int = -1, pkg: String? = null) =
@@ -303,39 +309,52 @@ object MonitorLink {
 
     // ---- a picked button (Open the Monitor with › Pick a button…), from the accessibility service ----
 
-    private var gestures: GestureKeys? = null
-    private var gesturesFor: Pair<Int, Gesture>? = null
-    private var keyHandler: android.os.Handler? = null
-    private val holdCheck = Runnable { checkHold() }
-    @Volatile private var holdCtx: Context? = null
+    /** One picked button and its gesture; [run] when it is made. On the key thread. */
+    private class Watch(private val run: (Context, Long) -> Unit) {
+        private var gestures: GestureKeys? = null
+        private var gesturesFor: Pair<Int, Gesture>? = null
+        private var keyHandler: android.os.Handler? = null
+        private val holdCheck = Runnable { checkHold() }
+        @Volatile private var holdCtx: Context? = null
 
-    /**
-     * Any key the accessibility service sees, before anything else of Tandem's (on its key thread). When it is the
-     * picked button, its gesture decides (Shortcut.kt, [GestureKeys]): true keeps the event from the app in front. A key
-     * that isn't the picked button, or any key while no button is picked, goes on untouched (false).
-     */
-    fun onShortcutKey(ctx: Context, e: KeyEvent): Boolean {
-        val sc = Shortcuts.resolve(settings, MonitorDevice.kind(ctx))
-        if (!sc.keyActive || e.keyCode != sc.key) return false
-        val g = gestures.takeIf { gesturesFor == sc.key!! to sc.gesture } ?: GestureKeys(sc.gesture).also { gestures = it; gesturesFor = sc.key!! to sc.gesture }
-        val now = SystemClock.uptimeMillis()
-        val verdict = when (e.action) {
-            KeyEvent.ACTION_DOWN -> g.down(now, e.repeatCount)
-            KeyEvent.ACTION_UP -> g.up(now)
-            else -> KeyVerdict.PASS
+        fun on(ctx: Context, e: KeyEvent, sc: Shortcut): Boolean {
+            val g = gestures.takeIf { gesturesFor == sc.key!! to sc.gesture } ?: GestureKeys(sc.gesture).also { gestures = it; gesturesFor = sc.key!! to sc.gesture }
+            val now = SystemClock.uptimeMillis()
+            val verdict = when (e.action) {
+                KeyEvent.ACTION_DOWN -> g.down(now, e.repeatCount)
+                KeyEvent.ACTION_UP -> g.up(now)
+                else -> KeyVerdict.PASS
+            }
+            if (verdict.open) run(ctx, now)
+            // Hold: look again once it has been held long enough (the key may send no repeats meanwhile).
+            val due = g.holdDue()
+            val h = keyHandler ?: android.os.Looper.myLooper()?.let { android.os.Handler(it) }?.also { keyHandler = it }
+            h?.removeCallbacks(holdCheck)
+            if (due >= 0 && h != null) { holdCtx = ctx.applicationContext; h.postAtTime(holdCheck, due) }
+            return verdict.keep
         }
-        if (verdict.open) openFromKey(ctx, now)
-        // Hold: look again once it has been held long enough (the key may send no repeats meanwhile).
-        val due = g.holdDue()
-        val h = keyHandler ?: android.os.Looper.myLooper()?.let { android.os.Handler(it) }?.also { keyHandler = it }
-        h?.removeCallbacks(holdCheck)
-        if (due >= 0 && h != null) { holdCtx = ctx.applicationContext; h.postAtTime(holdCheck, due) }
-        return verdict.keep
+
+        private fun checkHold() {
+            val ctx = holdCtx ?: return
+            if (gestures?.held(SystemClock.uptimeMillis()) == true) run(ctx, SystemClock.uptimeMillis())
+        }
     }
 
-    private fun checkHold() {
-        val ctx = holdCtx ?: return
-        if (gestures?.held(SystemClock.uptimeMillis()) == true) openFromKey(ctx, SystemClock.uptimeMillis())
+    private val panelKey = Watch(::openFromKey)
+    /** The menu over the game with two screens (InGameMenu.kt): in this process, so nothing else has to be up for it. */
+    private val menuKey = Watch { ctx, _ -> android.os.Handler(android.os.Looper.getMainLooper()).post { io.github.zahakj.tandem.InGameMenu.pressOwn(ctx) } }
+
+    /**
+     * Any key the accessibility service sees, before anything else of Tandem's (on its key thread). When it is a
+     * picked button, its gesture decides (Shortcut.kt, [GestureKeys]): true keeps the event from the app in front. A key
+     * that isn't a picked button, or any key while no button is picked, goes on untouched (false).
+     */
+    fun onShortcutKey(ctx: Context, e: KeyEvent): Boolean {
+        // The panel's button is always the panel's.
+        val sc = Shortcuts.resolve(settings, MonitorDevice.kind(ctx))
+        if (sc.keyActive && e.keyCode == sc.key) return panelKey.on(ctx, e, sc)
+        val m = Shortcuts.menu(settings)
+        return m.keyActive && e.keyCode == m.key && io.github.zahakj.tandem.LaunchDisplay.secondary(ctx) != null && menuKey.on(ctx, e, m)
     }
 
     /** The picked button's gesture: the panel opens or closes, over the game in front. */

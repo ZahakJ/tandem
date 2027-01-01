@@ -961,7 +961,7 @@ private fun FavoritePicker(open: Boolean, current: String?, close: () -> Unit, p
     val route = "$ROUTE:favorite"
     PanelGuard(open)
     OverlayPanel(open, onClose = close) {
-        val games = remember(Libraries.all, io.github.zahakj.tandem.data.Store.meta) { favoriteChoices() }
+        val games = fromLibrary(Libraries.all) { favoriteChoices() }
         val keys = listOf("none") + games.map { it.key }
         val target = rememberFocusTarget(route, keys) ?: (current?.takeIf { c -> games.any { it.key == c } } ?: "none")
         PanelSurface(Modifier.width(520.dp).heightIn(max = 420.dp)) {

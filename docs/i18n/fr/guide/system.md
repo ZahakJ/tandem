@@ -10,7 +10,7 @@ Système voit les autres applis grâce à [l’accès à l’appareil](resume.md
 
 ## Mémoire
 
-![Système sur l’onglet Mémoire : un anneau qui indique 23 % utilisés et 12 Go libres sur 16 Go, un graphique de la dernière minute, la mémoire utilisée, le cache et le swap, et Fermer 2 applis en arrière-plan ; à droite les applis en cours, les plus gourmandes d’abord : Android lui-même, Tandem (Au premier plan), System UI, Media Storage et Services Google Play.](../../../../site/assets/screenshots/guide/system-memory.webp "Mémoire")
+![Système sur l’onglet Mémoire : un anneau avec 60 % utilisés et 4,9 Go libres sur 12 Go, un graphique de la dernière minute, la mémoire utilisée, le cache et le swap ; à droite ce qui tourne : Coral Quest en arrière-plan, Tandem au premier plan, Android lui-même et deux applis.](../../../../site/assets/screenshots/guide/system-memory.webp "Mémoire")
 
 - **La mémoire libre** est ce que les applis peuvent avoir tout de suite (le chiffre « disponible » d’Android, cache qu’il peut rendre compris). Le graphique montre la dernière minute. Il se met à jour environ une fois par seconde quand tu utilises Tandem et se met en pause dès que tu le laisses tranquille : il ne coûte donc rien en arrière-plan.
 - **La liste** contient toutes les applis en cours, les plus gourmandes d’abord : jeux et émulateurs avec le visuel de leur jeu, applis ouvertes hors de Tandem, et services d’Android. Chacune indique si elle est **Au premier plan**, **Active** (visible ou audible, comme de la musique), en **Arrière-plan** ou **En cache** (gardée seulement pour s’ouvrir plus vite).
@@ -21,7 +21,7 @@ Système voit les autres applis grâce à [l’accès à l’appareil](resume.md
 
 ## Stockage
 
-![Système sur l’onglet Stockage : 238 Go libres avec une barre colorée et la liste de ce qui le remplit (Jeux, Jeux PC, Images et vidéos, Données des émulateurs, Tandem) ; à droite les Emplacements : Stockage interne, ROMs, Plus gros fichiers, Caches des émulateurs et Vieux caches de shaders, chacun avec sa taille.](../../../../site/assets/screenshots/guide/system-storage.webp "Stockage")
+![Système sur l’onglet Stockage : 113 Go libres avec une barre colorée et la liste de ce qui le remplit (Jeux, Jeux PC, Images et vidéos, Données des émulateurs, Tandem) ; à droite les Emplacements : Stockage interne, ROMs, Plus gros fichiers, Caches des émulateurs et Vieux caches de shaders, chacun avec sa taille.](../../../../site/assets/screenshots/guide/system-storage.webp "Stockage")
 
 - **L’espace libre** et une barre de ce qui remplit le reste : **Jeux** (tes dossiers de jeux, par système), **Jeux PC**, **Images et vidéos** (ce que Tandem a téléchargé), **Données des émulateurs**, **Tandem**, **Applis** et **Autre**. <kbd>A</kbd> sur l’un d’eux t’emmène là où se trouve son espace.
 - Les tailles sont mesurées en arrière-plan tant que l’onglet est ouvert, et gardées pour la prochaine fois. <kbd>Select</kbd> les remesure.

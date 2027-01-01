@@ -42,6 +42,13 @@ data class Platform(
      */
     val name: String get() = if (isApps && Tx.ready) Tx.s(R.string.library_android_games) else title
 
+    /** Whether [other] is this system as it is now: a pattern or a function is never equal to the same one read again. */
+    fun saysSame(other: Platform): Boolean {
+        fun plain(p: Platform) = p.copy(accept = null, source = null, fallbackArt = null, allPlayers = p.allPlayers.map { it.copy(accept = null) })
+        return this === other || accept?.pattern == other.accept?.pattern && (source == null) == (other.source == null) && (fallbackArt == null) == (other.fallbackArt == null) &&
+            allPlayers.map { it.accept?.pattern } == other.allPlayers.map { it.accept?.pattern } && plain(this) == plain(other)
+    }
+
     /** Whether a file called [name] is a game for this system. */
     fun matches(name: String): Boolean {
         val ext = name.substringAfterLast('.', "").lowercase()

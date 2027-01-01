@@ -7,7 +7,6 @@
     <string name="panels_start_switch_games">Cambiar de juego</string>
     <string name="panels_start_all_apps">Todas las apps</string>
     <string name="panels_start_search">Buscar</string>
-    <string name="panels_start_stats">Estadísticas y trofeos</string>
     <string name="panels_start_new">Nuevo</string>
     <string name="panels_start_sort">Ordenar</string>
     <string name="panels_start_tools">Herramientas</string>
@@ -24,10 +23,6 @@
     <string name="panels_layout_hint_layout">Diseño</string>
     <string name="panels_layout_hint_size_plain">Tamaño</string>
     <string name="panels_start_update">Ya salió Tandem %1$s</string>
-    <plurals name="panels_start_trophies">
-        <item quantity="one">%1$d trofeo</item>
-        <item quantity="other">%1$d trofeos</item>
-    </plurals>
     <plurals name="panels_start_playing">
         <item quantity="one">%1$d en juego</item>
         <item quantity="other">%1$d en juego</item>

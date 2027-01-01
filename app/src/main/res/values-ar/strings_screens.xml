@@ -103,6 +103,8 @@
     <string name="screens_comp_game_art">صورة اللعبة</string>
     <string name="screens_comp_tap_to_close">المس للإغلاق</string>
     <string name="screens_comp_close_game">أغلق اللعبة</string>
+    <string name="screens_row_close_game">إغلاق اللعبة</string>
+    <string name="screens_row_minutes">%1$d د</string>
     <string name="screens_comp_light">السطوع</string>
     <string name="screens_comp_volume">الصوت</string>
     <string name="screens_comp_wifi_on">Wi-Fi مفعّل</string>
@@ -165,7 +167,6 @@
     <string name="screens_rating_words_3">ممتعة</string>
     <string name="screens_rating_words_4">رائعة</string>
     <string name="screens_rating_words_5">لا تُنسى!</string>
-    <string name="screens_played_fact">لعبت %1$s</string>
     <string name="screens_switch_zoom">التكبير</string>
     <string name="screens_switch_page">صفحة</string>
     <string name="screens_switch_skip">قفز 5</string>
@@ -179,11 +180,13 @@
         <item quantity="other">%1$d قرص</item>
     </plurals>
     <string name="screens_comp_achievements">الإنجازات</string>
+    <string name="screens_comp_nearest">أقرب إنجاز</string>
+    <string name="screens_comp_latest">أحدث لقطاتك</string>
     <string name="screens_comp_ach_no_game">لا يجد Tandem هذه اللعبة في مكتبتك الآن.</string>
-    <string name="screens_comp_ach_empty">لم يبقَ شيء تحت هذه التصفية. أحسنت!</string>
     <string name="screens_comp_ach_tap">المس إنجازًا لترى تلميحات اللاعبين.</string>
     <string name="screens_panel_game">اللعبة</string>
     <string name="screens_tab_companion">الرفيق</string>
+    <string name="screens_menu">القائمة</string>
     <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
     <string name="screens_back_companion">‹ الرفيق</string>
     <string name="screens_panel_monitor">المراقب</string>
@@ -203,5 +206,7 @@
     <string name="screens_comp_apps_none">لا شيء</string>
     <string name="screens_comp_tools">هذه اللعبة</string>
     <string name="screens_comp_no_game">لا تُلعب أي لعبة الآن</string>
+    <string name="screens_comp_never">لم تلعب شيئًا بعد</string>
+    <string name="screens_comp_never_hint">تظهر هنا الألعاب التي تلعبها</string>
     <string name="screens_comp_choose">اختر</string>
 </resources>

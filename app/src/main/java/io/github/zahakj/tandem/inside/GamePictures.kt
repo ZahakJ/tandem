@@ -14,7 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.FileChecks
 import io.github.zahakj.tandem.Game
@@ -75,6 +75,9 @@ object GamePictures {
     /** Goes up when there are new pictures, for what a view remembers about a game's art. */
     var revision by mutableIntStateOf(0)
         private set
+
+    /** The games' art is other than it was, though no picture here is new. Main thread. */
+    fun shownAnew() { revision++ }
 
     val on: Boolean get() = Store.settings.gamePictures
 

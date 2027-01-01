@@ -76,6 +76,38 @@ object MiddleMachine {
     }
 }
 
+/**
+ * The bottom screen while it is being turned off or on, which takes a moment: its setting still says the old thing.
+ * A press meanwhile counts as one with the screen off (it brings it back), and only the last turn asked for decides.
+ */
+class ScreenTurn {
+    private var last = 0
+    var busy = false
+        private set
+
+    fun begin(): Int { busy = true; return ++last }
+    /** [turn] is through; false when another was asked for since. */
+    fun done(turn: Int): Boolean { if (turn != last) return false; busy = false; return true }
+}
+
+/**
+ * The bottom screen's backlight under Tandem's black window: down while it is covered, back to what it was after. The
+ * window comes and goes at once, the backlight takes its turn on another thread: [settle] goes by how it is by then,
+ * not by how it was when it was asked for, or a tap right after a hold would leave a dark screen with nothing over it.
+ */
+class CoverLight(private val read: () -> Int?, private val write: (Int) -> Unit) {
+    /** Whether the window is there; said by whoever puts it up or takes it away, before asking for [settle]. */
+    @Volatile var covered = false
+    /** Only [settle]'s thread. */
+    private var before: Int? = null
+
+    fun settle() {
+        val was = before
+        if (covered && was == null) read()?.let { before = it; write(0) }
+        else if (!covered && was != null) { before = null; write(was) }
+    }
+}
+
 object MiddleExtras {
     const val DOWN = 0
     const val UP = 1

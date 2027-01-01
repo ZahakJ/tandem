@@ -14,6 +14,15 @@ internal object SaverTrial {
         when (val what = intent.getStringExtra("what")) {
             // Over whatever shows.
             "now" -> Screensaver.start()
+            // The one named `id`, at `hour` (a decimal; left out, the time it is).
+            "style" -> {
+                HomeStore.updateSettings { it.copy(saver = intent.getStringExtra("id") ?: it.saver) }
+                val hour = intent.getFloatExtra("hour", -1f)
+                if (hour >= 0f) {
+                    val at = java.util.GregorianCalendar(2026, java.util.Calendar.DECEMBER, 20, hour.toInt(), (hour % 1 * 60).toInt()).timeInMillis - android.os.SystemClock.elapsedRealtime()
+                    WallClock.now = { at + android.os.SystemClock.elapsedRealtime() }
+                }
+            }
             // After two minutes, its shortest.
             "on" -> HomeStore.updateSettings { it.copy(screensaverMinutes = 2) }
             "pin" -> PrivateMode.turnOn()

@@ -10,9 +10,8 @@
     <string name="apps_themes_title">Temas</string>
     <string name="apps_themes_blurb">Temas, paquetes de íconos, diseños y looks</string>
     <string name="apps_stats_title">Estadísticas</string>
-    <string name="apps_stats_blurb">Tiempo de juego, tu biblioteca por estado, rachas</string>
-    <string name="apps_achievements_title">Trofeos</string>
-    <string name="apps_achievements_blurb">Trofeos de RetroAchievements y Steam</string>
+    <string name="apps_achievements_title">Logros</string>
+    <string name="apps_achievements_blurb">Logros de RetroAchievements y Steam</string>
     <string name="apps_upnext_title">Siguiente partida</string>
     <string name="apps_upnext_blurb">Un juego para el tiempo que tienes, y tu lista</string>
     <string name="apps_files_title">Archivos</string>

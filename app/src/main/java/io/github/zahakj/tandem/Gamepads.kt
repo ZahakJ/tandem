@@ -3,21 +3,24 @@ package io.github.zahakj.tandem
 import android.content.Context
 import android.content.Intent
 import android.hardware.input.InputManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.ControllerStore
+import io.github.zahakj.tandem.monitor.DeviceKind
 import io.github.zahakj.tandem.ui.Host
 import io.github.zahakj.tandem.ui.Panels
 
 /**
  * Game controllers other than the handheld's own: which ones are connected, their per-controller button swap, and
  * their Home (guide) button. The handheld's own controller (the Thor's "Odin Controller", the Pocket DS's "AYANEO
- * Controller") is never touched here (controller passthrough, which plays an external pad as the built-in one, is
+ * Controller", a Retroid's "Retroid Pocket Controller") is only touched to keep a swap the player made for it when it
+ * still counted as an external one (controller passthrough, which plays an external pad as the built-in one, is
  * PadLink.kt).
  */
 object Gamepads {
@@ -38,7 +41,9 @@ object Gamepads {
     /** Tandem really has the controller: its window is focused and it is the top activity. */
     val tandemHasController: Boolean get() = tandemFocused && tandemTop
 
-    private val descriptors = HashMap<Int, String?>()
+    /** A controller as [remap] needs it; [own]: the handheld's. */
+    private class Pad(val descriptor: String, val name: String?, val own: Boolean)
+    private val descriptors = HashMap<Int, Pad?>()
 
     fun isPad(d: InputDevice?): Boolean {
         if (d == null || d.isVirtual) return false
@@ -50,13 +55,19 @@ object Gamepads {
      * The handheld's own controls: a controller named like a built-in one, or anything not plugged in or paired.
      * The names are needed because these handhelds' firmware flags their own controller as external.
      */
-    fun isBuiltIn(d: InputDevice): Boolean = isBuiltInName(d.name) || !d.isExternal
+    fun isBuiltIn(d: InputDevice): Boolean = isBuiltInName(d.name, onRetroid) || !d.isExternal
 
-    /** The Odin Controller (AYN) and the AYANEO Controller (Pocket DS) are the handheld's own, whatever Android flags. */
-    internal fun isBuiltInName(name: String?): Boolean {
+    /**
+     * The Odin Controller (AYN) and the AYANEO Controller (Pocket DS) are the handheld's own, whatever Android flags.
+     * The Retroid Pocket Controller is on a Retroid only ([retroid]), and by its whole name.
+     */
+    internal fun isBuiltInName(name: String?, retroid: Boolean = false): Boolean {
         val given = name.orEmpty()
-        return BUILT_IN_NAMES.any { given.contains(it, ignoreCase = true) }
+        return BUILT_IN_NAMES.any { given.contains(it, ignoreCase = true) } || retroid && given.equals(RETROID_NAME, ignoreCase = true)
     }
+
+    private const val RETROID_NAME = "Retroid Pocket Controller"
+    private val onRetroid by lazy { DeviceKind.of(Build.MANUFACTURER, Build.MODEL, aynAssistant = false) == DeviceKind.Retroid }
 
     /** A controller connected over Bluetooth or USB. */
     fun isExternal(d: InputDevice?): Boolean = isPad(d) && !isBuiltIn(d!!)
@@ -67,9 +78,13 @@ object Gamepads {
     fun connected(): List<InputDevice> =
         InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { isExternal(it) }.distinctBy { it.descriptor }
 
-    /** Descriptor of an external controller, or null (cached per device id; ids are never reused while running). */
-    private fun descriptorOf(deviceId: Int): String? = synchronized(descriptors) {
-        descriptors.getOrPut(deviceId) { InputDevice.getDevice(deviceId)?.takeIf { isExternal(it) }?.descriptor }
+    /** The handheld's own, when a swap was ever saved for it ([io.github.zahakj.tandem.data.ControllerSettings.remembers]): Settings lists it too. */
+    fun swappedOwn(): List<InputDevice> = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
+        .filter { isPad(it) && isBuiltIn(it) && ControllerStore.settings.remembers(it.descriptor, it.name) }.distinctBy { it.descriptor }
+
+    /** The controller behind an event, or null (cached per device id; ids are never reused while running). */
+    private fun padOf(deviceId: Int): Pad? = synchronized(descriptors) {
+        descriptors.getOrPut(deviceId) { InputDevice.getDevice(deviceId)?.takeIf { isPad(it) }?.let { Pad(it.descriptor, it.name, isBuiltIn(it)) } }
     }
 
     /** Bumped when a controller connects, changes or goes away (Settings lists them live). */
@@ -116,8 +131,9 @@ object Gamepads {
         var code = event.keyCode
         val swap = ControllerStore.nintendo
         if (swap.isNotEmpty() && code in SwapCodes) {
-            val d = descriptorOf(event.deviceId)
-            if (d != null && d in swap) code = when (code) {
+            val d = padOf(event.deviceId)
+            // A linked controller's presses arrive as the handheld's own, already the right way round (PadMap).
+            if (d != null && (if (d.own) PadLink.linked == null && ControllerStore.settings.swapsOwn(d.descriptor, d.name) else d.descriptor in swap)) code = when (code) {
                 KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_BUTTON_B
                 KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_BUTTON_A
                 KeyEvent.KEYCODE_BUTTON_X -> KeyEvent.KEYCODE_BUTTON_Y

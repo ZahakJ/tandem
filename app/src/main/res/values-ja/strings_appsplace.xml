@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appsplace_shelf_pinned">ピン留め</string>
+    <string name="appsplace_shelf_lately">最近</string>
+    <string name="appsplace_shelf_media">動画と音楽</string>
+    <string name="appsplace_shelf_web">Webとソーシャル</string>
+    <string name="appsplace_shelf_more">その他のアプリ</string>
+    <string name="appsplace_shelf_emulators">エミュレーター</string>
+    <string name="appsplace_shelf_system">システム</string>
+    <string name="appsplace_hide_hidden">非表示のアプリを隠す</string>
+    <string name="appsplace_android_home">Androidのホーム</string>
+    <string name="appsplace_opened_today">最後に開いた日：今日</string>
+    <string name="appsplace_opened_yesterday">最後に開いた日：昨日</string>
+    <string name="appsplace_opened_on">最後に開いた日：%1$s</string>
+    <plurals name="appsplace_opened_days">
+        <item quantity="other">最後に開いた日：%1$d日前</item>
+    </plurals>
+</resources>

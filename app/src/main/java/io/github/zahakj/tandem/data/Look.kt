@@ -126,7 +126,7 @@ data class Look(
     /** How long to rest on a game before its video snap starts, in ms. */
     val videoDelayMs: Int = 650,
     /**
-     * Tandem's own things (Plaza, Stats, Trophies, Journal, Gallery, Up next, Settings) in the system bar each layout
+     * Tandem's own things (Plaza, Achievements, Journal, Gallery, Up next, Settings) in the system bar each layout
      * places its own way (ui/SystemBar.kt), instead of as tiles on the icon grid. Off: the tiles, as before.
      */
     val systemBar: Boolean = true,
@@ -134,6 +134,10 @@ data class Look(
     val barButtons: String = "colourful",
     /** The system bar's buttons that are put away, by built-in app id (SystemBar.ids): none, so a new one always shows. */
     val barHidden: List<String> = emptyList(),
+    /** The system bar's icons in the player's order, by built-in app id; null until chosen: Tandem's ([OwnPlaces]). [barHidden] says the same to an older Tandem. */
+    val barIcons: List<String>? = null,
+    /** The bar as it was put in order on a home with no room for apps, the home's own among its icons ([OwnPlaces.bar]). */
+    val barLine: List<String> = emptyList(),
     /** The icon grid's L1 and R1 around a magnifier, at the end of the strip above it. Both zoom with it hidden too. */
     val zoomHint: Boolean = true,
     /** Which screen has that hint ([HintsAt]); null in settings from before there was a choice: [zoomHint] says it. */
@@ -177,6 +181,10 @@ data class Look(
     val heroLogoScale: Float = 0.7f,
     /** Logo width over a system or folder's art on the other screen, as a share of it; 0 = Tandem's own size. */
     val heroFolderLogoScale: Float = 0f,
+    /** The player's own captures of a game as a small pile on its details (CapturePile.kt). On in a new setup; a Tandem from before it stays as it was. */
+    val capturePile: Boolean = false,
+    /** A game new in the library comes wrapped and unwraps the first time it is highlighted (NewWrap.kt). On in a new setup; a Tandem from before it stays as it was. */
+    val wrapNew: Boolean = false,
     /** The name card (name, kind and count) under a system or folder's logo on the other screen; a tile can say otherwise. */
     val nameCard: Boolean = true,
     /** "fade", "strong", "vignette", "none". */
@@ -233,13 +241,15 @@ data class Look(
      * The built-in soundtrack (audio/Tracks.kt): one of Tracks.ids. Null until chosen, which reads as Cloud, the
      * default ([soundtrackId]). A setup from before Cloud was the default never has null here once loaded: it is
      * given "plaza", what it heard until then (Store.keepSoundtrack). The oldest soundtracks ("calm", "meadow") are
-     * gone, and a setup that still names one is treated the same way.
+     * gone, and a setup that still names one is treated the same way; one that names "lagoon" is given "shore".
      */
     val soundtrack: String? = null,
     /** [soundtrack] was chosen on purpose (in Sound & music, or with a look), so a new default leaves it alone. */
     val soundtrackPicked: Boolean = false,
     /** Shuffle the files in ROMs/tandem/music. */
     val musicShuffle: Boolean = true,
+    /** Settings, the shop, the Plaza, the play stats and the Gallery each play a built-in soundtrack of their own (PlaceMusic.kt). */
+    val placeMusic: Boolean = false,
     /** Pip babbles when it shows a message. */
     val pipVoice: Boolean = true,
 
@@ -253,7 +263,7 @@ data class Look(
     val tileArt: String? = null,
     /** What Tandem draws for a system: "machine", "games" (what they come on), "controller" or "simple"; null is the machine. */
     val artSubject: String? = null,
-    /** The type everything is set in: null for Tandem's own (Nunito), or one of the handheld's families (ui/Type.kt). */
+    /** The type everything is set in: null for the theme's (Tandem's own, Nunito, when it names none), or one of the choices in ui/Type.kt ([FontIds]). */
     val font: String? = null,
 ) {
     /** How a system or collection opens on the home layout in use (see [gameViews]). */
@@ -262,7 +272,7 @@ data class Look(
     /** This look with folders opening as [view] on the home layout in use. */
     fun withView(view: String): Look = copy(gameViews = gameViews + (homeLayout to view))
 
-    val soundtrackId: String get() = soundtrack?.takeIf { it in io.github.zahakj.tandem.audio.Tracks.ids } ?: io.github.zahakj.tandem.audio.Tracks.DEFAULT
+    val soundtrackId: String get() = io.github.zahakj.tandem.audio.Tracks.now(soundtrack)?.takeIf { it in io.github.zahakj.tandem.audio.Tracks.ids } ?: io.github.zahakj.tandem.audio.Tracks.DEFAULT
 
     /** How the battery shows. Older settings only had it on, the percentage, or off. */
     val batteryShow: String get() = batteryStyle?.takeIf { it in BatteryShow.ids } ?: if (battery) BatteryShow.PERCENT else BatteryShow.OFF

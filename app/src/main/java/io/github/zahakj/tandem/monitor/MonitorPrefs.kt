@@ -32,6 +32,18 @@ data class MonitorSettings(
     val shortcutGesture: String? = null,
     /** A Retroid's own monitor button was pressed and reached Tandem: only then can it be given to Tandem. */
     val ownButton: Boolean = false,
+    /**
+     * With one screen, what the panel's button opens in a game: "menu" (InGameMenu.kt) or "monitor". Null: the Monitor, as
+     * for everybody whose button was picked before there was a menu; a first button picked since then says "menu".
+     */
+    val oneOpens: String? = null,
+    /**
+     * With two screens: the menu over the game on its own picked button, beside whatever opens the panel. Off until the
+     * player wants it.
+     */
+    val menu: Boolean = false,
+    val menuKey: Int? = null,
+    val menuGesture: String? = null,
     /** Where Tandem's panel opens: "bottom", or "top" over the game's own screen. */
     val screen: String = SCREEN_BOTTOM,
     /**
@@ -39,6 +51,9 @@ data class MonitorSettings(
      * the art's pills). Off unless turned on here: an older build's `mini` key is not read for it.
      */
     val fpsPill: Boolean = false,
+    /** Both screens' brightness is one level (Brightness.kt), and what a press changes it by, in percent. */
+    val brightTogether: Boolean = false,
+    val brightStep: Int = 5,
     val graph: Boolean = true,
     val gpu: Boolean = true,
     val cpu: Boolean = true,
@@ -73,6 +88,9 @@ data class MonitorSettings(
     /** The middle button opens the companion's Monitor view rather than the companion. */
     val opensMonitor: Boolean get() = opens == OPENS_MONITOR
 
+    /** With one screen, the panel's button opens the menu over the game. */
+    val oneMenu: Boolean get() = oneOpens == OPENS_MENU
+
     /** Tandem's panel opens over the top screen. */
     val onTop: Boolean get() = screen == SCREEN_TOP
 
@@ -85,6 +103,7 @@ data class MonitorSettings(
     companion object {
         const val OPENS_COMPANION = "companion"
         const val OPENS_MONITOR = "monitor"
+        const val OPENS_MENU = "menu"
         const val SCREEN_BOTTOM = "bottom"
         const val SCREEN_TOP = "top"
     }

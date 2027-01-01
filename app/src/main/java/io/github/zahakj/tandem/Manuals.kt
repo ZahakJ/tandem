@@ -10,8 +10,8 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.util.LruCache
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.EsDeKind
 import io.github.zahakj.tandem.data.ManualKind
@@ -293,7 +293,8 @@ private fun decodeSized(open: () -> InputStream?, widthPx: Int): Bitmap? {
     open()?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
     if (bounds.outWidth <= 0) return null
     val opts = BitmapFactory.Options().apply {
-        inSampleSize = PagedManual.sampleFor(bounds.outWidth, widthPx)
+        // A long page stays sharp to read; only one past 64 MB is made smaller.
+        inSampleSize = io.github.zahakj.tandem.data.Shrink.held(bounds.outWidth, bounds.outHeight, PagedManual.sampleFor(bounds.outWidth, widthPx), 32_000_000L)
         // Scans and screenshots read fine without an alpha channel, at half the memory.
         inPreferredConfig = Bitmap.Config.RGB_565
     }

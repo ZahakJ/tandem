@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music app (ui/MusicScreen.kt). See values/strings_music.xml for where each shows. -->
+<resources>
+    <string name="music_title">Música</string>
+    <string name="music_blurb">Suas músicas e as do Tandem</string>
+    <string name="music_all">Todas as músicas</string>
+    <string name="music_loved">Favoritos</string>
+    <string name="music_tandems">Do Tandem</string>
+    <string name="music_none">Nenhuma música ainda. Escolha uma pasta com Y.</string>
+    <string name="music_looking">Procurando músicas</string>
+    <string name="music_play">Tocar</string>
+    <string name="music_pause">Pausar</string>
+    <string name="music_next">Próxima música</string>
+    <string name="music_previous">Música anterior</string>
+    <string name="music_more">Opções</string>
+    <string name="music_love">Adicionar aos favoritos</string>
+    <string name="music_unlove">Remover dos favoritos</string>
+    <string name="music_shuffle">Aleatório</string>
+    <string name="music_again">Repetir</string>
+    <string name="music_again_all">Tudo</string>
+    <string name="music_again_one">Esta música</string>
+    <string name="music_timer">Timer para dormir</string>
+    <string name="music_timer_song">Depois desta música</string>
+    <string name="music_in_games">Continuar nos jogos</string>
+    <string name="music_screen_off">Continuar com a tela desligada</string>
+    <string name="music_folders">Pastas de música</string>
+    <string name="music_folder_add">Adicionar uma pasta</string>
+    <string name="music_folder_out">Remover da lista</string>
+    <string name="music_folder_not">Escolha uma pasta neste aparelho</string>
+    <string name="music_with_game">Começar com um jogo</string>
+    <string name="music_carry_on">Continuar</string>
+    <plurals name="music_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="music_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <!-- While playing (ui/MusicPiece.kt): nothing is on, goes on with the last album; the albums to choose from; the songs that follow. -->
+    <string name="music_start">Tocar música</string>
+    <string name="music_albums">Álbuns</string>
+    <string name="music_coming">A seguir</string>
+    <!-- Beside a running game: the game's own level, only the player's music is heard, and a game whose sound can't be set. -->
+    <string name="music_game">Jogo</string>
+    <string name="music_only">Só a minha música</string>
+    <string name="music_game_not">Não dá para mudar o som deste jogo</string>
+    <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
+    <string name="music_open">Abrir Música</string>
+    <string name="music_stop">Parar a música</string>
+    <string name="music_sign">Capa na tela inicial</string>
+</resources>

@@ -11,10 +11,10 @@ import kotlin.math.log10
 import kotlin.math.sqrt
 
 /**
- * The built-in music, Plaza and its sister grooves Lagoon and Terrace: every groove plays through cleanly, as loud as
+ * The built-in music, Plaza and its sister groove Terrace: every groove plays through cleanly, as loud as
  * the others and quiet enough for background music, has no tune out in front, and comes round its loop without a
  * jump in level or a click. With TANDEM_MUSIC_OUT set to a folder, it also writes each piece there as a WAV to listen
- * to (two passes of a groove, so its seam is heard twice; the jingle once), a 45-second excerpt of each groove around
+ * to (two passes, so its seam is heard twice), a 45-second excerpt of each groove around
  * its first seam ("<id>-preview.wav"), and a table of the numbers.
  */
 class PlazaTest {
@@ -104,7 +104,7 @@ class PlazaTest {
         fun check(what: String, ok: Boolean) { if (!ok) problems += what }
         val report = StringBuilder()
         val levels = HashMap<String, Double>()
-        for (song in Plaza.all + Plaza.passby) {
+        for (song in Plaza.all) {
             val t0 = System.nanoTime()
             val r = render(song, passes = 2, tail = if (song.oneShot) 1.6 else 3.0)
             val speed = r.data.size / 2.0 / rate / ((System.nanoTime() - t0) / 1e9)
@@ -146,7 +146,7 @@ class PlazaTest {
         }
         val mean = levels.values.average()
         for ((id, l) in levels) check("$id is ${l - mean} dB from the others", abs(l - mean) <= 1.5)
-        // Every groove (and the jingle) at the same, background level: -23 LUFS give or take half a dB, a few dB
+        // Every groove at the same, background level: -23 LUFS give or take half a dB, a few dB
         // under the first Plaza (about -19.5 LUFS), so picking another never makes the music jump.
         for ((id, l) in levels) check("$id is at $l LUFS, not -23 +-0.5", l in -23.5..-22.5)
         println(report)
@@ -154,23 +154,21 @@ class PlazaTest {
         assertTrue(problems.joinToString("; "), problems.isEmpty())
     }
 
-    @Test fun threeGroovesThatPlayEverywhere() {
-        assertEquals(listOf("plaza", "lagoon", "terrace"), Plaza.all.map { it.id })
-        assertEquals(listOf("cloud", "lamp", "shore", "lagoon", "plaza", "terrace"), Tracks.ids)
+    @Test fun twoGroovesThatPlayEverywhere() {
+        assertEquals(listOf("plaza", "terrace"), Plaza.all.map { it.id })
+        assertEquals(listOf("cloud", "lamp", "shore", "plaza", "terrace"), Tracks.ids)
         assertEquals(Tracks.ids, Tracks.songs.map { it.id })
         assertEquals(Tracks.ids, Tracks.soundtracks.map { it.first })
         assertEquals("cloud", Tracks.DEFAULT)
         for (s in Plaza.all + Air.all) assertEquals(s, Tracks.of(s.id))
         // A removed soundtrack, or nonsense, is the default.
         for (id in listOf("calm", "meadow", "shop", "lounge", "nonsense")) assertEquals("cloud", Tracks.of(id).id)
-        assertTrue(Tracks.jingle.oneShot)
-        assertEquals(Plaza.passby, Tracks.jingle)
-        assertEquals(Tracks.songs + Plaza.passby, Tracks.all)
+        // Lagoon was taken out while people had it chosen: Shore plays for them.
+        assertEquals("shore", Tracks.of("lagoon").id)
         // Each its own: different keys (the first chord) and tempos.
-        assertEquals(3, Plaza.all.map { it.bpm }.toSet().size)
-        assertEquals(3, Plaza.all.map { it.sections.getValue(it.form[it.loopFrom]).chords.substringBefore(' ') }.toSet().size)
-        // The jingle is short; the grooves loop over half a minute or more.
-        assertTrue("passby is ${Plaza.passby.seconds} s", Plaza.passby.seconds in 6.0..10.0)
+        assertEquals(2, Plaza.all.map { it.bpm }.toSet().size)
+        assertEquals(2, Plaza.all.map { it.sections.getValue(it.form[it.loopFrom]).chords.substringBefore(' ') }.toSet().size)
+        // The grooves loop over half a minute or more.
         for (s in Plaza.all) assertTrue("${s.id} is ${s.seconds} s", s.seconds > 30)
     }
 

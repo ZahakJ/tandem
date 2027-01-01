@@ -51,6 +51,33 @@ class SettleGate(private val windowMs: Long = 450L) {
     fun allowMove(now: Long): Boolean = now - pageAt >= windowMs || directionAt > pageAt
 }
 
+/**
+ * Whose move a highlight's tick is. Every row and tile hears that the highlight came to it, also when nobody moved it: a
+ * page closed and the one under it finds its place again, row by row, which rattled like a burst of shots. So a highlight
+ * that arrives ticks only for a press of a direction, once for each ([press], [spend]), and not long after it. Any other
+ * button ends what a press without a move left over ([drop]). Pure, so it is unit tested.
+ */
+class StepGate(private val windowMs: Long = 700L) {
+    private var pressedAt = NONE
+
+    fun press(now: Long) { pressedAt = now }
+
+    fun drop() { pressedAt = NONE }
+
+    /** The highlight arrived: true for the first time after a press. */
+    fun spend(now: Long): Boolean = (pressedAt != NONE && now - pressedAt < windowMs).also { pressedAt = NONE }
+
+    companion object {
+        private const val NONE = Long.MIN_VALUE
+
+        fun moves(code: Int): Boolean = when (code) {
+            android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+            android.view.KeyEvent.KEYCODE_BUTTON_L1, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_L2, android.view.KeyEvent.KEYCODE_BUTTON_R2 -> true
+            else -> false
+        }
+    }
+}
+
 object Feel {
     const val OFF = "off"
     const val LIGHT = "light"
@@ -79,6 +106,22 @@ object Feel {
         if (l == OFF || !pageGate.allow(SystemClock.uptimeMillis(), held = false)) return
         perform(if (l == FIRM) HapticFeedbackConstants.VIRTUAL_KEY else HapticFeedbackConstants.KEYBOARD_TAP)
     }
+
+    /** A went down, or there is nothing more that way: as light as a step. */
+    fun press() {
+        val l = level
+        if (l == OFF) return
+        perform(if (l == FIRM) HapticFeedbackConstants.KEYBOARD_TAP else HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    /** A menu or a folder opened, or the screens change places. */
+    fun open() {
+        val l = level
+        if (l == OFF || !openGate.allow(SystemClock.uptimeMillis(), held = false)) return
+        perform(if (l == FIRM) HapticFeedbackConstants.VIRTUAL_KEY else HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    private val openGate = TickGate(gapMs = 115L, heldGapMs = 115L)
 
     private val pageGate = TickGate(gapMs = 115L, heldGapMs = 115L)
 

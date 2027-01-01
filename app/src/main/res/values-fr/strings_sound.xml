@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sound and music: Settings › Sound & music (SoundSettings.kt), the music player (Sound.kt), the UI sound packs
      (audio/Sfx.kt) and the built-in grooves (audio/Plaza.kt). Keys start with sound_. See docs/TRANSLATING.md.
-     The grooves' names (Plaza, Lagoon, Terrace) and the jingle's (Passby) are names: they stay as they are and are not here. -->
+     The grooves' names (Plaza, Terrace) and the jingle's (Passby) are names: they stay as they are and are not here. -->
 <resources>
     <!-- Settings › Sound & music: the group titles. -->
     <string name="sound_group">Son et musique</string>
@@ -28,7 +28,7 @@
     <string name="sound_pip_voice_help">Pip fredonne quand il a quelque chose à dire.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
 
-    <!-- Music: Off, My music (the music folder), or a built-in groove (Plaza, Lagoon, Terrace: names). -->
+    <!-- Music: Off, My music (the music folder), or a built-in groove (Plaza, Terrace: names). -->
     <string name="sound_music">Musique</string>
     <!-- An option of Music: your own songs from the music folder. Short. -->
     <string name="sound_music_folder">Ma musique</string>
@@ -36,6 +36,8 @@
     <string name="sound_music_folder_add">Ajoute dans tandem/music</string>
     <string name="sound_shuffle">Ma musique en aléatoire</string>
     <string name="sound_shuffle_help">Joue tes morceaux dans un ordre aléatoire.</string>
+    <string name="sound_places">Une musique par lieu</string>
+    <string name="sound_places_help">Les Paramètres, la boutique et d’autres lieux ont leur propre musique.</string>
     <string name="sound_music_volume">Volume de la musique</string>
     <string name="sound_music_volume_help">Règle le volume de la musique.</string>
     <string name="sound_next">Morceau suivant</string>
@@ -77,14 +79,13 @@
     <string name="sound_pack_air">Brise</string>
     <string name="sound_pack_air_blurb">Souffles légers et notes pures et rondes. Calme et aérien.</string>
 
-    <!-- The mood of each built-in groove (Plaza, Lagoon, Terrace), then Passby's: -->
+    <!-- The mood of each built-in groove (Plaza, Terrace), then Passby's: -->
     <string name="sound_mood_cloud">Accords doux au fil des nuages</string>
     <string name="sound_mood_lamp">Piano électrique en fin de soirée</string>
     <string name="sound_mood_shore">Notes de verre au bord de la mer, la nuit</string>
     <string name="sound_mood_plaza">Marimba au soleil</string>
-    <string name="sound_mood_lagoon">Kalimba au crépuscule</string>
     <string name="sound_mood_terrace">Guitare du matin</string>
-    <string name="sound_mood_passby">Une petite fanfare joyeuse pour les bonnes nouvelles</string>
+    <string name="sound_mood_passby">Quelques notes douces pour les bonnes nouvelles</string>
     <string name="sound_game_previews">Extraits sonores</string>
     <string name="sound_game_previews_help">Choisis au bout de combien de temps l’extrait démarre.</string>
     <string name="sound_game_previews_needs">Les extraits viennent d’iiDB. Active-le dans « %1$s ».</string>

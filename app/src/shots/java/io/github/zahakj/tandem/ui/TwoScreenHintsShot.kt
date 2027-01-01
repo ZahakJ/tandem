@@ -42,7 +42,7 @@ class TwoScreenHintsShot : OneScreenPages() {
                 val low = rows(now, edge).second
                 val (a, b) = said("A", low) to said("B", low)
                 // (Setup's own large buttons are no hints.)
-                if (low.isNotEmpty() && !name.startsWith("setup") && (a + b == 0 || a > 1 || b > 1)) wrong += "$name: A is said $a times and B $b times, A at ${lettered("A", low)}, B at ${lettered("B", low)}"
+                if (low.isNotEmpty() && (a + b == 0 && !name.startsWith("setup") || a > 1 || b > 1)) wrong += "$name: A is said $a times and B $b times, A at ${lettered("A", low)}, B at ${lettered("B", low)}"
                 // Y opens the same list on every home, and is called the same.
                 if (home && hints.any { it.left >= edge } && rule.onAllNodes(pictured(R.string.screens_hint_options), useUnmergedTree = true).placed().none { it.left >= edge && drawn(now, it) }) wrong += "$name: Y is not called Options"
             }
@@ -105,7 +105,7 @@ class TwoScreenHintsShot : OneScreenPages() {
     }
 
     /** Without the rows that lie faded out under another: of two that stand in the same place only the one in front can be seen, and that is written last. */
-    private fun front(all: List<androidx.compose.ui.geometry.Rect>) = all.asReversed().fold(emptyList<androidx.compose.ui.geometry.Rect>()) { seen, h -> if (seen.any { it.overlaps(h) }) seen else seen + h }.asReversed()
+    private fun front(all: List<androidx.compose.ui.geometry.Rect>) = all.asReversed().fold(emptyList<androidx.compose.ui.geometry.Rect>()) { seen, h -> if (seen.any { it.contains(androidx.compose.ui.geometry.Offset(h.left + h.height / 2, h.center.y)) }) seen else seen + h }.asReversed()
 
     /** What the row says, on the left of [edge] and on its right. */
     private fun rows(now: android.graphics.Bitmap, edge: Float) = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("button-hint"), useUnmergedTree = true).placed().let(::front).filter { badge(now, it) }.partition { it.left < edge }
@@ -121,11 +121,15 @@ class TwoScreenHintsShot : OneScreenPages() {
         )
         val moving = Triple("moving", "grid") { val at = homeShown().slots; startMove(at.first { it.startsWith("s:") }, null, at) }
         val inGame = Triple("in game mine", "carousel") { InGameStudio.backAt = 4; Nav.goNow(Route.InGame) }
-        for ((name, layout, open) in (pages().filter { it.first in some || it.first.startsWith("home ") } + inGame + moving + gets()).distinctBy { it.first }) {
+        val editTile = Triple("tile edit", "grid") { TileEditor.open("s:snes", null) }
+        // What opens over the details says A and B there, each once.
+        val over = setOf("game menu", "system menu", "system folder menu", "game edit", "tile edit")
+        for ((name, layout, open) in (pages().filter { it.first in some + over || it.first.startsWith("home ") } + inGame + moving + editTile + gets()).distinctBy { it.first }) {
             runCatching { go(layout, "en", ::clear, open) }.onFailure { wrong += "$name: did not open, $it"; settle(2000) }
             shoot("swapped $name") { now ->
                 val (up, low) = rows(now, size.w * 2f)
                 if (up.isNotEmpty() && low.isNotEmpty()) wrong += "$name: ${up.size} hints above and ${low.size} below"
+                if (name in over && (said("A", up) != 1 || said("B", up) != 1)) wrong += "$name: A is said ${said("A", up)} times above and B ${said("B", up)} times"
             }
         }
         sheetOut("swapped-$size")
@@ -185,8 +189,8 @@ class TwoScreenHintsShot : OneScreenPages() {
         size = Size(832, 468); other = Size(538, 468)
         open()
         val at = ArrayList<Float>()
-        // One Tandem doesn't suggest: a menu with the rows for that too has no room for the line.
-        val key = "game:" + game("Comet Courier").key
+        // One Tandem suggests: its menu has the most rows, and no room for the line on the card itself.
+        val key = "game:" + game("Coral Quest").key
         go("grid", "en", ::clear) { io.github.zahakj.tandem.data.IconGridStore.update { it.copy(added = listOf(key)) } }
         rule.runOnUiThread { IconGrid.openMenu(key, null) }
         settle(2000)
@@ -211,9 +215,15 @@ class TwoScreenHintsShot : OneScreenPages() {
         val wrong = ArrayList<String>()
         for ((name, layout, open) in pages().filter { it.first in setOf("game menu", "confirm", "start", "game edit", "keyboard") }) {
             go(layout, "en", ::clear, open)
-            val low = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("button-hint"), useUnmergedTree = true).placed().filter { it.left >= size.w * 2f }
-            if (low.isEmpty() || low.size != front(low).size) wrong += "$name: $low"
+            shoot("finger $name") { now ->
+                val low = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("button-hint"), useUnmergedTree = true).placed().filter { it.left >= size.w * 2f }
+                if (low.isEmpty() || low.size != front(low).size) wrong += "$name: $low"
+                // Nor beside the row in front: whatever has a button there shows it.
+                val unseen = low.filter { h -> letters.any { onBadge(it, h) } && !badge(now, h) }
+                if (unseen.isNotEmpty()) wrong += "$name: there and not seen, $unseen"
+            }
         }
+        sheetOut("finger")
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 

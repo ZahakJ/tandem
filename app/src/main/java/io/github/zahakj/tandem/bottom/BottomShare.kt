@@ -97,12 +97,12 @@ object BottomShare {
     private fun dials(p: Piece, picture: (String) -> String?): JsonObject? {
         fun one(key: String, vararg of: String) = p.dial(key)?.takeIf { it in of }?.let { key to it }
         val all: List<Pair<String, String>?> = when (p.kind) {
-            Kinds.TITLE -> listOf(one("face", "companion", "monitor"), one("close", "off"))
-            Kinds.BUTTONS -> listOf(one("set", "game", "apps", "levels", "chips", "bar", "close"), one("tint", "one"))
+            Kinds.TITLE -> listOf(one("face", "companion", "monitor"), one("close", "off"), one("line", "verdict"))
+            Kinds.BUTTONS -> listOf(one("set", "game", "apps", "levels", "chips", "bar", "close"), one("part", "captures", "rest"), one("tint", "one"))
             Kinds.READINGS -> listOf(p.dial("of")?.let { Kinds.reads(p) }?.let { "of" to it.joinToString(",") })
             Kinds.CLOCK -> listOf(one("date", "on"))
             Kinds.GRAPH -> listOf(one("figure", "on"))
-            Kinds.PICTURE -> listOf(one("of", "art", "box") ?: p.dial("of")?.let(picture)?.let { "of" to it })
+            Kinds.PICTURE -> listOf(one("of", "art", "box", "latest") ?: p.dial("of")?.let(picture)?.let { "of" to it })
             Kinds.STICKER -> return OwnMake.sticker(p, OwnMake.sticker(p)).dials
             else -> emptyList()
         }
@@ -113,7 +113,7 @@ object BottomShare {
     private fun placed(p: Piece, picture: (String) -> String?, own: (String) -> String?): Piece? {
         val id = OwnMake.idOf(p.kind)
         val kind = if (id != null) OwnMake.kindId(own(id) ?: return null) else p.kind.takeIf { it in Kinds.all || it == Kinds.STICKER } ?: return null
-        val style = p.style?.takeIf { it in STYLES[kind].orEmpty() }
+        val style = p.style?.takeIf { it in STYLES[kind].orEmpty() || it in OpenStyle.of(kind, p.dial("set")) }
         return p.copy(kind = kind, style = style, dials = if (id == null) dials(p, picture) else null)
     }
 
@@ -162,7 +162,7 @@ object BottomShare {
         return JsonObject(out)
     }
 
-    private val GROUNDS = setOf("plain", "gradient", "grid", "art", "picture", "gif")
+    private val GROUNDS = setOf("plain", "gradient", "grid", "art", "top", "picture", "gif")
 
     private fun ground(b: Background, picture: (String) -> String?): Background {
         val own = b.picture?.takeIf { b.kind == "picture" || b.kind == "gif" }?.let(picture)
@@ -244,14 +244,16 @@ object BottomShare {
         var at = 0
         val groups = HashMap<String, String>()
         val pages = s?.pages?.mapIndexed { i, page ->
-            val ships = page.takeIf { it.classic }?.let { BuiltIn.page(it.id) }
+            // A page of Tandem's keeps its name in the file: whoever gets it has the way back to the original too.
+            val ships = page.takeIf { it.classic || it.fits }?.let { BuiltIn.page(it.id) }
             Page(
-                ships?.id ?: "p${i + 1}", name(page.name, false), if (ships != null) Page.MEASURE_CLASSIC else null,
+                ships?.id ?: "p${i + 1}", name(page.name, false), if (page.fits) Page.MEASURE_FIT else if (ships != null) Page.MEASURE_CLASSIC else null,
                 closed(page.pieces) { p ->
                     placed(p, picture(false)) { ownIds[it] }?.let { q ->
                         q.copy(id = ships?.pieces?.firstOrNull { b -> b.id == p.id }?.id ?: "a${++at}", group = p.group?.let { g -> groups.getOrPut(g) { "g${groups.size + 1}" } })
                     }
                 },
+                page.ground?.takeIf { it == Page.GROUND_ART },
             )
         }
         val theme = s?.look?.let { shelf.theme(it.theme) }?.takeIf { !it.id.startsWith("tandem/") }
@@ -353,7 +355,7 @@ object BottomShare {
             val placed = closed(raw, { lostPieces++ }) { r -> placed(r, picture(false)) { id -> id.takeIf { own.any { p -> p.id == it } } } }
             if (placed.isEmpty() && all.isNotEmpty()) return@mapNotNull null
             val id = o.str("id").orEmpty().let { i -> if (BuiltIn.page(i) != null || BottomIds.fileSafe(i)) i else BottomIds.newPieceId() }
-            val page = BottomCodec.tidy(listOf(Page(id, name(o.str("name"), true), o.str("measure"), placed))).first()
+            val page = BottomCodec.tidy(listOf(Page(id, name(o.str("name"), true), o.str("measure"), placed, o.str("ground")))).first()
             if (page.classic) page else apart(page).let { (settled, gone) -> lostPieces += gone; settled }
         }?.takeIf { it.isNotEmpty() }?.let { BottomCodec.tidy(it) }
 
@@ -446,7 +448,7 @@ object BottomShare {
 
     /** Every picture [setup] and [pieces] show, by id. */
     fun pictures(setup: Setup?, pieces: List<OwnPiece>): Set<String> {
-        fun of(p: Piece) = p.takeIf { it.kind == Kinds.PICTURE }?.dial("of")?.takeIf { it != "art" && it != "box" }
+        fun of(p: Piece) = p.takeIf { it.kind == Kinds.PICTURE }?.dial("of")?.takeIf { it != "art" && it != "box" && it != "latest" }
         return (
             listOfNotNull(setup?.background?.picture) + setup?.pages.orEmpty().flatMap { it.pieces.mapNotNull(::of) } +
                 pieces.mapNotNull { OwnMake.picture(it)?.first } + pieces.flatMap { OwnMake.group(it).mapNotNull(::of) }
@@ -467,7 +469,7 @@ object BottomShare {
         val setup = c.setup?.let { s ->
             s.copy(
                 id = "my" + fresh(), name = c.name,
-                pages = s.pages?.map { page -> if (page.classic) page else page.copy(id = fresh(), pieces = page.pieces.map(::place)) },
+                pages = s.pages?.map { page -> if (page.classic) page else page.copy(id = if (page.fits && BuiltIn.page(page.id) != null) page.id else fresh(), pieces = page.pieces.map(::place)) },
                 look = s.look?.let { l -> if (l.theme == theme?.first) l.copy(theme = theme.second) else l },
                 background = s.background?.let { b -> b.copy(picture = b.picture?.let { pics[it] }) },
                 motion = s.motion?.let { m -> motion(m) { moves[it] } },

@@ -8,7 +8,6 @@
     <string name="panels_start_switch_games">切换游戏</string>
     <string name="panels_start_all_apps">所有应用</string>
     <string name="panels_start_search">搜索</string>
-    <string name="panels_start_stats">统计与奖杯</string>
     <string name="panels_start_new">新建</string>
     <string name="panels_start_sort">排序</string>
     <string name="panels_start_edit_grid">编辑网格</string>
@@ -24,9 +23,6 @@
     <string name="panels_layout_hint_layout">布局</string>
     <string name="panels_layout_hint_size_plain">大小</string>
     <string name="panels_start_update">Tandem %1$s 已发布</string>
-    <plurals name="panels_start_trophies">
-        <item quantity="other">%1$d 个奖杯</item>
-    </plurals>
     <plurals name="panels_start_playing">
         <item quantity="other">%1$d 款在玩</item>
     </plurals>

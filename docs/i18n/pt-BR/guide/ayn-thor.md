@@ -97,7 +97,7 @@ Na primeira vez que um painel de Tela apagada aparece com o acesso ao dispositiv
 As ferramentas do companheiro, em **Este jogo** (no estilo Arte do jogo, a aba **Companheiro** leva até elas):
 
 - **Captura** (precisa de [acesso ao dispositivo](resume.md)) salva a tela do jogo em `ROMs/screenshots/`, onde a Galeria a mostra, e a copia para a área de transferência, para colar em uma conversa. Um pequeno cartão com miniatura avisa no alto da tela inferior por um instante, nunca sobre o jogo; **Configurações › Duas telas › Companheiro e capturas › Aviso de captura** o desativa (uma captura que falha ainda diz o motivo).
-- **Clipe** grava os próximos 15 segundos da tela e do som do jogo, e a sua voz, a menos que **Configurações › Duas telas › Companheiro e capturas › Voz nos clipes** esteja desativada; toque de novo para parar antes. Os clipes vão para `ROMs/clips/` e tocam, com som, na Galeria, que também compartilha uma imagem ou clipe pelo menu de compartilhamento do Android.
+- **Clipe** grava a tela e o som do jogo por 15 segundos (30 ou 60 com **Duração dos clipes**, na mesma página), e a sua voz, a menos que **Configurações › Duas telas › Companheiro e capturas › Voz nos clipes** esteja desativada; toque de novo para parar antes. Os clipes vão para `ROMs/clips/` e tocam, com som, na Galeria, que também compartilha uma imagem ou clipe pelo menu de compartilhamento do Android.
 - **Notas** abre o caderno do jogo, pelo toque, com capturas de tela direto numa nota, esboços, listas de tarefas e glossários. Veja [Notas](notes.md).
 - **Manual**, quando o jogo tem um manual ou guia em `ROMs/manuals` (ou um escolhido na tela de edição). Mostra o manual na tela inferior, página por página, abaixo do jogo. Toque nas laterais de uma página para virar, no meio para ampliar e na barra de baixo para pular; a página em que você estava é lembrada para a próxima vez. Veja [Manuais e guias](library.md#manuals-and-guides).
 - **Conquistas**, para um jogo com um conjunto do RetroAchievements, depois que você entra na conta, ao lado de Manual: o conjunto abaixo do jogo, primeiro as que faltam (**Bloqueadas**, **Perdíveis**, **Todas**). Toque em uma para ver a descrição inteira e as dicas de jogadores, que são buscadas nesse toque e ficam borradas até você tocar nelas. A tela não escurece enquanto está aberta. Veja [RetroAchievements](library.md#retroachievements).
@@ -106,7 +106,7 @@ As ferramentas do companheiro, em **Este jogo** (no estilo Arte do jogo, a aba *
 
 Jogos de Switch abrem no [Eden Duo](https://github.com/igawa6/eden-duo) quando ele está instalado (o Eden com companheiros por jogo). O jogo abre como sempre, com o Tandem embaixo. Quando o companheiro dele está pronto (um pacote instalado para aquela versão exata do jogo), um botão **Tela do jogo** o coloca na tela inferior: o mapa da ilha e os bolsos do Animal Crossing, o mapa de guerra e as unidades do Fire Emblem, e assim por diante. O botão **Ocultar** dele, no alto à direita, devolve a tela ao Tandem.
 
-O Tandem concede a si mesmo a permissão de controle do Eden Duo pelo Shizuku na primeira vez. Jogos criados pelo Peanuts Native desenham o próprio companheiro; veja [Jogos de Switch](switch.md#peanuts-native).
+O Tandem concede a si mesmo a permissão de controle do Eden Duo pelo acesso ao dispositivo na primeira vez. Jogos criados pelo Peanuts Native desenham o próprio companheiro; veja [Jogos de Switch](switch.md#peanuts-native).
 
 #### O Deck
 

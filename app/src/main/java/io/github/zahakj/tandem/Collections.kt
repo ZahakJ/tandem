@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem
 
+import io.github.zahakj.tandem.data.HowFar
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import io.github.zahakj.tandem.data.GameMeta
@@ -31,6 +32,15 @@ data class GameCollection(val id: String, private val name: String, val games: L
 /** True once a game has any play history, from Tandem or imported from another frontend. */
 val GameMeta.everPlayed: Boolean get() = playCount > 0 || playSeconds > 0 || lastPlayed > 0
 
+/**
+ * Sorted by a key that is read once for each: a game's details can change on another thread while a list is made, and
+ * a sort that reads them again at each comparison then gives up ("Comparison method violates its general contract").
+ */
+inline fun <T, K : Comparable<K>> Iterable<T>.byOnce(key: (T) -> K): List<T> = map { key(it) to it }.sortedBy { it.first }.map { it.second }
+
+/** [byOnce], the greatest first. */
+inline fun <T, K : Comparable<K>> Iterable<T>.byOnceDescending(key: (T) -> K): List<T> = map { key(it) to it }.sortedByDescending { it.first }.map { it.second }
+
 object Collections {
     fun visible(games: List<Game>): List<Game> =
         if (Privacy.showHidden) games else games.filter { Privacy.canShow(it) }
@@ -43,31 +53,32 @@ object Collections {
      * thread.
      */
     private class Memo(val libs: Any?, val meta: Any?, val hidden: Any, val own: Any) {
-        val all: List<Game> by lazy { visible(Libraries.games) }
-        val continuePlaying by lazy { all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }.take(15) }
+        val all: List<Game> by listed { visible(Libraries.games) }
+        val continuePlaying by listed { all.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed }.take(15) }
         // A console home's row: every game, the latest played first, then the ones never played by title.
-        val byLastPlayed by lazy { all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed } + byTitle(all.filter { it.meta.lastPlayed <= 0 }) }
-        val favorites by lazy { byTitle(all.filter { it.meta.favorite }) }
-        val mostPlayed by lazy { all.filter { it.meta.playSeconds > 0 }.sortedByDescending { it.meta.playSeconds } }
-        val neverPlayed by lazy { byTitle(all.filter { !it.meta.everPlayed }) }
-        val recentlyAdded by lazy { all.sortedByDescending { it.meta.firstSeen }.take(30) }
-        val genres: Map<String, List<Game>> by lazy { computeGenres(all) }
+        val byLastPlayed by listed { all.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed } + byTitle(all.filter { it.meta.lastPlayed <= 0 }) }
+        val favorites by listed { byTitle(all.filter { it.meta.favorite }) }
+        val mostPlayed by listed { all.filter { it.meta.playSeconds > 0 }.byOnceDescending { it.meta.playSeconds } }
+        val neverPlayed by listed { byTitle(all.filter { !it.meta.everPlayed }) }
+        val recentlyAdded by listed { all.byOnceDescending { it.meta.firstSeen }.take(30) }
+        val genres: Map<String, List<Game>> by listed { computeGenres(all) }
         // Being played: the most recently played first. Backlog: the oldest additions first, so nothing sinks. Beaten:
         // the latest finish first.
-        val playing by lazy { all.filter { it.meta.playStatus == GameStatus.Playing }.sortedByDescending { maxOf(it.meta.lastPlayed, it.meta.statusAt) } }
-        val backlog by lazy { all.filter { it.meta.playStatus == GameStatus.Backlog }.sortedBy { it.meta.statusAt } }
-        val beaten by lazy { all.filter { it.meta.playStatus?.beaten == true }.sortedByDescending { it.meta.finishedAt } }
-        val statusOnes: List<GameCollection> by lazy {
+        val playing by listed { all.filter { it.meta.playStatus == GameStatus.Playing }.byOnceDescending { maxOf(it.meta.lastPlayed, it.meta.statusAt) } }
+        val backlog by listed { all.filter { it.meta.playStatus == GameStatus.Backlog }.byOnce { it.meta.statusAt } }
+        val beaten by listed { all.filter { it.meta.playStatus?.beaten == true }.byOnceDescending { it.meta.finishedAt } }
+        val statusOnes: List<GameCollection> by listed {
             listOf(
                 GameCollection(PLAYING, "Playing", playing, Palette.Mint, R.string.home_collection_playing),
                 GameCollection(BACKLOG, "Backlog", backlog, Palette.Sky, R.string.home_collection_backlog),
                 GameCollection(BEATEN, "Finished", beaten, Palette.Butter, R.string.home_collection_finished),
             ) + OwnStore.data.statuses.map { s ->
                 // The latest given first.
-                GameCollection(s.id, s.name, all.filter { it.meta.status == s.id }.sortedByDescending { it.meta.statusAt }, s.color)
+                GameCollection(s.id, s.name, all.filter { it.meta.status == s.id }.byOnceDescending { it.meta.statusAt }, s.color)
             }
         }
-        val everyOne: List<GameCollection> by lazy {
+        val pace: Float by listed { HowFar.pace(Store.meta, io.github.zahakj.tandem.data.HomeStore.sessions) }
+        val everyOne: List<GameCollection> by listed {
             listOf(
                 GameCollection("fav", "Favorites", favorites, Palette.Peach, R.string.home_collection_favorites),
                 GameCollection("most", "Most played", mostPlayed, Palette.Butter, R.string.home_collection_most_played),
@@ -75,12 +86,12 @@ object Collections {
                 GameCollection("unplayed", "Never played", neverPlayed, Palette.Lavender, R.string.home_collection_never_played),
             )
         }
-        val home: List<GameCollection> by lazy { everyOne.filter { it.games.isNotEmpty() } }
+        val home: List<GameCollection> by listed { everyOne.filter { it.games.isNotEmpty() } }
         /**
          * Every genre a smart folder can pick, read as [computeGenres] reads them (single games too), one name per
          * bucket (data/Genres.kt) as search's Genre filter offers them.
          */
-        val genreNames: List<String> by lazy {
+        val genreNames: List<String> by listed {
             val tidied = HashMap<String, String>()
             io.github.zahakj.tandem.data.Genres.choices(all.flatMap { g -> genresOf(g, tidied) })
         }
@@ -94,6 +105,9 @@ object Collections {
             smart[id to rule] = it
         }
     }
+
+    /** Made when first asked for. Who asks has read the whole of the details already ([memo]): not each game again on top. */
+    private fun <T> listed(make: () -> T): Lazy<T> = lazy { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation(make) }
 
     @Volatile private var memo: Memo? = null
 
@@ -155,6 +169,7 @@ object Collections {
         val tidied = HashMap<String, String>()
         val players = HashMap<String, List<LaunchSpec>>()
         val articles = io.github.zahakj.tandem.data.SortKeys.current()
+        val pace = pace()
         return rule.apply(all, sessionSeed xor id.hashCode().toLong()) { g ->
             val m = g.meta
             SmartGame(
@@ -162,21 +177,29 @@ object Collections {
                 // Only looked up when the rule asks: it reads the installed emulators.
                 if (rule.emulator != null) emulatorOf(g, players) else null,
                 m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher, Library.nameKey(g, articles), myRatingOf(g),
+                HowFar.usual(m), HowFar.left(m, pace), HowFar.progress(m, pace = pace), underWay(m),
             )
         }
     }
 
     /**
-     * What search's filters (data/SearchFilter.kt) look at in [g]: the smart-folder view without the emulator, which
-     * no filter asks about. [tidied] is shared across one pass, as genre names repeat.
+     * What search's filters (data/SearchFilter.kt) look at in [g]: the smart-folder view without the emulator and
+     * who made it, which no filter asks about: a scrape filling those in would make every list of these anew. [tidied] is shared across one pass, as genre names repeat.
      */
     fun filterView(g: Game, tidied: HashMap<String, String>): SmartGame {
         val m = g.meta
         return SmartGame(
             g.key, g.title, g.platform.id, genresOf(g, tidied), m.year, m.favorite, m.everPlayed, null,
-            m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher, myRating = myRatingOf(g),
+            m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, myRating = myRatingOf(g),
+            length = HowFar.usual(m), left = HowFar.left(m, pace()), progress = HowFar.progress(m, pace = pace()), underWay = underWay(m),
         )
     }
+
+    /** The player's pace ([HowFar.pace]), worked out once for every list. */
+    fun pace(): Float = memo().pace
+
+    internal fun underWay(m: io.github.zahakj.tandem.data.GameMeta) =
+        m.playSeconds >= 60 && !HowFar.finished(m) && m.status != io.github.zahakj.tandem.data.GameStatus.Endless.id
 
     private fun myRatingOf(g: Game): Float? = g.myRating?.let { it / OwnData.MAX_HALVES.toFloat() }
 

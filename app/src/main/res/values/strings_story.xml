@@ -17,7 +17,6 @@
     <string name="story_hint_sort">Sort</string>
     <string name="story_finished_year">Finished this year</string>
     <string name="story_completed_of">%1$d of %2$d finished</string>
-    <string name="story_more_help">More ways to look, and the picture as a file.</string>
     <string name="story_save">Save picture</string>
     <string name="story_saved">Saved in ROMs/screenshots</string>
     <string name="story_save_failed">Couldn\'t save the picture</string>
@@ -58,15 +57,11 @@
     <!-- With nothing played at all: the title, one line more, and in the list. -->
     <string name="story_empty">No play yet</string>
     <string name="story_empty_more">A mountain rises for each day you play.</string>
-    <string name="story_empty_list">Your games show here, most played first.</string>
     <string name="story_play_something">Play something</string>
     <!-- An earlier week, month or year with nothing played. -->
     <string name="story_none_then">Nothing played.</string>
-    <!-- Button hints: A opens the game's days in the Journal, X its trophies, the arrows an earlier or a later week, month or year. -->
+    <!-- Button hints: A opens the game's days in the Journal, X its achievements, the arrows an earlier or a later week, month or year. -->
     <string name="story_hint_days">Days</string>
-    <string name="story_hint_trophies">Trophies</string>
-    <string name="story_hint_earlier">Earlier</string>
-    <string name="story_hint_later">Later</string>
     <!-- "5 games · 3 days to go": days of the week still to come. -->
     <plurals name="story_to_go">
         <item quantity="one">%1$d day to go</item>
@@ -77,10 +72,6 @@
         <item quantity="other">%1$d days played</item>
     </plurals>
     <!-- The last line of the list of games beside the picture, for those not named: "3 more games". -->
-    <plurals name="story_more_games">
-        <item quantity="one">%1$d more game</item>
-        <item quantity="other">%1$d more games</item>
-    </plurals>
     <plurals name="story_systems">
         <item quantity="one">%1$d system</item>
         <item quantity="other">%1$d systems</item>

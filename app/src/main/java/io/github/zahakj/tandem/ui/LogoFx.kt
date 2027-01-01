@@ -90,7 +90,7 @@ fun AnimatedLogo(
     textAlign: TextAlign = TextAlign.Start,
     steady: SteadyClock? = null,
 ) {
-    val logo = remember(game.key, io.github.zahakj.tandem.data.Store.meta) { Libraries.of(game)?.logo(game) }
+    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }
     val aspect = rememberLogoAspect(logo)
     if (logo != null && aspect == null) return
     val size = if (logo != null && aspect != null) logoSize(aspect, maxWidth, maxHeight) else null
@@ -111,7 +111,7 @@ fun AnimatedLogo(
 
 /** The logo's width over height, known at once when it was read before; null until it is. */
 @Composable
-private fun rememberLogoAspect(logo: File?): Float? {
+internal fun rememberLogoAspect(logo: File?): Float? {
     if (logo == null) return null
     // Another logo saved at the same path is read anew.
     val stamp = Images.stampOf(logo.path)
@@ -126,7 +126,7 @@ private fun rememberLogoAspect(logo: File?): Float? {
 private val logoLights = java.util.concurrent.ConcurrentHashMap<String, Float>()
 
 /** How light [logo]'s own pixels are, from a small decode; null when it cannot be read. */
-private fun logoLight(logo: File): Float? {
+internal fun logoLight(logo: File): Float? {
     val id = logo.path + ":" + logo.lastModified()
     logoLights[id]?.let { return it }
     val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -159,7 +159,7 @@ private fun logoLight(logo: File): Float? {
 @Composable
 fun Modifier.lightLogoShade(game: Game): Modifier {
     if (Themes.live.dark) return this
-    val logo = remember(game.key, io.github.zahakj.tandem.data.Store.meta) { Libraries.of(game)?.logo(game) } ?: return this
+    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) } ?: return this
     val stamp = Images.stampOf(logo.path)
     var light by remember(logo, stamp) { mutableStateOf(logoLights[logo.path + ":" + logo.lastModified()]) }
     LaunchedEffect(logo, stamp) { if (light == null) light = withContext(Dispatchers.IO) { logoLight(logo) ?: 0f } }
@@ -184,7 +184,7 @@ fun Modifier.lightLogoShade(game: Game): Modifier {
 }
 
 /** A logo's size by area rather than by width (tall and wide logos look equally weighty), within the box. */
-private fun logoSize(aspect: Float, maxWidth: Dp, maxHeight: Dp): DpSize {
+internal fun logoSize(aspect: Float, maxWidth: Dp, maxHeight: Dp): DpSize {
     val scale = (Hero.logoScale / 0.7f).coerceIn(0.42f, 1.44f)
     val area = maxWidth.value * maxHeight.value * 0.5f * scale * scale
     var w = sqrt(area * aspect).coerceAtMost(maxWidth.value)

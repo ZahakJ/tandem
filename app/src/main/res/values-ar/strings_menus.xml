@@ -91,7 +91,6 @@
     <string name="menus_game_hide">أخفِ هذه اللعبة</string>
     <string name="menus_game_folder_hidden">مجلدها مخفي</string>
     <string name="menus_game_folder_hidden_help">مجلدها مخفي، فتبقى مخفية معه أيًّا كان ما يقوله هذا الخيار.</string>
-    <string name="menus_game_sessions">جلسات اللعب…</string>
     <string name="menus_game_reset">مسح سجل اللعب</string>
     <string name="menus_game_reset_help">وقت اللعب حتى الآن. والمسح يمحوه مع عدد مرات اللعب والجلسات.</string>
     <string name="menus_game_reset_title">مسح سجل اللعب؟</string>
@@ -290,6 +289,6 @@
         <item quantity="other">%1$d★ فأكثر</item>
     </plurals>
     <string name="menus_search_filter_none">لا ألعاب تجتاز هذه التصفية</string>
-    <string name="menus_search_filter_tip">أو اضغط للأعلى للتصفية: الجهاز، النوع، السنة…</string>
+    <string name="menus_search_filter_tip">أو اضغط للأعلى للتصفية: الجهاز، النوع، السنة</string>
     <string name="menus_search_filter_move">التصفية التالية</string>
 </resources>

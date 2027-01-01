@@ -42,6 +42,14 @@
     <string name="widgets_apps_blurb">تطبيقات شريطك في شريط مصغّر.</string>
     <string name="widgets_greeting">التحية</string>
     <string name="widgets_greeting_blurb">بيب يقول مرحبًا، مع الوقت وآخر لعبة لعبتها. A يشغّلها.</string>
+    <string name="widgets_sticker_blurb">صورة من عندك بلا مربع حولها.</string>
+    <string name="widgets_sticker_drawing">رسمة</string>
+    <string name="widgets_sticker_tilt">الميل</string>
+    <string name="widgets_sticker_tilt_left">يسارًا</string>
+    <string name="widgets_sticker_tilt_none">بلا</string>
+    <string name="widgets_sticker_tilt_right">يمينًا</string>
+    <string name="widgets_sticker_choose">اختر صورة</string>
+    <string name="widgets_sticker_use_drawing">استعمل رسمة</string>
     <string name="widgets_android">أداة Android</string>
     <string name="widgets_android_blurb">أداة من أحد تطبيقاتك: الطقس، أو التقويم، أو الموسيقى، وغيرها.</string>
 

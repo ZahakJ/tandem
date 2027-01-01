@@ -118,6 +118,9 @@ internal class DownloadList(private val file: File) {
 
     @Synchronized fun holds(f: File): Boolean = stamps[f.path]?.fits(f) == true
 
+    /** Whether Tandem saved [path], without asking the storage whether it is still the same file. */
+    @Synchronized fun lists(path: String): Boolean = path in stamps
+
     @Synchronized fun files(): List<File> = stamps.mapNotNull { (path, s) -> File(path).takeIf { s?.fits(it) == true } }
 
     @Synchronized fun add(f: File) {

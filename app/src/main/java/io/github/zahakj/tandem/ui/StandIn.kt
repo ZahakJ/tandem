@@ -34,7 +34,7 @@ internal object StandIn {
             ),
             longArrayOf(2_400, 5_400, 7_800, 1_500, 4_200, 6_900, 0),
             List(60) { i -> (34f + 14f * kotlin.math.sin(i / 6.0).toFloat() + (i % 4)) to (45f + i * 0.12f) },
-            track = "Lagoon", // tx-ok: one of Tandem's tracks, by its name
+            track = "Shore", // tx-ok: one of Tandem's tracks, by its name
         )
     }
 
@@ -95,8 +95,8 @@ internal fun standInEnv(ctx: Context, whole: io.github.zahakj.tandem.bottom.Whol
     val snap = androidx.compose.runtime.remember { drawnSnap.copy(battery = StandIn.BATTERY, fanPct = StandIn.FAN) }
     val chips = listOf(
         ChipLook(0, io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_refresh), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hz, 60)),
-        ChipLook(1, io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_perf), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_perf_standard)),
-        ChipLook(2, io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_fan), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_perf_fan_smart)),
+        ChipLook(1, io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_perf), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_perf_standard), Glyph.Bolt),
+        ChipLook(2, io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_fan), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_perf_fan_smart), Glyph.Fan),
     )
     return PieceEnv(
         info, ctx, androidx.compose.runtime.remember(whole, Themes.live, io.github.zahakj.tandem.bottom.BottomStore.revision) { BottomLook.of(whole) }, StandIn.now, snap,

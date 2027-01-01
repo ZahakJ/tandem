@@ -39,6 +39,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- The player's own music goes on behind a game or with the screen off (music/AlbumService.kt): only while a song
+         they put on sounds. Android asks the player nothing for it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Tandem Pass (pass/, docs/guide/plaza.md): off until you turn it on, asked for then, Android 12 and newer only.
          Finds other Tandems nearby and swaps cards with them over Bluetooth LE. neverForLocation: scans are never used
          to work out where you are, and Tandem doesn't ask for location at all. -->
@@ -131,6 +134,15 @@
             android:theme="@style/Tandem.Trampoline"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|locale|layoutDirection" />
 
+        <!-- The screen-capture grant for a clip from the in-game menu (one screen): unseen, gone at once. -->
+        <activity
+            android:name=".ClipAsk"
+            android:exported="false"
+            android:taskAffinity="io.github.zahakj.tandem.focus"
+            android:excludeFromRecents="true"
+            android:theme="@style/Tandem.Trampoline"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|locale|layoutDirection" />
+
         <activity
             android:name=".CompanionActivity"
             android:exported="false"
@@ -187,6 +199,12 @@
         <receiver
             android:name=".EmulatorInstallReceiver"
             android:exported="false" />
+
+        <!-- A song the player put on, and Android's controls for it (music/AlbumService.kt). -->
+        <service
+            android:name=".music.AlbumService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Bound by a game (Peanuts' game process, BIND_IMPORTANT) so Tandem is ranked with it and lmkd doesn't kill
              Tandem mid-game (GameKeepAlive.kt). Inert: no data, no work. No permission on purpose: binding it only

@@ -24,7 +24,8 @@ object RootShell {
 
     /** Refused in this process, and nowhere to write it down. */
     @Volatile private var refusedHere = false
-    @Volatile private var granted = false
+    @Volatile var granted = false
+        private set
 
     /** Both replaced by tests. */
     internal var there: () -> Boolean = { dirs.any { File(it, "su").exists() } }
@@ -36,6 +37,9 @@ object RootShell {
     fun present(): Boolean = there()
 
     private fun refusedLately(): Boolean = mark?.let { it.isFile && System.currentTimeMillis() - it.lastModified() in 0 until RETRY_MS } == true
+
+    /** The root manager said no (or nothing), here or lately: not the same as nobody having asked yet, or no `su`. */
+    fun wasRefused(): Boolean = !granted && (refusedHere || refusedLately())
 
     /** Root may be worth asking for now: a `su` exists, and it wasn't refused lately. */
     fun worthTrying(): Boolean = io.github.zahakj.tandem.access.Access.maySu() && !refusedHere && present() && !refusedLately()

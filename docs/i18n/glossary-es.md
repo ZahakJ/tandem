@@ -39,7 +39,7 @@ Translated and maintained by **littlewild** ([@littlewild47](https://github.com/
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game
-titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), Tandem Monitor, Bump, Spotlight, Deck, the
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Plaza, Terrace), Tandem Monitor, Bump, Spotlight, Deck, the
 dock, look/looks, file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button letters (A, B, X, Y, L1, R1, L2,
 R2, Start, Select, Home), Wi-Fi, Bluetooth, USB, PIN, root, hardcore. System names come from `platforms.json` and stay
 as they are there.
@@ -141,7 +141,7 @@ as they are there.
 | Companion & captures (page) | Compañero y capturas | |
 | Middle button (AYN Thor) | Botón central | |
 | Companion app | App complementaria | |
-| Achievement / Trophy | Logro / Trofeo | |
+| Achievement | Logro | One word everywhere; never "trophy" |
 | Bronze / Silver / Gold / Platinum | Bronce / Plata / Oro / Platino | |
 | Stats & trophies / Play stats / Play time | Estadísticas y trofeos / Estadísticas de juego / Tiempo de juego | |
 | Status / No status | Estado / Sin estado | |
@@ -185,4 +185,4 @@ Text that names a menu uses exactly the words of the menu items:
 
 - Ajustes › Aspecto · Ajustes › Inicio y diseño · Ajustes › Dos pantallas · Ajustes › Sonido y música ·
   Ajustes › Controles · Ajustes › Biblioteca y arte · Ajustes › Juego y sistema
-- Start › Estadísticas y trofeos · Y › Mover a carpeta · Y › Escrapear este juego · Inicio y diseño › Diseños
+- Start › Estadísticas · Y › Mover a carpeta · Y › Escrapear este juego · Inicio y diseño › Diseños

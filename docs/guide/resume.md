@@ -47,6 +47,8 @@ It is off until you turn it on, in setup or in **Settings › Playing › Playin
 
 Tandem starts a small helper of its own that does only a fixed list of things and answers no other app. Choose **Off** and it stops at once.
 
+With **Built in**, a game also has a volume of its own: turn it down, or all the way to nothing to hear only your music. It counts for the game in front and is back to normal when the game closes, when Tandem stops or when you choose **Off**. In a few Android games, short effects can't be turned down this way.
+
 - **Restart the handheld**: the maker's service gave no answer. Restart to try again; Shizuku works meanwhile.
 - **Not available**: the handheld's software doesn't allow it, for example after a system update. Use Shizuku instead.
 
@@ -67,7 +69,7 @@ Resume is the main reason, but once Shizuku or the handheld's own access is on, 
 | Wi-Fi, Bluetooth and Airplane tiles switched in place in Quick settings | The tiles open Android's settings page |
 | Allowing notification access and Do Not Disturb access for itself | You allow them in Android's settings |
 | Installing a Tandem update without a question | Android asks you to confirm |
-| Giving itself Eden Duo's control permission for the **Game screen** button (takes Shizuku) | Tandem can't grant it to itself |
+| Giving itself Eden Duo's control permission for the **Game screen** button | Tandem can't grant it to itself |
 | [Peanuts Native](switch.md#peanuts-native): native Switch games and **Build native version** | Switch games play in Eden Duo or Eden |
 | A companion app's **Close it with the game** | The app stays open |
 | **Hidden games offline** ([private mode](privacy.md#private-mode)) | Not available |

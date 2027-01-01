@@ -61,7 +61,8 @@ object Launcher {
             is Plan -> {
                 // The emulator it was set to went from ES-DE's lists: said once, as it plays in another now.
                 io.github.zahakj.tandem.ui.EsDeText.goneOnce(game, prepared.spec)?.let { io.github.zahakj.tandem.ui.Toasts.show(it) }
-                // The game takes the screens: Play next, the Journal, Trophies and Stats are put away under it.
+                // The game takes the screens: Play next, the Journal and Achievements are put away under it.
+                io.github.zahakj.tandem.ui.StartMenu.forgetTool()
                 io.github.zahakj.tandem.ui.Places.closeAll()
                 // [bottom]: this once on the bottom (true) or top screen, whatever the game's own choice.
                 val p = if (bottom == null || bottom == prepared.bottom) prepared
@@ -109,6 +110,7 @@ object Launcher {
         io.github.zahakj.tandem.access.Access.ahead()
         io.github.zahakj.tandem.ui.GameSoundbites.stop()
         io.github.zahakj.tandem.ui.Sounds.launch()
+        io.github.zahakj.tandem.ui.Feel.thump()
         if (LaunchFx.canAnimate()) LaunchFx.play(ctx, p, quick)
         // No animation: still keep the Shizuku checks off the main thread.
         else scope.launch { withContext(Dispatchers.IO) { start(ctx, p) }?.let { LaunchFx.problem = it } }
@@ -199,7 +201,9 @@ object Launcher {
             GameCompanion.show(ctx, game, pkg, bottom = options != null)
             CompanionApps.startFor(ctx, game, pkg, bottom = options != null)
             if (!AndroidApps.open(ctx, pkg, options)) { GameCompanion.dismiss(); CompanionApps.release(); return LaunchProblem.AppMissing(game) }
-            onMain { Sessions.start(ctx, game, newPlay = !wasRunning) }
+            GameSound.launched(ctx, pkg)
+            onMain { Sessions.start(ctx, game, newPlay = !wasRunning, pkg = pkg) }
+            io.github.zahakj.tandem.music.GameMix.started(ctx)
             return null
         }
 
@@ -237,7 +241,7 @@ object Launcher {
                         val intent = front ?: GameResume.launcherIntent(ctx, pkg) ?: throw ActivityNotFoundException(pkg)
                         ctx.startActivity(intent, options ?: io.github.zahakj.tandem.ui.ScreenRoles.gameLaunchOptions(ctx))
                     }
-                    onMain { Sessions.start(ctx, game, newPlay = false) }
+                    onMain { Sessions.start(ctx, game, newPlay = false, pkg = pkg) }
                     Log.i(TAG, "Resumed ${LogSafe.game(game.key)} in $pkg" + (target?.let { " (task ${it.task} on display ${it.display})" } ?: ""))
                     return null
                 } catch (e: Exception) {
@@ -269,7 +273,7 @@ object Launcher {
                 prefs.edit().putString(pkg, key).apply()
                 RunningGames.onStarted(ctx, pkg)
             }
-            onMain { Sessions.start(ctx, game, newPlay = true) }
+            onMain { Sessions.start(ctx, game, newPlay = true, pkg = pkg.takeIf { !anyApp }) }
             Log.i(TAG, "Started ${LogSafe.game(game.key)} with ${spec.name} on ${if (options != null) "bottom" else "main"} screen")
             null
         } catch (e: ActivityNotFoundException) {
@@ -347,12 +351,12 @@ object Sessions {
      * quickly, or one whose return never came through the library (Tandem restarted while it ran, Home handing the
      * game back), left Continue on the game before. Play time, the play count and the session still wait until it
      * lasted a little while, see [finish]. Which game is open in which emulator, for resuming, is kept separately by
-     * the launcher.
+     * the launcher. [pkg]: the app it plays in, when that is known.
      */
-    fun start(ctx: Context, game: Game, newPlay: Boolean) {
+    fun start(ctx: Context, game: Game, newPlay: Boolean, pkg: String? = null) {
         val now = System.currentTimeMillis()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("key", game.key).putLong("start", now).putBoolean("new", newPlay).apply()
+            .putString("key", game.key).putLong("start", now).putBoolean("new", newPlay).putString("pkg", pkg).apply()
         io.github.zahakj.tandem.data.Store.update(game.key) { opened(it, now) }
         io.github.zahakj.tandem.data.HomeStore.start(game.key, now)
         Offline.started()
@@ -360,6 +364,7 @@ object Sessions {
         Performance.started(ctx, game)
         DiscordPresence.playing(ctx, game, now)
         PadLink.gameStarted()
+        io.github.zahakj.tandem.music.MusicLib.gameStarted(ctx.applicationContext, game.key, newPlay)
     }
 
     /** Called when Tandem comes back to the front. */
@@ -367,6 +372,12 @@ object Sessions {
 
     /** The key of the game whose session is still open (started, and Tandem hasn't come back since), if any. */
     fun openKey(ctx: Context): String? = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("key", null)
+
+    /** When the open session began (wall clock), or 0. */
+    fun openSince(ctx: Context): Long = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("start", 0L)
+
+    /** The app the open session's game plays in, or null. */
+    fun openApp(ctx: Context): String? = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("pkg", null)
 
     /**
      * Ends the session now (so a game started right after starts a new one) and returns the recording of it, to run
@@ -399,7 +410,6 @@ object Sessions {
             }
             io.github.zahakj.tandem.data.HomeStore.addSession(key, start, elapsed / 1000)
             CoreSteps.played(ctx.applicationContext, key, elapsed / 1000)
-            io.github.zahakj.tandem.ui.Trophies.check()
         }
     }
 
@@ -444,6 +454,9 @@ object Shell {
             Thread.sleep(250)
         }
     }
+
+    /** [run] with what is allowed already, Shizuku or the helper: never through `su`, so no root app asks because of it. */
+    fun runUnasked(vararg cmd: String): String? = spawn(cmd.asList())?.let { p -> said({ p }, cmd.firstOrNull().orEmpty()) }
 
     /** Runs one shell command and returns its output, or null when there is no way to. */
     fun run(vararg cmd: String): String? = exec(cmd, cmd.size)

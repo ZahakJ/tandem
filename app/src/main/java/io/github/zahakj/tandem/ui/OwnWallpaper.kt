@@ -1,6 +1,7 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.net.Uri
@@ -9,13 +10,17 @@ import android.webkit.MimeTypeMap
 import android.widget.ImageView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -157,24 +162,55 @@ fun pickWallpaper(ctx: Context, slot: ScreenSlot) = PictureAsk.choose(Tx.s(R.str
 
 /**
  * A GIF (or animated WebP) as a wallpaper, cropped to fill. It is read a frame at a time by Android's own decoder, at
- * most at the screen's size, and stands still while [paused] or while Tandem is hidden. Nothing is drawn until it is
- * read, nor for a file of one frame: the caller keeps the plain picture underneath.
+ * most at the screen's size, and stands still while [paused]; hidden, nothing draws it and it waits. Either way it goes
+ * on from the frame it was at ([MovingView]). Nothing is drawn until it is read, nor for a file of one frame: the
+ * caller keeps the plain picture underneath.
  */
 @Composable
 internal fun MovingPicture(file: File, paused: Boolean, modifier: Modifier = Modifier, frame: io.github.zahakj.tandem.data.ArtFrame? = null) {
     val moving by produceState<AnimatedImageDrawable?>(null, file) { value = withContext(Dispatchers.IO) { readMoving(file) } }
     val d = moving ?: return
-    val run = !paused && rememberIsVisible()
-    // Tandem hidden or the handheld asleep: it stands still at once, and goes on with the screen (WhileShown).
-    WhileShown(d, run, at = androidx.lifecycle.Lifecycle.State.STARTED) { if (run) MovingPictures.play(d); { MovingPictures.rest(d) } }
-    AndroidView(
-        factory = { c -> ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageDrawable(d) } },
-        modifier = modifier,
-        update = { v ->
-            v.place(d, frame)
-            if (run) MovingPictures.play(d) else MovingPictures.rest(d)
-        },
-    )
+    val view = remember(d) { arrayOfNulls<MovingView>(1) }
+    DisposableEffect(d) { onDispose { MovingPictures.rest(d) } }
+    LaunchedEffect(d, paused) {
+        if (!paused) { view[0]?.held = null; MovingPictures.play(d) }
+        else if (d.isRunning) {
+            // Not in the first moments of what comes over it: taking the picture would cost that a frame.
+            delay(HOLD_AFTER_MS)
+            val still = MovingPictures.still(d)
+            if (still != null) view[0]?.held = still else MovingPictures.rest(d)
+        }
+    }
+    key(d) {
+        AndroidView(
+            factory = { c -> MovingView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageDrawable(d); view[0] = this } },
+            modifier = modifier,
+            update = { v -> v.place(d, frame) },
+        )
+    }
+}
+
+/** How long a moving picture still moves under what comes over it. */
+internal const val HOLD_AFTER_MS = 450L
+
+/**
+ * Shows a moving picture, or, while there is one, the picture [held] of the frame it was at. Android starts a stopped GIF
+ * from its first frame, so it is never stopped here: one that nothing draws doesn't go on, and costs nothing.
+ */
+internal class MovingView(context: Context) : ImageView(context) {
+    var held: Bitmap? = null
+        set(value) { if (field !== value) { field = value; invalidate() } }
+    private val all = android.graphics.Rect()
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val still = held ?: return super.onDraw(canvas)
+        val d = drawable ?: return
+        all.set(0, 0, d.intrinsicWidth, d.intrinsicHeight)
+        canvas.save()
+        canvas.concat(imageMatrix)
+        canvas.drawBitmap(still, null, all, null)
+        canvas.restore()
+    }
 }
 
 /** [d] through [frame] (the still under it is drawn the same way), or cropped to fill. */

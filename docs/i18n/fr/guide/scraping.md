@@ -20,6 +20,8 @@ Deux sources marchent sans la moindre inscription, et à elles deux elles couvre
 4. Facultatif : **Tester** cherche un jeu très connu sur l’appareil et affiche ✓ avec ce qu’il a trouvé.
 5. **OK**, puis <kbd>B</kbd> pour fermer la liste. De retour sur Bibliothèque et visuels, appuie sur <kbd>A</kbd> sur **Scraper la bibliothèque**, et sur l’écran de scraping, sur <kbd>A</kbd> sur **Lancer le scraping**.
 
+![La carte de LaunchBox : Aucun compte requis et ses deux notes à gauche ; ce qu’elle fournit, ce qu’elle envoie et qu’elle n’est pas encore téléchargée à droite ; et les boutons pour la désactiver, la télécharger (105 Mo), la tester et terminer.](../../../../site/assets/screenshots/guide/launchbox-card.webp "La carte LaunchBox")
+
 Tu peux aussi sauter l’étape 3 : si tu lances un scraping alors que LaunchBox n’est pas téléchargée, Tandem demande **Télécharger la base de jeux de LaunchBox ?** avec **Télécharger et scraper** (la télécharger, puis scraper) ou **Passer LaunchBox** (scraper avec les autres sources).
 
 <details>
@@ -41,6 +43,9 @@ Voici une session complète, du début à la fin. Tu as 40 jeux Switch, certains
 3. Sur l’écran de scraping, **Jeux** indique **Tous les systèmes** : appuie sur <kbd>◀</kbd> / <kbd>▶</kbd> jusqu’à **Nintendo Switch**. La partie droite affiche quelque chose comme « 40 jeux à vérifier · 12 encore sans jaquette », et en dessous les sources qui seront interrogées (sans clé, `LaunchBox › libretro`).
 4. Laisse **Mode** sur **Compléter ce qui manque** et appuie sur <kbd>A</kbd> sur **Lancer le scraping**. Avec deux écrans, Tandem revient à la bibliothèque et la carte de progression s’affiche sur l’écran du bas (« Scraping en arrière-plan ») ; la barre du haut indique **✦ Scraping 5/40**. Tu peux continuer à naviguer ; le scraping se met en pause pendant que tu joues. La carte compte les jeux **trouvés**, ceux **avec infos**, les **manquants** et ceux déjà **complets**, avec **Pause**, **Annuler** et **Fermer** à toucher.
 5. Une fois fini, la carte fait le bilan (« Nouveaux visuels pour 12 jeux · infos pour 30 ») pendant une demi-minute. **Scraper la bibliothèque** montre ensuite la session terminée : **Et voilà, c’est fini !**, les nouvelles jaquettes, et **Ratés**, les jeux qu’aucune source ne connaissait, pour leur choisir des visuels à la main (<kbd>Y</kbd> › **Modifier** › **Visuels**).
+
+![La carte de scraping sur l’écran du bas pendant un scraping : Je cherche des visuels…, 9 sur 15, la source interrogée et le temps restant, avec Pause et Annuler.](../../../../site/assets/screenshots/guide/scrape-running.webp "Un scraping en cours")
+![La carte de scraping en bas de l’écran du bas après un scraping : des visuels pour 12 jeux et des infos pour 15, avec les compteurs et le bouton de fermeture.](../../../../site/assets/screenshots/guide/scrape-done.webp "Un scraping terminé, sur l’écran du bas")
 
 ## Meilleure couverture avec des clés gratuites (facultatif)
 
@@ -144,7 +149,7 @@ Tu peux scraper toute la bibliothèque, un système ou un dossier, ou un seul je
 
 **Sur l’écran du bas**, une grande bannière passe en premier (recadrée sur sa partie la plus chargée), puis ce qui remplit l’écran avec netteté : une capture ou un écran titre en 16:9 l’emporte sur un petit bandeau de 1920 × 620, qui s’afficherait en fine bande, et entre images d’un même type, la plus grande gagne. Quand la meilleure reste trop petite pour remplir l’écran sans devenir floue, elle s’affiche en entier sur une copie floutée d’elle-même au lieu d’être agrandie. Pour choisir toi-même, prends une image pour chaque écran dans [Modifier › Visuels](library.md#the-pictures-on-the-screens).
 
-![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 172 jeux à vérifier, dont 1 qui a besoin de visuels et 34 d’infos, une note sur le mode et Lancer le scraping.](../../../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
+![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 15 jeux à vérifier, une note sur le mode et Lancer le scraping.](../../../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
 
 Les options de l’écran de scraping :
 

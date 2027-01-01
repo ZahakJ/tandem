@@ -49,7 +49,7 @@ class HintStyleShot : OneScreenPages() {
                 }
                 val due = if (words) 0 to 1 else 1 to 0
                 val style = { Store.updateSettings { it.copy(look = it.look.copy(hintStyle = if (words) "words" else Look().hintStyle)) } }
-                go("grid", "en", then = style) { TopBarFocus.returnTo = "stats"; Nav.focusTick++ }
+                go("grid", "en", then = style) { TopBarFocus.returnTo = "journal"; Nav.focusTick++ }
                 shoot("tool words $words") { now -> menu(now, R.string.screens_hint_options).let { if (it != due) wrong += "a tool's card, words $words: $it (signs, words), not $due" } }
                 go("grid", "en", then = style) {
                     PlazaStore.update { it.copy(on = false, made = true, visitors = listOf("Mika", "Juno", "Rafi").mapIndexed { i, n -> Visitor(key = "f%063x".format(i + 1), name = n, greeting = 1, avatar = AvatarSpec.random(Random(i)), firstMet = 1_700_000_000_000L, lastMet = 1_700_000_000_000L) }) }

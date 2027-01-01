@@ -27,8 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,7 +55,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.PlayFrom
 import io.github.zahakj.tandem.data.PlayLengths
-import io.github.zahakj.tandem.data.ShelvesBy
+import io.github.zahakj.tandem.data.FeatSort
 import io.github.zahakj.tandem.data.ToolChoice
 import io.github.zahakj.tandem.data.ToolPlan
 import io.github.zahakj.tandem.data.ToolPlans
@@ -98,7 +98,7 @@ object ToolChange {
     }
 
     private fun relaid(p: ToolPlan, layoutToo: Boolean) {
-        when (p) { ToolPlans.PlayNext -> PlayNextUi.relaid(layoutToo); ToolPlans.Trophies -> TrophiesUi.relaid(layoutToo); ToolPlans.Journal -> JournalUi.relaid(); ToolPlans.Stats -> StatsUi.relaid() }
+        when (p) { ToolPlans.PlayNext -> PlayNextUi.relaid(layoutToo); ToolPlans.Achievements -> AchievementsUi.relaid(layoutToo); ToolPlans.Journal -> JournalUi.relaid(layoutToo) }
     }
 
     /** The highlight on the layouts again. */
@@ -200,10 +200,10 @@ object ToolChange {
 
 /** The tools and their layouts in words. */
 object ToolText {
-    fun name(p: ToolPlan): String = Tx.s(when (p) { ToolPlans.Journal -> R.string.apps_journal_title; ToolPlans.Stats -> R.string.apps_stats_title; ToolPlans.Trophies -> R.string.apps_achievements_title; else -> R.string.playnext_title })
-    fun icon(p: ToolPlan): TIcon = when (p) { ToolPlans.Journal -> TIcon.Journal; ToolPlans.Stats -> TIcon.Stats; ToolPlans.Trophies -> TIcon.Trophy; else -> TIcon.UpNext }
-    /** The colour of its icon in the tool itself. */
-    fun color(p: ToolPlan): Color = when (p) { ToolPlans.Journal -> Palette.Peach; ToolPlans.Stats -> Palette.Sky; ToolPlans.Trophies -> Palette.Butter; else -> Palette.Mint }
+    fun name(p: ToolPlan): String = Tx.s(when (p) { ToolPlans.Journal -> R.string.apps_journal_title; ToolPlans.Achievements -> R.string.apps_achievements_title; else -> R.string.playnext_title })
+    fun icon(p: ToolPlan): TIcon = when (p) { ToolPlans.Journal -> TIcon.Journal; ToolPlans.Achievements -> TIcon.Trophy; else -> TIcon.UpNext }
+    /** The colour its icon has everywhere, made to read on the panel. */
+    fun color(p: ToolPlan): Color = Palette.readable(SystemBar.tile(when (p) { ToolPlans.Journal -> "journal"; ToolPlans.Achievements -> "achievements"; else -> "upnext" }))
 
     fun row(p: ToolPlan, r: Int): String = if (r == 0) Tx.s(R.string.tools_layout) else Tx.s(
         when (p.lines[r - 1].id) {
@@ -214,9 +214,8 @@ object ToolText {
             ToolPlans.NOTE_MARKS -> R.string.tools_note_marks
             ToolPlans.OPENS -> R.string.tools_opens
             ToolPlans.BEFORE -> R.string.tools_before
-            ToolPlans.SHELVES_BY -> R.string.trophies_shelves_by
-            ToolPlans.GOALS -> R.string.trophies_goals
-            ToolPlans.SECRETS -> R.string.trophies_secrets
+            ToolPlans.SORT_BY -> R.string.achievements_sort
+            ToolPlans.SECRETS -> R.string.achievements_secrets
             else -> R.string.tools_from
         },
     )
@@ -227,9 +226,9 @@ object ToolText {
         ToolPlans.OPENS -> StatsText.span(StatsLook.span(id))
         ToolPlans.WEEK -> if (id == ToolPlans.REGION) Tx.s(R.string.tools_week_region) else java.time.DayOfWeek.valueOf(id.uppercase(java.util.Locale.ROOT)).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, io.github.zahakj.tandem.Lang.locale).replaceFirstChar { it.titlecase(io.github.zahakj.tandem.Lang.locale) }
         ToolPlans.DAY_SHOWS -> Tx.s(if (id == ToolPlans.EVERY) R.string.tools_day_every else R.string.tools_day_main)
-        ToolPlans.REASONS, ToolPlans.SECRETS, ToolPlans.NOTE_MARKS, ToolPlans.BEFORE -> Tx.s(if (id == ToolChoice.ON) R.string.tools_shown else R.string.tools_hidden)
-        ToolPlans.GOALS -> Tx.s(if (id == ToolChoice.ON) R.string.common_on else R.string.common_off)
-        ToolPlans.SHELVES_BY -> Tx.s(when (id) { ShelvesBy.Earned.id -> R.string.trophies_by_earned; ShelvesBy.Nearest.id -> R.string.trophies_by_nearest; else -> R.string.trophies_by_played })
+        ToolPlans.SECRETS -> Tx.s(if (id == ToolChoice.ON) R.string.achievements_secrets_shown else R.string.achievements_secrets_hidden)
+        ToolPlans.REASONS, ToolPlans.NOTE_MARKS, ToolPlans.BEFORE -> Tx.s(if (id == ToolChoice.ON) R.string.tools_shown else R.string.tools_hidden)
+        ToolPlans.SORT_BY -> FeatText.sort(FeatSort.entries.first { it.id == id })
         else -> Tx.s(when (id) { PlayFrom.Started.id -> R.string.tools_from_started; PlayFrom.Fresh.id -> R.string.tools_from_fresh; else -> R.string.tools_from_all })
     }
 
@@ -245,15 +244,12 @@ object ToolText {
         when (id) {
             ToolPlans.ONE -> R.string.tools_layout_one
             ToolPlans.LIST -> R.string.playnext_list
-            ToolPlans.MONTH -> R.string.tools_layout_month
-            ToolPlans.DAY -> R.string.tools_layout_day
-            ToolPlans.PLAYED -> R.string.tools_layout_played
-            ToolPlans.RANGE -> R.string.tools_layout_range
+            ToolPlans.ART -> R.string.tools_layout_art
             ToolPlans.HILLS -> R.string.tools_layout_hills
             ToolPlans.HOURS -> R.string.tools_layout_hours
-            ToolPlans.CABINET -> R.string.trophies_layout_cabinet
-            ToolPlans.CLOSEST -> R.string.trophies_view_closest
-            ToolPlans.LATEST -> R.string.trophies_layout_latest
+            ToolPlans.ROWS -> R.string.tools_layout_rows
+            ToolPlans.WALL -> R.string.tools_layout_wall
+            ToolPlans.LATEST -> R.string.tools_layout_latest
             else -> R.string.tools_layout_windows
         },
     )
@@ -463,43 +459,14 @@ internal fun LayoutSketch(id: String) {
                     box(soft, 5f, 56f, 22f, 6f, 1.4f)
                     for (i in 0 until 4) box(card, 5f + i * 23f, 78f, 20f, 15f, 2.5f)
                 }
-                ToolPlans.MONTH -> {
-                    box(ink, 0f, 8f, 20f, 9f, 1.8f)
-                    box(soft, 0f, 24f, 14f, 6f, 1.3f)
-                    for (i in 0 until 28) {
-                        val x = 26f + i % 7 * 10.7f; val y = i / 7 * 25.5f
-                        val c = "0110211.03301.2.0012.3......"[i]
-                        if (i == 20) box(ring, x - 1.4f, y - 2f, 12f, 26.6f, 3f)
-                        box(if (c == '.') card else art[c - '0'], x, y, 9.2f, 22.5f, 2f)
-                    }
-                }
-                ToolPlans.DAY -> {
-                    box(art[1].copy(alpha = 0.3f), 0f, 0f, 100f, 100f, 4f)
-                    box(soft, 5f, 14f, 18f, 6f, 1.4f)
-                    box(ink, 5f, 26f, 46f, 15f, 2.5f)
-                    for (i in 0 until 3) {
-                        val x = 5f + i * 31f
-                        if (i > 0) box(ink.copy(alpha = 0.5f), x - 5f, 66f, 4f, 3f, 1f)
-                        box(art[i], x, 54f, 25f, 27f, 3f)
-                        box(ink, x, 87f, 16f, 5f, 1.2f)
-                    }
-                }
-                ToolPlans.PLAYED -> for (i in 0 until 4) {
-                    val x = i * 25.6f
-                    if (i == 0) box(ring, -1.4f, -2f, 25.8f, 104f, 5f)
-                    box(card, x, 0f, 23f, 100f, 4f)
-                    box(ink, x + 2.5f, 6f, 11f, 6f, 1.3f)
-                    box(art[i], x + 2.5f, 18f, 18f, 58f)
-                    box(soft, x + 2.5f, 83f, 14f, 6f, 1.3f)
-                }
-                ToolPlans.RANGE -> {
-                    for ((i, t) in listOf(82f, 46f, 100f, 62f).withIndex()) {
-                        val cx = (19f + i * 20.6f) * u
-                        val half = 17.5f * u
-                        fun top(v: Float) = h * (1f - v / 100f)
-                        val p = androidx.compose.ui.graphics.Path().apply { crag(cx, h, h - top(t), half, 0f, i + 1) }
-                        drawPath(p, art[i])
-                        clipPath(p) { drawRect(art[(i + 1) % 4], Offset(cx - half, h * (1f - t * 0.0045f)), Size(half * 2, h)) }
+                ToolPlans.ART -> {
+                    box(ink, 0f, 6f, 42f, 14f, 2.5f)
+                    box(soft, 0f, 28f, 28f, 6f, 1.4f)
+                    var x = 0f
+                    for ((i, bw) in listOf(20f, 26f, 5f, 24f, 13f).withIndex()) {
+                        if (i == 1) box(ring, x - 1.4f, 45f, bw + 2.8f, 55f, 5f)
+                        box(if (i == 2) card else art[i % 4], x, 48f, bw, 49f, 4f)
+                        x += bw + 3f
                     }
                 }
                 ToolPlans.HILLS -> for ((cx, t, c) in listOf(Triple(22f, 56f, 2), Triple(80f, 38f, 3), Triple(50f, 100f, 1))) {
@@ -508,44 +475,35 @@ internal fun LayoutSketch(id: String) {
                     drawPath(p, art[c])
                     clipPath(p) { drawRect(Color.White, Offset((cx - half) * u, h * (1f - t / 100f)), Size(half * 2 * u, h * t * 0.0018f), alpha = 0.92f) }
                 }
-                ToolPlans.HOURS -> {
-                    drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5E86B8), Color(0xFFF0A070), Color(0xFF7A4A86), Color(0xFF1B1740))), Offset.Zero, size, CornerRadius(4f * u))
-                    for ((x, y, t, c) in listOf(listOf(4f, 40f, 16f, 1f), listOf(24f, 56f, 22f, 0f), listOf(44f, 34f, 14f, 2f), listOf(44f, 62f, 10f, 1f), listOf(64f, 48f, 26f, 3f), listOf(83f, 70f, 14f, 1f))) box(art[c.toInt()], x, y, 13f, t, 2f)
+                ToolPlans.HOURS -> for ((i, l) in listOf(listOf(40f to 30f), listOf(62f to 22f), listOf(30f to 22f, 68f to 16f), listOf(44f to 20f, 76f to 18f), listOf(52f to 34f)).withIndex()) {
+                    val y = i * 20.5f
+                    box(soft, 0f, y + 5f, 10f, 7f, 1.4f)
+                    if (i == 2) box(ring, 15f, y - 2.5f, 85f, 22.5f, 4f)
+                    box(card, 17f, y, 81f, 17.5f, 3f)
+                    for ((n, s) in l.withIndex()) box(art[(i + n) % 4], s.first, y, s.second, 17.5f, 3f)
                 }
-                ToolPlans.CABINET -> {
-                    box(card, 0f, 0f, 100f, 52f, 4f)
-                    box(art[1], 3f, 6f, 24f, 40f)
-                    box(ink, 32f, 8f, 34f, 7f, 1.5f)
-                    for (r in 0..1) for (i in 0 until 7) box(if (r == 0) art[3] else soft.copy(alpha = 0.5f), 32f + i * 9.4f, 22f + r * 14f, 7f, 10f, 2f)
-                    for (r in 0..1) {
-                        val y = 60f + r * 22f
-                        box(art[if (r == 0) 0 else 2], 0f, y, 14f, 13f, 2f)
-                        for (i in 0 until 9) box(if (i < 5 - r * 2) art[3] else soft.copy(alpha = 0.5f), 20f + i * 8.8f, y + 3f, 5.5f, 8f, 1.6f)
-                        box(card, 0f, y + 15f, 100f, 3f, 1f)
-                    }
-                }
-                ToolPlans.CLOSEST -> {
-                    box(art[1].copy(alpha = 0.3f), 0f, 0f, 100f, 100f, 4f)
-                    box(ring, 58f, 20f, 36f, 56f, 9f)
-                    box(card, 61.5f, 25.5f, 29f, 45f, 6f)
-                    box(art[3], 69f, 37f, 14f, 22f, 3f)
-                    box(ink, 6f, 32f, 40f, 12f, 2f)
-                    box(soft, 6f, 52f, 30f, 6f, 1.4f)
-                    box(art[3], 6f, 66f, 36f, 5f, 1.4f)
-                }
-                ToolPlans.LATEST -> {
-                    var x = 0f
+                ToolPlans.ROWS -> {
+                    box(art[1].copy(alpha = 0.4f), 0f, 0f, 54f, 100f, 4f)
+                    box(ink, 5f, 72f, 32f, 11f, 2f)
+                    box(soft, 5f, 88f, 20f, 5f, 1.3f)
                     for (i in 0 until 4) {
-                        val bw = if (i == 0) 34f else 20f
-                        if (i == 0) box(ring, -1.4f, -2f, bw + 2.8f, 104f, 5f)
-                        box(card, x, 0f, bw, 100f, 4f)
-                        box(soft, x + 3f, 7f, 10f, 6f, 1.3f)
-                        val m = if (i == 0) 20f else 12f
-                        box(if (i % 2 == 0) art[3] else art[2], x + (bw - m) / 2, 26f, m, m * 1.55f, m * 0.25f)
-                        box(ink, x + 3f, 74f, bw - 6f, 6f, 1.3f)
-                        box(soft, x + 3f, 86f, bw * 0.5f, 5f, 1.2f)
-                        x += bw + 2.7f
+                        val y = i * 25.5f
+                        if (i == 0) box(ring, 58f, y, 42f, 23f, 4f)
+                        box(art[i], 61f, y + 4.5f, 9f, 14f, 2f)
+                        box(if (i == 0) card else ink, 74f, y + 8.5f, 20f, 6f, 1.4f)
                     }
+                }
+                ToolPlans.WALL -> for (i in 0 until 24) {
+                    val x = i % 6 * 17.2f; val y = i / 6 * 26f
+                    if (i == 9) box(ring, x - 1.6f, y - 2.5f, 17.2f, 27f, 4f)
+                    box(if (i < 9) art[i * 3 % 4] else card, x, y, 14f, 22f, 3f)
+                }
+                ToolPlans.LATEST -> for (i in 0 until 3) {
+                    val y = i * 34.5f
+                    box(soft, 0f, y, 24f, 5f, 1.3f)
+                    if (i == 0) box(ring, 0f, y + 8f, 100f, 21f, 4f)
+                    box(art[3 - i], 3f, y + 11.5f, 9f, 14f, 2f)
+                    box(if (i == 0) card else ink, 17f, y + 15.5f, 44f - i * 6f, 6f, 1.4f)
                 }
                 else -> {
                     var x = 0f

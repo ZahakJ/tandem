@@ -31,7 +31,9 @@ object RetroAchievements {
     private const val LIST_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
     private const val PROGRESS_TTL_MS = 10 * 60 * 1000L
 
-    data class Profile(val user: String, val picUrl: String, val points: Int, val softPoints: Int, val memberSince: String, val richPresence: String, val motto: String)
+    data class Profile(val user: String, val picUrl: String, val points: Int, val softPoints: Int, val memberSince: String, val richPresence: String, val motto: String,
+        /** The RetroAchievements game [richPresence] is about, and when it was written (UTC); 0 and "" when not said. */
+        val lastGame: Int = 0, val presenceAt: String = "")
     data class Earned(
         val title: String, val description: String, val points: Int, val badgeUrl: String, val game: String, val console: String, val date: String, val hardcore: Boolean,
         /** RetroAchievements' id; 0 when the answer had none. */
@@ -140,7 +142,18 @@ object RetroAchievements {
 
     suspend fun profile(): Profile? {
         if (!enabled) return null
-        return call("API_GetUserProfile.php", mapOf("u" to HomeStore.ra.user))?.let(::parseProfile)
+        // The summary is the profile, and says when its line about the last game was written. No games or achievements with it.
+        val asked = HomeStore.ra
+        val p = call("API_GetUserSummary.php", mapOf("u" to asked.user, "g" to "0", "a" to "0"))?.let(::parseProfile) ?: return null
+        withContext(Dispatchers.IO) { filesDir?.let { RaSeen.keep(it, p) { enabled && HomeStore.ra.user == asked.user } } }
+        return p
+    }
+
+    /** What RetroAchievements last said [game] was at, and when: what was kept, without asking anyone. */
+    suspend fun lastSeen(game: Game): RaSeen.Line? {
+        if (!enabled || Privacy.isHidden(game)) return null
+        val id = knownMatch(game)?.takeIf { it > 0 } ?: return null
+        return withContext(Dispatchers.IO) { filesDir?.let { RaSeen.read(it)["$id"] } }
     }
 
     private fun parseProfile(text: String): Profile? = RaList.parseProfile(text, MEDIA)
@@ -262,6 +275,7 @@ object RetroAchievements {
         invalidate()
         hints.clear()
         filesDir?.let { File(it, "ra").listFiles { f -> f.name.startsWith("progress-") }?.forEach { it.delete() } }
+        filesDir?.let(RaSeen::forget)
     }
 
     /** Finds the RetroAchievements game for [game]: by file hash first, then by title. Remembered once found. */

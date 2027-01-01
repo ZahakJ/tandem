@@ -40,6 +40,7 @@
     <string name="share_part_layout">la disposition %1$s</string>
     <string name="share_part_sounds">les sons %1$s</string>
     <string name="share_part_motion">les animations et la surbrillance</string>
+    <string name="share_part_font">police : %1$s</string>
 
     <string name="share_qr_no_link">Pas encore de lien</string>
     <string name="share_qr_no_link_body">Partage-le d’abord dans la galerie : le code QR ouvre sa page.</string>

@@ -2,8 +2,8 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToStream
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -44,7 +44,18 @@ object ScanCache {
      * What is in [dir]. With [trust], a remembered listing is returned as is (fast startup); otherwise the folder's
      * modification time is checked and it is only listed again when it changed.
      */
-    fun list(dir: File, trust: Boolean): Listing {
+    fun list(dir: File, trust: Boolean): Listing = look(dir, trust).also { noted.get()?.put(dir, it) }
+
+    private val noted = ThreadLocal<MutableMap<File, Listing>>()
+
+    /** What [make] makes, and every folder it listed with what was in it: listed again, one that didn't change is the same object. */
+    fun <T> noting(make: () -> T): Pair<T, Map<File, Listing>> {
+        val all = HashMap<File, Listing>()
+        noted.set(all)
+        return try { make() to all } finally { noted.remove() }
+    }
+
+    private fun look(dir: File, trust: Boolean): Listing {
         val key = dir.path
         val known = listings[key]
         if (trust && known != null) return known
@@ -52,9 +63,12 @@ object ScanCache {
         if (modified == 0L) {
             // Gone (or never there). Remembered as missing (modified 0), so a start trusting the cache doesn't look
             // for it again: most art folders a system could have (downloaded_media/<id>/<kind>) don't exist, and
-            // checking each one on shared storage was most of a cold start's library read.
-            if (known == null || known.modified != 0L) { listings[key] = EMPTY; dirty = true }
-            if (known != null && known.modified != 0L) generation++
+            // checking each one on shared storage was most of a cold start's library read. Read from the disk it is another
+            // object than [EMPTY]: given back as it is, or every system with a folder missing counted as changed ([noting]).
+            if (known != null && known.modified == 0L) return known
+            listings[key] = EMPTY
+            dirty = true
+            if (known != null) generation++
             return EMPTY
         }
         if (known != null && known.modified == modified) return known
@@ -80,14 +94,19 @@ object ScanCache {
 
     fun recall(key: String): List<String>? = listings[key]?.files
 
+    /** Lets go of the folders [gone] says nobody looks in any more. */
+    @Synchronized fun forget(gone: (String) -> Boolean) { if (listings.keys.removeAll { gone(it) }) dirty = true }
+
     /** Writes the cache if anything changed. Call off the main thread after a scan. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     fun save() {
         val target = file ?: return
         if (!dirty) return
         dirty = false
         runCatching {
             val tmp = File(target.path + ".tmp")
-            tmp.writeText(json.encodeToString(HashMap(listings)))
+            // Piece by piece: as one text, the names of a large library asked for tens of MB each time a picture was saved.
+            tmp.outputStream().buffered(64 * 1024).use { json.encodeToStream(HashMap(listings), it) }
             tmp.renameTo(target)
         }
     }

@@ -32,6 +32,11 @@
     <string name="studio_font_terminal">终端</string>
     <string name="studio_font_narrow">窄体</string>
     <string name="studio_font_hand">手写</string>
+    <string name="studio_font_bubble">泡泡</string>
+    <string name="studio_font_story">故事书</string>
+    <string name="studio_font_racer">赛车</string>
+    <string name="studio_font_pixel">像素</string>
+    <string name="studio_font_easy">易读</string>
     <string name="studio_layout_help">主页的排列方式。</string>
     <string name="studio_help_accent">开关和高亮的颜色。</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->

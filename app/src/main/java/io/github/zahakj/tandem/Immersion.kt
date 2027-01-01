@@ -6,7 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.HomeStore
 import java.util.concurrent.Executors

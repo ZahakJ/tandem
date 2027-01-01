@@ -228,6 +228,7 @@ private fun ShareSummary(spec: ThemeSpec, name: String, author: String) {
                 add(Tx.s(R.string.share_part_layout, HomeLayouts.firstOrNull { it.first == look.homeLayout }?.second ?: look.homeLayout))
                 add(Tx.s(R.string.share_part_sounds, SoundPack.of(look.soundPack).label))
                 add(Tx.s(R.string.share_part_motion))
+                (look.font ?: spec.font)?.let { add(Tx.s(R.string.share_part_font, Fonts.name(it))) }
                 if (ToolsStore.saved.travels) add(Tx.s(R.string.tools_look_has))
             }
             Text(parts.joinParts().replaceFirstChar { it.uppercase() }, style = words)

@@ -372,7 +372,6 @@
     <string name="home_crumb_genres">Genres</string>
     <string name="home_crumb_settings">Settings</string>
     <string name="home_crumb_systems">Systems</string>
-    <string name="home_crumb_apps">Apps</string>
     <string name="home_crumb_look">Look &amp; feel</string>
     <string name="home_crumb_theme_packs">Theme packs</string>
     <string name="home_crumb_library">Library &amp; art</string>
@@ -394,25 +393,13 @@
 
     <!-- The All apps drawer. -->
     <string name="home_apps_title">All apps</string>
-    <string name="home_apps_hint_open">Open</string>
-    <string name="home_apps_hint_options">Options</string>
     <string name="home_apps_hint_search">Search</string>
     <!-- The search box's keyboard title, and its placeholder while empty. -->
     <string name="home_apps_search">Search apps</string>
     <string name="home_apps_show_hidden">Show hidden apps</string>
-    <string name="home_apps_gathering">Gathering apps…</string>
-    <string name="home_apps_gathering_detail">Just a moment.</string>
-    <string name="home_apps_on_dock">On the dock</string>
     <!-- The heading over every app, below the dock's apps. -->
-    <string name="home_apps_all">All apps</string>
-    <string name="home_apps_none">No apps to show</string>
     <!-- %1$s is what was typed in the search. -->
     <string name="home_apps_no_match">No apps match \"%1$s\"</string>
-    <string name="home_apps_hidden_match">One you hid from the drawer matches.</string>
-    <string name="home_apps_try_other">Try fewer letters, or another name.</string>
-    <string name="home_apps_clear_search">Clear the search</string>
-    <string name="home_apps_stock_home">Android home (the system launcher)</string>
-    <string name="home_apps_stock_home_value">Home returns here</string>
     <string name="home_apps_stock_home_failed">Android\'s own Home screen won\'t open</string>
 
     <!-- The popup about using Tandem as Android's Home screen. -->

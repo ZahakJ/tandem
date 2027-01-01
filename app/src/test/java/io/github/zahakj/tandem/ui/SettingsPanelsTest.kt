@@ -21,7 +21,7 @@ class SettingsPanelsTest {
     }
 
     @Test fun switchesThatWorkOutOfSightHaveAPictureToo() {
-        for (en in listOf("Watch game folders", "Also when Tandem isn't Home", "Emulators from ES-DE", "Check automatically", "Voice in clips", "Monitor's own cost"))
+        for (en in listOf("Watch game folders", "Also when Tandem isn't Home", "Emulators from ES-DE", "Pictures from ES-DE", "Videos from ES-DE", "Details from ES-DE", "Art from Cocoon", "Details from Cocoon", "Check automatically", "Voice in clips", "Monitor's own cost"))
             assertEquals(en, PanelKind.Picture, panelKind(row(en = en, toggle = true)))
     }
 
@@ -34,11 +34,11 @@ class SettingsPanelsTest {
     }
 
     @Test fun musicStepsOverAnEmptyFolder() {
-        val ids = listOf("off", "folder", "plaza", "lagoon")
+        val ids = listOf("off", "folder", "plaza", "terrace")
         assertEquals("plaza", musicStep(ids, "off", 1, songs = 0))
         assertEquals("off", musicStep(ids, "plaza", -1, songs = 0))
         assertEquals("folder", musicStep(ids, "off", 1, songs = 3))
         assertNull(musicStep(ids, "off", -1, songs = 0))
-        assertNull(musicStep(ids, "lagoon", 1, songs = 0))
+        assertNull(musicStep(ids, "terrace", 1, songs = 0))
     }
 }

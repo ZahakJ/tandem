@@ -162,8 +162,8 @@ la pantalla de abajo mientras el juego conserva el mando; toca la app para escri
 se va o suelta el mando, el juego lo recupera; si lo dejas solo con el mando 90 segundos, el compañero lo devuelve por
 su cuenta.
 
-Fuera de un juego, y con una sola pantalla, es la propia ventana de Tandem Monitor sobre la app que esté al frente,
-como se ve abajo.
+Fuera de un juego es la propia ventana de Tandem Monitor sobre la app que esté al frente,
+como se ve abajo. En una consola de una sola pantalla, el botón puede abrir [un pequeño menú](#the-menu-on-one-screen) durante el juego.
 
 La primera página es el monitor: la portada y el título del juego con unos chips (en vivo, y qué tan caliente está la
 consola), los fps reales contra su objetivo y si lleva el ritmo, los tiempos de frame con el objetivo y el 1% bajo,
@@ -218,6 +218,8 @@ el cargador sin cargar la batería), Luces de los sticks y Liberar memoria (cier
 juego, un emulador, el teclado ni la app de inicio); brillo y volumen de la pantalla de arriba y la de abajo; **Los
 botones van a** (la pantalla que tocaste por última vez, o siempre la de arriba o la de abajo), **Estilo de mando**
 (Estándar, Xbox, desactivado) y **Forzar horizontal**.
+
+Cada nivel tiene − y + para un paso; izquierda y derecha en la cruceta hacen lo mismo. En **Ajustes › Pantallas › Tandem Monitor**, **Brillo de pantalla** ajusta las dos pantallas a la vez o cada una por separado, y **Paso del brillo** hace el paso de 5 % o 10 %. A la vez, las dos toman el nivel que pongas, aunque antes fueran distintas. El mínimo es 5 %, así que una pantalla nunca se queda en negro. Ajustes rápidos tiene los mismos niveles.
 
 Los botones de volumen mueven los dos volúmenes a la vez, así que el juego y la pantalla de abajo suben o bajan juntos. Los
 dos controles de volumen de aquí separan las pantallas, y los botones mantienen esa diferencia.
@@ -300,6 +302,19 @@ panel de AYN (con adb); luego reinicia el Thor: `adb shell pm default-state com.
 El botón del monitor de la Duo sigue siendo de Retroid hasta que digas otra cosa; la primera configuración te lo pregunta una vez. Para dárselo a Tandem, elige **Panel de Tandem** y presiónalo. El panel de Retroid también oye la pulsación, así que Tandem lo cierra enseguida: puede aparecer un instante. Mantener el botón sigue apagando la pantalla de abajo, como lo hizo Retroid.
 
 Tandem nunca desactiva el panel de Retroid ni cambia sus ajustes. Elige **Panel de Retroid**, o quita Tandem, y el botón queda como vino. Cerrar el panel de Retroid requiere [acceso al dispositivo](resume.md): sin él, el botón de Retroid sigue siendo de Retroid, y un botón que elijas abre igual el de Tandem.
+
+### El menú en una sola pantalla
+
+En una consola con una sola pantalla, el botón abre un pequeño menú sobre el juego: **Continuar**, **Logros**, **Captura**, **Clip**, **Monitor**, **Inicio** y **Cerrar juego**. Arriba están la hora y la batería. Si el juego lleva una marca tuya, también está **Progreso**: pone el capítulo siguiente o quita la marca. Inicio deja el juego en marcha; cerrar el juego pide antes una segunda pulsación. El juego sigue a la vista detrás. <kbd>B</kbd>, el mismo botón o un toque fuera del menú lo cierran, y el mando vuelve al juego.
+
+![El menú sobre el juego en una sola pantalla: el nombre del juego y el tiempo jugado, y debajo reanudar, logros (12 de 40), captura, clip, monitor, inicio y cerrar el juego, con el juego a la vista al lado.](../../../../site/assets/screenshots/guide/ingame-menu.webp "El menú sobre el juego")
+
+- Primero elige el botón ([más abajo](#opening-it-with-any-button)). **Mostrar primero al jugar** decide si abre el **Menú** o el **Monitor**. Un botón que elegiste antes de que hubiera menú sigue abriendo el Monitor.
+- El menú nunca sale en las capturas ni en los clips. Mientras se graba un clip, el botón lo termina antes. Un clip necesita [acceso al dispositivo](resume.md); sin él, la captura es la de Android.
+- Para grabar el sonido, el clip pausa el juego un instante al empezar. Los juegos de Switch se quedarían en pausa, así que sus clips no llevan el sonido del juego.
+- **Logros** aparece en los juegos con logros de RetroAchievements, si has iniciado sesión.
+
+Con dos pantallas, el compañero ya tiene todo esto junto al juego. Si también quieres el menú sobre el juego, activa **Menú sobre el juego** en los ajustes del Monitor y elige un botón. Todo lo demás sigue igual, también el botón central.
 
 ## Abrirlo con cualquier botón
 

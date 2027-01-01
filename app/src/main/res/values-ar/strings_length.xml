@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- For a native speaker to check. -->
+    <string name="length_name">المدة</string>
+    <string name="length_left">المتبقي</string>
+    <string name="length_evening">سهرة</string>
+    <string name="length_weekend">عطلة أسبوع</string>
+    <string name="length_weeks">بضعة أسابيع</string>
+    <string name="length_long">طويلة</string>
+    <string name="length_unknown">غير معروفة</string>
+    <string name="length_unknown_detail">لا مدة بعد</string>
+    <string name="length_sort">المدة</string>
+    <string name="length_sort_progress">التقدّم</string>
+    <string name="length_none">لا مدة معروفة لأي لعبة بعد</string>
+    <string name="length_from">المدد من %1$s.</string>
+    <string name="length_get">اجلب المدد</string>
+    <string name="length_getting">جارٍ جلب المدد: %1$d من %2$d</string>
+    <string name="length_getting_run">جارٍ جلب المدد…</string>
+    <string name="length_wait">قد يطول الأمر مع مكتبة كبيرة.</string>
+    <string name="length_by">المدد من %1$s</string>
+    <string name="length_help">كم تستغرق اللعبة عادةً لإنهائها.</string>
+    <string name="length_left_help">كم بقي من لعبة بدأتها.</string>
+    <plurals name="length_up_to">
+        <item quantity="zero">حتى %1$d ساعة</item>
+        <item quantity="one">حتى ساعة</item>
+        <item quantity="two">حتى ساعتين</item>
+        <item quantity="few">حتى %1$d ساعات</item>
+        <item quantity="many">حتى %1$d ساعة</item>
+        <item quantity="other">حتى %1$d ساعة</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="zero">أكثر من %1$d ساعة</item>
+        <item quantity="one">أكثر من ساعة</item>
+        <item quantity="two">أكثر من ساعتين</item>
+        <item quantity="few">أكثر من %1$d ساعات</item>
+        <item quantity="many">أكثر من %1$d ساعة</item>
+        <item quantity="other">أكثر من %1$d ساعة</item>
+    </plurals>
+</resources>

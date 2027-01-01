@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">攻略桌</string>
     <string name="bottom_ingame_setup_night">床头柜</string>
     <string name="bottom_ingame_setup_frame">相框</string>
-    <string name="bottom_ingame_setup_trophies">奖杯室</string>
+    <string name="bottom_ingame_setup_trophies">成就室</string>
     <string name="bottom_ingame_setup_cosy">温馨混搭</string>
+    <string name="bottom_ingame_setup_play">游戏页</string>
+    <string name="bottom_ingame_setup_native">游戏页和监控</string>
+    <string name="bottom_ingame_blurb_native">游戏、按钮和运行情况</string>
+    <string name="bottom_piece_captures">截取</string>
+    <string name="bottom_piece_latest">最近的截图</string>
+    <string name="bottom_ingame_original">恢复原样</string>
+    <string name="bottom_ingame_original_done">%1$s已恢复原样。</string>
     <string name="bottom_ingame_setup_mine">我的布置</string>
     <string name="bottom_ingame_by_tandem">Tandem 出品</string>
     <string name="bottom_ingame_by_you">你的</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d × %2$d</string>
     <string name="bottom_ingame_to_add">添加组件</string>
     <string name="bottom_ingame_blurb_classic">现在的伙伴</string>
+    <string name="bottom_ingame_blurb_play">游戏、按钮和你的截图</string>
     <string name="bottom_ingame_use">使用</string>
     <string name="bottom_ingame_on">正在使用：%1$s</string>
     <string name="bottom_ingame_trying">正在试用%1$s，尚未保存。</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">电量</string>
     <string name="bottom_value_playtime">游玩时间</string>
     <string name="bottom_value_run">本次游玩</string>
-    <string name="bottom_value_trophies">奖杯</string>
+    <string name="bottom_value_trophies">成就</string>
     <string name="bottom_value_game">游戏</string>
     <string name="bottom_value_heat">温度</string>
     <string name="bottom_value_fan">风扇</string>

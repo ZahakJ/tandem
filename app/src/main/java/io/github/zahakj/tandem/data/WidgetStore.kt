@@ -11,7 +11,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /** How much room a widget takes. The footprint in grid cells depends on the screen; see `ui/Widgets.kt`. */
 @Serializable
@@ -69,7 +68,7 @@ object WidgetStore {
     )
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var config by mutableStateOf(WidgetConfig())
@@ -98,11 +97,7 @@ object WidgetStore {
         if (Draft.on) return
         val d = dir ?: return
         val text = json.encodeToString(snapshot)
-        writer.execute {
-            val tmp = File(d, "widgets.json.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(File(d, "widgets.json"))
-        }
+        writer.execute { SafeSave.text(File(d, "widgets.json"), writer) { text } }
     }
 
     fun updateWidgets(change: (List<Widget>) -> List<Widget>) = update { it.copy(widgets = change(it.widgets ?: DEFAULT_WIDGETS)) }

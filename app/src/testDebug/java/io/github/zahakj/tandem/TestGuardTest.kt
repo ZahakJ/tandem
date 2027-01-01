@@ -97,6 +97,7 @@ class TestGuardTest {
         val link = File(home, "link"); Files.createSymbolicLink(link.toPath(), game.parentFile!!.toPath())
         assertFalse(TestGuard.delete(File(link, "a.gba")))
         assertThrows(IOException::class.java) { TestGuard.writeText(File(link, "a.gba"), "x", Charsets.UTF_8) }
+        assertThrows(IOException::class.java) { TestGuard.link(game.path, File(home, "second").path) }
         TestGuard.deleteRecursively(home)
         assertEquals("real", game.readText())
         assertFalse(home.exists())

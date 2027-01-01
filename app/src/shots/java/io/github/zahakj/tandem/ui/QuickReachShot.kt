@@ -58,7 +58,7 @@ import kotlin.math.abs
  * The short ways there, in Tandem itself on both screens (the bottom one beside the top one): a Y menu's list goes
  * round on a fresh press and stops at its ends on a held one, the left stick's click opens search wherever nothing
  * else has it, its hint fits the other screen in every language, and the Home button closes Play next, the Journal,
- * Trophies and Stats with whatever they had open. Pictures and the numbers in `reach/`. Only with `-Ptandem.shots`.
+ * Achievements and Stats with whatever they had open. Pictures and the numbers in `reach/`. Only with `-Ptandem.shots`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -257,6 +257,23 @@ class QuickReachShot {
         log.append("icon grid: Y, Up, A = 3 presses\n")
         done("menus")
     }
+
+    /** Y on a big tile, frame by frame: it lifts, makes itself small enough for its card's rows, and goes back. */
+    private fun bigLift(name: String) {
+        open("grid")
+        val key = "game:${games().first().key}"
+        ui { io.github.zahakj.tandem.data.IconGridStore.update { c -> c.copy(order = listOf(key) + c.order.filter { it != key }, added = (c.added + key).distinct(), spans = c.spans + (key to io.github.zahakj.tandem.data.GridSpan(3, 2))) } }
+        settle(2500)
+        ui { FocusMemory.remember(Nav.route.key, key); Nav.focusTick++ }; settle(2000)
+        fun film(part: String, n: Int) = repeat(n) { i -> save("lift-$name-$part-${"%02d".format(i)}"); rule.mainClock.advanceTimeBy(32); rule.waitForIdle() }
+        film("a", 2)
+        ui { IconGrid.openMenu(key, null) }; film("b", 22)
+        assertNotNull("the card did not open", IconGrid.menu)
+        ui { IconGrid.closeMenu() }; film("c", 18)
+        done("lift-$name")
+    }
+    @Test fun bigLiftFilm() = bigLift("top")
+    @Test fun bigLiftFilmSwapped() { swapped = true; bigLift("swapped") }
 
     // --- The left stick's click searches ----------------------------------------------------------------------------
 
@@ -724,7 +741,8 @@ class QuickReachShot {
      * the Home button closes the place and that with it in the press itself, and the home is back as it was.
      */
     @Test fun homeClosesThePlacesAtOnce() {
-        open("grid") { played() }
+        // Achievements has options once there is something to list.
+        open("grid") { played(); GameFeats.extra = MadeFeats.set(ApplicationProvider.getApplicationContext(), games().first(), 3, 9) }
         save("home-before")
         val wrong = ArrayList<String>()
         class Case(val name: String, val show: () -> Unit, val more: () -> Unit, val has: () -> Boolean)
@@ -734,15 +752,13 @@ class QuickReachShot {
             Case("journal", { JournalUi.show() }, {}, { JournalUi.showing }),
             Case("journal-more", { JournalUi.show() }, { JournalUi.more() }, { ToolMenu.isOf(JournalUi.MENU) }),
             Case("journal-session", { JournalUi.show() }, { PlaySessions.openMenu(HomeStore.sessions.last()) }, { PlaySessions.open }),
-            Case("trophies", { TrophiesUi.show() }, {}, { TrophiesUi.showing }),
-            Case("trophies-options", { TrophiesUi.show() }, { TrophiesUi.menu() }, { ToolMenu.isOf(TrophiesUi.MENU) }),
-            Case("trophies-accounts", { TrophiesUi.show() }, { TrophiesUi.more() }, { TrophyMore.open }),
-            Case("stats", { StatsUi.show() }, {}, { StatsUi.showing }),
-            Case("stats-step", { StatsUi.show() }, { StatsUi.stepIn(StatsUi.Step.Systems) }, { StatsUi.step != null }),
-            Case("stats-more", { StatsUi.show() }, { StatsUi.more() }, { ToolMenu.isOf(StatsUi.MENU) }),
-            Case("stats-sorter", { StatsUi.show() }, { StatsUi.stepIn(StatsUi.Step.Library); StatusSorter.open() }, { StatusSorter.queue != null }),
+            Case("achievements", { AchievementsUi.show() }, {}, { AchievementsUi.showing }),
+            Case("achievements-options", { AchievementsUi.show() }, { AchievementsUi.menu() }, { ToolMenu.isOf(AchievementsUi.MENU) }),
+            Case("achievements-accounts", { AchievementsUi.show() }, { AchievementsUi.more() }, { AchievementAccounts.open }),
+            Case("journal-list", { JournalUi.show() }, { JournalUi.stepIn(StatStep.Systems) }, { JournalUi.step != null }),
+            Case("journal-sorter", { JournalUi.show() }, { JournalUi.stepIn(StatStep.Library); StatusSorter.open() }, { StatusSorter.queue != null }),
             // One place reached from another with the shoulders.
-            Case("round-to-stats", { PlayNextUi.show() }, { PlayNextUi.close(); StatsUi.show() }, { StatsUi.showing && !PlayNextUi.open }),
+            Case("round-to-journal", { PlayNextUi.show() }, { PlayNextUi.close(); JournalUi.show() }, { JournalUi.showing && !PlayNextUi.open }),
         )
         for (c in cases) {
             // The home as it is now: the wallpaper drifts, so each case is held against its own.
@@ -751,21 +767,21 @@ class QuickReachShot {
             assertTrue("${c.name} did not open", Places.open)
             ui(c.more); settle(1500)
             assertTrue("${c.name}: what it opens did not open", c.has())
-            if (c.name in setOf("play-next-options", "journal-session", "trophies-accounts", "stats-sorter")) save("home-${c.name}-open")
+            if (c.name in setOf("play-next-options", "journal-session", "achievements-accounts", "journal-sorter")) save("home-${c.name}-open")
             // The seconds the place was open, for the system's clock too: it stands still while the frames go on, and the
             // home's tile, highlighted again, was taken for one passed in a quick run of presses (Selection.follow).
             android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 3500)
             ui { Host.onNewIntent(home()) }
             // In the press itself, before a frame is drawn.
             assertFalse("${c.name} is still open", Places.open)
-            assertFalse(PlayNextUi.open || JournalUi.open || TrophiesUi.open || StatsUi.open)
-            assertFalse(PlayNextUi.away || JournalUi.away || TrophiesUi.away || StatsUi.away)
-            assertFalse(PlayNextUi.showing || JournalUi.showing || TrophiesUi.showing || StatsUi.showing)
+            assertFalse(PlayNextUi.open || JournalUi.open || AchievementsUi.open)
+            assertFalse(PlayNextUi.away || JournalUi.away || AchievementsUi.away)
+            assertFalse(PlayNextUi.showing || JournalUi.showing || AchievementsUi.showing)
             assertNull("${c.name}: its options are still up", ChoicePicker.row)
             assertNull("${c.name}: its options are still up", ToolMenu.shown)
             assertFalse("${c.name}: the session editor is still up", PlaySessions.open)
             assertNull("${c.name}: the sorter is still up", StatusSorter.queue)
-            assertFalse("${c.name}: the accounts are still up", TrophyMore.open)
+            assertFalse("${c.name}: the accounts are still up", AchievementAccounts.open)
             assertEquals(Route.Home, Nav.route)
             assertFalse(Nav.search)
             assertFalse("${c.name}: the other screen still has its options' words", Selection.current is Selected.Setting)
@@ -782,7 +798,7 @@ class QuickReachShot {
             settle(1500)
             val after = shot()
             val end = differs(before, after)
-            if (end >= 0.01 || c.name in setOf("journal-session", "stats-sorter")) File(dir, "home-${c.name}-closed.png").outputStream().use { after.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            if (end >= 0.01 || c.name in setOf("journal-session", "journal-sorter")) File(dir, "home-${c.name}-closed.png").outputStream().use { after.compress(Bitmap.CompressFormat.PNG, 100, it) }
             after.recycle(); before.recycle()
             log.append("${c.name}: the home whole again after $frames frames (%.4f), settled %.4f\n".format(left, end))
             if (end >= 0.01) wrong += "${c.name}: something is left on the screens (%.4f of the picture)".format(end)
@@ -792,6 +808,7 @@ class QuickReachShot {
             assertEquals(0f, ActionMenu.depth.floatValue, 0.001f)
             assertFalse(Places.open)
         }
+        GameFeats.extra = emptyList()
         done("home")
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }

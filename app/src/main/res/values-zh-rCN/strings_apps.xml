@@ -10,9 +10,8 @@
     <string name="apps_themes_title">主题</string>
     <string name="apps_themes_blurb">主题、图标包、布局和风格</string>
     <string name="apps_stats_title">统计</string>
-    <string name="apps_stats_blurb">游玩时长、按状态分类的游戏库、连续天数</string>
-    <string name="apps_achievements_title">奖杯</string>
-    <string name="apps_achievements_blurb">来自 RetroAchievements 和 Steam 的奖杯</string>
+    <string name="apps_achievements_title">成就</string>
+    <string name="apps_achievements_blurb">来自 RetroAchievements 和 Steam 的成就</string>
     <string name="apps_upnext_title">接下来玩</string>
     <string name="apps_upnext_blurb">适合你空闲时间的游戏，还有你的清单</string>
     <string name="apps_files_title">文件</string>

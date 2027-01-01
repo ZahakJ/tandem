@@ -34,7 +34,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -78,13 +77,8 @@ import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.PanelFacts
 import io.github.zahakj.tandem.data.PlaySession
 import io.github.zahakj.tandem.data.PlazaStore
-import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.TrophyList
-import io.github.zahakj.tandem.data.TrophyTier
 import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.TandemPass
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.PI
@@ -112,7 +106,7 @@ fun SystemBarPreview(id: String) {
     val l = remember(t.card, t.text, t.muted, tone) { Legible.of(t, base = lerp(t.card.copy(alpha = 1f), tone, 0.14f)) }
     val ctx = LocalContext.current
     val shape = RoundedCornerShape(26.dp)
-    Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(horizontal = 18.dp, vertical = 16.dp)) {
+    Column(Modifier.fillMaxSize().clearOfNowPlaying(corners = true).padding(horizontal = 18.dp, vertical = 16.dp)) {
         CompositionLocalProvider(LocalLegible provides l) {
             Box(Modifier.fillMaxWidth().weight(1f).riseIn(id, 0, 16.dp).clip(shape).background(l.surface)) {
                 PanelGlow(id, tone)
@@ -125,14 +119,17 @@ fun SystemBarPreview(id: String) {
                     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).riseIn(id, 1, 10.dp, fromScale = 0.97f)) {
                         val wide = maxWidth > maxHeight * 1.25f
                         when (id) {
-                            "stats" -> StatsCard(l, ctx, wide)
-                            "achievements" -> TrophiesPanel(l, ctx, wide)
+                            "achievements" -> AchievementsPanel(l, ctx, wide)
                             "journal" -> JournalPanel(l, ctx)
                             "gallery" -> GalleryPanel(l, ctx, wide)
                             "upnext" -> UpNextPanel(l, ctx, wide)
                             PlazaUi.ID -> PlazaPanel(l, ctx)
                             ShopUi.ID -> ShopPanel(l, ctx)
-                            else -> SettingsPanel(l, ctx, wide)
+                            "settings" -> SettingsPanel(l, ctx, wide)
+                            // Its picture says it all: these have nothing new to tell.
+                            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Box(Modifier.fillMaxHeight(0.6f).aspectRatio(1f, matchHeightConstraintsFirst = true).floating(id.hashCode(), bob = 3.dp).clip(RoundedCornerShape(28.dp))) { TandemIconTile(app.icon, app.color) }
+                            }
                         }
                     }
                 }
@@ -327,23 +324,23 @@ internal fun TopGame(top: Pair<Game, Long>, l: Legible, ctx: Context) {
     }
 }
 
-// --- Trophies ------------------------------------------------------------------------------------------------------
+// --- Achievements --------------------------------------------------------------------------------------------------
 
-/** Trophies: earned of all as a ring with the count by metal, the latest three as cards, and the closest one to earn. */
+/** Achievements: earned of all as a ring, the next one to earn, and the latest three. */
 @Composable
-private fun TrophiesPanel(l: Legible, ctx: Context, wide: Boolean) {
-    val feats = TrophyFeats.all
+private fun AchievementsPanel(l: Legible, ctx: Context, wide: Boolean) {
+    val feats = GameFeats.all
     val known = remember(feats) { feats.associateBy { it.key } }
     val unlocked = remember(feats) { feats.filter { it.earned }.associate { it.key to it.earnedAt } }
-    val latest = remember(unlocked) { unlocked.entries.filter { it.value > 0 }.sortedByDescending { it.value }.take(3) }
-    val next = TrophyFeats.whole.let { it.reach.firstOrNull() ?: it.closest.firstOrNull() }
-    if (latest.isEmpty() && next == null) { PanelEmpty(Tx.s(R.string.bar_trophies_none), l); return }
+    val latest = remember(unlocked) { unlocked.entries.filter { it.value > 0 }.sortedByDescending { it.value }.take(3).mapNotNull { known[it.key] } }
+    val next = GameFeats.whole.closest.firstOrNull()
+    if (latest.isEmpty() && next == null) { PanelEmpty(Tx.s(R.string.achievements_none_yet), l); return }
     val seen = ExtrasStore.barSeen["achievements"]
     val fresh = remember(unlocked, seen) { BarFacts.newSince(unlocked, seen, System.currentTimeMillis()).toSet() }
-    val open: (String?) -> Unit = { tid -> openTool(ctx, "achievements") { TrophiesUi.want(tid) } }
+    val open: (String?) -> Unit = { id -> openTool(ctx, "achievements") { AchievementsUi.want(id) } }
 
     @Composable
-    fun Earned(size: Dp) = Ring(PanelFacts.share(unlocked.size, known.size), listOf(Palette.Butter, Palette.Peach, Palette.Butter), l, size, key = "trophies") {
+    fun Earned(size: Dp) = Ring(PanelFacts.share(unlocked.size, known.size), listOf(Palette.Butter, Palette.Peach, Palette.Butter), l, size, key = "achievements") {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${unlocked.size}", style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1)
             Text(Tx.s(R.string.bar_trophies_of, known.size), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1)
@@ -351,107 +348,54 @@ private fun TrophiesPanel(l: Legible, ctx: Context, wide: Boolean) {
     }
 
     @Composable
-    fun Metals(modifier: Modifier) = Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (pair in TrophyTier.entries.filter { it != TrophyTier.Platinum || TrophyChoices.goals }.chunked(2)) Row {
-            for (tier in pair) {
-                val n = unlocked.keys.count { k -> known[k]?.let { TrophyText.tier(it) } == tier }
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    TrophyCup(tier, n > 0, 26.dp)
-                    Spacer(Modifier.width(6.dp))
-                    Column {
-                        Text("$n", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = if (n > 0) l.text else l.muted, maxLines = 1)
-                        Text(tier.label, style = MaterialTheme.typography.labelSmall, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
+    fun Next(f: Feat, modifier: Modifier) = Row(modifier.panelTap { open(f.key) }, verticalAlignment = Alignment.CenterVertically) {
+        FeatBadge(f.badge, false, 54.dp, secret = FeatText.secret(f), plate = l.text.copy(alpha = 0.1f), mark = l.muted)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Heading(Tx.s(R.string.achievements_next), l, Palette.Sky)
+            Text(FeatText.title(f), style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(FeatText.detail(f), style = MaterialTheme.typography.labelLarge.forNames(), color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-    }
-
-    @Composable
-    fun Way(f: Feat, high: Dp = 7.dp) {
-        val grow = rememberGrow(f.key)
-        val track = l.text.copy(alpha = 0.1f)
-        Canvas(Modifier.fillMaxWidth().height(high).mirroredInRtl()) {
-            val r = CornerRadius(size.height / 2f)
-            drawRoundRect(track, cornerRadius = r)
-            val wv = (size.width * f.progress * grow.value).coerceAtLeast(size.height)
-            drawRoundRect(Brush.horizontalGradient(listOf(Palette.Sky, Palette.Mint), endX = wv), size = Size(wv, size.height), cornerRadius = r)
-        }
-    }
-
-    /**
-     * The next one to earn, with the room the latest ones would have: Tandem's own that were earned by play from before
-     * they were kept have no day, so there may be many earned and none to show as the latest.
-     */
-    @Composable
-    fun ColumnScope.Closest(f: Feat) = Tile(l, Modifier.fillMaxWidth().weight(1f).riseIn(f.key, 2, 12.dp).panelTap { open(f.key) }, padding = 14.dp) {
-        Heading(Tx.s(R.string.bar_trophies_next), l, Palette.Sky)
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Medal(f, minOf(maxHeight - 12.dp, 112.dp).coerceAtLeast(34.dp), 0.dp, Modifier.floating(5, bob = 2.dp, periodMs = 4200, tilt = 1.5f)) }
-        Text(TrophyText.title(f), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = l.text, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(TrophyText.detail(f), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = l.muted, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(10.dp))
-        Way(f, 9.dp)
-        Spacer(Modifier.height(6.dp))
-        Text(TrophyText.near(f), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.accent(Palette.Sky), textAlign = TextAlign.Center, maxLines = 1)
     }
 
     @Composable
     fun ColumnScope.Latest() {
-        if (latest.isEmpty()) { if (next != null) Closest(next) else Spacer(Modifier.weight(1f)); return }
+        if (latest.isEmpty()) return
         Heading(Tx.s(R.string.bar_trophies_latest), l, Palette.Butter)
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((i, e) in latest.withIndex()) {
-                val t = known[e.key] ?: continue
-                Tile(l, Modifier.weight(1f).fillMaxHeight().riseIn(e.key, i + 2, 12.dp).panelTap { open(t.key) }, padding = 8.dp) {
-                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                        Medal(t, 42.dp, 0.dp, Modifier.floating(i * 31 + 5, bob = 2.dp, periodMs = 3800 + i * 400, tilt = 1.5f))
-                        if (t.key in fresh) Box(Modifier.align(Alignment.TopEnd)) { Tag(Tx.s(R.string.plaza_new_badge), Palette.Peach, l) }
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val rowH = 58.dp
+            val shown = latest.take((maxHeight / rowH).toInt().coerceAtLeast(1))
+            Column {
+                for ((i, f) in shown.withIndex()) Row(Modifier.fillMaxWidth().height(rowH).riseIn(f.key, i + 2, 10.dp).panelTap { open(f.key) }, verticalAlignment = Alignment.CenterVertically) {
+                    FeatBadge(f.badge, true, 42.dp, plate = l.text.copy(alpha = 0.1f), mark = l.muted)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(f.title, style = MaterialTheme.typography.titleSmall.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(f.gameTitle, style = MaterialTheme.typography.labelMedium.forNames(), color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(t.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = l.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(playedAgo(e.value), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = l.muted, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(10.dp))
+                    Text(playedAgo(f.earnedAt), style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (f.key in fresh) FontWeight.Bold else null), color = if (f.key in fresh) l.accent(Palette.Peach) else l.muted, maxLines = 1)
                 }
-            }
-        }
-    }
-
-    @Composable
-    fun Next() {
-        if (next == null || latest.isEmpty()) return
-        Spacer(Modifier.height(10.dp))
-        Tile(l, Modifier.fillMaxWidth().panelTap { open(next.key) }, padding = 10.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Medal(next, 34.dp, 0.dp)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Heading(Tx.s(R.string.bar_trophies_next), l, Palette.Sky)
-                    Text(TrophyText.title(next), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(5.dp))
-                    Way(next)
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(TrophyText.near(next), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.accent(Palette.Sky), maxLines = 1)
             }
         }
     }
 
     if (wide) Row(Modifier.fillMaxSize()) {
-        Column(Modifier.width(164.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Earned(116.dp)
-            Spacer(Modifier.height(12.dp))
-            Metals(Modifier.fillMaxWidth())
+        Box(Modifier.width(164.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { Earned(136.dp) }
+        Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            if (next != null) { Next(next, Modifier.fillMaxWidth()); Spacer(Modifier.height(14.dp)) }
+            Latest()
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f).fillMaxHeight()) { Latest(); Next() }
     } else Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Earned(112.dp)
-            Spacer(Modifier.width(14.dp))
-            Metals(Modifier.weight(1f))
+            Spacer(Modifier.width(18.dp))
+            if (next != null) Next(next, Modifier.weight(1f))
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Latest()
-        Next()
     }
 }
 
@@ -482,6 +426,7 @@ private fun JournalPanel(l: Legible, ctx: Context) {
     }
     if (d.rows.isEmpty()) { PanelEmpty(Tx.s(R.string.bar_journal_none), l); return }
     Column(Modifier.fillMaxSize()) {
+        WeekWords(l)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Heading(if (d.today) Tx.s(R.string.apps_journal_today) else Dates.relative(d.rows.first().s), l, Palette.Butter)

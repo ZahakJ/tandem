@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.ui.setup.HomeTravel
 import io.github.zahakj.tandem.ui.setup.travels
 import androidx.activity.compose.BackHandler
@@ -12,9 +13,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -48,6 +46,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
@@ -164,7 +163,7 @@ private class FanCard(val key: String, val game: Game? = null, val pkg: String? 
 private val KeepOrder = setOf(io.github.zahakj.tandem.ThisWeek.ID, "most", "added", "continue", Collections.PLAYING, Collections.BACKLOG, Collections.BEATEN)
 
 private fun buildOrbs(catalog: GridCatalog, groups: String): List<Orb> {
-    val keys = catalog.defaults + "allapps"
+    val keys = catalog.defaults.filter { !it.startsWith("tandem:") } + catalog.own + "allapps"
     return keys.mapNotNull { key ->
         val group = when {
             key.startsWith("s:") -> Orbit.SYSTEMS
@@ -206,8 +205,8 @@ private fun fanGames(orb: Orb): List<Game> {
         val out = ArrayList<Game>(5)
         val seen = HashSet<String>()
         fun add(list: Sequence<Game>) { for (g in list) { if (out.size >= 5) return; if (seen.add(g.key)) out += g } }
-        add(games.asSequence().filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed })
-        add(games.asSequence().filter { it.meta.playSeconds > 0 }.sortedByDescending { it.meta.playSeconds })
+        add(games.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed }.asSequence())
+        add(games.filter { it.meta.playSeconds > 0 }.byOnceDescending { it.meta.playSeconds }.asSequence())
         add(games.asSequence().filter { it.meta.favorite })
         add(games.asSequence())
         out
@@ -228,6 +227,7 @@ private fun glide(): AnimationSpec<Float> = when (Motion.style) {
 
 /** The orbit's live state: the spin, which orb is at the front, and whether the orbit holds the highlight. */
 private class OrbitState(initial: Float, private val scope: CoroutineScope) {
+    val press = TilePress()
     val offset: Animatable<Float, AnimationVector1D> = Animatable(initial)
     /** Where the orbit is heading (the offset once the spin settles). */
     var goal by mutableFloatStateOf(initial)
@@ -235,7 +235,8 @@ private class OrbitState(initial: Float, private val scope: CoroutineScope) {
     var spot by mutableStateOf<String?>(null)
     var focused by mutableStateOf(false)
     // Set on every composition, read by the key, touch and button handlers.
-    var orbs: List<Orb> = emptyList()
+    // Heard by the ring and the words too: they redraw when the orbs are made again, whatever else stays the same.
+    var orbs by mutableStateOf<List<Orb>>(emptyList(), referentialEqualityPolicy())
     var side = 5
     var layout: OrbitLayout? = null
 
@@ -252,6 +253,8 @@ private class OrbitState(initial: Float, private val scope: CoroutineScope) {
         val o = front ?: return
         if (frontIndex != before) Sounds.move()
         FocusMemory.remember(Orbit.ROUTE, o.item.key)
+        // One of Tandem's own apps: Y is its menu.
+        if (focused) Panels.focusedApp = o.item.builtIn?.key
         // While the D-pad is held the spotlight and the other screen wait for the orbit to rest, so skimming past
         // orbs never loads their covers.
         Selection.follow {
@@ -298,7 +301,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
     val look = Store.settings.look
     val route = Route.Home.key
     val catalog = rememberCatalog(libs)
-    val orbs = remember(catalog, look.orbitGroups) { buildOrbs(catalog, look.orbitGroups) }
+    val orbs = rememberMade(catalog, look.orbitGroups) { buildOrbs(catalog, look.orbitGroups) }
     val orbKeys = remember(orbs) { orbs.map { it.item.key } }
 
     // Package changes, not every return: each check asks the package manager about every pinned app.
@@ -331,8 +334,8 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
     }
 
     val spotOrb = orbs.firstOrNull { it.item.key == st.spot } ?: st.front
-    val noGames = Collections.visibleGames().isEmpty()
-    val cards = remember(spotOrb, pinned, noGames) {
+    val noGames = fromLibrary { Collections.visibleGames().isEmpty() }
+    val cards = rememberMade(spotOrb, pinned, noGames) {
         when {
             spotOrb == null || noGames -> emptyList()
             spotOrb.item.kind == TileKind.AllApps -> pinned.take(5).let { it.take(Fan.count(it.size)) }.map { FanCard("app:$it", pkg = it) }
@@ -340,7 +343,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
         }
     }
     // The game open right now when there is one (Resume), else the last played: it changes as games start and close.
-    val last = if (look.orbitContinue) continueGame() else null
+    val last = if (look.orbitContinue) nowPlaying()?.game ?: fromLibrary { Collections.continuePlaying().firstOrNull() } else null
 
     val keys = buildList {
         if (orbs.isNotEmpty()) add(Orbit.STAGE)
@@ -431,13 +434,12 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
             remember(w, h, side, orbD, rise, rtl) { OrbitLayout(w.toPx(), (baseY - stageTop).toPx(), rise.toPx(), orbD.toPx(), side, mirrored = rtl) }
         }
         st.layout = layout
-        val ring = animateFloatAsState(if (st.focused) 1f else 0f, Motion.soft(), label = "orbit-ring")
-        val entry = remember { Animatable(1f) }
+        val ring = animateFloatAsState(if (st.focused) 1f else 0f, Motion.lift(), label = "orbit-ring")
+        // Begun anew with each orb, from nothing in its very first frame: begun a frame later, the new covers stood there
+        // whole for that frame, went and came again.
         val spotKey = spotOrb?.item?.key
-        LaunchedEffect(spotKey) {
-            if (Motion.style == AnimationStyle.Off || HomeTravel.on) entry.snapTo(1f)
-            else { entry.snapTo(0f); entry.animateTo(1f, Motion.move()) }
-        }
+        val entry = remember(spotKey) { Animatable(if (Motion.style == AnimationStyle.Off || HomeTravel.on) 1f else 0f) }
+        LaunchedEffect(entry) { if (entry.value < 1f) entry.animateTo(1f, Motion.move()) }
         val glowColor = spotOrb?.item?.color ?: Palette.Lavender
         val tint = animateColorAsState(glowColor, Motion.soft(), label = "orbit-tint")
         val deep = Palette.NightDeep
@@ -565,7 +567,7 @@ private fun OrbitStage(
     onUp: () -> Boolean, onDown: () -> Boolean,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val press = remember { TilePress() }
+    val press = st.press
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val glowW = with(LocalDensity.current) { 9.dp.toPx() }
@@ -578,10 +580,10 @@ private fun OrbitStage(
             .onFocusChanged {
                 val was = st.focused
                 st.focused = it.isFocused
+                Panels.focusedApp = if (it.isFocused) st.front?.item?.builtIn?.key else null
                 if (it.isFocused && !was) {
-                    Panels.focusedApp = null
                     st.front?.let { o -> Selection.current = o.item.selected }
-                    Sounds.move()
+                    Sounds.landed()
                 } else if (!it.isFocused) press.pressed = false
             }
             .onKeyEvent { e ->
@@ -696,14 +698,15 @@ private fun OrbView(orb: Orb, index: Int, st: OrbitState, layout: OrbitLayout, s
     val fill = remember(color) { Brush.linearGradient(listOf(lerp(color, Color.White, 0.18f), color, lerp(color, Color.Black, 0.3f))) }
     val dim = if (item.hidden) HiddenAlpha else 1f
     val deep = Palette.NightDeep
+    val sink = if (index == st.frontIndex) st.press.sink() else null
     Box(
         Modifier.size(size)
             .graphicsLayer {
                 val p = layout.place(OrbitLayout.distance(index, st.offset.value, st.count, st.wraps))
                 translationX = p.x - sizePx / 2f
                 translationY = p.y - sizePx / 2f
-                scaleX = p.scale
-                scaleY = p.scale
+                scaleX = p.scale * dip(sink?.value ?: 0f)
+                scaleY = scaleX
                 alpha = p.alpha * dim
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
@@ -797,7 +800,8 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
                 val brush = Brush.radialGradient(listOf(deep.copy(alpha = 0.5f), deep.copy(alpha = 0.22f), Color.Transparent), center = mid, radius = r)
                 onDrawBehind { scale(1f, 0.42f, pivot = mid) { drawCircle(brush, r, mid) } }
             },
-        transitionSpec = { fadeIn(Motion.fade(180)) togetherWith fadeOut(Motion.fade(110)) },
+        // One name is gone before the next comes: never two read over each other.
+        transitionSpec = { Motion.turn() },
         contentAlignment = Alignment.TopCenter, label = "orbit-caption",
     ) { (t, d, c, closes) ->
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -887,7 +891,9 @@ private fun SpotFan(
         val box = remember(game?.key, game?.meta?.box, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { Libraries.of(it)?.box(it) } }
         val ready = remember(card.key, box) { mutableStateOf(box == null) }
         // As layouts are tried the covers travel in: they are there at once.
-        val shown = animateFloatAsState(if (ready.value) 1f else 0f, if (HomeTravel.on) snap() else Motion.fade(180), label = "cover-shown")
+        // Its own from the start, not the fade of the cover that stood in its place before.
+        val shown = remember(card.key) { Animatable(if (ready.value) 1f else 0f) }
+        LaunchedEffect(shown, ready.value) { shown.animateTo(if (ready.value) 1f else 0f, if (HomeTravel.on) snap() else Motion.fade(180)) }
         if (HomeTravel.watching && !ready.value) HomeTravel.Awaited()
         // A cover in the shape the player chose (CoverShape) stands in it, on the same floor.
         val own = game?.let { CoverArts.chosen(ctx, it) }
@@ -922,7 +928,7 @@ private fun SpotFan(
             },
             onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
-            if (game != null) { Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameCover(game, cardW, only = own) { ready.value = true } }; PcGameMark(game) }
+            if (game != null) { Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameCover(game, cardW, only = own, wraps = true) { ready.value = true } }; PcGameMark(game) }
             else if (pkg != null) Column(
                 Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(Palette.Card, Palette.Sky, 0.2f), Palette.Card))).padding(8.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -934,7 +940,7 @@ private fun SpotFan(
                     maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 )
             }
-            val shade = animateFloatAsState(if (focused) 0f else p.dim, Motion.soft(), label = "cover-shade")
+            val shade = animateFloatAsState(if (focused) 0f else p.dim, Motion.lift(), label = "cover-shade")
             Box(Modifier.fillMaxSize().coverGlass { shade.value })
         }
     }
@@ -995,7 +1001,7 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
             // The card keeps the highlight while its game changes (the running one closed, another found running) and
             // onFocus only runs when the highlight arrives: say the new game, so the caption and Y act on it.
             LaunchedEffect(focused, game.key) { if (focused) Selection.current = Selected.GameItem(game) }
-            Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameBoxArt(game, w, only = own) }
+            Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameBoxArt(game, w, only = own, wraps = true) }
             Box(Modifier.fillMaxSize().coverGlass { 0f })
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(7.dp).size(26.dp).clip(CircleShape).background(mint),
@@ -1065,14 +1071,10 @@ private fun OrbitDock(
                 }
             }
         }
-        dock.forEach { pkg ->
+        dock.forEach { pkg -> androidx.compose.runtime.key(pkg) {
             Icon("app:$pkg", pkg, { Dock.open(ctx, pkg) }) { AppIcon(pkg, Modifier.fillMaxSize().padding(4.dp).clip(CircleShape)) }
-        }
-        if (withAll) Icon("app:*", Dock.ALL_APPS, { Panels.openApps() }) {
-            Box(Modifier.fillMaxSize().background(Palette.Sky.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
-                GlyphIcon(Glyph.Grid, Palette.Sky, Modifier.size(19.dp))
-            }
-        }
+        } }
+        if (withAll) Icon("app:*", Dock.ALL_APPS, { Panels.openApps() }) { AllAppsIcon(Modifier.fillMaxSize().padding(4.dp).clip(CircleShape)) }
     }
 }
 

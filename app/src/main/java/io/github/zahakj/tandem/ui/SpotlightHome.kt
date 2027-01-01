@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.AbsoluteAlignment
@@ -179,7 +180,7 @@ object SpotlightMode {
 /** One tile on the rail: a game, or an app or one of Tandem's apps (a [GridItem] from the catalog). */
 private class RailEntry(val key: String, val title: String, val game: Game? = null, val item: GridItem? = null) {
     /** The package of an Android app, for its Y menu and the side panel. */
-    val pkg: String? get() = item?.pkg?.takeIf { item.kind == TileKind.App }
+    val pkg: String? get() = item?.builtIn?.key ?: item?.pkg?.takeIf { item.kind == TileKind.App }
 
     val selected: Selected get() = game?.let { Selected.GameItem(it) } ?: pkg?.let { Selected.App(it) } ?: item!!.selected
 }
@@ -187,7 +188,7 @@ private class RailEntry(val key: String, val title: String, val game: Game? = nu
 /** A group the rail shows: a system, a collection, or the apps. */
 private class RailGroup(val key: String, val title: String, val color: Color, val entries: List<RailEntry>)
 
-private const val RECENT = "col:continue"
+internal const val RECENT = "col:continue"
 
 /** Each system with games, then the collections (Recently played first), then the apps: Tandem's own and the dock's. */
 private fun buildGroups(catalog: GridCatalog, pinned: List<String>): List<RailGroup> {
@@ -203,7 +204,7 @@ private fun buildGroups(catalog: GridCatalog, pinned: List<String>): List<RailGr
         val item = catalog.item(key)?.takeIf { it.games.isNotEmpty() } ?: continue
         out += RailGroup(key, item.title, item.color, games(item))
     }
-    val appKeys = catalog.defaults.filter { !it.startsWith("s:") && !it.startsWith("col:") && it != "genres" } + "allapps" + pinned.map { "app:$it" }
+    val appKeys = catalog.own + "allapps" + pinned.map { "app:$it" }
     val seen = HashSet<Any>()
     val apps = appKeys.mapNotNull { k ->
         val item = catalog.item(k) ?: return@mapNotNull null
@@ -217,6 +218,7 @@ private fun buildGroups(catalog: GridCatalog, pinned: List<String>): List<RailGr
 
 /** The rail's live state: its group, its scroll, what the panel and the art show, and the clean and story modes. */
 private class RailState(group: Int, index: Int, private val scope: CoroutineScope) {
+    val press = TilePress()
     val offset: Animatable<Float, AnimationVector1D> = Animatable(index.toFloat())
     /** Where the rail is heading (the offset once the scroll settles). */
     var goal by mutableFloatStateOf(index.toFloat())
@@ -238,7 +240,8 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
     /** The rail's entry: 0 to 1 each time the group changes. */
     val railIn = Animatable(1f)
     // Set on every composition, read by the key, touch and button handlers.
-    var groups: List<RailGroup> = emptyList()
+    // Heard by the rail and the panel too: they redraw when the groups are made again, whatever else stays the same.
+    var groups by mutableStateOf<List<RailGroup>>(emptyList(), referentialEqualityPolicy())
     var rail: SpotlightRail? = null
 
     val currentGroup: RailGroup? get() = groups.getOrNull(group)
@@ -334,8 +337,8 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
     val packages = io.github.zahakj.tandem.Emulators.changes
     val pinned = remember(HomeStore.settings.dock, packages) { Dock.pinned(ctx) }
     PrefetchAppLooks(pinned)
-    val groups = remember(catalog, pinned, Lang.revision.intValue) { buildGroups(catalog, pinned) }
-    val noGames = Collections.visibleGames().isEmpty()
+    val groups = rememberMade(catalog, pinned, Lang.revision.intValue) { buildGroups(catalog, pinned) }
+    val noGames = fromLibrary { Collections.visibleGames().isEmpty() }
     // B comes back here from the top of any other group: Recently played (the last game first), else the first system.
     val home = groups.indexOfFirst { it.key == RECENT }.coerceAtLeast(0)
 
@@ -453,7 +456,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
             remember(viewH, pitch, tileH) { SpotlightRail(viewH.toPx(), pitch.toPx(), (boxH * (SpotlightRail.FOCUS - 1f) / 2f + labelH * 0.6f).toPx(), (boxH + 8.dp).toPx()) }
         }
         st.rail = rail
-        val ring = animateFloatAsState(if (st.focused && !st.clean) 1f else 0f, Motion.soft(), label = "spotlight-ring")
+        val ring = animateFloatAsState(if (st.focused && !st.clean) 1f else 0f, Motion.lift(), label = "spotlight-ring")
 
         Column(
             // The rail's side is the setting's Left or Right as seen, in every language (the backdrop's fade and the
@@ -504,7 +507,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
  */
 @Composable
 private fun Modifier.railKeys(st: RailState, railLeft: Boolean, ctx: android.content.Context): Modifier {
-    val press = remember { TilePress() }
+    val press = st.press
     val storyStep = with(LocalDensity.current) { 120.dp.toPx() }
     return onFocusChanged {
         val was = st.focused
@@ -525,7 +528,11 @@ private fun Modifier.railKeys(st: RailState, railLeft: Boolean, ctx: android.con
                     // Up from the first cover goes to the top bar (Stats, Quick), which nothing else leads to here.
                     if (dir < 0 && !st.expanded && st.index == 0 && e.nativeKeyEvent.repeatCount == 0 && TopBarFocus.enter()) return@onKeyEvent true
                     if (st.expanded) st.scrollStory(dir * storyStep)
-                    else st.step(dir * SpotlightRail.holdStep(e.nativeKeyEvent.eventTime - e.nativeKeyEvent.downTime))
+                    else {
+                        val was = st.index
+                        st.step(dir * SpotlightRail.holdStep(e.nativeKeyEvent.eventTime - e.nativeKeyEvent.downTime))
+                        if (st.index == was) RowEnd.hit(e.nativeKeyEvent.keyCode)
+                    }
                 }
                 true
             }
@@ -661,6 +668,7 @@ private fun RailTile(
     // Past Regular the ring grows at half the pace, so Bold and Chunky are two lines (5 and 6 dp) and neither is heavy.
     val ringW = with(density) { Themes.live.highlightThickness.coerceIn(2f, 8f).let { if (it > 4f) 4f + (it - 4f) * 0.5f else it }.dp.toPx() }
     val running = game != null && RunningGames.list.any { it.game?.key == game.key }
+    val sink = if (i == st.index) st.press.sink() else null
     Column(
         Modifier.fillMaxWidth().height(tileH).graphicsLayer {
             val d = i - st.offset.value
@@ -675,9 +683,10 @@ private fun RailTile(
         // Only the cover grows at the highlight, up from its bottom edge; the title keeps the rail's width.
         Box(
             Modifier.fillMaxWidth().height(boxH).graphicsLayer {
-                val s = rail.scale(i - st.offset.value)
+                val s = rail.scale(i - st.offset.value) * dip(sink?.value ?: 0f)
                 scaleX = s
                 scaleY = s
+                if (i == st.index) RowEnd.lean(this.density).let { translationX = it.x; translationY = it.y }
                 transformOrigin = TransformOrigin(0.5f, 1f)
             },
             contentAlignment = Alignment.BottomCenter,
@@ -707,7 +716,7 @@ private fun RailTile(
                 // Decoded for the highlighted size, so the tile stays sharp when it grows.
                 val decode = (maxOf(cw, ch) * SpotlightRail.FOCUS).dp
                 // Until the cover's shape is known it is fitted, never cropped, so no cartridge loses its top for a frame.
-                if (game != null) GameBoxArt(game, decode, if (aspect == null) ContentScale.Fit else ContentScale.Crop, only = own)
+                if (game != null) GameBoxArt(game, decode, if (aspect == null) ContentScale.Fit else ContentScale.Crop, only = own, wraps = true)
                 else e.item?.let { TileArtView(it.art, decode) }
                 if (running) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(9.dp).clip(CircleShape).background(Palette.Mint))
             }
@@ -901,11 +910,11 @@ private val Spaces = Regex("""\s+""")
 private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
     val meta = game.meta
     val running = RunningGames.list.any { it.game?.key == game.key }
-    val logo = remember(game.key, Store.meta) { Libraries.of(game)?.logo(game) }
+    val logo = remember(game.key, meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }
     val story = remember(meta.description) { meta.description?.replace(Spaces, " ")?.trim()?.takeIf { it.isNotEmpty() } }
     val details = gameDetails(game)
     val expanded = st.expanded
-    val shots by produceState(emptyList<java.io.File>(), game.key, Store.meta) {
+    val shots by produceState(emptyList<java.io.File>(), game.key, meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gameShots(game) }
     }
     val l = spotLegible()
@@ -1058,10 +1067,7 @@ private fun DetailList(details: List<Pair<String, String>>, modifier: Modifier) 
 @Composable
 private fun FactLine(game: Game, running: Boolean) {
     val line = listOfNotNull(Tx.s(R.string.home_spotlight_running).takeIf { running }, gameFactsLine(game, genres = false)).joinParts()
-    Text(
-        line, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold).overArt(), color = legible().text,
-        maxLines = 2, overflow = TextOverflow.Ellipsis,
-    )
+    SignText(line, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold).overArt(), legible().text, maxLines = 2)
 }
 
 /** One fact of how far you are in a game. [stars]: a rating in halves, drawn as stars where there is room. [share]: how much of it, 0..1; -1 for none. */

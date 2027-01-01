@@ -54,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
@@ -127,7 +128,12 @@ object Panels {
         Sounds.menuOpen()
     }
 
-    fun openApps() { if (!blocked()) { FocusMemory.forget("apps"); clearAll(); apps = true } }
+    fun openApps() {
+        if (blocked()) return
+        FocusMemory.forget("apps"); clearAll()
+        HomeAway.from = ActionMenu.origin?.takeIf { it.isAttached }?.boundsInWindow()?.center
+        apps = true
+    }
     /** The app menu (AppActionMenu.kt); over the All apps drawer it opens on top, and closing it goes back there. */
     fun openAppMenu(pkg: String) {
         if (blocked()) return
@@ -614,8 +620,8 @@ object NowPlayingRoom {
  * and is centred in that, so nothing is pushed off the bottom edge. Read in the layout phase only, so the banner
  * coming, growing or going re-lays out the screen without recomposing it (like [clearOfScrapeCard]).
  */
-fun Modifier.clearOfNowPlaying(): Modifier = layout { m, c ->
-    val room = if (c.hasBoundedHeight) NowPlayingRoom.height.coerceIn(0, c.maxHeight) else 0
+fun Modifier.clearOfNowPlaying(/** It fills the screen to its corners: below the music's small cover too ([MusicSign]). */ corners: Boolean = false): Modifier = layout { m, c ->
+    val room = if (c.hasBoundedHeight) maxOf(NowPlayingRoom.height, if (corners) MusicSign.foot else 0).coerceIn(0, c.maxHeight) else 0
     val p = m.measure(c.copy(minHeight = (c.minHeight - room).coerceAtLeast(0), maxHeight = if (c.hasBoundedHeight) c.maxHeight - room else c.maxHeight))
     layout(p.width, p.height + room) { p.place(0, room) }
 }
@@ -677,7 +683,7 @@ fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.D
         }
         // Stats and Quick only when asked for (Appearance › Top bar): Start and R2 already open them.
         if (Store.settings.look.topShortcuts && room >= TopChipsRoom + 170.dp) {
-            TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { StatsUi.show() }
+            TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { JournalUi.show(io.github.zahakj.tandem.data.StatSpan.Year) }
             TopChip(Tx.s(R.string.home_top_quick), Palette.Lavender) { Panels.toggleQuick() }
         }
     } }

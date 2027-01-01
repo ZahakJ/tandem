@@ -120,12 +120,11 @@
     <string name="accounts_ra_loading">Cargando tu perfil…</string>
     <string name="accounts_ra_member_since">Miembro desde %1$s</string>
     <string name="accounts_achievements_recent">Conseguidos en los últimos 30 días</string>
-    <string name="accounts_achievements_failed">No se pudieron traer tus trofeos</string>
-    <string name="accounts_achievements_loading">Trayendo tus trofeos…</string>
+    <string name="accounts_achievements_failed">No se pudieron traer tus logros</string>
+    <string name="accounts_achievements_loading">Trayendo tus logros…</string>
     <string name="accounts_achievements_loading_text">Un momento.</string>
     <string name="accounts_achievements_none">Nada nuevo este mes</string>
     <string name="accounts_steam_games">Juegos de Steam</string>
-    <string name="accounts_achievements_mastered">Dominado ✨</string>
     <string name="accounts_steam_key">Clave API de Steam</string>
     <string name="accounts_steam_key_set">Configurada</string>
     <string name="accounts_steam_key_not_set">Sin configurar</string>
@@ -171,18 +170,9 @@
     <string name="accounts_steam_bad_key">Steam no aceptó la clave de API. Revísala en Ajustes › Biblioteca y arte › Cuentas</string>
     <string name="accounts_steam_private">Steam dice que los detalles de tus juegos son privados. En Steam: Perfil › Editar › Privacidad › Detalles de juegos › Público</string>
     <string name="accounts_steam_all_done">Todo hecho ✨</string>
-    <string name="accounts_steam_asking_again">Consultando a Steam de nuevo…</string>
-    <string name="accounts_steam_unreachable">No se pudo conectar con Steam</string>
-    <string name="accounts_steam_up_to_date">Al día: %1$d de %2$d desbloqueados</string>
-    <string name="accounts_steam_none_listed">Steam no lista logros para este juego</string>
-    <string name="accounts_steam_unlocked_looked">%1$d de %2$d desbloqueados · última consulta %3$s</string>
     <string name="accounts_steam_fetching">Trayendo logros…</string>
     <string name="accounts_steam_nothing">Aquí no hay nada que desbloquear</string>
-    <string name="accounts_steam_nothing_text">Steam no lista logros para este juego.</string>
-    <string name="accounts_steam_details">Detalles</string>
     <string name="accounts_steam_look_again">Consultar de nuevo</string>
-    <string name="accounts_steam_hidden">Oculto hasta que lo desbloquees</string>
-    <string name="accounts_steam_players_have_it">El %1$s de los jugadores lo tiene</string>
     <string name="accounts_steam_of_players">%1$s de los jugadores</string>
     <string name="accounts_steam_unlocked">Desbloqueado</string>
     <string name="accounts_steam_unlocked_on">Desbloqueado · %1$s</string>
@@ -208,7 +198,6 @@
     </plurals>
     <string name="accounts_ra_list_all">Todos</string>
     <string name="accounts_ra_list_locked">Bloqueados</string>
-    <string name="accounts_ra_list_unlocked">Desbloqueados</string>
     <string name="accounts_ra_list_missable">Perdible</string>
     <string name="accounts_ra_list_filter">Filtro</string>
     <string name="accounts_ra_list_sort_default">Orden del set</string>
@@ -217,17 +206,11 @@
     <string name="accounts_ra_list_hints">Pistas</string>
     <string name="accounts_ra_list_asking">Consultando a RetroAchievements…</string>
     <string name="accounts_ra_list_failed">No se pudo conectar con RetroAchievements</string>
-    <string name="accounts_ra_list_failed_text">Tampoco quedó nada guardado de una consulta anterior. X lo reintenta.</string>
+    <string name="accounts_ra_list_failed_text">Tampoco quedó nada guardado de una consulta anterior.</string>
     <string name="accounts_ra_list_private">El modo privado mantiene a Tandem sin conexión: esto es lo que quedó guardado</string>
     <string name="accounts_ra_list_none_text">RetroAchievements no lista logros para este juego.</string>
-    <string name="accounts_ra_list_empty">Aquí no hay nada</string>
-    <string name="accounts_ra_list_empty_text">Ningún logro coincide con este filtro. L1 y R1 eligen otro.</string>
     <string name="accounts_ra_list_hardcore_on">Hardcore · %1$s</string>
     <string name="accounts_ra_list_hardcore_unlocked">Desbloqueado en hardcore</string>
-    <plurals name="accounts_ra_list_points">
-        <item quantity="one">%1$d / %2$d punto</item>
-        <item quantity="other">%1$d / %2$d puntos</item>
-    </plurals>
     <plurals name="accounts_ra_list_hardcore">
         <item quantity="one">%1$d en hardcore</item>
         <item quantity="other">%1$d en hardcore</item>

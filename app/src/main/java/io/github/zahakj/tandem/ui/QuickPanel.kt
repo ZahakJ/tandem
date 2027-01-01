@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +71,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.monitor.Brightness
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -196,6 +199,11 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
     var brightTarget by remember { mutableIntStateOf(-1) }
     val readBright = remember(t) { SystemControls.brightnessLevel(ctx) }
     val bright = if (brightTarget >= 0) brightTarget else readBright
+    // The lower screen's own level, where there is one to set.
+    LaunchedEffect(t / 5) { Brightness.look(ctx) }
+    var lowerTarget by remember { mutableIntStateOf(-1) }
+    val lower = Brightness.lower?.let { if (lowerTarget >= 0) lowerTarget else it }
+    val link = io.github.zahakj.tandem.monitor.MonitorLink.settings
     val auto = remember(t) { SystemControls.autoBrightness(ctx) }
     val vol = remember(t) { SystemControls.volume(ctx) }
     val maxVol = remember { SystemControls.maxVolume(ctx).coerceAtLeast(1) }
@@ -213,39 +221,67 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
     if (!narrow) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Tx.s(R.string.panels_quick_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            Pill(batteryText(battery, charging), if (battery <= 20 && !charging) Palette.Peach else Palette.Mint)
+            BatteryPill(battery, charging)
             if (total > 0) { Spacer(Modifier.width(8.dp)); Pill(freeText(free), Palette.Sky) }
         }
         Spacer(Modifier.height(14.dp))
     }
     val gap = if (narrow) 8.dp else 10.dp
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-        LevelCard(
-            Tx.s(R.string.panels_quick_brightness),
-            if (auto) Tx.s(R.string.panels_quick_brightness_auto) else Tx.s(R.string.common_percent, bright * 100 / SystemControls.BRIGHT_STEPS),
-            bright, SystemControls.BRIGHT_STEPS, Palette.Butter,
-            QuickIcon.Sun, Modifier.remembersFocus(key, "bright", true).onFocusChanged { if (it.isFocused) onTop() }, compact = narrow,
-            onStep = { d ->
-                if (!canBright) askWriteSettings(ctx)
-                else {
-                    val next = (bright + d).coerceIn(0, SystemControls.BRIGHT_STEPS)
-                    brightTarget = next
+        val levels = Brightness.of(link.brightTogether, lower)
+        // From one level to the next with Up and Down, as they are read: Left and Right are for setting them.
+        val second = remember { androidx.compose.ui.focus.FocusRequester() }
+        val first = remember { androidx.compose.ui.focus.FocusRequester() }
+        @Composable fun level(of: Brightness.Of, modifier: Modifier) {
+            val low = of == Brightness.Of.Bottom
+            val now = if (low) lower ?: 0 else bright
+            val name = Tx.s(R.string.panels_quick_brightness)
+            fun to(next: Int) {
+                if (!low) brightTarget = next
+                if (of != Brightness.Of.Top) lowerTarget = next
+                Brightness.put(ctx, of, next) {
                     scope.launch {
-                        withContext(Dispatchers.IO) { SystemControls.setBrightnessLevel(ctx, next) }
-                        if (brightTarget == next) brightTarget = -1
+                        if (!low && brightTarget == next) brightTarget = -1
+                        if (of != Brightness.Of.Top && lowerTarget == next) lowerTarget = -1
                         tick++
                     }
                 }
-            },
-            onClick = {
-                if (!canBright) askWriteSettings(ctx)
-                else io { SystemControls.setAutoBrightness(ctx, !auto) }
-            },
-        )
+            }
+            LevelCard(
+                when {
+                    of == Brightness.Of.Both -> "$name · ${Tx.s(R.string.monitor_hub_screens_both)}"
+                    low -> "$name · ${Tx.s(R.string.monitor_hub_bottom)}"
+                    levels.size > 1 -> "$name · ${Tx.s(R.string.monitor_hub_top)}"
+                    else -> name
+                },
+                if (auto && !low) Tx.s(R.string.panels_quick_brightness_auto) else Tx.s(R.string.common_percent, now * 100 / SystemControls.BRIGHT_STEPS),
+                now, SystemControls.BRIGHT_STEPS, Palette.Butter, QuickIcon.Sun,
+                modifier.remembersFocus(key, if (low) "bright2" else "bright", !low).onFocusChanged { if (it.isFocused && !low) onTop() }, compact = narrow,
+                onStep = { d ->
+                    // The lower screen's own goes through device access, not this.
+                    if (!canBright && !low) askWriteSettings(ctx)
+                    else to(Brightness.step(now, d, link.brightStep))
+                },
+                onClick = {
+                    // The lower screen has no automatic brightness, so A does nothing there.
+                    if (low) Unit
+                    else if (!canBright) askWriteSettings(ctx)
+                    else io { SystemControls.setAutoBrightness(ctx, !auto) }
+                },
+            )
+        }
+        // Two screens' levels share a line where there is room for both, so the panel stays as high as it was.
+        if (levels.size == 1) level(levels[0], Modifier)
+        else if (narrow) for (of in levels) androidx.compose.runtime.key(of) { level(of, Modifier) }
+        // Room for the highlight round either, clear of the other.
+        else Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            level(Brightness.Of.Top, Modifier.weight(1f).focusRequester(first).focusProperties { down = second })
+            level(Brightness.Of.Bottom, Modifier.weight(1f).focusRequester(second).focusProperties { up = first })
+        }
         LevelCard(
             Tx.s(R.string.panels_quick_volume), if (vol == 0) Tx.s(R.string.panels_quick_muted) else Tx.s(R.string.common_percent, vol * 100 / maxVol),
             vol, maxVol, Palette.Peach,
-            if (vol == 0) QuickIcon.Muted else QuickIcon.Speaker, Modifier.remembersFocus(key, "vol", false), compact = narrow,
+            if (vol == 0) QuickIcon.Muted else QuickIcon.Speaker, (if (levels.size > 1 && !narrow) Modifier.focusProperties { up = second } else Modifier).remembersFocus(key, "vol", false), compact = narrow,
             onStep = { d -> SystemControls.setVolume(ctx, vol + d); tick++ },
             onClick = { SystemControls.setVolume(ctx, if (vol == 0) maxVol / 2 else 0); tick++ },
         )
@@ -534,9 +570,9 @@ internal fun LinkBadge(modifier: Modifier) {
     }
 }
 
-/** The battery pill's words: "87%", with a bolt while charging. */
-/** Empty when the device doesn't say (Android's own "unknown" is a huge negative number). */
-internal fun batteryText(level: Int, charging: Boolean) = if (level !in 0..100) "" else (if (charging) "⚡ " else "") + Tx.s(R.string.common_percent, level)
+/** A battery's words: "87%"; empty when the device doesn't say (Android's own "unknown" is a huge negative number). The bolt is drawn beside them ([ChargeBolt]), so [charging] changes nothing here. */
+@Suppress("UNUSED_PARAMETER")
+internal fun batteryText(level: Int, charging: Boolean = false) = if (level !in 0..100) "" else Tx.s(R.string.common_percent, level)
 
 /** The storage pill's words: "12 GB free", the size in Tandem's language too. */
 internal fun freeText(bytes: Long) = Tx.s(R.string.common_size_free, Tx.size(bytes))
@@ -556,6 +592,7 @@ private fun LevelCard(
     onStep: (Int) -> Unit, onClick: () -> Unit,
 ) {
     FocusCard(
+        // The width the row gives it, or all of it.
         modifier.fillMaxWidth().height(if (compact) 50.dp else 60.dp).onPreviewKeyEvent { e ->
             // The way the arrow points: towards the end is the left in right to left (Rtl.kt).
             val d = e.sideStep().takeIf { it != 0 } ?: return@onPreviewKeyEvent false
@@ -571,7 +608,8 @@ private fun LevelCard(
             Box(Modifier.size(if (compact) 18.dp else 20.dp)) { icon.Draw(color) }
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, Modifier.weight(1f), style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall, maxLines = 1)
+                    FitText(label, if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall, Modifier.weight(1f))
+                    Spacer(Modifier.width(6.dp))
                     Text(value, style = MaterialTheme.typography.labelLarge, color = color)
                 }
                 Spacer(Modifier.height(if (compact) 4.dp else 6.dp))

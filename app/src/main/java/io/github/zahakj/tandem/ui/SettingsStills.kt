@@ -165,6 +165,27 @@ internal fun EsDeScene(on: Boolean) = MiniScreen { t, u ->
     }
 }
 
+/** A game's page with the pictures and the details another app has of it, or the plain tile and name Tandem has without. */
+@Composable
+internal fun TakenScene(pictures: Boolean, details: Boolean) = MiniScreen { t, u ->
+    val w = 50 * u
+    val h = 66 * u
+    val x = 14 * u
+    val y = (size.height - h) / 2
+    if (pictures) miniArt(t, x, y, w, h)
+    else {
+        drawRoundRect(t.cardHigh, Offset(x, y), Size(w, h), CornerRadius(6 * u))
+        glyph(Glyph.Gamepad, t.muted, Offset(x + w / 2, y + h / 2), 20 * u)
+    }
+    val tx = x + w + 12 * u
+    val room = size.width - tx - 14 * u
+    miniBar(tx, y + 4 * u, room * 0.7f, 7 * u, t.text)
+    if (details) {
+        miniBar(tx, y + 18 * u, room * 0.45f, 4 * u, t.sky)
+        for (i in 0 until 4) miniBar(tx, y + (30 + i * 9) * u, room * (if (i == 3) 0.55f else 1f), 3.5f * u, t.muted)
+    }
+}
+
 // --- Playing ------------------------------------------------------------------------------------------------------------
 
 /** Another app's home on top, the middle button pressed, and whose panel opens below: Tandem's, or the maker's. */

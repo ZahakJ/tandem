@@ -20,6 +20,8 @@ Duas fontes funcionam sem cadastro nenhum, e juntas cobrem a maioria das bibliot
 4. Opcional: **Testar** procura um jogo conhecido no dispositivo e mostra ✓ com o que achou.
 5. **Concluir** e depois <kbd>B</kbd> para fechar a lista. De volta em Biblioteca e arte, aperte <kbd>A</kbd> em **Buscar arte e detalhes** e, na tela de busca, aperte <kbd>A</kbd> em **Iniciar a busca**.
 
+![O cartão do LaunchBox: Sem precisar de conta e as duas observações à esquerda; o que oferece, o que envia e que ainda não foi baixado à direita; e os botões para desativar, baixar (105 MB), testar e concluir.](../../../../site/assets/screenshots/guide/launchbox-card.webp "O cartão do LaunchBox")
+
 Você também pode pular o passo 3: quando você inicia uma busca e o LaunchBox não foi baixado, o Tandem pergunta **Baixar o banco de dados de jogos do LaunchBox?**, com **Baixar e buscar** (baixar e depois buscar) ou **Pular o LaunchBox** (buscar com as outras fontes).
 
 <details>
@@ -41,6 +43,9 @@ Aqui está uma busca do começo ao fim. Você tem 40 jogos de Switch, alguns sem
 3. Na tela de busca, **Jogos** diz **Todos os sistemas**: aperte <kbd>◀</kbd> / <kbd>▶</kbd> até dizer **Nintendo Switch**. O lado direito diz algo como “40 jogos para verificar · 12 ainda sem capa” e, abaixo, as fontes que serão consultadas (sem chaves, `LaunchBox › libretro`).
 4. Deixe o **Modo** em **Completar o que falta** e aperte <kbd>A</kbd> em **Iniciar a busca**. Com duas telas, o Tandem volta à biblioteca e o cartão de progresso aparece na tela inferior (“Buscando em segundo plano”); a barra superior mostra **✦ Buscando 5/40**. Você pode continuar navegando; a busca pausa enquanto um jogo roda. O cartão conta os jogos **encontrados**, **com detalhes**, **faltando** e já **completos**, com **Pausar**, **Cancelar** e **Fechar** para tocar.
 5. Quando termina, o cartão resume (“Arte nova para 12 jogos · detalhes para 30”) por meio minuto. **Buscar arte e detalhes** de novo mostra a busca concluída: **Tudo pronto!**, as capas novas e **Não achados**, os jogos que nenhuma fonte conhecia, para escolher a arte à mão (<kbd>Y</kbd> › **Editar** › **Arte**).
+
+![O cartão de busca na tela inferior durante uma busca: Buscando arte…, 9 de 15, a fonte consultada e o tempo restante, com Pausar e Cancelar.](../../../../site/assets/screenshots/guide/scrape-running.webp "Uma busca em andamento")
+![O cartão de busca no pé da tela inferior depois de uma busca: arte para 12 jogos e detalhes para 15, com as contagens e o botão de fechar.](../../../../site/assets/screenshots/guide/scrape-done.webp "Uma busca concluída na tela inferior")
 
 ## Mais cobertura com chaves gratuitas (opcional)
 
@@ -144,7 +149,7 @@ Você pode buscar para a biblioteca inteira, um sistema ou pasta, ou um único j
 
 **Na tela inferior**, uma arte principal grande vem na frente (cortada na parte mais cheia de detalhes), depois o que preencher a tela com nitidez: uma captura ou tela de título 16:9 ganha de um banner pequeno de 1920 × 620, que apareceria como uma faixa fina, e entre imagens do mesmo tipo ganha a maior. Quando a melhor ainda é pequena demais para preencher a tela sem ficar borrada, ela é mostrada inteira sobre uma cópia desfocada dela mesma, em vez de ampliada. Para escolher você mesmo, defina uma imagem para cada tela em [Editar › Arte](library.md#the-pictures-on-the-screens).
 
-![A tela de busca: Jogos em Todos os sistemas, Completar o que falta ou Refazer tudo, depois os tipos de arte como blocos com uma imagem real dos seus jogos, marcados quando ativados (Capa, Arte principal, Logo), com Tela de título desativada; à direita, 172 jogos para verificar, 1 jogo precisa de arte e 34 precisam de detalhes, uma nota sobre o modo e Iniciar a busca.](../../../../site/assets/screenshots/guide/scrape-library.webp "Configurações › Biblioteca e arte › Buscar arte e detalhes")
+![A tela de busca: Jogos em Todos os sistemas, Completar o que falta ou Refazer tudo, depois os tipos de arte como blocos com uma imagem dos seus jogos, marcados quando ativados (Capa, Arte principal, Logo), com Tela de título desativada; à direita, 15 jogos para verificar, uma nota sobre o modo e Iniciar a busca.](../../../../site/assets/screenshots/guide/scrape-library.webp "Configurações › Biblioteca e arte › Buscar arte e detalhes")
 
 As opções da tela de busca:
 

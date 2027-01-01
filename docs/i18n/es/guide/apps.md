@@ -21,12 +21,12 @@ Presiona <kbd>Y</kbd> sobre cualquier app para abrirla, moverla, renombrarla u o
 
 El menú del dock también puede mover la app a la izquierda o a la derecha. Los nombres e íconos que elijas se ven en todos los lugares donde aparece la app, Juegos Android incluido.
 
-## El cajón Todas las apps
+## Todas las apps
 
-El cajón lista todas tus apps; es el último ícono del dock.
+Todas tus apps en un lugar propio: el último ícono del dock. La app en la que estás se ve en grande en la otra pantalla.
 
 - **Buscar**, arriba (o <kbd>X</kbd>), abre el teclado en pantalla; la lista se va filtrando mientras escribes.
-- **En el dock** va primero, y luego todas las apps por nombre.
+- **Fijadas** y **Recientes** van primero; después, el resto en grupos: video y música, web y redes, emuladores y más.
 - **Mostrar apps ocultas** aparece en cuanto ocultas una; las apps ocultas se ven atenuadas hasta que lo vuelves a desactivar.
 - Cuando una búsqueda no encuentra nada, un botón la borra (o muestra las apps ocultas, si coincide una oculta).
 

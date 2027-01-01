@@ -40,6 +40,7 @@
     <string name="share_part_layout">“%1$s”布局</string>
     <string name="share_part_sounds">“%1$s”音效</string>
     <string name="share_part_motion">动效和高亮</string>
+    <string name="share_part_font">字体：%1$s</string>
 
     <string name="share_qr_no_link">还没有链接</string>
     <string name="share_qr_no_link_body">请先分享到画廊，二维码会打开它在那里的页面。</string>

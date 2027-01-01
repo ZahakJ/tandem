@@ -234,4 +234,19 @@
     <string name="monitor_screen_help">اختر الشاشة التي تُفتح عليها لوحة Tandem.</string>
     <string name="monitor_pick_detail_own">اضغط زر المراقب، أو أي زر آخر لا تحتاجه ألعابك.</string>
     <string name="monitor_own_button">زر %1$s</string>
+    <string name="monitor_menu">قائمة فوق اللعبة</string>
+    <string name="monitor_menu_help">قائمة صغيرة على شاشة اللعبة نفسها، بزر تختاره.</string>
+    <string name="monitor_menu_key">زر القائمة</string>
+    <string name="monitor_menu_key_help">الزر الذي يفتح القائمة.</string>
+    <string name="monitor_menu_gesture">طريقة ضغط زر القائمة</string>
+    <string name="monitor_menu_gesture_help">كيف تضغط الزر لفتح القائمة.</string>
+    <string name="monitor_menu_pick_detail">اختر زرًا لا تحتاج إليه ألعابك. مع الضغط مرتين أو الضغط المطوّل تصل ضغطته العادية إلى اللعبة.</string>
+    <string name="monitor_menu_pick_done">يفتح %1$s القائمة الآن</string>
+    <string name="monitor_menu_pick_taken">%1$s يفتح اللوحة بالفعل. اختر زرًا آخر.</string>
+    <string name="monitor_bright">سطوع الشاشة</string>
+    <string name="monitor_bright_help">اضبط الشاشتين معًا أو كل شاشة وحدها.</string>
+    <string name="monitor_bright_each">كل شاشة وحدها</string>
+    <string name="monitor_bright_both">الشاشتان معًا</string>
+    <string name="monitor_bright_step">مقدار تغيير السطوع</string>
+    <string name="monitor_bright_step_help">كم يتغيّر السطوع مع كل ضغطة.</string>
 </resources>

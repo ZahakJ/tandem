@@ -295,19 +295,20 @@ internal fun MeVisual() {
     }
 }
 
-// --- 4. Three grooves -------------------------------------------------------------------------------------------
+// --- 4. New grooves ---------------------------------------------------------------------------------------------
 
-/** The three grooves' mood pictures down the start side, and the now-playing card turning from one to the next. */
+/** The grooves' mood pictures down the start side, and the now-playing card turning from one to the next. */
 @Composable
 internal fun GroovesVisual() {
     val songs = Plaza.all
     val t = rememberLoop(songs.size * 2600, still = 0.1f)
     val at by remember { derivedStateOf { (t.value * songs.size).toInt().coerceIn(0, songs.lastIndex) } }
+    val tall = (212 - 8 * songs.lastIndex) / songs.size
     Box(Modifier.fillMaxSize()) {
         songs.forEachIndexed { i, s ->
             val on = i == at
             Box(
-                Modifier.offset(10.dp, (10 + i * 72).dp).size(104.dp, 64.dp).arrive(i)
+                Modifier.offset(10.dp, (10 + i * (tall + 8)).dp).size(104.dp, tall.dp).arrive(i)
                     .graphicsLayer { val k = if (on) 1.05f else 1f; scaleX = k; scaleY = k; alpha = if (on) 1f else 0.7f }
                     .clip(RoundedCornerShape(14.dp))
                     .then(if (on) Modifier.border(2.dp, Palette.Accent, RoundedCornerShape(14.dp)) else Modifier),

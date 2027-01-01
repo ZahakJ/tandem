@@ -224,9 +224,9 @@ private fun DrawScope.drawCover(c: DayCover, corner: CornerRadius, ground: Brush
     if (c.whole) drawRect(c.brush, Offset(dx, dy), Size(iw * s, ih * s)) else drawRoundRect(c.brush, cornerRadius = corner)
 }
 
-/** The dark plate words stand on over a cover, the same in every look so a number reads on any picture. */
-private val Plate = Color(0xD90B0914)
+/** Light words on a cover, the same in every look. */
 private val PlateInk = Color(0xFFF7F4FF)
+private val Dark = Color(0xFF0B0914)
 
 /** How much of its colour a day still to come keeps: grey on paper fades sooner than grey on black. */
 private fun laterInk() = if (Themes.live.dark) 0.5f else 0.75f
@@ -234,72 +234,63 @@ private fun laterInk() = if (Themes.live.dark) 0.5f else 0.75f
 /** Words on [groundOf]: light on a dark look's deep colour, the look's own on a light look's pale one. */
 internal val groundInk: Color get() = if (Themes.live.dark) PlateInk else Palette.Text
 
-private fun DrawScope.plate(text: TextLayoutResult, end: Boolean, bottom: Boolean, edge: Float) {
-    val padX = edge * 1.1f; val padY = edge * 0.25f
-    val h = text.size.height + padY * 2
-    val w = max(text.size.width + padX * 2, h)
-    val right = end != rtl
-    val at = Offset(if (right) size.width - w - edge else edge, if (bottom) size.height - h - edge else edge)
-    drawRoundRect(Plate, at, Size(w, h), CornerRadius(h * 0.32f))
-    drawText(text, PlateInk, Offset(at.x + (w - text.size.width) / 2, at.y + padY))
+/** The day's number on its cover, over a soft shade in that corner. */
+private fun DrawScope.onCover(text: TextLayoutResult, edge: Float, r: CornerRadius) {
+    val at = Offset(if (rtl) size.width else 0f, 0f)
+    val far = maxOf(text.size.width * 2.6f, size.minDimension * 0.75f)
+    drawRoundRect(Brush.radialGradient(0f to Dark.copy(alpha = 0.78f), 0.45f to Dark.copy(alpha = 0.5f), 1f to Dark.copy(alpha = 0f), center = at, radius = far), cornerRadius = r)
+    drawText(text, PlateInk, Offset(if (rtl) size.width - text.size.width - edge * 2f else edge * 2f, edge * 1.25f))
 }
 
-/** The words the tiles share, measured once for a month's size: the numbers of the days and of the further games. */
-internal class DayWords(private val measurer: androidx.compose.ui.text.TextMeasurer, private val number: TextStyle, private val more: TextStyle) {
+/** The words the tiles share, measured once for a month's size: the numbers of the days. */
+internal class DayWords(private val measurer: androidx.compose.ui.text.TextMeasurer, private val number: TextStyle) {
     private val numbers = HashMap<String, TextLayoutResult>()
     fun number(n: Int): TextLayoutResult = numbers.getOrPut("$n") { measurer.measure("$n", number, maxLines = 1, softWrap = false) }
-    fun more(n: Int): TextLayoutResult = numbers.getOrPut("+$n") { measurer.measure(Tx.s(R.string.journal_trail_more, n), more, maxLines = 1, softWrap = false) }
 }
 
 /**
  * One day as a tile. Played: the cover of its main game (or with [every], the day split evenly among its games), its
- * number and how many more games there were. Not played: a faint tile and a soft number; still to come: both fainter.
+ * number. Not played: its number alone; still to come: the number fainter.
  */
 @Composable
-internal fun DayFace(date: LocalDate, px: IntSize, words: DayWords, modifier: Modifier = Modifier, numbered: Boolean = true, every: Boolean = JournalUi.everyGame) {
+internal fun DayFace(date: LocalDate, px: IntSize, words: DayWords, modifier: Modifier = Modifier, every: Boolean = JournalUi.everyGame) {
     val ctx = LocalContext.current
     val d = JournalData.days[date]
     val shown = when { d == null -> emptyList(); every -> d.games.take(MAX_SPLIT); else -> d.games.take(1) }
     val covers = shown.map { JournalCovers.of(ctx, it) }
-    val more = (d?.games?.size ?: 0) - shown.size
     val noted = JournalUi.noteMarks && JournalData.notes[date] != null
     val today = date == JournalData.today
     val later = date > JournalData.today
-    val faint = Palette.Card.copy(alpha = 0.55f)
     val muted = Palette.Muted
-    val butter = Palette.Butter
-    val ink = Palette.OnAccent
+    val now = washInk.part
+    val chip = washInk.chip
     val night = Palette.Night
     val corner = Themes.live.corner
     Box(
         modifier.size(with(LocalDensity.current) { px.width.toDp() }, with(LocalDensity.current) { px.height.toDp() }).drawWithContent {
             val r = CornerRadius(min(corner.dp.toPx() * 0.6f, size.minDimension * 0.2f))
             val edge = (size.minDimension * 0.055f).coerceIn(2.dp.toPx(), 5.dp.toPx())
-            if (shown.isEmpty()) {
-                drawRoundRect(faint, cornerRadius = r, alpha = if (later) 0.38f else 1f)
-            } else if (shown.size == 1) {
+            if (shown.size == 1) {
                 val c = covers[0]
                 val ground = groundOf(shown[0], night)
-                if (c == null) drawRoundRect(ground, cornerRadius = r)
+                // On its way: quiet, never a colour that turns into another.
+                if (c == null) drawRoundRect(chip, cornerRadius = r)
                 else if (c !== JournalCovers.None) drawCover(c, r, ground)
             }
             drawContent()
-            if (today) drawRoundRect(butter, Offset(1.dp.toPx(), 1.dp.toPx()), Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()), r, Stroke(1.75.dp.toPx()))
-            if (numbered) {
-                val n = words.number(date.dayOfMonth)
-                if (d != null) plate(n, end = false, bottom = false, edge)
-                else drawText(n, muted.copy(alpha = if (later) laterInk() else 0.85f), Offset(if (rtl) size.width - n.size.width - edge * 2.1f else edge * 2.1f, edge * 1.25f))
-            }
-            if (more > 0) plate(words.more(more), end = true, bottom = true, edge)
+            val n = words.number(date.dayOfMonth)
+            if (d != null) onCover(n, edge, r)
+            else drawText(n, if (today) now else muted.copy(alpha = if (later) laterInk() else 0.9f), Offset(if (rtl) size.width - n.size.width - edge * 2f else edge * 2f, edge * 1.25f))
             if (noted) {
-                val s = (size.minDimension * 0.26f).coerceIn(13.dp.toPx(), 20.dp.toPx())
-                val x = if (rtl) edge else size.width - s - edge
-                drawCircle(butter, s / 2, Offset(x + s / 2, edge + s / 2))
-                inset(x + s * 0.2f, edge + s * 0.2f, size.width - x - s * 0.8f, size.height - edge - s * 0.8f) { drawGlyph(Glyph.Pencil, ink) }
+                val s = (size.minDimension * 0.2f).coerceIn(10.dp.toPx(), 16.dp.toPx())
+                val x = if (rtl) edge * 1.6f else size.width - s - edge * 1.6f
+                val y = edge * 1.6f
+                if (d != null) drawCircle(Brush.radialGradient(listOf(Dark.copy(alpha = 0.7f), Dark.copy(alpha = 0f)), Offset(x + s / 2, y + s / 2), s * 1.3f), s * 1.3f, Offset(x + s / 2, y + s / 2))
+                inset(x, y, size.width - x - s, size.height - y - s) { drawGlyph(Glyph.Pencil, if (d != null) PlateInk else muted) }
             }
         },
     ) {
-        if (shown.size == 1 && covers[0] === JournalCovers.None) PlainDay(shown[0], px, more > 0, Modifier.fillMaxSize().clip(RoundedCornerShape((corner * 0.6f).coerceAtMost(12f).dp)))
+        if (shown.size == 1 && covers[0] === JournalCovers.None) PlainDay(shown[0], px, false, Modifier.fillMaxSize().clip(RoundedCornerShape((corner * 0.6f).coerceAtMost(12f).dp)))
         else if (shown.size > 1) Split(shown, covers, Modifier.fillMaxSize().clip(RoundedCornerShape((corner * 0.6f).coerceAtMost(12f).dp)))
     }
 }
@@ -308,7 +299,8 @@ internal fun DayFace(date: LocalDate, px: IntSize, words: DayWords, modifier: Mo
 @Composable
 private fun PlainDay(k: String, px: IntSize, counted: Boolean, modifier: Modifier) {
     val high = with(LocalDensity.current) { px.height.toDp() }
-    if (with(LocalDensity.current) { px.width.toDp() } < 64.dp) { Plain(k, modifier.testTag("journal-plain")); return }
+    val wide = with(LocalDensity.current) { px.width.toDp() }
+    if (wide < 54.dp) { Plain(k, modifier.testTag("journal-plain")); return }
     if (high < 52.dp) {
         // Low and wide: small words in what the number and the count leave, or the colour alone.
         val foot = if (counted) 18.dp else 2.dp
@@ -317,8 +309,9 @@ private fun PlainDay(k: String, px: IntSize, counted: Boolean, modifier: Modifie
         return
     }
     val name = JournalData.title(k)
-    val small = name.split(' ').maxOf { it.length } > 9
-    Box(modifier.testTag("journal-plain").background(groundOf(k, Palette.Night)).padding(start = 5.dp, end = 5.dp, top = 22.dp, bottom = if (counted) 20.dp else 5.dp), contentAlignment = Alignment.Center) {
+    val small = wide < 64.dp || name.split(' ').maxOf { it.length } > 9
+    val side = if (wide < 64.dp) 3.dp else 5.dp
+    Box(modifier.testTag("journal-plain").background(groundOf(k, Palette.Night)).padding(start = side, end = side, top = 22.dp, bottom = if (counted) 20.dp else 5.dp), contentAlignment = Alignment.Center) {
         PlainName(name, small, 2)
     }
 }
@@ -326,7 +319,7 @@ private fun PlainDay(k: String, px: IntSize, counted: Boolean, modifier: Modifie
 @Composable
 private fun PlainName(name: String, small: Boolean, lines: Int) =
     if (lines == 1) FitText(name, LocalTextStyle.current.forNames().copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.ExtraBold), Modifier.testTag("journal-plain-name"), color = groundInk, minScale = 0.75f)
-    else Text(name, Modifier.testTag("journal-plain-name"), color = groundInk, fontSize = if (small) 10.sp else 12.sp, lineHeight = if (small) 12.sp else 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = lines, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+    else ShrinkText(name, LocalTextStyle.current.forNames().copy(fontSize = if (small) 10.sp else 12.sp, lineHeight = if (small) 12.sp else 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center), Modifier.testTag("journal-plain-name"), color = groundInk, maxLines = lines, minScale = 0.85f)
 
 /** Past four the pieces say nothing: the count says the rest. */
 private const val MAX_SPLIT = 4
@@ -335,12 +328,13 @@ private const val MAX_SPLIT = 4
 @Composable
 private fun Split(games: List<String>, covers: List<DayCover?>, modifier: Modifier) {
     val night = Palette.Night
+    val chip = washInk.chip
     Row(modifier) {
         for ((i, k) in games.withIndex()) {
             val c = covers[i]
             Box(Modifier.weight(1f).drawWithContent {
                 val ground = groundOf(k, night)
-                if (c == null || c === JournalCovers.None) drawRect(ground) else drawCover(c, CornerRadius.Zero, ground)
+                if (c == null) drawRect(chip) else if (c === JournalCovers.None) drawRect(ground) else drawCover(c, CornerRadius.Zero, ground)
                 drawContent()
             }.fillMaxSize())
         }
@@ -403,14 +397,14 @@ internal fun JournalCalendar(modifier: Modifier = Modifier, gap: Dp = 7.dp) {
         val first = JournalData.first
         val lang = Lang.revision.intValue
         val wide = with(density) { cellW.toDp() } >= 60.dp
-        // On a tall, narrow place the tiles stop at a cover's own shape and the month stands in the middle.
-        val fit = remember(cellW, gridH, g, room) { { weeks: Int -> IntSize(cellW, ((gridH - room * 2 - g * (weeks - 1)) / weeks).coerceIn(1, cellW * 2)) } }
+        // Never taller than wide.
+        val fit = remember(cellW, gridH, g, room) { { weeks: Int -> IntSize(cellW, ((gridH - room * 2 - g * (weeks - 1)) / weeks).coerceIn(1, cellW)) } }
         // Decoded for the largest a day gets, a month of four weeks.
         SideEffect { JournalCovers.tile = fit(4) }
         val measurer = rememberTextMeasurer(cacheSize = 0)
         val base = LocalTextStyle.current
         val words = remember(measurer, base, wide, lang) {
-            DayWords(measurer, base.copy(fontSize = if (wide) 13.sp else 11.sp, lineHeight = if (wide) 16.sp else 13.sp, fontWeight = FontWeight.Black), base.copy(fontSize = if (wide) 12.sp else 10.sp, lineHeight = if (wide) 15.sp else 12.sp, fontWeight = FontWeight.Black))
+            DayWords(measurer, base.copy(fontSize = if (wide) 13.sp else 11.sp, lineHeight = if (wide) 16.sp else 13.sp, fontWeight = FontWeight.Black))
         }
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = LiftRoom), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -555,68 +549,20 @@ private fun Lifted(day: () -> LocalDate, at: (LocalDate) -> IntOffset, px: IntSi
     LaunchedEffect(d) {
         if (Motion.still) lift.snapTo(1f) else { lift.snapTo(0.4f); lift.animateTo(1f, Motion.focus()) }
     }
-    val ring = chosenInk
-    val deep = Palette.NightDeep
-    val inDay = JournalUi.inDay
+    val ring = washInk.part
+    // Only one screen has the highlight: inside a day it is on the day's lines.
+    if (JournalUi.inDay) return
     val corner = Themes.live.corner
     // Ring and all it stays inside the gap to the days beside it.
-    val grow = (gap - 5.dp).coerceAtLeast(0.dp) * 2 / side.coerceAtLeast(1.dp)
+    // A day without a picture has nothing to lift.
+    val grow = if (JournalData.days[d] == null) 0f else (gap - 5.dp).coerceAtLeast(0.dp) * 2 / side.coerceAtLeast(1.dp)
     Box(
         Modifier.offset { at(d) }.drawWithContent { scale(1f + grow * lift.value) {
             val r = min(corner.dp.toPx() * 0.6f, size.minDimension * 0.2f)
-            // The ground's own colour under it, so its edge is clear of the days beside it.
-            val out = 3.5.dp.toPx()
-            drawRoundRect(deep, Offset(-out, -out), Size(size.width + out * 2, size.height + out * 2), CornerRadius(r + out))
-            this@drawWithContent.drawContent()
+            if (grow > 0f) this@drawWithContent.drawContent()
             val w = 2.5.dp.toPx()
             val o = 1.dp.toPx() + w / 2
-            drawRoundRect(ring.copy(alpha = if (inDay) 0.5f else 1f), Offset(-o, -o), Size(size.width + o * 2, size.height + o * 2), CornerRadius(r + o), Stroke(w))
+            drawRoundRect(ring, Offset(-o, -o), Size(size.width + o * 2, size.height + o * 2), CornerRadius(r + o), Stroke(w))
         } }.testTag("journal-day-on"),
     ) { DayFace(d, px, words) }
-}
-
-/** The week of the day in view, over the day's lines: a touch away without leaving them. */
-@Composable
-internal fun WeekStrip(modifier: Modifier = Modifier) {
-    val first = JournalData.first
-    val now = aFrameLater { JournalUi.day }
-    val start = key(first) { aFrameLater(3) { JournalDays.weekStart(JournalUi.day, first) } }
-    // The ring stays where it was until its new week is there, so the strip is never without one.
-    val held = remember { arrayOf(now) }
-    if (JournalDays.weekStart(now, first) == start) held[0] = now
-    val day = held[0]
-    val measurer = rememberTextMeasurer(cacheSize = 0)
-    val base = LocalTextStyle.current
-    val lang = Lang.revision.intValue
-    val words = remember(measurer, base, lang) { DayWords(measurer, base.copy(fontSize = 11.sp, fontWeight = FontWeight.Black), base.copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Black)) }
-    BoxWithConstraints(modifier.testTag("journal-week")) {
-        val density = LocalDensity.current
-        val gap = with(density) { 8.dp.roundToPx() }
-        val w = (constraints.maxWidth - gap * 6) / 7
-        val label = with(density) { 16.sp.toPx() }.roundToInt()
-        val px = IntSize(w, constraints.maxHeight - label - with(density) { 4.dp.roundToPx() })
-        if (w <= 0 || px.height <= 0) return@BoxWithConstraints
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (i in 0 until 7) WeekDay(start, i, start.plusDays(i.toLong()) == day, px, words, base, Modifier.weight(1f)) }
-    }
-}
-
-/** A day of the week strip. Moving inside the week draws its ring and its name anew, never its cover. */
-@Composable
-private fun WeekDay(start: LocalDate, i: Int, on: Boolean, px: IntSize, words: DayWords, base: TextStyle, modifier: Modifier) {
-    val date = remember(start, i) { start.plusDays(i.toLong()) }
-    val press = remember { MutableInteractionSource() }
-    val ring = chosenInk
-    val corner = Themes.live.corner
-    Column(modifier.clickable(press, null, enabled = date <= JournalData.today) { JournalUi.goDay(date) }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.drawWithContent {
-            drawContent()
-            val r = min(corner.dp.toPx() * 0.6f, size.minDimension * 0.2f)
-            if (on) drawRoundRect(ring, Offset(-2.dp.toPx(), -2.dp.toPx()), Size(size.width + 4.dp.toPx(), size.height + 4.dp.toPx()), CornerRadius(r + 2.dp.toPx()), Stroke(2.dp.toPx()))
-        }) { DayFace(date, px, words, numbered = false) }
-        FitText(
-            remember(date, Lang.revision.intValue) { listOf(date.dayOfWeek.getDisplayName(Named.SHORT_STANDALONE, Lang.regional), date.dayOfMonth.toString()).joinToString(" ") },
-            base.copy(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center), Modifier.padding(top = 4.dp),
-            color = if (on) Palette.Text else Palette.Muted.copy(alpha = if (date > JournalData.today) laterInk() else 1f), minScale = 0.6f,
-        )
-    }
 }

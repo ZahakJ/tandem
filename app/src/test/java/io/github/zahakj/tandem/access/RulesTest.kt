@@ -27,6 +27,19 @@ class RulesTest {
     private fun yes(vararg cmd: String) = assertTrue(cmd.joinToString(" "), Rules.shell(cmd.asList()))
     private fun no(vararg cmd: String) = assertFalse(cmd.joinToString(" "), Rules.shell(cmd.asList()))
 
+    @Test fun theSticksGoToTheirMiddleAndNowhereElse() {
+        yes("input", "joystick", "-d", "0", "motionevent", "MOVE", "0", "0")
+        no("input", "joystick", "-d", "0", "motionevent", "MOVE", "1", "0")
+        no("input", "joystick", "-d", "2", "motionevent", "MOVE", "0", "0")
+        no("input", "joystick", "-d", "0", "motionevent", "MOVE", "0", "0", "0")
+        no("input", "joystick", "-d", "0", "keyevent", "96")
+        no("input", "joystick", "-d", "0", "motionevent", "DOWN", "0", "0")
+        no("input", "touchscreen", "-d", "0", "motionevent", "MOVE", "0", "0")
+        val line = listOf("input", "joystick", "-d", "0", "motionevent", "MOVE", "0", "0")
+        no("cmd", *line.toTypedArray()); no("sh", "-c", line.joinToString(" "))
+        assertFalse(Rules.root(line)); assertFalse(Rules.line(line.joinToString(" ")))
+    }
+
     @Test fun whatTandemAsksIsAllowed() {
         yes("ps", "-A", "-o", "PID,NAME")
         yes("dumpsys", "activity", "activities")
@@ -78,6 +91,22 @@ class RulesTest {
         yes("sh", "-c", Rules.STORAGE, "sh", "/storage/emulated/0/Android", "org.citra.emu", "com.retroarch")
         no("sh", "-c", Rules.STORAGE, "sh", "/data/data", "org.citra.emu")
         no("sh", "-c", Rules.STORAGE, "sh", "/storage/emulated/0/Android", "../../..")
+    }
+
+    /** The permission to show and hide a game's own second screen in Eden Duo: for Tandem alone, those two by their whole names. */
+    @Test fun edenDuosScreenAndNothingNearIt() {
+        val both = listOf("io.github.zahakj.edenduo.permission.CONTROL_COMPANION", "dev.igawa6.edenduo.permission.CONTROL_COMPANION")
+        assertEquals("what is asked for", both, io.github.zahakj.tandem.GameScreens.PACKAGES.map { "$it.permission.CONTROL_COMPANION" })
+        for (p in both) {
+            yes("pm", "grant", me, p)
+            for (other in listOf("com.other", "$me.x", "x$me", me.dropLast(1), "io.github.zahakj.edenduo", "dev.igawa6.edenduo", "")) no("pm", "grant", other, p)
+            for (near in listOf("${p}S", "$p.MORE", "x$p", p.dropLast(1), p.lowercase(), p.replace('.', 'x'), p.replaceFirst(".permission", "xpermission"), " $p", "$p ", "$p\n", "$p\u0000", "$p;id", "$p id", "$p,android.permission.READ_LOGS", "$p/${both[0]}")) no("pm", "grant", me, near)
+            no("pm", "grant", me, p, p); no("pm", "grant", me, p, "--all-permissions"); no("pm", "grant", me); no("pm", "grant", "$me $p")
+            no("pm", "grant", "--user", "10", me, p); no("pm", "grant", "--user", "0", me, p); no("pm", "--user", "10", "grant", me, p); no("pm", "grant", me, p, "--user", "10")
+            no("pm", "revoke", me, p); no("pm", "grant", p, me); no("cmd", "package", "grant", me, p)
+            no("sh", "-c", "pm grant $me $p"); assertFalse(Rules.root(listOf("pm", "grant", me, p))); assertFalse(Rules.line("pm grant $me $p"))
+        }
+        for (p in listOf("com.other.permission.CONTROL_COMPANION", "io.github.zahakj.edenduo.permission.OTHER", "dev.igawa6.edenduo.permission.*")) no("pm", "grant", me, p)
     }
 
     @Test fun everythingElseIsRefused() {

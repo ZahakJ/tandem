@@ -201,18 +201,23 @@ class YPopupShot {
     }
 
     private fun back() { ui { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle(900) }
+    /** What is highlighted and what the home remembers, step by step, for a failure to say. */
+    private val way = ArrayList<String>()
+    private fun here(): String = "${Selection.current?.let { s -> (s as? Selected.GameItem)?.game?.key ?: s.toString().take(60) }} / ${FocusMemory.get(Route.Home.key)}"
+
     private fun list(downs: Int = 2) {
         clear()
         ui { FocusMemory.forget(Route.Home.key); Store.updateSettings { it.copy(look = it.look.copy(homeLayout = "list")) } }
-        settle(2500); repeat(downs) { key(KeyEvent.KEYCODE_DPAD_DOWN) }
+        settle(2500); way.clear(); way += here(); repeat(downs) { key(KeyEvent.KEYCODE_DPAD_DOWN); way += here() }
     }
 
     /** B, a tap outside, a level inside, a long name and Reduce motion, on a row of the Library. */
     @Test fun usingIt() {
         start(On.Wide, "en", 1f)
         list(2)
-        val game = (Selection.current as Selected.GameItem).game
-        Store.update(game.key) { it.copy(title = "The Very Long Voyage of the Smallest Lighthouse Keeper and Her Brass Umbrella") }; settle()
+        val game = (Selection.current as? Selected.GameItem)?.game ?: throw AssertionError("no game after two Down: $way")
+        // Long, and in the same place by name: the list goes by it, and at its end Down leads on to the dock.
+        Store.update(game.key) { it.copy(title = "${game.title}, or the Voyage of the Smallest Lighthouse Keeper and Her Brass Umbrella") }; settle()
         fun same(why: String) {
             assertNull(why, Nav.menuFor)
             assertEquals(why, game.key, (Selection.current as? Selected.GameItem)?.game?.key)
@@ -224,7 +229,7 @@ class YPopupShot {
         back(); assertNull(ActionMenu.group); assertNotNull(Nav.menuFor)
         back(); same("B")
         // The next row is one Down away, and back.
-        key(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue((Selection.current as Selected.GameItem).game.key != game.key); key(KeyEvent.KEYCODE_DPAD_UP); same("Down and Up")
+        key(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("$way, then ${here()}", (Selection.current as? Selected.GameItem)?.game?.key.let { it != null && it != game.key }); key(KeyEvent.KEYCODE_DPAD_UP); same("Down and Up")
         // A tap beside the card closes it.
         y(); assertNotNull(Nav.menuFor)
         rule.onRoot().performTouchInput { click(Offset(940f, 530f)) }; settle(900); same("a tap outside")

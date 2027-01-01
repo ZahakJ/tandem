@@ -38,6 +38,7 @@
     <string name="share_part_layout">el diseño %1$s</string>
     <string name="share_part_sounds">sonidos %1$s</string>
     <string name="share_part_motion">movimiento y resaltado</string>
+    <string name="share_part_font">fuente: %1$s</string>
     <string name="share_qr_no_link">Aún no hay enlace</string>
     <string name="share_qr_no_link_body">Primero compártelo en la galería: el código QR abre su página.</string>
     <string name="share_qr_scan">Escanea con la cámara de un teléfono para abrir este look</string>

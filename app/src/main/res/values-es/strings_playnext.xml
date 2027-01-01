@@ -37,9 +37,9 @@
         <item quantity="other">Jugaste hace %1$d semanas.</item>
     </plurals>
     <plurals name="playnext_say_trophies">
-        <item quantity="one">Falta %1$d trofeo.</item>
-        <item quantity="many">Faltan %1$d trofeos.</item>
-        <item quantity="other">Faltan %1$d trofeos.</item>
+        <item quantity="one">Falta %1$d logro.</item>
+        <item quantity="many">Faltan %1$d logros.</item>
+        <item quantity="other">Faltan %1$d logros.</item>
     </plurals>
     <plurals name="playnext_say_added">
         <item quantity="one">Añadido hace %1$d día.</item>

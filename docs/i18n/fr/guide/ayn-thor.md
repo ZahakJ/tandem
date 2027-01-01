@@ -97,7 +97,7 @@ La première fois qu’un panneau Écran éteint s’affiche avec l’accès à 
 Les outils de l’acolyte, sous **Ce jeu** (depuis le style Visuels du jeu, son onglet **Acolyte** y mène) :
 
 - **Capture** (demande [l’accès à l’appareil](resume.md)) enregistre l’écran du jeu dans `ROMs/screenshots/`, où la Galerie l’affiche, et la copie dans le presse-papiers pour la coller dans une discussion. Une petite carte avec une miniature le signale un instant en haut de l’écran du bas, jamais par-dessus le jeu ; **Paramètres › Deux écrans › Acolyte et captures › Avis de capture** la désactive (une capture ratée dit toujours pourquoi).
-- **Clip** enregistre les 15 secondes suivantes de l’image et du son du jeu, et ta voix sauf si **Paramètres › Deux écrans › Acolyte et captures › Ta voix dans les clips** est désactivé ; touche-le à nouveau pour arrêter plus tôt. Les clips vont dans `ROMs/clips/` et se lisent, avec le son, dans la Galerie, qui peut aussi partager une image ou un clip via le menu de partage d’Android.
+- **Clip** enregistre l’image et le son du jeu pendant 15 secondes (30 ou 60 avec **Durée des clips**, sur la même page), et ta voix sauf si **Paramètres › Deux écrans › Acolyte et captures › Ta voix dans les clips** est désactivé ; touche-le à nouveau pour arrêter plus tôt. Les clips vont dans `ROMs/clips/` et se lisent, avec le son, dans la Galerie, qui peut aussi partager une image ou un clip via le menu de partage d’Android.
 - **Notes** ouvre le carnet du jeu, au tactile, avec les captures d’écran directement dans une note, des croquis, des listes à cocher et des glossaires. Voir [Notes](notes.md).
 - **Notice**, quand le jeu a une notice ou un guide dans `ROMs/manuals` (ou un choisi dans son écran de modification). La notice s’affiche sur l’écran du bas, page par page, sous le jeu. Touche les bords d’une page pour la tourner, le milieu pour zoomer, et la barre en dessous pour sauter ; la page où tu en étais est mémorisée pour la prochaine fois. Voir [Notices et guides](library.md#manuals-and-guides).
 - **Succès**, pour un jeu qui a une série de succès RetroAchievements une fois que tu es connecté, à côté de Notice : la série sous le jeu, ceux qui restent à obtenir en premier (**Verrouillés**, **Manquables**, **Tous**). Touche-en un pour sa description complète et les indices des joueurs, que ce toucher récupère et qui restent floutés tant que tu ne les touches pas. L’écran ne s’assombrit pas tant qu’il est ouvert. Voir [RetroAchievements](library.md#retroachievements).
@@ -106,7 +106,7 @@ Les outils de l’acolyte, sous **Ce jeu** (depuis le style Visuels du jeu, son 
 
 Les jeux Switch se lancent dans [Eden Duo](https://github.com/igawa6/eden-duo) quand il est installé (Eden avec des compagnons par jeu). Le jeu s’ouvre comme d’habitude, avec Tandem en dessous. Quand son compagnon est prêt (un paquet installé pour cette version exacte du jeu), un bouton **Écran du jeu** le met sur l’écran du bas : la carte de l’île et les poches d’Animal Crossing, la carte de bataille et les unités de Fire Emblem, et ainsi de suite. Son bouton **Hide**, en haut à droite, rend l’écran à Tandem.
 
-Tandem se donne l’autorisation de contrôle d’Eden Duo via Shizuku la première fois. Les jeux compilés par Peanuts Native dessinent leur propre compagnon ; voir [Jeux Switch](switch.md#peanuts-native).
+Tandem se donne l’autorisation de contrôle d’Eden Duo via l’accès à l’appareil la première fois. Les jeux compilés par Peanuts Native dessinent leur propre compagnon ; voir [Jeux Switch](switch.md#peanuts-native).
 
 #### Le Deck
 

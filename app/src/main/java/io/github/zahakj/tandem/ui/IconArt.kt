@@ -178,7 +178,7 @@ object Images {
      * picture by its path asks it ([fresh], [rememberSizedRequest], covers, Ken Burns, logos): the request changes
      * with it, so a hero or box saved over the old one's path shows at once everywhere, not after a restart.
      */
-    private val stamps = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+    private val stamps = io.github.zahakj.tandem.data.mutableStateMapOf<String, Int>()
 
     /** The save count of [path] (state: a composable reading it loads the picture again after [forget]). */
     fun stampOf(path: String): Int = stamps[path] ?: 0
@@ -311,7 +311,7 @@ fun sizedRequest(ctx: android.content.Context, file: File, px: Int): ImageReques
  * how round the caller clips it, as a share of [size]: a count in the corner stands clear of the curve.
  */
 @Composable
-fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f) {
+fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f, wraps: Boolean = false) {
     // While the first setup tries layouts, a tile that is on both travels between them.
     val mark = if (!HomeTravel.watching) Modifier else when (art) {
         is TileArt.Drawn -> Modifier.travels("s:${art.platformId}")
@@ -337,7 +337,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             is TileArt.Machine -> MachineTile(art.text, art.platformId, art.color, size, art.subject)
             is TileArt.Symbol -> SymbolTile(art.glyph, art.color, size)
             is TileArt.App -> AppTileIcon(art.pkg, size)
-            is TileArt.GameBox -> GameBoxArt(art.game, size)
+            is TileArt.GameBox -> GameBoxArt(art.game, size, wraps = wraps)
             is TileArt.Folder -> FolderArt(art, size)
             is TileArt.Tandem -> {
                 TandemIconTile(art.icon, art.color)
@@ -347,7 +347,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             is TileArt.Rendered -> RenderedArt(art.spec, size)
             is TileArt.Animated -> AnimatedTileArt(art.file, art.color, size)
             is TileArt.Counted -> {
-                TileArtView(art.base, size)
+                TileArtView(art.base, size, wraps = wraps)
                 if (size >= 40.dp) CountChip(art.count, size, corner, Modifier.align(Alignment.BottomEnd))
             }
         }
@@ -481,10 +481,10 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
  * [only]: the picture its place was shaped to.
  */
 @Composable
-fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, only: CoverArts.Art? = null) {
+fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, only: CoverArts.Art? = null, wraps: Boolean = false) {
     if (scale != ContentScale.Fit) {
         // A game on the PC wears its mark (ShopMark.kt).
-        if (game.remote == null && io.github.zahakj.tandem.remote.Archiving.jobOf(game) == null) GameCover(game, size, only = only) else Box(Modifier.fillMaxSize()) { GameCover(game, size, only = only); PcGameMark(game) }
+        if (game.remote == null && io.github.zahakj.tandem.remote.Archiving.jobOf(game) == null) GameCover(game, size, only = only, wraps = wraps) else Box(Modifier.fillMaxSize()) { GameCover(game, size, only = only); PcGameMark(game) }
         return
     }
     val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
@@ -596,7 +596,7 @@ fun FolderArt(art: TileArt.Folder, size: Dp) {
  */
 @Composable
 private fun rememberMosaic(inside: List<TileArt>, live: Boolean, seed: Float): List<TileArt> {
-    val shown = remember(inside) { androidx.compose.runtime.mutableStateListOf<TileArt>().apply { addAll(inside.take(4)) } }
+    val shown = remember(inside) { io.github.zahakj.tandem.data.mutableStateListOf<TileArt>().apply { addAll(inside.take(4)) } }
     if (live && inside.size > 4) {
         androidx.compose.runtime.LaunchedEffect(inside) {
             var next = 4
@@ -618,9 +618,106 @@ private fun rememberMosaic(inside: List<TileArt>, live: Boolean, seed: Float): L
 }
 
 /**
+ * How an old icon (one picture, no layers) is made, read from a small copy of it: [inset] is the room round it on its
+ * tile, as a share of the tile, and [rim] the one colour its edge has all the way round, if it has.
+ */
+internal class IconMake(val inset: Float, val rim: Int?, private val edge: Int? = null) {
+    /** The ground a loose sign stands on, [own] being its own colour: that, or where the sign would sink into it, a deep or a pale one. */
+    fun ground(own: Int): Int {
+        fun part(c: Int, by: Int) = (c shr by) and 0xff
+        val e = edge ?: return own
+        if (listOf(16, 8, 0).sumOf { kotlin.math.abs(part(e, it) - part(own, it)) } > 130) return own
+        val light = listOf(16, 8, 0).sumOf { part(own, it) } / 3 > 135
+        val to = if (light) 0xFF1B2033.toInt() else 0xFFFFFFFF.toInt()
+        val much = if (light) 0.76f else 0.86f
+        fun mix(by: Int) = (part(own, by) + (part(to, by) - part(own, by)) * much).toInt()
+        return android.graphics.Color.rgb(mix(16), mix(8), mix(0))
+    }
+
+    companion object {
+        /** Whether a finished tile brings rounded corners of its own, another colour behind them: ours would leave slivers of that. */
+        fun ownCorners(n: Int, pixel: (Int, Int) -> Int): Boolean {
+            fun far(a: Int, b: Int) = listOf(16, 8, 0).sumOf { kotlin.math.abs(((a shr it) and 0xff) - ((b shr it) and 0xff)) }
+            val o = n / 64; val i = n / 8
+            val behind = listOf(pixel(o, o), pixel(n - 1 - o, o), pixel(o, n - 1 - o), pixel(n - 1 - o, n - 1 - o))
+            val own = listOf(pixel(i, i), pixel(n - 1 - i, i), pixel(i, n - 1 - i), pixel(n - 1 - i, n - 1 - i))
+            return behind.all { far(it, behind[0]) < 60 } && behind.indices.all { far(behind[it], own[it]) > 90 }
+        }
+
+        fun of(n: Int, pixel: (Int, Int) -> Int): IconMake {
+            fun solid(p: Int) = (p ushr 24) >= 230
+            val e = n / 16
+            val corners = listOf(pixel(e, e), pixel(n - 1 - e, e), pixel(e, n - 1 - e), pixel(n - 1 - e, n - 1 - e))
+            if (corners.all(::solid)) return IconMake(0f, corners[0])
+            // From the middle of each side and each corner inwards to where the icon begins.
+            val m = n / 2
+            val rim = ArrayList<Int>()
+            // The nearest the edge comes to the middle, straight and across: a round icon is as wide all the way round, a star isn't.
+            var straight = m; var across = m
+            for (dx in -1..1) for (dy in -1..1) if (dx != 0 || dy != 0) {
+                for (k in m - 1 downTo 0) {
+                    val p = pixel((m + dx * k).coerceIn(0, n - 1), (m + dy * k).coerceIn(0, n - 1))
+                    if (solid(p)) {
+                        val q = (k - n / 16).coerceAtLeast(0)
+                        rim += pixel(m + dx * q, m + dy * q)
+                        if (dx == 0 || dy == 0) straight = minOf(straight, k) else across = minOf(across, k)
+                        break
+                    }
+                }
+            }
+            val r = rim.map { (it shr 16) and 0xff }; val g = rim.map { (it shr 8) and 0xff }; val b = rim.map { it and 0xff }
+            fun even(l: List<Int>) = l.isNotEmpty() && l.max() - l.min() <= 22
+            val one = rim.size == 8 && rim.all(::solid) && even(r) && even(g) && even(b) && straight >= m * 0.7f && across >= m * 0.45f
+            return if (one) IconMake(0.02f, android.graphics.Color.rgb(r.average().toInt(), g.average().toInt(), b.average().toInt())) else IconMake(0.14f, null, android.graphics.Color.rgb(r.ifEmpty { listOf(128) }.average().toInt(), g.ifEmpty { listOf(128) }.average().toInt(), b.ifEmpty { listOf(128) }.average().toInt()))
+        }
+    }
+}
+
+/**
  * App icons drawn full-bleed at the size they're shown: adaptive icons fill the tile edge to edge (the way
  * launchers show them), older icons sit on a tile of their own main colour.
  */
+/** A white plate behind an app's sign, made calm: a light tint of the sign's own colour. The sign, and any white inside it, stays. */
+internal object IconPlate {
+    private const val FROM = 205
+
+    fun of(sign: Color?): Int {
+        val c = sign ?: Color(0xFF55617F)
+        val much = if (sign == null) 0.06f else 0.16f
+        fun part(v: Float) = 1f - much * (1f - v)
+        val top = maxOf(part(c.red), part(c.green), part(c.blue))
+        fun out(v: Float) = (part(v) / top * 0.9f * 255).toInt()
+        return android.graphics.Color.rgb(out(c.red), out(c.green), out(c.blue))
+    }
+
+    /** Whether [px] ([n] by [n]) is near white nearly all the way round. */
+    fun white(px: IntArray, n: Int): Boolean {
+        var yes = 0
+        for (i in 0 until n) for (p in intArrayOf(px[i], px[(n - 1) * n + i], px[i * n], px[i * n + n - 1])) if (least(p) >= 236) yes++
+        return yes >= n * 4 * 0.94f
+    }
+
+    /** Tints the white that reaches the edge, softly towards the sign's outline. */
+    fun calm(px: IntArray, n: Int, plate: Int) {
+        val seen = BooleanArray(px.size)
+        val open = IntArray(px.size)
+        var k = 0
+        fun ask(i: Int) { if (!seen[i] && least(px[i]) > FROM) { seen[i] = true; open[k++] = i } }
+        for (i in 0 until n) { ask(i); ask((n - 1) * n + i); ask(i * n); ask(i * n + n - 1) }
+        while (k > 0) {
+            val i = open[--k]
+            val x = i % n; val y = i / n
+            if (x > 0) ask(i - 1); if (x < n - 1) ask(i + 1); if (y > 0) ask(i - n); if (y < n - 1) ask(i + n)
+            val p = px[i]
+            val w = ((least(p) - FROM) / 40f).coerceAtMost(1f)
+            fun part(by: Int): Int { val v = (p shr by) and 0xff; return (v * (1f - w * (1f - ((plate shr by) and 0xff) / 255f))).toInt() shl by }
+            px[i] = (0xff shl 24) or part(16) or part(8) or part(0)
+        }
+    }
+
+    private fun least(p: Int) = if ((p ushr 24) < 250) 0 else minOf((p shr 16) and 0xff, (p shr 8) and 0xff, p and 0xff)
+}
+
 object AppTileIcons {
     private val cache = LruCache<String, ImageBitmap>(80)
 
@@ -630,6 +727,11 @@ object AppTileIcons {
     fun load(ctx: Context, pkg: String, px: Int): ImageBitmap? {
         val key = "$pkg@$px#${AppIconPacks.stamp}"
         cache.get(key)?.let { return it }
+        return draw(ctx, pkg, px)?.also { cache.put(key, it) }
+    }
+
+    /** Blocking, and not kept: one large tile for the stage. */
+    fun draw(ctx: Context, pkg: String, px: Int): ImageBitmap? {
         val d = AppIconPacks.icon(ctx, pkg) ?: return null
         val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -639,16 +741,31 @@ object AppTileIcons {
             d.background?.let { it.setBounds(-inset, -inset, px + inset, px + inset); it.draw(c) }
             d.foreground?.let { it.setBounds(-inset, -inset, px + inset, px + inset); it.draw(c) }
         } else {
-            val probe = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
-            d.setBounds(0, 0, 24, 24)
+            val probe = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
+            d.setBounds(0, 0, 32, 32)
             d.draw(Canvas(probe))
-            c.drawColor(averageColor(probe))
+            val make = IconMake.of(32) { x, y -> probe.getPixel(x, y) }
+            // One that fills its square is a tile already; a round one becomes one by going on in its rim's colour; a
+            // loose sign stands on a calm ground.
+            c.drawColor(make.rim ?: make.ground(averageColor(probe)))
             probe.recycle()
-            val pad = (px * 0.14f).toInt()
+            val pad = (px * make.inset).toInt()
             d.setBounds(pad, pad, px - pad, px - pad)
             d.draw(c)
         }
-        return bmp.asImageBitmap().also { cache.put(key, it) }
+        if (IconMake.ownCorners(px) { x, y -> bmp.getPixel(x, y) }) {
+            // A little larger, its corners are outside the tile's.
+            val small = bmp.copy(Bitmap.Config.ARGB_8888, false)
+            c.scale(1.08f, 1.08f, px / 2f, px / 2f)
+            c.drawBitmap(small, 0f, 0f, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            small.recycle()
+        }
+        val all = IntArray(px * px).also { bmp.getPixels(it, 0, px, 0, 0, px, px) }
+        if (IconPlate.white(all, px)) {
+            IconPlate.calm(all, px, IconPlate.of(AppLooks.keyColor(bmp)))
+            bmp.setPixels(all, 0, px, 0, 0, px, px)
+        }
+        return bmp.asImageBitmap()
     }
 
     /** The main colour of an icon (opaque pixels only), softened, for the tile behind an old-style icon. */
@@ -682,17 +799,34 @@ private fun DrawnAppTileIcon(pkg: String, px: Int) {
     // Kept per app: produceState's value outlives a change of [pkg], so a reused tile (a list of notifications) kept
     // showing the app it showed before.
     val stamp = AppIconPacks.stamp
-    val state = remember(pkg, px) { androidx.compose.runtime.mutableStateOf(AppTileIcons.cached(pkg, px)) }
+    val state = remember(pkg, px) { io.github.zahakj.tandem.data.mutableStateOf(AppTileIcons.cached(pkg, px)) }
     androidx.compose.runtime.LaunchedEffect(pkg, px, stamp) {
         if (state.value == null || AppTileIcons.cached(pkg, px) == null) state.value = withContext(Dispatchers.IO) { AppTileIcons.load(ctx, pkg, px) }
     }
-    state.value?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    state.value?.let { Image(it, null, Modifier.fillMaxSize().appLight(), contentScale = ContentScale.Crop) }
+}
+
+/** An app's tile at any size, from its large picture ([AppLook.face]) once that is made. */
+@Composable
+internal fun LargeAppIcon(pkg: String, face: ImageBitmap?) {
+    val own = io.github.zahakj.tandem.data.AppPrefs.art(pkg)
+    val drawn: @Composable () -> Unit = { face?.let { Image(it, null, Modifier.fillMaxSize().appLight(), contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium) } }
+    if (own != null) CustomAppArt(own, AppLooks.FACE, Modifier.fillMaxSize(), drawn) else drawn()
+}
+
+/** The light every tile of the home has, over an app's icon: from the upper corner, a fine edge, and white a little dimmed. */
+private fun Modifier.appLight(): Modifier = drawWithCache {
+    val light = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.14f), 0.42f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.18f),
+        start = Offset.Zero, end = Offset(size.width, size.height),
+    )
+    onDrawWithContent { drawContent(); drawRect(light) }
 }
 
 /** The picture the user chose for an app (Choose icon), cropped to fill; [fallback] when it can't be read. */
 @Composable
 fun CustomAppArt(path: String, px: Int, modifier: Modifier, fallback: @Composable () -> Unit) {
-    var failed by remember(path) { androidx.compose.runtime.mutableStateOf(false) }
+    var failed by remember(path) { io.github.zahakj.tandem.data.mutableStateOf(false) }
     if (failed) { fallback(); return }
     AsyncImage(rememberSizedRequest(java.io.File(path), px), null, modifier, contentScale = ContentScale.Crop, onError = { failed = true })
 }

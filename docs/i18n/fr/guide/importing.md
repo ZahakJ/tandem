@@ -34,6 +34,8 @@ Tandem affiche les images, vidéos et manuels scrapés par ES-DE directement dep
 - **Ce que tu scrapes ensuite dans ES-DE** apparaît après l’analyse suivante, sans import.
 - **Les tiens passent d’abord :** les visuels choisis dans Tandem, puis ceux de tes dossiers de jeux et de `ROMs/downloaded_media`, puis ceux d’ES-DE.
 
+Tu ne veux pas tout ? **ES-DE et Cocoon**, dans les réglages de la bibliothèque, a un interrupteur pour les images, les vidéos et les infos de chaque appli. Ce qui est désactivé n’est plus lu ni affiché ; rien n’est supprimé et tout revient quand tu réactives. Les favoris et le temps de jeu restent.
+
 ## Ce qui est repris
 
 Chaque entrée `<game>` est associée à un jeu de ta bibliothèque par son **nom de fichier** : il faut donc que ce soient les mêmes fichiers que ceux qu’a vus l’autre frontend. Titres, descriptions, genres, favoris, historique de jeu et visuels, tout est repris.

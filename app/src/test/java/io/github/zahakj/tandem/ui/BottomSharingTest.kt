@@ -51,6 +51,18 @@ class BottomSharingTest {
     private lateinit var race: Setup
     private lateinit var corner: OwnPiece
 
+    /** Lines one pixel wide become an even grey at half the size, never all of one colour. */
+    @Test fun aSharedPictureIsMadeSmallerSmoothly() {
+        val src = File(ctx.cacheDir, "stripes.png"); val out = File(ctx.cacheDir, "half.png")
+        val px = IntArray(1280 * 400) { if (it % 1280 % 2 == 0) -1 else 0xFF000000.toInt() }
+        src.outputStream().use { Bitmap.createBitmap(px, 1280, 400, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(LookShare.reencode(src, out, 640, 640, Bitmap.CompressFormat.PNG, 100))
+        val b = android.graphics.BitmapFactory.decodeFile(out.path)
+        assertEquals(640, b.width); assertEquals(200, b.height)
+        val v = android.graphics.Color.red(b.getPixel(320, 100))
+        assertTrue("grey, not one of the two: $v", v in 60..200)
+    }
+
     @Before fun shelf() {
         File(ctx.filesDir, "bottom").deleteRecursively(); File(ctx.filesDir, "bottom.json").delete()
         BottomSharing.look(null)
@@ -147,6 +159,16 @@ class BottomSharingTest {
     }
 
     /** A look that comes from outside is seen: the sheet for sharing doesn't stay over it, taking its buttons. */
+    /** The game's art as the look can be chosen again after another one: with its ground, and Tandem's own setup is as it was. */
+    @Test fun theArtCanBeChosenAgain() {
+        assertTrue(BottomStore.choose(BuiltIn.native.id)); InGameStudio.start()
+        InGameStudio.setTheme("tandem/oled"); InGameStudio.setGround(Background("grid"))
+        InGameStudio.setTheme(io.github.zahakj.tandem.bottom.BottomIds.THEME_ART)
+        assertEquals(BuiltIn.native.look, InGameStudio.worn.look); assertEquals("top", Whole.of(InGameStudio.worn).background.kind)
+        assertEquals(BuiltIn.native.pages, InGameStudio.worn.pages)
+        InGameStudio.drop(); InGameStudio.open = false
+    }
+
     @Test fun aLinkClosesTheSheet() {
         BottomSharing.open(BottomSharing.setup(race))
         assertTrue(LookShare.openLink(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("tandem://look?id=candy-night"))))
@@ -435,5 +457,79 @@ class BottomSharingTest {
         assertEquals(true, LookShare.settling)
         android.os.SystemClock.setCurrentTimeMillis(10_600)
         assertEquals(false, LookShare.settling)
+    }
+
+    /** What Use and X do in Setups, on the setup [id]. */
+    private fun use(id: String) {
+        InGameStudio.start(); InGameStudio.wear(InGameStudio.listed().first { it.id == id })
+        assertTrue(InGameStudio.save()); InGameStudio.open = false
+        BottomStore.init(ctx.filesDir) // as after a restart: only what the files say counts
+    }
+
+    @Test fun theGamesPageTakesNothingOfThePlayersAndGoesBackWithOneUse() {
+        use("myrace")
+        val was = files(); val whole = BottomStore.whole("snes", "kite")
+        use("tandem/play")
+        assertEquals("tandem/play", BottomStore.on().id)
+        assertEquals("only the choice is written", was - "bottom.json", files() - "bottom.json")
+        InGameStudio.start(); assertTrue("still under Setups", race in InGameStudio.listed()); InGameStudio.open = false
+        use("myrace")
+        assertEquals("every file as it was", was, files())
+        assertEquals(whole, BottomStore.whole("snes", "kite"))
+    }
+
+    @Test fun theGamesPageForOneGameLeavesTheRestAlone() {
+        use("myrace")
+        assertTrue(BottomStore.scope("system/gba", "tandem/night"))
+        val was = files(); val rest = listOf("snes" to "other", "gba" to "leaf", null to null).associateWith { (s, g) -> BottomStore.whole(s, g) }
+        InGameStudio.start(); InGameStudio.useFor(BuiltIn.play, "game/kite"); InGameStudio.open = false
+        BottomStore.init(ctx.filesDir)
+        assertEquals(Whole.of(BuiltIn.play), BottomStore.whole("snes", "kite"))
+        for ((k, v) in rest) assertEquals("$k", v, BottomStore.whole(k.first, k.second))
+        assertEquals(race, BottomStore.on()); assertEquals(was - "bottom.json", files() - "bottom.json")
+        InGameStudio.start(); InGameStudio.clearScope("game/kite"); InGameStudio.open = false
+        assertEquals(Whole.of(race), BottomStore.whole("snes", "kite")); assertEquals(was, files())
+    }
+
+    private val changedRace get() = race.copy(name = "Race day")
+
+    /** The setup in use changed and not saved, then [to] used. */
+    private fun changeThenUse(to: String) {
+        InGameStudio.start()
+        InGameStudio.wear(changedRace)
+        Confirm.request = null
+        InGameStudio.use(InGameStudio.listed().first { it.id == to })
+    }
+
+    @Test fun anotherSetupAsksAboutWhatIsNotSaved() {
+        use("myrace")
+        val was = files()
+        // B: nothing happens, and the change is still there to save.
+        changeThenUse("tandem/play")
+        assertEquals("myrace", InGameStudio.worn.id); assertNotNull(Confirm.request)
+        Confirm.back()
+        assertEquals(changedRace, InGameStudio.worn); assertTrue(InGameStudio.changed); assertEquals(was, files())
+        // Don't save: as it was, and the other one is on to try.
+        changeThenUse("tandem/play")
+        Confirm.request!!.altAction(); Confirm.request = null
+        assertEquals("tandem/play", InGameStudio.worn.id); assertEquals(race, InGameStudio.listed().first { it.id == "myrace" }); assertEquals(was, files())
+        // Save: written, and then the other one.
+        changeThenUse("tandem/play")
+        Confirm.request!!.action(); Confirm.request = null
+        assertEquals("tandem/play", InGameStudio.worn.id); assertEquals("Race day", BottomStore.all().first { it.id == "myrace" }.name)
+        InGameStudio.open = false
+    }
+
+    @Test fun tryingOneSetupAfterAnotherAsksNothing() {
+        use("myrace")
+        InGameStudio.start(); Confirm.request = null
+        for (id in BuiltIn.setups.map { it.id } + "myrace" + "tandem/play") {
+            InGameStudio.use(InGameStudio.listed().first { it.id == id })
+            assertNull(id, Confirm.request); assertEquals(id, InGameStudio.worn.id)
+        }
+        InGameStudio.wear(race); InGameStudio.wear(changedRace)
+        InGameStudio.use(changedRace) // the one in use itself
+        assertNull(Confirm.request); assertEquals(changedRace, InGameStudio.worn)
+        InGameStudio.open = false
     }
 }

@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
 import android.content.Context
 import android.util.Log
 import android.view.KeyEvent
@@ -29,16 +31,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
@@ -92,23 +93,23 @@ import kotlinx.coroutines.withContext
  */
 
 /**
- * The four places as one: Play next, the Journal, Trophies and Stats. They are pages over the home with their own
+ * The three places as one: Play next, the Journal and Achievements. They are pages over the home with their own
  * state, so what puts every page away (Home, a game starting, another screen opening) asks here.
  */
 object Places {
-    val open: Boolean get() = PlayNextUi.open || JournalUi.open || TrophiesUi.open || StatsUi.open
+    val open: Boolean get() = PlayNextUi.open || JournalUi.open || AchievementsUi.open || PlayPageUi.open
 
     fun closeAll() {
-        TrophyMore.close()
-        StatsUi.close(); JournalUi.close(); TrophiesUi.close(); PlayNextUi.close()
+        JournalUi.close(); AchievementsUi.close(); PlayNextUi.close(); PlayPageUi.close()
+        AchievementAccounts.close()
     }
 
     /** Another screen opens. A place that went there itself waits under it; one that did not is put away. */
     fun routeChanges() {
-        if (StatsUi.open && !StatsUi.away) StatsUi.close()
         if (JournalUi.open && !JournalUi.away) JournalUi.close()
-        if (TrophiesUi.open && !TrophiesUi.away) TrophiesUi.close()
+        if (AchievementsUi.open && !AchievementsUi.away) AchievementsUi.close()
         if (PlayNextUi.open && !PlayNextUi.away) PlayNextUi.close()
+        if (PlayPageUi.open && !PlayPageUi.away) PlayPageUi.close()
     }
 }
 
@@ -117,10 +118,10 @@ object Places {
  * drawn at every frame of a place's own motion it took as long as the place itself.
  */
 internal object PlaceCover {
-    private val whole = androidx.compose.runtime.mutableStateListOf(0, 0)
-    private val quiet = androidx.compose.runtime.mutableIntStateOf(0)
+    private val whole = Array(2) { io.github.zahakj.tandem.data.mutableIntStateOf(0) }
+    private val quiet = io.github.zahakj.tandem.data.mutableIntStateOf(0)
 
-    fun covers(slot: ScreenSlot): Boolean = whole[slot.ordinal] > 0
+    fun covers(slot: ScreenSlot): Boolean = whole[slot.ordinal].intValue > 0
 
     /** Every screen in use is under a place in which nothing moves by itself: the clock of such motion can rest ([Ambient]). */
     val still: Boolean get() = quiet.intValue > 0 && quiet.intValue >= if (ScreenRoles.alone) 1 else 2
@@ -140,16 +141,16 @@ internal object PlaceCover {
                 lingers = false
             }
         }
-        if (on || lingers && turns) DisposableEffect(slot) { whole[slot.ordinal]++; onDispose { whole[slot.ordinal]-- } }
+        if (on || lingers && turns) DisposableEffect(slot) { whole[slot.ordinal].intValue++; onDispose { whole[slot.ordinal].intValue-- } }
         if ((on || rests) && still) DisposableEffect(Unit) { quiet.intValue++; onDispose { quiet.intValue-- } }
     }
 }
 
-/** What stands behind the places on this screen: not drawn while one fills it. It stays composed, so it is there at once. */
+/** What stands behind the places on this screen: neither drawn nor read aloud while one fills it (what is see-through all the way isn't). It stays composed, so it is there at once. */
 @Composable
 internal fun Modifier.underPlaces(): Modifier {
     val slot = LocalScreenSlot.current
-    return drawWithContent { if (!PlaceCover.covers(slot)) drawContent() }
+    return graphicsLayer { alpha = if (PlaceCover.covers(slot)) 0f else 1f }
 }
 
 /**
@@ -165,10 +166,10 @@ private const val PLACE_TRACE = 0.12f
 private const val PLACE_DIM = 0.78f
 
 /** The places on show or still leaving, on each screen: one coming over another hides it altogether. */
-private val placesHeld = androidx.compose.runtime.mutableStateListOf<Pair<ScreenSlot, Any>>()
+private val placesHeld = io.github.zahakj.tandem.data.mutableStateListOf<Pair<ScreenSlot, Any>>()
 
 @Composable
-fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, still: Boolean = false, content: @Composable () -> Unit) {
+fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, still: Boolean = false, /** Start opens over it: it blurs behind the panel, as the home does. */ start: Boolean = false, content: @Composable () -> Unit) {
     // How far along the change is, 0 to 1, and which way it goes; [cover] and [page] are read from it while drawing.
     val along = remember { Animatable(1f) }
     var coming by remember { mutableStateOf(showing) }
@@ -218,7 +219,7 @@ fun PlaceTurn(showing: Boolean, modifier: Modifier = Modifier, still: Boolean = 
         made = true
     }
     val night = Palette.NightDeep
-    Box(modifier.drawBehind { drawRect(night, alpha = if (handing && !coming) (if (along.value * whole < out + 10f) 1f else 0f) else cover(along.value, coming) * (if (over) 1f else PLACE_DIM + (1f - PLACE_DIM) * (page(along.value, coming) * 2f).coerceAtMost(1f))) }) {
+    Box(modifier.menuBackdrop(enabled = start, start = true).drawBehind { drawRect(night, alpha = if (handing && !coming) (if (along.value * whole < out + 10f) 1f else 0f) else cover(along.value, coming) * (if (over) 1f else PLACE_DIM + (1f - PLACE_DIM) * (page(along.value, coming) * 2f).coerceAtMost(1f))) }) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = page(along.value, coming) }) {
             if (made) OnePlace(content)
             // Until then a finger reaches nothing of what is behind.
@@ -239,7 +240,7 @@ object PlayNextUi {
     var away by mutableStateOf(false)
         private set
     /** Not while another of the places stands over it. */
-    val showing: Boolean get() = open && !away && !TrophiesUi.open && !JournalUi.open
+    val showing: Boolean get() = open && !away && !AchievementsUi.open && !JournalUi.open
 
     /** The ideas; null until they were first made. */
     var picks by mutableStateOf<PlayNextPicks.Picks?>(null)
@@ -278,7 +279,7 @@ object PlayNextUi {
     val reasons: Boolean get() = look.value(plan, ToolPlans.REASONS) == ToolChoice.ON
 
     /** Your list as it may be shown. */
-    val list: List<Row> by androidx.compose.runtime.derivedStateOf { UpNext.shown().map { (e, g) -> Row(e, e.key?.let { board.listed[it] }, g) } }
+    val list: List<Row> by io.github.zahakj.tandem.data.derivedStateOf { UpNext.shown().map { (e, g) -> Row(e, e.key?.let { board.listed[it] }, g) } }
 
     /** The ideas that show in what leads the page: none of them is under Ideas as well. */
     private fun leading(): Set<String> = when (layout) {
@@ -287,7 +288,7 @@ object PlayNextUi {
         else -> emptySet()
     }
 
-    val ideas: List<Row> by androidx.compose.runtime.derivedStateOf {
+    val ideas: List<Row> by io.github.zahakj.tandem.data.derivedStateOf {
         val lead = leading()
         val p = picks
         if (p == null) emptyList() else board.ideas(if (layout == ToolPlans.LIST) PlaySpan.Any else span).filter { it.key !in lead }.take(IDEAS).mapNotNull { i -> p.game(i)?.let { Row(null, i, it) } }
@@ -310,7 +311,8 @@ object PlayNextUi {
         else -> shown(if (layout == ToolPlans.WINDOWS) spans[at.coerceIn(spans.indices)] else span)?.let { Row(null, it, game(it)) }
     }
 
-    internal var ctx: Context? = null
+    internal val hosts = PageHosts()
+    private val ctx: Context? get() = hosts.ctx
     private var origin: Route? = null
 
     // ------------------------------------------------------------------------------------------- how fast
@@ -627,12 +629,11 @@ object PlayNextUi {
 
     // ------------------------------------------------------------------------------------------- keys
 
-    /** The places after this one: the Journal, Trophies, Stats. B there goes back to where the places were opened from. */
+    /** The places after this one: the Journal and Achievements. B there goes back to where the places were opened from. */
     fun goPlace(i: Int) {
         when (i) {
             1 -> { close(); JournalUi.show() }
-            2 -> { close(); TrophiesUi.show() }
-            3 -> { close(); StatsUi.show() }
+            2 -> { close(); AchievementsUi.show() }
         }
     }
 
@@ -716,7 +717,7 @@ object PlayNextUi {
             Button.X -> x()
             Button.Select -> surprise()
             Button.R1 -> goPlace(1)
-            Button.L1 -> goPlace(3)
+            Button.L1 -> goPlace(2)
             Button.Y -> openMenu()
             // Tandem's own panel, as everywhere; Change layout is its first row here.
             Button.Start -> return false
@@ -816,31 +817,30 @@ object PlayText {
 @Composable
 fun PlayNextHost() {
     val ctx = LocalContext.current
-    DisposableEffect(ctx) {
-        PlayNextUi.ctx = ctx
-        onDispose { if (PlayNextUi.ctx === ctx) PlayNextUi.ctx = null }
-    }
+    PlayNextUi.hosts.Here()
     var room by remember { mutableStateOf(IntSize.Zero) }
     val strict = LocalScreenSlot.current == ScreenSlot.Bottom
     Box(Modifier.fillMaxSize().onSizeChanged { room = it })
     val libs = Libraries.all
-    val meta = Store.meta
     val view = Privacy.view
     val kept = PlayNextStore.state
     val no = WeekStore.state.notForMe
     val look = PlayNextUi.look
-    LaunchedEffect(libs, meta, view, kept, no, look, room, strict) {
+    LaunchedEffect(libs, view, kept, no, look, room, strict) {
         if (room == IntSize.Zero) return@LaunchedEffect
-        // Something the ideas are made of changed while they show: they are made again under the highlight.
-        if (PlayNextUi.showing) PlayNextUi.refresh()
-        withContext(Dispatchers.Default) {
-            runCatching { PlayNextPicks.warm() }
-            val made = runCatching { PlayNextPicks.board(look) }.getOrNull() ?: return@withContext
-            warmArt(ctx, made.board.spans.mapNotNull { made.game(made.board.lead(it)) }, room, strict)
+        snapshotFlow { Store.meta }.collectLatest {
+            // Something the ideas are made of changed while they show: they are made again under the highlight.
+            if (PlayNextUi.showing) PlayNextUi.refresh()
+            withContext(Dispatchers.Default) {
+                runCatching { PlayNextPicks.warm() }
+                val made = runCatching { PlayNextPicks.board(look) }.getOrNull() ?: return@withContext
+                warmArt(ctx, made.board.spans.mapNotNull { made.game(made.board.lead(it)) }, room, strict)
+            }
         }
     }
     val showing = PlayNextUi.showing
-    BackHandler(showing && !Nav.overlayOpen) { PlayNextUi.back() }
+    // Made as the page comes up: a home drawn anew since the start would else have B before it.
+    if (showing) BackHandler(!Nav.overlayOpen) { PlayNextUi.back() }
     InterceptButtons(showing, front = true) { b: Button -> PlayNextUi.onButton(b) }
     val route = Nav.route
     LaunchedEffect(route) { PlayNextUi.routeIs(route) }
@@ -849,7 +849,7 @@ fun PlayNextHost() {
     LaunchedEffect(near.map { it.key }, room) {
         if (near.isNotEmpty() && room != IntSize.Zero) withContext(Dispatchers.Default) { warmArt(ctx, near, room, strict) }
     }
-    PlaceTurn(showing, Modifier.fillMaxSize()) {
+    PlaceTurn(showing, Modifier.fillMaxSize(), start = true) {
         ToolStage(ToolChange.inTool) { PlayNextPage() }
     }
 }

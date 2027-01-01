@@ -104,6 +104,9 @@ object TestGuard {
     @JvmStatic fun createNewFile(f: File): Boolean = !there(f) && mayWrite(f) && f.createNewFile()
     @JvmStatic fun renameTo(f: File, to: File): Boolean = mayRemove(f, "move") && mayWrite(to) && f.renameTo(to)
 
+    /** A second name for a file: writing to one changes the other, so both must be ours to write. */
+    @JvmStatic fun link(from: String, to: String) { write(File(from)); write(File(to)); android.system.Os.link(from, to) }
+
     /** As Kotlin's, asked again for each file in it: a link inside may lead out. */
     @JvmStatic fun deleteRecursively(f: File): Boolean =
         mayRemove(f, "delete") && f.walkBottomUp().fold(true) { ok, x -> (delete(x) || !x.exists()) && ok }

@@ -22,7 +22,7 @@ reviewing any `values-pt-rBR/strings_*.xml`. When a choice changes, change it he
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Twitch, DroidDeck, GameNative, Peanuts Native, the emulators, the soundtrack
-and groove names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace, Passby), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home),
+and groove names (Cloud, Lamp, Shore, Plaza, Terrace, Passby), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home),
 Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV). System names come from `platforms.json`.
 
 ## Android's own words (match the device)
@@ -102,14 +102,12 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Monitor | Monitor | |
 | Widget | Widget | |
 | Dock | Dock | |
-| Trophies | Troféus | |
-| Achievements | Conquistas | |
+| Achievements | Conquistas | One word everywhere; never "trophy" |
 | Sessions | Sessões | |
 | Scrape (the verb) | Buscar arte e detalhes | « Buscar arte » for Find art |
 | Artwork & details | Arte e detalhes | |
 | Box art | Capa | |
 | Hero | Arte principal | the wide key art; Banner stays Banner |
-| Closer / Finisher (trophies) | Zerador / Finalizador | two different trophies: never the same word |
 | Logo / Fanart / Title screen | Logo / Fanart / Tela de título | |
 | Physical box | Caixa física | |
 | Get a key | Obter chave | |

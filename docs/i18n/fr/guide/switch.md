@@ -55,7 +55,7 @@ Certains jeux Switch ont droit à leur propre second écran, en bas.
 
 Avec Eden Duo, un jeu s’ouvre normalement sur l’écran du haut, avec Tandem en dessous. Quand Eden Duo a un compagnon pour cette version précise du jeu, un bouton **Écran du jeu** sur l’écran du bas y affiche le second écran du jeu lui-même (une carte, un inventaire). **Hide**, en haut à droite, rend l’écran à Tandem.
 
-Tandem se donne l’autorisation de piloter Eden Duo via Shizuku la première fois. Voir [Pendant que tu joues](ayn-thor.md#while-you-play).
+Tandem se donne l’autorisation de piloter Eden Duo via l’accès à l’appareil la première fois. Voir [Pendant que tu joues](ayn-thor.md#while-you-play).
 
 ## Peanuts Native
 

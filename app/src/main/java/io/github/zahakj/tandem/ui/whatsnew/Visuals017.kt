@@ -3,10 +3,10 @@ package io.github.zahakj.tandem.ui.whatsnew
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -68,7 +68,6 @@ import io.github.zahakj.tandem.bottom.BuiltIn
 import io.github.zahakj.tandem.bottom.Moves
 import io.github.zahakj.tandem.data.PlayKind
 import io.github.zahakj.tandem.data.PlaySpan
-import io.github.zahakj.tandem.data.TrophyTier
 import io.github.zahakj.tandem.ui.FitText
 import io.github.zahakj.tandem.ui.Glyph
 import io.github.zahakj.tandem.ui.GlyphChip
@@ -81,20 +80,15 @@ import io.github.zahakj.tandem.ui.Land
 import io.github.zahakj.tandem.ui.LocalSaverSample
 import io.github.zahakj.tandem.ui.MoveHost
 import io.github.zahakj.tandem.ui.Palette
-import io.github.zahakj.tandem.ui.SampleMedals
 import io.github.zahakj.tandem.ui.Saver
 import io.github.zahakj.tandem.ui.SaverGame
 import io.github.zahakj.tandem.ui.SaverRun
 import io.github.zahakj.tandem.ui.SaverStage
 import io.github.zahakj.tandem.ui.SetupDrawing
-import io.github.zahakj.tandem.ui.ShelfLight
 import io.github.zahakj.tandem.ui.SpanRing
 import io.github.zahakj.tandem.ui.StandIn
 import io.github.zahakj.tandem.ui.StatsSky
-import io.github.zahakj.tandem.ui.board
 import io.github.zahakj.tandem.ui.isRtl
-import io.github.zahakj.tandem.ui.medalLook
-import io.github.zahakj.tandem.ui.sampleMedal
 import io.github.zahakj.tandem.ui.setup.CoversPicture
 import io.github.zahakj.tandem.ui.setup.FolderPicture
 import io.github.zahakj.tandem.ui.setup.HomePicture
@@ -276,8 +270,17 @@ internal fun MakersVisual() {
                     )
                 }
                 Spacer(Modifier.height(9.dp))
-                Turning(state, Modifier.fillMaxWidth().height(24.dp)) { s ->
-                    Word(Tx.s(when (s) { 0 -> R.string.getemu_st_waiting; 1 -> R.string.getemu_st_asking; else -> R.string.getemu_st_done }), if (s == 2) Palette.Mint else tint, s > 0, Modifier.fillMaxWidth())
+                // One label that stays where it is: its color and its words turn over inside it, its round ends never leave.
+                val fill by animateColorAsState(when (state) { 0 -> tint.copy(alpha = 0.16f); 1 -> tint; else -> Palette.Mint }, tween(240), label = "label")
+                Box(Modifier.fillMaxWidth().height(24.dp).clip(CircleShape).background(fill).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+                    Crossfade(state, animationSpec = tween(240), label = "words") { s ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            FitText(
+                                Tx.s(when (s) { 0 -> R.string.getemu_st_waiting; 1 -> R.string.getemu_st_asking; else -> R.string.getemu_st_done }),
+                                MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = if (s > 0) Palette.OnAccent else Palette.Text, minScale = 0.6f,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -313,7 +316,7 @@ private fun MakerPage(i: Int, tint: Color) {
 
 // --- 4. The four tools ------------------------------------------------------------------------------------------
 
-/** Trophies' shelves, a month of the Journal, Stats' hills and Play next's windows, one large at a time. */
+/** Achievements' lines, a month of the Journal, Stats' hills and Play next's windows, one large at a time. */
 @Composable
 internal fun ToolsVisual() {
     val t = rememberLoop(16_000, still = 0.17f)
@@ -346,25 +349,20 @@ internal fun ToolsVisual() {
 
 @Composable
 private fun Shelves(q: State<Float>) {
-    val look = medalLook
-    val gold = ShelfLight.gold
+    val gold = Palette.Butter
     val deep = Palette.NightDeep
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(deep, gold, 0.22f), deep)))) {
-        // The one just won comes down to its shelf, large, and the light goes up behind it.
-        Canvas(Modifier.fillMaxWidth().height(106.dp).padding(horizontal = 14.dp).board(gold, 8.dp, true)) {
-            val p = seg(q.value, 0.06f, 0.2f)
-            val glow = smooth(q.value, 0.14f, 0.34f)
-            val foot = size.height - 8.dp.toPx()
-            for ((k, medal) in listOf(TrophyTier.Silver to "marathon", TrophyTier.Bronze to "week", TrophyTier.Bronze to "travelled", TrophyTier.Silver to "regular").withIndex()) {
-                val s = (if (k == 1 || k == 2) 58.dp else 48.dp).toPx()
-                val x = center.x + (if (k < 2) k - 2.25f else k - 0.75f) * 61.dp.toPx()
-                sampleMedal(medal.first, medal.second, look, Offset(x - s / 2, foot - s), s)
+    val far = listOf(0.82f, 0.55f, 0.34f)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(deep, gold, 0.22f), deep))).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // A few games and how far each is, the lines filling one after the other.
+        for ((i, part) in far.withIndex()) Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            GlyphChip(Glyph.Trophy, if (i == 0) gold else Palette.Muted, size = 40.dp, round = true)
+            Canvas(Modifier.weight(1f).height(8.dp)) {
+                val r = CornerRadius(size.height / 2)
+                drawRoundRect(Palette.Text.copy(alpha = 0.14f), cornerRadius = r)
+                val w = size.width * part * smooth(q.value, 0.05f + i * 0.05f, 0.24f + i * 0.05f)
+                if (w > size.height) drawRoundRect(gold, size = Size(w, size.height), cornerRadius = r)
             }
-            drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.5f * glow), Color.Transparent), Offset(center.x, foot - 40.dp.toPx()), 96.dp.toPx()), 96.dp.toPx(), Offset(center.x, foot - 40.dp.toPx()))
-            val s = 80.dp.toPx() * (0.8f + 0.2f * p)
-            if (p > 0.02f) sampleMedal(TrophyTier.Gold, "master", look, Offset(center.x - s / 2, foot - s - 46.dp.toPx() * (1 - p)), s)
         }
-        SampleMedals(7, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).padding(horizontal = 24.dp).fillMaxWidth().height(62.dp).board(gold, 7.dp, false).padding(bottom = 9.dp))
     }
 }
 

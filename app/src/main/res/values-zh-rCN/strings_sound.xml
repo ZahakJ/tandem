@@ -25,6 +25,8 @@
     <string name="sound_music_folder_add">放进 tandem/music</string>
     <string name="sound_shuffle">随机播放我的音乐</string>
     <string name="sound_shuffle_help">以随机顺序播放你的歌曲。</string>
+    <string name="sound_places">每个地方一首音乐</string>
+    <string name="sound_places_help">设置、商店等地方各有自己的音乐。</string>
     <string name="sound_music_volume">音乐音量</string>
     <string name="sound_music_volume_help">调整音乐的音量。</string>
     <string name="sound_next">下一首</string>
@@ -62,9 +64,8 @@
     <string name="sound_mood_lamp">深夜的电钢琴</string>
     <string name="sound_mood_shore">夜晚海边，玻璃般的音符</string>
     <string name="sound_mood_plaza">阳光下的马林巴</string>
-    <string name="sound_mood_lagoon">黄昏的卡林巴</string>
     <string name="sound_mood_terrace">清晨的指弹吉他</string>
-    <string name="sound_mood_passby">好消息来啦，一小段欢快的旋律</string>
+    <string name="sound_mood_passby">好消息来啦，几个柔和的音符</string>
     <string name="sound_game_previews">游戏试听片段</string>
     <string name="sound_game_previews_help">选择多久后播放游戏片段。</string>
     <string name="sound_game_previews_needs">片段来自 iiDB。请在“%1$s”中开启。</string>

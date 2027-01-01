@@ -21,7 +21,10 @@ Private mode stops all of them.
 
 **What it stores, all locally:**
 
-- **About your games:** titles, descriptions, genres and other details, favorites, hidden games, your chosen emulator per game, artwork paths, and play history (play count, play time, sessions, last played). In Tandem's private storage.
+- **About your games:** titles, descriptions, genres and other details, favorites, hidden games, your chosen emulator per game, artwork paths, play history (play count, play time, sessions, last played), your own statuses, ratings and how far you are, in your own words if you like, and the last thing RetroAchievements said about where you were. In Tandem's private storage.
+- **Your music:** the folders you added, your favorites, the last song, and the album and sound levels chosen for each game (`music.json`, also in Tandem's own backups), a list of your songs, and small covers.
+- **The last 40 apps** you opened from Tandem, and when, in its private storage (`apps-opened.json`, in no backup).
+- **Your Play next list,** the games you archived (with where their files were), and how your home is set up.
 - **Your settings,** journal notes, and the keys for the services you set up, next to it.
 - **Downloaded artwork** in `ROMs/downloaded_media/`, where it stays yours (and other frontends can use it).
 

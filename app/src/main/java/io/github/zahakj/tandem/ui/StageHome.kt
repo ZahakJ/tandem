@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,7 +146,7 @@ object StageMode {
 
 /** One cover on a page: a game, an app (or one of Tandem's), or the "See all" card at the end of a system's row. */
 private class StageEntry(val key: String, val title: String, val game: Game? = null, val item: GridItem? = null, val all: Route? = null) {
-    val pkg: String? get() = item?.pkg?.takeIf { item.kind == TileKind.App }
+    val pkg: String? get() = item?.builtIn?.key ?: item?.pkg?.takeIf { item.kind == TileKind.App }
     val selected: Selected? get() = game?.let { Selected.GameItem(it) } ?: pkg?.let { Selected.App(it) } ?: item?.selected
 }
 
@@ -188,7 +189,7 @@ private fun buildPages(catalog: GridCatalog, pinned: List<String>, holds: String
         if (key.startsWith("col:") && key != week) collectionPage(key)
     }
     if (holds == "all") {
-        val appKeys = catalog.defaults.filter { !it.startsWith("s:") && !it.startsWith("col:") && it != "genres" } + "allapps" + pinned.map { "app:$it" }
+        val appKeys = catalog.own + "allapps" + pinned.map { "app:$it" }
         val seen = HashSet<Any>()
         val apps = appKeys.mapNotNull { k ->
             val item = catalog.item(k) ?: return@mapNotNull null
@@ -206,7 +207,8 @@ private fun buildPages(catalog: GridCatalog, pinned: List<String>, holds: String
 
 /** The stage's live state: the page, the highlighted cover and its glide, what the words and backdrop show. */
 private class StageState(page: Int, index: Int, private val scope: CoroutineScope) {
-    var pages: List<StagePage> = emptyList()
+    /** Heard by the strip and the row: they redraw when the pages are made again, whatever else stays the same. */
+    var pages by mutableStateOf<List<StagePage>>(emptyList(), referentialEqualityPolicy())
     var page by mutableIntStateOf(page)
     var index by mutableIntStateOf(index)
     val offset = Animatable(index.toFloat())
@@ -219,6 +221,8 @@ private class StageState(page: Int, index: Int, private val scope: CoroutineScop
     var turn = 1
     /** Bumped on every flip: the other screen shows the group's card for a moment. */
     var flips by mutableIntStateOf(0)
+    /** A on the highlighted cover, which gives way to it. */
+    val press = TilePress()
 
     val current: StagePage? get() = pages.getOrNull(page)
     val entries: List<StageEntry> get() = current?.entries.orEmpty()
@@ -295,10 +299,10 @@ fun StageHome(libs: List<PlatformLibrary>) {
     val packages = io.github.zahakj.tandem.Emulators.changes
     val pinned = remember(HomeStore.settings.dock, packages) { Dock.pinned(ctx) }
     val running = RunningGames.list
-    val pages = remember(catalog, pinned, look.stageGroups, running, Store.meta, Privacy.view, Lang.revision.intValue) {
+    val pages = rememberMade(catalog, pinned, look.stageGroups, running, Privacy.view, Lang.revision.intValue) {
         buildPages(catalog, pinned, look.stageGroups, running.mapNotNull { it.game })
     }
-    val noGames = Collections.visibleGames().isEmpty()
+    val noGames = fromLibrary { Collections.visibleGames().isEmpty() }
 
     val scope = rememberCoroutineScope()
     val st = remember {
@@ -401,6 +405,8 @@ fun StageHome(libs: List<PlatformLibrary>) {
             val rtl = isRtl
             BoxWithConstraints(
                 Modifier.fillMaxWidth().weight(1f)
+                    // With no dock under it the page ends on the screen's edge: its buttons keep clear of it.
+                    .padding(bottom = if (HomeStore.settings.showDock || ScreenRoles.alone) 0.dp else 10.dp)
                     .focusRequester(stageReq)
                     .takesFocus(route, StageMode.STAGE, target == StageMode.STAGE)
                     .stageKeys(st, ctx)
@@ -425,8 +431,9 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val footH = if (ScreenRoles.alone && h - rowH - stripH - 40.dp < StageLeast * textRoom) 8.dp else 30.dp
                 val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
                 val sign = startSign
+                // As tall as the art, which reaches past the page: moving, what is outside these bounds is cut off.
                 AnimatedContent(
-                    st.page, Modifier.fillMaxSize(), label = "stage-page",
+                    st.page, Modifier.fillMaxSize().artRoom(), label = "stage-page",
                     transitionSpec = {
                         val dir = st.turn * sign.toInt()
                         if (still) fadeIn(tween(120)) togetherWith fadeOut(tween(90))
@@ -434,7 +441,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
                             (slideOutHorizontally(tween(280, easing = Motion.EmphasizedDecelerate)) { -it * dir } + fadeOut(tween(220)))
                     },
                 ) { p ->
-                    StagePageView(st, p, look.stageBackdrop, w, h, stripH, footH, rowH, coverW, coverH)
+                    Box(Modifier.padding(top = TopBarHeight, bottom = DockRoom)) { StagePageView(st, p, look.stageBackdrop, w, h, stripH, footH, rowH, coverW, coverH) }
                 }
                 // The group strip: where L1 / R1 go, lit while Up has the highlight on it.
                 val groups = remember(pages) { pages.map { StripGroup(it.key, it.label, it.color) } }
@@ -467,9 +474,10 @@ private fun StagePageView(
 ) {
     val page = st.pages.getOrNull(p) ?: return
     val live = p == st.page
-    // A page sliding out keeps showing what it showed.
-    val frozen = remember(p) { st.index }
-    val at = if (live) st.index else frozen
+    // A page sliding out keeps showing what it showed last.
+    val last = remember(p) { intArrayOf(st.index) }
+    if (live) last[0] = st.index
+    val at = last[0]
     val shown = (if (live) page.entries.firstOrNull { it.key == st.spot } else null) ?: page.entries.getOrNull(at)
     Box(Modifier.fillMaxSize()) {
         StudioStill { StageBackdrop(shown?.game, backdrop) }
@@ -479,7 +487,7 @@ private fun StagePageView(
             contentAlignment = Alignment.BottomStart,
         ) { StageWords(shown, page, wide = w > 600.dp) }
         StageRow(st, page, live, at, Modifier.offset(y = rowTop).fillMaxWidth().height(rowH), w, coverW, coverH)
-        if (footH >= 30.dp) StageFooter(page, page.entries.getOrNull(at), Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
+        if (footH >= 30.dp) StageFooter(page, page.entries.getOrNull(at), onDock = !st.focused && HomeHints.onDock, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
     }
 }
 
@@ -489,6 +497,13 @@ private val StageLeast = 84.dp
 /** About the dock's height under the stage: the backdrop reaches behind it. */
 private val DockRoom = 96.dp
 
+/** The page's own place, drawn up under the top bar (which lies over the screen) and down behind the dock. */
+private fun Modifier.artRoom(): Modifier = layout { m, c ->
+    val extra = TopBarHeight.roundToPx()
+    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra + DockRoom.roundToPx()))
+    layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
+}
+
 /** The highlighted game's key art (or its cover blurred, or nothing but the theme), fading into the theme below and at the start. */
 @Composable
 private fun StageBackdrop(game: Game?, mode: String) {
@@ -496,12 +511,7 @@ private fun StageBackdrop(game: Game?, mode: String) {
     val rtl = isRtl
     // The art reaches up under the top bar (which lies over the screen) and down behind the dock, fading out at the
     // screen's foot, so it never stops on a hard edge against the wallpaper.
-    val under = Modifier.fillMaxSize().layout { m, c ->
-        val extra = TopBarHeight.roundToPx()
-        val below = DockRoom.roundToPx()
-        val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra + below))
-        layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
-    }
+    val under = Modifier.fillMaxSize().artRoom()
     // The masks sit outside the crossfade, on one layer kept for the whole page: inside it, every game shown made a
     // new screen-sized offscreen layer on the GPU (and freed the last one), which was what made browsing stutter.
     if (mode == "blur") {
@@ -509,14 +519,14 @@ private fun StageBackdrop(game: Game?, mode: String) {
             KeyedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
                 // A picture chosen for this screen is blurred in the cover's place.
                 val slot = LocalScreenSlot.current
-                val cover = remember(g?.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.run { pinned(it, slot == ScreenSlot.Bottom) ?: box(it) } } }
+                val cover = remember(g?.key, slot, g?.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.run { pinned(it, slot == ScreenSlot.Bottom) ?: box(it) } } }
                 if (cover != null) AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
             }
         }
         return
     }
     val slot = LocalScreenSlot.current
-    val art = remember(game?.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, slot == ScreenSlot.Bottom) ?: it.ownBox(g) } } }
+    val art = remember(game?.key, slot, game?.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, slot == ScreenSlot.Bottom) ?: it.ownBox(g) } } }
     // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
     // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
     // night, with no layer, and it only comes and goes with art, not with each game.
@@ -576,7 +586,8 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                                 facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.overArt(),
                                 color = if (Themes.live.dark) lerp(page.color, Color.White, 0.55f) else ink.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
-                            if ((storyLines > 0 || brief) && story != null) {
+                            val lines = (storyLines > 0 || brief) && story != null
+                            if (lines && story != null) {
                                 ClippedStory(story, MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), ink.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = if (brief) 1 else storyLines)
                             }
                             val runs = RunningGames.list.any { it.game?.key == g.key }
@@ -586,11 +597,12 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                                 m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                                 m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                             )
-                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.overArt(), color = ink.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // After the lines over it, as they come: there from the start, they slid in over it.
+                            if (play.isNotEmpty()) Text(play.joinParts(), Modifier.riseIn(g.key, if (lines) 3 else 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = ink.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         entry?.all != null -> {
                             Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).overArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.overArt(), color = if (Themes.live.dark) page.color else Contrast.readable(page.color, Palette.Night.copy(alpha = 1f), Palette.Text), maxLines = 1)
+                            Text(if (page.games == 1) Tx.p(R.plurals.home_games_count, 1) else Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.overArt(), color = if (Themes.live.dark) page.color else Contrast.readable(page.color, Palette.Night.copy(alpha = 1f), Palette.Text), maxLines = 1)
                         }
                         entry != null -> {
                             Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).overArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -647,6 +659,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
         { if (StageLayout.scroll(glide(), slot) > 0.01f) 1f else 0f },
         { if (marginPx + (count - StageLayout.scroll(glide(), slot)) * pitchPx > with(density) { w.toPx() }) 1f else 0f },
     ) else Modifier
+    val sink = st.press.sink()
     Box(modifier.then(ends)) {
         for (i in window) {
             val e = page.entries[i]
@@ -655,7 +668,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                 val side by remember(i, live) { derivedStateOf { if (!live) 0 else (i - st.index).coerceIn(-1, 1) } }
                 val grow by animateFloatAsState(if (on) 1f else 1f / big, Motion.focus(), label = "stage-cover")
                 val push by animateFloatAsState(side * pushPx, Motion.focus(), label = "stage-push")
-                val ring by animateFloatAsState(if (on && st.focused && !st.onStrip) 1f else 0f, Motion.soft(), label = "stage-ring")
+                val ring by animateFloatAsState(if (on && st.focused && !st.onStrip) 1f else 0f, Motion.lift(), label = "stage-ring")
                 // A cover in the shape the player chose (CoverShape) stands in it, on the row's floor in the middle of its place.
                 val own = if (Grid.fixedShape) null else e.game?.let { CoverArts.chosen(ctx, it) }
                 val stand = own?.within(bigW, bigH) ?: DpSize(bigW, bigH)
@@ -667,7 +680,8 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                         .size(stand)
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.5f, 1f)
-                            scaleX = grow; scaleY = grow
+                            scaleX = if (on) grow * dip(sink.value) else grow; scaleY = scaleX
+                            if (on) RowEnd.lean(this.density).let { translationX = it.x; translationY = it.y }
                         }
                         .menuOrigin(on && st.focused, shape = RoundedCornerShape(14.dp))
                         .drawWithContent {
@@ -697,7 +711,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                         StageCover(e, page, bigW, own)
                         // The covers beside the highlight step back under a veil of the theme's night, never by turning
                         // see-through: the wallpaper never shows through a cover.
-                        val veil by animateFloatAsState(if (on || !st.focused) 0f else 0.22f, Motion.soft(), label = "stage-veil")
+                        val veil by animateFloatAsState(if (on || !st.focused) 0f else 0.22f, Motion.lift(), label = "stage-veil")
                         if (veil > 0.005f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Palette.Night.copy(alpha = 1f)))
                     }
                     if (e.game != null && e.game.key in running) {
@@ -713,7 +727,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
 private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp, own: CoverArts.Art?) {
     val g = e.game
     when {
-        g != null -> GameArt(g, only = own)
+        g != null -> GameArt(g, only = own, wraps = true)
         e.all != null -> Box(Modifier.fillMaxSize().background(lerp(page.color, Palette.Night, 0.45f)), contentAlignment = Alignment.Center) {
             val ink = inkOn(lerp(page.color, Palette.Night, 0.45f), Color.White, Themes.live)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -726,9 +740,9 @@ private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp, own: CoverArt
     }
 }
 
-/** The group's name and size on the left; what A and Y do on the right. */
+/** The group's name and size on the left; what A and Y do on the right, for the dock's tile while the highlight is there ([onDock]). */
 @Composable
-private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
+private fun StageFooter(page: StagePage, e: StageEntry?, onDock: Boolean, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(9.dp).clip(CircleShape).background(page.color))
         Spacer(Modifier.width(8.dp))
@@ -741,15 +755,20 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
             // Said by the lower screen they are three of its row; here they are one that gives way together.
             val here = hintsHere()
             if (here && e != null) HomeHints.SaysA()
-            HintPill(Modifier.awayWhileTrying()) { if (here) FitHints { StageHints(page, e) } else StageHints(page, e) }
+            HintPill(Modifier.awayWhileTrying()) { if (here) FitHints { StageHints(page, e, onDock) } else StageHints(page, e, onDock) }
         }
     }
 }
 
-/** What the buttons do for the highlighted cover. */
+/** What the buttons do for the highlighted cover. A turned page shows its group on the other screen first: that is not the dock. */
 @Composable
-private fun RowScope.StageHints(page: StagePage, e: StageEntry?) {
+private fun RowScope.StageHints(page: StagePage, e: StageEntry?, onDock: Boolean = false) {
     val g = e?.game
+    if (onDock && g != null) {
+        ButtonHint("A", Tx.s(R.string.screens_hint_open), Palette.Mint)
+        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+        return
+    }
     val running = runningOf(g)
     ButtonHint(
         "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play),
@@ -766,7 +785,7 @@ private fun RowScope.StageHints(page: StagePage, e: StageEntry?) {
  */
 @Composable
 private fun Modifier.stageKeys(st: StageState, ctx: android.content.Context): Modifier {
-    val press = remember { TilePress() }
+    val press = st.press
     return onFocusChanged {
         val was = st.focused
         st.focused = it.isFocused
@@ -779,7 +798,11 @@ private fun Modifier.stageKeys(st: StageState, ctx: android.content.Context): Mo
             Key.DirectionLeft, Key.DirectionRight -> {
                 if (down) {
                     if (st.onStrip) st.flip(e.sideStep())
-                    else st.step(e.sideStep() * SpotlightRail.holdStep(e.nativeKeyEvent.eventTime - e.nativeKeyEvent.downTime))
+                    else {
+                        val was = st.index
+                        st.step(e.sideStep() * SpotlightRail.holdStep(e.nativeKeyEvent.eventTime - e.nativeKeyEvent.downTime))
+                        if (st.index == was) RowEnd.hit(e.nativeKeyEvent.keyCode)
+                    }
                 }
                 true
             }

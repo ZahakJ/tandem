@@ -588,9 +588,16 @@
     <string name="look_bar_buttons_colourful">Colorful</string>
     <string name="look_bar_buttons_muted">Muted</string>
     <string name="look_bar_icons">Bar icons</string>
-    <string name="look_bar_icons_help">Icons you hide stay in Start.</string>
+    <string name="look_bar_icons_help">Pick an icon up and put it where you want it.</string>
     <!-- How many of the system bar's icons show: "5 of 7". -->
     <string name="look_bar_icons_count">%1$d of %2$d</string>
+
+    <!-- Where one of Tandem's own apps stands: the top bar, the home, the dock, or only in the Start menu. -->
+    <string name="look_place_title">Place</string>
+    <string name="look_place_home">Home</string>
+    <string name="look_place_start">Start</string>
+    <string name="look_place_help">It stays in Start wherever it stands.</string>
+    <string name="look_place_full">The top bar is full.</string>
     <string name="look_game_counts">Game counts</string>
     <string name="look_game_counts_help">Shows the number of games on folders.</string>
     <string name="look_game_counts_smart">Smart folders</string>

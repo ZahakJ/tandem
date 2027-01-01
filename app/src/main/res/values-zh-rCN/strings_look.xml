@@ -494,8 +494,13 @@
     <string name="look_bar_buttons_colourful">彩色</string>
     <string name="look_bar_buttons_muted">柔和</string>
     <string name="look_bar_icons">栏上的图标</string>
-    <string name="look_bar_icons_help">隐藏的图标仍可在 Start 中打开。</string>
+    <string name="look_bar_icons_help">拿起图标，放到想要的位置。</string>
     <string name="look_bar_icons_count">%1$d/%2$d</string>
+    <string name="look_place_title">位置</string>
+    <string name="look_place_home">主页</string>
+    <string name="look_place_start">Start</string>
+    <string name="look_place_help">放在哪里都能从 Start 打开。</string>
+    <string name="look_place_full">顶栏已满。</string>
     <string name="look_game_counts">游戏数量</string>
     <string name="look_game_counts_help">在文件夹上显示游戏数量。</string>
     <string name="look_game_counts_smart">智能文件夹</string>

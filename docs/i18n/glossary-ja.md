@@ -31,7 +31,7 @@ The words Tandem uses in Japanese, chosen once and used everywhere. Read this be
 
 Tandem, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB, SteamGridDB,
 ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game titles, song
-titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button
+titles and soundtrack names (Cloud, Lamp, Shore, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button
 letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home, D-pad is 十字ボタン), "USB", "Wi-Fi", "GPL-3.0", "PIN".
 System names come from `platforms.json` and stay as they are there.
 
@@ -198,11 +198,8 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Glossary (note kind) / Symbol / Meaning | 用語集 / 記号 / 意味 | |
 | Streak | 連続プレイ (🔥 %d日連続) | |
 | Orbit (new design) | glowing ring of glassy orbs = 光るリング / ガラス玉; Continue card = 「つづきから」カード | |
-| Trophy names | Transcreated: スタッフロール, 早起きは三文の徳, 積みゲーの山, 皆勤賞, あと1回だけ… | |
-| Trophy | トロフィー | PlayStation's word |
+| Achievement | 実績 | One word everywhere; never "trophy" |
 | Bronze / Silver / Gold / Platinum | ブロンズ / シルバー / ゴールド / プラチナ | PlayStation's words |
-| Achievement | 実績 | Xbox and Steam Japan |
-| Stats & trophies | 記録とトロフィー | |
 | Play stats | プレイ記録 | |
 | Play sessions / play history | プレイ履歴 | |
 | Session (the count) | プレイ回数 (counted 回) | |
@@ -248,7 +245,6 @@ exact words.
 | Start › New | Start › 新規作成 | `panels_start_new` |
 | Start › Edit grid | Start › グリッドを編集 | `panels_start_edit_grid` |
 | Start › Hidden | Start › 非表示 | `panels_start_hidden` |
-| Start › Stats & trophies | Start › 記録とトロフィー | `panels_start_stats` |
 | Y › Move to folder | Y › フォルダへ移動 | `grid_sel_move_to_folder` |
 | Y › Add to favorites | Y › お気に入りに追加 | `menus_game_favorite` |
 | Y › Status › Backlog / Finished | Y › ステータス › 積みゲー / クリア済み | library area |

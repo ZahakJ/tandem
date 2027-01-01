@@ -142,6 +142,10 @@ class MonitorHubShot {
     @Test fun homeHotArabic() = shoot("home-hot", "ar", hot(), HubSection.Home, Spot(0, 0), game())
     @Test fun homeIdle() = shoot("home-idle", "en", idle(), HubSection.Home, Spot(0, 0))
     @Test fun homeIdleArabic() = shoot("home-idle", "ar", idle(), HubSection.Home, Spot(0, 0))
+    /** On its charger: the bolt beside the number, on the card and in the last line. */
+    @Test fun homeCharging() = shoot("home-charging", "en", idle().copy(power = Power(2.1f, true)), HubSection.Home, Spot(0, 0))
+    @Test fun homeChargingArabic() = shoot("home-charging", "ar", idle().copy(power = Power(2.1f, true)), HubSection.Home, Spot(0, 0))
+    @Test fun homeChargingPlaying() = shoot("home-charging-playing", "en", playing().copy(power = Power(6.2f, true)), HubSection.Home, Spot(0, 0), game())
     /** A Peanuts+ game: it counts its own frames (26 of 30) while the display shows 52. */
     private fun peanuts(): Snapshot {
         val p = io.github.zahakj.tandem.monitor.PeanutsFrames(System.currentTimeMillis(), 26.4f, 52.8f, 30f, 3.2f, 0.08f, 22.5f, null)

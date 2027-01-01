@@ -10,10 +10,17 @@
             android:name="io.github.zahakj.tandem.ui.StageReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <!-- Asks the made-up game below, which runs in a process of its own as a real one does. -->
+        <receiver
+            android:name="io.github.zahakj.tandem.ui.GameReceiver"
+            android:process=":game"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
         <!-- A made-up game for the top screen, so the companion below can be measured while something plays. -->
         <activity
             android:name="io.github.zahakj.tandem.ui.MadeUpGame"
             android:exported="false"
+            android:process=":game"
             android:taskAffinity="io.github.zahakj.tandem.madeupgame"
             android:excludeFromRecents="true"
             android:theme="@style/Tandem.Companion" />

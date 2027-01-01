@@ -210,7 +210,9 @@ internal fun Modifier.closingPill(armed: Boolean): Modifier {
 @Composable
 fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close), spare: Boolean = false, lit: Boolean = true) {
     val row = "Y" in LocalHintsAway.current
-    if (LocalHintSink.current?.quiet == true || row && HomeHints.off || (row || spare) && RunningClose.onHome(r.pkg) || row && RunningClose.inCorner(r.pkg)) return
+    // The home's own goes as soon as its page is left: the details' row, still there, doesn't take it over then.
+    val elsewhere = PageAlong.kept(row && (HomeHints.off || RunningClose.onHome(r.pkg) || RunningClose.inCorner(r.pkg)))
+    if (LocalHintSink.current?.quiet == true || elsewhere || spare && RunningClose.onHome(r.pkg)) return
     if (!lit) return CloseHintPill(armed = false, label)
     DisposableEffect(r.pkg, row, spare) {
         RunningClose.showing(r.pkg, true, home = !row && !spare, corner = spare)

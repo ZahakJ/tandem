@@ -107,6 +107,7 @@ data class SharedLook(
     val dockIconShape: String? = null,
     // What shows at the top of the home and in the grid's corners.
     val barHidden: List<String>? = null,
+    val barIcons: List<String>? = null,
     val zoomHint: Boolean? = null,
     val cornerButtons: Boolean? = null,
     // The other screen's art.
@@ -116,6 +117,8 @@ data class SharedLook(
     val heroFolderLogoScale: Float? = null,
     val heroGradient: String? = null,
     val kenBurns: Boolean? = null,
+    /** The type, by one of [Ids.font], or [FontIds.THEME]. */
+    val font: String? = null,
     // Sound: one of Tandem's own packs and soundtracks (recorded sounds and music files stay on the handheld).
     val soundPack: String? = null,
     val soundtrack: String? = null,
@@ -181,6 +184,8 @@ data class SharedLook(
         dockCount = dockCount ?: look.dockCount,
         dockIconShape = dockIconShape ?: look.dockIconShape,
         barHidden = barHidden ?: look.barHidden,
+        // A look from before the bar had an order says only what is put away.
+        barIcons = barIcons ?: if (barHidden != null) null else look.barIcons,
         zoomHint = zoomHint ?: look.zoomHint,
         cornerButtons = cornerButtons ?: look.cornerButtons,
         heroSplit = heroSplit ?: look.heroSplit,
@@ -188,6 +193,7 @@ data class SharedLook(
         heroFolderLogoScale = heroFolderLogoScale ?: look.heroFolderLogoScale,
         heroGradient = heroGradient ?: look.heroGradient,
         kenBurns = kenBurns ?: look.kenBurns,
+        font = if (font != null) font.takeIf { it != FontIds.THEME } else look.font,
         // A pack of Tandem's own replaces recorded sounds, which are files on the sharer's handheld.
         soundPack = soundPack ?: look.soundPack,
         soundFiles = if (soundPack != null) "none" else look.soundFiles,
@@ -255,7 +261,8 @@ data class SharedLook(
         dockBackground = dockBackground,
         dockCount = dockCount.within(1, 16),
         dockIconShape = dockIconShape.oneOf("rounded", "circle", "square"),
-        barHidden = barHidden?.filter { it in Ids.bar }?.distinct(),
+        barHidden = barHidden?.filter { it in Ids.bar }?.distinct()?.let { OwnIds.hidden(it) },
+        barIcons = barIcons?.let(OwnIds::list)?.filter { it in OwnPlaces.ALL },
         zoomHint = zoomHint,
         cornerButtons = cornerButtons,
         bottomMode = bottomMode.oneOf("details", "art", "both", "clock"),
@@ -264,8 +271,9 @@ data class SharedLook(
         heroFolderLogoScale = heroFolderLogoScale.within(0f, 1f),
         heroGradient = heroGradient.oneOf("fade", "strong", "vignette", "none"),
         kenBurns = kenBurns,
+        font = font.oneOf(FontIds.THEME, *Ids.font),
         soundPack = soundPack.oneOf(*Ids.soundPack),
-        soundtrack = soundtrack.oneOf(*io.github.zahakj.tandem.audio.Tracks.ids.toTypedArray()),
+        soundtrack = io.github.zahakj.tandem.audio.Tracks.now(soundtrack).oneOf(*io.github.zahakj.tandem.audio.Tracks.ids.toTypedArray()),
     )
 
     companion object {
@@ -338,6 +346,7 @@ data class SharedLook(
             dockCount = look.dockCount,
             dockIconShape = look.dockIconShape,
             barHidden = look.barHidden,
+            barIcons = look.barIcons,
             zoomHint = look.zoomHint,
             cornerButtons = look.cornerButtons,
             bottomMode = settings.bottomMode,
@@ -346,6 +355,7 @@ data class SharedLook(
             heroFolderLogoScale = look.heroFolderLogoScale,
             heroGradient = look.heroGradient,
             kenBurns = look.kenBurns,
+            font = FontIds.known(look.font) ?: FontIds.THEME,
             soundPack = look.soundPack,
             soundtrack = look.soundtrack,
         ).sanitized()
@@ -370,6 +380,7 @@ object Ids {
         "marquee", "shell", "disc", "visor", "road", "shooter", "farm", "meadow", "torch", "rainbow", "plain",
     )
     val bar = arrayOf("shop", "plaza", "stats", "achievements", "journal", "gallery", "upnext", "settings")
+    val font = arrayOf("tandem", "bubble", "story", "racer", "pixel", "easy", "clean", "book", "terminal", "narrow", "hand")
     val soundPack = arrayOf("modern", "playful", "chip", "bubbly", "minimal", "studio", "glass", "air", "thock")
 }
 

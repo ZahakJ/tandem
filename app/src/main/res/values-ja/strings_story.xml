@@ -16,7 +16,6 @@
     <string name="story_hint_sort">整理</string>
     <string name="story_finished_year">今年クリア</string>
     <string name="story_completed_of">クリア%2$d本中%1$d本</string>
-    <string name="story_more_help">ほかの見かたと、画像の保存。</string>
     <string name="story_save">画像を保存</string>
     <string name="story_saved">ROMs/screenshotsに保存しました</string>
     <string name="story_save_failed">画像を保存できませんでした</string>
@@ -46,21 +45,14 @@
     <string name="story_daypart_night">深夜</string>
     <string name="story_empty">まだ遊んでいません</string>
     <string name="story_empty_more">遊んだ日ごとに山がひとつできます。</string>
-    <string name="story_empty_list">遊んだゲームが、時間の長い順にならびます。</string>
     <string name="story_play_something">ゲームを選ぶ</string>
     <string name="story_none_then">遊んでいません。</string>
     <string name="story_hint_days">日ごと</string>
-    <string name="story_hint_trophies">トロフィー</string>
-    <string name="story_hint_earlier">前へ</string>
-    <string name="story_hint_later">次へ</string>
     <plurals name="story_to_go">
         <item quantity="other">あと%1$d日</item>
     </plurals>
     <plurals name="story_days_count">
         <item quantity="other">%1$d日プレイ</item>
-    </plurals>
-    <plurals name="story_more_games">
-        <item quantity="other">ほか%1$d本</item>
     </plurals>
     <plurals name="story_systems">
         <item quantity="other">%1$d機種</item>

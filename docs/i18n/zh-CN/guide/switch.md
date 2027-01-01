@@ -55,7 +55,7 @@ Tandem 会自己为每款游戏挑选应用；你也可以按游戏单独指定�
 
 用 Eden Duo 时，游戏照常在上屏打开，Tandem 在下面。如果 Eden Duo 有对应这款游戏这个版本的伴侣画面，下屏上会出现**游戏画面**按钮，把游戏自己的第二块屏幕（地图、道具栏）放到那里。右上角的**隐藏**会把屏幕还给 Tandem。
 
-第一次用时，Tandem 会通过 Shizuku 给自己授予 Eden Duo 的控制权限。见[游戏时](ayn-thor.md#while-you-play)。
+第一次用时，Tandem 会通过设备权限给自己授予 Eden Duo 的控制权限。见[游戏时](ayn-thor.md#while-you-play)。
 
 ## Peanuts Native
 

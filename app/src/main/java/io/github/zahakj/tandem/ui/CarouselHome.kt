@@ -58,6 +58,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.launch
 
@@ -76,11 +77,14 @@ object CarouselMode {
 }
 
 /** One reel of games: what L1 / R1 spin between. */
-private class Reel(val key: String, val label: String, val color: Color, val games: List<Game>)
+private data class Reel(val key: String, val label: String, val color: Color, val games: List<Game>, val apps: List<BuiltInApp> = emptyList()) {
+    /** Its boxes' keys on the home. */
+    val keys: List<String> = games.map { "g:${it.key}" } + apps.map { it.key }
+}
 
-private fun reels(libs: List<PlatformLibrary>): List<Reel> {
+private fun reels(libs: List<PlatformLibrary>, apps: List<BuiltInApp>): List<Reel> {
     val all = Collections.visibleGames()
-    val recent = all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }.take(30)
+    val recent = all.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed }.take(30)
     return buildList {
         add(Reel("recent", Tx.s(R.string.home_world_recent), Palette.Mint, recent))
         add(Reel("all", Tx.s(R.string.home_world_all), Palette.Sky, all.sortedBy { it.title.lowercase() }))
@@ -89,7 +93,9 @@ private fun reels(libs: List<PlatformLibrary>): List<Reel> {
             add(Reel("s:${lib.platform.id}", lib.platform.shortName, Palette.forName(lib.platform.id), games))
         }
         Collections.home().forEach { c -> add(Reel("col:${c.id}", c.title, c.color, c.games.filter { io.github.zahakj.tandem.Privacy.canShow(it) })) }
-    }.filter { it.games.isNotEmpty() }
+        // The last reel: Tandem's own apps that stand on the home (OwnApps.kt).
+        add(Reel("apps", sectionName(GroupPaging.APPS), sectionColor(GroupPaging.APPS), emptyList(), apps))
+    }.filter { it.keys.isNotEmpty() }
 }
 
 /** The Carousel home (see the top of this file). Composed by [HomeLayout] when there are games. */
@@ -97,39 +103,46 @@ private fun reels(libs: List<PlatformLibrary>): List<Reel> {
 internal fun CarouselHome(libs: List<PlatformLibrary>) {
     val ctx = LocalContext.current
     val route = Route.Home.key
-    val reels = remember(libs, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue) { reels(libs) }
+    val apps = OwnApps.home()
+    val reels = fromLibrary(libs, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, apps, carry = { old, new -> carried(old, new, key = { it.key }) }) { reels(libs, apps) }
     val reel = reels.firstOrNull { it.key == CarouselMode.reel } ?: reels.firstOrNull() ?: return
     // The home's remembered item is always one of this reel's boxes while the Carousel is the layout on. Put on from
     // another layout, the item remembered is that layout's (a grid tile, a collection): no box has that key, so a
     // request for the highlight found nothing, the first box only looked chosen, and the other screen kept showing
     // what the old layout had selected. Now the request lands on the reel's first box.
     // From the dock it lands on the box still in the middle.
-    val keys = remember(reel) { reel.games.map { "g:${it.key}" } }
+    val keys = reel.keys
     fun middle(): String? = GroupPaging.middle(keys, FocusMemory.get(route), GroupPaging.last)
-    if (Store.settings.look.homeLayout == "carousel") androidx.compose.runtime.SideEffect { middle()?.let { FocusMemory.remember(route, it) } }
-    val items = remember(reel) {
+    val layer = LocalLayer.current
+    if (Store.settings.look.homeLayout == "carousel") androidx.compose.runtime.SideEffect {
+        // On a dock tile it stays there: what that tile opened gives the highlight back to it.
+        val on = FocusMemory.get(route)
+        if (on == null || on in keys || !on.startsWith("app:") || !PageFocus.stands(route, on, layer)) middle()?.let { FocusMemory.remember(route, it) }
+    }
+    val items = fromLibrary(reel, carry = { old, new -> carried(old, new, { a, b -> a.copy(open = b.open) == b }) { it.key } }) {
         reel.games.map { g ->
             val m = g.meta
             FlowItem(
                 "g:${g.key}", g.title, listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre)).joinParts(),
                 Palette.forName(g.platform.id), Selected.GameItem(g), game = g,
             ) { Launcher.launch(ctx, g) }
-        }
+        } + reel.apps.map { a -> FlowItem(a.key, a.title, a.blurb, a.color, a.onHomeSelected(), app = a) { a.open(ctx) } }
     }
     // The box in the middle: the one the reel's highlight is on, or was on before it went to the dock.
     val sel = Selection.current
     val current = (sel as? Selected.GameItem)?.game?.takeIf { g -> reel.games.any { it.key == g.key } }
-        ?: reel.games[keys.indexOf(middle())]
+        ?: reel.games.getOrNull(keys.indexOf(middle()))
+    val app = if (current != null) null else reel.apps.firstOrNull { it.key == (sel as? Selected.App)?.pkg } ?: reel.apps.firstOrNull { it.key == middle() }
     var turned by CarouselMode::turned
     val turn = animateFloatAsState(if (turned) 1f else 0f, tween(if (Motion.style == AnimationStyle.Off) 0 else 420), label = "box-turn")
-    val firstKey = remember { current.key }
-    LaunchedEffect(current.key) { if (current.key != firstKey) turned = false }
+    val firstKey = remember { current?.key }
+    LaunchedEffect(current?.key) { if (current?.key != firstKey) turned = false }
 
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     /** Onto [to]'s first game. The old reel's boxes leave with the highlight on one of them, and the window hands it to
      * the dock meanwhile (seen on the Thor): ask again once the new reel is laid out. */
     fun land(to: Reel) {
-        val first = "g:${to.games.first().key}"
+        val first = to.keys.first()
         FocusMemory.remember(route, first)
         Nav.focusTick++
         scope.launch {
@@ -154,7 +167,8 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
         when (b) {
             Button.L1, Button.R1 -> { spin(if (b == Button.R1) 1 else -1); true }
             Button.X -> {
-                if (Store.settings.look.xButton == "swap") return@InterceptButtons false
+                // An app has no back to its box.
+                if (Store.settings.look.xButton == "swap" || app != null) return@InterceptButtons false
                 turned = !turned
                 Sounds.page()
                 true
@@ -165,7 +179,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
     BackHandler(enabled = turned && Nav.route == Route.Home && !Nav.overlayOpen) { turned = false }
 
     Box(Modifier.fillMaxSize()) {
-        StudioStill { CarouselBackdrop(current) }
+        if (current != null) StudioStill { CarouselBackdrop(current) }
         Column(Modifier.fillMaxSize()) {
             if (Store.settings.look.dockTop) DockBar()
             val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
@@ -186,7 +200,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
                     Coverflow(route, items, cardW, cardH, Modifier.fillMaxSize(), turn = turn)
                 }
                 val sign = startSign
-                if (turn.value > 0.5f) {
+                if (turn.value > 0.5f && current != null) {
                     BoxBack(
                         current,
                         Modifier.align(Alignment.Center).size((cardH * 2f).coerceIn(360.dp, maxWidth - 40.dp), (maxHeight - 8.dp).coerceAtLeast(cardH)).graphicsLayer {
@@ -197,16 +211,28 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
                     )
                 }
             }
-            CarouselCaption(current, turned)
+            if (current != null) CarouselCaption(current, turned)
+            else if (app != null) Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                FlowCaption(app.title, app.blurb, Palette.Text.copy(alpha = 0.85f))
+                if (!ScreenRoles.alone) {
+                    if (hintsHere()) { HomeHints.SaysA(); Spacer(Modifier.height(6.dp)) }
+                    FitHints(Modifier.awayWhileTrying()) { CarouselHints(null, false) }
+                }
+            }
             if (!Store.settings.look.dockTop) DockBar() else if (!ScreenRoles.alone) Spacer(Modifier.height(18.dp))
-            HomeFoot({ sel == Selected.Home || (sel as? Selected.GameItem)?.game?.key == current.key }) { CarouselHints(current, turned) }
+            HomeFoot({ sel == Selected.Home || (if (app != null) (sel as? Selected.App)?.pkg == app.key else (sel as? Selected.GameItem)?.game?.key == current?.key) }) { CarouselHints(current, turned) }
         }
     }
 }
 
 /** What the buttons do for the box in the middle. */
 @Composable
-private fun RowScope.CarouselHints(game: Game, turned: Boolean) {
+private fun RowScope.CarouselHints(game: Game?, turned: Boolean) {
+    if (game == null) {
+        ButtonHint("A", Tx.s(R.string.library_app_hint_open), Palette.Mint)
+        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+        return
+    }
     val running = runningOf(game)
     ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
     if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
@@ -218,7 +244,7 @@ private fun RowScope.CarouselHints(game: Game, turned: Boolean) {
 @Composable
 private fun CarouselBackdrop(game: Game) {
     val slot = LocalScreenSlot.current
-    val hero = remember(game.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game, slot == ScreenSlot.Bottom) }
+    val hero = remember(game.key, slot, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game, slot == ScreenSlot.Bottom) }
     AnimatedContent(
         hero, Modifier.fillMaxSize().underTopBar(), transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "carousel-bg",
     ) { art ->
@@ -263,7 +289,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
         // With one screen they stand at its foot, under the dock ([HomeFoot]).
         if (!ScreenRoles.alone) {
             if (hintsHere()) { HomeHints.SaysA(); Spacer(Modifier.height(6.dp)) }
-            FitHints(Modifier.awayWhileTrying()) { CarouselHints(game, turned) }
+            FitHints(Modifier.awayWhileTrying()) { CarouselHints(game.takeUnless { HomeHints.onDock }, turned) }
         }
       }
       if (dark) ProvideArtNeed(spot, body) else body()
@@ -277,7 +303,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
 @Composable
 private fun BoxBack(game: Game, modifier: Modifier) {
     val m = game.meta
-    val shots by produceState(emptyList<java.io.File>(), game.key, Store.meta) {
+    val shots by produceState(emptyList<java.io.File>(), game.key, m, io.github.zahakj.tandem.inside.GamePictures.revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gameShots(game).take(2) }
     }
     val t = Themes.live

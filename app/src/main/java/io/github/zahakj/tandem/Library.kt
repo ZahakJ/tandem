@@ -1,8 +1,10 @@
 package io.github.zahakj.tandem
 
+import io.github.zahakj.tandem.data.GameLength
+import io.github.zahakj.tandem.data.HowFar
 import android.os.Environment
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.ArtHome
 import io.github.zahakj.tandem.data.ArtNames
@@ -62,6 +64,11 @@ data class Game(
  * every root (empty when its games were all found loose, among other systems').
  */
 class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: ArtIndex, val folders: List<File> = emptyList()) {
+    /** This one's own number: what was worked out from another (before a scan) is told from it without holding on to that one. */
+    val serial: Int = serials.incrementAndGet()
+
+    private companion object { val serials = java.util.concurrent.atomic.AtomicInteger() }
+
     /** Subfolder names, in alphabetical order. */
     val groups: List<String> = games.mapNotNull { it.group }.distinct().sortedBy { it.lowercase() }
 
@@ -376,20 +383,27 @@ object Library {
     /**
      * Finds every game. With [quick], folders are read from the scan cache without touching storage, so the library
      * shows instantly at startup; a normal scan then only re-lists folders that changed.
+     *
+     * With [keep], a system none of whose folders changed since it was last read stays the very one that shows: a picture
+     * saved for one game makes one system anew, not the whole library and all that is worked out from it. Without, the
+     * pictures' dates are asked again too (a rescan the player asked for).
      */
-    fun scan(platforms: List<Platform>, quick: Boolean = false): List<PlatformLibrary> {
-        if (!quick) found = 0
+    fun scan(found: List<Platform>, quick: Boolean = false, keep: Boolean = false): List<PlatformLibrary> {
+        val shown = if (keep) Libraries.all.orEmpty().associateBy { it.platform.id } else emptyMap()
+        // Read anew each time: one that says the same is the one its games already have.
+        val platforms = if (keep) found.map { p -> shown[p.id]?.platform?.takeIf(p::saysSame) ?: p } else found
+        if (!quick) this.found = 0
         val roots = roots()
         EsDe.find(quick)
         EsDeEmulators.follow(platforms)
         if (!quick) io.github.zahakj.tandem.remote.Archiving.tidy()
-        val all = find(platforms, quick, roots) { n -> if (!quick) found += n }
+        val all = find(platforms, quick, roots) { n -> if (!quick) this.found += n }
         shadowed = all.shadowed
         val libs = io.github.zahakj.tandem.data.ArcadeNames.library(platforms.mapNotNull { platform ->
             val games = all.games[platform.id].orEmpty()
             if (games.isEmpty()) null
             else all.folders[platform.id].orEmpty().let { folders ->
-                PlatformLibrary(platform, games, ArtIndex(platform.artIds, quick, roots, esde = { EsDe.of(platform, folders, ArtHome.all(), quick) }), folders)
+                PlatformLibrary(platform, games, art(platform, folders, roots, quick, keep), folders)
             }
         }, quick)
         // The games' manuals (ROMs/manuals) are matched by name like their art, so they are looked for with the games.
@@ -416,7 +430,28 @@ object Library {
         // The archived ones keep their places.
         val whole = io.github.zahakj.tandem.remote.Archiving.blend(all0, platforms, quick, roots)
         // Theirs beside this device's: two sets of one arcade game are told apart wherever they are.
-        return if (whole === libs) whole else io.github.zahakj.tandem.data.ArcadeNames.library(whole, quick, again = true)
+        val named = if (whole === libs) whole else io.github.zahakj.tandem.data.ArcadeNames.library(whole, quick, again = true)
+        if (!keep) return named
+        return named.map { l -> shown[l.platform.id]?.takeIf { it.art === l.art && it.platform === l.platform && it.folders == l.folders && it.games == l.games } ?: l }
+    }
+
+    /** [libs] as a scan found them; a system shown anew meanwhile for pictures found in its games ([GamePictures]) stays that one. */
+    fun told(libs: List<PlatformLibrary>): List<PlatformLibrary> {
+        val now = Libraries.all.orEmpty().associateBy { it.platform.id }
+        return libs.map { l -> now[l.platform.id]?.takeIf { it.art === l.art && it.platform === l.platform && it.games === l.games && it.folders === l.folders } ?: l }
+    }
+
+    /** A system's art index, what it was made for, and every folder it was read from as that was. */
+    private class KeptArt(val art: ArtIndex, val made: List<Any?>, val read: Map<File, ScanCache.Listing>)
+
+    private val arts = java.util.concurrent.ConcurrentHashMap<String, KeptArt>()
+
+    private fun art(p: Platform, folders: List<File>, roots: List<File>, quick: Boolean, keep: Boolean): ArtIndex {
+        val made = listOf(p.artIds, folders, roots, ArtHome.shared(), ArtHome.withGames, ArtHome.all(), EsDe.media, EsDe.names(p, folders), io.github.zahakj.tandem.data.Taking.art)
+        if (keep) arts[p.id]?.takeIf { it.made == made && it.read.all { (dir, was) -> ScanCache.list(dir, quick) === was } }?.let { return it.art }
+        val (art, read) = ScanCache.noting { ArtIndex(p.artIds, quick, roots, esde = { EsDe.of(p, folders, ArtHome.all(), quick) }) }
+        arts[p.id] = KeptArt(art, made, read)
+        return art
     }
 
     /**
@@ -500,6 +535,11 @@ object Library {
             SortOrder.Added -> compareByDescending<Pair<Game, String>> { it.first.meta.firstSeen }.then(byName)
             SortOrder.System -> compareBy<Pair<Game, String>> { it.first.platform.name.lowercase() }.then(byName)
             SortOrder.MyRating -> compareByDescending<Pair<Game, String>> { it.first.myRating ?: -1 }.then(byName)
+            SortOrder.Length -> compareBy<Pair<Game, String>> { HowFar.usual(it.first.meta) ?: Long.MAX_VALUE }.then(byName)
+            SortOrder.Progress -> {
+                val pace = Collections.pace()
+                compareByDescending<Pair<Game, String>> { GameLength.nearness(HowFar.progress(it.first.meta, pace = pace)) }.then(byName)
+            }
         }
         val first = if (favorites.isNullOrEmpty()) cmp else compareBy<Pair<Game, String>> { it.first.key !in favorites }.then(cmp)
         return keyed.sortedWith(first).map { it.first }
@@ -540,10 +580,66 @@ class ArtIndex(
     }
 
     /**
-     * What the media folders of some roots hold together: each game's pictures of a kind in the first folder that has any, its wide
-     * pictures folder by folder (both newest edit first), and every picture it has.
+     * One art folder's pictures, sorted by the game they are for. The names are the scan cache's own strings and a file is only
+     * made of one when it is asked for: kept as files, once for each way they are looked up, the pictures of 16,000
+     * games took more memory than all their details.
      */
-    private class Found(val byKind: Map<Kind, Map<String, List<File>>>, val wides: Map<String, List<List<File>>>, val every: Map<String, List<File>>)
+    private class Shelf(val dir: File, names: List<String>) {
+        private val names: Array<String>
+        /** Of each name's key ([key]), in the same order. */
+        private val hashes: IntArray
+        init {
+            val all = names.map { key(it).hashCode() to it }.sortedBy { it.first }
+            this.names = Array(all.size) { all[it].second }
+            hashes = IntArray(all.size) { all[it].first }
+        }
+
+        /** Calls [take] with each picture of [key], in the order the folder lists them. */
+        inline fun each(key: String, take: (File) -> Unit) {
+            val h = key.hashCode()
+            var lo = 0
+            var hi = hashes.size
+            while (lo < hi) { val mid = (lo + hi) ushr 1; if (hashes[mid] < h) lo = mid + 1 else hi = mid }
+            while (lo < hashes.size && hashes[lo] == h) { val n = names[lo++]; if (key(n) == key) take(File(dir, n)) }
+        }
+
+        /** The keys here with more than one picture. */
+        fun several(): Set<String> {
+            val out = HashSet<String>()
+            for (i in 1 until hashes.size) if (hashes[i] == hashes[i - 1]) key(names[i]).let { if (it == key(names[i - 1])) out += it }
+            return out
+        }
+
+        fun keys(): Sequence<String> = names.asSequence().map(::key)
+    }
+
+    /** One system's folder of one name, in every root together. */
+    private class Folder(private val shelves: List<Shelf>) {
+        /** Each game's pictures here that has several, newest edit first: asked of the storage once, as they are read. */
+        private val several: Map<String, List<File>>
+        init {
+            val keys = shelves.flatMapTo(HashSet()) { it.several() }
+            shelves.forEachIndexed { i, a -> if (i > 0) for (k in a.keys()) for (j in 0 until i) shelves[j].each(k) { keys += k } }
+            several = keys.associateWith { k -> listed(k).map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first } }
+        }
+
+        private fun listed(key: String): List<File> = ArrayList<File>(1).also { out -> for (s in shelves) s.each(key) { out += it } }
+
+        /** [key]'s pictures here, newest edit first. */
+        fun of(key: String): List<File> = several[key] ?: listed(key)
+        /** The same as the storage lists them. */
+        fun every(key: String): List<File> = if (key in several) listed(key) else of(key)
+    }
+
+    /** What the media folders of some roots hold together: for each kind its folders with something in them, the preferred first. */
+    private class Found(private val byKind: Map<Kind, List<Folder>>) {
+        /** [key]'s pictures of [kind] in the first folder that has any, newest edit first; null when none has. */
+        fun of(kind: Kind, key: String): List<File>? = byKind[kind].orEmpty().firstNotNullOfOrNull { f -> f.of(key).ifEmpty { null } }
+        /** [key]'s wide pictures, folder by folder in [Kind.Hero]'s order of preference. */
+        fun wides(key: String): List<List<File>> = byKind[Kind.Hero].orEmpty().mapNotNull { f -> f.of(key).ifEmpty { null } }
+        /** Every picture of [key] in any art folder, for the art picker (several versions of one kind included). */
+        fun every(key: String): Set<File> = LinkedHashSet<File>().also { out -> for (kind in Kind.entries) for (f in byKind[kind].orEmpty()) out += f.every(key) }
+    }
 
     private val listed = HashMap<String, List<String>>()
     private val shared = if (roots.isEmpty()) emptyList() else places.filter { it != (mainRoot ?: Library.romsDir) || it in roots }
@@ -570,33 +666,17 @@ class ArtIndex(
     }
 
     private fun read(from: List<File>, artIds: List<String>, quick: Boolean): Found {
-        // Every wide picture of a game, folder by folder, in [Kind.Hero]'s order of preference.
-        val wides = HashMap<String, MutableList<List<File>>>()
-        // Every picture of a game in any art folder, for the art picker (several versions of one kind included).
-        val every = HashMap<String, MutableList<File>>()
-        val byKind = Kind.entries.associateWith { kind ->
-            val byGame = HashMap<String, List<File>>()
-            for (id in artIds) for (dir in kind.dirs) {
-                val here = HashMap<String, List<File>>()
-                for (root in from) {
-                    val folder = File(root, "${ArtHome.FOLDER}/$id/$dir")
-                    for (name in names(root, folder, quick)) {
-                        val f = File(folder, name)
-                        val key = key(f.name)
-                        here[key] = here[key]?.plus(f) ?: listOf(f)
-                        every.getOrPut(key) { mutableListOf() }.let { if (f !in it) it += f }
-                    }
-                }
-                for ((key, files) in here) {
-                    val sorted = if (files.size > 1) files.map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first } else files
-                    // Earlier dirs in the list are preferred.
-                    byGame.putIfAbsent(key, sorted)
-                    if (kind == Kind.Hero) wides.getOrPut(key) { mutableListOf() } += sorted
-                }
-            }
-            byGame
+        // Two kinds may look in one folder: it is there once.
+        val folders = HashMap<String, Folder?>()
+        fun folder(id: String, dir: String): Folder? = folders.getOrPut("$id/$dir") {
+            from.mapNotNull { root ->
+                val at = File(root, "${ArtHome.FOLDER}/$id/$dir")
+                val all = names(root, at, quick)
+                val leftOut = if (all.isEmpty()) null else io.github.zahakj.tandem.data.Taking.leftOut(at)
+                (if (leftOut == null) all else all.filterNot(leftOut)).ifEmpty { null }?.let { Shelf(at, it) }
+            }.ifEmpty { null }?.let(::Folder)
         }
-        return Found(byKind, wides, every)
+        return Found(Kind.entries.associateWith { kind -> artIds.flatMap { id -> kind.dirs.mapNotNull { folder(id, it) } } })
     }
 
     /**
@@ -629,7 +709,7 @@ class ArtIndex(
     fun own(game: Game): List<File> {
         val order = order(game)
         val out = LinkedHashSet<File>()
-        for (key in artKeys(game)) for (found in order) found.every[key]?.mapTo(out, ArtHome::now)
+        for (key in artKeys(game)) for (found in order) found.every(key).mapTo(out, ArtHome::now)
         return out.toList()
     }
 
@@ -638,7 +718,7 @@ class ArtIndex(
         if (stored != null && FileChecks.file(stored) == null) return there(kind, game) ?: theirs(kind, game)
         val order = order(game)
         for (key in artKeys(game)) for (found in order) {
-            val files = found.byKind[kind]?.get(key) ?: continue
+            val files = found.of(kind, key) ?: continue
             return shown(game, files) ?: there(kind, game) ?: theirs(kind, game)
         }
         return theirs(kind, game)
@@ -670,6 +750,8 @@ class ArtIndex(
     }
 
     companion object {
+        private fun key(name: String): String = ArtNames.key(name)
+
         /** A title as art files are named after it: "Fire Emblem: Three Houses" is "fire emblem three houses". */
         fun titleKey(title: String): String = title.replace(Regex("""[:/\\?*"<>|]"""), " ").replace(Regex("""\s+"""), " ").trim().lowercase()
     }
@@ -686,14 +768,13 @@ class ArtIndex(
     private fun ownWides(game: Game): List<File> {
         val keys = artKeys(game)
         val order = order(game)
-        val key = keys.firstOrNull { k -> order.any { it.wides.containsKey(k) } } ?: keys.first()
-        if (order.size == 1) return order[0].wides[key].orEmpty().mapNotNull { shown(game, it) }
+        val wides = keys.firstNotNullOfOrNull { k -> order.map { it.wides(k) }.takeIf { all -> all.any { it.isNotEmpty() } } } ?: return emptyList()
+        if (wides.size == 1) return wides[0].mapNotNull { shown(game, it) }
         val out = ArrayList<File>()
-        for (found in order) for (f in found.wides[key].orEmpty().mapNotNull { shown(game, it) }) {
+        for (found in wides) for (f in found.mapNotNull { shown(game, it) }) {
             if (out.none { it.parentFile?.name.equals(f.parentFile?.name, ignoreCase = true) }) out += f
         }
         return out
     }
 
-    private fun key(name: String): String = ArtNames.key(name)
 }

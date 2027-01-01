@@ -2,12 +2,11 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * `week.json` in the app's files folder: This week's switch, salt, not-for-me list, what it showed lately and this
@@ -17,7 +16,7 @@ import java.util.concurrent.Executors
 object WeekStore {
     const val FILE = "week.json"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var state by mutableStateOf(WeekState())
@@ -44,12 +43,7 @@ object WeekStore {
         if (snapshot == before) return
         val d = dir ?: return
         // Encoded on the writer thread too, in order: a re-roll saves on every press.
-        writer.execute {
-            val text = json.encodeToString(snapshot)
-            val tmp = File(d, "$FILE.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(File(d, FILE))
-        }
+        writer.execute { SafeSave.text(File(d, FILE), writer) { json.encodeToString(snapshot) } }
     }
 
     fun encode(s: WeekState): String = json.encodeToString(s)

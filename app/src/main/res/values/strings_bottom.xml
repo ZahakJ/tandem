@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">Guide desk</string>
     <string name="bottom_ingame_setup_night">Night stand</string>
     <string name="bottom_ingame_setup_frame">Picture frame</string>
-    <string name="bottom_ingame_setup_trophies">Trophy room</string>
+    <string name="bottom_ingame_setup_trophies">Achievement room</string>
     <string name="bottom_ingame_setup_cosy">Cozy mix</string>
+    <string name="bottom_ingame_setup_play">Game page</string>
+    <string name="bottom_ingame_setup_native">Game page and Monitor</string>
+    <string name="bottom_ingame_blurb_native">The game, what to do, how it runs</string>
+    <string name="bottom_piece_captures">Captures</string>
+    <string name="bottom_piece_latest">Latest pictures</string>
+    <string name="bottom_ingame_original">Back to the original</string>
+    <string name="bottom_ingame_original_done">Back to the original: %1$s.</string>
     <string name="bottom_ingame_setup_mine">My setup</string>
     <string name="bottom_ingame_by_tandem">By Tandem</string>
     <string name="bottom_ingame_by_you">By you</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d by %2$d</string>
     <string name="bottom_ingame_to_add">Add a piece</string>
     <string name="bottom_ingame_blurb_classic">Today\'s companion</string>
+    <string name="bottom_ingame_blurb_play">The game, what to do, your pictures</string>
     <string name="bottom_ingame_use">Use</string>
     <string name="bottom_ingame_on">Using %1$s</string>
     <string name="bottom_ingame_trying">Trying %1$s. Not saved yet.</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">Battery</string>
     <string name="bottom_value_playtime">Play time</string>
     <string name="bottom_value_run">This run</string>
-    <string name="bottom_value_trophies">Trophies</string>
+    <string name="bottom_value_trophies">Achievements</string>
     <string name="bottom_value_game">Game</string>
     <string name="bottom_value_heat">Heat</string>
     <string name="bottom_value_fan">Fan</string>

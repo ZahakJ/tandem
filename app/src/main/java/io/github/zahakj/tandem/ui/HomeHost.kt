@@ -87,6 +87,7 @@ object Host {
         TextEntry.request = null
         Confirm.request = null
         GameEditor.close()
+        MusicPanel.close()
         Nav.menuFor = null; Nav.groupMenu = false; Nav.search = false
         Panels.switcher = false; Panels.quick = false; Panels.apps = false; Panels.appMenu = null; Panels.homeExplainer = false
         RadioPanel.close()
@@ -96,8 +97,9 @@ object Host {
         FolderPopup.close()
         ActionMenu.dismiss()
         if (PadTest.active) PadTest.active = false
-        // Play next, the Journal, Trophies and Stats aren't routes: each closes itself, with what it had open.
+        // Play next, the Journal, Achievements and Stats aren't routes: each closes itself, with what it had open.
         ChoicePicker.close(); PlaySessions.close(); StatusSorter.close()
+        StartMenu.forgetTool()
         Places.closeAll()
         while (Nav.back()) Unit
         Nav.replace(Route.Home)
@@ -134,7 +136,10 @@ fun HomeHost() {
             var first = true
             while (true) {
                 // With nothing open there is nothing to see end, and looking would keep the handheld's own helper from its rest.
-                if (first || Panels.switcher || RunningGames.worthLooking()) withContext(Dispatchers.IO) { RunningGames.refresh(ctx, maxAgeMs = if (first) 0 else 4000) }
+                if (first || Panels.switcher || RunningGames.worthLooking()) {
+                    withContext(Dispatchers.IO) { RunningGames.refresh(ctx, maxAgeMs = if (first) 0 else 4000) }
+                    io.github.zahakj.tandem.music.GameMix.looked(ctx)
+                }
                 first = false
                 delay(if (Panels.switcher) 3_000 else 12_000)
             }
@@ -225,8 +230,6 @@ fun HomeHost() {
         Buttons.events.collect { b ->
             if (Nav.overlayOpen) return@collect
             when {
-                // Y on the top bar: the Studio, on the bar's own knobs.
-                Nav.route == Route.Home && b == Button.Y && TopBarFocus.held && !Studio.open -> Studio.show(spot = "topbar")
                 Nav.route == Route.Home && b == Button.Y -> Panels.focusedApp?.takeIf { hasAppMenu(ctx, it) }?.let { Panels.openAppMenu(it) }
             }
         }
@@ -237,13 +240,12 @@ fun HomeHost() {
     SidePanelHost()
     // Over either of them: hold A on Wi-Fi or Bluetooth.
     RadioPopups()
-    AppsDrawer()
+    AppsPlace()
     AppActionMenu()
     AppIconChooser()
     HomeExplainer()
     WidgetHost()
-    SteamAchievementsPopup()
-    RaAchievementsPopup()
+    RaCommentsPopup()
     ScreensaverOverlay()
 }
 
@@ -370,20 +372,26 @@ fun inBackground(work: () -> Unit, done: () -> Unit = {}) {
     }
 }
 
+/**
+ * An app's icon wherever one stands: the same tile as on the home (AppTileIcon), as rounded as the home's tiles. Smaller
+ * than [BareIcon] there is no room for a tile, and it is the app's sign alone.
+ */
 @Composable
-fun AppIcon(pkg: String, modifier: Modifier = Modifier) {
-    // One of Tandem's own apps pinned to the dock ("tandem:settings"): its drawn icon, rounded like an app icon.
-    Dock.builtIn(pkg)?.let { app ->
-        Box(modifier.clip(RoundedCornerShape(22))) { TandemIconTile(app.icon, app.color) }
-        return
+fun AppIcon(pkg: String, modifier: Modifier = Modifier) = androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val size = minOf(maxWidth, maxHeight)
+    val own = Dock.builtIn(pkg)
+    if (own == null && size < BareIcon && io.github.zahakj.tandem.data.AppPrefs.art(pkg) == null) { DrawnAppIcon(pkg, Modifier.matchParentSize()); return@BoxWithConstraints }
+    Box(Modifier.matchParentSize().clip(RoundedCornerShape(22))) {
+        // One of Tandem's own apps pinned to the dock ("tandem:settings"): its drawn icon.
+        if (own != null) TandemIconTile(own.icon, own.color) else AppTileIcon(pkg, size)
     }
-    // The user's own picture (Choose icon), rounded like an app icon.
-    io.github.zahakj.tandem.data.AppPrefs.art(pkg)?.let { own ->
-        Box(modifier.clip(RoundedCornerShape(22))) { CustomAppArt(own, 192, Modifier.matchParentSize()) { DrawnAppIcon(pkg, Modifier.matchParentSize()) } }
-        return
-    }
-    DrawnAppIcon(pkg, modifier)
 }
+
+/** The way into Apps, in the dock: a tile like the apps beside it, the same as on the home. */
+@Composable
+fun AllAppsIcon(modifier: Modifier = Modifier) = Box(modifier.clip(RoundedCornerShape(22))) { TandemIconTile(TIcon.AllApps, AllAppsColor) }
+
+private val BareIcon = 30.dp
 
 @Composable
 private fun DrawnAppIcon(pkg: String, modifier: Modifier) {

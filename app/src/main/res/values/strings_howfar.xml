@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How long a game usually takes and how much of it is left: averages, so always "about". Minutes only under an hour. -->
+    <plurals name="howfar_hours">
+        <item quantity="one">About %1$d hour</item>
+        <item quantity="other">About %1$d hours</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="one">About %1$d minute</item>
+        <item quantity="other">About %1$d minutes</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="one">About %1$d hour left</item>
+        <item quantity="other">About %1$d hours left</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="one">About %1$d minute left</item>
+        <item quantity="other">About %1$d minutes left</item>
+    </plurals>
+    <!-- The same, reckoned with how fast this player finishes games. -->
+    <plurals name="howfar_hours_pace">
+        <item quantity="one">About %1$d hour left at your pace</item>
+        <item quantity="other">About %1$d hours left at your pace</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="one">About %1$d minute left at your pace</item>
+        <item quantity="other">About %1$d minutes left at your pace</item>
+    </plurals>
+    <!-- How long the game usually takes, a quiet second line. -->
+    <plurals name="howfar_hours_usual">
+        <item quantity="one">Usually about %1$d hour</item>
+        <item quantity="other">Usually about %1$d hours</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="one">Usually about %1$d minute</item>
+        <item quantity="other">Usually about %1$d minutes</item>
+    </plurals>
+    <!-- Played for longer than that and not finished. -->
+    <plurals name="howfar_hours_most">
+        <item quantity="one">Most finish in about %1$d hour</item>
+        <item quantity="other">Most finish in about %1$d hours</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="one">Most finish in about %1$d minute</item>
+        <item quantity="other">Most finish in about %1$d minutes</item>
+    </plurals>
+    <!-- How far along, from the time played. -->
+    <string name="howfar_about">About %1$d%%</string>
+    <!-- How far along, from the steps of the story that are done. -->
+    <string name="howfar_story">%1$d%% of the story</string>
+    <string name="howfar_played">%1$s played</string>
+    <string name="howfar_story_done">Story finished</string>
+    <string name="howfar_finished">Finished</string>
+    <!-- %1$s is a date. -->
+    <string name="howfar_finished_on">Finished on %1$s</string>
+    <!-- %1$s is what the player wrote: "Chapter 5". -->
+    <string name="howfar_your_mark">Your mark: %1$s</string>
+    <!-- A row in a game's menu; its value is the player's mark. -->
+    <string name="howfar_row">Progress</string>
+    <!-- The first mark offered, and what else can be chosen. -->
+    <string name="howfar_mark_first">Chapter 1</string>
+    <string name="howfar_mark_write">Write it yourself</string>
+    <string name="howfar_mark_place">Place it on the way</string>
+    <string name="howfar_mark_none">No mark</string>
+    <!-- Over the keyboard. %1$s is a game. -->
+    <string name="howfar_mark_about">How far are you in %1$s?</string>
+    <!-- Before a length: "22h". -->
+    <string name="howfar_main">Main story</string>
+    <string name="howfar_extra">With extras</string>
+    <string name="howfar_everything">Everything</string>
+    <!-- Over where RetroAchievements last saw the player in the game. %1$s is a date. -->
+    <string name="howfar_seen">Last seen, %1$s</string>
+    <string name="howfar_seen_some_time">Last seen</string>
+</resources>

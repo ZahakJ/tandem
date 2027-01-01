@@ -2,7 +2,7 @@ package io.github.zahakj.tandem
 
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.MonotonicFrameClock
@@ -60,7 +60,7 @@ object Selection {
             if (late != null && waiting === late) { waiting = null; late = null }
             passing = null
             caught = false
-            state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false
+            state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false; popupUnsaid = false
         }
 
     /**
@@ -69,6 +69,13 @@ object Selection {
      */
     var unsaid by mutableStateOf(false)
         private set
+
+    /**
+     * The page that shows is left (Nav), before what it had is kept: what still waited for the highlight to rest is said
+     * now, as its own last word, and never over the page that opens. The first item highlighted there, or here again when
+     * it is turned round at once, is no quick step after the last one.
+     */
+    fun pageLeaves() { runWaiting(); stepped = -QUICK_MS }
 
     /** Another page opens (Nav). */
     fun pageOpens() { unsaid = true; returned = null; leaveBeneath() }
@@ -116,14 +123,21 @@ object Selection {
     /** Both, as they are now, to [restore] when the home shows again after a screen opened from it (Nav). */
     fun keep(): Kept = Kept(state, pageState)
 
-    fun restore(kept: Kept) { state = kept.current; pageState = kept.page; setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false }
+    fun restore(kept: Kept) { state = kept.current; pageState = kept.page; setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false; popupUnsaid = false }
 
     class Kept(val current: Selected, val page: Selected)
 
     /** What was highlighted before the first of the popups now over the page opened, and those popups. */
     private var beneath: Kept? = null
     private val over = HashSet<String>()
-    private var returned: Selected? = null
+    private var returned by mutableStateOf<Selected?>(null)
+
+    /** The popup that just opened has highlighted nothing yet: [current] is still the page's, and so are the buttons said with it. */
+    var popupUnsaid by mutableStateOf(false)
+        private set
+    /** One with nothing to highlight (an empty folder) speaks for itself after this long (ms). */
+    private const val SILENT_MS = 600L
+    private val silent = Runnable { popupUnsaid = false }
 
     /**
      * A popup that highlights things of its own ([who]: search, a folder) opened over the page, or closed. As the last
@@ -132,25 +146,42 @@ object Selection {
      */
     fun popup(who: String, open: Boolean) {
         if (open && !held) runWaiting()
-        if (open) { if (over.isEmpty()) beneath = keep(); over += who; return }
+        if (open) gone = null
+        if (open) { if (over.isEmpty()) { beneath = keep(); popupUnsaid = true; main.removeCallbacks(silent); main.postDelayed(silent, SILENT_MS) }; over += who; return }
         if (!over.remove(who) || over.isNotEmpty()) return
         val was = beneath ?: return
         beneath = null
         waiting = null
         passing = null
         main.removeCallbacks(flush)
+        gone = io.github.zahakj.tandem.ui.Layers.top
         returned = was.current.takeIf { it != state }
         restore(was)
     }
 
+    /**
+     * The popup that closed last ([popup]). Closed while it was still opening, its first item takes the highlight only now:
+     * the page has its own back already, and that item's name stood there over it.
+     */
+    private var gone: Any? = null
+
+    /** Something in the popup [layer] has the highlight: whether it still has a say. */
+    fun hears(layer: Any?): Boolean = layer == null || layer !== gone
+
+    /** The popup [layer] is open (again). */
+    fun opens(layer: Any) { if (gone === layer) gone = null }
+
     /** What the popup over the page closes for is elsewhere (a game starts, another page opens): nothing is put back. */
-    fun leaveBeneath() { beneath = null }
+    fun leaveBeneath() { beneath = null; popupUnsaid = false }
 
     /**
      * A popup closed and the page has its highlight back: shown again as it was, with no entrance. Until something else
      * is highlighted, not for a time: the frame a popup closes in can be a long one. Asked as things appear, never followed.
      */
-    val returning: Boolean get() = returned.let { it != null && it == androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { state } }
+    val returning: Boolean get() = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { backWithPage }
+
+    /** The same, followed: the details are the page's own in the frame the popup goes. */
+    val backWithPage: Boolean get() = returned.let { it != null && it == state }
 
     /** While the D-pad is held, the details catch up once the highlight has rested this long (ms). */
     const val SETTLE_MS = 150L

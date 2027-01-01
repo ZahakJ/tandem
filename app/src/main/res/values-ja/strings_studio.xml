@@ -32,6 +32,11 @@
     <string name="studio_font_terminal">ターミナル</string>
     <string name="studio_font_narrow">ほっそり</string>
     <string name="studio_font_hand">手書き</string>
+    <string name="studio_font_bubble">バブル</string>
+    <string name="studio_font_story">ものがたり</string>
+    <string name="studio_font_racer">レーサー</string>
+    <string name="studio_font_pixel">ピクセル</string>
+    <string name="studio_font_easy">読みやすい</string>
     <string name="studio_layout_help">ホームの並べ方です。</string>
     <string name="studio_help_accent">スイッチと選択枠の色です。</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->

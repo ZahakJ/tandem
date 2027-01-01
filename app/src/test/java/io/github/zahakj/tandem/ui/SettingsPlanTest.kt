@@ -14,7 +14,7 @@ class SettingsPlanTest {
     /** The files that build Settings rows (the feature side of [settingsCatalog]). */
     private val features = listOf(
         "AynRamSettings", "Appearance", "AchievementsUi", "CocoonSetup", "ControllerSettings", "DeckPanel", "DiscordSettings", "Flair", "GameFoldersScreen", "HomeMode",
-        "Perf", "PerformanceSettings", "ScrapeScreen", "ScreenOffSettings", "Settings", "SoundSettings", "SteamUi", "SystemsScreen", "Widgets",
+        "Perf", "PerformanceSettings", "ScrapeScreen", "ScreenOffSettings", "Settings", "SoundSettings", "SteamUi", "SystemsScreen", "TakingSettings", "Widgets",
         "SettingsCatalog", "FineTune", "Orbit", "SpotlightHome", "StageHome", "LanguageSettings", "SystemArtUi", "whatsnew/WhatsNew", "WeekBoardUi", "PassSettings", "MonitorSettingsRows", "StudioRows", "StarterLooks", "PcGamesSettings",
     )
 

@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.robolectric.annotation.Config
 
-/** Trophies, Journal, Stats and Play next with large text in a light look, on two screens and on the small one. */
+/** Achievements, Journal, Stats and Play next with large text in a light look, on two screens and on the small one. */
 class ToolsLargeShot : OneScreenPages() {
     @Test @Config(qualifiers = "w2740dp-h1000dp-land-mdpi") fun twoScreens() = tools(Size(832, 468, LARGE), Size(538, 468, LARGE), "tools-large-two")
     @Test fun oneSmall() = tools(Size(640, 480, LARGE), null, "tools-large-640")
@@ -13,7 +13,7 @@ class ToolsLargeShot : OneScreenPages() {
     private fun tools(s: Size, second: Size?, sheet: String) {
         size = s; other = second
         open()
-        val shown = pages().filter { it.first in listOf("trophies played", "journal played", "stats played", "play next") }
+        val shown = pages().filter { it.first in listOf("achievements played", "journal played", "journal year played", "play next") }
         check(shown.size == 4) { shown.map { it.first } }
         for ((name, layout, what) in shown) {
             go(layout, "en", then = { ScreenRoles.bottomShowing = second != null; Store.updateSettings { it.copy(look = it.look.copy(theme = "paper", homeLayout = layout)) } }, open = what)

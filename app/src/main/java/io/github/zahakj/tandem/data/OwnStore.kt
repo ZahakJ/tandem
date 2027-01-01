@@ -2,14 +2,13 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * A status the player made ("Dropped"). A game has it by [id] in [GameMeta.status], like a built-in one; the id is
@@ -50,16 +49,52 @@ data class OwnStatus(override val id: String, val name: String, val icon: String
     }
 }
 
+/**
+ * Where in a game the player says they are, in their own [words] ("Chapter 5"); [way] is how far along that is, 0..1, if
+ * they placed it, and [at] when they said so.
+ */
+@Serializable
+data class OwnMark(val words: String, val way: Float? = null, val at: Long = 0) {
+    val mark: HowFar.Mark get() = HowFar.Mark(words, way)
+
+    /**
+     * The mark after this one, "Chapter 6" after "Chapter 5", "6 of 12" after "5 of 12", in the same digits; null when
+     * there is no number to count on. A place on the way goes along with the number, once a few chapters say how long one is.
+     */
+    fun next(): OwnMark? {
+        val all = Regex("""\p{Nd}+""").findAll(words).filter { it.value.length <= 4 }.toList()
+        val m = all.dropLast(1).lastOrNull()?.takeIf { OF.matches(words.substring(it.range.last + 1, all.last().range.first)) } ?: all.lastOrNull() ?: return null
+        val n = m.value.map { Character.digit(it, 10) }.fold(0) { a, d -> a * 10 + d }
+        val zero = m.value[0] - Character.digit(m.value[0], 10)
+        val more = (n + 1).toString().map { zero + (it - '0') }.joinToString("")
+        val said = words.replaceRange(m.range, more)
+        if (said.codePointCount(0, said.length) > WORDS_MAX) return null
+        return OwnMark(said, way?.let { if (n < 3) it else (it * (n + 1) / n).coerceAtMost(MOST) })
+    }
+
+    companion object {
+        /** What stands between a number and how many there are: "5/12", "5 of 12". */
+        private val OF = Regex("""\s*(/|of|de|sur|von|di|من)\s*""", RegexOption.IGNORE_CASE) // tx-ok: read, never shown
+
+        const val WORDS_MAX = 40
+        /** As far as a place goes: the end is for the status Finished to say. */
+        const val MOST = 0.95f
+
+        /** [text] as a mark's words: one line, single spaces, at most [WORDS_MAX] characters. */
+        fun tidy(text: String): String = text.replace(Regex("""\s+"""), " ").trim().let { if (it.codePointCount(0, it.length) <= WORDS_MAX) it else it.substring(0, it.offsetByCodePoints(0, WORDS_MAX)).trim() }
+    }
+}
+
 /** What is wrong with a status's name. */
 enum class NameTrouble { Empty, Taken }
 
 /**
- * What the player says about their games in their own words: their statuses, and their rating of each game by its key,
- * in half stars (1..10). Kept apart from library.json: a Tandem that doesn't know them leaves this file alone, while it
+ * What the player says about their games in their own words: their statuses, and by a game's key their rating of it, in
+ * half stars (1..10), and their mark of how far they are ([OwnMark]). Kept apart from library.json: a Tandem that doesn't know them leaves this file alone, while it
  * would drop an unknown field of a game's details the next time it writes them.
  */
 @Serializable
-data class OwnData(val statuses: List<OwnStatus> = emptyList(), val ratings: Map<String, Int> = emptyMap()) {
+data class OwnData(val statuses: List<OwnStatus> = emptyList(), val ratings: Map<String, Int> = emptyMap(), val marks: Map<String, OwnMark> = emptyMap()) {
     fun status(id: String?): OwnStatus? = if (id == null) null else statuses.firstOrNull { it.id == id }
 
     /** Half stars (1..10), or null. */
@@ -88,12 +123,22 @@ data class OwnData(val statuses: List<OwnStatus> = emptyList(), val ratings: Map
     fun rated(key: String, halves: Int?): OwnData =
         if (halves == null || halves <= 0) copy(ratings = ratings - key) else copy(ratings = ratings + (key to halves.coerceAtMost(MAX_HALVES)))
 
-    /** Games that became one ([to], old key to new): the game's own rating wins, else the first of its parts'. */
+    /** With [key] marked; null, or a mark without words, takes it away. */
+    fun marked(key: String, mark: OwnMark?): OwnData {
+        val words = OwnMark.tidy(mark?.words.orEmpty())
+        return if (mark == null || words.isEmpty()) copy(marks = marks - key) else copy(marks = marks + (key to mark.copy(words = words, way = mark.way?.coerceIn(0f, OwnMark.MOST))))
+    }
+
+    /** Games that became one ([to], old key to new): the game's own rating and mark win, else the first of its parts'. */
     fun rekeyed(to: Map<String, String>): OwnData {
-        if (to.keys.none { it in ratings }) return this
-        val out = LinkedHashMap(ratings)
-        for ((old, new) in to) out.remove(old)?.let { if (new !in out) out[new] = it }
-        return copy(ratings = out)
+        fun <T> Map<String, T>.moved(): Map<String, T> {
+            if (to.keys.none { it in this }) return this
+            val out = LinkedHashMap(this)
+            for ((old, new) in to) out.remove(old)?.let { if (new !in out) out[new] = it }
+            return out
+        }
+        val r = ratings.moved(); val m = marks.moved()
+        return if (r === ratings && m === marks) this else copy(ratings = r, marks = m)
     }
 
     companion object {
@@ -105,8 +150,10 @@ data class OwnData(val statuses: List<OwnStatus> = emptyList(), val ratings: Map
 object OwnStore {
     const val FILE = "own.json"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
+    /** own.json is there, could not be read and could not be copied either: it is moved aside before anything is written. */
+    @Volatile private var owed = false
 
     var data by mutableStateOf(OwnData())
         private set
@@ -121,8 +168,8 @@ object OwnStore {
     /** Reads own.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val read = SafeJson.read<OwnData>(File(d, FILE), json) { OwnData() }
-        synchronized(this) { data = read }
+        val read = SafeJson.load<OwnData>(File(d, FILE), json)
+        synchronized(this) { data = read.value ?: OwnData(); owed = !read.kept }
     }
 
     fun update(change: (OwnData) -> OwnData) {
@@ -130,18 +177,12 @@ object OwnStore {
         val (before, now) = synchronized(this) { data.let { b -> b to change(b).also { data = it } } }
         if (now == before) return
         val d = dir ?: return
-        writer.execute { save(d, encode(now)) }
-    }
-
-    /** A write that fails (a full card) keeps the old file; the next change tries again. */
-    private fun save(d: File, text: String) {
-        val tmp = File(d, "$FILE.tmp")
-        runCatching {
-            tmp.writeText(text)
-            if (!tmp.renameTo(File(d, FILE))) tmp.delete()
-        }.onFailure { e ->
-            runCatching { tmp.delete() }
-            runCatching { android.util.Log.w("Tandem", "Could not save $FILE", e) }
+        val file = File(d, FILE)
+        writer.execute {
+            SafeSave.keep(file, writer) {
+                val text = encode(now)
+                SafeSave.whole(file, ready = { if (owed) { check(SafeJson.setAside(file)) { "$FILE can't be set aside" }; owed = false } }) { it.writeText(text) }
+            }
         }
     }
 
@@ -163,4 +204,6 @@ object OwnStore {
     }
 
     fun rate(key: String, halves: Int?) = update { it.rated(key, halves) }
+
+    fun mark(key: String, mark: OwnMark?) = update { it.marked(key, mark) }
 }

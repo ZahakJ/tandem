@@ -50,7 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -103,7 +102,7 @@ object Spotlight {
 }
 
 /** What the spotlight shows. */
-private class Spot(
+private data class Spot(
     val key: String,
     val title: String,
     val type: String,
@@ -200,21 +199,20 @@ private fun spotFor(s: Selected, spot: GridItem?): Spot? {
  * How long a leaving item takes to go, and an arriving one's logo, icon and words wait: they start as the last of the
  * old one fades, so nothing overlaps and the screen is never empty in between.
  */
-private const val FrontOutMs = 70
-private const val FrontGapMs = 55
-private const val FrontInMs = 160
+internal const val FrontOutMs = 70
+internal const val FrontGapMs = 55
+internal const val FrontInMs = 160
 
 /** [onStatusPill] hears how far down the status pill reaches, so the now-playing banner can sit below it. */
 @Composable
 fun SpotlightView(selected: Selected, showNameWithIcon: Boolean = false, onStatusPill: (Dp) -> Unit = {}) {
-    val meta = Store.meta
     val pack = IconPacks.version
     // Its own tile: the highlight is on the next one a frame before the details are ([skimSettled]).
     val tile by remember(selected) {
         var kept: GridItem? = null
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.referentialEqualityPolicy()) { IconGrid.spot?.takeIf { it.selected == selected }?.also { kept = it } ?: kept }
     }
-    val spot = remember(selected, tile, meta, pack, Privacy.view, Lang.revision.intValue) { spotFor(selected, tile) } ?: return
+    val spot = fromLibrary(selected, tile, pack, Privacy.view, Lang.revision.intValue) { spotFor(selected, tile) } ?: return
     val along = LocalAlongPage.current
     val rowBottom = oneRowOf()?.bottom?.takeIf { it != "details" && PageAlong.kept(Nav.route == Route.Home) }
     // No backdrop of its own: the wallpaper shows wherever the item's picture leaves room, and through the dip.
@@ -225,6 +223,8 @@ fun SpotlightView(selected: Selected, showNameWithIcon: Boolean = false, onStatu
             // them the screen dipped to dark at every step. The words still take turns (front, below).
             transitionSpec = {
                 if (Motion.style == AnimationStyle.Off || along && PageAlong.brings || Selection.caught) fadeIn(snap()) togetherWith fadeOut(snap())
+                // A game's picture and an app's tile are two scenes: over each other they were a double exposure.
+                else if ((initialState.value.app == null) != (targetState.value.app == null)) Motion.turn()
                 else Motion.over()
             },
             label = "spotlight",
@@ -289,7 +289,7 @@ private fun BannerSpot(s: Spot, goOn: Boolean, shift: () -> Float, front: () -> 
     val slot = LocalScreenSlot.current
     val px = LocalDensity.current.density
     val flow = SwapFx.flow(slot)
-    val next = remember(s.key, Store.meta, Privacy.view, goOn) {
+    val next = fromLibrary(s.key, s.games, Privacy.view, goOn) {
         if (!goOn) null else s.games.filter { Privacy.canShow(it) && it.meta.lastPlayed > 0 }.maxByOrNull { it.meta.lastPlayed }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -319,7 +319,7 @@ private fun GameFactsSpot(game: Game, color: Color, shift: () -> Float, front: (
     val px = LocalDensity.current.density
     val ink = Palette.readable(color)
     val trophies = trophies(game)
-    val stats = remember(game.key, Store.meta, game.myRating, trophies, Lang.revision.intValue) { playStats(game, trophies) }
+    val stats = remember(game.key, game.meta, game.myRating, trophies, Lang.revision.intValue) { playStats(game, trophies) }
     val story = remember(game.meta.description) { storyLine(game.meta.description) }
     val top = 14.dp + 34.dp + 10.dp + bannerClear()
     val bottom = 14.dp + SpotHintsHeight + 12.dp
@@ -332,7 +332,13 @@ private fun GameFactsSpot(game: Game, color: Color, shift: () -> Float, front: (
         ) {
             // The system, the year and the kind of game are under its name on the row's screen.
             val credits = remember(game.meta, Lang.revision.intValue) { creditsParts(game.meta).let { (studios, players) -> (studios + listOfNotNull(players)).joinParts() } }
-            if (credits.isNotEmpty()) Text(credits, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleSmall.onArtInk(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val pile = Store.settings.look.capturePile
+            if (credits.isNotEmpty() || pile) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                Box(Modifier.weight(1f)) {
+                    if (credits.isNotEmpty()) Text(credits, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleSmall.onArtInk(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (pile) CapturePile(game)
+            }
             // Three side by side; the last ones share their row whole.
             for (some in stats.chunked(3)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (one in some) Column(Modifier.weight(1f).then(panel).padding(horizontal = 14.dp, vertical = 11.dp)) {
@@ -664,57 +670,75 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
     // What the art fades into: the system's own colour, deepened. It comes up with the picture, so until the picture
     // is in, the last game's art stays in view instead of a block of colour.
     val under = remember(game.key) { Animatable(0f) }
+    val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val card = androidx.compose.ui.unit.IntSize(constraints.maxWidth, constraints.maxHeight)
         val wide = maxWidth > maxHeight * 1.3f
         Box(Modifier.fillMaxSize().swapSweep(slot).graphicsLayer { alpha = under.value }.background(lerp(s.color, Palette.Night, 0.84f)))
         // Once the art and the colour under it are in, nothing of the wallpaper shows: a video there holds its frame.
         val opaque by remember(game.key) { androidx.compose.runtime.derivedStateOf { under.value >= 0.999f } }
         WallpaperCover.Cover(slot, opaque)
-        HeroArt(
-            game, Modifier.fillMaxSize().swapSweep(slot).parallaxFill(shift, 0.1f).introFade(wide),
-            onShown = { scope.launch { if (along && PageAlong.settled) under.snapTo(1f) else under.animateTo(1f, Motion.timed(160)) } },
-        )
+        val fade = CardFade(lerp(s.color, Palette.Night, 0.84f), wide, maxWidth / maxHeight.coerceAtLeast(1.dp), isRtl)
+        val shade = rememberWordShade(game.key, fade)
+        androidx.compose.runtime.CompositionLocalProvider(LocalWordShade provides shade) {
+            HeroArt(
+                game, Modifier.fillMaxSize().swapSweep(slot).parallaxFill(shift, 0.1f).introFade(wide, shade),
+                onShown = { shade.shown = true; scope.launch { if (along && PageAlong.settled) under.snapTo(1f) else under.animateTo(1f, Motion.timed(160)) } },
+            )
+        }
+        // What the strip of its play leaves for the logo and the words.
+        val maxHeight = maxHeight - playStripRoom(game)
         // Below the status pill (and the now-playing banner under it), above the button hints.
         val top = 14.dp + 34.dp + 6.dp + bannerClear()
         val bottom = 14.dp + SpotHintsHeight + 10.dp
         val textW = if (wide) minOf(maxWidth * 0.58f, 540.dp) else maxWidth - 44.dp
         val logoBox = maxHeight - top - bottom - (if (wide) 150.dp else 190.dp)
+        // The status pill's own height (Pip, 30 dp, and 5 dp round).
+        val pill = 40.dp
+        // Beside the pile, never under it.
+        val logoW = if (hasCapturePile(game)) minOf(textW, maxWidth - 66.dp - CapturePileWidth) else textW
         Column(
             Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = top, bottom = bottom)
                 .graphicsLayer { translationX = shift() * size.width * 0.04f; alpha = front() }
                 .swapArrive(slot, 200f, 0f, 36f * px, 0.96f),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            AnimatedLogo(
-                game, maxWidth = if (wide) minOf(textW * 0.8f, 400.dp) else minOf(textW * 0.85f, 360.dp),
-                maxHeight = logoBox.coerceIn(70.dp, if (wide) 150.dp else 130.dp), entranceDelayMs = 70,
-            )
-            Spacer(Modifier.height(14.dp))
+            val logo: @Composable () -> Unit = {
+                AnimatedLogo(
+                    game, maxWidth = if (wide) minOf(textW * 0.8f, 400.dp, logoW) else minOf(textW * 0.85f, 360.dp, logoW),
+                    maxHeight = logoBox.coerceIn(70.dp, if (wide) 150.dp else 130.dp), entranceDelayMs = 70,
+                )
+                Spacer(Modifier.height(14.dp))
+            }
+            // A name in letters is a word like the rest; a logo has its own shadow.
+            val drawn = hasLogo(game)
+            if (drawn) logo()
+            // Where the words rest, as shares of the card: they stand on its foot, so their own height says it, and nothing
+            // that moves the card does.
+            Column(Modifier.onSizeChanged { shade.rest(restingAt(it, card, 22 * px, with(density) { bottom.toPx() }, fade.rtl)) }) {
+            if (!drawn) logo()
             // The facts as one quiet line on the art (as on the details screen), not a row of coloured pills, with
             // the studio and players while they fit, and Running (or what you have played of it); its trophies and play
             // status share one short line under it.
             FactsLine(
                 game, MaterialTheme.typography.labelLarge.onArt(), Color.White.copy(alpha = 0.9f),
                 Modifier.widthIn(max = textW).riseIn(game.key, delayMs = 150, distance = 14.dp, fromScale = 0.96f),
-                extra = if (resumable) Tx.s(R.string.home_spot_running) else playedFact(meta),
+                extra = if (resumable) Tx.s(R.string.home_spot_running) else null,
             )
-            // Measured where it sits: on bright art (LeafGreen's white cap) a soft shade of the art's own dark colour
-            // comes in behind it and its glow grows, so the coloured words read; on dark art nothing changes.
-            val trophySpot = rememberArtSpot(white = true)
-            Box(Modifier.widthIn(max = textW).padding(top = 4.dp).artScrim(trophySpot, ArtScrim.Soft)) {
-                ProvideArtNeed(trophySpot) {
-                    TrophyStatusLine(
-                        game, MaterialTheme.typography.labelLarge.artText(), onArt = true, lightWords = true,
-                        modifier = Modifier.riseIn(game.key, delayMs = 170, distance = 14.dp, fromScale = 0.96f),
-                    )
-                }
+            // Its colours on what the shade leaves behind them: paler only where one would not read there.
+            Box(Modifier.widthIn(max = textW).padding(top = 4.dp)) {
+                TrophyStatusLine(
+                    game, MaterialTheme.typography.labelLarge.onArt(), onArt = true, lightWords = true, ground = { shade.ground },
+                    modifier = Modifier.riseIn(game.key, delayMs = 170, distance = 14.dp, fromScale = 0.96f),
+                )
             }
+            if (hasPlayStrip(game)) PlayStrip(game, Modifier.padding(top = 10.dp).width(minOf(textW, 420.dp)).height(PlayStripHeight).riseIn(game.key, delayMs = 180, distance = 12.dp, fromScale = 0.97f)) { PlayPageUi.show(game) }
             // On this week's board: why it is there, large, with the facts behind it, in place of the story.
             if (WeekBoardOn.pickOf(game) != null) {
                 Column(
                     Modifier.widthIn(max = textW).padding(top = 10.dp).riseIn(game.key, delayMs = 190, distance = 12.dp, fromScale = 0.97f),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
-                ) { WeekReason(game, onArt = true, large = true) }
+                ) { WeekReason(game, onArt = true, large = true, white = true) }
                 return@Column
             }
             val intro = remember(meta.description) { storyLine(meta.description) }
@@ -727,28 +751,40 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
                     game = game, lines = if (wide) 3 else 4,
                 )
             }
+            }
         }
+        // The player's own pictures of it, on the art's free corner: as far from the status pill as from the edge.
+        if (Store.settings.look.capturePile) CapturePile(game, Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = 14.dp + pill + 22.dp + bannerClear()).graphicsLayer { alpha = front() })
     }
 }
 
 private val Spaces = Regex("""\s+""")
 
+/** Where words of [size] rest on [card] (0 to 1): [side] px from the side they start on, [foot] px over its foot. */
+private fun restingAt(size: androidx.compose.ui.unit.IntSize, card: androidx.compose.ui.unit.IntSize, side: Float, foot: Float, rtl: Boolean): androidx.compose.ui.geometry.Rect {
+    val w = card.width.coerceAtLeast(1).toFloat(); val h = card.height.coerceAtLeast(1).toFloat()
+    val l = if (rtl) w - side - size.width else side
+    return androidx.compose.ui.geometry.Rect(l / w, (h - foot - size.height) / h, (l + size.width) / w, (h - foot) / h)
+}
+
 /**
- * Fades the art into what is behind it towards the lower left, where the logo and the words sit: on a wide screen a
- * soft corner (the top and the right stay bright), on a narrow one along the bottom.
+ * Fades the art into what is behind it towards the lower side the words start from, where the logo and the words sit: on a
+ * wide screen a soft corner (the top and the far side stay bright), on a narrow one along the bottom. On art too bright for
+ * the words [shade] makes it deeper there, from the art's own first frame.
  */
-private fun Modifier.introFade(wide: Boolean): Modifier =
-    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
-        drawContent()
-        val brush = if (wide) {
-            Brush.radialGradient(
-                0f to Color.Black.copy(alpha = 0.3f), 0.45f to Color.Black.copy(alpha = 0.55f), 0.8f to Color.Black.copy(alpha = 0.92f), 1f to Color.Black,
-                center = Offset(0f, size.height), radius = maxOf(size.width * 0.82f, size.height * 1.2f),
-            )
-        } else {
-            Brush.verticalGradient(0f to Color.Black, 0.38f to Color.Black, 0.75f to Color.Black.copy(alpha = 0.5f), 1f to Color.Black.copy(alpha = 0.32f))
+private fun Modifier.introFade(wide: Boolean, shade: WordShade): Modifier =
+    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithCache {
+        fun of(stops: Array<Pair<Float, Float>>) = Array(stops.size) { i -> stops[i].first to Color.Black.copy(alpha = stops[i].second) }
+        val mask = if (wide) Brush.radialGradient(
+            *of(CardFade.Corner), center = Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width else 0f, size.height),
+            radius = maxOf(size.width * 0.82f, size.height * 1.2f),
+        ) else Brush.verticalGradient(*of(CardFade.Foot))
+        val deeper = shade.brush(size)
+        onDrawWithContent {
+            drawContent()
+            drawRect(mask, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            if (deeper != null) shade.alpha().let { if (it > 0.004f) drawRect(deeper, alpha = it) }
         }
-        drawRect(brush, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
     }
 
 /**
@@ -813,7 +849,7 @@ private fun BigIcon(art: TileArt, color: Color, size: Dp, style: io.github.zahak
 /** A folder of games: its colour and a fan of covers, as one big rounded card (its name is on the card below). */
 @Composable
 private fun CoverCard(s: Spot, size: Dp) {
-    val covers = remember(s.key, Store.meta) { coversOf(s.games, 3) }
+    val covers = fromLibrary(s.key, s.games) { coversOf(s.games, 3) }
     val deep = lerp(s.color, Palette.Night, 0.5f)
     Box(
         Modifier.size(size).graphicsLayer { shape = rounded(size * 0.16f); clip = true; shadowElevation = 20f * density }
@@ -834,12 +870,14 @@ private fun CoverCard(s: Spot, size: Dp) {
  * [content], the details of the highlighted item, or while a held D-pad runs past others a light card of each in its
  * place: its tile's picture, already drawn on the other screen, and its name, where the details have theirs. The
  * details take over as the highlight rests ([Selection.passing]). What isn't the item's (the status pill, the hints, the
- * wallpaper) stays as it is.
+ * wallpaper) stays as it is. A page left in passing takes the light card along; turned round, it
+ * stays until the page is all back, and only then makes way.
  */
 @Composable
 internal fun PassedBy(content: @Composable () -> Unit) {
-    val p = Selection.passing
-    val shown = animateFloatAsState(if (p != null) 1f else 0f, Motion.timed(if (p != null) 60 else 110, easing = Motion.Prompt), label = "passing")
+    val along = LocalAlongPage.current
+    val p = if (along) PageAlong.untilBack(Selection.passing) else Selection.passing
+    val shown = animateFloatAsState(if (p != null) 1f else 0f, if (along && PageAlong.turning) snap() else Motion.timed(if (p != null) 60 else 110, easing = Motion.Prompt), label = "passing")
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - shown.value }) { content() }
     PassingCard(rememberLatest(p)) { shown.value }
 }
@@ -929,13 +967,18 @@ private fun Modifier.parallaxFill(shift: () -> Float, share: Float): Modifier = 
 @Composable
 fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     KeyHints.Details()
-    val back = !ScreenRoles.alone && (Nav.route != Route.Home || FolderPopup.route != null) && HintsBelow.content == null
+    // While a page leaves, the row stays as that page had it: another button in it would move everything above.
+    // Nor does it get another once the highlight has left what it is about: it goes as it was.
+    val item = LocalDetailsOf.current ?: Selection.current
+    val still = item == Selection.current
+    val back = PageAlong.held(still, PageAlong.kept(!ScreenRoles.alone && (Nav.route != Route.Home || FolderPopup.said != null) && HintsBelow.content == null))
     // On the home itself, only what is said nowhere else; a row with nothing left is not there.
-    val home = !ScreenRoles.alone && Nav.route == Route.Home && FolderPopup.route == null && IconGrid.openFolder == null && HintsBelow.content == null && IconGrid.moving == null
+    val home = !ScreenRoles.alone && Nav.route == Route.Home && FolderPopup.said == null && IconGrid.openFolder == null && HintsBelow.content == null && IconGrid.moving == null
+    val elsewhere = PageAlong.held(still, PageAlong.kept(if (home) HomeHints.saidElsewhere(item) else emptySet()))
     KeyHintBar(modifier.testTag("hint-pill").goneWhenEmpty(14.dp)) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalHintsAway provides if (home) HomeHints.saidElsewhere() else emptySet()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalHintsAway provides elsewhere) {
             content()
-            if (HomeExtras.recentUp && Nav.route == Route.Home) ButtonHint("L2", Tx.s(R.string.home_recent_hint_hide), Palette.Lavender)
+            if (PageAlong.kept(HomeExtras.recentUp && Nav.route == Route.Home)) ButtonHint("L2", Tx.s(R.string.home_recent_hint_hide), Palette.Lavender)
         }
         if (back) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }
@@ -946,9 +989,10 @@ fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose
 private fun SpotHints(s: Spot, modifier: Modifier) {
     // The top screen has handed its own hints down (a folder open on the icon grid): what A does here, then those.
     val below = PageAlong.kept(HintsBelow.content)
+    val ownsA = PageAlong.kept(HintsBelow.ownsA)
     if (below != null) return HintBar(modifier) {
         // A row with its own A (a setting's) gets no second one.
-        if (!HintsBelow.ownsA && (s.game != null || s.app != null || !s.empty)) {
+        if (!ownsA && (s.game != null || s.app != null || !s.empty)) {
             val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", ShopWords.press(s.game.takeIf { s.app == null }) ?: Tx.s(if (s.app != null || s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
         }
@@ -965,8 +1009,8 @@ private fun SpotHints(s: Spot, modifier: Modifier) {
         } else if (s.empty) {
             ButtonHint("A", Tx.s(if (IconGrid.moving?.carried == true) R.string.home_spot_hint_paste else R.string.home_spot_hint_add), Palette.Mint)
             ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
-            if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
-            if (ScreenRoles.xSwaps()) StickSearchHint()
+            if (PageAlong.kept(xSwapHint())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
+            if (PageAlong.kept(ScreenRoles.xSwaps())) StickSearchHint()
         } else if (s.game != null && WeekBoardOn.pickOf(s.game) != null) {
             // On This week's board: its own buttons (X re-rolls the row there, never swaps the screens).
             val resumable = RunningGames.list.any { it.game?.key == s.game.key }
@@ -979,12 +1023,12 @@ private fun SpotHints(s: Spot, modifier: Modifier) {
             val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", ShopWords.press(s.game.takeIf { s.app == null }) ?: Tx.s(if (s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
             // A game still open: Y closes it (twice) where the key does.
-            val running = RunningClose.byY(s.game)
+            val running = PageAlong.kept(RunningClose.byY(s.game))
             if (running != null) CloseHint(running, Tx.s(R.string.common_close))
             else if (s.menu) ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
-            if (HomeExtras.xSwitches) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
-            else if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
-            if (ScreenRoles.xSwaps()) StickSearchHint()
+            if (PageAlong.kept(HomeExtras.xSwitches)) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
+            else if (PageAlong.kept(xSwapHint())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
+            if (PageAlong.kept(ScreenRoles.xSwaps())) StickSearchHint()
             // What L1 / R1 do here (the groups, the shelves, the zoom, the systems either side), in the same pill.
             ListSwitchHint()
         }

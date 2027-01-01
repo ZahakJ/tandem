@@ -172,6 +172,9 @@ object ActionMenu {
     /** The [originLit] of the item an open Y menu is about, until the menu has gone away whole. */
     internal var about by mutableStateOf<Any?>(null)
 
+    /** Counts up whenever the item an open Y menu is about has gone elsewhere on screen (Move left, Move right). */
+    internal val moves = androidx.compose.runtime.mutableIntStateOf(0)
+
     /** Where an open compact menu holds the item it lifted, in the root (the ring of a hold runs round it). */
     var lifted by mutableStateOf<Rect?>(null)
 
@@ -240,13 +243,16 @@ val LocalBehindMenus = androidx.compose.runtime.staticCompositionLocalOf { false
  * recorded into a layer of its own once, a small copy of it is blurred once (the GPU keeps the result until the content
  * changes, and nothing behind a menu moves), and opening or closing only changes two alphas. Growing a full-size blur's
  * radius blurred the whole screen again on every frame of the slide (about 20 ms of GPU a frame on the Thor).
+ *
+ * [start]: only for the Start panel, for a page that has the whole screen to itself (the Journal, Achievements, Play next):
+ * its own menus lift what they are for out of it, and it stays as it is under them.
  */
 @Composable
-fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false): Modifier {
-    if (!enabled || Build.VERSION.SDK_INT < 29) return this
+fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false, start: Boolean = false): Modifier {
+    if (!enabled || Build.VERSION.SDK_INT < if (start) 31 else 29) return this
     val content = androidx.compose.ui.graphics.rememberGraphicsLayer()
     val behind = remember(content) { ActionMenu.Backdrop(content) }
-    androidx.compose.runtime.DisposableEffect(behind) {
+    if (!start) androidx.compose.runtime.DisposableEffect(behind) {
         ActionMenu.backdrops += behind
         onDispose { ActionMenu.backdrops -= behind }
     }
@@ -262,17 +268,18 @@ fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false): Modif
         onDispose { if (ActionMenu.screens === content) ActionMenu.screens = null }
     }
     val small = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val depth: () -> Float = if (start) ({ ActionMenu.panelDepth.floatValue }) else ::backdropDepth
     return placed.drawWithCache {
         val w = (size.width / BlurScale).toInt().coerceAtLeast(1)
         val h = (size.height / BlurScale).toInt().coerceAtLeast(1)
         val r = 18f * density / BlurScale
-        small.renderEffect = BlurEffect(r, r, TileMode.Decal)
+        small.renderEffect = BlurEffect(r, r, if (start) TileMode.Clamp else TileMode.Decal)
         small.record(size = androidx.compose.ui.unit.IntSize(w, h)) {
             scale(1f / BlurScale, 1f / BlurScale, pivot = androidx.compose.ui.geometry.Offset.Zero) { drawLayer(content) }
         }
         onDrawWithContent {
             drawContent()
-            val d = backdropDepth()
+            val d = depth()
             if (d > 0.02f) {
                 small.alpha = d
                 scale(BlurScale, BlurScale, pivot = androidx.compose.ui.geometry.Offset.Zero) { drawLayer(small) }
@@ -280,7 +287,7 @@ fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false): Modif
         }
     }.graphicsLayer {
         // The sharp picture fades out under the blurred one (kept as a layer while it fades: nothing behind moves).
-        val d = backdropDepth()
+        val d = depth()
         alpha = if (d > 0.98f) 0f else 1f - (if (d > 0.02f) d else 0f)
     }.drawWithContent {
         content.record { this@drawWithContent.drawContent() }
@@ -332,7 +339,15 @@ private fun backdropDepth(): Float = maxOf(ActionMenu.depth.floatValue, ActionMe
 fun Modifier.liftOrigin(round: Float = 0.16f, shape: androidx.compose.ui.graphics.Shape? = null, lit: Any? = null, seen: ((Rect) -> Rect)? = null): Modifier {
     val holder = arrayOfNulls<LayoutCoordinates>(1)
     var focused = false
-    return onGloballyPositioned { holder[0] = it; if (focused) ActionMenu.focusAt(it, round, shape, lit, seen) }
+    return onGloballyPositioned {
+        holder[0] = it
+        if (focused) ActionMenu.focusAt(it, round, shape, lit, seen)
+        else if (lit != null && ActionMenu.about === lit) {
+            ActionMenu.moves.intValue++
+            // Told at once: the menu draws the item in this very frame, and a frame later its neighbour had flashed up there.
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        }
+    }
         .onFocusChanged { focused = it.isFocused || it.hasFocus; if (focused) ActionMenu.focusAt(holder[0], round, shape, lit, seen) }
 }
 
@@ -358,6 +373,34 @@ internal fun rememberLit(me: Any, focused: Boolean): Boolean {
     return focused || about
 }
 
+/** Asks whether the page this is on is no longer the one open, and still fades: false again once it has gone. Reads state. */
+@Composable
+internal fun rememberPageLeaves(): () -> Boolean {
+    val layer = LocalLayer.current
+    val screen = LocalScreenLeaving.current
+    return remember(layer, screen) { { PageAlong.leaving && ((layer as? KeptLayer)?.away == true || screen()) } }
+}
+
+/**
+ * [lit], and still so while its page [leaves]: the next page has the focus from the first frame, and the highlighted item
+ * sank back while it could still be seen. Turned round, the page has it again before the item has the focus back: until
+ * then too, or it sank for a frame or two and came up again. Only for its look: what it says and does goes by [lit].
+ */
+@Composable
+internal fun staysLit(lit: Boolean, leaves: () -> Boolean = rememberPageLeaves()): Boolean {
+    val was = remember { booleanArrayOf(false) }
+    val back = remember { mutableStateOf(false) }
+    // Only the one that had it asks for the page.
+    val going = was[0] && leaves()
+    val on = lit || going || was[0] && back.value
+    was[0] = on
+    if (on) LaunchedEffect(lit, going) {
+        if (going) back.value = true
+        else if (back.value) { if (!lit) kotlinx.coroutines.delay(HANDED_BACK_MS); back.value = false }
+    }
+    return on
+}
+
 /**
  * A Y menu. While [visible] it is the top focus layer; [spec] is read every composition (keep its data with
  * [rememberLatest] so it can animate away). [onClose] runs for B on the main page and taps outside.
@@ -369,7 +412,7 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
         val why = "ActionMenuHost inside the blurred screen: compose it in the app root (App.kt)"
         if (io.github.zahakj.tandem.BuildConfig.DEBUG) error(why) else android.util.Log.e("Tandem", why)
     }
-    KeyHints.Scope(KeyHints.POPUP, open = visible, fallback = {
+    KeyHints.Scope(KeyHints.POPUP, open = visible, front = true, fallback = {
         ChooseHint()
         ButtonHint("B", Tx.s(if (ActionMenu.group != null || ActionMenu.choosing != null) R.string.common_back else R.string.common_close), Palette.Lavender)
     }) { ActionMenuBody(visible, onClose, spec) }

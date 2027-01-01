@@ -342,7 +342,7 @@ internal fun SelectPill(folder: String?, modifier: Modifier = Modifier, compact:
                 ButtonHint("A", Tx.s(R.string.grid_sel_hint_mark), Palette.Mint)
             }
             // With one screen a folder's are along its foot (SelectHints).
-            if (!compact || !ScreenRoles.alone) ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter)
+            if (!compact || !ScreenRoles.alone) ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter, glyph = Glyph.Menu)
             if (!compact || !ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.grid_sel_hint_done), Palette.Lavender)
         } }
     }
@@ -352,5 +352,5 @@ internal fun SelectPill(folder: String?, modifier: Modifier = Modifier, compact:
 @Composable
 internal fun RowScope.SelectHints() {
     ButtonHint("A", Tx.s(R.string.grid_sel_hint_mark), Palette.Mint)
-    ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter)
+    ButtonHint("Y", Tx.s(R.string.grid_sel_hint_actions), Palette.Butter, glyph = Glyph.Menu)
 }

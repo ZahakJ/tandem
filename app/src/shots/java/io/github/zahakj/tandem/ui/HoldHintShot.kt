@@ -111,6 +111,15 @@ class HoldHintShot : OneScreenPages() {
             assertEquals("$name: the ring is empty again", 0f, ring.value, 0.01f)
             rule.runOnUiThread { Layers.pop(over) }; settle(300)
         }
+        // Nor does a hold that begins only after it came.
+        run {
+            val hold = HoldFocus.state!!
+            val over = Any()
+            rule.runOnUiThread { Layers.push(over); hold.start() }
+            settle(HOLD_MS + 400)
+            assertEquals("begun under a popup", 0, done); assertEquals(false, hold.holding)
+            rule.runOnUiThread { hold.release(); Layers.pop(over) }; settle(300)
+        }
         // And without one it still works.
         finger(MotionEvent.ACTION_DOWN, button); settle(HOLD_MS + 400); finger(MotionEvent.ACTION_UP, button); settle(500)
         assertEquals(1, done)

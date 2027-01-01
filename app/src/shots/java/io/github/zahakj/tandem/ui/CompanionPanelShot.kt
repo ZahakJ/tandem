@@ -35,6 +35,21 @@ internal object CompanionStage {
 
     /** Before the activity starts. */
     fun set() { WallClock.now = { now }; MonitorDemo.snap = playing() }
+    /**
+     * The activity comes up without motion: its clock runs on the display's frames, and Robolectric, waiting for the main
+     * thread to have nothing left, waited a whole minute for it, as long as a test may. [move] brings motion back.
+     */
+    fun startStill(ctx: android.content.Context) {
+        io.github.zahakj.tandem.data.Store.init(ctx)
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(reduceMotion = true) }
+    }
+
+    /** On the main thread, before the content on the test's clock is set. The theme too was loaded without motion. */
+    fun move(ctx: android.content.Context) {
+        if (!io.github.zahakj.tandem.data.Store.settings.reduceMotion) return
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(reduceMotion = false) }
+        Themes.init(ctx)
+    }
     fun tidy() { WallClock.now = { System.currentTimeMillis() }; MonitorDemo.snap = null; Charge.sample = null }
 
     /** A made-up game's art, written once as a file. */
@@ -70,7 +85,7 @@ internal object CompanionStage {
         // Whatever the test before left chosen for the top row.
         io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(clock = "12").withBattery(io.github.zahakj.tandem.data.BatteryShow.BOTH)) }
         val a = rule.activity
-        rule.runOnUiThread { a.wake(); a.setContent { TandemTheme { CompanionScreen(info, a) } } }
+        rule.runOnUiThread { move(a); a.wake(); a.setContent { TandemTheme { CompanionScreen(info, a) } } }
     }
 
     /** [times] quarter seconds go by; the pictures come from files, on threads that the test's clock doesn't turn either. */

@@ -68,7 +68,7 @@ object BottomCodec {
                 page.copy(
                     id = page.id.cut(BottomLimits.ID), name = page.name?.cut(BottomLimits.NAME),
                     // Only a built-in page, as it ships, keeps its own measure.
-                    measure = page.measure?.takeIf { it == Page.MEASURE_CLASSIC && BuiltIn.page(page.id)?.let { b -> same(b, page) } == true },
+                    measure = if (page.fits) Page.MEASURE_FIT else page.measure?.takeIf { it == Page.MEASURE_CLASSIC && (if (page.id == BottomIds.PAGE_PLAY) BuiltIn.oldPlay else BuiltIn.page(page.id))?.let { b -> same(b, page) } == true }, ground = page.ground?.takeIf { it == Page.GROUND_ART },
                     pieces = run { var stickers = 0; var others = 0; page.pieces.filter { if (it.kind == Kinds.STICKER) stickers++ < BottomGrid.MAX_STICKERS else others++ < BottomGrid.MAX_PIECES } }.map { tidy(it, taken) },
                 )
             }
@@ -102,10 +102,16 @@ object BottomCodec {
         val own = id ?: (o["id"] as? JsonPrimitive)?.content?.takeIf(BottomIds::fileSafe) ?: return null
         return Setup(
             version = version(o), id = own, name = (o["name"] as? JsonPrimitive)?.content?.cut(BottomLimits.NAME),
-            pages = pages(o)?.let(::tidy), look = o.block("look", LookRef.serializer())?.let(::tidy),
+            pages = pages(o)?.let(::tidy)?.map { if (oldPlay(it)) BuiltIn.openGame.copy(name = it.name, ground = Page.GROUND_ART) else it }, look = o.block("look", LookRef.serializer())?.let(::tidy),
             background = o.block("background", Background.serializer())?.let(::tidy), motion = o.block("motion", Motion.serializer())?.let(::tidy),
-        )
+        ).let { s ->
+            // Alone, the look is the page's own from now on, so it can be changed like any; among other pages theirs stays.
+            if (s.pages?.isNotEmpty() == true && s.pages.all { it.ground == Page.GROUND_ART }) s.copy(pages = s.pages.map { it.copy(ground = null) }, look = LookRef(BottomIds.THEME_ART), background = Background("top")) else s
+        }
     }
+
+    /** The game's page as it was kept before it was made of its own pieces; it looked as [BuiltIn.openGame] does. */
+    private fun oldPlay(p: Page) = p.classic && p.id == BottomIds.PAGE_PLAY
 
     fun setup(text: String, id: String? = null): Setup? = parse(text)?.let { setup(it, id) }
 

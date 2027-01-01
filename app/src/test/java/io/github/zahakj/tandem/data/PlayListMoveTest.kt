@@ -44,6 +44,24 @@ class PlayListMoveTest {
     @Before fun clean() { dir.mkdirs(); for (n in listOf("widgets.json", PlayNextStore.FILE, PlayNextStore.OWN, PlayNextStore.KEPT)) file(n).delete() }
     @After fun after() { clean(); start(); settle() }
 
+    /** An entry carried along is a change at every step: none of them may wait until the one before is on the disk. */
+    @Test fun aSlowDiskHoldsNoChangeUp() {
+        start(); PlayNextStore.updateList { list }; settle()
+        val slow = File(dir, PlayNextStore.FILE + ".tmp")
+        assertEquals(0, ProcessBuilder("mkfifo", slow.path).start().waitFor()) // written to, it waits until somebody reads
+        PlayNextStore.move(0, 1)
+        Thread.sleep(300)
+        val step = Thread { PlayNextStore.move(1, 2) }.apply { isDaemon = true; start() }
+        step.join(3000)
+        val waited = step.isAlive
+        val drain = Thread { runCatching { while (slow.exists()) slow.inputStream().use { it.readBytes() } } }.apply { isDaemon = true; start() }
+        drain.join(5000)
+        assertFalse("the second step waited for the first one's file", waited)
+        SafeSave.flush(); settle()
+        assertEquals(PlayNextStore.list, PlayNextStore.decode(file(PlayNextStore.FILE).readText()).list)
+        assertEquals(listOf(list[1], list[2], list[0]), PlayNextStore.list)
+    }
+
     @Test fun theListItsOrderAndTheOldFileSurvive() {
         file("widgets.json").writeText(oldWidgets); file(PlayNextStore.FILE).writeText(oldPlayNext)
         start(); settle()
@@ -142,11 +160,11 @@ class PlayListMoveTest {
         val block = file(PlayNextStore.FILE + ".tmp").apply { delete(); mkdirs() }
         PlayNextStore.updateList { it.reversed() }; settle()
         block.delete()
-        PlayNextStore.flush(); settle()
+        SafeSave.flush(); settle()
         assertEquals(list.reversed(), PlayNextStore.decode(file(PlayNextStore.FILE).readText()).list)
         // Written: nothing more to do.
         val at = file(PlayNextStore.FILE).apply { setLastModified(1000) }
-        PlayNextStore.flush(); settle()
+        SafeSave.flush(); settle()
         assertEquals(1000, at.lastModified())
     }
 

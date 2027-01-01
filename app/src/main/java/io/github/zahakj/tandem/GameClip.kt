@@ -10,21 +10,22 @@ import android.media.projection.MediaProjection
 import android.os.Environment
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import io.github.zahakj.tandem.data.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
 import java.nio.ByteBuffer
 import java.time.LocalDateTime
 
 /**
- * A short video clip of the game's screen from its companion: the next [SECONDS] seconds, or less when stopped,
+ * A short video clip of the game's screen from its companion: the next [length] seconds, or less when stopped,
  * saved to `ROMs/clips/` (Tandem's Gallery shows it). The picture is recorded through Shizuku with Android's
  * `screenrecord`, which sees any app's window, in hardware H.264 at the screen's own size. The sound (ClipAudio.kt)
  * is the game's, through a screen-capture grant, and your voice when that is on; it is put in beside the picture
  * afterwards, lined up with the moment the picture started.
  */
 object GameClip {
-    const val SECONDS = 15
+    /** The lengths to choose from, in seconds; the first is what clips always were. */
+    val LENGTHS = listOf(15, 30, 60)
     const val DIR = "ROMs/clips"
     private const val BIT_RATE = "12000000"
     /** The picture while it records, before the sound goes in. A dot name: the Gallery skips it. */
@@ -38,6 +39,11 @@ object GameClip {
         data class Saved(val file: File, val sound: Boolean) : Result()
         data class Failed(val why: String) : Result()
     }
+
+    /** [chosen], or the first of [LENGTHS] for a number that isn't one of them. */
+    fun length(chosen: Int = io.github.zahakj.tandem.data.SystemPrefs.data.clipSeconds): Int = chosen.takeIf { it in LENGTHS } ?: LENGTHS.first()
+    /** The length in use now, for the notices. */
+    val SECONDS: Int get() = length()
 
     /** A file name for [title] at [time], the same as a screenshot's but a video. Plain. */
     fun fileName(title: String, time: LocalDateTime): String = GameShot.fileName(title, time, "Clip", "mp4")
@@ -78,13 +84,14 @@ object GameClip {
             while (!raw.exists() && SystemClock.elapsedRealtime() < until) Thread.sleep(5)
             pictureNs = SystemClock.elapsedRealtimeNanos()
         }
-        endsAt = SystemClock.elapsedRealtime() + SECONDS * 1000L
+        val seconds = length()
+        endsAt = SystemClock.elapsedRealtime() + seconds * 1000L
         // Android's green microphone dot sits over the game's screen while the microphone is on: off for the clip.
         val dot = if (heard) Indicator.hide() else null
         try {
             audio?.start()
             watch.start()
-            Shell.run("screenrecord", "--display-id", id, "--time-limit", "$SECONDS", "--bit-rate", BIT_RATE, raw.path)
+            Shell.run("screenrecord", "--display-id", id, "--time-limit", "$seconds", "--bit-rate", BIT_RATE, raw.path)
         } finally {
             audio?.stop()
             dot?.let { Indicator.restore(it) }
@@ -118,6 +125,9 @@ object GameClip {
             if (was == "null") Shell.run("device_config", "delete", NS, KEY) else Shell.run("device_config", "put", NS, KEY, was)
         }
     }
+
+    /** Waits until [at] (elapsedRealtime): a clip begins once what was said over the game has gone. Blocking. */
+    fun waitUntil(at: Long) { (at - SystemClock.elapsedRealtime()).takeIf { it > 0 }?.let { Thread.sleep(it.coerceAtMost(5_000)) } }
 
     /** Ends the clip being recorded now; it is kept up to here. Blocking (asks Shizuku). */
     fun stop() {

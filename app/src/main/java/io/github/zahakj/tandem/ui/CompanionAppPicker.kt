@@ -1,8 +1,10 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +27,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +44,7 @@ import io.github.zahakj.tandem.CompanionShelf
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.HomeStore
+import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.monitor.Pad
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -52,8 +58,11 @@ import kotlinx.coroutines.withContext
  * - **Choose apps** (Y on the app row, or its Choose button): the row's apps first, in order, then the rest; A (or Y)
  *   adds or takes off. B is done; the row shows the change at once.
  *
- * A plain grid of icons on the companion's ground, five across, the highlight the companion's own.
+ * The tiles of All apps (AppsPlace.kt) on the companion's ground, five across.
  */
+
+/** An app's tile here. */
+private val PickTile = 64.dp
 
 class CompanionPicker {
     enum class Mode { Open, Edit }
@@ -89,7 +98,11 @@ class CompanionPicker {
             return o.mapNotNull { byPkg[it] } + a.filter { it.pkg !in o }
         }
 
-    fun open(m: Mode) { mode = m; at = 0; note = null; order = null }
+    /** All apps has a pencil to choose the row's by touch: on the game's page, whose list has no place of its own for that. */
+    var pencil by mutableStateOf(false)
+        private set
+
+    fun open(m: Mode, pencil: Boolean = false) { mode = m; at = 0; note = null; order = null; this.pencil = pencil }
 
     fun close() { mode = null; note = null }
 
@@ -168,6 +181,14 @@ internal fun CompanionAppPicker(activity: CompanionActivity) {
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (p.pencil && !edit && !keys) {
+                val choose = Tx.s(R.string.screens_comp_choose_apps)
+                Box(
+                    Modifier.size(36.dp).clip(ButtonShape).background(Palette.Text.copy(alpha = 0.06f)).clickable(onClickLabel = choose) { Sounds.select(); p.open(CompanionPicker.Mode.Edit) }
+                        .semantics { contentDescription = choose },
+                    contentAlignment = Alignment.Center,
+                ) { Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Pencil, Palette.Text) } }
+            }
             if (keys) {
                 ButtonHint("A", Tx.s(if (edit) R.string.screens_comp_apps_add else R.string.screens_comp_apps_open_below), Palette.Muted)
                 Spacer(Modifier.width(12.dp))
@@ -198,22 +219,24 @@ internal fun CompanionAppPicker(activity: CompanionActivity) {
                 val app = shown[i]
                 val on = app.pkg in p.row
                 val lit = keys && i == p.at
-                val shape = ButtonShape
-                Box(
-                    Modifier.height(88.dp).clip(shape).background(if (on && edit) Palette.Mint.copy(alpha = 0.14f) else Palette.Card)
-                        .then(if (lit) Modifier.border(1.5.dp, Palette.Accent.copy(alpha = 0.9f), shape) else Modifier)
-                        .clickable { p.put(i); p.press(activity, app.pkg) },
+                val shape = rounded(PickTile * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f))
+                val grown by animateFloatAsState(if (lit) 1.06f else 1f, Motion.focus(), label = "pick")
+                Column(
+                    Modifier.clickable(remember { MutableInteractionSource() }, null) { p.put(i); p.press(activity, app.pkg) }.padding(top = 6.dp, bottom = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Column(
-                        Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween,
+                    // The tile of All apps on the big screen, its ring a little outside it.
+                    Box(
+                        Modifier.graphicsLayer { scaleX = grown; scaleY = grown }
+                            .then(if (lit) Modifier.border(2.5.dp, Palette.Accent, rounded(PickTile * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f) + 5.dp)) else Modifier)
+                            .padding(5.dp),
                     ) {
-                        AppIcon(app.pkg, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            ShrinkText(app.label, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.8f, textAlign = TextAlign.Center)
-                        }
+                        Box(Modifier.size(PickTile).clip(shape)) { AppTileIcon(app.pkg, PickTile) }
+                        if (on) TickBadge(true, Palette.Mint, Modifier.align(Alignment.TopEnd).padding(4.dp), size = 18.dp)
                     }
-                    if (on) TickBadge(true, Palette.Mint, Modifier.align(Alignment.TopEnd).padding(5.dp), size = 18.dp)
+                    Box(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), contentAlignment = Alignment.Center) {
+                        ShrinkText(app.label, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.8f, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }

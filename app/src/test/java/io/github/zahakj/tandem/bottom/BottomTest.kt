@@ -142,14 +142,17 @@ class BottomTest {
 
 
     @Test fun tandemsSetupsAreWholePagesOfSquares() {
-        assertEquals(7, BuiltIn.setups.size)
+        assertEquals(9, BuiltIn.setups.size)
         assertEquals(BuiltIn.setups.size, BuiltIn.setups.map { it.id }.toSet().size)
-        val ids = HashSet<String>()
+        val ids = HashMap<String, Piece>()
         for (s in BuiltIn.setups.drop(1)) for (page in s.pages!!) {
+            // The game's own page and its Monitor are without boxes, on rows as tall as what is in them.
             assertFalse(s.id, page.classic)
+            assertEquals(s.id, s.id == "tandem/play" || s.id == "tandem/native", page.fits)
             assertFalse(s.id, Squares.overlaps(page))
             for (p in page.pieces) {
-                assertTrue(p.id, ids.add(p.id) && BottomIds.fileSafe(p.id))
+                // The game's page is in two setups, the same in both.
+                assertTrue(p.id, ids.put(p.id, p).let { it == null || it == p } && BottomIds.fileSafe(p.id))
                 assertTrue(p.id, p.kind in Kinds.all)
                 assertTrue(p.id, p.x >= 0 && p.y >= 0 && p.x + p.w <= BottomGrid.COLUMNS && p.y + p.h <= BottomGrid.ROWS)
             }
@@ -158,6 +161,9 @@ class BottomTest {
             // Through a file and back, still squares and the same.
             assertEquals(s.pages, BottomCodec.setup(BottomCodec.text(s.copy(id = "copy")))!!.pages)
         }
+        // The companion as it was is not the game's page, and the page is found by its id.
+        assertFalse(BuiltIn.classic.pages!!.any { it.fits })
+        assertEquals(BuiltIn.play.pages!![0], BuiltIn.page(BottomIds.PAGE_PLAY))
         // Chosen by id, with nothing of the player's on disk.
         val f = BottomFiles(tmp.root)
         assertTrue(f.save(Chosen(setup = "tandem/tuner", scopes = mapOf("system/gba" to "tandem/night"))))
@@ -331,6 +337,8 @@ class BottomTest {
         // What Tandem ships is calm: seven pieces a page at most, led by a large one.
         for (s in BuiltIn.setups.filter { it.id != BottomIds.SETUP_CLASSIC }) for (pg in s.pages!!) {
             assertTrue(s.id, pg.pieces.size <= 7 && !Squares.overlaps(pg))
+            // Rows measured to fit give the first one, the title on the art, all that is left: it leads whatever its squares say.
+            if (pg.measure == Page.MEASURE_FIT) { assertTrue(s.id, pg.pieces[0].let { it.kind == Kinds.TITLE && it.style == OpenStyle.OPEN && it.y == 0 && it.x == 0 }); continue }
             val areas = pg.pieces.map { it.w * it.h }.sortedDescending()
             assertTrue(s.id, areas[0] >= 8 && areas[0] >= 2 * areas.last())
         }

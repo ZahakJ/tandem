@@ -91,7 +91,7 @@ screen of its own already holds (the scrape options, the source order, the hidde
 | Two screens | single, swapped or the bottom style | Screens; Other screen (Art & video ›); While playing |
 | Sound & music | sound pack and music (nothing while the theme pack brings its own audio) | Theme pack (only when the theme pack has music or sounds); Sounds; Music |
 | Controls | prompt style, A/B swapped, how many buttons are rebound | Buttons; Controllers (Connected controllers ›, Deck ›) |
-| Library & art | games, systems, sources, RetroAchievements, Steam | Games & systems (PC games ›, DroidDeck ›, GameNative ›, ES-DE ›); Artwork & accounts (Accounts ›: RetroAchievements, Steam, Discord) |
+| Library & art | games, systems, sources, RetroAchievements, Steam | Games & systems (PC games ›, DroidDeck ›, GameNative ›, ES-DE & Cocoon ›); Artwork & accounts (Accounts ›: RetroAchievements, Steam, Discord) |
 | Playing | resume state | Playing (Performance & sleep ›); Between games (Screensaver ›, weekly picks, flipping through recent games) |
 | Tandem | Home screen, version | Tandem (Updates ›, Privacy & hidden ›, Your data ›); Language; More (Handbook, Bump ›, Home app, For tinkerers ›, Bug report) |
 
@@ -112,7 +112,7 @@ A "›" step after a page is its subpage.
 | `Look.tileArt` | Make it yours › Layout & icons › Tiles show (`letters` when null, `machine`, `named`; shown while no set, style or pack is on. A new setup starts on `named`, one from before keeps letters) | choice |
 | `Look.artSubject` | Make it yours › Layout & icons › Drawings show (`machine` when null, `games`, `controller`, `simple`: `ArtSubject`; the drawings are in ConsoleArt*.kt. A system's own choice is `FolderStyle.subject`, in its Edit › Look › Artwork › Icon) | choice |
 | (fetch system art) | Library & art › Scrape library › Fetch system art (`SystemArtFetch`) | action |
-| `Look.font` | Make it yours › Text › Font (Tandem's own, or Clean, Book, Terminal, Narrow, Handwritten: families of the device, `ui/Type.kt`) | choice |
+| `Look.font` | Make it yours › Text › Font (Tandem's own, Bubble, Storybook, Racer, Pixel, Easy reading; Clean, Book, Terminal, Narrow, Handwritten: families of the device: `ui/Type.kt`) | choice |
 | `Look.appIconPack`, `appIconMask` | Make it yours › Layout & icons › Icon pack / Fit other apps (an installed Android icon pack for app icons; `ui/AppIconPacks.kt`, appfilter read by `data/AppFilter.kt`; never in a shared look) | choice / toggle |
 | `Look.motion` | Make it yours › Motion › Animation style | choice |
 | `Settings.reduceMotion` | Make it yours › Motion › Reduce motion | toggle |
@@ -124,6 +124,8 @@ A "›" step after a page is its subpage.
 | `Look.dockIconShape` | Make it yours › Fine-tune › Dock icon shape (rounded, circle, square) | choice |
 | `Look.dockCount` | Make it yours › Fine-tune › Dock icons (3 to 8) | choice |
 | `Look.dockBackground` | Make it yours › Fine-tune › Dock background (bar or floating) | choice |
+| `Look.wrapNew` | Make it yours › Fine-tune › Wrap new games (off; on in a new setup) | toggle |
+| `Look.capturePile` | Make it yours › Fine-tune › Your screenshots (off; on in a new setup) | toggle |
 | `Look.heroFolderLogoScale` | Make it yours › Fine-tune › Folder logo size (Tandem's, or 0.45 to 0.9) | choice |
 | (language, own preferences + LocaleManager on Android 13+) | Tandem › Language › Language (System default or English, العربية, 日本語, 简体中文, Français, Español, Português (Brasil); see TRANSLATING.md) | choice |
 | (calendar, own preferences; `Dates.choice`) | Tandem › Language › Calendar (Gregorian, Hijri, Chinese, Gregorian + Hijri, Gregorian + Chinese; every date shown goes through `Dates`, see TRANSLATING.md) | choice |
@@ -177,14 +179,16 @@ A "›" step after a page is its subpage.
 | `Look.heroLogoScale`, `heroGradient` | Two screens › Art & video › Logo size (`Look.heroSplit` has no row since the details became one piece of art, `heroGradient` none since only a theme pack's own art fades) | slider |
 | `HomeSettings.companion` | Two screens › While playing › Bottom screen (Game art, Tandem companion, Screen off, Leave to emulator: the choice for every system and game without one of its own; 3DS and DS emulators keep their screen) | choice |
 | `HomeSettings.companionOffAfter` | Two screens › While playing › Off after (Never, 1, 2, 5, 10 minutes without a touch before the bottom screen goes dark while a game plays; with Screen off, how long a tap lights it) | choice |
-| `SystemPrefs.clipVoice` | Two screens › While playing › Voice in clips (your microphone in the companion's 15-second clips) | toggle |
+| `SystemPrefs.clipVoice` | Two screens › While playing › Voice in clips (your microphone in the companion's clips) | toggle |
+| `SystemPrefs.clipSeconds` | Two screens › While playing › Clip length (15, 30, 60 seconds) | choice |
 | `SystemConfig.companion`, `GameMeta.companion` | Library & art › Systems and emulators › A on a system › Bottom screen while playing; Y on a game › More › Bottom screen while playing (the same four choices, for that system or game alone) | menu |
 | Per-app screen, name, icon, game, hidden (`AppPrefs`) | Y on any app (dock, All apps, Android apps, grid) | menu |
 | `PackParts.music`, `PackParts.sounds` | Sound & music › Theme pack › Theme pack music / Theme pack sounds (the group shows only while the theme is a pack with music or sounds of its own) | toggle |
 | `Look.sounds`, `soundPack`, `soundVolume` | Sound & music › Sounds › UI sounds (Off, Tandem's 8 packs, then **Custom** when any recorded pack is on the device) / Sound volume | choice / slider |
 | `Look.soundFiles` | Sound & music › Sounds › Custom sounds (shown while UI sounds is Custom: Cocoon's sound packs in `ROMs/assets/sounds`, then theme packs' own `sounds`; `none` is no recorded pack) | choice |
 | `Look.pipVoice` | Sound & music › Sounds › Pip's voice (a few soft hummed notes with Pip's messages) | toggle |
-| `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Cloud, Lamp, Shore, Lagoon, Plaza, Terrace; `soundtrack` null reads as Cloud, the default; picking one sets `soundtrackPicked`; settings from before Cloud, which have no `calmDefault`, are given `"plaza"` on their first load when they name none or one long gone such as `"calm"`, so they go on playing what they played; after that an id Tandem doesn't know is forgotten on load) / Music volume | choice / slider |
+| `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Cloud, Lamp, Shore, Plaza, Terrace; `soundtrack` null reads as Cloud, the default; picking one sets `soundtrackPicked`; settings from before Cloud, which have no `calmDefault`, are given `"plaza"` on their first load when they name none or one long gone such as `"calm"`, so they go on playing what they played; `"lagoon"`, which was taken out, becomes `"shore"` and stays picked; after that an id Tandem doesn't know is forgotten on load) / Music volume | choice / slider |
+| `Look.placeMusic` | Sound & music › Music › Music for each place (built-in soundtracks only) | toggle |
 | `Look.musicShuffle` | Sound & music › Music › Shuffle my music | toggle |
 | (next song) | Sound & music › Music › Next song | action |
 | `Look.hintsAt` | Controls › Buttons › Button hints, Make it yours › Top bar (top screen, bottom screen, off; null: as the layout has always been, or the older `cornerHints`) | choice |
@@ -209,7 +213,8 @@ A "›" step after a page is its subpage.
 | `Settings.sort` | Library & art › Games & systems › Sort games by (also Start › Sort) | choice |
 | Systems, emulators, folders (`SystemPrefs`); Cocoon and Daijisho platform files | Library & art › Games & systems › Systems and emulators | link |
 | Getting emulators (`EmulatorGets`; nothing is stored but an unfinished download) | Library & art › Games & systems › Get emulators | link |
-| ES-DE's own emulator lists (`SystemsData.esDeEmulators`) | Library & art › ES-DE › Emulators from ES-DE / Read ES-DE again | switch, action |
+| What is taken from ES-DE and Cocoon (`SystemsData.esDePictures`, `esDeVideos`, `esDeDetails`, `cocoonArt`, `cocoonDetails`; data/Taking.kt) | Library & art › ES-DE & Cocoon | switches |
+| ES-DE's own emulator lists (`SystemsData.esDeEmulators`) | Library & art › ES-DE & Cocoon › Emulators from ES-DE / Read ES-DE again | switch, action |
 | Android apps and games (`AppPrefs`) | Library & art › Games & systems › Android apps | link |
 | `SystemPrefs.droidDeck`; DroidDeck's library (`AppLibraries.droidDeck`, `files/app-games/`) | Library & art › DroidDeck › DroidDeck library (games found in every store, not installed, or needs root; A looks again) / Show DroidDeck games | action / toggle |
 | `SystemPrefs.gameNative`; GameNative's library (`AppLibraries.gameNative`, `files/app-games/`) | Library & art › GameNative › GameNative library (games found in every store, not installed, or needs root; A looks again) / Show GameNative games | action / toggle |
@@ -253,7 +258,7 @@ A "›" step after a page is its subpage.
 | Home app role | Tandem › More › Home screen app | link |
 | Backups (`data/Backup.kt`, `ui/BackupScreen.kt`) | Tandem › Your data › Back up (parts to include, account keys) and Restore (backups newest first, X deletes; then parts to put back) | link |
 | (import my Cocoon setup, import gamelists) | Tandem › Your data › Import Cocoon setup / Undo Cocoon import / Import game details | action |
-| Play stats, export | Start › Tools › Stats (the Stats screen); Tandem › Your data › Export play stats (CSV in `ROMs/tandem`) | link / action |
+| Play stats, export | Start › Tools › Journal; Tandem › Your data › Export play stats (CSV in `ROMs/tandem`) | link / action |
 | Update check (`Updates.kt`) | Tandem › Updates › Updates (this version and the update's state: Up to date, 0.4.1 available, Downloading 42 %, Verifying, or what went wrong; A checks, or shows the update). Builds with `-PselfUpdate=false` show About Tandem (version and license) instead | action |
 | What's new (`ui/whatsnew/`) | Tandem › Updates › What's new in 0.9 (opens the current version's deck; its slides play in the side panel). In every build | action |
 | `Settings.whatsNew` | Tandem › Updates › Show what's new (the deck opens by itself once on the first start of a new minor version; off, never, and the version counts as seen) | toggle |
@@ -268,7 +273,7 @@ A "›" step after a page is its subpage.
 
 Settings search also finds these, which live on a screen of their own, and takes you there (`elsewhereHits` in
 `ui/SettingsSearch.kt`): what a scrape fetches (`ScrapeConfig.kinds`), the preferred region and language (the Scrape
-library screen), each art source (its card under Set up sources), and Play stats (the Stats screen).
+library screen), each art source (its card under Set up sources), and Play stats (the Journal).
 
 ### Fields with no row
 

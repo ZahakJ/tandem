@@ -38,7 +38,7 @@ class StoresFirstTest {
     private fun closed() {
         fun forget(of: Any, vararg fields: String) = fields.forEach { n -> of.javaClass.getDeclaredField(n).apply { isAccessible = true; set(of, null) } }
         forget(Store, "metaFile", "settingsFile"); forget(HomeStore, "dir"); forget(ExtrasStore, "dir")
-        Store.javaClass.getDeclaredMethod("setMeta", Map::class.java).apply { isAccessible = true }.invoke(Store, emptyMap<String, GameMeta>())
+        Store.javaClass.getDeclaredMethod("put", Map::class.java, Collection::class.java).apply { isAccessible = true }.invoke(Store, emptyMap<String, GameMeta>(), null)
         Store.javaClass.getDeclaredMethod("setAllSettings", Settings::class.java).apply { isAccessible = true }.invoke(Store, Settings())
         HomeStore.javaClass.getDeclaredMethod("setSettings", HomeSettings::class.java).apply { isAccessible = true }.invoke(HomeStore, HomeSettings())
         HomeStore.javaClass.getDeclaredMethod("setSessions", List::class.java).apply { isAccessible = true }.invoke(HomeStore, emptyList<PlaySession>())
@@ -125,7 +125,7 @@ class StoresFirstTest {
         val kept = File(dir, "library.json.before")
         assertTrue("an ordinary change keeps nothing", !kept.exists())
         // Whatever empties it in memory, the next save would write that.
-        Store.javaClass.getDeclaredMethod("setMeta", Map::class.java).apply { isAccessible = true }.invoke(Store, emptyMap<String, GameMeta>())
+        Store.javaClass.getDeclaredMethod("put", Map::class.java, Collection::class.java).apply { isAccessible = true }.invoke(Store, emptyMap<String, GameMeta>(), null)
         Store.update("snes/New.sfc") { it.copy(favorite = false) }; Store.flush()
         assertTrue(kept.isFile)
         assertTrue(SafeJson.read<Map<String, GameMeta>>(kept, Store.json) { emptyMap() }.keys.containsAll(library.keys))

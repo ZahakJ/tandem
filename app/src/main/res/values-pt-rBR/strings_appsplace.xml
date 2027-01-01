@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appsplace_shelf_pinned">Fixados</string>
+    <string name="appsplace_shelf_lately">Recentes</string>
+    <string name="appsplace_shelf_media">Vídeo e música</string>
+    <string name="appsplace_shelf_web">Web e redes sociais</string>
+    <string name="appsplace_shelf_more">Mais apps</string>
+    <string name="appsplace_shelf_emulators">Emuladores</string>
+    <string name="appsplace_shelf_system">Sistema</string>
+    <string name="appsplace_hide_hidden">Esconder apps ocultos</string>
+    <string name="appsplace_android_home">Início do Android</string>
+    <string name="appsplace_opened_today">Aberto hoje</string>
+    <string name="appsplace_opened_yesterday">Aberto ontem</string>
+    <string name="appsplace_opened_on">Aberto em %1$s</string>
+    <plurals name="appsplace_opened_days">
+        <item quantity="one">Aberto há %1$d dia</item>
+        <item quantity="many">Aberto há %1$d dias</item>
+        <item quantity="other">Aberto há %1$d dias</item>
+    </plurals>
+</resources>

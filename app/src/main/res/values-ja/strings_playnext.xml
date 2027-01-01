@@ -33,7 +33,7 @@
         <item quantity="other">%1$d週間前に遊びました。</item>
     </plurals>
     <plurals name="playnext_say_trophies">
-        <item quantity="other">トロフィーあと%1$d個。</item>
+        <item quantity="other">実績あと%1$d個。</item>
     </plurals>
     <plurals name="playnext_say_added">
         <item quantity="other">%1$d日前に追加。</item>

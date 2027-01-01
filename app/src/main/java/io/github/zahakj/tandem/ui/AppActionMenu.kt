@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
@@ -165,7 +166,9 @@ fun appMenuActions(
         done(); Dock.open(ctx, pkg, bottom = !bottom)
     })
     addAll(extra)
-    if (dual && !builtIn) {
+    // One of Tandem's own: which of its places it stands in, instead of a row for the home and one for the dock.
+    if (builtIn) { add(OwnApps.placeAction(ctx, pkg.removePrefix("tandem:"))); return@buildList }
+    if (dual) {
         val own = AppPrefs.of(pkg).screen
         val shown = own?.let(AppScreen::label) ?: Tx.s(if (AppPrefs.data.defaultScreen == AppScreen.AUTO) R.string.menus_app_screen_auto else R.string.menus_app_screen_default)
         val order = listOf(null, AppScreen.TOP, AppScreen.BOTTOM)
@@ -188,11 +191,10 @@ fun appMenuActions(
         })
     }
     val docked = pkg in (HomeStore.settings.dock ?: Dock.pinned(ctx))
-    // Only where this layout has a dock: in Prism there is none, and a system bar button pinned there was lost.
+    // Only where this layout has a dock: in Prism there is none.
     if (Dock.shownNow()) add(MenuAction("dock", Tx.s(if (docked) R.string.menus_app_dock_unpin else R.string.menus_app_dock_pin), Glyph.Home, Palette.Sky, value = if (docked) "✓" else null) {
         Dock.togglePin(ctx, pkg)
     })
-    if (builtIn) return@buildList
     add(MenuAction("rename", Tx.s(R.string.menus_app_rename), Glyph.Pencil, Palette.Butter, value = if (AppPrefs.name(pkg) != null) Tx.s(R.string.menus_app_yours) else null) {
         close(); AppActions.rename(ctx, pkg)
     })
@@ -210,11 +212,7 @@ fun appMenuActions(
     add(MenuAction("uninstall", Tx.s(R.string.menus_app_uninstall), Glyph.Trash, Palette.Peach, more = true) { done(); AppActions.uninstall(ctx, pkg) })
 }
 
-/**
- * Whether Y on [pkg] opens its menu. An Android app always has more than Open; one of Tandem's own (a system bar
- * button, say) may have nothing else where the layout has no dock (Prism) and no grid to put it on, and A already
- * opens it, so there Y does nothing rather than offer a menu of one.
- */
+/** Whether Y on [pkg] opens its menu: not where that would hold Open alone, which A does already. */
 fun hasAppMenu(ctx: Context, pkg: String): Boolean = appMenuActions(ctx, pkg).any { it.id != "open" }
 
 /**
@@ -226,17 +224,19 @@ fun AppActionMenu() {
     val ctx = LocalContext.current
     val open = Panels.appMenu != null
     val shown = rememberLatest(Panels.appMenu)
+    // Anew each time it opens; the one that closes keeps its rows while it goes.
+    val opened = remember { intArrayOf(0, 0) }
+    if (open && opened[1] == 0) opened[0]++
+    opened[1] = if (open) 1 else 0
+    val ways = remember(opened[0], shown) { MoveWays() }
     PanelGuard(open)
     ActionMenuHost(open, onClose = { Panels.closeAppMenu() }) spec@{
         val pkg = shown ?: return@spec null
         // In the dock: its place can change too.
         val dock = HomeStore.settings.dock ?: Dock.pinned(ctx)
-        val rtl = rtlNow
-        val moves = if (!Panels.apps && pkg in dock) listOf(
-            // Towards the dock's start and its end: Left and Right in English, "earlier" and "later" in Arabic, where the
-            // dock runs from the right; the arrows point the way the app goes.
-            MenuAction("left", Tx.s(R.string.menus_app_move_left), Glyph.Back, Palette.Sky, value = if (rtl) "▶" else "◀") { Dock.move(ctx, pkg, -1) },
-            MenuAction("right", Tx.s(R.string.menus_app_move_right), if (rtl) Glyph.Forward else Glyph.Play, Palette.Sky, value = if (rtl) "◀" else "▶") { Dock.move(ctx, pkg, 1) },
+        val own = Dock.builtIn(pkg)?.id
+        val moves = if (own != null && TopBarFocus.returnTo == own) OwnApps.moveActions(ctx, own, ways) + MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "topbar") }
+        else if (!Panels.apps && pkg in dock) Dock.pinned(ctx).let { on -> ways.actions({ by -> on.indexOf(pkg) + by in on.indices }) { by -> if (Dock.pinned(ctx).indexOf(pkg) + by in on.indices) Dock.move(ctx, pkg, by) else Sounds.error() } } + listOf(
             // The dock itself: its style, its icons, where it sits.
             MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "dock") },
         ) else emptyList()

@@ -261,11 +261,11 @@ private fun hintPlace(at: String): String = if (ScreenRoles.alone && at != Hints
 
 /** What a new setup looks like (Look's defaults and the one-row view it gets), keeping [old]'s buttons, screens, sounds and music. */
 internal fun resetLook(old: Look): Look = Look().copy(
-    oneRow = io.github.zahakj.tandem.data.OneRow.SHOWCASE,
+    oneRow = io.github.zahakj.tandem.data.OneRow.SHOWCASE, capturePile = true, wrapNew = true,
     prompts = old.prompts, hintStyle = old.hintStyle, hintsAt = old.hintsAt, zoomHintAt = old.zoomHintAt, cornerHints = old.cornerHints, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
     singleScreen = old.singleScreen, swapScreens = old.swapScreens,
     sounds = old.sounds, soundVolume = old.soundVolume, soundPack = old.soundPack, soundFiles = old.soundFiles,
-    music = old.music, musicVolume = old.musicVolume, myMusic = old.myMusic, soundtrack = old.soundtrack, soundtrackPicked = old.soundtrackPicked, musicShuffle = old.musicShuffle,
+    music = old.music, musicVolume = old.musicVolume, myMusic = old.myMusic, soundtrack = old.soundtrack, soundtrackPicked = old.soundtrackPicked, musicShuffle = old.musicShuffle, placeMusic = old.placeMusic,
     pipVoice = old.pipVoice, packParts = old.packParts,
 )
 
@@ -684,12 +684,12 @@ fun appearanceSections(): List<SettingSection> {
                 look = { v -> BarButtonsScene(v == "muted") },
                 en = "Bar buttons",
             ) { v -> updateLook { it.copy(barButtons = v) } },
-            // Which of them show: held in the Studio as a strip of its own (BarPicker).
+            // Which of them show, and where the others stand: held in the Studio as the bar itself (BarPicker).
             SettingRow(
-                Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, SystemBar.there().size),
+                Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, OwnApps.count()),
                 Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
-                opens = true, keywords = "hide remove top icons shop plaza stats trophies journal gallery up next settings", en = BarPicker.ROW,
-            ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) },
+                opens = true, preview = { BarButtonsScene(look.barButtons == "muted", io.github.zahakj.tandem.data.OwnPlaces.BAR_MOST) }, keywords = "hide remove add order move top icons shop plaza stats trophies journal gallery up next settings files notes controller test themes handbook system", en = BarPicker.ROW,
+            ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) }.takeIf { look.systemBar },
             // The icon grid's X and Y beside the dock; on two screens the lower one says them (KeyHints), so not here.
             toggle(
                 Tx.s(R.string.look_corner_buttons), Glyph.Buttons, Palette.Lavender, Tx.s(R.string.look_corner_buttons_help), look.cornerButtons,
@@ -821,10 +821,10 @@ fun appearanceSections(): List<SettingSection> {
         SettingSection(Tx.s(R.string.look_group_screens), en = "Screens", rows = listOf(
             toggle(
                 Tx.s(R.string.look_screens_swap), Glyph.Swap, Palette.Peach, Tx.s(R.string.look_screens_swap_help),
-                look.swapScreens,
+                ScreenRoles.swapped,
                 look = { on -> DeviceScene(if (on) Shows.Details else Shows.Library, if (on) Shows.Library else Shows.Details) },
                 en = "Swap screens",
-            ) { on -> updateLook { it.copy(swapScreens = on) }; activity?.applyScreenRoles() },
+            ) { on -> ScreenRoles.choose(on); activity?.applyScreenRoles() },
             toggle(
                 Tx.s(R.string.look_screens_rotation), Glyph.Screens, Palette.Peach, Tx.s(ScreenRoles.words(R.string.look_screens_rotation_help, R.string.look_screens_rotation_help_one)),
                 // What is kept is whether Tandem holds it off; the switch reads the way round people ask for it.
@@ -1012,7 +1012,7 @@ private fun IconsPreview() {
 @Composable
 private fun AppIconsPreview() {
     val apps = remember(AppLooks.allApps) {
-        (io.github.zahakj.tandem.data.HomeStore.settings.dock.orEmpty() + AppLooks.allApps?.first?.map { it.pkg }.orEmpty() + "com.android.settings")
+        (io.github.zahakj.tandem.data.HomeStore.settings.dock.orEmpty() + AppLooks.allApps?.map { it.pkg }.orEmpty() + "com.android.settings")
             .filter { !it.startsWith("tandem:") }.distinct().take(8)
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {

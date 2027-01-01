@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -344,6 +345,7 @@ class ArtFramingShot {
                 rule.runOnUiThread { GameEditor.edit(game); GameEditor.section = GameEditSection.Art; ScreenArtUi.openScreen(game, s) }; settle(3000)
                 picture("chip-${s.name.lowercase()}-$n")
                 assertEquals("on the preview", 1, offers(one).size)
+                oneB("${s.name}, one: $one")
                 tapOffer(one)
                 assertTrue("a finger opens it", ArtFraming.open)
                 rule.runOnUiThread { ArtFraming.cancel() }; settle(800)
@@ -387,15 +389,33 @@ class ArtFramingShot {
     @Test fun plainOneScreen() = plain("en", one = true)
     @Test fun plainOneScreenArabic() = plain("ar", one = true)
 
+    /** B is one button: it does one thing, and is said once. */
+    private fun oneB(what: String) {
+        val b = rule.onAllNodes(hasText("B") and hasAnyAncestor(hasTestTag("button-hint")), useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.map { it.boundsInRoot }.distinct()
+        assertEquals("$what: B at $b", 1, b.size)
+    }
+
+    /** The words cut from [left] on. */
+    private fun cut(left: Float): List<String> =
+        rule.onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced && it.boundsInRoot.left >= left && it.boundsInRoot.width > 0f }.mapNotNull { n ->
+            val r = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(r)
+            r.firstOrNull()?.takeIf { t -> (0 until t.lineCount).any(t::isLineEllipsized) }?.layoutInput?.text?.text
+        }
+
     /** Screens swapped: said once then too, wherever it stands. */
     @Test fun plainSwapped() {
         ScreenRoles.bottomShowing = true
         try {
             start("en", swapped = true)
+            // The home stays under the page: what it cuts of its tiles' names is not the page's.
+            val under = cut(960f)
             for (s in ArtScreen.entries) {
                 rule.runOnUiThread { GameEditor.edit(game); GameEditor.section = GameEditSection.Art; ScreenArtUi.openScreen(game, s) }; settle(3000)
                 picture("chip-swapped-${s.name.lowercase()}")
                 assertEquals("${s.name}, swapped", 1, rule.onAllNodes(adjusts, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced })
+                oneB("${s.name}, swapped")
+                assertEquals("${s.name}, swapped: a picture's name or size is cut", emptyList<String>(), cut(960f) - under.toSet())
                 rule.runOnUiThread { GameEditor.close() }; settle(800)
             }
         } finally {

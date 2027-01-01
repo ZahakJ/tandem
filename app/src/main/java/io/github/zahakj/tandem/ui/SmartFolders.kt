@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.data.GameLength
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Collections
@@ -57,6 +58,8 @@ object SmartFolders {
         yearsLabel(rule)?.let { parts += it }
         if (rule.favorites) parts += Tx.s(R.string.grid_smart_favorites)
         if (rule.played != SmartRule.PLAYED_ANY) parts += SmartRule.playedLabel(rule.played)
+        if (GameLength.set(rule.length)) parts += if (rule.length == GameLength.UNKNOWN) "${Tx.s(R.string.length_name)}: ${GameTimes.label(rule.length)}" else GameTimes.detail(rule.length)
+        if (GameLength.set(rule.left)) parts += "${Tx.s(R.string.length_left)}: ${GameTimes.label(rule.left)}"
         rule.emulator?.let { parts += emulatorName(it) }
         rule.ratingFrom?.let { parts += starsAtLeast(it) }
         rule.ratingTo?.let { parts += starsAtMost(it) }

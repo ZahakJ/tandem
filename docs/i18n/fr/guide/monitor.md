@@ -160,8 +160,8 @@ ouverte occupe l’écran du bas, et **Jeu** le fait revenir. Une appli ouverte 
 bas pendant que le jeu garde la manette ; touche l’appli pour y taper du texte. Dès que l’acolyte s’en va ou lâche la
 main, le jeu récupère la manette ; laissé seul avec la manette pendant 90 secondes, l’acolyte la rend de lui-même.
 
-Hors d’un jeu, et sur un seul écran, c’est la propre fenêtre du Moniteur Tandem, par-dessus l’appli au premier plan,
-comme ci-dessous.
+Hors d’un jeu, c’est la propre fenêtre du Moniteur Tandem, par-dessus l’appli au premier plan,
+comme ci-dessous. Sur une console à un seul écran, le bouton peut ouvrir [un petit menu](#the-menu-on-one-screen) en jeu.
 
 La première page, c’est le Moniteur : la jaquette et le titre du jeu avec quelques pastilles (en direct, et la
 température de la console), les vraies images par seconde face à leur cible et si le jeu tient le rythme, les temps
@@ -216,6 +216,8 @@ central font sortir.
 en arrière-plan, jamais un jeu, un émulateur, le clavier ou l’appli d’écran d’accueil) ; la luminosité et le volume de
 l’écran du haut et de l’écran du bas ; **Boutons vers** (l’écran touché en dernier, ou toujours celui du haut ou du
 bas), **Style de manette** (Standard, Xbox, désactivé) et **Forcer le paysage**.
+
+Chaque niveau a − et + pour avancer d’un pas ; gauche et droite sur la croix font de même. Dans **Paramètres › Écrans › Moniteur Tandem**, **Luminosité des écrans** règle les deux écrans ensemble ou chacun à part, et **Pas de luminosité** choisit un pas de 5 % ou 10 %. Ensemble, les deux écrans prennent le niveau choisi, même s’ils étaient différents. Le minimum est de 5 % : un écran ne devient jamais noir. Les Réglages rapides ont les mêmes niveaux.
 
 Les touches de volume font bouger les deux volumes à la fois : le jeu et l’écran du bas montent ou baissent ensemble. Les
 deux curseurs de volume ici règlent chaque écran à part, et les touches gardent l’écart.
@@ -298,6 +300,19 @@ rend le panneau d’AYN (avec adb), puis redémarre la Thor : `adb shell pm defa
 Le bouton du moniteur de la Duo reste à Retroid tant que tu ne dis pas le contraire ; la première configuration te pose la question une fois. Pour le donner à Tandem, choisis **Panneau de Tandem** et appuie dessus. Le panneau de Retroid entend aussi l’appui, alors Tandem le referme aussitôt : il peut apparaître un instant. Garder le bouton enfoncé éteint toujours l’écran du bas, comme Retroid l’a voulu.
 
 Tandem ne désactive jamais le panneau de Retroid et ne change aucun de ses réglages. Choisis **Panneau de Retroid**, ou retire Tandem, et le bouton redevient comme avant. Fermer le panneau de Retroid demande [l’accès à l’appareil](resume.md) : sans lui, le bouton de Retroid reste à Retroid, et un bouton de ton choix ouvre toujours celui de Tandem.
+
+### Le menu sur un seul écran
+
+Sur une console à un seul écran, le bouton ouvre un petit menu par-dessus le jeu : **Reprendre**, **Succès**, **Capture**, **Clip**, **Moniteur**, **Accueil** et **Fermer le jeu**. L’heure et la batterie sont tout en haut. Si tu as mis un repère dans ce jeu, **Progression** y est aussi : elle passe au chapitre suivant ou retire le repère. Accueil laisse le jeu tourner ; fermer le jeu demande d’abord un second appui. Le jeu reste visible derrière. <kbd>B</kbd>, le même bouton ou un appui à côté du menu le ferme, et la manette revient au jeu.
+
+![Le menu par-dessus le jeu sur un seul écran : le nom du jeu et le temps de jeu, puis reprendre, succès (12 sur 40), capture, clip, moniteur, accueil et fermer le jeu, avec le jeu visible à côté.](../../../../site/assets/screenshots/guide/ingame-menu.webp "Le menu par-dessus le jeu")
+
+- Choisis d’abord le bouton ([plus bas](#opening-it-with-any-button)). **Affiché d’abord en jeu** décide s’il ouvre le **Menu** ou le **Moniteur**. Un bouton choisi avant l’arrivée du menu ouvre toujours le Moniteur.
+- Le menu n’apparaît jamais sur les captures ni dans les clips. Pendant un clip, le bouton l’arrête plus tôt. Un clip demande l’[accès à l’appareil](resume.md) ; sans lui, la capture est celle d’Android.
+- Pour enregistrer le son, le clip met le jeu en pause un court instant au départ. Les jeux Switch resteraient en pause : leurs clips n’ont donc pas le son du jeu.
+- **Succès** apparaît pour les jeux qui ont des succès RetroAchievements, une fois connecté.
+
+Avec deux écrans, l’acolyte a déjà tout cela à côté du jeu. Pour avoir aussi le menu par-dessus le jeu, active **Menu sur le jeu** dans les réglages du Moniteur et choisis un bouton. Tout le reste ne change pas, le bouton central non plus.
 
 ## L’ouvrir avec n’importe quel bouton
 

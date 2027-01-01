@@ -12,7 +12,6 @@
     <string name="panels_start_switch_games">Changer de jeu</string>
     <string name="panels_start_all_apps">Toutes les applis</string>
     <string name="panels_start_search">Rechercher</string>
-    <string name="panels_start_stats">Stats et trophées</string>
     <string name="panels_start_new">Nouveau</string>
     <string name="panels_start_sort">Trier</string>
     <string name="panels_start_edit_grid">Modifier la grille</string>
@@ -29,12 +28,7 @@
     <string name="panels_layout_hint_size_plain">Taille</string>
     <!-- A new version of Tandem: "Tandem 0.8.0 is out". -->
     <string name="panels_start_update">Tandem %1$s est sorti</string>
-    <!-- Beside Stats & trophies: how many trophies are earned. -->
-    <plurals name="panels_start_trophies">
-        <item quantity="one">%1$d trophée</item>
-        <item quantity="other">%1$d trophées</item>
-    </plurals>
-    <!-- Beside Stats & trophies, before the first trophy: how many games have the status Playing. -->
+    <!-- How many games have the status Playing. -->
     <plurals name="panels_start_playing">
         <item quantity="one">%1$d en cours</item>
         <item quantity="other">%1$d en cours</item>

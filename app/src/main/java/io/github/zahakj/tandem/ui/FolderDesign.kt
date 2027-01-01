@@ -772,7 +772,7 @@ private fun WebThumb(id: String, o: WebOption, slot: ArtSlot, plain: GridItem, s
 @Composable
 private fun HeroThumb(plain: GridItem, st: FolderStyle) {
     val item = remember(plain, st) { FolderLooks.restyle(plain, st) }
-    val hero = remember(item, SetArt.revision, WebArt.revision) { FolderLooks.hero(item) }
+    val hero = remember(item, SetArt.revision, WebArt.revision, io.github.zahakj.tandem.inside.GamePictures.revision) { FolderLooks.hero(item) }
     HeroPicture(item, hero, Modifier.fillMaxSize())
 }
 
@@ -796,7 +796,7 @@ internal fun HeroPicture(item: GridItem, hero: File?, modifier: Modifier) {
 @Composable
 internal fun TitleArt(item: GridItem, scale: Float) {
     val st = item.style ?: FolderStyle.DEFAULT
-    val logo = remember(item, SetArt.revision, WebArt.revision) { FolderLooks.logo(item) }
+    val logo = remember(item, SetArt.revision, WebArt.revision, io.github.zahakj.tandem.inside.GamePictures.revision) { FolderLooks.logo(item) }
     when {
         st.logo == FolderStyle.LOGO_TEXT -> FolderTitle(item.title, st, Modifier.padding(6.dp), scale)
         logo != null -> AsyncImage(rememberSizedRequest(logo, 480), null, Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.7f), contentScale = ContentScale.Fit)
@@ -821,7 +821,7 @@ private fun PreviewPane(preview: GridItem, modifier: Modifier) {
             },
         ) { TileArtView(preview.art, tile) }
         Spacer(Modifier.height(14.dp))
-        val hero = remember(preview, SetArt.revision, WebArt.revision) { FolderLooks.hero(preview) }
+        val hero = remember(preview, SetArt.revision, WebArt.revision, io.github.zahakj.tandem.inside.GamePictures.revision) { FolderLooks.hero(preview) }
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).graphicsLayer { shape = RoundedCornerShape(14.dp); clip = true },
             contentAlignment = Alignment.Center,

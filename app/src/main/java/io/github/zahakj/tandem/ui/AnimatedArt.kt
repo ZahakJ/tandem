@@ -146,11 +146,11 @@ object AnimatedArt {
 }
 
 /**
- * An animated picture filling a tile (cropped to it), decoded at the tile's size. It plays only while the setting,
+ * An animated picture filling a tile (cropped to it, or all of it with [whole]), decoded at the tile's size. It plays only while the setting,
  * Reduce motion and the screen allow; otherwise its first frame stands still.
  */
 @Composable
-fun AnimatedTileArt(file: File, color: Color, size: Dp) {
+fun AnimatedTileArt(file: File, color: Color, size: Dp, whole: Boolean = false) {
     val px = tilePx(size)
     val drawable by produceState<Drawable?>(null, file.path, px) {
         value = withContext(Dispatchers.IO) {
@@ -166,6 +166,7 @@ fun AnimatedTileArt(file: File, color: Color, size: Dp) {
     }
     val d = drawable
     if (d == null) {
+        if (whole) return
         Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(lerp(color, Color.White, 0.16f), lerp(color, Color.Black, 0.22f)))))
         return
     }
@@ -189,7 +190,7 @@ fun AnimatedTileArt(file: File, color: Color, size: Dp) {
         @Suppress("UNUSED_VARIABLE") val tick = frame.intValue
         val iw = d.intrinsicWidth.coerceAtLeast(1).toFloat()
         val ih = d.intrinsicHeight.coerceAtLeast(1).toFloat()
-        val s = maxOf(this.size.width / iw, this.size.height / ih)
+        val s = if (whole) minOf(this.size.width / iw, this.size.height / ih) else maxOf(this.size.width / iw, this.size.height / ih)
         val w = iw * s
         val h = ih * s
         val left = ((this.size.width - w) / 2f).toInt()

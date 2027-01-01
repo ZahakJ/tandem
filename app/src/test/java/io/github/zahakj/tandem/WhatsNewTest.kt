@@ -97,6 +97,13 @@ class WhatsNewTest {
         assertEquals(Decision.Show("0.9.0"), decide("0.9.2", "0.8.0"))
     }
 
+    /** With the decks there really are: 0.18.0 opens its own after 0.17.1, and after anything older, once. */
+    @Test fun anUpdateTo018OpensItsDeck() {
+        for (seen in listOf("0.17.0", "0.16.0", null)) assertEquals(Decision.Show("0.18.0"), WhatsNewRules.decide("0.18.0", seen, true, true, Decks.versions))
+        assertEquals(Decision.Stay, WhatsNewRules.decide("0.18.0", "0.18.0", true, true, Decks.versions))
+        assertEquals(6, Decks.of("0.18.0")!!.slides.size)
+    }
+
     @Test fun skippingVersionsShowsOnlyTheCurrentDeck() {
         assertEquals(Decision.Show("0.9.0"), decide("0.9.1", "0.6.0"))
     }

@@ -32,6 +32,11 @@
     <string name="studio_font_terminal">Terminal</string>
     <string name="studio_font_narrow">Étroite</string>
     <string name="studio_font_hand">Manuscrite</string>
+    <string name="studio_font_bubble">Bulle</string>
+    <string name="studio_font_story">Conte</string>
+    <string name="studio_font_racer">Bolide</string>
+    <string name="studio_font_pixel">Pixel</string>
+    <string name="studio_font_easy">Lecture facile</string>
     <string name="studio_layout_help">La disposition de ton accueil.</string>
     <string name="studio_help_accent">La couleur des interrupteurs et de la surbrillance.</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->

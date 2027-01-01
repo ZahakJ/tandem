@@ -43,6 +43,18 @@
         <item quantity="other">%1$d systèmes</item>
     </plurals>
     <string name="library_settings_systems_help">Active ou désactive les systèmes et choisis leurs émulateurs.</string>
+    <!-- What Tandem takes from ES-DE and Cocoon, two other launchers (data/Taking.kt). -->
+    <string name="library_take_esde_pictures">Images d’ES-DE</string>
+    <string name="library_take_esde_pictures_help">Affiche les images et les manuels d’ES-DE.</string>
+    <string name="library_take_esde_videos">Vidéos d’ES-DE</string>
+    <string name="library_take_esde_videos_help">Lit les vidéos de jeux d’ES-DE.</string>
+    <string name="library_take_esde_details">Infos d’ES-DE</string>
+    <string name="library_take_esde_details_help">Utilise les noms et les descriptions d’ES-DE.</string>
+    <string name="library_take_cocoon_art">Visuels de Cocoon</string>
+    <string name="library_take_cocoon_art_help">Affiche les visuels de ton dossier ROMs que Tandem n’a pas enregistrés.</string>
+    <string name="library_take_cocoon_details">Infos de Cocoon</string>
+    <string name="library_take_cocoon_details_help">Utilise les noms et les descriptions de ta sauvegarde Cocoon.</string>
+    <string name="library_take_import_off">Active d’abord les infos d’ES-DE ou de Cocoon</string>
     <string name="library_settings_esde">Émulateurs d’ES-DE</string>
     <string name="library_settings_esde_help">Propose aussi les émulateurs installés des listes d’ES-DE.</string>
     <string name="library_settings_esde_again">Relire ES-DE</string>
@@ -72,7 +84,6 @@
     </plurals>
     <string name="library_settings_apps">Applis Android</string>
     <string name="library_settings_apps_value">Jeux et applis</string>
-    <string name="library_settings_apps_help">Choisis les applis à traiter comme des jeux.</string>
     <string name="library_settings_single">Un seul écran</string>
     <string name="library_settings_single_one">Activé · un écran</string>
     <string name="library_settings_single_help">Utilise uniquement l’écran du haut.</string>
@@ -93,6 +104,9 @@
     <string name="library_settings_move_apps">Applis</string>
     <string name="library_settings_move_games">Applis + jeux</string>
     <string name="library_settings_move_help">Maintiens Retour pour déplacer une appli sur l’autre écran.</string>
+    <string name="library_settings_clip_length">Durée des clips</string>
+    <string name="library_settings_clip_length_help">Choisis la durée d’un clip. Tu peux l’arrêter avant.</string>
+    <string name="library_settings_clip_seconds">%1$d secondes</string>
     <string name="library_settings_voice">Ta voix dans les clips</string>
     <string name="library_settings_voice_help">Enregistre ta voix dans les clips de jeu, et jamais ailleurs.</string>
     <string name="library_settings_launch">Animation de lancement</string>
@@ -298,7 +312,7 @@
 
     <!-- Edit details › Extras (GameExtrasEditor.kt). -->
     <string name="library_extras_companion_badge">▣ Appli acolyte</string>
-    <string name="library_extras_native_badge">⚡ Natif</string>
+    <string name="library_extras_native_badge">Natif</string>
     <string name="library_extras_title">Bonus</string>
     <string name="library_extras_none">Aucune</string>
     <!-- %1$s is an app's name. -->
@@ -457,57 +471,16 @@
     <string name="library_app_just_now">à l’instant</string>
     <string name="library_app_all_apps">Toutes les applis</string>
     <!-- What kind of app it is, shown in capitals above its name. -->
-    <string name="library_app_kind_tandem">Appli Tandem</string>
-    <string name="library_app_kind_drawer">Tiroir d’applis</string>
     <string name="library_app_kind_emulator">Émulateur</string>
-    <string name="library_app_kind_game">Jeu Android</string>
-    <string name="library_app_kind_system">Appli système</string>
-    <string name="library_app_kind_app">Appli Android</string>
-    <string name="library_app_drawer_blurb">Toutes les applis de cet appareil. Épingle tes préférées au dock avec Y.</string>
-    <!-- %1$s is a version, like "2.4.1". -->
-    <string name="library_app_version">Version %1$s</string>
-    <!-- %1$s is when, like "3 days ago". -->
-    <string name="library_app_updated">mise à jour : %1$s</string>
-    <string name="library_app_running">● Lancée</string>
-    <string name="library_app_in_android_games">Dans les Jeux Android</string>
     <string name="library_android_games">Jeux Android</string>
     <!-- More systems than fit: "+3 more". -->
-    <string name="library_app_more">+%1$d autres</string>
     <!-- Facts: a name over a value. -->
-    <string name="library_app_apps">Applis</string>
-    <string name="library_app_in_dock">Dans le dock</string>
-    <string name="library_app_played">Lancé</string>
-    <plurals name="library_app_times">
-        <item quantity="one">%1$d fois</item>
-        <item quantity="other">%1$d fois</item>
-    </plurals>
-    <string name="library_app_not_yet">Pas encore</string>
-    <string name="library_app_last_played">Dernière partie</string>
-    <string name="library_app_games_played">Jeux lancés</string>
-    <string name="library_app_none_yet">Aucun pour l’instant</string>
-    <string name="library_app_time_played">Temps de jeu</string>
-    <string name="library_app_last_used">Dernière utilisation</string>
-    <string name="library_app_installed">Installée</string>
     <string name="library_app_hint_open">Ouvrir</string>
-    <string name="library_app_hint_pin">Épingler au dock</string>
     <string name="library_app_hint_options">Options</string>
     <string name="library_app_hint_swap">Inverser</string>
-    <!-- %1$s is an emulator's name. -->
-    <string name="library_app_recently_in">Joués récemment dans %1$s</string>
 
-    <!-- Settings › Android apps (AppsScreen.kt). -->
-    <string name="library_apps_search">Chercher une appli</string>
-    <string name="library_apps_finding">Je cherche tes applis…</string>
-    <string name="library_apps_all">Toutes les applis</string>
-    <string name="library_apps_games">Jeux</string>
     <!-- %1$s is what was typed. -->
-    <string name="library_apps_no_match">Aucune appli ne correspond à « %1$s »</string>
-    <string name="library_apps_no_games">Aucun jeu marqué pour l’instant. Passe sur Toutes les applis et appuie sur Y sur un jeu pour l’ajouter</string>
-    <string name="library_apps_none">Aucune appli trouvée</string>
-    <string name="library_apps_game">Jeu Android</string>
-    <string name="library_apps_app">Appli Android</string>
     <!-- A badge on a game's icon. -->
-    <string name="library_apps_badge_game">Jeu</string>
     <!-- Bringing a Cocoon setup over (CocoonSetup.kt). Cocoon is another launcher's name. -->
     <!-- The name of an imported folder that had none. Saved with the folder, in the language of the day. -->
     <string name="library_cocoon_folder">Dossier</string>
@@ -769,4 +742,6 @@
         <item quantity="one">%1$d autre plus haut</item>
         <item quantity="other">%1$d autres plus haut</item>
     </plurals>
+    <string name="library_save_no_room">Il n’y a pas assez d’espace pour enregistrer tes changements.</string>
+    <string name="library_save_not_written">Tes changements ne peuvent pas être enregistrés pour le moment.</string>
 </resources>

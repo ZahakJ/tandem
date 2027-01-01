@@ -68,6 +68,7 @@ object Access {
     internal var farewell: (Context) -> Unit = { ctx ->
         val steps = listOf<() -> Unit>(
             { io.github.zahakj.tandem.SleepFreeze.letGo(ctx) },
+            { io.github.zahakj.tandem.GameSound.letGo(ctx) },
             { if (io.github.zahakj.tandem.monitor.AynPanel.enabled(ctx) == false) io.github.zahakj.tandem.monitor.AynPanel.restore(ctx) },
         ).map { f -> Thread({ runCatching(f) }, "tandem-access-farewell").apply { isDaemon = true; start() } }
         val until = SystemClock.elapsedRealtime() + FAREWELL_MS
@@ -114,6 +115,9 @@ object Access {
      * handheld's own is up by the time it is asked. Does nothing without it. Cheap; any thread.
      */
     fun ahead() { context()?.takeIf(::handheld)?.let { if (Handheld.ready()) Handheld.ahead(it) } }
+
+    /** A call made now goes out at once: nothing has to be started for it first. Starts nothing. Any thread. */
+    internal fun awake(): Boolean = context()?.takeIf(::handheld)?.let { Handheld.link() != null } ?: true
 
     /** The handheld's own is on: its helper goes when nothing asks, so nothing should ask only to look. */
     fun rests(): Boolean = context()?.let(::handheld) == true

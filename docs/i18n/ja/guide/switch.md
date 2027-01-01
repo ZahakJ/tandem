@@ -55,7 +55,7 @@ Switchのゲームの中には、下の画面に専用の2つめの画面が出�
 
 Eden Duoでは、ゲームはいつもどおり上画面に開き、下にはTandemが出ます。Eden Duoにそのゲームのそのバージョン用のおとも画面があれば、下画面の**ゲーム画面**ボタンで、ゲーム専用の2つめの画面（地図や持ち物など）をそこに出せます。右上の**隠す**で、画面がTandemに戻ります。
 
-最初の一度だけ、TandemはShizukuを通してEden Duoを操作する権限を自分に与えます。[プレイ中](ayn-thor.md#while-you-play)をご覧ください。
+最初の一度だけ、Tandemは本体アクセスを通してEden Duoを操作する権限を自分に与えます。[プレイ中](ayn-thor.md#while-you-play)をご覧ください。
 
 ## Peanuts Native
 

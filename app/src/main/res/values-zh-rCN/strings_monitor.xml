@@ -234,4 +234,19 @@
     <string name="monitor_screen_help">选择 Tandem 面板在哪个屏幕打开。</string>
     <string name="monitor_pick_detail_own">按下监控按键，或游戏中用不到的任意按键。</string>
     <string name="monitor_own_button">%1$s 的按键</string>
+    <string name="monitor_menu">游戏上的菜单</string>
+    <string name="monitor_menu_help">用你选的按键，在游戏画面上打开一个小菜单。</string>
+    <string name="monitor_menu_key">菜单按键</string>
+    <string name="monitor_menu_key_help">打开菜单的按键。</string>
+    <string name="monitor_menu_gesture">菜单按键的按法</string>
+    <string name="monitor_menu_gesture_help">打开菜单时按键的按法。</string>
+    <string name="monitor_menu_pick_detail">选一个游戏里用不到的按键。选择双击或长按时，普通的按下仍会传给游戏。</string>
+    <string name="monitor_menu_pick_done">现在按%1$s即可打开菜单</string>
+    <string name="monitor_menu_pick_taken">%1$s已经用来打开面板了，请换一个。</string>
+    <string name="monitor_bright">屏幕亮度</string>
+    <string name="monitor_bright_help">两个屏幕一起调节，或分别调节。</string>
+    <string name="monitor_bright_each">分别调节</string>
+    <string name="monitor_bright_both">一起调节</string>
+    <string name="monitor_bright_step">亮度步长</string>
+    <string name="monitor_bright_step_help">每按一次改变的幅度。</string>
 </resources>

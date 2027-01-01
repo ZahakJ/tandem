@@ -7,6 +7,12 @@
     <string name="tools_layout">التخطيط</string>
     <string name="tools_layout_windows">ثلاث نوافذ</string>
     <string name="tools_layout_one">واحدة تلو الأخرى</string>
+    <string name="tools_layout_art">الصور</string>
+    <string name="tools_layout_hills">التلال</string>
+    <string name="tools_layout_hours">الساعات</string>
+    <string name="tools_layout_rows">القائمة</string>
+    <string name="tools_layout_wall">جدار الشارات</string>
+    <string name="tools_layout_latest">الأحدث</string>
     <string name="tools_lengths">المدد</string>
     <string name="tools_lengths_evening">20 دقيقة، ساعة إلى ساعتين، السهرة</string>
     <string name="tools_lengths_short">10 دقائق، 30 دقيقة، ساعة</string>
@@ -24,18 +30,12 @@
     <string name="tools_look_yes">استخدم تخطيطات الأدوات</string>
     <string name="tools_look_no">الإطلالة فقط</string>
     <string name="tools_look_left">متروك لعدم وجوده في هذا الإصدار: %1$s</string>
-    <string name="tools_layout_month">الشهر</string>
-    <string name="tools_layout_day">اليوم</string>
-    <string name="tools_layout_played">أيام اللعب</string>
     <string name="tools_day_shows">يعرض اليوم</string>
     <string name="tools_day_main">اللعبة الرئيسية</string>
     <string name="tools_day_every">كل الألعاب</string>
     <string name="tools_note_marks">علامات الملاحظات</string>
     <string name="tools_week">بداية الأسبوع</string>
     <string name="tools_week_region">حسب المنطقة</string>
-    <string name="tools_layout_range">سلسلة الجبال</string>
-    <string name="tools_layout_hills">التلال</string>
-    <string name="tools_layout_hours">الساعات</string>
     <string name="tools_opens">تفتح على</string>
     <string name="tools_before">المدة السابقة</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stats & trophies (Stats.kt, StatsLibrary.kt, Trophies.kt, PlaySessions.kt) and the trophies themselves
-     (data/Trophies.kt). Keys start with stats_, then the tab or feature. See docs/TRANSLATING.md. Play times
+<!-- The Journal's sums (StatsScene.kt, PlaySessions.kt).
+     Keys start with stats_, then the tab or feature. See docs/TRANSLATING.md. Play times
      ("3h 20m") are made elsewhere and passed in as %1$s. -->
 <resources>
     <!-- The tabs along the top of Stats; L1 and R1 switch between them. Keep them short. -->
@@ -34,8 +34,6 @@
     <!-- Overview: the chart of the last 30 days. -->
     <!-- The chart's total: "12h 5m in total". -->
     <!-- The picked day and its play: "Today · 1h 5m". %1$s is the day. -->
-    <!-- The picked day with nothing played: "Today · no play". -->
-    <string name="stats_today">Aujourd’hui</string>
     <!-- A date pattern (java.time DateTimeFormatter letters, not words): a short day in the chart, "Sat 21 Nov".
          Reorder it the way your language writes dates; put literal words in single quotes. -->
     <!-- A date pattern (as above): a day heading in Sessions, "Saturday 21 November". -->
@@ -124,88 +122,10 @@
     <string name="stats_sorter_progress">%1$d sur %2$d</string>
     <string name="stats_sorter_skip">Passer celui-ci</string>
 
-    <!-- Trophy tiers, like medals. -->
-    <string name="stats_tier_bronze">Bronze</string>
-    <string name="stats_tier_silver">Argent</string>
-    <string name="stats_tier_gold">Or</string>
-    <string name="stats_tier_platinum">Platine</string>
 
-    <!-- A new trophy, shown for a few seconds: "🏆 Gold trophy: Centurion · Play for 100 hours in all".
-         %1$s is the tier, %2$s the trophy, %3$s how it was earned. -->
-    <string name="stats_trophy_new">🏆 Trophée %1$s : %2$s · %3$s</string>
-    <!-- Several new trophies at once, the best named: "🏆 Gold trophy: Centurion (and 2 more)".
-         %1$d is how many more, %2$s the tier, %3$s the trophy. -->
-    <plurals name="stats_trophy_new_more">
-        <item quantity="one">🏆 Trophée %2$s : %3$s (et %1$d autre)</item>
-        <item quantity="other">🏆 Trophée %2$s : %3$s (et %1$d autres)</item>
-    </plurals>
-    <!-- Stats › Trophies: pressing the summary. -->
-    <string name="stats_trophies_about">Les trophées viennent de tes parties et des statuts de tes jeux, sur tous les systèmes</string>
-    <!-- The summary: "7 of 26 trophies". %1$d is earned, %2$d all of them (the count the plural follows). -->
-    <plurals name="stats_trophies_earned">
-        <item quantity="one">%1$d trophée sur %2$d</item>
-        <item quantity="other">%1$d trophées sur %2$d</item>
-    </plurals>
-    <plurals name="stats_trophies_finished">
-        <item quantity="one">%1$d jeu terminé</item>
-        <item quantity="other">%1$d jeux terminés</item>
-    </plurals>
     <!-- A date pattern (java.time DateTimeFormatter letters): the month a game was finished, "Nov 2026". -->
-    <!-- A date pattern (as above): the day a trophy was earned, "21 Nov 2026". -->
+    <!-- A date pattern (as above): the day something was earned, "21 Nov 2026". -->
 
-    <!-- Tandem's own trophies (data/Trophies.kt): each a name, then how to earn it. The names are playful; keep them short. -->
-    <string name="stats_trophy_first_play">Appuie sur Start</string>
-    <string name="stats_trophy_first_play_how">Lance ton premier jeu dans Tandem</string>
-    <string name="stats_trophy_hour">Encore un niveau</string>
-    <string name="stats_trophy_hour_how">Joue une heure au total</string>
-    <string name="stats_trophy_ten_hours">On s’installe</string>
-    <string name="stats_trophy_ten_hours_how">Joue 10 heures au total</string>
-    <string name="stats_trophy_hundred_hours">Centurion</string>
-    <string name="stats_trophy_hundred_hours_how">Joue 100 heures au total</string>
-    <string name="stats_trophy_thousand_hours">Vétéran</string>
-    <string name="stats_trophy_thousand_hours_how">Joue 1 000 heures au total</string>
-    <string name="stats_trophy_marathon">Marathon</string>
-    <string name="stats_trophy_marathon_how">Joue 3 heures d’affilée</string>
-    <string name="stats_trophy_devoted">Fidèle</string>
-    <string name="stats_trophy_devoted_how">Passe 25 heures sur un même jeu</string>
-    <string name="stats_trophy_second_home">Résidence secondaire</string>
-    <string name="stats_trophy_second_home_how">Passe 100 heures sur un même jeu</string>
-    <string name="stats_trophy_week">Semaine pleine</string>
-    <string name="stats_trophy_week_how">Joue 7 jours d’affilée</string>
-    <string name="stats_trophy_month">Inarrêtable</string>
-    <string name="stats_trophy_month_how">Joue 30 jours d’affilée</string>
-    <string name="stats_trophy_regular">Habitué</string>
-    <string name="stats_trophy_regular_how">Atteins 100 sessions de jeu</string>
-    <string name="stats_trophy_night_owl">Oiseau de nuit</string>
-    <string name="stats_trophy_night_owl_how">Lance un jeu entre 2 h et 5 h du matin</string>
-    <string name="stats_trophy_early_bird">Lève-tôt</string>
-    <string name="stats_trophy_early_bird_how">Lance un jeu avant 7 h du matin</string>
-    <string name="stats_trophy_travelled">Grand voyageur</string>
-    <string name="stats_trophy_travelled_how">Joue sur 3 systèmes</string>
-    <string name="stats_trophy_globetrotter">Globe-trotteur</string>
-    <string name="stats_trophy_globetrotter_how">Joue sur 8 systèmes</string>
-    <string name="stats_trophy_sampler">Touche-à-tout</string>
-    <string name="stats_trophy_sampler_how">Joue à 25 jeux différents</string>
-    <string name="stats_trophy_plans">Grands projets</string>
-    <string name="stats_trophy_plans_how">Mets 5 jeux dans ta pile À jouer</string>
-    <string name="stats_trophy_credits">Générique de fin</string>
-    <string name="stats_trophy_credits_how">Termine un jeu</string>
-    <string name="stats_trophy_closer">Finisseur</string>
-    <string name="stats_trophy_closer_how">Termine 5 jeux</string>
-    <string name="stats_trophy_finisher">Rouleau compresseur</string>
-    <string name="stats_trophy_finisher_how">Termine 25 jeux</string>
-    <string name="stats_trophy_completionist">Complétionniste</string>
-    <string name="stats_trophy_completionist_how">Complète un jeu à 100 %</string>
-    <string name="stats_trophy_perfectionist">Perfectionniste</string>
-    <string name="stats_trophy_perfectionist_how">Complète 10 jeux à 100 %</string>
-    <string name="stats_trophy_monthly">Un jeu par mois</string>
-    <string name="stats_trophy_monthly_how">Termine 12 jeux en une année</string>
-    <string name="stats_trophy_collector">Collectionneur</string>
-    <string name="stats_trophy_collector_how">Atteins 100 jeux dans ta bibliothèque</string>
-    <string name="stats_trophy_archivist">Archiviste</string>
-    <string name="stats_trophy_archivist_how">Atteins 500 jeux dans ta bibliothèque</string>
-    <string name="stats_trophy_master">Maître Tandem</string>
-    <string name="stats_trophy_master_how">Décroche tous les autres trophées</string>
 
     <!-- A play session's popups (Stats › Sessions, Y on a session). -->
     <!-- A date pattern (java.time DateTimeFormatter letters): a session's day, "Sat 21 Nov 2026". -->

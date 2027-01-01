@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -97,15 +98,16 @@ object OwnRows {
 internal fun ownRowGames(rows: List<RowSpec>, libs: List<PlatformLibrary>): Map<String, List<Game>> {
     val own = rows.filter { it.own }
     if (own.isEmpty()) return emptyMap()
-    val meta = Store.meta
     val statuses = io.github.zahakj.tandem.data.OwnStore.data
     val folders = io.github.zahakj.tandem.data.IconGridStore.config.folders
     val view = Privacy.view
     val first = androidx.compose.runtime.remember { booleanArrayOf(true) }
     val start = androidx.compose.runtime.remember { own.associate { it.id to OwnRows.games(it) } }
-    val games by produceState(start, own, libs, meta, statuses, folders, view, Lang.revision.intValue) {
-        if (first[0]) { first[0] = false; return@produceState }
-        value = withContext(Dispatchers.Default) { own.associate { it.id to OwnRows.games(it) } }
+    val games by produceState(start, own, libs, statuses, folders, view, Lang.revision.intValue) {
+        androidx.compose.runtime.snapshotFlow { Store.meta }.collectLatest {
+            if (first[0]) { first[0] = false; return@collectLatest }
+            value = withContext(Dispatchers.Default) { own.associate { it.id to OwnRows.games(it) } }
+        }
     }
-    return androidx.compose.runtime.remember(games, view) { games.mapValues { (_, l) -> if (l.all { Privacy.canShow(it) }) l else l.filter { Privacy.canShow(it) } } }
+    return fromLibrary(games, view) { games.mapValues { (_, l) -> if (l.all { Privacy.canShow(it) }) l else l.filter { Privacy.canShow(it) } } }
 }

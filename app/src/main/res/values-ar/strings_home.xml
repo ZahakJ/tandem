@@ -364,7 +364,6 @@
     <string name="home_crumb_genres">الأنواع</string>
     <string name="home_crumb_settings">الإعدادات</string>
     <string name="home_crumb_systems">المنصّات</string>
-    <string name="home_crumb_apps">التطبيقات</string>
     <string name="home_crumb_look">المظهر والأجواء</string>
     <string name="home_crumb_theme_packs">حزم السمات</string>
     <string name="home_crumb_library">المكتبة والصور</string>
@@ -383,22 +382,10 @@
     <string name="home_dock_all_apps">كل التطبيقات</string>
 
     <string name="home_apps_title">كل التطبيقات</string>
-    <string name="home_apps_hint_open">فتح</string>
-    <string name="home_apps_hint_options">خيارات</string>
     <string name="home_apps_hint_search">بحث</string>
     <string name="home_apps_search">ابحث في التطبيقات</string>
     <string name="home_apps_show_hidden">إظهار التطبيقات المخفية</string>
-    <string name="home_apps_gathering">أجمع التطبيقات…</string>
-    <string name="home_apps_gathering_detail">لحظة واحدة.</string>
-    <string name="home_apps_on_dock">على الشريط</string>
-    <string name="home_apps_all">كل التطبيقات</string>
-    <string name="home_apps_none">لا تطبيقات لعرضها</string>
     <string name="home_apps_no_match">لا تطبيقات تطابق «%1$s»</string>
-    <string name="home_apps_hidden_match">تطبيق أخفيته من الدرج يطابق البحث.</string>
-    <string name="home_apps_try_other">جرّب أحرفًا أقل، أو اسمًا آخر.</string>
-    <string name="home_apps_clear_search">امسح البحث</string>
-    <string name="home_apps_stock_home">الرئيسية في Android (مشغّل النظام)</string>
-    <string name="home_apps_stock_home_value">زر Home يعيدك إلى هنا</string>
     <string name="home_apps_stock_home_failed">الشاشة الرئيسية الأصلية في Android لا تُفتح</string>
 
     <string name="home_explainer_done">صار Tandem شاشتك الرئيسية ✨</string>

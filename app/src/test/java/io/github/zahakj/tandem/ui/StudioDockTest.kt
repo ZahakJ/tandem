@@ -16,14 +16,6 @@ class StudioDockTest {
         assertEquals(listOf("a"), DockPicker.toggled(listOf("a", "b"), "b"))
     }
 
-    @Test fun aBarIconIsPutAwayAndBroughtBack() {
-        assertEquals(listOf("stats"), BarPicker.toggled(emptyList(), "stats"))
-        // In the bar's order, whichever went first.
-        assertEquals(listOf("stats", "gallery"), BarPicker.toggled(listOf("gallery"), "stats"))
-        assertEquals(emptyList<String>(), BarPicker.toggled(listOf("stats"), "stats"))
-        assertEquals(SystemBar.ids, SystemBar.ids.fold(emptyList<String>(), BarPicker::toggled))
-    }
-
     /** Every pair of style and background a look can hold comes to one choice, and choosing it changes nothing. */
     @Test fun oldDocksKeepTheirLook() {
         for (style in listOf("bar", "shelf", "minimal")) for (ground in listOf(true, false)) {

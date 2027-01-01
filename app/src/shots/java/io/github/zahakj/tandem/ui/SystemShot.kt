@@ -86,49 +86,50 @@ class SystemShot {
         val pfs = Platforms.all(ctx)
         val sw = pfs.first { it.id == "switch" }
         val psp = pfs.first { it.id == "psp" }
-        val zelda = Game(sw, File(Library.romsDir, "switch/Tears of the Kingdom.nsp"), "Tears of the Kingdom", null)
-        val crisis = Game(psp, File(Library.romsDir, "psp/Crisis Core.iso"), "Crisis Core", null)
+        val quest = Game(sw, File(Library.romsDir, "switch/Coral Quest.nsp"), "Coral Quest", null)
+        val crisis = Game(psp, File(Library.romsDir, "psp/Owl Lane.iso"), "Owl Lane", null)
         Store.updateAll(mapOf(
-            zelda.key to { m: io.github.zahakj.tandem.data.GameMeta -> m.copy(box = art("Zelda", 300, 300, 3)) },
-            crisis.key to { m: io.github.zahakj.tandem.data.GameMeta -> m.copy(box = art("Crisis", 300, 300, 5)) },
+            quest.key to { m: io.github.zahakj.tandem.data.GameMeta -> m.copy(box = art("Coral", 300, 300, 3)) },
+            crisis.key to { m: io.github.zahakj.tandem.data.GameMeta -> m.copy(box = art("Owl", 300, 300, 5)) },
         ))
-        Libraries.all = listOf(PlatformLibrary(sw, listOf(zelda), ArtIndex(emptyList(), true, emptyList())), PlatformLibrary(psp, listOf(crisis), ArtIndex(emptyList(), true, emptyList())))
-        return zelda to crisis
+        Libraries.all = listOf(PlatformLibrary(sw, listOf(quest), ArtIndex(emptyList(), true, emptyList())), PlatformLibrary(psp, listOf(crisis), ArtIndex(emptyList(), true, emptyList())))
+        return quest to crisis
     }
 
     private fun app(pkg: String, state: ProcState, vararg mbs: Long, uid: Int = 10_200) =
         AppMemory(pkg, mbs.mapIndexed { i, m -> ProcLine(1000 + i, uid, m * 1024, if (i == 0) pkg else "$pkg:p$i") }, state, uid, true)
 
-    private fun fakeMemory() {
-        val (zelda, _) = library()
+    /** [on]: that game of a library already there, else one of its own. */
+    internal fun fakeMemory(on: Game? = null) {
+        val quest = on ?: library().first
         MemoryPage.still = true
         MemoryPage.info = MemInfo(total = 11_800 * mb, available = 4_700 * mb, free = 640 * mb, cached = 3_900 * mb, buffers = 30 * mb, swapTotal = 4 * gb, swapFree = 3_300 * mb)
         MemoryPage.history.clear()
         for (i in 0 until 60) MemoryPage.history.add(0.52f + 0.08f * sin(i / 7f) + (if (i > 44) 0.07f else 0f))
-        val eden = RunningGame("dev.eden.eden_emulator", "Eden", zelda, System.currentTimeMillis() - 3_600_000)
+        val eden = RunningGame("dev.eden.eden_emulator", "Eden", quest, System.currentTimeMillis() - 3_600_000)
         val rows = listOf(
-            MemRow(app("dev.eden.eden_emulator", ProcState.Background, 2_850, 310), "Eden", zelda, eden, true, MemoryMap.Guard.Ok, true),
+            MemRow(app("dev.eden.eden_emulator", ProcState.Background, 2_850, 310), "Eden", quest, eden, true, MemoryMap.Guard.Ok, true),
             MemRow(app("io.github.zahakj.tandem", ProcState.Front, 238), "Tandem", null, null, false, MemoryMap.Guard.Self, false),
             MemRow(AppMemory(MemoryMap.NATIVE, listOf(ProcLine(1, 0, 690 * 1024, "system_server"), ProcLine(2, 0, 120 * 1024, "surfaceflinger")), ProcState.System, 0), null, null, null, false, MemoryMap.Guard.Core, false),
-            MemRow(app("org.mozilla.firefox", ProcState.Cached, 412, 160, 90), "Firefox", null, null, false, MemoryMap.Guard.Ok, true),
-            MemRow(app("com.spotify.music", ProcState.Active, 296), "Spotify", null, null, false, MemoryMap.Guard.Ok, true),
+            MemRow(app("app.tidepool", ProcState.Cached, 412, 160, 90), "Tidepool", null, null, false, MemoryMap.Guard.Ok, true),
+            MemRow(app("app.driftwood", ProcState.Active, 296), "Driftwood", null, null, false, MemoryMap.Guard.Ok, true),
             MemRow(app("com.android.systemui", ProcState.System, 270, uid = 10_090), "System UI", null, null, false, MemoryMap.Guard.Core, false),
             MemRow(app("com.retroarch.aarch64", ProcState.Cached, 188), "RetroArch", null, null, true, MemoryMap.Guard.Ok, true),
-            MemRow(app("com.discord", ProcState.Background, 172), "Discord", null, null, false, MemoryMap.Guard.Ok, false),
-            MemRow(app("com.google.android.inputmethod.latin", ProcState.Active, 120), "Gboard", null, null, false, MemoryMap.Guard.Core, false),
+            MemRow(app("app.pebble", ProcState.Background, 172), "Pebble", null, null, false, MemoryMap.Guard.Ok, false),
+            MemRow(app("app.keyboard", ProcState.Active, 120), "Keyboard", null, null, false, MemoryMap.Guard.Core, false),
         )
         MemoryPage.rows = rows
-        MemoryPage.bulk = rows.filter { it.key == "org.mozilla.firefox" || it.key == "com.discord" }
+        MemoryPage.bulk = rows.filter { it.key == "app.tidepool" || it.key == "app.pebble" }
         MemoryPage.privileged = true
         MemoryPage.paused = false
     }
 
-    private fun fakeStorage() {
-        library()
+    internal fun fakeStorage(on: Game? = null) {
+        if (on == null) library()
         StoragePage.still = true
         val roms = StorageProbe.rel(Library.romsDir) ?: "ROMs"
         // Real (sparse) files, so the browser lists something: sizes are what the scan would have found.
-        val files = listOf("switch/Tears of the Kingdom.nsp" to 16_200L, "switch/Metroid Dread.nsp" to 4_100L, "psp/Crisis Core.iso" to 1_700L, "ps2/Okami.iso" to 3_900L, "snes/Chrono Trigger.sfc" to 4L)
+        val files = listOf("switch/Coral Quest.nsp" to 16_200L, "switch/Night Bloom.nsp" to 4_100L, "psp/Owl Lane.iso" to 1_700L, "ps2/Echo Shrine.iso" to 3_900L, "snes/Comet Courier.sfc" to 4L)
         for ((name, m) in files) {
             val f = File(StorageProbe.file(roms), name)
             f.parentFile!!.mkdirs()
@@ -153,7 +154,7 @@ class SystemShot {
             ),
             systems = listOf(SizedPath("$roms/switch", 141 * gb), SizedPath("$roms/ps2", 62 * gb), SizedPath("$roms/windows", 38 * gb), SizedPath("$roms/psp", 21 * gb), SizedPath("$roms/snes", 300 * mb)),
             dirs = dirs,
-            largest = listOf(SizedPath("$roms/switch/Tears of the Kingdom.nsp", 16_200 * mb, System.currentTimeMillis() - 40L * 86_400_000), SizedPath("Download/Ubuntu.iso", 5_800 * mb)),
+            largest = listOf(SizedPath("$roms/switch/Coral Quest.nsp", 16_200 * mb, System.currentTimeMillis() - 40L * 86_400_000), SizedPath("Download/Ubuntu.iso", 5_800 * mb)),
             caches = listOf(
                 CacheFolder("$base/dev.eden.eden_emulator/files/shader", "dev.eden.eden_emulator", 2_300 * mb, System.currentTimeMillis() - 2L * 86_400_000),
                 CacheFolder("$base/org.dolphinemu.dolphinemu/files/Cache", "org.dolphinemu.dolphinemu", 640 * mb, System.currentTimeMillis() - 70L * 86_400_000),

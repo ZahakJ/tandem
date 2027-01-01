@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.ui.setup.Setup
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.R
@@ -106,6 +107,8 @@ import java.util.Date
 object StartMenu {
     /** The id of the main page's first row, Make it yours. */
     const val STUDIO = "studio"
+    /** The id of the song that is on, over everything else while there is one. */
+    const val MUSIC = "music"
     var open by mutableStateOf(false)
         private set
     /**
@@ -203,6 +206,8 @@ object StartMenu {
         if (open) { close(); return }
         page = null
         leftFor = false
+        // While music is on, Start opens on it: one more press has its controls.
+        if (io.github.zahakj.tandem.music.Album.on) FocusMemory.remember("$ROUTE:main", MUSIC)
         open = true
         Sounds.select()
     }
@@ -232,10 +237,14 @@ object StartMenu {
 
     fun goTool(id: String, then: () -> Unit) { toolReturn = Nav.route to id; go(then) }
 
-    /** Back from tool [id]: Start opens on its Tools page with [id] highlighted. */
+    /** Home was pressed or a game started: whoever left the tool that way did not go back, and wants the home. */
+    fun forgetTool() { toolReturn = null }
+
+    /** Back from tool [id]: Start opens on its Tools page with [id] highlighted, and B from there lands on Tools. */
     internal fun backToTool(id: String) {
         leftFor = false
         FocusMemory.remember("$ROUTE:tools", id)
+        FocusMemory.remember("$ROUTE:main", "tools")
         page = "tools"
         open = true
     }
@@ -317,7 +326,7 @@ fun StartPanelHost() {
         true
     }
     // The Hidden page goes the moment it may no longer be offered (tucked away, the private-mode combo, nothing left).
-    val hiddenOffered = HiddenItems.offered()
+    val hiddenOffered = fromLibrary { HiddenItems.offered() }
     LaunchedEffect(open, StartMenu.page, hiddenOffered) {
         if (StartMenu.page == "hidden" && !hiddenOffered) StartMenu.page = null
         if (!open || StartMenu.page != "hidden") StartMenu.leftHidden()
@@ -329,12 +338,17 @@ fun StartPanelHost() {
     // really covered where it was opened from (a screen or a popup), and only when that place shows again with
     // nothing over it; a tool that never showed lets the return go.
     LaunchedEffect(StartMenu.toolReturn) {
-        val (from, id) = StartMenu.toolReturn ?: return@LaunchedEffect
+        val way = StartMenu.toolReturn ?: return@LaunchedEffect
+        val (from, id) = way
         // Start's own layer is let go a frame or two after it closes: not counted as the tool covering the screen.
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
-        val away = { Nav.route != from || Nav.overlayOpen || Layers.top != null }
+        // The Journal, Achievements and Play next fill the screen without being a page or a popup, and so does Make it yours.
+        // Open, not covering: one that hands over to the next, or waits under the Gallery, is still where the player is.
+        val away = { Nav.route != from || Nav.overlayOpen || Layers.top != null || Places.open || Studio.open }
         val left = kotlinx.coroutines.withTimeoutOrNull(1500) { snapshotFlow { away() }.first { it } }
         if (left != null) snapshotFlow { away() }.first { !it }
+        // Home, or a game started from the tool, let the way back go in the same moment ([StartMenu.forgetTool]).
+        if (StartMenu.toolReturn !== way) return@LaunchedEffect
         StartMenu.toolReturn = null
         if (left != null && !StartMenu.open) StartMenu.backToTool(id)
     }
@@ -374,6 +388,13 @@ fun StartPanelHost() {
     if (!visible && !open && !warm) return
     val hidden = !visible && !open
     val layer = rememberLayer(open)
+    // Open and unfolded with nothing highlighted, whatever the reason: asked once more, as the first press would, which was lost to it.
+    LaunchedEffect(open) {
+        if (!open) return@LaunchedEffect
+        snapshotFlow { StartMenu.settled }.first { it }
+        androidx.compose.runtime.withFrameNanos { }
+        if (!Layers.holds(layer)) Nav.focusTick++
+    }
     val sign = startSign
     val hintsHere = ScreenRoles.alone || slot == ScreenSlot.Bottom
     if (!hintsHere) KeyHints.Show(open = open) { StartButtons() }
@@ -480,7 +501,7 @@ fun StartPanelHost() {
  * moment; open, or as it opens, it is always what is there.
  */
 internal enum class StartTool(private val showing: () -> Boolean) {
-    PlayNext({ PlayNextUi.showing }), Journal({ JournalUi.showing }), Stats({ StatsUi.showing }), Trophies({ TrophiesUi.showing });
+    PlayNext({ PlayNextUi.showing });
 
     companion object {
         private const val REST_MS = 1500L
@@ -522,6 +543,8 @@ private fun StartPage(
     val tick = Nav.focusTick
     // Worked out again each time the page shows (opening a page forgets its last row, so it starts on the first).
     val target = remember(routeKey, ids, tick, shown) {
+        // The song ended under the highlight: on to the row the page opens on, not the one that moved up.
+        if (page == null && StartMenu.MUSIC !in ids && FocusMemory.get(routeKey) == StartMenu.MUSIC) FocusMemory.forget(routeKey)
         val wanted = FocusMemory.resolve(routeKey, ids)
         // The main page opens on the row under Make it yours, unless that is the row it was left on.
         if (page == null && wanted == StartMenu.STUDIO && FocusMemory.get(routeKey) != StartMenu.STUDIO) ids.getOrNull(1) ?: wanted else wanted
@@ -564,7 +587,9 @@ private fun StartPage(
                 verticalArrangement = Arrangement.spacedBy(RowGap),
             ) {
                 val progress = { if (page == null) unfold() else pageUnfold.value * unfold().coerceAtLeast(0f) }
-                rows.forEachIndexed { i, a ->
+                // By name, not by place: with a row come in on top, each one went on asking for the highlight as the row that had
+                // been there before it, so the song's never took it, and an open panel's highlight slid to the row beside it.
+                rows.forEachIndexed { i, a -> androidx.compose.runtime.key(a.id) {
                     // A hairline between the main page's groups (go places · the home screen · an update).
                     if (i > 0 && a.id in StartGroupStarts) Box(
                         Modifier.fillMaxWidth().height(HairlineHeight).padding(horizontal = 16.dp, vertical = 3.dp)
@@ -572,7 +597,7 @@ private fun StartPage(
                             .background(Palette.Text.copy(alpha = 0.09f)),
                     )
                     StartRow(a, routeKey, shown && a.id == target, rowHeight, Modifier.unfoldRow(i, rows.size, progress))
-                }
+                } }
             }
         } },
         modifier = Modifier.fillMaxSize(),
@@ -677,13 +702,10 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
     return when (page) {
         "hidden" -> hiddenRows()
         // The one place for every one of Tandem's own apps, also with the system bar off: the bar's (the Plaza with
-        // its news, Stats with its line, Trophies, Journal...) then the tools. Settings has its own row.
+        // its news, Achievements, Journal...) then the tools. Settings has its own row.
         "tools" -> listOf(back) + SystemBar.ids.filter { it != "settings" }.mapNotNull { id ->
             when (id) {
                 PlazaUi.ID -> plazaStartRow()
-                "stats" -> MenuAction("stats", Tx.s(R.string.apps_stats_title), null, Palette.Mint, icon = TIcon.Stats) {
-                    StartMenu.goTool("stats") { StatsUi.show() }
-                }
                 else -> BuiltInApps.byId(id)?.let { app -> MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.goTool(app.id) { app.open(ctx) } } }
             }
         } + SystemBar.tools.mapNotNull { id -> BuiltInApps.byId(id) }.map { app ->
@@ -724,15 +746,16 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
         // lead to every page), the home screen, then a new Tandem when there is one. A row that only
         // sometimes means something (Switch games, Undo, Hidden, an update) shows only then.
         else -> buildList {
+            // The music that is on: its controls, and Stop (MusicSign.kt).
+            io.github.zahakj.tandem.music.Album.now?.let { p ->
+                add(MenuAction(StartMenu.MUSIC, p.title, null, Palette.Lavender, sub = p.artist.ifEmpty { Tx.s(R.string.music_title) }, art = { AlbumCover(p, Modifier.fillMaxSize()) }) { StartMenu.go { MusicPanel.show() } })
+            }
             if (Setup.waiting) add(MenuAction("setup", Tx.s(R.string.start_finish), Glyph.Sparkle, Palette.Mint, sub = Tx.p(R.plurals.start_left, Setup.left(ctx))) { StartMenu.go { Setup.goOn(ctx) } })
             if (CoreStepsPanel.due) add(MenuAction("cores", Tx.s(R.string.getemu_over_cores), Glyph.Download, Palette.Butter) { StartMenu.go { CoreStepsPanel.show() } })
             // Make it yours, above the row the panel opens on: Start, Up, A from the home (StartPage keeps the first press where it was).
             // Over a tool that has layouts: changing this one's, first of all.
             val tools = StartTool.shown
             if (StartTool.PlayNext in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(PlayNextUi.layout)) { StartMenu.go { PlayNextUi.changeLayout() } })
-            if (StartTool.Journal in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(JournalUi.layout)) { StartMenu.go { JournalUi.changeLayout() } })
-            if (StartTool.Stats in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(StatsLook.id)) { StartMenu.go { StatsUi.changeLayout() } })
-            if (StartTool.Trophies in tools) add(MenuAction("toollayout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter, value = ToolText.layout(TrophyChoices.layout.id)) { StartMenu.go { TrophiesUi.changeLayout() } })
             add(MenuAction(StartMenu.STUDIO, Tx.s(R.string.studio_title), Glyph.Sparkle, Palette.Accent) { StartMenu.go { Studio.show() } })
             if (RunningGames.list.isNotEmpty()) add(
                 MenuAction("switch", Tx.s(R.string.panels_start_switch_games), Glyph.Swap, Palette.Mint, value = "${RunningGames.list.size}") { StartMenu.go { Panels.openSwitcher() } },
@@ -796,8 +819,8 @@ internal fun sortHome(by: String) {
     val items = arranged.mapNotNull { catalog.item(it) }
     val sorted = when (by) {
         "name" -> items.sortedBy { it.title.lowercase() }
-        "recent" -> items.sortedByDescending { it.games.maxOfOrNull { g -> g.meta.lastPlayed } ?: 0L }
-        "most" -> items.sortedByDescending { it.games.sumOf { g -> g.meta.playSeconds } }
+        "recent" -> items.byOnceDescending { it.games.maxOfOrNull { g -> g.meta.lastPlayed } ?: 0L }
+        "most" -> items.byOnceDescending { it.games.sumOf { g -> g.meta.playSeconds } }
         else -> items.sortedBy { it.kind.ordinal }
     }
     val said = when (by) {
@@ -929,7 +952,7 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
         modifier.fillMaxWidth().height(height)
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
-            .onFocusChanged { if (it.isFocused) { Sounds.move(); a.onFocus?.invoke() } else pressed = false }
+            .onFocusChanged { if (it.isFocused) { Sounds.landed(); a.onFocus?.invoke() } else pressed = false }
             // Drawn ahead, the row that will be highlighted draws its light too (its gradients' shaders).
             .drawBehind { val g = if (wanted && primeStage == PrimeStage.Glow) 1f else glow.value; if (g > 0.01f) answerLight(ink, size.width, size.height, g, if (pressed) 1f else 0f, path) }
             .focusProperties { canFocus = StartMenu.priming == 0 }
@@ -970,7 +993,7 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
                 if (detail == "▸") Text(endChevron, style = rowStyle(MaterialTheme.typography.titleLarge), color = if (focused) color else Palette.Muted)
                 if (detail == "✓") Text("✓", style = rowStyle(MaterialTheme.typography.titleSmall), color = Palette.Mint)
             }
-            else -> LabelAndDetail(a.label, detail, Modifier.weight(1f))
+            else -> if (a.id == StartMenu.MUSIC) SongAndArtist(a.label, detail, Modifier.weight(1f)) else LabelAndDetail(a.label, detail, Modifier.weight(1f))
         }
     }
 }
@@ -984,6 +1007,24 @@ private fun rowStyle(s: androidx.compose.ui.text.TextStyle) = s.copy(
     fontSize = if (s.fontSize.isSpecified) s.fontSize * RowScale else s.fontSize,
     lineHeight = if (s.lineHeight.isSpecified) s.lineHeight * RowScale else s.lineHeight,
 )
+
+/** The song that is on: its name as large as the other rows' (a long one is cut, never shrunk), its artist under it where the row has the height. */
+@Composable
+private fun SongAndArtist(song: String, artist: String, modifier: Modifier) {
+    val songStyle = rowStyle(MaterialTheme.typography.titleSmall).copy(lineHeight = 18.sp)
+    val artistStyle = rowStyle(MaterialTheme.typography.labelMedium).copy(lineHeight = 14.sp)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        // Some letters stand taller than their line: measured, not reckoned.
+        val both = remember(song, artist, songStyle, artistStyle, constraints.maxHeight) {
+            measurer.measure(song, songStyle, maxLines = 1).size.height + measurer.measure(artist, artistStyle, maxLines = 1).size.height <= constraints.maxHeight
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {
+            Text(song, style = songStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (both) Text(artist, style = artistStyle, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
 
 /**
  * A row's label with its detail ("12 GB · 106 GB") at the end when both fit whole; when they don't (longer words, as

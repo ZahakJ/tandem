@@ -191,8 +191,13 @@
     <string name="look_bar_buttons_colourful">De colores</string>
     <string name="look_bar_buttons_muted">Discretos</string>
     <string name="look_bar_icons">Íconos de la barra</string>
-    <string name="look_bar_icons_help">Los íconos que ocultes siguen en Start.</string>
+    <string name="look_bar_icons_help">Toma un ícono y ponlo donde quieras.</string>
     <string name="look_bar_icons_count">%1$d de %2$d</string>
+    <string name="look_place_title">Lugar</string>
+    <string name="look_place_home">Inicio</string>
+    <string name="look_place_start">Start</string>
+    <string name="look_place_help">Siempre sigue en Start.</string>
+    <string name="look_place_full">La barra superior está llena.</string>
     <string name="look_game_counts">Número de juegos</string>
     <string name="look_game_counts_help">Muestra cuántos juegos hay en las carpetas.</string>
     <string name="look_game_counts_smart">Carpetas inteligentes</string>

@@ -297,7 +297,7 @@
     <string name="settings_search_where_layouts">Home &amp; layout › Layouts</string>
     <string name="settings_search_where_scrape">Library &amp; art › Scrape library</string>
     <string name="settings_search_where_sources">Library &amp; art › Set up sources</string>
-    <string name="settings_search_where_stats">Tools › Stats</string>
+    <string name="settings_search_where_stats">Tools › Journal</string>
     <!-- What a theme or layout result is, in its value tag. -->
     <string name="settings_search_theme">Theme</string>
     <string name="settings_search_layout">Layout</string>
@@ -322,8 +322,12 @@
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Play your DroidDeck games from Tandem.</string>
     <!-- Library & art › GameNative: the subpage for the games downloaded in GameNative (an app's name, the same everywhere). -->
-    <string name="settings_sub_esde">ES-DE</string>
-    <string name="settings_sub_esde_help">Use the emulators in your ES-DE lists.</string>
+    <string name="settings_sub_esde">ES-DE &amp; Cocoon</string>
+    <!-- How many of the page's switches are on: "4 of 6 on". -->
+    <string name="settings_sub_esde_on">%1$d of %2$d on</string>
+    <string name="settings_group_esde">ES-DE</string>
+    <string name="settings_group_cocoon">Cocoon</string>
+    <string name="settings_sub_esde_help">Choose what Tandem takes from these apps.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Play your GameNative games from Tandem.</string>
     <string name="settings_continue_card">Continue card</string>
@@ -389,7 +393,7 @@
     <string name="settings_access_shizuku_ask">Let Tandem use Shizuku?</string>
     <string name="settings_access_ask_off">Turn it off any time in Settings.</string>
     <string name="settings_access_apps">Games and apps</string>
-    <string name="settings_access_apps_detail">See, close, move and pause them</string>
+    <string name="settings_access_apps_detail">See, close, move and pause them, turn a game\'s sound down</string>
     <string name="settings_access_screen">Screen and buttons</string>
     <string name="settings_access_screen_detail">Take screenshots and clips, send presses and touches</string>
     <string name="settings_access_wireless">Wireless</string>

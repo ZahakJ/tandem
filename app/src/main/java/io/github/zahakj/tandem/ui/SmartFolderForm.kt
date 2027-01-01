@@ -340,6 +340,14 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
         "played" to chooser(Tx.s(R.string.grid_form_played), SmartRule.PLAYS, r.played, Palette.Sky, Glyph.Play, Tx.s(R.string.grid_form_played_help), SmartRule::playedLabel) { v ->
             set { it.copy(played = v) }
         },
+        "length" to chooser(
+            Tx.s(R.string.length_name), listOf("") + io.github.zahakj.tandem.data.GameLength.STEPS, r.length, Palette.Mint, Glyph.Clock,
+            Tx.s(R.string.length_help), { v -> if (v.isEmpty()) Tx.s(R.string.grid_form_any) else if (v == io.github.zahakj.tandem.data.GameLength.UNKNOWN) GameTimes.label(v) else GameTimes.detail(v) },
+        ) { v -> set { it.copy(length = v) } },
+        "left" to chooser(
+            Tx.s(R.string.length_left), listOf("") + io.github.zahakj.tandem.data.GameLength.STEPS, r.left, Palette.Mint, Glyph.Clock,
+            Tx.s(R.string.length_left_help), { v -> if (v.isEmpty()) Tx.s(R.string.grid_form_any) else if (v == io.github.zahakj.tandem.data.GameLength.UNKNOWN) GameTimes.label(v) else GameTimes.detail(v) },
+        ) { v -> set { it.copy(left = v) } },
         "status" to chooser(
             Tx.s(R.string.grid_form_status), statusChoices(r.statuses), r.statuses, Palette.Mint, Glyph.Trophy,
             Tx.s(R.string.grid_form_status_help),

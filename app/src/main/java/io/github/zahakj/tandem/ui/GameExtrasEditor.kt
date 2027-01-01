@@ -71,18 +71,11 @@ object GameExtras {
     }
 }
 
-/** Small badges for the details screen: the game has a companion app. */
-@Composable
-fun GameExtrasBadges(game: Game, chip: Modifier = Modifier) {
-    if (game.meta.companionApp != null) Pill(Tx.s(R.string.library_extras_companion_badge), Palette.Sky, chip)
-    // Built by Peanuts Native: Play starts it natively.
-    if (io.github.zahakj.tandem.PeanutsNative.ready(game)) Pill(Tx.s(R.string.library_extras_native_badge), Palette.Mint, chip)
-}
-
-/** The same extras as words, for a line of facts ([gameFactsLine]). */
+/** That the game has a companion app or starts natively, as words for a line of facts ([gameFactsLine], drawn by [SignText]). */
 fun gameExtrasWords(game: Game): List<String> = listOfNotNull(
     game.meta.companionApp?.let { Tx.s(R.string.library_extras_companion_badge) },
-    Tx.s(R.string.library_extras_native_badge).takeIf { io.github.zahakj.tandem.PeanutsNative.ready(game) },
+    // Built by Peanuts Native: Play starts it natively.
+    withBolt(Tx.s(R.string.library_extras_native_badge)).takeIf { io.github.zahakj.tandem.PeanutsNative.ready(game) },
 )
 
 // --- Companion app -------------------------------------------------------------------------------------------------
@@ -93,7 +86,7 @@ fun CompanionAppPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             Tx.s(R.string.library_extras_app_note),
-            Modifier.padding(horizontal = 34.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            Modifier.padding(horizontal = 34.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis,
         )
         AppGrid("$routeKey:apps", g.meta.companionApp, Palette.Mint, side = 34.dp, maxHeight = 300.dp) { app ->
             Store.update(g.key) { it.copy(companionApp = app.packageName) }
@@ -141,7 +134,7 @@ fun AchievementsPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
             current == 0 -> Tx.s(R.string.library_ra_currently_none)
             else -> Tx.s(R.string.library_ra_currently, currentTitle ?: Tx.s(R.string.library_ra_game), current)
         }
-        Text(note, Modifier.padding(horizontal = 34.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(note, Modifier.padding(horizontal = 34.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis)
         val list = found
         val state = rememberLazyListState()
         LazyColumn(

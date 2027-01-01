@@ -7,6 +7,7 @@ import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.HomeStore
 import java.io.File
 import java.time.Instant
@@ -14,7 +15,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /*
- * The play history as two CSV files, for a spreadsheet. The page that shows play is StatsUi.kt; the sessions and
+ * The play history as two CSV files, for a spreadsheet. The page that shows play is the Journal (JournalUi.kt); the sessions and
  * their editing are the Journal's (JournalUi.kt), whose Y menu writes these files.
  */
 
@@ -42,7 +43,7 @@ fun exportStats(ctx: Context) {
                 buildString {
                     // The files' column names stay English: other tools read them.
                     appendLine(csv("Title", "System", "File", "Minutes played", "Times played", "Last played")) // tx-ok: file headers
-                    for (g in games.sortedByDescending { it.meta.playSeconds }) {
+                    for (g in games.byOnceDescending { it.meta.playSeconds }) {
                         appendLine(csv(g.title, g.platform.name, g.file.name, g.meta.playSeconds / 60, g.meta.playCount, PlayFacts.lastPlayed(g).takeIf { it > 0 }?.let { fmt.format(Instant.ofEpochMilli(it)) }))
                     }
                 },

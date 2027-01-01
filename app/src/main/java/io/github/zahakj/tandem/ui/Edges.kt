@@ -76,8 +76,8 @@ val TextInset = 12.dp
  * at rest shows its first item whole. Put it on the scrolling container itself.
  */
 @Composable
-fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier =
-    fadingEdges(rememberEdgeFade(state, horizontal, length)).let { if (dpad) it.lazyDpad(state) else it }
+fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true, snaps: Boolean = false): Modifier =
+    fadingEdges(rememberEdgeFade(state, horizontal, length)).let { if (dpad) it.lazyDpad(state, snaps) else it }
 
 /** What [fadingEdges] fades by now, for something drawn over the container that has to end where its content does (TravelRing.kt). */
 @androidx.compose.runtime.Stable

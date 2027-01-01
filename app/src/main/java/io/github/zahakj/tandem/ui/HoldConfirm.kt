@@ -118,6 +118,7 @@ class HoldState internal constructor(
 
     /** A popup came over its own, or over its page: A is that one's, though the highlight may still be here. */
     internal val covered: Boolean get() = Layers.top.let { it != null && it !== layer }
+    internal fun on(popup: Any?): Boolean = layer === popup
     /** How many popups were open with its own when it had the highlight; none on a page. */
     private var depth = 0
     internal fun lit() { depth = if (layer != null && Layers.isOpen(layer)) Layers.count else 0 }
@@ -132,7 +133,7 @@ class HoldState internal constructor(
 
     /** [stands]: asked when the ring is full, whether the press is still this page's ([pressStands]). */
     internal fun start(stands: () -> Boolean = { true }) {
-        if (holding) return
+        if (holding || covered) return
         holding = true
         done = false
         stream = Sounds.holdRise()
@@ -192,7 +193,10 @@ internal object HoldFocus {
  */
 @Composable
 internal fun ChooseHint() {
-    val now = HoldFocus.state?.takeUnless { it.covered }
+    // The row of a popup with another over it leaves the hold to that one: it has a row of its own.
+    val mine = LocalLayer.current
+    val under = mine != null && Layers.isOpen(mine) && Layers.top !== mine
+    val now = HoldFocus.state?.takeUnless { it.covered || under && !it.on(mine) }
     var last by remember { mutableStateOf<HoldState?>(null) }
     if (now != null) last = now else if (last?.leaving == false) last = null
     val held = now ?: last

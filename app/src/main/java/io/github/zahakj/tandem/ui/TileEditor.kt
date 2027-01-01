@@ -162,20 +162,21 @@ fun TileEditorHost() {
         true
     }
     val morph = rememberMorph(visible) { item?.let { tileMorph(shown?.key?.takeIf { shown.folder == null }, it.art, it.color) } }
-    OverlayPanel(visible, onClose = {
+    val stepBack = {
         when {
             ActionMenu.choosing != null -> ActionMenu.choosing = null
             IconGrid.choosingFolder -> spec?.page?.onBack?.invoke() ?: run { IconGrid.choosingFolder = false; IconGrid.folderPage = null }
             else -> TileEditor.close()
         }
-    }, morph = morph) {
+    }
+    OverlayPanel(visible, onClose = stepBack, morph = morph, front = true) {
         val target = shown ?: return@OverlayPanel
         val it = item ?: return@OverlayPanel
         // The other screen shows the tile as it is now.
         LaunchedEffect(it) { IconGrid.spot = it; Selection.current = it.selected }
         Column(Modifier.fillMaxSize().testTag("tile-editor").background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
             EditorHeader(it, sections.keys.toList())
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(start = 18.dp, end = 10.dp, bottom = 12.dp)) {
+            EditorBody(ActionMenu.choosing != null || IconGrid.choosingFolder, onB = stepBack) {
                 // On a narrow screen the rows have most of the width: their words come before the size of the preview.
                 val preview = minOf(236.dp, maxWidth * 0.4f)
                 Row(Modifier.fillMaxSize()) {
@@ -297,7 +298,7 @@ private fun ColourThumb(color: Color, h: Dp) {
 /** The hero the other screen shows (or its cover wall, or its colour sweep), wide. */
 @Composable
 private fun HeroThumb(item: GridItem, h: Dp) {
-    val hero = remember(item) { FolderLooks.hero(item) }
+    val hero = remember(item, io.github.zahakj.tandem.inside.GamePictures.revision) { FolderLooks.hero(item) }
     val shape = RoundedCornerShape(7.dp)
     Box(Modifier.height(h).aspectRatio(16f / 9f).clip(shape).border(1.dp, ThumbEdge, shape)) { HeroPicture(item, hero, Modifier.fillMaxSize()) }
 }
@@ -449,8 +450,8 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
 @Composable
 private fun OtherScreen(item: GridItem, modifier: Modifier) {
     val game = item.game
-    val hero = remember(item) { game?.let { g -> Libraries.of(g)?.keyArt(g, ScreenArtUi.detailsScreen() == io.github.zahakj.tandem.data.ArtScreen.Bottom) } ?: FolderLooks.hero(item) }
-    val logo = remember(item) { game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item) }
+    val hero = remember(item, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.keyArt(g, ScreenArtUi.detailsScreen() == io.github.zahakj.tandem.data.ArtScreen.Bottom) } ?: FolderLooks.hero(item) }
+    val logo = remember(item, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item) }
     val bezel = RoundedCornerShape(12.dp)
     Box(
         modifier.aspectRatio(OtherScreenAspect).background(Palette.NightDeep, bezel).border(1.5.dp, Palette.Text.copy(alpha = 0.18f), bezel).padding(5.dp),
@@ -482,10 +483,10 @@ private fun OtherScreen(item: GridItem, modifier: Modifier) {
                         }
                     }
                     Spacer(Modifier.height(5.dp))
-                    Text(
-                        item.title,
+                    ShrinkText(
+                        item.title, MaterialTheme.typography.labelSmall,
                         Modifier.widthIn(max = side * 1.05f).background(Palette.Card.copy(alpha = 0.7f), MarkShape).padding(horizontal = 8.dp, vertical = 1.dp),
-                        style = MaterialTheme.typography.labelSmall, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        maxLines = 1, minScale = 0.6f, color = Palette.Text,
                     )
                 }
             }

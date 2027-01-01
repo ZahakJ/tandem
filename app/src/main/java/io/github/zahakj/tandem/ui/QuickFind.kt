@@ -96,7 +96,7 @@ fun QuickFindRow(finds: List<QuickFind>, routeKey: String, active: Boolean, targ
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             finds.forEach { f ->
                 FocusCard(
-                    Modifier.height(48.dp * textRoom).widthIn(max = 260.dp).takesFocus(routeKey, f.key, active && target == f.key),
+                    Modifier.height(48.dp * textRoom).widthIn(max = 260.dp).takesFocus(routeKey, f.key, active && target == f.key, resultsAsk),
                     glow = f.color, shape = RoundedCornerShape(16.dp),
                     onFocus = { Selection.current = Selected.Setting(f.title, f.kind, null, f.color, Tx.s(R.string.home_find_open)) },
                     onClick = f.go,

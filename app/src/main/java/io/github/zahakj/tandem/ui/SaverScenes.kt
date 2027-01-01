@@ -1,8 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,16 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -67,11 +57,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import java.util.Calendar
 import java.util.Date
 import kotlin.math.abs
-import kotlin.math.sin
-import kotlin.random.Random
 
 /** The run's time in this window, in steps of [fps] (0: it stands still); the main thread sleeps between them. Both screens read the same clock. */
 @Composable
@@ -242,303 +229,6 @@ private fun ArtCompanion(run: SaverRun, t: State<Long>) {
     }
 }
 
-// --- Lake ------------------------------------------------------------------------------------------------------
-
-@Composable
-private fun rememberSky(): SkyAt {
-    val now = saverNow()
-    return remember(now) {
-        val c = Calendar.getInstance().apply { time = now }
-        SkyAt.at(c.get(Calendar.HOUR_OF_DAY) + c.get(Calendar.MINUTE) / 60f)
-    }
-}
-
-private class Star(val x: Float, val y: Float, val r: Float, val beat: Int, val phase: Float)
-
-private val stars = Random(41).let { r -> List(110) { Star(r.nextFloat(), r.nextFloat(), 0.4f + 1.1f * r.nextFloat() * r.nextFloat(), 3_000 + r.nextInt(6_000), r.nextFloat()) } }
-
-/** The far shore's line at [x] (0..1) of ridge [k], as a part of its height. */
-private fun ridge(x: Float, k: Int): Float = 0.5f + 0.27f * sin(x * (5.1f + k * 2.3f) + k * 2.1f) + 0.16f * sin(x * (12.7f + k * 3.1f) + k) + 0.05f * sin(x * 41f + k * 5f)
-
-/** Where the sun or the moon stands on its way [p] over the sky. */
-private fun arc(p: Float, w: Float, h: Float, ms: Long) = Offset(w * SaverCare.lightX(p, ms), h * SaverCare.lightY(p, ms))
-
-/** How plainly the moon shows: not at all by day. */
-private fun moonlight(sky: SkyAt): Float = if (sky.moon < 0) 0f else ((sky.night - 0.4f) / 0.4f).coerceIn(0f, 1f)
-
-/** A lake at the hour it is, a shore behind it, and covers going up from it: lanterns by night, balloons by day. */
-@Composable
-private fun LakeScene(run: SaverRun, t: State<Long>, alone: Boolean) {
-    val sky = rememberSky()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        // With a screen below, the water is there; this one keeps its far edge.
-        val shore = if (alone) 0.74f else 0.9f
-        // What keeps its shape is made once for this sky and size; only where it stands changes from step to step.
-        Spacer(Modifier.fillMaxSize().drawWithCache {
-            val w = size.width; val h = size.height * shore
-            val air = Brush.verticalGradient(0f to sky.top, 0.6f to sky.middle, 1f to sky.low, endY = h)
-            val ridges = List(3) { Ridge(it, w, h, sky) }
-            onDrawBehind {
-                drawRect(air)
-                drawStars(sky, t.value, h)
-                if (sky.sun >= 0) drawLight(arc(sky.sun, w, h, t.value), h * 0.055f, lerp(Color(0xFFFFF3D0), Color(0xFFFFC27A), (sky.night * 2f).coerceAtMost(1f)))
-                if (moonlight(sky) > 0f) drawMoon(arc(sky.moon, w, h, t.value), h * 0.05f, sky)
-                for (r in ridges) drawRidge(r, sky, t.value)
-            }
-        })
-        for (i in 0 until minOf(run.covers.size, LANTERNS)) Lantern(run, i, t, sky, maxWidth, maxHeight * shore)
-        if (alone) {
-            Water(run, sky, t, Modifier.align(Alignment.BottomCenter).size(maxWidth, maxHeight * (1 - shore)))
-            Boat(t, sky, maxHeight * 0.13f, Modifier.align(Alignment.BottomCenter).offset(y = -maxHeight * 0.055f))
-        } else Water(run, sky, t, Modifier.align(Alignment.BottomCenter).size(maxWidth, maxHeight * (1 - shore)), strip = true)
-        LakeClock(Modifier.align(Alignment.TopStart).padding(horizontal = maxWidth * 0.05f, vertical = maxHeight * 0.07f).widthIn(max = maxWidth * 0.24f), t)
-    }
-}
-
-/** The bottom screen: the water, what the sky puts on it, and Pip asleep in a boat. */
-@Composable
-private fun WaterScene(run: SaverRun, t: State<Long>) {
-    val sky = rememberSky()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        Water(run, sky, t, Modifier.fillMaxSize())
-        Boat(t, sky, maxHeight * 0.24f, Modifier.align(Alignment.Center).offset(y = maxHeight * 0.1f))
-    }
-}
-
-@Composable
-private fun LakeClock(modifier: Modifier, t: State<Long>) {
-    val now = saverNow()
-    Column(modifier.graphicsLayer { translationX = SaverCare.lakeClockX(t.value).dp.toPx(); translationY = SaverCare.lakeClockY(t.value).dp.toPx() }) {
-        Text(saverTime(now), style = MaterialTheme.typography.displaySmall.onArt().asWritten(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, softWrap = false)
-        Text(io.github.zahakj.tandem.Dates.text(now.time, io.github.zahakj.tandem.DateKind.Today), style = MaterialTheme.typography.titleSmall.onArt().asWritten(), color = Color.White.copy(alpha = 0.7f))
-    }
-}
-
-private fun waterTop(sky: SkyAt) = lerp(sky.low, Color(0xFF0B1A33), 0.55f)
-
-private fun DrawScope.drawStars(sky: SkyAt, ms: Long, h: Float) {
-    if (sky.night < 0.25f) return
-    val u = size.height / 468f
-    for (s in stars) {
-        val beat = 0.55f + 0.45f * sway(ms, s.beat, s.phase)
-        // The sky turns: slowly enough not to be seen, never standing still.
-        val x = ((s.x + ms / 2_400_000f) % 1f) * size.width
-        drawCircle(Color.White.copy(alpha = (beat * (sky.night - 0.2f) * 1.1f * (1f - s.y * 0.7f)).coerceIn(0f, 1f)), s.r * u, Offset(x, s.y * h * 0.85f))
-    }
-}
-
-/** A round light with its glow. */
-private fun DrawScope.drawLight(at: Offset, r: Float, c: Color, glow: Float = 0.5f) {
-    drawCircle(Brush.radialGradient(0f to c.copy(alpha = glow), 0.3f to c.copy(alpha = glow * 0.4f), 1f to c.copy(alpha = 0f), center = at, radius = r * 6), r * 6, at)
-    drawCircle(c, r, at)
-}
-
-private fun DrawScope.drawMoon(at: Offset, r: Float, sky: SkyAt) {
-    val shows = moonlight(sky)
-    drawLight(at, r, Color(0xFFF4EED8).copy(alpha = shows), 0.32f * shows)
-    for ((x, y, s) in listOf(Triple(-0.3f, -0.2f, 0.22f), Triple(0.35f, 0.15f, 0.16f), Triple(-0.05f, 0.45f, 0.13f), Triple(0.2f, -0.45f, 0.1f)))
-        drawCircle(Color(0xFFD8CFB4).copy(alpha = 0.7f * shows), r * s, at + Offset(x * r, y * r))
-}
-
-/** The [k]th row of hills from the back, on a shore [h] down a screen [w] wide. Wider than the screen, for it slides. */
-private class Ridge(val k: Int, val w: Float, val h: Float, sky: SkyAt) {
-    val tall = h * (0.34f - k * 0.075f)
-    private val near = 0.32f + k * 0.27f
-    val path = Path().apply {
-        moveTo(-w * 0.03f, h + 2)
-        var x = -0.03f
-        while (x <= 1.035f) { lineTo(w * x, h - tall * ridge(x, k)); x += 0.008f }
-        lineTo(w * 1.03f, h + 2); close()
-    }
-    val brush = Brush.verticalGradient(0f to lerp(sky.middle, Color(0xFF0A1024), near), 1f to lerp(sky.low, Color(0xFF0A1024), near * 0.92f), startY = h - tall, endY = h)
-}
-
-private fun DrawScope.drawRidge(r: Ridge, sky: SkyAt, ms: Long) {
-    val k = r.k; val w = r.w; val h = r.h; val tall = r.tall
-    val slide = sway(ms, 240_000, k * 0.1f) * w * 0.006f * (k + 1)
-    translate(slide) { drawPath(r.path, r.brush) }
-    // The windows of a village on the near shore, by night.
-    if (k == 2 && sky.night > 0.5f) for (i in 0 until 9) {
-        val x = 0.62f + i * 0.021f + 0.006f * sin(i * 5f)
-        val y = h - tall * ridge(x, k) * (0.25f + 0.09f * (i % 3))
-        drawCircle(Color(0xFFFFC978).copy(alpha = 0.75f + 0.2f * sway(ms, 5_000 + i * 700, i / 9f)), size.height / 468f * 1.5f, Offset(w * x + slide, y))
-    }
-}
-
-private const val LANTERNS = 7
-/** One way up. The same for all of them, so two that are beside each other never come to the same height. */
-private const val LANTERN_MS = 92_000
-
-/** Lantern [i]'s own lane, right of the time. */
-private fun lanternX(i: Int): Float = 0.335f + 0.1f * i
-
-private fun lanternPhase(i: Int): Float = (i * 0.377f + 0.12f) % 1f
-
-/** One cover on its way up, [i]th of its kind, another game each time around. It goes round the sun and the moon. */
-@Composable
-private fun Lantern(run: SaverRun, i: Int, t: State<Long>, sky: SkyAt, w: Dp, h: Dp) {
-    val offset = lanternPhase(i)
-    val round by remember(run, i) { derivedStateOf { ((t.value + (offset * LANTERN_MS).toLong()) / LANTERN_MS).toInt() } }
-    val g = run.covers[(i + round * LANTERNS) % run.covers.size]
-    val side = minOf(h * 0.17f, w * 0.082f) * (1f - 0.22f * ((i * 3 % LANTERNS) / (LANTERNS - 1f)))
-    val root = kotlin.math.sqrt(g.tall)
-    val wide = side / root
-    val high = side * root
-    val night = sky.night > 0.5f
-    val warm = Color(0xFFFFB45C)
-    // Room for the balloon over it, or for the glow round it.
-    val box = side * 3.4f
-    Box(
-        Modifier.size(box).graphicsLayer {
-            val p = turn(t.value, LANTERN_MS, offset)
-            val s = side.toPx()
-            val y = h.toPx() * (1.06f - 1.36f * p) + s * 0.4f
-            var x = w.toPx() * (lanternX(i) + 0.006f * sway(t.value, 19_000 + i * 1_700, i * 0.2f % 1f))
-            val light = if (sky.sun >= 0) sky.sun else if (moonlight(sky) > 0f) sky.moon else -1f
-            if (light >= 0) {
-                val c = arc(light, w.toPx(), h.toPx(), t.value)
-                val need = h.toPx() * 0.055f + s * 0.75f
-                // Aside while the light is beside it (its balloon counts too), back once it is past.
-                val near = 1f - ((abs(y - s * 0.45f - c.y) - s * 1.5f) / (s * 2.4f)).coerceIn(0f, 1f)
-                val ease = near * near * (3f - 2f * near)
-                val to = if (w.toPx() * lanternX(i) >= c.x && c.x + need < w.toPx() * 0.96f) 1f else -1f
-                x += to * (need - to * (w.toPx() * lanternX(i) - c.x)).coerceAtLeast(0f) * ease
-            }
-            translationX = x - size.width / 2
-            translationY = y - size.height / 2
-            rotationZ = 3f * sway(t.value, 11_000 + i * 900, i * 0.31f % 1f)
-            transformOrigin = TransformOrigin(0.5f, 0.2f)
-            // Out of the shore's haze, and into the height.
-            alpha = ((p - 0.17f) / 0.1f).coerceIn(0f, 1f) * ((1f - p) / 0.14f).coerceIn(0f, 1f)
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val c = center
-            val s = side.toPx()
-            val top = c.y - high.toPx() / 2
-            if (night) drawCircle(Brush.radialGradient(0f to warm.copy(alpha = 0.5f), 0.45f to warm.copy(alpha = 0.17f), 1f to warm.copy(alpha = 0f), center = c, radius = s * 1.4f), s * 1.4f, c)
-            else {
-                // A balloon, narrow at its mouth, and a string from there to each upper corner of the cover.
-                val r = s * 0.36f
-                val b = Offset(c.x, top - s * 0.3f - r * 1.1f)
-                val mouth = Offset(b.x, b.y + r * 1.3f)
-                for (k in listOf(-1, 1)) drawLine(Color.White.copy(alpha = 0.75f), mouth, Offset(c.x + k * (wide.toPx() / 2 - s * 0.05f), top + s * 0.03f), s * 0.014f, StrokeCap.Round)
-                val skin = lerp(g.color, Color.White, 0.1f)
-                val shape = Path().apply {
-                    moveTo(b.x, b.y - r)
-                    cubicTo(b.x + r * 1.25f, b.y - r, b.x + r * 1.15f, b.y + r * 0.45f, mouth.x, mouth.y)
-                    cubicTo(b.x - r * 1.15f, b.y + r * 0.45f, b.x - r * 1.25f, b.y - r, b.x, b.y - r)
-                    close()
-                }
-                drawPath(shape, Brush.radialGradient(0f to lerp(skin, Color.White, 0.55f), 0.45f to skin, 1f to lerp(skin, Color.Black, 0.32f), center = b - Offset(r * 0.35f, r * 0.45f), radius = r * 1.9f))
-                drawPath(Path().apply { moveTo(mouth.x, mouth.y - r * 0.06f); lineTo(mouth.x - r * 0.12f, mouth.y + r * 0.1f); lineTo(mouth.x + r * 0.12f, mouth.y + r * 0.1f); close() }, lerp(skin, Color.Black, 0.3f))
-                // The cover's own soft shade in the air behind it.
-                drawRoundRect(Color(0xFF0A1024).copy(alpha = 0.16f), Offset(c.x - wide.toPx() / 2 + s * 0.03f, top + s * 0.06f), Size(wide.toPx(), high.toPx()), CornerRadius(s * 0.11f))
-            }
-        }
-        val shape = RoundedCornerShape(side * 0.09f)
-        Box(Modifier.size(wide, high).clip(shape)) {
-            AsyncImage(rememberSizedRequest(g.cover!!, tilePx(side * 1.3f)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            // The candle's light from below, or the balloon's shade from above.
-            Box(Modifier.fillMaxSize().background(
-                if (night) Brush.verticalGradient(0.35f to Color.Transparent, 1f to warm.copy(alpha = 0.5f))
-                else Brush.verticalGradient(0f to Color(0xFF0A1024).copy(alpha = 0.34f), 0.4f to Color.Transparent),
-            ))
-        }
-    }
-}
-
-/** The lake: the sky upside down in it, the light's path and the lanterns' glow as strokes that never lie still. As a
- * [strip] it is only the far water at the foot of the top screen, which goes on in the bottom one. */
-@Composable
-private fun Water(run: SaverRun, sky: SkyAt, t: State<Long>, modifier: Modifier, strip: Boolean = false) = Canvas(modifier) {
-    val w = size.width; val h = size.height
-    val ms = t.value
-    if (strip) drawRect(Brush.verticalGradient(listOf(lerp(waterTop(sky), sky.low, 0.25f), waterTop(sky))))
-    else drawRect(Brush.verticalGradient(0f to waterTop(sky), 0.5f to lerp(sky.middle, Color(0xFF071225), 0.62f), 1f to lerp(sky.top, Color(0xFF04070F), 0.7f)))
-    fun strokes(x: Float, c: Color, wide: Float, strong: Float, deep: Float, seed: Int) {
-        val n = if (strip) 9 else 26
-        for (k in 0 until n) {
-            val d = (k + turn(ms, 9_000)) / n
-            if (d > deep) break
-            val len = wide * (if (strip) 0.3f + 0.12f * d else 0.42f + d) * (0.55f + 0.45f * sin(k * 2.7f + seed + ms % 1_000_000 / 1_700f))
-            if (len <= 0f) continue
-            val y = if (strip) h * (0.06f + 0.9f * d) else h * d * d * 0.96f + h * 0.01f
-            val cx = x + w * 0.012f * sin(k * 1.9f + seed + ms % 1_000_000 / 2_300f)
-            drawLine(c.copy(alpha = (strong * (if (strip) 0.9f else 1f - d / deep) * (d / 0.05f).coerceIn(0f, 1f) * (if (strip) ((1f - d) / 0.1f).coerceIn(0f, 1f) else 1f)).coerceIn(0f, 1f)), Offset(cx - len / 2, y), Offset(cx + len / 2, y), if (strip) 1.6.dp.toPx() else h * (0.004f + 0.007f * d), StrokeCap.Round)
-        }
-    }
-    val light = if (moonlight(sky) > 0.5f) sky.moon to Color(0xFFF4EED8) else if (sky.sun >= 0) sky.sun to Color(0xFFFFE2B0) else null
-    light?.let { (p, c) -> strokes(w * SaverCare.lightX(p, ms), c, w * 0.16f, 0.6f, if (strip) 1f else 0.95f, 1) }
-    if (sky.night > 0.5f) for (i in 0 until minOf(run.covers.size, LANTERNS)) {
-        val p = turn(ms, LANTERN_MS, lanternPhase(i))
-        strokes(w * lanternX(i), Color(0xFFFFB45C), w * 0.06f, 0.55f * (1f - p) * ((p - 0.17f) / 0.1f).coerceIn(0f, 1f), if (strip) 1f else 0.62f, 10 + i)
-    }
-    // Light ripples everywhere else.
-    for (k in 0 until if (strip) 12 else 34) {
-        val d = ((k * 0.618f) % 1f)
-        val y = h * (0.04f + 0.94f * d)
-        val x = ((k * 0.377f + ms / (90_000f + k * 2_000f)) % 1.2f - 0.1f) * w
-        val len = w * (0.03f + 0.07f * d) * (0.6f + 0.4f * sway(ms, 7_000 + k * 230, k * 0.1f % 1f))
-        drawLine(lerp(sky.low, Color.White, 0.3f).copy(alpha = 0.12f), Offset(x, y), Offset(x + len, y), if (strip) 1.2.dp.toPx() else h * 0.004f, StrokeCap.Round)
-    }
-}
-
-/** Pip asleep in a rowing boat with a small lantern at its bow, [tall] with Pip in it. */
-@Composable
-private fun Boat(t: State<Long>, sky: SkyAt, tall: Dp, modifier: Modifier) {
-    val long = tall * 1.9f
-    Box(
-        modifier.size(long, tall * 1.25f).graphicsLayer {
-            translationX = long.toPx() * 0.55f * sway(t.value, 150_000)
-            translationY = tall.toPx() * (0.035f * sway(t.value, 6_100) + 0.1f * sway(t.value, 310_000))
-            rotationZ = 2.2f * sway(t.value, 7_300, 0.2f)
-            transformOrigin = TransformOrigin(0.5f, 0.9f)
-        },
-    ) {
-        Box(Modifier.align(Alignment.TopCenter).offset(x = -tall * 0.12f, y = tall * 0.06f)) { Pip(tall * 0.72f, mood = 2, bounce = false) }
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            val rim = h * 0.56f
-            val hull = Path().apply {
-                moveTo(w * 0.02f, rim - h * 0.05f)
-                quadraticTo(w * 0.5f, rim + h * 0.1f, w * 0.98f, rim - h * 0.05f)
-                quadraticTo(w * 0.9f, h * 0.86f, w * 0.72f, h * 0.87f)
-                lineTo(w * 0.28f, h * 0.87f)
-                quadraticTo(w * 0.1f, h * 0.86f, w * 0.02f, rim - h * 0.05f)
-                close()
-            }
-            val wood = lerp(Color(0xFFA8683F), Color(0xFF3A2438), sky.night * 0.7f)
-            // Its shadow on the water, then the boat.
-            drawOval(Color.Black.copy(alpha = 0.28f), Offset(w * 0.12f, h * 0.81f), Size(w * 0.76f, h * 0.13f))
-            drawPath(hull, Brush.verticalGradient(listOf(lerp(wood, Color.White, 0.14f), lerp(wood, Color.Black, 0.35f)), startY = rim, endY = h * 0.87f))
-            for (k in 1..2) {
-                val y = rim + h * 0.1f * k
-                val line = Path().apply { moveTo(w * (0.045f + 0.035f * k), y - h * 0.05f); quadraticTo(w * 0.5f, y + h * 0.06f, w * (0.955f - 0.035f * k), y - h * 0.05f) }
-                drawPath(line, Color.Black.copy(alpha = 0.22f), style = Stroke(h * 0.012f))
-            }
-            val edge = Path().apply { moveTo(w * 0.02f, rim - h * 0.05f); quadraticTo(w * 0.5f, rim + h * 0.1f, w * 0.98f, rim - h * 0.05f) }
-            drawPath(edge, lerp(wood, Color.White, 0.32f), style = Stroke(h * 0.035f, cap = StrokeCap.Round))
-            // The bow's lantern: lit by night.
-            val pole = Offset(w * 0.86f, rim - h * 0.02f)
-            val lamp = Offset(w * 0.9f, rim - h * 0.27f)
-            drawLine(lerp(wood, Color.White, 0.2f), pole, Offset(w * 0.86f, rim - h * 0.38f), h * 0.016f, StrokeCap.Round)
-            drawLine(lerp(wood, Color.White, 0.2f), Offset(w * 0.86f, rim - h * 0.38f), Offset(lamp.x, rim - h * 0.36f), h * 0.016f, StrokeCap.Round)
-            if (sky.night > 0.3f) drawLight(lamp, h * 0.045f, Color(0xFFFFCE85), 0.5f * sky.night)
-            drawRoundRect(if (sky.night > 0.3f) Color(0xFFFFD99A) else Color(0xFFE8E0CF), lamp - Offset(h * 0.045f, h * 0.06f), Size(h * 0.09f, h * 0.12f), CornerRadius(h * 0.03f))
-        }
-        for (k in 0 until 3) Text(
-            "z", Modifier.align(Alignment.TopCenter).offset(x = tall * 0.18f, y = tall * 0.02f).graphicsLayer { // tx-ok: a sleeping z, a picture
-                val p = turn(t.value, 4_200, k / 3f)
-                translationX = tall.toPx() * (0.1f + 0.3f * p); translationY = -tall.toPx() * 0.5f * p
-                alpha = (1f - p) * (p / 0.15f).coerceIn(0f, 1f); scaleX = 0.6f + 0.7f * p; scaleY = scaleX
-            },
-            style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.85f),
-        )
-    }
-}
-
 // --- Wall ------------------------------------------------------------------------------------------------------
 
 /** How far under the top screen's top edge the bottom screen begins, so a cover leaving one comes into the other. */
@@ -641,4 +331,4 @@ private fun ClockScene(t: State<Long>) {
 }
 
 /** The time as Tandem's clocks write it. */
-private fun saverTime(d: Date): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, io.github.zahakj.tandem.Lang.locale).format(d)
+internal fun saverTime(d: Date): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, io.github.zahakj.tandem.Lang.locale).format(d)

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="achievements_view_closest">Plus proches</string>
+    <string name="achievements_view_all">Tous</string>
+    <string name="achievements_view_missable">Peut se rater</string>
+    <string name="achievements_earned">Obtenu</string>
+    <string name="achievements_earned_on">Obtenu le %1$s</string>
+    <string name="achievements_next">Prochain</string>
+    <string name="achievements_have_it">%1$d %% l’ont</string>
+    <string name="achievements_have_it_under">Moins de 1 %% l’ont</string>
+    <string name="achievements_players_have">%1$d %% des joueurs l’ont</string>
+    <string name="achievements_players_under">Moins de 1 %% des joueurs l’ont</string>
+    <string name="achievements_under_one">Moins de 1 %%</string>
+    <string name="achievements_more">Plus</string>
+    <string name="achievements_softcore">%1$d en softcore</string>
+    <plurals name="achievements_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="many">%1$d points</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="achievements_left">
+        <item quantity="one">Encore %1$d</item>
+        <item quantity="many">Encore %1$d</item>
+        <item quantity="other">Encore %1$d</item>
+    </plurals>
+    <plurals name="achievements_all_earned">
+        <item quantity="one">%1$d sur %1$d, complet</item>
+        <item quantity="many">Les %1$d obtenus</item>
+        <item quantity="other">Les %1$d obtenus</item>
+    </plurals>
+    <string name="achievements_none">Aucun succès ici.</string>
+    <string name="achievements_none_yet">Aucun obtenu pour l’instant</string>
+    <string name="achievements_none_missable">Rien ne peut se rater ici.</string>
+    <string name="achievements_none_locked">Tous obtenus.</string>
+    <string name="achievements_days">Jours</string>
+    <string name="achievements_secret">Succès secret</string>
+    <string name="achievements_secret_how">Le jeu le cache jusqu’à ce que tu l’obtiennes.</string>
+    <string name="achievements_secrets">Secrets</string>
+    <string name="achievements_secrets_shown">Affichés</string>
+    <string name="achievements_secrets_hidden">Masqués</string>
+    <string name="achievements_sign_in">Connecte-toi pour voir tes succès.</string>
+    <string name="achievements_only_reads">Tandem lit seulement ce que tu as obtenu.</string>
+    <string name="achievements_looking">Recherche des succès…</string>
+    <string name="achievements_empty_how">Les jeux à succès apparaissent ici quand tu y joues.</string>
+    <string name="achievements_new">Succès obtenu : %1$s</string>
+    <plurals name="achievements_new_many">
+        <item quantity="one">%1$d succès obtenu dans %2$s</item>
+        <item quantity="many">%1$d succès obtenus dans %2$s</item>
+        <item quantity="other">%1$d succès obtenus dans %2$s</item>
+    </plurals>
+    <string name="achievements_sort">Trier par</string>
+    <string name="achievements_by_played">Dernier joué</string>
+    <string name="achievements_by_earned">Plus obtenus</string>
+    <string name="achievements_by_nearest">Plus proches de la fin</string>
+    <string name="achievements_by_latest">Derniers obtenus</string>
+    <string name="achievements_order_likeliest">Les plus faciles d’abord</string>
+    <string name="achievements_from">Source</string>
+    <string name="achievements_from_everywhere">Partout</string>
+    <string name="achievements_points_title">Points</string>
+    <string name="achievements_finished_games">Jeux terminés</string>
+</resources>

@@ -33,6 +33,7 @@ elas ficam no [Guia](handbook.md) do Tandem.
 | --- | --- |
 | [Temas](themes.md) | Temas, layouts, papéis de parede e sons |
 | [Widgets](widgets.md) | Widgets para todas as telas |
+| [Música](music.md) | Suas músicas, também nos jogos |
 | [Apps do Android](apps.md) | Abra apps em qualquer uma das telas |
 | [Notas](notes.md) | Escreva notas para cada jogo |
 

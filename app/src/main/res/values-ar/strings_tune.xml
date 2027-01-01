@@ -44,6 +44,10 @@
 
     <string name="tune_folder_logo">حجم شعار المجلد</string>
     <string name="tune_folder_logo_help">يحدّد عرض الشعار فوق صورته.</string>
+    <string name="tune_wrap">غلّف الألعاب الجديدة</string>
+    <string name="tune_wrap_help">تصل اللعبة الجديدة مغلّفة، وتُفتح أول مرة تحدّدها.</string>
+    <string name="tune_captures">لقطاتك</string>
+    <string name="tune_captures_help">تظهر كومة صغيرة من صورك على اللعبة.</string>
     <string name="tune_folder_logo_auto">حجم Tandem</string>
     <string name="tune_folder_logo_small">صغير</string>
     <string name="tune_folder_logo_medium">متوسط</string>

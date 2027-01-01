@@ -141,8 +141,8 @@ class GridZoomShot {
         val w = if (low) 1280f else 1920f
         val left = if (low) 1920f else 0f
         val tall = if (low) 960f else 1080f
-        // Under the last line in view: an up-and-down grid's next one is there, faded out.
-        val foot = if (Store.settings.look.gridScroll == "vertical") 130f else 90f
+        // Under the last line in view. An up-and-down grid ends over the dock: the next line, laid out ahead or not, starts under that and nothing of it is drawn.
+        val foot = if (Store.settings.look.gridScroll == "vertical") 175f else 90f
         val cells = ArrayList<Bitmap>()
         val due = HashMap<Int, Int>()
         var at = 0
@@ -209,7 +209,9 @@ class GridZoomShot {
             rule.runOnUiThread { shoulder(1) }; repeat(gap) { frame() }
             rule.runOnUiThread { shoulder(-1) }; settle(900)
             val a = drawn(); repeat(6) { frame() }
-            val rows = a.filterKeys { it.startsWith("game:") || it.startsWith("s:") }.values.filter { it.left > 8 && it.right < 1912 }.map { Math.round(it.center.y / 4f) }.toSet()
+            val rows = a.filterKeys { it.startsWith("game:") || it.startsWith("s:") }.values.filter { it.left > 8 && it.right < 1912 }.map { it.center.y }.sorted()
+                // The highlighted tile sits a hair off its row: within a few pixels is one row.
+                .fold(ArrayList<Float>()) { l, y -> if (l.isEmpty() || y - l.last() > 16f) l += y; l }
             org.junit.Assert.assertEquals("pressed after $gap frames: rows at $rows", 3, rows.size)
             org.junit.Assert.assertEquals(a, drawn())
         }

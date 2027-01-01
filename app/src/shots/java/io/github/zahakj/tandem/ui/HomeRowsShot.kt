@@ -261,7 +261,14 @@ class HomeRowsShot {
         val cont = Tx.s(R.string.look_home_rows_continue)
         val name = Tx.s(R.string.home_shelves_continue)
         val only = listOf(RowSpec("continue")) + (HomeRows.BUILT_IN - "continue").map { RowSpec(it, hidden = true) }
+        // Tandem's own apps on the home are a row as well: with them there are two, and the switcher is right.
+        val grid = io.github.zahakj.tandem.data.IconGridStore
+        val before = grid.config
+        assertTrue("an own app stands on the home", OwnApps.home().isNotEmpty())
         start("console") { HomeRows.put(it, only) }
+        save("one-console-and-apps")
+        assertTrue("two rows: ${said()}", cont in said() && "L1" in said())
+        grid.update { it.copy(hidden = it.hidden + OwnApps.home().map { a -> a.key }) }; settle(2500)
         save("one-console")
         assertFalse("no tab alone: ${said()}", cont in said()); assertFalse("no L1", "L1" in said())
         assertTrue("the game's system stays: ${said()}", said().any { "Switch" in it || "Nintendo" in it || "PlayStation" in it || "Game Boy" in it })
@@ -274,6 +281,7 @@ class HomeRowsShot {
         assertFalse("no name alone: ${said()}", name in said())
         Store.updateSettings { it.copy(look = HomeRows.put(it.look, own)) }; settle(2500)
         assertTrue("${said()}", name in said())
+        grid.update { before }
     }
 
     /** Rows of one's own with nothing in them just now: the systems, not a home with no games. */

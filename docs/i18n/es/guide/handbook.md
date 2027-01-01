@@ -2,7 +2,7 @@
 
 Esta guía, dentro de Tandem: todas sus páginas, para leer con el mando en la consola, sin necesidad de internet. Se arma con el mismo Markdown que este sitio web cuando se compila Tandem, así que las dos siempre dicen lo mismo.
 
-![La portada de la Guía: la barra de búsqueda, Sigue donde te quedaste en Configurar la AYN Thor, y las tarjetas de la sección Primeros pasos: Primeros pasos, Todos los ajustes, Preguntas frecuentes y solución de problemas, La Guía.](../../../../site/assets/screenshots/guide/handbook-home.webp "La portada de la Guía")
+![La portada de la Guía: la barra de búsqueda, Sigue donde te quedaste, y las tarjetas de la sección Primeros pasos: Primeros pasos, Todos los ajustes, Preguntas frecuentes y solución de problemas, La Guía.](../../../../site/assets/screenshots/guide/handbook-home.webp "La portada de la Guía")
 
 ## Abrirla
 

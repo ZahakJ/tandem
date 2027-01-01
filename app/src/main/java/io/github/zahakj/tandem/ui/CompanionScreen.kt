@@ -160,9 +160,15 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity, held: Bool
                 labelLarge = t.labelLarge.up(), labelMedium = t.labelMedium.up(), labelSmall = t.labelSmall.up(),
                 bodyLarge = t.bodyLarge.up(), bodyMedium = t.bodyMedium.up(),
             ),
-        ) { CompanionScreenBody(info, activity, held) }
-    } else CompanionScreenBody(info, activity, held)
+        ) { Held(held) { CompanionScreenBody(info, activity, held) } }
+    } else Held(held) { CompanionScreenBody(info, activity, held) }
 }
+
+/** This companion is the held-up one (CompanionPanel), not the one under it. */
+private val LocalHeldUp = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+@Composable
+private fun Held(held: Boolean, content: @Composable () -> Unit) = androidx.compose.runtime.CompositionLocalProvider(LocalHeldUp provides held, content = content)
 
 @Composable
 private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity, held: Boolean) {
@@ -171,6 +177,8 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
     // Notes (CompanionNotes.kt) never dim: reading one, or typing on the keyboard, isn't a touch here. Another game
     // starts on its own face, not on the last game's notes.
     LaunchedEffect(info.key) { CompanionNotes.follow(info.key); CompanionManual.follow(info.key); CompanionAchievements.follow(info.key) }
+    // The music page is of no game: it goes with the companion.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { CompanionMusic.hide() } }
     // A manual being read (ManualReader.kt) doesn't dim either: a page is read for minutes without a touch.
     val notes = CompanionNotes.open
     // Bright, dimmed or dark (ScreenOff.kt), from the mode, the Off after setting and when the panel was last touched
@@ -187,7 +195,9 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
     // Nor the app picker (CompanionAppPicker.kt), nor while it is held up with the controller (CompanionPanel): the
     // player is in it.
     val picker = activity.picker.mode != null
-    val busy = notes || manual || deck || achievements || monitor || picker
+    // Nor the music page (CompanionMusic.kt).
+    val music = CompanionMusic.open
+    val busy = notes || manual || deck || achievements || monitor || picker || music
     val reading = busy || held
     val darkMode = info.mode == GameCompanion.DARK
     val offAfterMs = HomeStore.settings.companionOffAfter * 60_000L
@@ -215,7 +225,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
         uncovered = true
     }
     // A soft fade in for Tandem's companion, again for each new game; the art has its own, staged entrance.
-    val enter = remember(info.key) { Animatable(if (motion && !held) 0f else 1f) }
+    val enter = remember(info.key) { Animatable(if (motion && !held && activity.backFor != info.key) 0f else 1f) }
     LaunchedEffect(info.key, uncovered) { if (uncovered) enter.animateTo(1f, tween(1100)) }
     // A large picture is there with its page, never an empty card first: what the setup's pages show of the game's
     // art is read ahead, at the size it is shown, while the companion is lit and in front. Dark or covered, it is let
@@ -278,7 +288,9 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
     val face = activity.face.value
     // The frame rate, when the player turned it on: a tag in this screen's own chrome (FpsTag), sampled only while it
     // shows; and Pip's mood on the companion (the Monitor's held face) while Pip is bright there.
-    val pipShows = face == GameCompanion.TANDEM && !busy && resumed && !black && show == ScreenOff.Show.Bright
+    // The game's own page has no Pip: nothing on it moves by itself, so nothing is read or drawn for one.
+    val playPage = face == GameCompanion.TANDEM && remember(info.systemId, info.key, BottomStore.revision) { BottomStore.whole(info.systemId, info.key) }.face(activity.bottomPage.intValue).fits
+    val pipShows = face == GameCompanion.TANDEM && !playPage && !busy && resumed && !black && show == ScreenOff.Show.Bright
     val readings = rememberCompanionReadings(
         info.pkg, fps = io.github.zahakj.tandem.monitor.MonitorLink.settings.fpsPill && resumed && !black && !busy, mood = pipShows,
     )
@@ -289,7 +301,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
     // (reduce motion, animations Off, battery saver). Nor does it run with nothing on the screen to move: under Tandem
     // Monitor's own window, or on a game's art that stands still (ArtFace).
     var artMoves by remember(info.key) { mutableStateOf(true) }
-    val moves = !black && (face == GameCompanion.TANDEM || artMoves)
+    val moves = !black && !playPage && (face == GameCompanion.TANDEM || artMoves)
     val steady = rememberSteadyClock(on = resumed && show == ScreenOff.Show.Bright && motion && !busy && moves, ease = resumed && motion, easeOutMs = DIM_FADE_MS)
     val shift = rememberBurnInShift(dim && resumed)
     val tint = Palette.forName(info.systemId)
@@ -326,6 +338,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                 val which = when {
                     picker -> 7
                     monitor -> 6
+                    music -> 8
                     achievements -> 5
                     notes -> 2
                     manual -> 3
@@ -340,21 +353,22 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                 val pieces = !remember(info.systemId, info.key, BottomStore.revision) { BottomStore.whole(info.systemId, info.key) }.faces.all { it.classic }
                 val views: @Composable (Int) -> Unit = { w ->
                     when (w) {
+                        8 -> CompanionMusicPanel()
                         7 -> CompanionAppPicker(activity)
                         6 -> CompanionMonitorFace(info, activity, resumed)
                         5 -> CompanionAchievementsPanel(info)
                         4 -> DeckPanel(info, activity)
                         3 -> CompanionManualPanel(info)
                         2 -> CompanionNotesPanel(info, activity)
-                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, readings.tile ?: fps, openMonitor, readings.face ?: readings.held ?: restingFace(info))
+                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, if (playPage) fps else readings.tile ?: fps, openMonitor, readings.face ?: readings.held ?: restingFace(info))
                         // Beside a page of squares the Game face is one swipe away from it, with the same dots.
                         else -> {
                             val whole = remember(info.systemId, info.key, BottomStore.revision) { BottomStore.whole(info.systemId, info.key) }
-                            if (whole.faces.all { it.classic }) ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor) { artMoves = it }
+                            if (whole.faces.all { it.classic }) ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor, again = activity.backFor == info.key) { artMoves = it }
                             else Box(Modifier.fillMaxSize().pageSwipe { d -> if (d > 0) { activity.bottomPage.intValue = 0; activity.showCompanion() } }) {
                                 // Beside pages the art makes its entrance once; coming back to it, it is there whole.
                                 androidx.compose.runtime.DisposableEffect(info.key) { onDispose { artSeen.value = true } }
-                                ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor, again = artSeen.value) { artMoves = it }
+                                ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor, again = artSeen.value || activity.backFor == info.key) { artMoves = it }
                                 if (!dim) StopDots(BottomLook.of(whole), whole.faces.size + 1, 0, Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp))
                             }
                         }
@@ -370,7 +384,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                         moveToDraw(moment?.let(ownMotion::moveFor) ?: BottomIds.MOVE_CLASSIC, animates, !motion)
                     },
                     back = { from, to -> (to < from) != rtl }, onStart = { if (ownMotion.soundInGame) moveSound(it) },
-                    covers = { to -> to == 0 || (to == 1 && !BottomStore.whole(info.systemId, info.key).face(activity.bottomPage.intValue).classic) },
+                    covers = { to -> to == 0 || (to == 1 && BottomStore.whole(info.systemId, info.key).face(activity.bottomPage.intValue).let { !it.classic && !it.fits }) },
                 ) { w -> Staged { views(w) } }
                 // A view changing (the companion ⇄ the Monitor, a page): a short fade with a slight settle.
                 else androidx.compose.animation.AnimatedContent(
@@ -390,7 +404,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                     // One switch, in the same place on the Game face and on every page; a page of squares gives it its
                     // look's colours and keeps its own Close game beside it.
                     val wholeNow = remember(info.systemId, info.key, BottomStore.revision) { BottomStore.whole(info.systemId, info.key) }
-                    val squares = which == 1 && !wholeNow.face(activity.bottomPage.intValue).classic
+                    val squares = which == 1 && wholeNow.face(activity.bottomPage.intValue).let { !it.classic && !it.fits }
                     if ((which <= 1 || which == 6) && !dim) {
                         // A page that has nothing on it to close the game with gets a small Close game from its frame, in
                         // the tabs' own line. The built-in pages are as they have always been: the companion closes from
@@ -399,11 +413,12 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                             BottomStore.whole(info.systemId, info.key)
                                 .page(if (which == 6) BottomIds.PAGE_MONITOR else BottomIds.PAGE_COMPANION)
                         }
-                        val frameClose = !squares && framed != null && !framed.classic && framed.pieces.none(Kinds::closesGame)
+                        val frameClose = !squares && !(which == 1 && playPage) && framed != null && !framed.classic && framed.pieces.none(Kinds::closesGame)
                         PlayTabs(
                             activity, companion = which != 0, Modifier.align(Alignment.TopStart), monitor = which == 6, close = frameClose,
-                            tabs = if (!wholeNow.faces.all { it.classic } && which <= 1) faceTabs(wholeNow.faces, activity.bottomPage.intValue.coerceIn(0, wholeNow.faces.size - 1)) else null,
-                            look = if (squares) remember(wholeNow, Themes.live) { BottomLook.of(wholeNow) } else null, bare = squares,
+                            tabs = if (!wholeNow.faces.all { it.classic } && !(wholeNow.faces.size == 1 && wholeNow.faces[0].fits) && which <= 1) faceTabs(wholeNow.faces, activity.bottomPage.intValue.coerceIn(0, wholeNow.faces.size - 1)) else null,
+                            look = if (squares) remember(wholeNow, Themes.live) { BottomLook.of(wholeNow) } else null, bare = squares || (which == 1 && playPage),
+                            ink = if (which == 1 && playPage) PageColours.now else null,
                         )
                     }
                 }
@@ -475,6 +490,13 @@ internal fun sessionText(ms: Long, seconds: Boolean): String {
     // Latin figures, kept left to right, as every other figure on the companion (an Arabic line would turn them round).
     return ltr("%d:%02d:%02d".format(java.util.Locale.ROOT, s / 3600, (s / 60) % 60, s % 60))
 }
+
+/** "Playing 21 min". In the first minute "Just started" by itself: in no language does that go into the sentence. */
+internal fun playingText(ms: Long, seconds: Boolean): String = playingWords(sessionText(ms, seconds))
+
+/** The same for a [session] already in words ([sessionText]). */
+internal fun playingWords(session: String): String =
+    if (session == Tx.s(R.string.screens_comp_just_started)) session.replaceFirstChar { it.titlecase(java.util.Locale.ROOT) } else Tx.s(R.string.screens_comp_playing, session)
 
 internal fun totalSeconds(info: CompanionInfo, now: Long): Long =
     (Store.meta[info.key]?.playSeconds ?: 0L) + ((now - info.start) / 1000).coerceAtLeast(0)
@@ -591,7 +613,7 @@ private fun ArtFace(
                 val now by rememberTick(dim)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (info.system.isNotEmpty()) Pill(info.system, Contrast.readable(androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f), Palette.Chip, Palette.OnChip, Contrast.LARGE), Modifier.darkChip())
-                    Pill(Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), Palette.Mint, Modifier.darkChip())
+                    Pill(playingText(now - info.start + info.earlier, seconds = !dim), Palette.Mint, Modifier.darkChip())
                     fps?.let { FpsTag(it, Modifier.darkChip(), onTap = openMonitor) }
                 }
                 // Always a line here, so every game's screen has the same shape.
@@ -722,7 +744,9 @@ private fun CompanionFace(
     wake: () -> Unit, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
     mood: io.github.zahakj.tandem.monitor.PipFace? = null,
 ) {
-    val now by rememberTick(dim)
+    val play = remember(info.systemId, info.key, BottomStore.revision) { BottomStore.whole(info.systemId, info.key) }.face(activity.bottomPage.intValue).quiet
+    // The game's own page counts no seconds; only a clip being recorded does.
+    val now by rememberTick(dim || (play && io.github.zahakj.tandem.GameClip.endsAt == 0L))
     val minutes = (now - info.start + info.earlier) / 60_000
     // Pip lives on the steady clock (a bob, a breath, a blink now and then) and cheers (with a hop and sparkles) at
     // each milestone, waking the screen for it.
@@ -730,7 +754,7 @@ private fun CompanionFace(
     val milestone = milestoneOf(minutes)
     val firstMilestone = remember(info.key) { milestone }
     LaunchedEffect(milestone) {
-        if (milestone == firstMilestone || milestone == 0) return@LaunchedEffect
+        if (milestone == firstMilestone || milestone == 0 || play) return@LaunchedEffect
         wake()
         if (!motion) return@LaunchedEffect
         cheer.snapTo(0f); cheer.animateTo(1f, tween(2600, easing = LinearEasing)); cheer.snapTo(0f)
@@ -764,9 +788,28 @@ private fun CompanionFace(
     // A page of squares may hold the device's switches (the Monitor's chips): read once, as the Monitor does.
     val chips = if (page.classic) 0 else activity.hub.chips().size
     if (!page.classic) LaunchedEffect(Unit) { activity.hub.refresh() }
-    val rows = CompanionNav.rows(page, canClose, tools, apps, chips)
+    // The game's page with no game running: the last game to go on with, and the ones before it.
+    val lately = if (page.fits && info.noGame) remember(io.github.zahakj.tandem.Libraries.all, Store.meta) {
+        io.github.zahakj.tandem.Collections.continuePlaying().filter { !io.github.zahakj.tandem.Privacy.isHidden(it) }.take(CompanionNav.IDLE_GAMES + 1)
+    } else emptyList()
+    // Nothing played yet: the newest in the library, to begin with.
+    val fresh = if (page.fits && info.noGame && lately.isEmpty()) remember(io.github.zahakj.tandem.Libraries.all) {
+        io.github.zahakj.tandem.Collections.recentlyAdded().filter { !it.platform.isApps && !io.github.zahakj.tandem.Privacy.isHidden(it) }.take(CompanionNav.IDLE_GAMES)
+    } else emptyList()
+    val shelfGames = lately.drop(1).ifEmpty { fresh }
+    // The game's own level beside the music: what is so, as the companion comes and with each game.
+    LaunchedEffect(info.key, info.pkg) { io.github.zahakj.tandem.music.GameMix.look(activity) }
+    val music = if (page.fits && CompanionNav.sings(page)) CompanionNav.musicLine(io.github.zahakj.tandem.music.Album.on, MusicControl.last != null) else emptyList()
+    // A page without boxes: all there is to do, and of that what its pieces hold. Nothing closes the game from any page of the setup: its header does.
+    val todo = if (info.noGame) CompanionNav.idle(lately.isNotEmpty(), false, apps, shelfGames.map { it.key }, music) else CompanionNav.list(canClose, tools, apps, music)
+    val headClose = canClose && !info.noGame && page.fits && whole.faces.none { f -> f.pieces.any(Kinds::closesGame) }
+    val screens = activity.hub.device.screens?.takeIf { page.fits }?.let(activity.hub::screensName)
+    val rows = if (page.fits) CompanionNav.open(page, todo, canClose, tools, apps, chips, screens != null, headClose).let { all ->
+        // As a line it isn't drawn then; in a box it says how bright it is and opens the sliders, as on every page of squares.
+        if (levels.noBright && page.pieces.none { it.dial("set") == "levels" && !io.github.zahakj.tandem.bottom.OpenStyle.has(it) }) all.map { r -> r.filter { it != CompanionItem.Level(0) } }.filter { it.isNotEmpty() } else all
+    } else CompanionNav.rows(page, canClose, tools, apps, chips)
     // Only once the app row is known: rows without it would move the highlight off an app.
-    androidx.compose.runtime.SideEffect { if (shelf != null) nav.show(rows) }
+    androidx.compose.runtime.SideEffect { if (shelf != null) nav.show(rows, list = page.fits, page = page.id) }
     // What A (or a tap) does on each item; Y on the header and the app row.
     fun press(i: CompanionItem) {
         activity.panel.touched()
@@ -779,7 +822,10 @@ private fun CompanionFace(
                     GameCompanion.backToTandem(activity)
                 }
             }
-            CompanionItem.Monitor -> openMonitor()
+            // With a Monitor among the setup's own pages the way there is a step to that page.
+            CompanionItem.Monitor -> whole.faces.indexOfFirst { it.fits && it.id != page.id && CompanionNav.measures(it) }.let { if (it >= 0) { Sounds.move(); activity.bottomPage.intValue = it } else openMonitor() }
+            CompanionItem.Controls -> activity.showControls(volume = false)
+            CompanionItem.Screens -> activity.hub.tap(io.github.zahakj.tandem.monitor.HubItem.CycleScreens)
             is CompanionItem.Tool -> when (i.tool) {
                 CompanionTool.Screenshot -> activity.screenshot()
                 CompanionTool.Clip -> activity.clip()
@@ -790,27 +836,53 @@ private fun CompanionFace(
                 CompanionTool.GameScreen -> GameScreens.show(activity)
             }
             is CompanionItem.App -> activity.openOnBottom(i.pkg)
-            CompanionItem.AllApps -> activity.picker.open(CompanionPicker.Mode.Open)
+            CompanionItem.AllApps -> activity.picker.open(CompanionPicker.Mode.Open, pencil = page.fits)
             CompanionItem.EditApps -> activity.picker.open(CompanionPicker.Mode.Edit)
             // Brightness and volume, both screens' and with sliders: the Monitor's Controls, one step in.
             is CompanionItem.Level -> activity.showControls(volume = i.what == 1)
             is CompanionItem.Chip -> activity.hub.chips().getOrNull(i.n)?.let(activity.hub::tap)
             CompanionItem.Wifi -> scope.launch { levels.toggleWifi(activity) }
+            CompanionItem.Continue -> lately.firstOrNull()?.let(activity::startGame)
+            is CompanionItem.Music -> MusicControl.press(activity, i.what) { CompanionMusic.show(activity) }
+            is CompanionItem.Game -> (lately + fresh).firstOrNull { it.key == i.key }?.let(activity::startGame)
         }
     }
     // The controller's A and Y (CompanionActivity.panelKey), with this composition's rows and state.
+    // While one companion fades over the other both are here: the held-up one's count, and the one that goes takes only its own.
+    val heldUp = LocalHeldUp.current
+    val counts = heldUp || !activity.panel.up
+    val mine = remember { arrayOfNulls<Any>(1) }
     androidx.compose.runtime.SideEffect {
-        activity.companionPress = { i, y ->
+        if (!counts) return@SideEffect
+        val act = { i: CompanionItem, y: Boolean ->
             when {
                 !y -> press(i)
                 i == CompanionItem.CloseGame && canClose -> press(CompanionItem.CloseGame)
                 i.onAppRow -> { Sounds.select(); activity.picker.open(CompanionPicker.Mode.Edit) }
+                else -> Unit
             }
         }
+        mine[0] = act
+        activity.companionPress = act
     }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { activity.companionPress = null } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (activity.companionPress === mine[0]) activity.companionPress = null } }
     fun lit(i: CompanionItem) = keys && nav.at() == i
     fun tap(i: CompanionItem) { nav.put(i); press(i) }
+    /** A page without boxes, in the art's colours: the page in view, or one kept ready beside it. */
+    val openFace: @Composable (io.github.zahakj.tandem.bottom.Page, PieceEnv) -> Unit = { shown, env ->
+        val front = shown.id == page.id
+        // A page for each game: nothing of the last one's (its pictures, its achievements) is there for even a moment.
+        val shownInfo = if (info.noGame) remember(lately.firstOrNull()?.key) { lately.firstOrNull()?.let(::pageInfoOf) } ?: info else info
+        androidx.compose.runtime.key(shownInfo.key) {
+            GamePageFace(
+                shownInfo, resumed, still = !motion, todo, apps, armed = info.pkg != null && activity.closeAsk.armed == info.pkg, activity.clipStarting.value,
+                levels, fps, at = if (keys && front) nav.at() else null, activity.notice.value, idle = info.noGame, recent = shelfGames,
+                pressed = keys && activity.pressedOn.value == nav.at(),
+                slide = { i, part -> nav.put(i); activity.panel.touched(); if (i is CompanionItem.Level) levels.slide(activity, i.what, part) },
+                page = shown, whole = whole, front = front, env = env, close = headClose, tap = ::tap,
+            )
+        }
+    }
     val onHeader = keys && nav.spot.row == 0
     val onApps = keys && nav.at()?.onAppRow == true
     val notice = activity.notice.value
@@ -825,7 +897,7 @@ private fun CompanionFace(
                 val milestone = milestoneLine(minutes)
                 if (info.noGame) Text(Tx.s(R.string.screens_comp_no_game), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 else Text(
-                    listOfNotNull(info.system.takeIf { it.isNotEmpty() }, Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), milestone ?: total).joinParts(),
+                    listOfNotNull(info.system.takeIf { it.isNotEmpty() }, playingText(now - info.start + info.earlier, seconds = !dim), milestone ?: total).joinParts(),
                     style = MaterialTheme.typography.labelLarge, color = if (milestone != null) Palette.Butter else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -909,8 +981,10 @@ private fun CompanionFace(
                     io.github.zahakj.tandem.monitor.HubItem.Perf, io.github.zahakj.tandem.monitor.HubItem.Fan -> hub.choices(item).firstOrNull { it.first == hub.value(item) }?.second
                     else -> hub.value(item)?.let { Tx.s(R.string.monitor_hz, it) }
                 } ?: return@mapIndexedNotNull null
-                ChipLook(i, Tx.s(when (item) { io.github.zahakj.tandem.monitor.HubItem.Perf -> R.string.monitor_hub_perf; io.github.zahakj.tandem.monitor.HubItem.Fan -> R.string.monitor_hub_fan; else -> R.string.monitor_hub_refresh }), word)
+                ChipLook(i, Tx.s(when (item) { io.github.zahakj.tandem.monitor.HubItem.Perf -> R.string.monitor_hub_perf; io.github.zahakj.tandem.monitor.HubItem.Fan -> R.string.monitor_hub_fan; else -> R.string.monitor_hub_refresh }), word,
+                    when (item) { io.github.zahakj.tandem.monitor.HubItem.Perf -> Glyph.Bolt; io.github.zahakj.tandem.monitor.HubItem.Fan -> Glyph.Fan; else -> Glyph.Chart })
             },
+            screens = screens,
         )
         // The strip: for a game that uses this screen itself, a setup of several pages, or a page nothing on which
         // closes the game.
@@ -920,6 +994,7 @@ private fun CompanionFace(
         val step = { d: Int -> if (at + d < 0) activity.showGame() else if (at + d < faces.size) activity.bottomPage.intValue = at + d }
         val drawn: @Composable (Int) -> Unit = { i ->
             val closes = whole.face(i).pieces.any(Kinds::closesGame)
+            if (whole.face(i).fits) Box(Modifier.fillMaxSize().then(if (faces.size > 1) Modifier.pageSwipe(step) else Modifier)) { openFace(whole.face(i), env) } else
             // Every page leaves the switch its room; the switch itself is drawn once, over the pages and the Game face.
             SquaresPage(whole.face(i), whole.background, env, ground = false, stops = faces.size + 1, at = i + 1, step = step, strip = ({
                 BottomStrip(look, emptyList(), 0, close = if (!closes && canClose) ({ CloseChip(env) }) else null, switch = false) {}
@@ -932,7 +1007,7 @@ private fun CompanionFace(
         // The next page lies where reading goes on: to the left in Arabic, so the move turns round with it.
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         Box(Modifier.fillMaxSize()) {
-            SquaresGround(whole.background, env)
+            if (faces.any { !it.fits }) SquaresGround(whole.background, env)
             MoveHost(
                 at, keep = listOf(at - 1, at + 1).filter { it in faces.indices && !whole.face(it).classic },
                 spec = { from, to -> if (between == null || whole.face(from).classic || whole.face(to).classic) null else moveToDraw(between, animates, !motion) },
@@ -1108,17 +1183,28 @@ private fun PlayTabs(
     look: BottomLook? = null,
     /** On a page of pieces: the switch alone; the battery, the clock and B belong to the Game face and Tandem's own pages. */
     bare: Boolean = false,
+    /** On the game's own page: the game's colours for the switch. */
+    ink: PlayInk? = null,
 ) {
     val keys = activity.panel.keys
     // The tabs between their shoulders (L1 Game, R1 Companion), as Tandem's tabs are everywhere; B, closing the panel,
     // on the other side. With touch alone, the tabs.
-    Row(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        // On the game's own page the switch is the page's header: on its grid, in its line.
+        if (ink != null) modifier.fillMaxWidth().padding(start = PageEdge - (if (keys) 0.dp else 8.dp), top = PageHeadTop) else modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // Laid out left to right in every language: L1 is the left shoulder and picks the left tab, R1 the right one.
         val noGame = activity.info.value?.noGame == true
         // No game: the left tab is Tandem's own bottom screen.
-        val names = tabs?.names ?: listOf(if (noGame) "Tandem" else Tx.s(R.string.screens_panel_game), Tx.s(R.string.screens_tab_companion))
-        SwitchTabs(
-            names, if (!companion) 0 else tabs?.at ?: 1, look?.card ?: Palette.Chip, look?.t?.accent ?: Palette.Mint, look?.t?.muted ?: Palette.Muted,
+        val names = tabs?.names?.let { if (noGame && ink != null) listOf("Tandem") + it.drop(1) else it } ?: listOf(if (noGame) "Tandem" else Tx.s(R.string.screens_panel_game), Tx.s(R.string.screens_tab_companion))
+        val open: (Int) -> Unit = { n ->
+            val to = tabs?.opens?.getOrNull(n) ?: (n - 1)
+            if (to < 0) activity.showGame() else { if (tabs != null) activity.bottomPage.intValue = to; activity.showCompanion() }
+        }
+        if (ink != null) PageSwitch(names, if (!companion) 0 else tabs?.at ?: 1, ink, keys, open)
+        else SwitchTabs(
+            names, if (!companion) 0 else tabs?.at ?: 1, look?.card ?: ink?.ground ?: Palette.Chip, look?.t?.accent ?: ink?.mark ?: Palette.Mint, look?.t?.muted ?: ink?.quiet ?: Palette.Muted,
             first = if (noGame) Glyph.Grid else Glyph.Gamepad,
             lead = if (keys) ({ Box(Modifier.padding(horizontal = 6.dp)) { ButtonHint("L1", "", Palette.Muted, tappable = false) } }) else null,
             trail = if (keys) ({ Box(Modifier.padding(horizontal = 6.dp)) { ButtonHint("R1", "", Palette.Muted, tappable = false) } }) else null,
@@ -1175,14 +1261,29 @@ private fun PlayTab(text: String, glyph: Glyph, on: Boolean, onTap: () -> Unit) 
 
 /** Brightness, volume and Wi-Fi as the quick strip shows them: read once, and again after Wi-Fi changes. */
 internal class CompanionLevels {
+    private companion object { const val SETTLES_MS = 400L; val setter: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "companion-levels").apply { isDaemon = true } } }
+
     var bright by mutableStateOf(-1)
+    /** Read, and Tandem may not change the brightness here. */
+    var noBright by mutableStateOf(false)
+        private set
     /** The brightness as read, also where Tandem may not change it. */
     var shown by mutableStateOf(-1)
     var volume by mutableStateOf(-1)
     var maxVolume by mutableStateOf(15)
     var wifi by mutableStateOf(false)
 
+    /** When a level was last set here: what is read before that has arrived would push the slider back. */
+    @Volatile private var setAt = 0L
+
+    /** Something else changed a level (the volume buttons, Android's own slider): read again, once nothing was set here for a moment. */
+    suspend fun follow(a: Activity) {
+        do { val left = setAt + SETTLES_MS - android.os.SystemClock.uptimeMillis(); if (left > 0) delay(left) } while (left > 0)
+        read(a)
+    }
+
     suspend fun read(a: Activity) {
+        val from = setAt
         val r = withContext(Dispatchers.IO) {
             runCatching {
                 listOf(
@@ -1192,7 +1293,29 @@ internal class CompanionLevels {
                 ) to SystemControls.wifiOn(a)
             }.getOrNull()
         } ?: return
-        bright = r.first[0]; volume = r.first[1]; shown = r.first.getOrElse(3) { -1 }; maxVolume = r.first[2].coerceAtLeast(1); wifi = r.second
+        // Set while it was being read: the newer one stays.
+        if (from != setAt) return
+        bright = r.first[0]; noBright = bright < 0; volume = r.first[1]; shown = r.first.getOrElse(3) { -1 }; maxVolume = r.first[2].coerceAtLeast(1); wifi = r.second
+    }
+
+    /** Brightness (0) or volume (1) by one step, or to a [part] of its whole. Shown at once, then set. */
+    fun step(a: Activity, what: Int, by: Int) = set(a, what, (if (what == 0) bright else volume) + by)
+    fun slide(a: Activity, what: Int, part: Float) = set(a, what, (part * (if (what == 0) SystemControls.BRIGHT_STEPS else maxVolume)).roundToInt())
+
+    private fun set(a: Activity, what: Int, to: Int) {
+        val was = if (what == 0) bright else volume
+        // Not read yet, or not ours to change.
+        if (was < 0) return
+        val v = to.coerceIn(0, if (what == 0) SystemControls.BRIGHT_STEPS else maxVolume)
+        if (v == was) return
+        val app = a.applicationContext
+        setAt = android.os.SystemClock.uptimeMillis()
+        if (what == 0) { bright = v; shown = v } else volume = v
+        // Off the main thread, in turn; of a quick run only the last is worth setting.
+        setter.execute {
+            if (v != (if (what == 0) bright else volume)) return@execute
+            runCatching { if (what == 0) SystemControls.setBrightnessLevel(app, v) else SystemControls.setVolume(app, v) }
+        }
     }
 
     suspend fun toggleWifi(a: Activity) {
@@ -1480,7 +1603,7 @@ internal fun ClassicDrawing(info: CompanionInfo, tools: List<CompanionTool>, app
                 Text(info.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val total = totalSeconds(info, now).takeIf { it >= 60 }?.let { Tx.s(R.string.screens_comp_in_total, formatPlayLong(it)) }
                 Text(
-                    listOfNotNull(info.system.takeIf { it.isNotEmpty() }, Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = false)), total).joinParts(),
+                    listOfNotNull(info.system.takeIf { it.isNotEmpty() }, playingText(now - info.start + info.earlier, seconds = false), total).joinParts(),
                     style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

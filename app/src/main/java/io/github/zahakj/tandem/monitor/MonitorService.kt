@@ -98,7 +98,8 @@ class MonitorService : Service(), HubHost {
      * root) can't switch AYN's screen mode, so the cover goes up without it, and the next press takes it away.
      */
     private var coverOnly = false
-    private var coveredLevel: Int? = null
+    private val light = CoverLight({ DeviceLink.bottomBrightness(this) }, { DeviceLink.setBottomBrightness(this, it) })
+    private fun covered(yes: Boolean) { light.covered = yes; worker.execute { light.settle() } }
 
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { m -> handle(m); true })
 
@@ -155,7 +156,7 @@ class MonitorService : Service(), HubHost {
     private fun handle(m: Message) {
         val data: Bundle = m.data ?: Bundle()
         when (m.what) {
-            MSG_SHOW -> show(data.getInt(X_DISPLAY, -1), data.getString(X_PKG), controller = false)
+            MSG_SHOW -> show(data.getInt(X_DISPLAY, -1), data.getString(X_PKG), controller = data.getBoolean(X_CONTROLLER))
             MSG_HIDE -> hide()
             MSG_TOGGLE -> toggle(data.getInt(X_DISPLAY, -1), data.getString(X_PKG), controller = false)
             MSG_PREFS -> { settings = MonitorPrefs.load(this); cantShow = false; overlay?.relayout(); arm() }
@@ -257,15 +258,25 @@ class MonitorService : Service(), HubHost {
         if (!mode.ours(p)) return
         val screens = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
         // The screen's state now (Off; else the companion or this panel decide open or close themselves): MiddleMachine.
-        val now = if (screens == 1 || coverOnly) Bottom.Off else if (overlay != null) Bottom.Companion else Bottom.Base
+        val now = if (screens == 1 || coverOnly || turn.busy) Bottom.Off else if (overlay != null) Bottom.Companion else Bottom.Base
         when (MiddleMachine.act(p, now)) {
-            BottomAct.ScreenOn -> if (coverOnly) { coverOnly = false; applyScreens() } else worker.execute { DeviceLink.setScreens(this, 0) }
+            BottomAct.ScreenOn -> if (coverOnly) { coverOnly = false; applyScreens() } else turnScreen(0)
             BottomAct.ScreenOff -> {
                 // The companion held up goes too (its watchdog sees the screen off), the panel here at once.
                 if (overlay != null) hide()
-                worker.execute { if (!DeviceLink.setScreens(this, 1)) main.post { coverOnly = true; applyScreens() } }
+                turnScreen(1)
             }
             else -> openHere(pkg) { settle(at) }
+        }
+    }
+
+    /** The bottom screen on its way off (1) or back (0). Without device access Tandem's own black window stands in for off. */
+    private val turn = ScreenTurn()
+    private fun turnScreen(to: Int) {
+        val mine = turn.begin()
+        worker.execute {
+            val did = runCatching { DeviceLink.setScreens(this, to) }.getOrDefault(false)
+            main.post { if (turn.done(mine)) { coverOnly = to == 1 && !did; applyScreens() } }
         }
     }
 
@@ -278,7 +289,7 @@ class MonitorService : Service(), HubHost {
         if (!Shortcuts.resolve(settings, kind).keyActive) return
         val screens = if (kind == DeviceKind.Thor) runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0) else 0
         if (coverOnly) { coverOnly = false; applyScreens(); return }
-        if (screens == 1) { worker.execute { DeviceLink.setScreens(this, 0) }; return }
+        if (screens == 1 || turn.busy) { turnScreen(0); return }
         openHere(pkg) { held ->
             if (held) return@openHere
             // No AYN broadcast goes with this key, so nothing to close: the panel takes the controller once it is up.
@@ -654,7 +665,7 @@ class MonitorService : Service(), HubHost {
         val want = when (mode) { 1 -> bottom; 2 -> Display.DEFAULT_DISPLAY; else -> null }
         for (id in covers.keys.toList()) if (id != want) {
             covers.remove(id)?.let { v -> runCatching { (v.context.getSystemService(WindowManager::class.java)).removeViewImmediate(v) } }
-            if (id == bottom) coveredLevel?.let { l -> coveredLevel = null; worker.execute { DeviceLink.setBottomBrightness(this, l) } }
+            if (id != Display.DEFAULT_DISPLAY) covered(false)
         }
         if (want == null || want in covers) return
         if (mode == 1 && overlay != null) hide()
@@ -670,7 +681,7 @@ class MonitorService : Service(), HubHost {
         ).apply { title = "Tandem screen off"; fitInsetsTypes = 0; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         if (runCatching { wctx.getSystemService(WindowManager::class.java).addView(v, p) }.isSuccess) {
             covers[want] = v
-            if (want == bottom) worker.execute { DeviceLink.bottomBrightness(this)?.let { l -> coveredLevel = l; DeviceLink.setBottomBrightness(this, 0) } }
+            if (want == bottom) covered(true)
         }
     }
 
@@ -711,6 +722,8 @@ class MonitorService : Service(), HubHost {
 
         const val X_DISPLAY = "display"
         const val X_PKG = "pkg"
+        /** Shown with the controller, as the button opens it (else it only watches). */
+        const val X_CONTROLLER = "controller"
         const val X_SHOWN = "shown"
         const val X_CODE = "code"
         const val X_AT = "at"

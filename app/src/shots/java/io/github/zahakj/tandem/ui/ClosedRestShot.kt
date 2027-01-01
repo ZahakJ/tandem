@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.Density
@@ -130,7 +131,7 @@ class ClosedRestShot {
     /** Nobody presses anything until all that waits for that has been done. */
     private fun rests() = repeat(3) { io.github.zahakj.tandem.rest(600); settle(1600) }
 
-    @After fun away() { ui { calm(); ScreenRoles.hasBottom = true; ScreenRoles.bottomShowing = false; Lang.choose("en") } }
+    @After fun away() { ui { Confirm.request = null; TextEntry.request = null; calm(); ScreenRoles.hasBottom = true; ScreenRoles.bottomShowing = false; Lang.choose("en") } }
 
     @OptIn(InternalComposeTracingApi::class)
     private fun composed(what: () -> Unit): Map<String, Int> {
@@ -162,11 +163,11 @@ class ClosedRestShot {
     private fun turns(screens: Screens) {
         open(screens)
         val ctx = rule.activity
-        for (id in listOf("stats", "achievements", "journal", "upnext")) {
+        for (id in listOf("achievements", "journal", "upnext")) {
             nothing("$screens: $id opens") { openTool(ctx, id) }
             assertTrue("$id is there", Places.open)
             rests()
-            assertEquals("$id: at rest its row has come", 1, rows())
+            assertEquals("$id: at rest its row has come, where there are layouts", if (id == "upnext") 1 else 0, rows())
             nothing("$screens: $id closes") { Places.closeAll() }
             rests()
             assertEquals("$id: and gone", 0, rows())
@@ -183,13 +184,13 @@ class ClosedRestShot {
         open(screens)
         val ctx = rule.activity
         // Start right after the place opened, before anything rested: its row is in the first frame.
-        ui { openTool(ctx, "stats") }; settle(400)
+        ui { openTool(ctx, "upnext") }; settle(400)
         assertEquals("closed, it waits", 0, rows())
         val first = composed { ui { StartMenu.show() }; rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
         assertTrue("the row comes with the panel: $first", rows() == 1 && (first["StartRow"] ?: 0) >= 1)
         settle(1500)
         assertEquals("on this place's row, the first", "toollayout", FocusMemory.get(main))
-        save("$screens-start-over-stats")
+        save("$screens-start-over-play-next")
         // Left on the row below, closed and opened again: that row. With swapped screens the row keeps the focus after Start has
         // closed (both screens are one window here), as it always has: where it opens again isn't asked there.
         press(KeyEvent.KEYCODE_DPAD_DOWN)
@@ -224,21 +225,62 @@ class ClosedRestShot {
         save("$screens-settings-again")
     }
 
-    /** Stats on the lower screen: its buttons on the upper one stand aside for Start, which has its own, and come back after it. */
-    @Test fun startOverStatsHasTheOnlyButtonsSwapped() {
-        open(Screens.Swapped)
-        ui { ScreenRoles.bottomShowing = true }; settle(500)
-        assertTrue(ScreenRoles.libraryOnBottom)
-        ui { openTool(rule.activity, "stats") }; settle(2500); save("Swapped-buttons-before")
-        fun buttons() = rule.onAllNodes(hasText(rule.activity.getString(io.github.zahakj.tandem.R.string.common_back)) and hasAnyAncestor(hasTestTag("stats-deck")), useUnmergedTree = true)
+    /** The hardest edge among the Journal's days beside the Start panel, clear of Pip: how much two pixels next to each other differ. */
+    private fun sharpest(screens: Screens): Int {
+        val b = SettingsClarityShot.picture(rule.activity)
+        val xs = if (screens == Screens.Two) 735 until 950 else 375 until 500
+        var most = 0
+        for (y in 130 until 400) for (x in xs) most = maxOf(most, kotlin.math.abs(android.graphics.Color.green(b.getPixel(x, y)) - android.graphics.Color.green(b.getPixel(x + 1, y))))
+        b.recycle()
+        return most
+    }
+
+    /** The Journal and Achievements: their buttons, on whichever screen, stand aside for Start and for a keyboard, which have their own, and come back after it. */
+    private fun onlyButtons(screens: Screens, id: String) {
+        open(screens)
+        val swapped = screens == Screens.Swapped
+        if (swapped) { ui { ScreenRoles.bottomShowing = true }; settle(500); assertTrue(ScreenRoles.libraryOnBottom) }
+        ui { openTool(rule.activity, id) }; settle(2500); save("$screens-$id-buttons-before")
+        // Back is a picture or its word, by the Button hints setting; the picture is read as its word.
+        val back = rule.activity.getString(io.github.zahakj.tandem.R.string.common_back)
+        fun buttons() = rule.onAllNodes((hasText(back) or hasContentDescription(": $back", substring = true)) and (hasAnyAncestor(hasTestTag(id)) or hasAnyAncestor(hasTestTag("$id-deck"))), useUnmergedTree = true)
             .fetchSemanticsNodes().count { n -> generateSequence(n.layoutInfo) { it.parentInfo }.all { it.isPlaced } }
         assertEquals("its own to begin with", 1, buttons())
-        ui { StartMenu.show() }; settle(1500); save("Swapped-buttons-start")
-        assertEquals("no other row takes its place: it goes for Start", null, KeyHints.row)
+        val before = sharpest(screens)
+        ui { StartMenu.show() }; settle(1500); save("$screens-$id-buttons-start")
+        if (swapped) assertEquals("no other row takes its place: it goes for Start", null, KeyHints.row)
+        if (screens == Screens.Two) assertTrue("Start's own row is there", KeyHints.row != null)
         assertEquals("under Start", 0, buttons())
-        ui { StartMenu.close() }; settle(1500); save("Swapped-buttons-after")
+        // Pip and the time stand beside the panel: what is under them blurs, as the home does, or words lie on words.
+        if (id == "journal" && !swapped) {
+            assertTrue("sharp before Start: ${before}", before > 60)
+            val under = sharpest(screens)
+            assertTrue("the Journal is blurred under Start: $under, before $before", under < 25)
+        }
+        ui { StartMenu.close() }; settle(1500); save("$screens-$id-buttons-after")
         assertEquals("back again", 1, buttons())
+        ui { TextEntry.ask({ "Note" }) {} }; settle(1500); save("$screens-$id-buttons-keyboard")
+        assertEquals("under a keyboard", 0, buttons())
+        ui { TextEntry.request = null }; settle(1500)
+        assertEquals("back after it", 1, buttons())
+        // A question over the page: its own buttons, and in place of the page's a row that says them.
+        ui { Confirm.ask("Clear?", "All of it", "Clear") {} }; settle(1500); save("$screens-$id-buttons-question")
+        if (screens != Screens.Two) assertEquals("under a question", 0, buttons())
+        run {
+            val no = rule.activity.getString(io.github.zahakj.tandem.R.string.menus_confirm_cancel)
+            // On the popup's own screen: swapped, the upper one has a row under the page's art, which nobody sees.
+            val from = if (swapped) 960f else 0f
+            assertEquals("Cancel as a button and in the row", 2, rule.onAllNodes(hasText(no), useUnmergedTree = true).fetchSemanticsNodes().count { n -> n.boundsInRoot.left >= from && generateSequence(n.layoutInfo) { it.parentInfo }.all { it.isPlaced } })
+        }
+        ui { Confirm.close() }; settle(1500)
+        assertEquals("back after the question", 1, buttons())
     }
+    @Test fun startOverTheJournalHasTheOnlyButtonsSwapped() = onlyButtons(Screens.Swapped, "journal")
+    @Test fun startOverAchievementsHasTheOnlyButtonsSwapped() = onlyButtons(Screens.Swapped, "achievements")
+    @Test fun startOverTheJournalHasTheOnlyButtons() = onlyButtons(Screens.Two, "journal")
+    @Test fun startOverAchievementsHasTheOnlyButtons() = onlyButtons(Screens.Two, "achievements")
+    @Test fun startOverTheJournalHasTheOnlyButtonsOne() = onlyButtons(Screens.One, "journal")
+    @Test fun startOverAchievementsHasTheOnlyButtonsOne() = onlyButtons(Screens.One, "achievements")
 
     /** Settings on the lower screen, whose tiles are narrow: no word of a name is broken or cut. */
     private fun names(tag: String) {

@@ -49,7 +49,7 @@ class NetWaitsTest {
     private lateinit var screen: BottomScreen
     private val token = Any()
 
-    private val swapped get() = Store.settings.look.swapScreens
+    private val swapped get() = ScreenRoles.libraryOnBottom
     private fun pass(ms: Long) = repeat((ms / 50).toInt()) { Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) }
 
     private fun content(v: View): ComposeView? =
@@ -84,7 +84,7 @@ class NetWaitsTest {
     @After fun over() {
         PageFocus.remove(token)
         if (::screen.isInitialized) screen.dismiss()
-        Store.updateSettings { it.copy(look = it.look.copy(swapScreens = false)) }
+        ScreenRoles.choose(false)
     }
 
     private fun lateTile() {
@@ -115,6 +115,18 @@ class NetWaitsTest {
         assertTrue(swapped)
         pass(200)
         assertFalse("still dead", swapped)
+    }
+
+    /** Put back for now: what the player chose stays chosen for the next start, and swapping them again works at once. */
+    @Test fun theChoiceStays() {
+        tile()
+        screen.watchControls()
+        pass(1_000)
+        assertFalse(swapped)
+        Store.flush()
+        assertTrue("still the player's choice", Store.settings.look.swapScreens)
+        ScreenRoles.choose(true)
+        assertTrue("swapped again", swapped)
     }
 
     /** Tiles that come late and take nothing: a moment for them, then the rescue. */

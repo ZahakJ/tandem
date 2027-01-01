@@ -68,8 +68,11 @@ internal object Badges {
     /** There is none to wait for: no picture, or it could not be had. */
     fun missing(url: String): Boolean = url.isBlank() || failed.containsKey(url)
 
-    /** Drops what is decoded; what is kept on the device stays. */
-    internal fun forgetMemory() = memory.evictAll()
+    /** Some are still on their way, or came and are not told of yet. */
+    internal val underway: Boolean get() = busy.isNotEmpty() || telling.get()
+
+    /** Drops what is decoded; what is kept on the device stays. For tests, where the main thread may have dropped what was still to be told. */
+    internal fun forgetMemory() { memory.evictAll(); telling.set(false) }
 
     /** Has every one of [urls] on its way that is not here yet. Cheap to call again. */
     fun want(urls: Collection<String>) {

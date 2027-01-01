@@ -69,7 +69,7 @@
     <string name="controls_command_screenshot">Captura</string>
     <string name="controls_command_screenshot_help">Toma una captura del juego de la otra pantalla.</string>
     <string name="controls_command_clip">Clip</string>
-    <string name="controls_command_clip_help">Graba 15 segundos del juego de la otra pantalla. Presiona otra vez para parar.</string>
+    <string name="controls_command_clip_help">Graba un clip del juego de la otra pantalla. Presiona otra vez para parar.</string>
     <string name="controls_command_story">Leer la historia</string>
     <string name="controls_command_story_help">Abre la historia completa del juego resaltado.</string>
     <string name="controls_command_search">Buscar</string>

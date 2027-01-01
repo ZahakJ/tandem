@@ -7,7 +7,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.ControllerStore
 import io.github.zahakj.tandem.data.HomeFolder
@@ -132,7 +132,7 @@ object Chords {
      */
     fun wakeScreensaver(e: KeyEvent): Boolean {
         val code = if (e.keyCode == KeyEvent.KEYCODE_MENU) KeyEvent.KEYCODE_BUTTON_START else e.keyCode
-        Idle.poke(press = e.action == KeyEvent.ACTION_DOWN)
+        Idle.poke(press = e.action == KeyEvent.ACTION_DOWN, moves = io.github.zahakj.tandem.ui.TryOnKeys.of(code) == null)
         if (e.action == KeyEvent.ACTION_DOWN && Screensaver.active) {
             Screensaver.wake()
             swallow += code
@@ -182,10 +182,10 @@ object Idle {
         private set
     private var swallowTouch = false
 
-    /** [press]: false for a button let go, which is still the press that closed a popup ([io.github.zahakj.tandem.ui.Layers.handedBack]). */
-    fun poke(press: Boolean = true) {
+    /** [press]: false for a button let go, which is still the press that closed a popup ([io.github.zahakj.tandem.ui.Layers.handedBack]). [moves]: false for A and B, which move no highlight. */
+    fun poke(press: Boolean = true, moves: Boolean = true) {
         last = SystemClock.elapsedRealtime()
-        if (press) { io.github.zahakj.tandem.ui.Layers.handedBack = false; io.github.zahakj.tandem.ui.FocusMemory.pressed() }
+        if (press) { io.github.zahakj.tandem.ui.Layers.handedBack = false; if (moves) io.github.zahakj.tandem.ui.FocusMemory.pressed() }
         MemoryRest.touched()
         // Motion that stopped for good after a long idle (Ambient.resting) comes back at once.
         io.github.zahakj.tandem.ui.Ambient.onInput()

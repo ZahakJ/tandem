@@ -127,7 +127,7 @@ object PadMap {
 
 /** Input devices as `dumpsys input` lists them (its Event Hub part): what the helper needs to find their nodes. */
 object InputNodes {
-    data class Node(val name: String, val path: String, val descriptor: String, val keyLayout: String?)
+    data class Node(val name: String, val path: String, val descriptor: String, val keyLayout: String?, val bluetooth: Boolean = false)
 
     fun parse(dump: String): List<Node> {
         val hub = dump.substringAfter("Event Hub State:", "").substringBefore("Input Reader State:")
@@ -136,10 +136,11 @@ object InputNodes {
         var path: String? = null
         var descriptor: String? = null
         var kl: String? = null
+        var bluetooth = false
         fun flush() {
             val n = name; val p = path; val d = descriptor
-            if (n != null && p != null && d != null) nodes += Node(n, p, d, kl?.takeIf { it.isNotBlank() })
-            name = null; path = null; descriptor = null; kl = null
+            if (n != null && p != null && d != null) nodes += Node(n, p, d, kl?.takeIf { it.isNotBlank() }, bluetooth)
+            name = null; path = null; descriptor = null; kl = null; bluetooth = false
         }
         val head = Regex("^\\s{4}-?\\d+: (.*)$")
         for (line in hub.lineSequence()) {
@@ -149,6 +150,8 @@ object InputNodes {
             when {
                 t.startsWith("Path:") -> path = t.removePrefix("Path:").trim()
                 t.startsWith("Descriptor:") -> descriptor = t.removePrefix("Descriptor:").trim()
+                // Linux' BUS_BLUETOOTH.
+                t.startsWith("Identifier:") -> bluetooth = "bus=0x0005" in t
                 t.startsWith("KeyLayoutFile:") -> kl = t.removePrefix("KeyLayoutFile:").trim()
             }
         }

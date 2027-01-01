@@ -75,6 +75,8 @@ object CaptureNotice {
     const val SHOW_MS = 2_600L
     private const val IN_MS = 260
     private const val OUT_MS = 220
+    /** Its way in and out, beside the time it stays. */
+    const val MOVES_MS = (IN_MS + OUT_MS).toLong()
 
     private val main = Handler(Looper.getMainLooper())
     private var up: Pair<ComposeView, OverlayOwner>? = null
@@ -85,9 +87,12 @@ object CaptureNotice {
         is GameShot.Result.Failed -> show(ctx, screen, Card(Tx.s(R.string.play_capture_failed), r.why, null, true), CompanionTool.Screenshot)
     }
 
-    /** A clip is starting (at once, before the screen-capture grant and the recorder are ready). Any thread. */
-    fun clipStarting(ctx: Context, screen: Int, seconds: Int) =
-        show(ctx, screen, Card(Tx.s(R.string.play_capture_clip_recording), Tx.s(R.string.play_capture_clip_starting_line, seconds), null, false, recording = true), CompanionTool.Clip)
+    /**
+     * A clip is starting (at once, before the screen-capture grant and the recorder are ready). Over the game itself, on
+     * one screen, it stays only [stayMs], and the clip begins once it has gone. Any thread.
+     */
+    fun clipStarting(ctx: Context, screen: Int, seconds: Int, stayMs: Long = SHOW_MS, line: Int = R.string.play_capture_clip_starting_line) =
+        show(ctx, screen, Card(Tx.s(R.string.play_capture_clip_recording), Tx.s(line, seconds), null, false, recording = true), CompanionTool.Clip, stayMs)
 
     /** A clip's result, on [screen]. Any thread. */
     fun clip(ctx: Context, r: GameClip.Result, screen: Int) = when (r) {
@@ -102,7 +107,7 @@ object CaptureNotice {
     /** Whether a notice is wanted: always for a failure, else unless turned off in Settings. */
     fun wanted(failed: Boolean, on: Boolean): Boolean = failed || on
 
-    fun show(ctx: Context, screen: Int, card: Card, tool: CompanionTool? = null) {
+    fun show(ctx: Context, screen: Int, card: Card, tool: CompanionTool? = null, stayMs: Long = SHOW_MS) {
         val app = ctx.applicationContext
         main.post {
             val companion = GameCompanion.current()
@@ -111,16 +116,16 @@ object CaptureNotice {
             // Turned off: the tile that took it says Saved for a moment instead (a failure still says why).
             if (!wanted(card.failed, SystemPrefs.data.captureNotice)) { if (!card.recording) tool?.let { companion?.flashTool(it) }; return@post }
             // On the companion: its own slot, covering nothing.
-            if (companion != null && companion.noticeSlotShows()) { companion.showNotice(card, SHOW_MS); return@post }
+            if (companion != null && companion.noticeSlotShows()) { companion.showNotice(card, stayMs); return@post }
             val display = app.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(screen)
-            if (display == null || !android.provider.Settings.canDrawOverlays(app) || !overlay(app, display, card)) {
+            if (display == null || !android.provider.Settings.canDrawOverlays(app) || !overlay(app, display, card, stayMs)) {
                 val there = display?.let { app.createDisplayContext(it) } ?: app
                 Toast.makeText(there, listOfNotNull(card.title, card.line).joinToString(": "), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun overlay(app: Context, display: android.view.Display, card: Card): Boolean {
+    private fun overlay(app: Context, display: android.view.Display, card: Card, stayMs: Long): Boolean {
         dismiss()
         val ctx = app.createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         val wm = ctx.getSystemService(WindowManager::class.java)
@@ -132,7 +137,7 @@ object CaptureNotice {
         }
         val still = Themes.still || Store.settings.reduceMotion
         // Bare: the window is the card's size, nothing around it (the theme's ground would fill a box around it).
-        view.setContent { TandemTheme(bare = true) { NoticeMotion(card, still) { dismiss(view) } } }
+        view.setContent { TandemTheme(bare = true) { NoticeMotion(card, still, stayMs) { dismiss(view) } } }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -151,7 +156,7 @@ object CaptureNotice {
         if (!ok) { owner.stop(); return false }
         up = view to owner
         // However the motion ends, the window goes.
-        main.postDelayed({ dismiss(view) }, SHOW_MS + IN_MS + OUT_MS + 1_000)
+        main.postDelayed({ dismiss(view) }, stayMs + MOVES_MS + 1_000)
         return true
     }
 
@@ -169,7 +174,7 @@ object CaptureNotice {
         BitmapFactory.decodeFile(f.path, o)
         var sample = 1
         while (o.outWidth / (sample * 2) >= 240 && o.outHeight / (sample * 2) >= 136) sample *= 2
-        BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = io.github.zahakj.tandem.data.Shrink.held(o.outWidth, o.outHeight, sample) })
     }.getOrNull()
 
     /** A clip's first frame, small. Blocking. */
@@ -178,12 +183,12 @@ object CaptureNotice {
     }.getOrNull()
 
     @Composable
-    private fun NoticeMotion(card: Card, still: Boolean, gone: () -> Unit) {
+    private fun NoticeMotion(card: Card, still: Boolean, stayMs: Long, gone: () -> Unit) {
         val t = remember { Animatable(0f) }
         LaunchedEffect(Unit) {
             // In with a soft spring (no bounce past its place), a pause, out quickly and upwards.
             if (still) t.animateTo(1f, tween(IN_MS)) else t.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 420f))
-            kotlinx.coroutines.delay(SHOW_MS)
+            kotlinx.coroutines.delay(stayMs)
             t.animateTo(0f, tween(OUT_MS, easing = FastOutSlowInEasing))
             gone()
         }

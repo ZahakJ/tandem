@@ -12,7 +12,7 @@ import android.graphics.Shader
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -56,6 +56,8 @@ import java.util.Locale
  */
 object LookShare {
     private const val TAG = "Tandem"
+    /** Most pixels of a picture that are unpacked while it is made smaller: 96 MB. */
+    private const val MOST_PIXELS = 24_000_000L
     private const val PREFS = "look_share"
 
     /** Where "Save" puts looks: ROMs/tandem/looks/<name>.tandem. */
@@ -207,7 +209,9 @@ object LookShare {
         BitmapFactory.decodeFile(src.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
         var sample = 1
+        // Only by whole steps while both sides are twice too long: some kinds skip lines as they are shrunk in reading, so the rest is scaled smoothly.
         while (bounds.outWidth / (sample * 2) >= maxW && bounds.outHeight / (sample * 2) >= maxH) sample *= 2
+        sample = io.github.zahakj.tandem.data.Shrink.held(bounds.outWidth, bounds.outHeight, sample, MOST_PIXELS)
         val all = BitmapFactory.decodeFile(src.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
         val bmp = if (cut == null) all else cut.of(all.width, all.height).let { (x, y, w, h) -> Bitmap.createBitmap(all, x, y, w, h) }
         val scale = minOf(1f, maxW.toFloat() / bmp.width, maxH.toFloat() / bmp.height)
@@ -240,6 +244,7 @@ object LookShare {
             .put("material", t.material.id).put("motion", t.animation.id).put("backdrop", t.backdrop.id).put("icon_style", t.iconStyle.id)
             .put("overlay", when (t.overlay) { ScreenOverlay.Scanlines -> "scanlines"; ScreenOverlay.DotMatrix -> "dot_matrix"; ScreenOverlay.None -> "none" })
             .put("icon_scale", t.iconScale.toDouble())
+        t.font?.let { o.put("font", it) }
         t.heroLogoScale?.let { o.put("hero_logo_scale", it.toDouble()) }
         t.heroGradient?.let { o.put("hero_gradient", it) }
         if (wallpaper.length() > 0) o.put("wallpaper", wallpaper)

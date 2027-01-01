@@ -535,7 +535,7 @@ internal fun DragGhost() {
                 contentAlignment = Alignment.Center,
             ) { Text(item?.title ?: "", style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1) }
             span != GridSpan.ONE -> BigTileArt(item, with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
-            else -> TileArtView(item.art, with(density) { d.tilePx.toDp() })
+            else -> TileArtView(item.art, with(density) { d.tilePx.toDp() }, wraps = true)
         }
         if (armedGlow > 0.01f) Box(
             Modifier.align(Alignment.Center).graphicsLayer { alpha = armedGlow }.clip(MarkShape)
@@ -597,6 +597,7 @@ internal fun Modifier.gridTouch(key: String, from: String?, item: GridItem?, spa
                     // The first tap only highlights.
                     outcome.consume()
                     runCatching { requester.requestFocus() }
+                    Sounds.move()
                 }
                 else -> Unit
             }

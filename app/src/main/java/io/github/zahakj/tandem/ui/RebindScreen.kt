@@ -179,7 +179,7 @@ private fun CommandRow(c: Command, b: Binding?, style: String, focus: Modifier, 
     FocusCard(Modifier.fillMaxWidth().then(focus), glow = Palette.Lavender, shape = SettingsGrid.RowShape, lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(Modifier.fillMaxWidth().heightIn(min = SettingsGrid.RowHeight).padding(start = rowIconInset, end = SettingsGrid.RowEnd, top = SettingsGrid.RowPadding, bottom = SettingsGrid.RowPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(c.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (b != c.default) { Pill(Tx.s(R.string.controls_rebind_changed), Palette.Butter); Spacer(Modifier.width(8.dp)) }
+            if (Bindings.isChanged(c, b)) { Pill(Tx.s(R.string.controls_rebind_changed), Palette.Butter); Spacer(Modifier.width(8.dp)) }
             BindingGlyph(b, style)
         }
     }

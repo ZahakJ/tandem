@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -229,7 +230,7 @@ fun weekOfText(): String =
 @Composable
 fun WeekBoardScreen(routeKey: String, popup: Boolean = false) {
     // Rebuilt (cheaply, from the cache) when the library, the details, what is hidden, Up next or the board's own file change.
-    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, PlayNextStore.list, Lang.revision.intValue) { ThisWeek.board() }
+    val board = fromLibrary(Libraries.all, Privacy.view, WeekStore.state, PlayNextStore.list, Lang.revision.intValue) { ThisWeek.board() }
     val games = remember(board) { ThisWeek.games().associateBy { it.key } }
     val fresh = remember(board, games) { board.rows.map { r -> r to r.picks.mapNotNull { p -> games[p.key]?.let { p to it } } }.filter { it.second.isNotEmpty() } }
     if (fresh.isEmpty()) {
@@ -355,16 +356,18 @@ private fun BoardRow(
             val (p, g) = picks.first()
             val key = "w:${p.key}"
             HeroCard(
-                g, p, Modifier.fillMaxWidth().padding(horizontal = BoardSide, vertical = CardRoom).height(fit.hero)
+                g, p, fit.hero, Modifier.fillMaxWidth().padding(horizontal = BoardSide, vertical = CardRoom).height(fit.hero)
                     .redealt(redeal, row.slot, 0, reach = 8.dp).takesFocus(routeKey, key, key == target),
                 onFocus = { focusedSlot.value = WeekSlot.Pick; Selection.current = Selected.GameItem(g) },
             ) { Launcher.launch(ctx, g) }
         } else {
             SectionTitle(WeekText.title(row), WeekText.color(row.slot), Modifier.padding(horizontal = BoardSide))
             val state = rememberRouteListState("$routeKey:${row.slot.id}")
-            KeepInView(state, picks.indexOfFirst { (p, _) -> "w:${p.key}" == target })
-            val width = fit.cardWidth(picks.size)
-            PaddedScrolling {
+            // A whole card at the start, also when it opens further along: the same place as when you move there.
+            val width = fit.cardWidth(picks.size, wordsRoom(picks))
+            KeepInView(state, picks.indexOfFirst { (p, _) -> "w:${p.key}" == target }, room = 0.dp, snap = true, before = fit.whole(width) - 1)
+            val wide = width >= WideCard && reasonsFit(picks, width, fit.card)
+            WholeCardScrolling(state, BoardSide, width + CardGap, fit.whole(width)) {
                 LazyRow(
                     Modifier.fillMaxWidth().fadingEdges(state, horizontal = true).focusRow(), state = state,
                     contentPadding = PaddingValues(horizontal = BoardSide, vertical = CardRoom), horizontalArrangement = Arrangement.spacedBy(CardGap),
@@ -374,7 +377,7 @@ private fun BoardRow(
                         val key = "w:${p.key}"
                         PickCard(
                             g, p, Modifier.size(width, fit.card).redealt(redeal, row.slot, i).takesFocus(routeKey, key, key == target),
-                            wide = width >= WideCard,
+                            wide = wide,
                             onFocus = { focusedSlot.value = row.slot; Selection.current = Selected.GameItem(g) },
                         ) { Launcher.launch(ctx, g) }
                     }
@@ -397,25 +400,83 @@ private val BoardBottom = 10.dp
 private val BoardHead = 36.dp
 private val CardRoom = 9.dp
 private val CardGap = 12.dp
+/** A card's box: its width for its height. */
+private const val BoxShape = 0.85f
 /** Cards a row shows across at the most; a longer row shows one fewer and a part of the next, which peeks in at the end. */
 private const val Across = 4
-/** The least room for a card's chip and a game's name in whole words, beside its box: a narrow screen shows fewer across. */
-private val LeastWords = 100.dp
+/** The room at each side of a card's words, and inside its chip. */
+private val WordsSide = 9.dp
+private val ChipSide = 8.dp
 /** A card this wide has room for the whole reason, under the game's name. */
 private val WideCard = 300.dp
 
 /**
  * How big the board's pieces are in the room it has: the Pick of the week banner and two whole rows always show, and
  * the cards take what is left (bigger on a page than in a popup, smaller with large fonts). A row's cards share its
- * width, up to four across (three on a narrow screen), so a short row fills it too; a longer one scrolls.
+ * width, up to four across, so a short row fills it too; a longer one scrolls, and so does one whose names would break
+ * inside a word.
  */
 private class BoardFit(val hero: Dp, val card: Dp, private val room: Dp) {
-    fun cardWidth(n: Int): Dp {
-        // With the other screen beside it there is room for all four.
-        val across = if (!ScreenRoles.alone) Across else ((room + CardGap) / (card * 0.85f + LeastWords + CardGap)).toInt().coerceIn(2, Across)
-        if (n <= across) return (room - CardGap * (n - 1)) / n.coerceAtLeast(1)
-        // More than fit: all but one whole and part of the next, wide enough for the chip and the name.
-        return (room - CardGap * (across - 1)) / (across - 0.6f)
+    /** For a row of [n] whose names and chips need [words] beside the box ([wordsRoom]). */
+    fun cardWidth(n: Int, words: Dp): Dp {
+        val least = card * BoxShape + words
+        val all = (room - CardGap * (n - 1)) / n.coerceAtLeast(1)
+        if (n <= 1 || n <= Across && all >= least) return all
+        // More than fit: all but one whole and part of the next, as many as leave room for the words.
+        val peeks = (minOf(n, Across) downTo 2).map { (room - CardGap * (it - 1)) / (it - 0.6f) }
+        return peeks.firstOrNull { it >= least } ?: peeks.last()
+    }
+
+    /** Cards of this [width] that show whole beside each other. */
+    fun whole(width: Dp): Int = ((room + CardGap + 1.dp) / (width + CardGap)).toInt().coerceAtLeast(1)
+}
+
+/** A number at the end of a name stays with the word before it, never alone on a line. */
+private val LastNumber = Regex(" (?=([0-9]{1,4}|[IVX]{1,5})$)")
+private fun nameOf(g: Game): String = g.title.replace(LastNumber, "\u00A0")
+
+/** Smallest a reason is written, against its style. */
+private const val LeastWhy = 0.75f
+
+/**
+ * Whether every card of a row, [width] by [height], has room for its game's name on one line and its whole reason in
+ * two under it. If one hasn't, none shows the reason: half a sentence says nothing, and the chip already says it short.
+ */
+@Composable
+private fun reasonsFit(picks: List<Pair<WeekPick, Game>>, width: Dp, height: Dp): Boolean {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(0)
+    val name = MaterialTheme.typography.titleSmall.forNames()
+    val chip = MaterialTheme.typography.labelSmall
+    val why = MaterialTheme.typography.bodySmall.let { it.copy(fontSize = it.fontSize * LeastWhy, lineHeight = it.lineHeight * LeastWhy) }
+    val density = LocalDensity.current
+    return remember(picks, width, height, name, chip, why, density) {
+        with(density) {
+            val room = androidx.compose.ui.unit.Constraints(maxWidth = (width - height * BoxShape - WordsSide * 2).roundToPx().coerceAtLeast(1))
+            picks.all { (p, g) ->
+                val reason = WeekText.why(p) ?: return@all true
+                val title = measurer.measure(nameOf(g), name, constraints = room)
+                val words = measurer.measure(reason, why, constraints = room)
+                val tag = measurer.measure(WeekText.chip(p), chip, maxLines = 1).size.height
+                // The card's own spaces: 4 above and below, 2 between the three, 1 above and below the chip's word.
+                title.lineCount == 1 && words.lineCount <= 2 && tag + title.size.height + words.size.height + 14.dp.toPx() <= height.toPx()
+            }
+        }
+    }
+}
+
+/** What the widest chip of a row's [picks] and the longest word of their names need, with the room beside them. */
+@Composable
+private fun wordsRoom(picks: List<Pair<WeekPick, Game>>): Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(0)
+    val name = MaterialTheme.typography.titleSmall.forNames()
+    val chip = MaterialTheme.typography.labelSmall
+    val density = LocalDensity.current
+    return remember(picks, name, chip, density) {
+        with(density) {
+            picks.maxOf { (p, g) ->
+                maxOf(measurer.measure(nameOf(g), name).multiParagraph.minIntrinsicWidth, measurer.measure(WeekText.chip(p), chip, maxLines = 1).size.width + (ChipSide * 2).toPx())
+            }.toDp() + WordsSide * 2 + 1.dp
+        }
     }
 }
 
@@ -431,7 +492,8 @@ private fun rememberBoardFit(width: Dp, height: Dp, popup: Boolean): BoardFit {
         // A row: its heading, then the card with room for its glow.
         val title = 28f * fontScale
         val around = title + CardRoom.value * 2 + BoardGap.value
-        val card = ((h - head - heroItem - BoardBottom.value) / 2f - around).coerceIn(68f * fontScale, 140f)
+        // At its least: the chip and two lines of name (69), or a two-word name ends in dots.
+        val card = ((h - head - heroItem - BoardBottom.value) / 2f - around).coerceIn(72f * fontScale, 140f)
         // A dp short of the whole width, so rounding to pixels never makes a full row scroll (and fade) by a pixel.
         BoardFit(hero.dp, card.dp, width - BoardSide * 2 - 1.dp)
     }
@@ -439,7 +501,7 @@ private fun rememberBoardFit(width: Dp, height: Dp, popup: Boolean): BoardFit {
 
 /** Pick of the week: a banner with the game's hero art fading in from the end side, the box, its name and why. */
 @Composable
-private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun HeroCard(g: Game, p: WeekPick, height: Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val lib = Libraries.of(g)
     val art = remember(g.key, g.meta.hero, g.meta.screenshot, io.github.zahakj.tandem.inside.GamePictures.revision) { lib?.let { it.hero(g) ?: it.screenshot(g) } }
     val rtl = isRtl
@@ -450,14 +512,16 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
                 val stops = if (rtl) arrayOf(0f to 1f, 0.45f to 0.85f, 0.75f to 0f) else arrayOf(0.25f to 0f, 0.55f to 0.85f, 1f to 1f)
                 AsyncImage(Images.fresh(art), null, Modifier.fillMaxSize().fadeMaskHorizontal(*stops), contentScale = ContentScale.Crop)
             }
-            Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Its least height has room for both lines of why.
+            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.fillMaxHeight().aspectRatio(0.75f).clip(RoundedCornerShape(10.dp))) { GameArt(g) }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pill(WeekText.tag(WeekSlot.Pick), WeekText.color(WeekSlot.Pick))
                         Spacer(Modifier.width(10.dp))
-                        Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArtInk(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // A long name goes over two lines, smaller, within the banner's upper half: the why keeps the lower.
+                        ShrinkText(nameOf(g), MaterialTheme.typography.titleLarge.forNames().onArtInk(), Modifier.weight(1f, fill = false).heightIn(max = height * 0.48f), maxLines = 2, minScale = 0.64f)
                     }
                     WeekText.why(p)?.let { ShrinkText(it, MaterialTheme.typography.bodyMedium.onArtInk(), color = Palette.Text, maxLines = 2, minScale = 0.72f) }
                 }
@@ -475,16 +539,16 @@ private fun PickCard(g: Game, p: WeekPick, modifier: Modifier, wide: Boolean, on
     val c = WeekText.color(p.slot)
     FocusCard(modifier, glow = c, entry = true, onFocus = onFocus, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(lerpColor(c, Palette.Night, 0.86f))) {
-            Box(Modifier.fillMaxHeight().aspectRatio(0.85f)) { GameArt(g) }
+            Box(Modifier.fillMaxHeight().aspectRatio(BoxShape)) { GameArt(g) }
             Column(
-                Modifier.weight(1f).fillMaxHeight().padding(horizontal = 9.dp, vertical = 4.dp),
+                Modifier.weight(1f).fillMaxHeight().padding(horizontal = WordsSide, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
-                Box(Modifier.clip(MarkShape).background(c.copy(alpha = 0.2f)).padding(horizontal = 8.dp, vertical = 1.dp)) {
+                Box(Modifier.clip(MarkShape).background(c.copy(alpha = 0.2f)).padding(horizontal = ChipSide, vertical = 1.dp)) {
                     Text(WeekText.chip(p), style = MaterialTheme.typography.labelSmall, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
-                if (wide) WeekText.why(p)?.let { ShrinkText(it, MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, minScale = 0.75f) }
+                Text(nameOf(g), style = MaterialTheme.typography.titleSmall.forNames(), color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
+                if (wide) WeekText.why(p)?.let { ShrinkText(it, MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, minScale = LeastWhy) }
             }
         }
     }
@@ -501,16 +565,16 @@ private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphi
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false) {
-    val board = remember(Libraries.all, Store.meta, Privacy.view, WeekStore.state, PlayNextStore.list) { ThisWeek.board() }
+fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false, /** White words whatever the theme, on a game's own art. */ white: Boolean = false) {
+    val board = fromLibrary(Libraries.all, Privacy.view, WeekStore.state, PlayNextStore.list) { ThisWeek.board() }
     val p = remember(board, game.key) { if (ThisWeek.enabled) board.pickOf(game.key) else null } ?: return
     val c = WeekText.color(p.slot)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill(Tx.s(R.string.week_title), Palette.readable(c), if (onArt) Modifier.darkChip(MarkShape) else Modifier)
-        Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (onArt) it.onArtInk() else it }, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (white) it.onArt() else if (onArt) it.onArtInk() else it }, color = if (white) Contrast.readable(c, Color.Black, Color.White) else c, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     val big = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-    WeekText.why(p)?.let { Text(it, style = big.let { s -> if (onArt) s.onArtInk() else s }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
+    WeekText.why(p)?.let { Text(it, style = big.let { s -> if (white) s.onArt() else if (onArt) s.onArtInk() else s }, color = if (white) Color.White else Color.Unspecified, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
     val facts = WeekText.facts(p).take(3)
     if (facts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (f in facts) if (onArt) Pill(f, Palette.readable(Palette.Sky), Modifier.darkChip(MarkShape)) else Pill(f, Palette.Sky)

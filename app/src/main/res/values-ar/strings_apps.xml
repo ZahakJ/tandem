@@ -12,9 +12,8 @@
     <string name="apps_themes_title">السمات</string>
     <string name="apps_themes_blurb">السمات، وحزم الأيقونات، والتخطيطات، والإطلالات</string>
     <string name="apps_stats_title">الإحصاءات</string>
-    <string name="apps_stats_blurb">وقت اللعب، ومكتبتك حسب الحالة، والسلاسل</string>
-    <string name="apps_achievements_title">الجوائز</string>
-    <string name="apps_achievements_blurb">جوائزك من RetroAchievements وSteam</string>
+    <string name="apps_achievements_title">الإنجازات</string>
+    <string name="apps_achievements_blurb">إنجازاتك من RetroAchievements وSteam</string>
     <string name="apps_upnext_title">لعبتك التالية</string>
     <string name="apps_upnext_blurb">لعبة تناسب وقتك، وقائمتك</string>
     <string name="apps_files_title">الملفات</string>

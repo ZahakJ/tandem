@@ -20,6 +20,8 @@ Two sources work with no sign-up at all, and between them they cover most librar
 4. Optional: **Test** looks up one well-known game on the device and shows ✓ with what it found.
 5. **Done**, then <kbd>B</kbd> to close the list. Back on Library & art, press <kbd>A</kbd> on **Scrape library**, and on the scrape screen press <kbd>A</kbd> on **Start scraping**.
 
+![LaunchBox's card: No account needed with its two notes on the left; what it gives, what it sends and that it isn't downloaded yet on the right; and the Turn off, Download (105 MB), Test and Done buttons.](../../site/assets/screenshots/guide/launchbox-card.webp "The LaunchBox card")
+
 You can also skip step 3: when you start a scrape and LaunchBox hasn't been downloaded, Tandem asks **Download LaunchBox's games database?** with **Download & scrape** (download it, then scrape) or **Skip LaunchBox** (scrape with the other sources).
 
 <details>
@@ -41,6 +43,9 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 3. On the scrape screen, **Games** says **All systems**: press <kbd>◀</kbd> / <kbd>▶</kbd> until it says **Nintendo Switch**. The right side says something like "40 games to check · 12 without box art yet", and under it the sources that will be asked (with no keys, `LaunchBox › libretro`).
 4. Leave **Mode** on **Fill in what's missing** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **not found** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
 5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit** › **Art**).
+
+![The scrape card on the bottom screen while a scrape runs: Finding art…, 9 of 15, the source being asked and the time left, with Pause and Cancel.](../../site/assets/screenshots/guide/scrape-running.webp "A scrape under way")
+![The scrape card at the foot of the bottom screen after a scrape: All done!, art for 12 games and details for 15, with the counts and Close.](../../site/assets/screenshots/guide/scrape-done.webp "A finished scrape on the bottom screen")
 
 ## Better coverage with free keys (optional)
 
@@ -144,7 +149,7 @@ You can scrape the whole library, one system or folder, or a single game:
 
 **On the bottom screen** a big hero leads (cropped to its busiest part), then whatever fills the screen sharply: a 16:9 screenshot or title screen beats a small 1920 × 620 banner, which would show as a thin band, and among pictures of one kind the biggest wins. When the best one is still too small to fill it without going soft, it is shown whole over a blurred copy of itself instead of blown up. To choose yourself, pick a picture for each screen in [Edit › Art](library.md#the-pictures-on-the-screens).
 
-![The scrape screen: Games on All systems, Fill in what's missing or Redo everything, then the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo), Title screen off; on the right 172 games to check, 1 game needs art and 34 need details, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
+![The scrape screen: Games on All systems, Fill in what's missing or Redo everything, then the art kinds as tiles with a picture from your games, ticked when on (Box art, Hero, Logo), Title screen off; on the right 15 games to check, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
 
 The scrape screen's options:
 

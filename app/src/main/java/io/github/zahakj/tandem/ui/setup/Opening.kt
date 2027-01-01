@@ -9,6 +9,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -112,6 +114,13 @@ object Opening {
     /** How far the light has come, in milliseconds. Read it where it is drawn. */
     internal val clock = mutableFloatStateOf(0f)
 
+    /** How long the stars have been on their way, in seconds. Read it where it is drawn. */
+    internal val sky = mutableDoubleStateOf(0.0)
+
+    /** They are; with motion turned off they stand. */
+    internal var drifts by mutableStateOf(false)
+        private set
+
     /** How far its words have gone (0 to 1): they leave as A is pressed, before anything else can be read in their place. */
     internal var gone = Animatable(0f)
         private set
@@ -167,6 +176,9 @@ object Opening {
         after = then
         ahead = ready
         clock.floatValue = 0f
+        sky.doubleValue = 0.0
+        moved = 0L
+        drifts = !still
         speed = 1f
         depth = 0
         held = false
@@ -174,7 +186,7 @@ object Opening {
         calm = false
         lifting = false
         early = false
-        drawing = 0
+        // [drawing] is left alone: what is still being drawn from the time before counts itself off, and below none the night would never lift.
         question = false
         homeThere = false
         later = {}
@@ -188,8 +200,8 @@ object Opening {
     internal var held = false
         private set
 
-    /** Stands still at [t], for pictures of it. */
-    internal fun hold(t: Float) { held = true; clock.floatValue = t; depth = ALL; phase = if (t < Spark.END) Phase.Running else Phase.Settled }
+    /** Stands still at [t], the stars after [stars] seconds, for pictures of it. */
+    internal fun hold(t: Float, stars: Double = 0.0) { held = true; sky.doubleValue = stars; drifts = stars > 0; clock.floatValue = t; depth = ALL; phase = if (t < Spark.END) Phase.Running else Phase.Settled }
 
     /** Off at once, whatever it was doing (the pictures' door, to begin it anew). */
     internal fun off() { phase = Phase.Off; depth = ALL }
@@ -206,7 +218,7 @@ object Opening {
         if (phase == Phase.Waiting) {
             // The other screen comes up a moment after this one; without it (an app has it) the light runs here alone.
             withTimeoutOrNull(1500) { snapshotFlow { ready }.first { it } }
-            if (still) { clock.floatValue = Spark.END; phase = Phase.Settled; depth = ALL; return }
+            if (still) { drifts = false; clock.floatValue = Spark.END; phase = Phase.Settled; depth = ALL; return }
             // Everything the light is made of is drawn once under black, so none of it is made ready on the way.
             for (t in READY) { clock.floatValue = t; withFrameNanos { } }
             clock.floatValue = 0f
@@ -235,6 +247,42 @@ object Opening {
         repeat(2) { withFrameNanos { } }
         snapshotFlow { drawing }.first { it == 0 }
         lifting = true
+    }
+
+    /**
+     * The stars go from when the light begins until the opening is gone, whatever else happens in it. Every frame while
+     * the light runs, then thirty times a second: they move a sixth of a pixel in that. A screen that is off gives no
+     * frames, and they go on from where they stood.
+     */
+    internal suspend fun drift() {
+        if (held || !drifts) return
+        snapshotFlow { phase }.first { it != Phase.Waiting }
+        flow { on }
+    }
+
+    /** The same sky stands behind the setup's shelf: they go on there, for as long as it is shown. */
+    internal suspend fun driftOn() {
+        snapshotFlow { on }.first { !it }
+        flow { !on }
+    }
+
+    /** The frame they last moved in. */
+    private var moved = 0L
+
+    private suspend fun flow(goesOn: () -> Boolean) {
+        // Endless, so a test that waits for everything to rest need not wait for this.
+        var last = withInfiniteAnimationFrameNanos { it }
+        while (goesOn() && !still) {
+            if (!alone) {
+                val rest = (last + 1_000_000_000L / 30 - 5_000_000L - System.nanoTime()) / 1_000_000L
+                if (rest > 0) delay(rest)
+            }
+            val now = withInfiniteAnimationFrameNanos { it }
+            // Two of these at once, while one shelf goes and the next comes, are no faster than one.
+            sky.doubleValue += (now - maxOf(last, moved)).coerceIn(0L, 100_000_000L) / 1e9
+            last = now
+            moved = maxOf(moved, now)
+        }
     }
 
     /** One piece more. The home is drawn once it really is composed, never in that same frame. */
@@ -369,6 +417,7 @@ internal fun OpeningStage(slot: ScreenSlot, one: Boolean = ScreenRoles.oneScreen
             true
         }
         LaunchedEffect(Unit) { StartFlow.ready(); Opening.run() }
+        LaunchedEffect(Unit) { Opening.drift() }
     }
     // The very first frame is black and nothing else: Android shows Tandem sooner, and the light is composed behind it.
     var here by remember { mutableStateOf(false) }
@@ -432,9 +481,15 @@ private fun Light(slot: ScreenSlot, w: Int, h: Int, place: LightPlace, spark: Sp
     }
     // Settled, the light keeps its picture: what moves above it doesn't draw it again.
     val resting = !Opening.alone
+    // The stars that move lie over it then, and only they are drawn.
+    val apart = resting && Opening.drifts
     Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = if (resting) CompositingStrategy.Offscreen else CompositingStrategy.Auto }) {
-        with(painter) { light(Opening.clock.floatValue, place) }
+        with(painter) { light(Opening.clock.floatValue, place, if (apart) 0.0 else Opening.sky.doubleValue, stars = !apart) }
         spark(Opening.clock.floatValue, spark)
+    }
+    // Under black once as well, so the first of them come without a wait.
+    if (apart || Opening.drifts && Opening.phase == Opening.Phase.Waiting) Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+        with(painter) { stars(place, Opening.sky.doubleValue) }
     }
 }
 

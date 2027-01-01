@@ -42,6 +42,14 @@
     <string name="widgets_apps_blurb">ドックのアプリをミニドックに。</string>
     <string name="widgets_greeting">あいさつ</string>
     <string name="widgets_greeting_blurb">ピップが時刻と最後に遊んだゲームを添えてあいさつ。Aでそのゲームを遊びます。</string>
+    <string name="widgets_sticker_blurb">タイルなしで置ける、じぶんの画像。</string>
+    <string name="widgets_sticker_drawing">イラスト</string>
+    <string name="widgets_sticker_tilt">かたむき</string>
+    <string name="widgets_sticker_tilt_left">左</string>
+    <string name="widgets_sticker_tilt_none">なし</string>
+    <string name="widgets_sticker_tilt_right">右</string>
+    <string name="widgets_sticker_choose">画像を選ぶ</string>
+    <string name="widgets_sticker_use_drawing">イラストを使う</string>
     <string name="widgets_android">Androidウィジェット</string>
     <string name="widgets_android_blurb">アプリのウィジェット：天気、カレンダー、音楽など。</string>
 

@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170, deck0180) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -193,5 +193,21 @@ private val deck0170 = Deck(
         Slide("savers", R.string.whatsnew_0170_savers_title, R.string.whatsnew_0170_savers_body, R.string.whatsnew_0170_savers_short, Glyph.Screensaver, Tint.Lavender, 0) { SaversVisual() },
         Slide("share", R.string.whatsnew_0170_share_title, R.string.whatsnew_0170_share_body, R.string.whatsnew_0170_share_short, Glyph.Share, Tint.Sky, 1) { SendVisual() },
         Slide("artplace", R.string.whatsnew_0170_artplace_title, R.string.whatsnew_0170_artplace_body, R.string.whatsnew_0170_artplace_short, Glyph.Drive, Tint.Peach, 0) { ArtPlacesVisual() },
+    ),
+)
+
+/**
+ * 0.18: the menu over a game, the player's own music, the Game page and the Monitor made of pieces, All apps as a page,
+ * Achievements and the Journal drawn anew, and how far along a game is. Pictures in Visuals018.kt.
+ */
+private val deck0180 = Deck(
+    "0.18.0", R.string.whatsnew_0180_tagline,
+    listOf(
+        Slide("menu", R.string.whatsnew_0180_menu_title, R.string.whatsnew_0180_menu_body, R.string.whatsnew_0180_menu_short, Glyph.Menu, Tint.Peach, 1) { MenuVisual() },
+        Slide("music", R.string.whatsnew_0180_music_title, if (GAME_VOLUME) R.string.whatsnew_0180_music_body_game else R.string.whatsnew_0180_music_body, R.string.whatsnew_0180_music_short, Glyph.Music, Tint.Lavender, 1) { OwnMusicVisual() },
+        Slide("lower", R.string.whatsnew_0180_lower_title, R.string.whatsnew_0180_lower_body, R.string.whatsnew_0180_lower_short, Glyph.BottomScreen, Tint.Mint, 1) { GamePageVisual() },
+        Slide("apps", R.string.whatsnew_0180_apps_title, R.string.whatsnew_0180_apps_body, R.string.whatsnew_0180_apps_short, Glyph.Grid, Tint.Sky, 0) { AllAppsVisual() },
+        Slide("tools", R.string.whatsnew_0180_tools_title, R.string.whatsnew_0180_tools_body, R.string.whatsnew_0180_tools_short, Glyph.Trophy, Tint.Butter, 1) { NewToolsVisual() },
+        Slide("progress", R.string.whatsnew_0180_progress_title, R.string.whatsnew_0180_progress_body, R.string.whatsnew_0180_progress_short, Glyph.Clock, Tint.Peach, 0) { ProgressVisual() },
     ),
 )

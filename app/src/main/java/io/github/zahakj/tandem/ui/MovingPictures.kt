@@ -54,12 +54,29 @@ internal object MovingPictures {
 
     /** [layer] as it is now, drawn by the renderer that stays. Null when that can't be had. */
     fun draw(layer: GraphicsLayer): ImageBitmap? {
-        val w = layer.size.width; val h = layer.size.height
+        return shoot(layer.size.width, layer.size.height) { canvas ->
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(canvas), layer.size.toSize()) { drawLayer(layer) }
+        }?.asImageBitmap()
+    }
+
+    /** The frame [d] is at, in its own size, without stopping it. Null when that can't be had. */
+    fun still(d: AnimatedImageDrawable): Bitmap? = stillBy(d)
+
+    /** How [still] is taken; a test without hardware buffers says it itself. */
+    internal var stillBy: (AnimatedImageDrawable) -> Bitmap? = { d ->
+        shoot(d.intrinsicWidth, d.intrinsicHeight) { canvas ->
+            val was = d.copyBounds()
+            d.setBounds(0, 0, d.intrinsicWidth, d.intrinsicHeight)
+            try { d.draw(canvas) } finally { d.bounds = was }
+        }
+    }
+
+    private fun shoot(w: Int, h: Int, paint: (android.graphics.Canvas) -> Unit): Bitmap? {
         if (w <= 0 || h <= 0) return null
         return runCatching {
             val node = RenderNode("picture").apply { setPosition(0, 0, w, h) }
             val canvas = node.beginRecording()
-            try { CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(canvas), layer.size.toSize()) { drawLayer(layer) } } finally { node.endRecording() }
+            try { paint(canvas) } finally { node.endRecording() }
             // A reader for each picture: its buffer is the picture's own, and is never drawn to again.
             ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT).use { reader ->
                 try {
@@ -75,7 +92,7 @@ internal object MovingPictures {
                 }
                 reader.acquireNextImage()?.use { image ->
                     if (Build.VERSION.SDK_INT >= 33) image.fence.use { if (it.isValid) it.await(java.time.Duration.ofMillis(200)) }
-                    image.hardwareBuffer?.use { Bitmap.wrapHardwareBuffer(it, null) }?.asImageBitmap()
+                    image.hardwareBuffer?.use { Bitmap.wrapHardwareBuffer(it, null) }
                 }
             }
         }.onFailure { Log.w("Tandem", "Picture of the screen: not drawn", it) }.getOrNull()

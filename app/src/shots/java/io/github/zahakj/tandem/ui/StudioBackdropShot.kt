@@ -361,7 +361,7 @@ class StudioBackdropShot {
 
     /**
      * Every way in by every way out ends on the home, with no page left behind it: opened from the home, from Settings,
-     * from a page inside Settings and from the apps page; left with nothing changed, with Don't save and with Save.
+     * from a page inside Settings and from the genres; left with nothing changed, with Don't save and with Save.
      */
     @Test fun leavingEndsOnTheHome() {
         start()
@@ -371,7 +371,7 @@ class StudioBackdropShot {
             "home" to { },
             "Settings" to { Nav.goNow(Route.Settings) },
             "a Settings page" to { Nav.goNow(Route.Settings); Nav.goNow(Route.ThemePacks) },
-            "apps" to { Nav.goNow(Route.Apps) },
+            "the genres" to { Nav.goNow(Route.Genres) },
         )
         val outs = listOf("nothing changed", "Don't save", "Save")
         for ((from, go) in ins) for (out in outs) {

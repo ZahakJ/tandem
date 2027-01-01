@@ -55,6 +55,8 @@ class Hit(
     val covers: (suspend (CoverShape) -> List<RankedUrl>)? = null,
     /** What the source calls the game it found; null when it doesn't say. */
     val title: String? = details.name,
+    /** The game's number at IGDB, for its times ([RunSources.times]); 0 for none. */
+    val igdbId: Int = 0,
     val media: suspend (MediaKind) -> List<RankedUrl>,
 ) {
     suspend fun covers(shape: CoverShape): List<RankedUrl> = covers?.invoke(shape) ?: media(MediaKind.Box)
@@ -216,6 +218,21 @@ internal class RunSources(
         }
     }
 
+    /** IGDB's times for the games [ids], in one request; empty when it doesn't answer. */
+    suspend fun times(ids: List<Int>): Map<Int, TimeToBeat> {
+        val i = igdb ?: return emptyMap()
+        if (ids.isEmpty() || ScrapeSource.Igdb in down) return emptyMap()
+        return try {
+            igdbGate.withPermit { runInterruptible { i.times(ids) }.also { delay(260) } }
+        } catch (e: SourceDown) {
+            if (down.add(ScrapeSource.Igdb)) note(e.message ?: "${ScrapeSource.Igdb.label} stopped answering")
+            emptyMap()
+        } catch (e: Exception) {
+            rethrowCancel(e)
+            emptyMap()
+        }
+    }
+
     /** The name to search [game] by: the one typed for this run (Search by another name…), else its title. */
     fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.searchTitle
 
@@ -284,7 +301,7 @@ internal class RunSources(
             ScrapeSource.Igdb -> {
                 val i = igdb ?: return null
                 val g = guarded(src, igdbGate, 260, game, null) { i.find(names, game, hack).noted { it.name } } ?: return null
-                Hit(g.toDetails()) { k -> neutral(g.urls(k)) }
+                Hit(g.toDetails(), igdbId = g.id) { k -> neutral(g.urls(k)) }
             }
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null

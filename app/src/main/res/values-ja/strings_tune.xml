@@ -39,6 +39,10 @@
 
     <string name="tune_folder_logo">フォルダのロゴの大きさ</string>
     <string name="tune_folder_logo_help">アートに重ねるロゴの幅を決めます。</string>
+    <string name="tune_wrap">新しいゲームをラッピング</string>
+    <string name="tune_wrap_help">新しいゲームは包まれて届き、はじめて選んだときに開きます。</string>
+    <string name="tune_captures">自分のスクリーンショット</string>
+    <string name="tune_captures_help">ゲームに自分で撮った画像を重ねて表示します。</string>
     <string name="tune_folder_logo_auto">おまかせ</string>
     <string name="tune_folder_logo_small">小</string>
     <string name="tune_folder_logo_medium">中</string>

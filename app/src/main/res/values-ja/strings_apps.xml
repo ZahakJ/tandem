@@ -11,9 +11,8 @@
     <string name="apps_themes_title">テーマ</string>
     <string name="apps_themes_blurb">テーマ、アイコンパック、レイアウト、スタイル</string>
     <string name="apps_stats_title">記録</string>
-    <string name="apps_stats_blurb">プレイ時間、ステータス別のライブラリ、連続プレイ</string>
-    <string name="apps_achievements_title">トロフィー</string>
-    <string name="apps_achievements_blurb">RetroAchievementsとSteamのトロフィー</string>
+    <string name="apps_achievements_title">実績</string>
+    <string name="apps_achievements_blurb">RetroAchievementsとSteamの実績</string>
     <string name="apps_upnext_title">次に遊ぶ</string>
     <string name="apps_upnext_blurb">空いた時間に合うゲームと、あなたのリスト</string>
     <string name="apps_files_title">ファイル</string>

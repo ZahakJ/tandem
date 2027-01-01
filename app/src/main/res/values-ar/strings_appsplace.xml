@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appsplace_shelf_pinned">المثبّتة</string>
+    <string name="appsplace_shelf_lately">مؤخرًا</string>
+    <string name="appsplace_shelf_media">الفيديو والموسيقى</string>
+    <string name="appsplace_shelf_web">الويب والتواصل</string>
+    <string name="appsplace_shelf_more">تطبيقات أخرى</string>
+    <string name="appsplace_shelf_emulators">المحاكيات</string>
+    <string name="appsplace_shelf_system">النظام</string>
+    <string name="appsplace_hide_hidden">إخفاء التطبيقات المخفية</string>
+    <string name="appsplace_android_home">شاشة أندرويد الرئيسية</string>
+    <string name="appsplace_opened_today">آخر فتح اليوم</string>
+    <string name="appsplace_opened_yesterday">آخر فتح أمس</string>
+    <string name="appsplace_opened_on">آخر فتح %1$s</string>
+    <plurals name="appsplace_opened_days">
+        <item quantity="zero">آخر فتح اليوم</item>
+        <item quantity="one">آخر فتح أمس</item>
+        <item quantity="two">آخر فتح قبل يومين</item>
+        <item quantity="few">آخر فتح قبل %1$d أيام</item>
+        <item quantity="many">آخر فتح قبل %1$d يومًا</item>
+        <item quantity="other">آخر فتح قبل %1$d يوم</item>
+    </plurals>
+</resources>

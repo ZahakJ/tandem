@@ -68,6 +68,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.OneRow
 import io.github.zahakj.tandem.data.Store
@@ -85,15 +86,16 @@ import java.io.File
 
 /** What is inside a tile, for the strip under the row. */
 private sealed interface Inside {
-    class Cover(val game: Game) : Inside
+    data class Cover(val game: Game) : Inside
     class Picture(val file: File, val open: () -> Unit) : Inside
     class Note(val title: String, val text: String, val open: () -> Unit) : Inside
-    class Try(val look: StarterLook) : Inside
+    data class Try(val look: StarterLook) : Inside
 }
 
 /** What stands above the icons and what stands below them, over the whole room of the row; nothing of it is in the way of a finger on the icons. */
 @Composable
 internal fun OneRowDetails(items: List<GridItem>, r: OneRow, plan: RowPlan, modifier: Modifier) {
+    if (r.shows("banner")) BarLines.Keep()
     // Read here, not by the caller, so a step recomposes only these.
     val item = rowsOwn(IconGrid.told(items, LocalContext.current)) ?: return
     // Coming here from more rows, the icons still cross this room: the words wait until they are nearly there.
@@ -145,8 +147,9 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
     val before = remember { arrayOfNulls<RowSideOf>(1) }
     side.chosen = before[0].let { b -> if (b == null) chosen else if (b.key == side.key) b.chosen else b.item.key == side.item.key }
     before[0] = side
+    Box(modifier.fillMaxWidth(), contentAlignment = if (side.above) Alignment.BottomCenter else Alignment.TopCenter) {
     KeyedContent(
-        side, modifier.fillMaxWidth(), contentKey = { it.key },
+        side, Modifier.fillMaxWidth(), contentKey = { it.key },
         // One name at a time: the old one is gone before the new one reads.
         // After a choice the name is the same one, and stays.
         transitionSpec = {
@@ -170,15 +173,14 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
         val alone = animateFloatAsState(if (tight) 1f else 0f, Motion.timed(160), label = "one-row-alone")
         val come = remember { if (s.chosen && !Motion.still) Animatable(0f) else null }
         if (come != null) LaunchedEffect(Unit) { come.animateTo(1f, Motion.timed(130, 100)) }
-        // While the highlight runs along the row nothing but the names is built; a banner and the themes drawn small, which
-        // are much at once, always wait until it rests.
-        var rests by remember { mutableStateOf(s.part == "none" || s.chosen || !(Snapshot.withoutReadObservation { Buttons.repeat } || s.part == "banner" || it.builtIn?.id == "themes")) }
+        // While the highlight runs along the row nothing but the names is built; the themes drawn small, which are much at
+        // once, always wait until it rests. The banner has its own way from one to the next (BannerHold).
+        var rests by remember { mutableStateOf(s.part == "none" || s.chosen || !(Snapshot.withoutReadObservation { Buttons.repeat } || it.builtIn?.id == "themes")) }
         if (!rests) LaunchedEffect(Unit) { delay(REST); rests = true }
         val part: @Composable () -> Unit = {
-            if (s.part != "none" && it.kind != TileKind.Empty && rests) {
+            if (s.part != "none" && s.part != "banner" && it.kind != TileKind.Empty && rests) {
                 if (!s.above) Spacer(Modifier.height(RowPlan.SPACE))
                 when {
-                    s.part == "banner" -> RowBanner(it, s.room, r, plan.name > 0.dp, here)
                     // With its name on the other side, a game without pictures says here how far you are.
                     s.part == "facts" || none && !s.words -> BigFacts(it, s.room, start)
                     else -> InsideStrip(it, s.room, start, shots.orEmpty())
@@ -198,7 +200,7 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
             if (s.above) parted()
             // A game whose playing the other screen shows says what it is instead: its system, year and kind.
             val line = if (!s.words || plan.facts <= 0.dp) "" else if (it.game != null && r.bottom != "details" && Store.settings.look.gridDetails == "spotlight") gameFactsLine(it.game)
-            else remember(it.key, Store.meta, Lang.revision.intValue) { factsLine(it) }
+            else fromLibrary(it.key, it.games, Lang.revision.intValue) { factsLine(it) }
             // Right over the dock, with a line of facts or without.
             val noFacts = s.docked && line.isEmpty()
             if (noFacts) Spacer(Modifier.height(plan.facts))
@@ -206,12 +208,12 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
                 RowName(it, r.name, plan.name, if (start) TextAlign.Start else TextAlign.Center)
             }
             if (s.words && plan.facts > 0.dp && !noFacts) Box(wide.height(plan.facts).padding(horizontal = pad), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
-                if (line.isNotEmpty()) Text(
-                    line, style = MaterialTheme.typography.titleSmall.onArtInk(), color = lerp(it.color, Palette.Text, 0.62f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                if (line.isNotEmpty()) SignText(line, MaterialTheme.typography.titleSmall.onArtInk(), lerp(it.color, Palette.Text, 0.62f))
             }
             if (!s.above) parted()
         }
+    }
+    BannerHold(if (side.part == "banner" && side.item.kind != TileKind.Empty) BannerOf(side.item, side.r, side.room, side.tall, side.above, side.plan.name > 0.dp) else null, here, side.chosen)
     }
 }
 
@@ -226,7 +228,7 @@ private val PicturesSeen = android.util.LruCache<String, List<File>>(64)
 private fun picturesOf(game: Game): List<File>? {
     val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
     val shots = BarGallery.shots
-    val found by produceState(PicturesSeen[game.key], game.key, shots, game.meta) {
+    val found by produceState(PicturesSeen[game.key], game.key, shots, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
         value = withContext(Dispatchers.IO) {
             val lib = Libraries.of(game)
             // What fills the screen behind the row is not shown twice.
@@ -241,7 +243,7 @@ private fun picturesOf(game: Game): List<File>? {
 
 @Composable
 private fun RowName(item: GridItem, how: String, room: Dp, align: TextAlign) {
-    val logo = if (how != "logo") null else remember(item.key, Store.meta, IconPacks.version) {
+    val logo = if (how != "logo") null else remember(item.key, item.game?.meta, IconPacks.version, io.github.zahakj.tandem.inside.GamePictures.revision) {
         item.game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item)
     }
     if (logo != null) AsyncImage(
@@ -259,7 +261,7 @@ private fun RowName(item: GridItem, how: String, room: Dp, align: TextAlign) {
 }
 
 /** How long the highlight is on a tile before the heavier parts of it are built. */
-private const val REST = 130L
+internal const val REST = 130L
 
 /** How much larger a game's name is with nothing under it. */
 private const val ALONE = 1.3f
@@ -282,7 +284,7 @@ private fun factsLine(item: GridItem): String {
 /** The facts in large, side by side: how many games, the time played, the last time. */
 @Composable
 private fun BigFacts(item: GridItem, h: Dp, start: Boolean) {
-    val facts = remember(item.key, Store.meta, Lang.revision.intValue) {
+    val facts = fromLibrary(item.key, item.games, Lang.revision.intValue) {
         val played = playedOf(item)
         val last = lastOf(item)
         listOfNotNull(
@@ -307,9 +309,9 @@ private fun BigFacts(item: GridItem, h: Dp, start: Boolean) {
 @Composable
 private fun InsideStrip(item: GridItem, h: Dp, start: Boolean, pictures: List<File>) {
     val builtIn = item.builtIn?.id
-    if (builtIn == "gallery") LaunchedEffect(Unit) { BarGallery.refresh() }
+    if (builtIn == "gallery") BarGallery.Keep()
     val shots = BarGallery.shots
-    val inside = remember(item, Store.meta, Privacy.view, shots, pictures, ExtrasStore.notes, Lang.revision.intValue) { insideOf(item, builtIn, shots, pictures) }
+    val inside = fromLibrary(item, Privacy.view, shots, pictures, ExtrasStore.notes, Lang.revision.intValue) { insideOf(item, builtIn, shots, pictures) }
     val ratio = when (inside.firstOrNull()) { is Inside.Picture, is Inside.Try -> 16f / 9f; is Inside.Note -> 2.5f; else -> 0.76f }
     val space = 12.dp
     val w = h * ratio
@@ -363,7 +365,7 @@ private fun insideOf(item: GridItem, builtIn: String?, shots: List<Shot>, pictur
     else -> recent(item.games.filter { Privacy.canShow(it) })
 }
 
-private fun recent(games: List<Game>): List<Inside> = games.sortedByDescending { it.meta.lastPlayed }.take(10).map { Inside.Cover(it) }
+private fun recent(games: List<Game>): List<Inside> = games.byOnceDescending { it.meta.lastPlayed }.take(10).map { Inside.Cover(it) }
 
 // --- The colour ----------------------------------------------------------------------------------------------------
 
@@ -377,7 +379,7 @@ internal fun OneRowGlow(slot: ScreenSlot) {
     if (Nav.route != Route.Home) return
     val how = if (slot == ScreenSlot.Bottom) r.glowBottom else r.glowTop
     if (how == "off") return
-    val home = (slot == ScreenSlot.Bottom) == Store.settings.look.swapScreens
+    val home = (slot == ScreenSlot.Bottom) == ScreenRoles.swapped
     val item = if (home) rowsOwn(IconGrid.spot) else skimSettled { IconGrid.spot }
     val tint = if (item != null) item.color.takeIf { item.kind != TileKind.Empty } else when (val on = Selection.page) {
         is Selected.GameItem -> SystemColors.of(on.game.platform.id)

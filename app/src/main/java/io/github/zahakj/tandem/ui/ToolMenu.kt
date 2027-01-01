@@ -28,15 +28,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -61,7 +63,7 @@ import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.flow.first
 
 /*
- * Y in Play next, the Journal, Trophies and Stats: the rows of a game's Y menu on the home (LiftMenu.kt) on a card at
+ * Y in Play next, the Journal and Achievements: the rows of a game's Y menu on the home (LiftMenu.kt) on a card at
  * the foot of the end side, over the dimmed page. On two screens it is on the bottom one. The page has no Compose
  * focus of its own, so the highlight is kept here and the page hands its keys on.
  */
@@ -171,10 +173,11 @@ internal fun RowScope.toolMenuHints(of: String): Boolean {
 
 /**
  * [of]'s menu, over the whole of the screen it is on. Placed on the page and on the deck; it is drawn on the one that
- * is the bottom screen ([page]: this is the page), or on the only one. The buttons at the foot stay in the light.
+ * is the bottom screen ([page]: this is the page), or on the only one. The buttons at the foot stay in the light;
+ * [unlit] of the width, from the reading side, has none and is dark all the way down.
  */
 @Composable
-internal fun ToolMenuCard(of: String, page: Boolean) {
+internal fun ToolMenuCard(of: String, page: Boolean, unlit: Float = 0f) {
     if (page != (ScreenRoles.alone || ScreenRoles.libraryOnBottom)) return
     // Its words were picked up when it opened: they don't outlive a change of language.
     val spoken = Lang.revision.intValue
@@ -192,12 +195,16 @@ internal fun ToolMenuCard(of: String, page: Boolean) {
     if (gone) return
     val foot = 54.dp * textRoom
     val dim = Palette.NightDeep
+    val rtl = isRtl
     BoxWithConstraints(
         Modifier.fillMaxSize().then(if (open != null) Modifier.pointerInput(s) { detectTapGestures { if (it.y < size.height - foot.toPx()) ToolMenu.close() } } else Modifier)
             .drawBehind {
                 val end = ((size.height - foot.toPx() + 14.dp.toPx()) / size.height).coerceIn(0.1f, 1f)
                 val c = dim.copy(alpha = 0.62f * lift.value.coerceIn(0f, 1f))
-                drawRect(Brush.verticalGradient(0f to c, (end - 18.dp.toPx() / size.height).coerceIn(0f, end) to c, end to c.copy(alpha = 0f)))
+                val dark = size.width * unlit
+                val from = if (rtl) 0f else dark
+                if (dark > 0f) drawRect(c, Offset(if (rtl) size.width - dark else 0f, 0f), Size(dark, size.height))
+                drawRect(Brush.verticalGradient(0f to c, (end - 18.dp.toPx() / size.height).coerceIn(0f, end) to c, end to c.copy(alpha = 0f)), Offset(from, 0f), Size(size.width - dark, size.height))
             },
         contentAlignment = Alignment.BottomEnd,
     ) {

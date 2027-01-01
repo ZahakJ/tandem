@@ -111,8 +111,8 @@
     <string name="whatsnew_0110_me_body">في «أنا» تصنع شخصيتك: الوجه والعينان والتسريحات والقبعات والملابس وغيرها، وكلها برسم جديد أظرف. محتار؟ X يختار لك عشوائيًا، وY يتراجع عنه.</string>
     <string name="whatsnew_0110_me_short">«أنا»</string>
 
-    <string name="whatsnew_0110_grooves_title">ثلاثة إيقاعات جديدة</string>
-    <string name="whatsnew_0110_grooves_body">Plaza وLagoon وTerrace بدل الموسيقى القديمة: إيقاعات خفيفة في الخلفية على الماريمبا والكاليمبا والأوتار، صُنعت داخل Tandem نفسه. اختر ما يحلو لك من الإعدادات › الصوت والموسيقى.</string>
+    <string name="whatsnew_0110_grooves_title">إيقاعات جديدة</string>
+    <string name="whatsnew_0110_grooves_body">Plaza وTerrace بدل الموسيقى القديمة: إيقاعات خفيفة في الخلفية على الماريمبا والأوتار، صُنعت داخل Tandem نفسه. اختر ما يحلو لك من الإعدادات › الصوت والموسيقى.</string>
     <string name="whatsnew_0110_grooves_short">الإيقاعات</string>
 
     <string name="whatsnew_0110_glyphs_title">لكل إعداد أيقونته</string>
@@ -255,8 +255,8 @@
     <string name="whatsnew_0160_keep_body">أرشِف لعبة لتفرغ مساحتها ويبقى مربّعها. وملفات الحفظ يمكن أن تُحفظ في مجلد على حاسوبك.</string>
     <string name="whatsnew_0160_keep_short">الأرشفة والحفظ</string>
     <string name="whatsnew_0160_places_title">أربعة أماكن بحلّة جديدة</string>
-    <string name="whatsnew_0160_places_body">«الجوائز» و«اليوميات» و«الإحصاءات» و«لعبتك التالية» بتصميم جديد. والإحصاءات ترسم أسابيعك تلالًا.</string>
-    <string name="whatsnew_0160_places_short">الجوائز وأخواتها</string>
+    <string name="whatsnew_0160_places_body">«الإنجازات» و«اليوميات» و«الإحصاءات» و«لعبتك التالية» بتصميم جديد. والإحصاءات ترسم أسابيعك تلالًا.</string>
+    <string name="whatsnew_0160_places_short">الإنجازات وأخواتها</string>
     <string name="whatsnew_0160_quiet_title">هدوء تام في النوم</string>
     <string name="whatsnew_0160_quiet_body">تتوقف الموسيقى والساعات والفيديوهات حين ينام الجهاز. ومقطوعات جديدة: Cloud وLamp وShore.</string>
     <string name="whatsnew_0160_quiet_short">النوم والموسيقى</string>
@@ -272,15 +272,36 @@
     <string name="whatsnew_0170_emu_body">معظمها يُنزَّل الآن داخل Tandem مباشرة، وكل واحد من مطوّره.</string>
     <string name="whatsnew_0170_emu_short">المحاكيات</string>
     <string name="whatsnew_0170_tools_title">أربع أدوات بتخطيطات جديدة</string>
-    <string name="whatsnew_0170_tools_body">للجوائز واليوميات والإحصاءات و«لعبتك التالية» تخطيطات جديدة: اضغط Y ثم «غيّر التخطيط».</string>
+    <string name="whatsnew_0170_tools_body">لليوميات والإحصاءات و«لعبتك التالية» تخطيطات جديدة: اضغط Y ثم «غيّر التخطيط».</string>
     <string name="whatsnew_0170_tools_short">تخطيط الأدوات</string>
     <string name="whatsnew_0170_savers_title">خمس شاشات توقف</string>
     <string name="whatsnew_0170_savers_body">اختر واحدة من الإعدادات › اللعب، أو اتركها متوقفة.</string>
     <string name="whatsnew_0170_savers_short">شاشات التوقف</string>
     <string name="whatsnew_0170_share_title">شارك تجهيزك</string>
-    <string name="whatsnew_0170_share_body">لجهازك شاشتان؟ أرسل صفحات شاشتك السفلية في ملف، واعرف ما في داخل أي ملف قبل أن تستخدمه.</string>
+    <string name="whatsnew_0170_share_body">لجهازك شاشتان؟ أرسل صفحات شاشتك السفلية في ملف.</string>
     <string name="whatsnew_0170_share_short">المشاركة</string>
     <string name="whatsnew_0170_artplace_title">صورك حيث تريد</string>
     <string name="whatsnew_0170_artplace_body">احفظ الصور المنزّلة على بطاقة SD أو مع ألعابك أو في أي مجلد.</string>
     <string name="whatsnew_0170_artplace_short">مكان الصور</string>
+
+    <string name="whatsnew_0180_tagline">المزيد أثناء اللعب</string>
+    <string name="whatsnew_0180_menu_title">قائمة فوق لعبتك</string>
+    <string name="whatsnew_0180_menu_body">اختر زرّها من الإعدادات › اللعب › لوحة المراقب. وتحتاج المقاطع إلى صلاحيات الجهاز.</string>
+    <string name="whatsnew_0180_menu_short">قائمة اللعبة</string>
+    <string name="whatsnew_0180_music_title">موسيقاك أنت</string>
+    <string name="whatsnew_0180_music_body">شغّل أغانيك في Tandem، وواصل الاستماع أثناء اللعب.</string>
+    <string name="whatsnew_0180_music_body_game">شغّل أغانيك أثناء اللعب أيضًا. ومع صلاحيات الجهاز، اخفض صوت اللعبة.</string>
+    <string name="whatsnew_0180_music_short">موسيقاك</string>
+    <string name="whatsnew_0180_lower_title">صفحة لعبة ومراقب جديدان</string>
+    <string name="whatsnew_0180_lower_body">إن كان لجهازك شاشتان، فغيّر قطعهما أو عد إلى الأصل.</string>
+    <string name="whatsnew_0180_lower_short">صفحة اللعبة</string>
+    <string name="whatsnew_0180_apps_title">صفحة خاصة لكل التطبيقات</string>
+    <string name="whatsnew_0180_apps_body">المثبّتة والأخيرة أولًا، والبقية في مجموعات.</string>
+    <string name="whatsnew_0180_apps_short">كل التطبيقات</string>
+    <string name="whatsnew_0180_tools_title">الإنجازات واليوميات بحلّة جديدة</string>
+    <string name="whatsnew_0180_tools_body">شاهد شارات اللعبة معًا، وأسبوعك أو شهرك أو سنتك.</string>
+    <string name="whatsnew_0180_tools_short">صفحات جديدة</string>
+    <string name="whatsnew_0180_progress_title">إلى أين وصلت</string>
+    <string name="whatsnew_0180_progress_body">اضغط Y على لعبة لترى وقت اللعب، أو ابحث عن الألعاب حسب مدتها.</string>
+    <string name="whatsnew_0180_progress_short">التقدّم</string>
 </resources>

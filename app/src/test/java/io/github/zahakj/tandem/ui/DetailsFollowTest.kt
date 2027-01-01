@@ -60,6 +60,37 @@ class DetailsFollowTest {
         assertEquals(a, Selection.current)
     }
 
+    private fun pause(ms: Long) = ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS)
+    private fun step(s: Selected, name: String) = Selection.follow(later = true, pass = { Selection.Passing(name, "", null, androidx.compose.ui.graphics.Color.Red) }) { Selection.current = s }
+
+    /** What the page left still waited to say is its own last word: kept with it, and never said over the new page. */
+    @Test fun aPageThatOpensHasTheLastWordOfTheOneBefore() {
+        while (Nav.back()) Unit
+        step(a, "A"); pause(80); step(b, "B")
+        assertEquals("B", Selection.passing?.title)
+        Nav.goNow(Route.Settings)
+        assertEquals(null, Selection.passing)
+        val row = Selected.Setting("row", "", null, androidx.compose.ui.graphics.Color.Red, "")
+        Selection.current = row
+        pause(500)
+        assertEquals(row, Selection.current)
+        Nav.back()
+        assertEquals(b, Selection.current)
+    }
+
+    /** Turned round at once, the item that has the highlight again is no quick step: its details stay, no light card comes over them. */
+    @Test fun backOnTheSameItemPassesNothingBy() {
+        while (Nav.back()) Unit
+        step(a, "A"); pause(1000)
+        Nav.goNow(Route.Settings)
+        Selection.follow { Selection.current = b }
+        pause(50)
+        Nav.back()
+        step(a, "A")
+        assertEquals(null, Selection.passing)
+        assertEquals(a, Selection.current)
+    }
+
     /** Held: the name and small picture come with each step, the details once the highlight rests, with no change of their own. */
     @Test fun aHeldDpadShowsWhatItPassesAndThenTheDetails() {
         fun pass(s: Selected, name: String) = Selection.follow(later = true, pass = { Selection.Passing(name, "", null, androidx.compose.ui.graphics.Color.Red) }) { Selection.current = s }

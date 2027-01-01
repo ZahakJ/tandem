@@ -107,8 +107,8 @@
     <string name="whatsnew_0110_me_body">Dans Moi, tu crées ton personnage : visage, yeux, coiffures, chapeaux, tenues et plus encore, tout redessiné, plus sympa. En panne d’idées ? X tire au sort, Y annule.</string>
     <string name="whatsnew_0110_me_short">Moi</string>
 
-    <string name="whatsnew_0110_grooves_title">Trois nouveaux grooves</string>
-    <string name="whatsnew_0110_grooves_body">Plaza, Lagoon et Terrace remplacent les anciennes bandes-son : des grooves tout doux au marimba, au kalimba et aux cordes pincées, faits dans Tandem même. À choisir dans Paramètres › Son et musique.</string>
+    <string name="whatsnew_0110_grooves_title">Nouveaux grooves</string>
+    <string name="whatsnew_0110_grooves_body">Plaza et Terrace remplacent les anciennes bandes-son : des grooves tout doux au marimba et aux cordes pincées, faits dans Tandem même. À choisir dans Paramètres › Son et musique.</string>
     <string name="whatsnew_0110_grooves_short">Grooves</string>
 
     <string name="whatsnew_0110_glyphs_title">Une icône par réglage</string>
@@ -251,8 +251,8 @@
     <string name="whatsnew_0160_keep_body">Archive un jeu pour libérer sa place ; sa tuile reste. Tes sauvegardes peuvent aller dans un dossier de ton PC.</string>
     <string name="whatsnew_0160_keep_short">Archives et sauvegardes</string>
     <string name="whatsnew_0160_places_title">Quatre lieux refaits</string>
-    <string name="whatsnew_0160_places_body">Trophées, Journal, Stats et À jouer sont refaits. Stats dessine tes semaines en collines.</string>
-    <string name="whatsnew_0160_places_short">Trophées et plus</string>
+    <string name="whatsnew_0160_places_body">Succès, Journal, Stats et À jouer sont refaits. Stats dessine tes semaines en collines.</string>
+    <string name="whatsnew_0160_places_short">Succès et plus</string>
     <string name="whatsnew_0160_quiet_title">Le calme pendant la veille</string>
     <string name="whatsnew_0160_quiet_body">La musique, les horloges et les vidéos s\'arrêtent en veille. Nouveaux morceaux : Cloud, Lamp et Shore.</string>
     <string name="whatsnew_0160_quiet_short">Veille et musique</string>
@@ -268,15 +268,36 @@
     <string name="whatsnew_0170_emu_body">La plupart se téléchargent maintenant dans Tandem, chacun chez son créateur.</string>
     <string name="whatsnew_0170_emu_short">Émulateurs</string>
     <string name="whatsnew_0170_tools_title">Quatre outils à ta façon</string>
-    <string name="whatsnew_0170_tools_body">Trophées, Journal, Stats et À jouer ont de nouvelles dispositions : Y, puis Changer la disposition.</string>
+    <string name="whatsnew_0170_tools_body">Journal, Stats et À jouer ont de nouvelles dispositions : Y, puis Changer la disposition.</string>
     <string name="whatsnew_0170_tools_short">Dispositions</string>
     <string name="whatsnew_0170_savers_title">Cinq économiseurs d’écran</string>
     <string name="whatsnew_0170_savers_body">Choisis-en un dans Paramètres › En jeu, ou laisse-le désactivé.</string>
     <string name="whatsnew_0170_savers_short">Économiseurs</string>
     <string name="whatsnew_0170_share_title">Partage ta configuration</string>
-    <string name="whatsnew_0170_share_body">Deux écrans ? Envoie tes pages du bas dans un fichier, et regarde ce qu’il contient avant de t’en servir.</string>
+    <string name="whatsnew_0170_share_body">Avec deux écrans, envoie tes pages du bas dans un fichier.</string>
     <string name="whatsnew_0170_share_short">Partage</string>
     <string name="whatsnew_0170_artplace_title">Tes visuels où tu veux</string>
     <string name="whatsnew_0170_artplace_body">Garde les visuels téléchargés sur la carte SD, avec tes jeux ou dans le dossier de ton choix.</string>
     <string name="whatsnew_0170_artplace_short">Place des visuels</string>
+
+    <string name="whatsnew_0180_tagline">Encore plus en jeu</string>
+    <string name="whatsnew_0180_menu_title">Un menu sur ton jeu</string>
+    <string name="whatsnew_0180_menu_body">Choisis son bouton dans Paramètres › En jeu › Panneau du moniteur. Les clips demandent l’accès à l’appareil.</string>
+    <string name="whatsnew_0180_menu_short">Menu du jeu</string>
+    <string name="whatsnew_0180_music_title">Ta propre musique</string>
+    <string name="whatsnew_0180_music_body">Écoute tes morceaux dans Tandem, et même pendant une partie.</string>
+    <string name="whatsnew_0180_music_body_game">Écoute tes morceaux en jeu aussi. Avec l’accès à l’appareil, baisse le son du jeu.</string>
+    <string name="whatsnew_0180_music_short">Ta musique</string>
+    <string name="whatsnew_0180_lower_title">Page du jeu et Moniteur, tout neufs</string>
+    <string name="whatsnew_0180_lower_body">Avec deux écrans : change leurs pièces, ou reviens à l’original.</string>
+    <string name="whatsnew_0180_lower_short">Page du jeu</string>
+    <string name="whatsnew_0180_apps_title">Toutes les applis sur leur page</string>
+    <string name="whatsnew_0180_apps_body">Les applis épinglées et récentes d’abord, le reste par groupes.</string>
+    <string name="whatsnew_0180_apps_short">Toutes les applis</string>
+    <string name="whatsnew_0180_tools_title">Succès et Journal redessinés</string>
+    <string name="whatsnew_0180_tools_body">Vois les badges d’un jeu ensemble, et ta semaine, ton mois ou ton année.</string>
+    <string name="whatsnew_0180_tools_short">Nouvelles pages</string>
+    <string name="whatsnew_0180_progress_title">Où tu en es</string>
+    <string name="whatsnew_0180_progress_body">Appuie sur Y sur un jeu pour Temps de jeu, ou cherche les jeux par durée.</string>
+    <string name="whatsnew_0180_progress_short">Progression</string>
 </resources>

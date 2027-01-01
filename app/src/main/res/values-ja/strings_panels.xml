@@ -8,7 +8,6 @@
     <string name="panels_start_switch_games">ゲーム切り替え</string>
     <string name="panels_start_all_apps">すべてのアプリ</string>
     <string name="panels_start_search">検索</string>
-    <string name="panels_start_stats">記録とトロフィー</string>
     <string name="panels_start_new">新規作成</string>
     <string name="panels_start_sort">並べ替え</string>
     <string name="panels_start_edit_grid">グリッドを編集</string>
@@ -24,9 +23,6 @@
     <string name="panels_layout_hint_layout">レイアウト</string>
     <string name="panels_layout_hint_size_plain">サイズ</string>
     <string name="panels_start_update">Tandem %1$sが出ました</string>
-    <plurals name="panels_start_trophies">
-        <item quantity="other">トロフィー%1$d個</item>
-    </plurals>
     <plurals name="panels_start_playing">
         <item quantity="other">%1$d本プレイ中</item>
     </plurals>

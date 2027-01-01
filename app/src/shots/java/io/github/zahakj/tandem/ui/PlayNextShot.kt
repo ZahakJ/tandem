@@ -618,7 +618,7 @@ class PlayNextShot {
         ui { ToolChange.drop(); PlayNextUi.close(); ToolsStore.update { ToolsState() } }; settle()
         ui { SystemPrefs.update { it.copy(singleScreen = false) } }; settle()
     }
-    /** What is chosen and the Y menu, the same in Play next, the Journal, Trophies and Stats: one shot of each per tool. */
+    /** What is chosen and the Y menu, the same in Play next, the Journal, Achievements and Stats: one shot of each per tool. */
     private fun same(name: String, tag: String, theme: String?, where: Place = both) {
         open(tag, where, theme)
         ui { PlayNextUi.show() }; settle(2500)

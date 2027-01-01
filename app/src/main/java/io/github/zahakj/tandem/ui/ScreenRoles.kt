@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -105,7 +105,19 @@ object ScreenRoles {
 
     /** The library is on the bottom screen right now. */
     val libraryOnBottom: Boolean
-        get() = bottomShowing && Store.settings.look.swapScreens && !SystemPrefs.data.singleScreen
+        get() = bottomShowing && swapped && !SystemPrefs.data.singleScreen
+
+    /** [swapFailed] put the screens back: until Tandem starts again, or the player swaps them. */
+    private var putBack by mutableStateOf(false)
+
+    /** The library belongs on the bottom screen: the player's choice, unless it had to be put back. */
+    val swapped: Boolean get() = Store.settings.look.swapScreens && !putBack
+
+    /** The player's own choice, from a setting or X: what was put back no longer counts. */
+    fun choose(swap: Boolean) {
+        putBack = false
+        if (Store.settings.look.swapScreens != swap) Store.updateSettings { it.copy(look = it.look.copy(swapScreens = swap)) }
+    }
 
     /** Whether X swaps the screens here (rather than opening search). Never while an app has the top screen (LibraryGuest), nor with one screen. */
     fun xSwaps(): Boolean = if (io.github.zahakj.tandem.LibraryGuest.up || oneScreen) false else when (Store.settings.look.xButton) {
@@ -134,17 +146,17 @@ object ScreenRoles {
                 // The choreography (SwapFx.kt) takes both screens' pictures first, then swaps inside it.
                 SwapFx.swap {
                     swappedAt = SystemClock.uptimeMillis()
-                    Store.updateSettings { it.copy(look = it.look.copy(swapScreens = !it.look.swapScreens)) }
+                    choose(!swapped)
                 }
             }
         }
     }
 
-    /** The bottom screen couldn't take the controls: put everything back and say so. */
+    /** The bottom screen couldn't take the controls: put everything back and say so. For now only: the choice itself stays, the next start may well do. */
     fun swapFailed() {
-        if (!Store.settings.look.swapScreens) return
+        if (!swapped) return
         swappedAt = SystemClock.uptimeMillis()
-        Store.updateSettings { it.copy(look = it.look.copy(swapScreens = false)) }
+        putBack = true
         Toasts.show(Tx.s(R.string.screens_swap_failed))
     }
 

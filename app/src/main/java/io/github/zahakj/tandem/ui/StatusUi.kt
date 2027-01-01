@@ -92,7 +92,6 @@ object StatusUi {
         }
         // Undo puts back exactly what was there, the first-finished date included.
         Undo.offer(said) { Store.update(g.key) { it.copy(status = before.status, statusAt = before.statusAt, finishedAt = before.finishedAt) } }
-        Trophies.check()
     }
 
     /** The Status row of a Y menu: the current status as its value; [open] shows the page. */
@@ -165,5 +164,3 @@ fun trophyChip(g: Game): String? {
     return "🏆 ${p.earned}/${p.total}"
 }
 
-/** "12 h of ~40 h played": [playProgress] as a plain fact for the end of a game's line of facts; null under a minute. */
-fun playedFact(m: io.github.zahakj.tandem.data.GameMeta): String? = playProgress(m)?.let { Tx.s(R.string.screens_played_fact, it) }

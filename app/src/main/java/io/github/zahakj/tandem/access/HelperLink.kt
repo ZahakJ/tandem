@@ -50,6 +50,14 @@ internal class HelperLink(val binder: IBinder, private val again: ((HelperLink) 
         }
     }
 
+    /** [game], in front, at [level] from 0 to 1; 1 gives it back. Whether that is so now (GameLevel.kt). */
+    fun level(game: String, level: Float): Boolean = orAgain { l ->
+        ask(l.binder, Wire.HELPER, Wire.LEVEL, { writeStrongBinder(me); writeString(game); writeFloat(level) }) { readInt() == Wire.OK }
+    }
+
+    /** The level [game] has now. */
+    fun levelOf(game: String): Float = ask(binder, Wire.HELPER, Wire.LEVEL_OF, { writeString(game) }) { readFloat() }
+
     /** Android's service [name], whose [Rules.calls] are made by the helper: for its hidden interface's asInterface. */
     fun service(name: String): IBinder? {
         if (name !in Rules.calls) return null

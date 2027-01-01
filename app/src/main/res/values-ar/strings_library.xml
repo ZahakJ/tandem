@@ -43,6 +43,18 @@
         <item quantity="other">%1$d منصّة</item>
     </plurals>
     <string name="library_settings_systems_help">فعّل المنصّات أو عطّلها واختر محاكياتها.</string>
+    <!-- What Tandem takes from ES-DE and Cocoon, two other launchers (data/Taking.kt). -->
+    <string name="library_take_esde_pictures">صور من ES-DE</string>
+    <string name="library_take_esde_pictures_help">اعرض صور ES-DE وكتيباته.</string>
+    <string name="library_take_esde_videos">فيديوهات من ES-DE</string>
+    <string name="library_take_esde_videos_help">شغّل فيديوهات الألعاب من ES-DE.</string>
+    <string name="library_take_esde_details">تفاصيل من ES-DE</string>
+    <string name="library_take_esde_details_help">استخدم الأسماء والأوصاف من ES-DE.</string>
+    <string name="library_take_cocoon_art">صور وفيديوهات من Cocoon</string>
+    <string name="library_take_cocoon_art_help">اعرض ما في مجلد ROMs من صور وفيديوهات لم يحفظها Tandem.</string>
+    <string name="library_take_cocoon_details">تفاصيل من Cocoon</string>
+    <string name="library_take_cocoon_details_help">استخدم الأسماء والأوصاف من نسخة Cocoon الاحتياطية.</string>
+    <string name="library_take_import_off">شغّل التفاصيل من ES-DE أو Cocoon أولًا</string>
     <string name="library_settings_esde">محاكيات من ES-DE</string>
     <string name="library_settings_esde_help">اعرض أيضًا المحاكيات المثبّتة المذكورة في قوائم ES-DE.</string>
     <string name="library_settings_esde_again">أعِد قراءة ES-DE</string>
@@ -78,7 +90,6 @@
     </plurals>
     <string name="library_settings_apps">تطبيقات Android</string>
     <string name="library_settings_apps_value">الألعاب والتطبيقات</string>
-    <string name="library_settings_apps_help">اختر التطبيقات التي تُعدّ ألعابًا.</string>
     <string name="library_settings_single">شاشة واحدة</string>
     <string name="library_settings_single_one">مفعّل · شاشة واحدة</string>
     <string name="library_settings_single_help">استخدم الشاشة العلوية فقط.</string>
@@ -98,6 +109,9 @@
     <string name="library_settings_move_apps">التطبيقات</string>
     <string name="library_settings_move_games">مع الألعاب</string>
     <string name="library_settings_move_help">اضغط رجوع مطوّلًا لنقل التطبيق إلى الشاشة الأخرى.</string>
+    <string name="library_settings_clip_length">طول المقطع</string>
+    <string name="library_settings_clip_length_help">اختر مدة تسجيل المقطع. ويمكنك إيقافه قبل ذلك.</string>
+    <string name="library_settings_clip_seconds">%1$d ثانية</string>
     <string name="library_settings_voice">صوتك في المقاطع</string>
     <string name="library_settings_voice_help">سجّل صوتك في مقاطع اللعب، وليس في أي وقت آخر.</string>
     <string name="library_settings_launch">حركة التشغيل</string>
@@ -291,7 +305,7 @@
     <string name="library_manual_pictures">مجلد صور</string>
 
     <string name="library_extras_companion_badge">▣ تطبيق مرافق</string>
-    <string name="library_extras_native_badge">⚡ مُحسَّنة</string>
+    <string name="library_extras_native_badge">مُحسَّنة</string>
     <string name="library_extras_title">إضافات</string>
     <string name="library_extras_none">لا شيء</string>
     <string name="library_extras_app_closes">%1$s · يُغلق بعد اللعبة</string>
@@ -426,53 +440,12 @@
     <string name="library_delete_hold">احذفها</string>
     <string name="library_app_just_now">للتو</string>
     <string name="library_app_all_apps">كل التطبيقات</string>
-    <string name="library_app_kind_tandem">تطبيق من Tandem</string>
-    <string name="library_app_kind_drawer">درج التطبيقات</string>
     <string name="library_app_kind_emulator">محاكي</string>
-    <string name="library_app_kind_game">لعبة Android</string>
-    <string name="library_app_kind_system">تطبيق نظام</string>
-    <string name="library_app_kind_app">تطبيق Android</string>
-    <string name="library_app_drawer_blurb">كل تطبيق على هذا الجهاز. ثبّت المفضّلة لديك في الشريط بالزر Y.</string>
-    <string name="library_app_version">الإصدار %1$s</string>
-    <string name="library_app_updated">حُدّث %1$s</string>
-    <string name="library_app_running">● يعمل</string>
-    <string name="library_app_in_android_games">في ألعاب Android</string>
     <string name="library_android_games">ألعاب Android</string>
-    <string name="library_app_more">+%1$d أخرى</string>
-    <string name="library_app_apps">التطبيقات</string>
-    <string name="library_app_in_dock">في الشريط</string>
-    <string name="library_app_played">لُعبت</string>
-    <plurals name="library_app_times">
-        <item quantity="zero">ولا مرة</item>
-        <item quantity="one">مرة واحدة</item>
-        <item quantity="two">مرتان</item>
-        <item quantity="few">%1$d مرات</item>
-        <item quantity="many">%1$d مرة</item>
-        <item quantity="other">%1$d مرة</item>
-    </plurals>
-    <string name="library_app_not_yet">ليس بعد</string>
-    <string name="library_app_last_played">آخر مرة</string>
-    <string name="library_app_games_played">ألعاب لُعبت</string>
-    <string name="library_app_none_yet">لا شيء بعد</string>
-    <string name="library_app_time_played">وقت اللعب</string>
-    <string name="library_app_last_used">آخر استخدام</string>
-    <string name="library_app_installed">تاريخ التثبيت</string>
     <string name="library_app_hint_open">فتح</string>
-    <string name="library_app_hint_pin">ثبّت في الشريط</string>
     <string name="library_app_hint_options">خيارات</string>
     <string name="library_app_hint_swap">تبديل</string>
-    <string name="library_app_recently_in">لُعب مؤخرًا في %1$s</string>
 
-    <string name="library_apps_search">ابحث في التطبيقات</string>
-    <string name="library_apps_finding">أبحث عن تطبيقاتك…</string>
-    <string name="library_apps_all">كل التطبيقات</string>
-    <string name="library_apps_games">الألعاب</string>
-    <string name="library_apps_no_match">لا تطبيقات تطابق «%1$s»</string>
-    <string name="library_apps_no_games">لم تعلّم أي لعبة بعد. انتقل إلى «كل التطبيقات» واضغط Y على لعبة لإضافتها</string>
-    <string name="library_apps_none">لا توجد تطبيقات</string>
-    <string name="library_apps_game">لعبة Android</string>
-    <string name="library_apps_app">تطبيق Android</string>
-    <string name="library_apps_badge_game">لعبة</string>
     <string name="library_cocoon_folder">مجلد</string>
     <string name="library_cocoon_no_backup">لم أجد نسخة احتياطية من Cocoon في ROMs/backups. أنشئ واحدة من إعدادات Cocoon أولًا</string>
     <string name="library_cocoon_backup_reason">استيراد Cocoon</string>
@@ -783,4 +756,6 @@
         <item quantity="many">%1$d أخرى أعلاه</item>
         <item quantity="other">%1$d أخرى أعلاه</item>
     </plurals>
+    <string name="library_save_no_room">لا توجد مساحة كافية لحفظ تغييراتك.</string>
+    <string name="library_save_not_written">لا يمكن حفظ تغييراتك الآن.</string>
 </resources>

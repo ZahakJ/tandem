@@ -45,7 +45,7 @@ object RaUnlocks {
                 said += new.map { it.id }
                 raVersion++
                 Sounds.goodNews()
-                val text = if (new.size == 1) Tx.s(R.string.trophies_new, new[0].title) else Tx.p(R.plurals.trophies_new_many, new.size, new.size, game.title)
+                val text = if (new.size == 1) Tx.s(R.string.achievements_new, new[0].title) else Tx.p(R.plurals.achievements_new_many, new.size, new.size, game.title)
                 Toasts.show(text, SHOW_MS, icon = new.last().badgeUrl.ifBlank { null })
                 return@launch
             }

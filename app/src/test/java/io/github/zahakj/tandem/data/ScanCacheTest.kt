@@ -25,6 +25,17 @@ class ScanCacheTest {
         root.deleteRecursively()
     }
 
+    /** After a start: what the file said of a missing folder is what the scan after it says too, or its system would be made anew. */
+    @Test fun aMissingFolderFromTheFileStaysTheSame() {
+        val dir = File(Files.createTempDirectory("scan").toFile(), "downloaded_media/snes/covers")
+        @Suppress("UNCHECKED_CAST")
+        val listings = ScanCache::class.java.getDeclaredField("listings").apply { isAccessible = true }.get(ScanCache) as MutableMap<String, ScanCache.Listing>
+        listings[dir.path] = ScanCache.Listing(0, emptyList(), emptyList())
+        val before = ScanCache.generation
+        org.junit.Assert.assertSame(ScanCache.list(dir, trust = true), ScanCache.list(dir, trust = false))
+        assertEquals(before, ScanCache.generation)
+    }
+
     @Test fun aFolderThatGoesAwayCountsAsAChange() {
         val root = Files.createTempDirectory("scan").toFile()
         val dir = File(root, "snes").apply { mkdirs() }

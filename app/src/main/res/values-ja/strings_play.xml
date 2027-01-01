@@ -132,6 +132,7 @@
     <string name="play_capture_clip_starting">準備中…</string>
     <string name="play_capture_clip_recording">クリップを録画中</string>
     <string name="play_capture_clip_starting_line">%1$d秒・もう一度「クリップ」で停止</string>
+    <string name="play_capture_clip_starting_line_menu">ボタンで停止</string>
     <string name="play_capture_saved_short">保存済み</string>
     <string name="play_player_kicker">● 新しいエミュレーター</string>
     <string name="play_player_title">%2$sで%1$sを起動しますか？</string>

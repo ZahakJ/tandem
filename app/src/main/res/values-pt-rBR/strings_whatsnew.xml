@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brazilian Portuguese. What's new: the deck of slides after an update, and the preview in the update popup. Plaza, Lagoon and Terrace are names and stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<!-- Brazilian Portuguese. What's new: the deck of slides after an update, and the preview in the update popup. Plaza and Terrace are names and stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="whatsnew_eyebrow">Novidades</string>
     <string name="whatsnew_deck_title">Tandem %1$s</string>
@@ -82,8 +82,8 @@
     <string name="whatsnew_0110_me_title">Crie você mesmo</string>
     <string name="whatsnew_0110_me_body">O Eu é onde você cria o seu personagem: rosto, olhos, penteados, chapéus, roupas e mais, tudo redesenhado de um jeito mais simpático. Sem ideias? O X escolhe algo ao acaso, o Y desfaz.</string>
     <string name="whatsnew_0110_me_short">Eu</string>
-    <string name="whatsnew_0110_grooves_title">Três novas faixas</string>
-    <string name="whatsnew_0110_grooves_body">Plaza, Lagoon e Terrace substituem as trilhas antigas: faixas leves de fundo em marimba, kalimba e cordas dedilhadas, feitas dentro do próprio Tandem. Escolha uma em Configurações › Som e música.</string>
+    <string name="whatsnew_0110_grooves_title">Novas faixas</string>
+    <string name="whatsnew_0110_grooves_body">Plaza e Terrace substituem as trilhas antigas: faixas leves de fundo em marimba e cordas dedilhadas, feitas dentro do próprio Tandem. Escolha uma em Configurações › Som e música.</string>
     <string name="whatsnew_0110_grooves_short">Faixas</string>
     <string name="whatsnew_0110_glyphs_title">Cada configuração, um ícone</string>
     <string name="whatsnew_0110_glyphs_body">O início das Configurações tem blocos mais espaçosos, três por linha, e cada configuração tem um ícone próprio, para você achar tudo num relance.</string>
@@ -205,8 +205,8 @@
     <string name="whatsnew_0160_keep_body">Arquive um jogo para liberar espaço; o bloco dele fica. Seus jogos salvos podem ir para uma pasta no seu PC.</string>
     <string name="whatsnew_0160_keep_short">Arquivo e saves</string>
     <string name="whatsnew_0160_places_title">Quatro lugares renovados</string>
-    <string name="whatsnew_0160_places_body">Troféus, Diário, Estatísticas e Próximo jogo foram renovados. Suas semanas, desenhadas como colinas.</string>
-    <string name="whatsnew_0160_places_short">Troféus e mais</string>
+    <string name="whatsnew_0160_places_body">Conquistas, Diário, Estatísticas e Próximo jogo foram renovados. Suas semanas, desenhadas como colinas.</string>
+    <string name="whatsnew_0160_places_short">Conquistas e mais</string>
     <string name="whatsnew_0160_quiet_title">Silêncio enquanto dorme</string>
     <string name="whatsnew_0160_quiet_body">A música, os relógios e os vídeos param quando o portátil dorme. Músicas novas: Cloud, Lamp e Shore.</string>
     <string name="whatsnew_0160_quiet_short">Repouso e músicas</string>
@@ -222,15 +222,36 @@
     <string name="whatsnew_0170_emu_body">A maioria agora é baixada no próprio Tandem, cada um do seu criador.</string>
     <string name="whatsnew_0170_emu_short">Emuladores</string>
     <string name="whatsnew_0170_tools_title">Quatro ferramentas do seu jeito</string>
-    <string name="whatsnew_0170_tools_body">Troféus, Diário, Estatísticas e Próximo jogo têm novos layouts: aperte Y e depois Mudar layout.</string>
+    <string name="whatsnew_0170_tools_body">Diário, Estatísticas e Próximo jogo têm novos layouts: aperte Y e depois Mudar layout.</string>
     <string name="whatsnew_0170_tools_short">Layouts</string>
     <string name="whatsnew_0170_savers_title">Cinco protetores de tela</string>
     <string name="whatsnew_0170_savers_body">Escolha um em Configurações › Jogando ou deixe desativado.</string>
     <string name="whatsnew_0170_savers_short">Protetores de tela</string>
     <string name="whatsnew_0170_share_title">Compartilhe seu setup</string>
-    <string name="whatsnew_0170_share_body">Duas telas? Envie suas páginas de baixo em um arquivo e veja o que tem dentro antes de usar.</string>
+    <string name="whatsnew_0170_share_body">Com duas telas, envie suas páginas de baixo em um arquivo.</string>
     <string name="whatsnew_0170_share_short">Compartilhar</string>
     <string name="whatsnew_0170_artplace_title">Sua arte onde você quiser</string>
     <string name="whatsnew_0170_artplace_body">Guarde a arte baixada no cartão SD, com seus jogos ou em qualquer pasta.</string>
     <string name="whatsnew_0170_artplace_short">Lugar da arte</string>
+
+    <string name="whatsnew_0180_tagline">Mais ao jogar</string>
+    <string name="whatsnew_0180_menu_title">Um menu sobre o jogo</string>
+    <string name="whatsnew_0180_menu_body">Escolha o botão em Configurações › Jogando › Painel do Monitor. Clipes requerem acesso ao dispositivo.</string>
+    <string name="whatsnew_0180_menu_short">Menu do jogo</string>
+    <string name="whatsnew_0180_music_title">Sua própria música</string>
+    <string name="whatsnew_0180_music_body">Toque suas músicas no Tandem e continue ouvindo durante o jogo.</string>
+    <string name="whatsnew_0180_music_body_game">Toque suas músicas no jogo também. Com acesso ao dispositivo, abaixe o som do jogo.</string>
+    <string name="whatsnew_0180_music_short">Sua música</string>
+    <string name="whatsnew_0180_lower_title">Página do jogo e Monitor novos</string>
+    <string name="whatsnew_0180_lower_body">Com duas telas: mude as peças ou volte ao original.</string>
+    <string name="whatsnew_0180_lower_short">Página do jogo</string>
+    <string name="whatsnew_0180_apps_title">Todos os apps em uma página própria</string>
+    <string name="whatsnew_0180_apps_body">Primeiro os fixados e recentes; o resto, em grupos.</string>
+    <string name="whatsnew_0180_apps_short">Todos os apps</string>
+    <string name="whatsnew_0180_tools_title">Conquistas e Diário redesenhados</string>
+    <string name="whatsnew_0180_tools_body">Veja juntas as insígnias de um jogo, e sua semana, mês ou ano.</string>
+    <string name="whatsnew_0180_tools_short">Páginas novas</string>
+    <string name="whatsnew_0180_progress_title">Até onde você chegou</string>
+    <string name="whatsnew_0180_progress_body">Aperte Y em um jogo para ver Tempo de jogo, ou busque jogos por duração.</string>
+    <string name="whatsnew_0180_progress_short">Progresso</string>
 </resources>

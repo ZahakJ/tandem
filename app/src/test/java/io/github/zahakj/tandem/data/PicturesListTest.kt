@@ -22,7 +22,9 @@ class PicturesListTest {
     @Test fun everyPictureHasItsWordsInEveryLanguage() {
         for (p in list) for (k in listOf("alt", "title")) {
             val words = p[k]?.jsonObject ?: continue
-            assertEquals("${p.text("file")} $k", tags.toSet(), words.keys)
+            // A picture of one language only (ar/…) has its words in that one: the other pages show their own.
+            val own = p.text("file").substringBefore('/').takeIf { it != "en" && it in tags }
+            assertEquals("${p.text("file")} $k", own?.let(::setOf) ?: tags.toSet(), words.keys)
             for ((tag, w) in words) assertTrue("${p.text("file")} $k $tag", w.jsonPrimitive.content.let { it.isNotBlank() && ']' !in it && '\n' !in it && (k == "alt" || '"' !in it) })
         }
         assertTrue(list.all { it.containsKey("alt") })

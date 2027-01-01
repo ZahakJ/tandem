@@ -10,15 +10,9 @@
         <item quantity="other">%1$d dias seguidos</item>
     </plurals>
     <string name="bar_trophies_count">%1$d de %2$d</string>
-    <plurals name="bar_journal_today">
-        <item quantity="one">%1$d sessão hoje</item>
-        <item quantity="other">%1$d sessões hoje</item>
-    </plurals>
     <string name="bar_settings_update">Atualização pronta</string>
     <string name="bar_stats_week_total">Nesta semana</string>
-    <string name="bar_trophies_none">Nenhum troféu ainda. Jogue um pouquinho: o primeiro chega rapidinho.</string>
     <string name="bar_trophies_latest">Mais recentes</string>
-    <string name="bar_trophies_next">Quase lá</string>
     <string name="bar_journal_none">Nenhuma sessão ainda. Jogue algo e ela aparece aqui.</string>
     <string name="bar_journal_none_today">Nada jogado hoje ainda. Este foi o seu último dia.</string>
     <string name="bar_gallery_none">Nenhuma captura ainda. Tire uma no jogo e ela aparece aqui.</string>

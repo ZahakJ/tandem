@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">مكتب الدليل</string>
     <string name="bottom_ingame_setup_night">منضدة الليل</string>
     <string name="bottom_ingame_setup_frame">إطار الصورة</string>
-    <string name="bottom_ingame_setup_trophies">غرفة الجوائز</string>
+    <string name="bottom_ingame_setup_trophies">غرفة الإنجازات</string>
     <string name="bottom_ingame_setup_cosy">خليط دافئ</string>
+    <string name="bottom_ingame_setup_play">صفحة اللعبة</string>
+    <string name="bottom_ingame_setup_native">صفحة اللعبة والمراقب</string>
+    <string name="bottom_ingame_blurb_native">اللعبة وأزرارها وكيف تعمل</string>
+    <string name="bottom_piece_captures">الالتقاط</string>
+    <string name="bottom_piece_latest">أحدث اللقطات</string>
+    <string name="bottom_ingame_original">العودة إلى الأصل</string>
+    <string name="bottom_ingame_original_done">عاد الأصل: %1$s.</string>
     <string name="bottom_ingame_setup_mine">إعدادي</string>
     <string name="bottom_ingame_by_tandem">من Tandem</string>
     <string name="bottom_ingame_by_you">من صنعك</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d في %2$d</string>
     <string name="bottom_ingame_to_add">أضف قطعة</string>
     <string name="bottom_ingame_blurb_classic">الرفيق الحالي</string>
+    <string name="bottom_ingame_blurb_play">اللعبة وأزرارها ولقطاتك</string>
     <string name="bottom_ingame_use">استخدم</string>
     <string name="bottom_ingame_on">المستخدم: %1$s</string>
     <string name="bottom_ingame_trying">تجرّب %1$s. لم يُحفظ بعد.</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">البطارية</string>
     <string name="bottom_value_playtime">وقت اللعب</string>
     <string name="bottom_value_run">هذه الجلسة</string>
-    <string name="bottom_value_trophies">الجوائز</string>
+    <string name="bottom_value_trophies">الإنجازات</string>
     <string name="bottom_value_game">اللعبة</string>
     <string name="bottom_value_heat">الحرارة</string>
     <string name="bottom_value_fan">المروحة</string>

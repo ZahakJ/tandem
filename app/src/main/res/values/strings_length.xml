@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How long a game takes, as a filter ("What can I finish this weekend?"): its steps, and below each the hours it means. -->
+    <string name="length_name">Length</string>
+    <string name="length_left">Time left</string>
+    <string name="length_evening">An evening</string>
+    <string name="length_weekend">A weekend</string>
+    <string name="length_weeks">A few weeks</string>
+    <string name="length_long">Long</string>
+    <string name="length_unknown">Unknown</string>
+    <string name="length_unknown_detail">No time yet</string>
+    <string name="length_sort">Length</string>
+    <string name="length_sort_progress">Progress</string>
+    <string name="length_none">No game has a time yet</string>
+    <string name="length_from">Times come from %1$s.</string>
+    <string name="length_get">Get the times</string>
+    <string name="length_getting">Getting the times: %1$d of %2$d</string>
+    <string name="length_getting_run">Getting the times…</string>
+    <string name="length_wait">This can take a while for a large library.</string>
+    <string name="length_by">Times by %1$s</string>
+    <string name="length_help">How long a game usually takes to finish.</string>
+    <string name="length_left_help">How much is left of a game you have begun.</string>
+    <plurals name="length_up_to">
+        <item quantity="one">Up to %1$d hour</item>
+        <item quantity="other">Up to %1$d hours</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="one">Over %1$d hour</item>
+        <item quantity="other">Over %1$d hours</item>
+    </plurals>
+</resources>

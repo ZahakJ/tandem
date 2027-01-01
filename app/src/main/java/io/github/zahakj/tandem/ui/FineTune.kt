@@ -169,7 +169,18 @@ fun fineTuneSettings(): SettingSection {
     ) { id -> updateLook { it.copy(heroFolderLogoScale = id.toFloat()) } }
         .copy(keywords = "folder system logo size other screen hero big small")
 
-    return SettingSection(Tx.s(R.string.tune_title), listOf(thickness, zoom, corners, dockShape, dockCount, folderLogo), en = "Fine-tune")
+    val wrap = toggle(
+        Tx.s(R.string.tune_wrap), Glyph.Gift, Palette.Peach, Tx.s(R.string.tune_wrap_help), look.wrapNew,
+        look = { on -> WrapScene(on) }, en = "Wrap new games",
+    ) { on -> updateLook { it.copy(wrapNew = on) } }
+        .copy(keywords = "new game gift present wrapped unwrap surprise ribbon added")
+    val captures = toggle(
+        Tx.s(R.string.tune_captures), Glyph.Image, Palette.Sky, Tx.s(R.string.tune_captures_help), look.capturePile,
+        look = { on -> CapturePileScene(on) }, en = "Your screenshots",
+    ) { on -> updateLook { it.copy(capturePile = on) } }
+        .copy(keywords = "screenshots captures pictures pile photos prints game details card gallery")
+
+    return SettingSection(Tx.s(R.string.tune_title), listOf(thickness, zoom, corners, dockShape, dockCount, folderLogo, wrap, captures), en = "Fine-tune")
 }
 
 // --- On the row: each option as a small picture --------------------------------------------------------------

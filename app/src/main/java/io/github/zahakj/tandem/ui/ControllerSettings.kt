@@ -59,6 +59,9 @@ fun controllerSettings(): List<SettingSection> {
     // The name for a controller without one is looked up outside remember, so it follows the language.
     val unnamed = Tx.s(R.string.controls_pad_unnamed)
     val pads = remember(version, resumes) { Gamepads.connected().map { it.descriptor to it.name.orEmpty() } }.map { (d, n) -> d to n.ifBlank { unnamed } }
+    // And the handheld's own, when its buttons were swapped back when it counted as one of these.
+    val own = remember(version, resumes) { Gamepads.swappedOwn().map { it.descriptor to it.name.orEmpty() } }
+    val listed = pads + own
     val cs = ControllerStore.settings
 
     val home = SettingSection(
@@ -80,16 +83,18 @@ fun controllerSettings(): List<SettingSection> {
     )
 
     // Two identical pads get numbered, so each row has its own name.
-    val names = padChoices(pads)
-    val padRows = pads.mapIndexed { i, (descriptor, name) ->
+    val names = padChoices(listed)
+    val padRows = listed.mapIndexed { i, (descriptor, name) ->
         val label = names[i].second
-        val on = descriptor in cs.nintendo
+        val mine = own.any { it.first == descriptor }
+        val on = if (mine) cs.swapsOwn(descriptor, name) else descriptor in cs.nintendo
         toggle(
             label, Glyph.Gamepad, Palette.Lavender, Tx.s(R.string.controls_pad_nintendo_help), on,
             preview = { ToggleShowcase(on, Palette.Lavender) { v -> SwapButtonsScene(v, "A", "B", Tx.s(R.string.look_controls_does_open), Tx.s(R.string.common_back)) } },
         ) { set ->
             ControllerStore.update { s ->
-                if (set) s.copy(nintendo = s.nintendo + descriptor, names = s.names + (descriptor to name))
+                if (mine) s.swapOwn(descriptor, name, set)
+                else if (set) s.copy(nintendo = s.nintendo + descriptor, names = s.names + (descriptor to name))
                 else s.copy(nintendo = s.nintendo - descriptor, names = s.names - descriptor)
             }
         }.copy(keywords = "nintendo labels swap a b x y layout switch pro bluetooth gamepad $name")

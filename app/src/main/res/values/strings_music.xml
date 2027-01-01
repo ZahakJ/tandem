@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music app: the player's own songs and Tandem's soundtracks (ui/MusicScreen.kt). Few words, as on a music player. Keys start with music_. See docs/TRANSLATING.md. -->
+<resources>
+    <!-- The app's name, on its icon, in the bar and on Android's media controls. -->
+    <string name="music_title">Music</string>
+    <string name="music_blurb">Your songs, and Tandem’s own</string>
+    <!-- On the wall of covers. -->
+    <string name="music_all">All songs</string>
+    <string name="music_loved">Favorites</string>
+    <string name="music_tandems">From Tandem</string>
+    <plurals name="music_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="music_none">No songs yet. Choose a folder with Y.</string>
+    <string name="music_looking">Looking for songs</string>
+    <!-- Buttons. -->
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Next song</string>
+    <string name="music_previous">Song before</string>
+    <string name="music_more">Options</string>
+    <!-- The menu on Y. -->
+    <string name="music_love">Add to Favorites</string>
+    <string name="music_unlove">Remove from Favorites</string>
+    <string name="music_shuffle">Shuffle</string>
+    <string name="music_again">Repeat</string>
+    <string name="music_again_all">All</string>
+    <string name="music_again_one">This song</string>
+    <string name="music_timer">Sleep timer</string>
+    <string name="music_timer_song">After this song</string>
+    <plurals name="music_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <!-- The music goes on when a game starts, and with the screen off. -->
+    <string name="music_in_games">Play on in games</string>
+    <string name="music_screen_off">Play on with the screen off</string>
+    <string name="music_folders">Music folders</string>
+    <string name="music_folder_add">Add a folder</string>
+    <string name="music_folder_out">Remove from the list</string>
+    <string name="music_folder_not">Choose a folder on this device</string>
+    <!-- This album starts by itself with a game the player picks. -->
+    <string name="music_with_game">Start with a game</string>
+    <!-- X: the song the player listened to last goes on where they were. -->
+    <string name="music_carry_on">Continue</string>
+    <!-- While playing (ui/MusicPiece.kt): nothing is on, goes on with the last album; the albums to choose from; the songs that follow. -->
+    <string name="music_start">Play music</string>
+    <string name="music_albums">Albums</string>
+    <string name="music_coming">Up next</string>
+    <!-- Beside a running game: the game's own level, only the player's music is heard, and a game whose sound can't be set. -->
+    <string name="music_game">Game</string>
+    <string name="music_only">Only my music</string>
+    <string name="music_game_not">This game’s sound can’t be changed</string>
+    <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
+    <string name="music_open">Open Music</string>
+    <string name="music_stop">Stop music</string>
+    <string name="music_sign">Cover on the home</string>
+</resources>

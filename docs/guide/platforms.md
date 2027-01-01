@@ -101,7 +101,7 @@ If you keep your own lists in ES-DE, or use a set someone else keeps up to date,
 - **New systems** in the lists show under **More systems**, with their folder and file types.
 - **Left out:** a command Tandem can't follow gives no emulator. The system's page says which one and why.
 - **An emulator you chose that is gone** from the lists: the default plays instead, and Tandem says so. It is yours again when it is back.
-- **Settings › Library & art › ES-DE › Emulators from ES-DE** turns this off, and **Read ES-DE again** looks right away.
+- **Settings › Library & art › ES-DE & Cocoon › Emulators from ES-DE** turns this off, and **Read ES-DE again** looks right away.
 
 The first time an emulator from the lists starts a game, Tandem asks once if you want that.
 

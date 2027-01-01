@@ -34,6 +34,8 @@ Tandem shows the pictures, clips and manuals ES-DE scraped straight from ES-DE's
 - **New scrapes** show after the next scan, without an import.
 - **Your own come first:** art you picked in Tandem, then art in your game folders and `ROMs/downloaded_media`, then ES-DE's.
 
+Don’t want some of it? **Settings › Library & art › ES-DE & Cocoon** has a switch for each app’s pictures, videos and details. Off is no longer read or shown; nothing is deleted, art you chose stays, and on again brings all of it back. Favorites and play time are yours and stay either way. To stop every game video, set **Settings › Screens › Art & video › Video snaps** to **Off**.
+
 ## What comes across
 
 Each `<game>` entry is matched to a game in your library by **file name**, so the files need to be the same ones the other frontend saw. Titles, descriptions, genres, favorites, play history and artwork all come across.

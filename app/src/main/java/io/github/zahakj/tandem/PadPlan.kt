@@ -78,7 +78,7 @@ object PadPlan {
         Event.Decline -> Step(s.copy(offer = null, declined = s.declined + listOfNotNull(s.offer)))
         is Event.Gone -> if (s.linked != e.descriptor) Step(s) else Step(s.copy(linked = null), Notice.BuiltIn)
         is Event.Failed -> {
-            if (s.linked != e.descriptor) Step(s.copy(failed = s.failed + e.descriptor))
+            if (s.linked != e.descriptor) Step(s.copy(offer = s.offer?.takeIf { it != e.descriptor }, failed = s.failed + e.descriptor))
             else Step(s.copy(linked = null, failed = s.failed + e.descriptor), Notice.Failed(s.pad(e.descriptor)?.name))
         }
     }

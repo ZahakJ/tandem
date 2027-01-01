@@ -85,7 +85,6 @@
     <string name="menus_game_hide">隐藏这款游戏</string>
     <string name="menus_game_folder_hidden">文件夹已隐藏</string>
     <string name="menus_game_folder_hidden_help">它所在的文件夹被隐藏了，所以无论这里怎么设，它都会跟着隐藏。</string>
-    <string name="menus_game_sessions">游玩记录…</string>
     <string name="menus_game_reset">重置游玩记录</string>
     <string name="menus_game_reset_help">目前的游玩时长。重置会把它连同游玩次数和每次记录一起清掉。</string>
     <string name="menus_game_reset_title">要重置游玩记录吗？</string>
@@ -249,6 +248,6 @@
         <item quantity="other">%1$d★ 及以上</item>
     </plurals>
     <string name="menus_search_filter_none">没有游戏符合这些筛选</string>
-    <string name="menus_search_filter_tip">也可以按上键筛选：平台、类型、年份…</string>
+    <string name="menus_search_filter_tip">也可以按上键筛选：平台、类型、年份</string>
     <string name="menus_search_filter_move">下一个筛选</string>
 </resources>

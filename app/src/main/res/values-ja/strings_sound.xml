@@ -25,6 +25,8 @@
     <string name="sound_music_folder_add">tandem/musicに追加</string>
     <string name="sound_shuffle">マイミュージックをシャッフル</string>
     <string name="sound_shuffle_help">曲をランダムな順番で再生します。</string>
+    <string name="sound_places">場所ごとのBGM</string>
+    <string name="sound_places_help">設定やショップなど、場所ごとにちがう曲が流れます。</string>
     <string name="sound_music_volume">BGMの音量</string>
     <string name="sound_music_volume_help">BGMの大きさを調整します。</string>
     <string name="sound_next">次の曲</string>
@@ -62,9 +64,8 @@
     <string name="sound_mood_lamp">夜ふけのエレクトリックピアノ</string>
     <string name="sound_mood_shore">夜の海辺、ガラスのような音</string>
     <string name="sound_mood_plaza">日なたのマリンバ</string>
-    <string name="sound_mood_lagoon">夕暮れのカリンバ</string>
     <string name="sound_mood_terrace">朝の指弾きギター</string>
-    <string name="sound_mood_passby">うれしい知らせに、明るいファンファーレ</string>
+    <string name="sound_mood_passby">うれしい知らせに、やわらかな音をいくつか</string>
     <string name="sound_game_previews">ゲームの試聴サウンド</string>
     <string name="sound_game_previews_help">ゲームの音が流れるまでの時間を選びます。</string>
     <string name="sound_game_previews_needs">音はiiDBから取得します。「%1$s」でオンにしてください。</string>

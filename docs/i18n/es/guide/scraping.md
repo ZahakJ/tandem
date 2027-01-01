@@ -20,6 +20,8 @@ Dos fuentes funcionan sin registrarte en nada, y entre las dos cubren la mayorí
 4. Opcional: **Probar** busca un juego conocido en el dispositivo y muestra ✓ con lo que encontró.
 5. **Listo**, y luego <kbd>B</kbd> para cerrar la lista. De vuelta en Biblioteca y arte, presiona <kbd>A</kbd> sobre **Escrapear biblioteca**, y en la pantalla de escrapeo presiona <kbd>A</kbd> sobre **Empezar a escrapear**.
 
+![La tarjeta de LaunchBox: No necesita cuenta, con sus dos notas a la izquierda; lo que da, lo que envía y que aún no está descargada a la derecha; y los botones para desactivarla, descargarla (105 MB), probarla y terminar.](../../../../site/assets/screenshots/guide/launchbox-card.webp "La tarjeta de LaunchBox")
+
 También puedes saltarte el paso 3: si empiezas un escrapeo y LaunchBox no está descargado, Tandem pregunta **¿Descargar la base de datos de juegos de LaunchBox?** con **Descargar y escrapear** (la descarga y luego escrapea) u **Omitir LaunchBox** (escrapea con las otras fuentes).
 
 <details>
@@ -41,6 +43,9 @@ Aquí va una pasada completa de principio a fin. Tienes 40 juegos de Switch, alg
 3. En la pantalla de escrapeo, **Juegos** dice **Todos los sistemas**: presiona <kbd>◀</kbd> / <kbd>▶</kbd> hasta que diga **Nintendo Switch**. A la derecha aparece algo como “40 juegos por revisar · 12 todavía sin portada”, y debajo las fuentes que se van a consultar (sin claves, `LaunchBox › libretro`).
 4. Deja **Modo** en **Completar lo que falta** y presiona <kbd>A</kbd> sobre **Empezar a escrapear**. Con dos pantallas, Tandem vuelve a la biblioteca y la tarjeta de progreso aparece en la pantalla de abajo (“Escrapeando en segundo plano”); la barra superior muestra **✦ Escrapeando 5/40**. Puedes seguir navegando; el escrapeo se pausa mientras juegas. La tarjeta cuenta los juegos **encontrados**, con **detalles**, **faltantes** y ya **completos**, con **Pausar**, **Cancelar** y **Cerrar** para tocar.
 5. Cuando termina, la tarjeta lo resume (“Arte nuevo para 12 juegos · detalles para 30”) durante medio minuto. **Escrapear biblioteca** vuelve a mostrar la pasada terminada: **¡Todo listo!**, las portadas nuevas y **Sin encontrar**, los juegos que ninguna fuente conocía, para elegirles arte a mano (<kbd>Y</kbd> › **Editar** › **Arte**).
+
+![La tarjeta de escrapeo en la pantalla de abajo durante un escrapeo: Buscando arte…, 9 de 15, la fuente que se está consultando y el tiempo restante, con Pausar y Cancelar.](../../../../site/assets/screenshots/guide/scrape-running.webp "Un escrapeo en marcha")
+![La tarjeta de escrapeo al pie de la pantalla de abajo después de un escrapeo: arte para 12 juegos y detalles para 15, con las cuentas y el botón de cerrar.](../../../../site/assets/screenshots/guide/scrape-done.webp "Un escrapeo terminado en la pantalla de abajo")
 
 ## Más cobertura con claves gratis (opcional)
 
@@ -144,7 +149,7 @@ Puedes escrapear toda la biblioteca, un sistema o una carpeta, o un solo juego:
 
 **En la pantalla de abajo** manda una imagen destacada grande (recortada en su parte con más acción), y después lo que llene la pantalla con nitidez: una captura o pantalla de título de 16:9 le gana a un banner pequeño de 1920 × 620, que se vería como una franja delgada, y entre imágenes del mismo tipo gana la más grande. Si la mejor sigue siendo demasiado pequeña para llenarla sin verse borrosa, se muestra completa sobre una copia desenfocada de sí misma en lugar de estirarse. Para elegir tú, escoge una imagen para cada pantalla en [Editar › Arte](library.md#the-pictures-on-the-screens).
 
-![La pantalla de escrapeo: Juegos en Todos los sistemas, Completar lo que falta o Rehacer todo, luego los tipos de arte como íconos con una imagen real de tus juegos, marcados cuando están activados (Portada, Destacada, Logo), con Pantalla de título desactivada; a la derecha 172 juegos por revisar, 1 juego necesita arte y 34 necesitan detalles, una nota sobre el modo y Empezar a escrapear.](../../../../site/assets/screenshots/guide/scrape-library.webp "Ajustes › Biblioteca y arte › Escrapear biblioteca")
+![La pantalla de escrapeo: Juegos en Todos los sistemas, Completar lo que falta o Rehacer todo, luego los tipos de arte como íconos con una imagen de tus juegos, marcados cuando están activados (Portada, Destacada, Logo), con Pantalla de título desactivada; a la derecha 15 juegos por revisar, una nota sobre el modo y Empezar a escrapear.](../../../../site/assets/screenshots/guide/scrape-library.webp "Ajustes › Biblioteca y arte › Escrapear biblioteca")
 
 Las opciones de la pantalla de escrapeo:
 

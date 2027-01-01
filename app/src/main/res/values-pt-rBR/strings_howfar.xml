@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="one">Cerca de %1$d hora</item>
+        <item quantity="other">Cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="one">Cerca de %1$d minuto</item>
+        <item quantity="other">Cerca de %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="one">Falta cerca de %1$d hora</item>
+        <item quantity="other">Faltam cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="one">Falta cerca de %1$d minuto</item>
+        <item quantity="other">Faltam cerca de %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="one">Falta cerca de %1$d hora no seu ritmo</item>
+        <item quantity="other">Faltam cerca de %1$d horas no seu ritmo</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="one">Falta cerca de %1$d minuto no seu ritmo</item>
+        <item quantity="other">Faltam cerca de %1$d minutos no seu ritmo</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="one">Costuma levar cerca de %1$d hora</item>
+        <item quantity="other">Costuma levar cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="one">Costuma levar cerca de %1$d minuto</item>
+        <item quantity="other">Costuma levar cerca de %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="one">A maioria termina em cerca de %1$d hora</item>
+        <item quantity="other">A maioria termina em cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="one">A maioria termina em cerca de %1$d minuto</item>
+        <item quantity="other">A maioria termina em cerca de %1$d minutos</item>
+    </plurals>
+    <string name="howfar_about">Cerca de %1$d%%</string>
+    <string name="howfar_story">%1$d%% da história</string>
+    <string name="howfar_played">%1$s de jogo</string>
+    <string name="howfar_story_done">História concluída</string>
+    <string name="howfar_finished">Terminado</string>
+    <string name="howfar_finished_on">Terminado em %1$s</string>
+    <string name="howfar_your_mark">Sua marca: %1$s</string>
+    <string name="howfar_row">Progresso</string>
+    <string name="howfar_mark_first">Capítulo 1</string>
+    <string name="howfar_mark_write">Escrever</string>
+    <string name="howfar_mark_place">Colocar no caminho</string>
+    <string name="howfar_mark_none">Sem marca</string>
+    <string name="howfar_mark_about">Até onde você foi em %1$s?</string>
+    <string name="howfar_main">História</string>
+    <string name="howfar_extra">Com extras</string>
+    <string name="howfar_everything">Tudo</string>
+    <string name="howfar_seen">Visto por último, %1$s</string>
+    <string name="howfar_seen_some_time">Visto por último</string>
+</resources>

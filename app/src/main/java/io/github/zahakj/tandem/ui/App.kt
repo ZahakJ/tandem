@@ -56,8 +56,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
@@ -90,6 +91,7 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.data.Importer
 import io.github.zahakj.tandem.data.ScanCache
+import io.github.zahakj.tandem.data.SafeSave
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -116,7 +118,6 @@ sealed interface Route {
     data object Genres : Route { override val key = "genres"; override val depth = 1 }
     data object Settings : Route { override val key = "settings"; override val depth = 1 }
     data object Systems : Route { override val key = "systems"; override val depth = 2 }
-    data object Apps : Route { override val key = "apps"; override val depth = 1 }
     data object Appearance : Route { override val key = "appearance"; override val depth = 2 }
     data object ThemePacks : Route { override val key = "themepacks"; override val depth = 3 }
     /** Settings › Look & feel › Share my look, and Get a look with the community gallery (LookScreens.kt). */
@@ -171,6 +172,7 @@ object Nav {
             slideBy != 0 -> slideBy
             else -> 1
         }
+        if (r != route) io.github.zahakj.tandem.Selection.pageLeaves()
         // The home is kept composed behind other screens, and what it shows behind and beside its highlight (the
         // hero wallpaper, the other screen) follows the selection, which the screen in front moves. Shown again, it
         // starts from what it had, so its first frame is its last one rather than the other screen's leftovers until
@@ -178,6 +180,7 @@ object Nav {
         if (route == Route.Home && r != Route.Home) homeSelection = io.github.zahakj.tandem.Selection.keep()
         if (r != route) io.github.zahakj.tandem.Selection.pageOpens()
         if (r != route) Places.routeChanges()
+        if (dir > 0) PageFrom.opens(r, route)
         if (r == Route.Home && route != Route.Home) homeSelection?.let { io.github.zahakj.tandem.Selection.restore(it) }
         route = r
     }
@@ -213,6 +216,8 @@ object Nav {
         // Back to the Settings tiles from a page (maybe one reached with L1 / R1): that page's tile is highlighted.
         if (r == Route.Settings) SettingsCategories.idOf(route)?.let { FocusMemory.remember(r.key, "cat:" + (SettingsCategories.parentOf(it) ?: it)) }
         setRoute(r, 0)
+        // The page left lets the highlight go before the one gone back to asks for it: Android gave it to that one's first item.
+        FocusMemory.get(r.key)?.let { FocusMemory.promise(r.key, it, goes = true, here = { route == r && PageFocus.has(r.key, it) }) }
         return true
     }
 
@@ -260,7 +265,7 @@ object Toasts {
     const val DEFAULT_MS = 2800L
     var message by mutableStateOf<String?>(null)
     // State, not a plain Int: the same text shown twice must still restart the timer that puts it away.
-    private var serial by androidx.compose.runtime.mutableIntStateOf(0)
+    private var serial by io.github.zahakj.tandem.data.mutableIntStateOf(0)
     /** How long the current message stays up. */
     var shownMs = DEFAULT_MS
         private set
@@ -513,6 +518,7 @@ internal suspend fun cachedLibrary(ctx: Context) {
 private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boolean) {
     if (announce) Toasts.show(Tx.s(R.string.home_scan_looking))
     withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx) }
+    withContext(Dispatchers.IO) { NewWrap.load(ctx) }
     // The systems list, loaded once for both passes at startup.
     var platforms: List<io.github.zahakj.tandem.Platform>? = null
     var shown: List<io.github.zahakj.tandem.PlatformLibrary>? = null
@@ -535,14 +541,20 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
             delay(1200)
         }
     }
+    // The games Tandem knew before this scan, for which of its games are new (NewWrap.kt).
+    val known = Store.meta
+    // While the setup is still open its folders are being chosen: whatever they bring is the first library, not presents.
+    val settled = Store.settings.welcomeDone
     val before = ScanCache.generation
+    val taking = io.github.zahakj.tandem.data.Taking.turn
     val began = SystemClock.uptimeMillis()
     val libs = withContext(Dispatchers.IO) {
         io.github.zahakj.tandem.FileChecks.load(ctx)
         val all = platforms ?: Platforms.load(ctx)
         // DroidDeck's and GameNative's installed games first (cheap when nothing changed; a change counts as a changed folder).
         io.github.zahakj.tandem.AppLibraries.sync(ctx, all, force = !onlyIfChanged)
-        Library.scan(all)
+        // Over the library just read from the cache, or when a folder changed: what didn't change stays.
+        Library.scan(all, keep = onlyIfChanged || shown != null && Libraries.all === shown)
     }
     // How long a scan takes (tools/perf.sh reads it).
     android.util.Log.i("TandemPerf", "scan ${SystemClock.uptimeMillis() - began} ms, changed=${ScanCache.generation != before}")
@@ -555,6 +567,7 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
         // No folder changed since the cached library went up: it is the same library, so the home isn't rebuilt.
         io.github.zahakj.tandem.FileChecks.clear()
         io.github.zahakj.tandem.data.DetailsFill.request()
+        io.github.zahakj.tandem.data.Taking.resume(ctx)
         io.github.zahakj.tandem.AppLibraries.fillShortcutArt()
         io.github.zahakj.tandem.data.SteamArt.request()
         io.github.zahakj.tandem.inside.GamePictures.request()
@@ -569,12 +582,17 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
     io.github.zahakj.tandem.FileChecks.clear()
     // A hidden folder that was renamed stays hidden: found again before the new scan is shown.
     io.github.zahakj.tandem.HiddenFolders.follow(libs)
-    // Games that weren't there before (not the first library of all): the soundtrack's good-news jingle, if it has one.
+    // Games that weren't there before (not the first library of all, nor a card put back in): the short tune for good news.
     val had = Libraries.all?.flatMapTo(HashSet()) { l -> l.games.filter { it.remote == null }.map { it.key } }
-    if (had != null && libs.any { l -> l.games.any { it.remote == null && it.key !in had } }) Music.jingle()
-    Libraries.all = libs
+    val seen = known.filterValues { it.firstSeen > 0L }.keys
+    if (had != null && libs.any { l -> l.games.any { it.remote == null && it.key !in had && it.key !in seen } }) Music.jingle()
+    // In before the library, so a new game is never seen bare first.
+    if (had != null) NewWrap.arrived(ctx, libs, had, seen, first = !settled || Libraries.all.orEmpty().none { l -> !l.platform.isApps && l.games.any { it.remote == null } })
+    Libraries.all = Library.told(libs)
+    io.github.zahakj.tandem.data.Taking.landed(taking)
     // New games (and ones a scrape never reached) get their description from the LaunchBox database on the device.
     io.github.zahakj.tandem.data.DetailsFill.request()
+    io.github.zahakj.tandem.data.Taking.resume(ctx)
     io.github.zahakj.tandem.AppLibraries.fillShortcutArt()
     io.github.zahakj.tandem.data.SteamArt.request()
     io.github.zahakj.tandem.inside.GamePictures.request()
@@ -599,11 +617,17 @@ internal fun itemCommand(b: Button): Boolean {
     return true
 }
 
-/** Says once that the library isn't being saved: its file can neither be read nor moved aside. */
+/** Says once that the library isn't being saved (its file can neither be read nor moved aside), or that saving goes on failing. */
 @Composable
 private fun LibraryHeld() {
-    if (Store.held && !LocalLibraryGuest.current) LaunchedEffect(Unit) { Toasts.show(Tx.s(R.string.library_held), 8000) }
+    if (LocalLibraryGuest.current) return
+    if (Store.held) LaunchedEffect(Unit) { Toasts.show(Tx.s(R.string.library_held), 8000) }
+    else SafeSave.trouble?.let { why -> LaunchedEffect(Unit) { Toasts.show(saveTrouble(why), 8000) } }
 }
+
+/** What a save that goes on failing ([SafeSave.trouble]) says to the player. */
+internal fun saveTrouble(why: SafeSave.Trouble): String =
+    Tx.s(if (why == SafeSave.Trouble.Full) R.string.library_save_no_room else R.string.library_save_not_written)
 
 @Composable
 internal fun Main(resumes: Int) {
@@ -638,6 +662,9 @@ internal fun Main(resumes: Int) {
     // A finished scrape may have put covers of another shape where the old ones were.
     val scraped = io.github.zahakj.tandem.data.Scraper.run?.finished == true
     if (!guest) LaunchedEffect(scraped) { if (scraped) CoverShapes.recheck(ctx) }
+    // Other apps' art switched on or off: the covers may be others, of another shape.
+    val taken = io.github.zahakj.tandem.data.Taking.seen
+    if (!guest) LaunchedEffect(taken) { if (taken > 0) CoverShapes.follow(ctx) }
     // Games copied in while Tandem is on screen show up by themselves (FolderWatch.kt); the guest copy watches nothing.
     if (!guest) io.github.zahakj.tandem.FolderWatchHost()
     // The first start that finds a Cocoon backup brings that backup's setup over by itself (undo in Settings).
@@ -674,7 +701,7 @@ internal fun Main(resumes: Int) {
                 }
                 // On the icon grid (or everywhere, if chosen) X swaps the two screens.
                 // In Settings, X searches the settings.
-                Button.X -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else if (!ScreenRoles.onX(ctx) && Nav.route != Route.Apps) Nav.search = true
+                Button.X -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else if (!ScreenRoles.onX(ctx)) Nav.search = true
                 // Start: the Start panel (StartPanel.kt), or inside Settings back to its first screen and out.
                 Button.Start -> if (Nav.inSettings) Nav.toggleSettings() else StartMenu.show()
                 // Select: Play next, where Select again is Surprise me (the reel of covers).
@@ -703,7 +730,7 @@ internal fun Main(resumes: Int) {
                 Button.Favourite, Button.Screenshot, Button.Clip, Button.Story -> itemCommand(b)
                 // Search on a button of its own (the left stick's click unless rebound): what X opens wherever X searches,
                 // and the same where X is the screens' or the layout's.
-                Button.Search -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else if (Nav.route != Route.Apps) Nav.search = true
+                Button.Search -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else Nav.search = true
             }
         }
     }
@@ -723,7 +750,7 @@ internal fun Main(resumes: Int) {
         // popup can be moved to or started.
         // (Trying layouts, A and B never get here: MainActivity hands them to LayoutSwitch.onKey first.)
         // Y menus are composed below, outside this box: anything inside blurs while one is open (LocalBehindMenus).
-        Box(Modifier.fillMaxSize().underPlaces().studioShrink().menuBackdrop(root = true).onPreviewKeyEvent { (Nav.overlayOpen || Layers.top != null) && !Layers.focusInPopup && it.isNavKey() }) {
+        Box(Modifier.fillMaxSize().closesMusicPanel().underPlaces().awayForPlace().studioShrink().menuBackdrop(root = true).onPreviewKeyEvent { (Nav.overlayOpen || Layers.top != null) && !Layers.focusInPopup && it.isNavKey() }) {
           val turn = rememberPageTurn()
           CompositionLocalProvider(LocalBehindMenus provides true, LocalPageTurn provides turn) {
             // The top bar lies over the screens instead of pushing them down: each screen keeps a fixed room for it
@@ -774,8 +801,9 @@ internal fun Main(resumes: Int) {
                     val leaving = remember(route) { { shownRoute() != route } }
                     CompositionLocalProvider(LocalScreenLeaving provides leaving) {
                         Box(Modifier.fillMaxSize().then(remember(turn, route) { turn.layer(route) }).padding(top = if (isFullscreen(route, iconGrid)) 0.dp else TopBarHeight)) {
-                            // The home's buttons are the lower screen's own row; another page's are said there for it.
-                            KeyHints.Scope(KeyHints.PAGE, open = Nav.route == route, quiet = route == Route.Home, withDetails = route !is Route.Tool, fallback = { AskHints() }) {
+                            // The home's buttons are the lower screen's own row; another page's are said there for it, while it is the one that shows.
+                            // One that only stands in for the home (StudioPlace) says none: the Studio has that screen.
+                            KeyHints.Scope(KeyHints.PAGE, open = turn.front == route && StudioPlace.page() == null, quiet = route == Route.Home, withDetails = route !is Route.Tool, fallback = { AskHints() }) {
                                 OneFootPage(OneFoot.hasOwn(route) || route == Route.Home && HomeHints.off, { Nav.route == route }) { RouteContent(route, libs) }
                             }
                         }
@@ -803,18 +831,17 @@ internal fun Main(resumes: Int) {
         Over { LayoutSwitchHost() }
         Over { PlayNextPreview() }
         Over { JournalPreview() }
-        Over { StatsPreview() }
-        Over { TrophiesPreview() }
+        Over { AchievementsPreview() }
         // Make it yours: the parts of the home marked on it, the deck on the other screen.
         Over { StudioHost() }
         // Play next: one idea for what to play now, its choices on the other screen (PlayNextUi.kt).
         Over { PlayNextHost() }
-        // Trophies: a shelf for each game, its list on the other screen (TrophiesUi.kt).
-        Over { TrophiesHost() }
-        // Journal: the month, the day on the other screen (JournalUi.kt).
+        // One game's play, its achievements and its days opened over it (PlayPageUi.kt).
+        Over { PlayPageHost() }
+        // Achievements: the games and what each has to earn, the list on the other screen (AchievementsNow.kt).
+        Over { AchievementsHost() }
+        // Journal: a week, a month or a year, the day on the other screen (JournalUi.kt).
         Over { JournalHost() }
-        // Stats: play as a range of hills, the list on the other screen (StatsUi.kt).
-        Over { StatsHost() }
         Over { StartPanelHost() }
         // Search sits below the menus, so Y on a result opens the game menu on top of it.
         Over { SearchOverlay() }
@@ -843,6 +870,8 @@ internal fun Main(resumes: Int) {
         Over { ArtSetupOverlay() }
         Over { BackupUi.Host() }
         Over { UpdateOverlay() }
+        // The music that is on, from its small cover or from Start (MusicSign.kt).
+        Over { MusicPanelHost() }
         // What's new after an update (ui/whatsnew): opens by itself once per new version, over the home.
         Over { io.github.zahakj.tandem.ui.whatsnew.WhatsNewOverlay() }
         Over { io.github.zahakj.tandem.ui.whatsnew.WhatsNewHost() }
@@ -954,7 +983,7 @@ private fun TopBarOverlay(coming: Boolean, front: Boolean, clear: Boolean) {
                     Modifier.fillMaxWidth().height(TopBarHeight).graphicsLayer { alpha = p.value.coerceIn(0f, 1f) },
                 ) {
                     if (frontRoute() == Route.Home && Store.settings.look.homeLayout == "prism") {
-                        HeaderSystemBar(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp))
+                        Row(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) { BarMusicSign(); HeaderSystemBar() }
                     } else TopBar()
                 }
             },
@@ -989,7 +1018,7 @@ private fun KeptScreen(
     // Measured ahead from the frame after it is first composed, so composing and measuring land in different frames.
     var measureAhead by remember { mutableStateOf(shown) }
     if (!measureAhead) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; measureAhead = true }
-    val layer = remember { KeptLayer().apply { dormant = !shown } }
+    val layer = remember { KeptLayer(route = route).apply { dormant = !shown } }
     androidx.compose.runtime.SideEffect {
         // Shown again: focus is handed back, so the target is worked out afresh from the item remembered (it kept
         // the one from its last hand back, often the first tile, which then took the focus back from a page).
@@ -1010,9 +1039,9 @@ private fun KeptScreen(
     ) {
         androidx.compose.ui.layout.Layout(
             content = {
-                Box(Modifier.fillMaxSize().then(remember(turn) { turn.layer(route) }).padding(top = topRoom)) { 
+                Box(Modifier.fillMaxSize().testTag("kept:${route.key}").then(remember(turn) { turn.layer(route) }).padding(top = topRoom)) { 
                     // The home's buttons are the lower screen's own row; Settings' are said there for it.
-                    KeyHints.Scope(KeyHints.PAGE, open = shown, quiet = route == Route.Home, withDetails = true, fallback = { AskHints() }) {
+                    KeyHints.Scope(KeyHints.PAGE, open = turn.front == route, quiet = route == Route.Home, withDetails = true, fallback = { AskHints() }) {
                         if (route == Route.Home) content() else OneFootPage(OneFoot.hasOwn(route), { Nav.route == route }, content)
                     }
                 }
@@ -1041,7 +1070,6 @@ private fun RouteContent(route: Route, libs: List<io.github.zahakj.tandem.Platfo
         Route.Settings -> SettingsScreen()
         is Route.SettingsPage -> SettingsPage(route.id)
         Route.Systems -> SystemsScreen()
-        Route.Apps -> AppsScreen()
         // The old Look & feel page: a link kept from before opens the Studio's looks instead.
         Route.Appearance -> LaunchedEffect(Unit) { Studio.show(tab = Studio.Tab.Discover) }
         Route.ThemePacks -> ThemePacksScreen()
@@ -1110,7 +1138,6 @@ internal fun TopBar() {
         Route.Genres -> Tx.s(R.string.home_crumb_genres)
         Route.Settings -> Tx.s(R.string.home_crumb_settings)
         Route.Systems -> Tx.s(R.string.home_crumb_systems)
-        Route.Apps -> Tx.s(R.string.home_crumb_apps)
         Route.Appearance -> Tx.s(R.string.studio_title)
         // A subpage names its page instead of Settings, as Theme packs does.
         is Route.SettingsPage -> path(SettingsCategories.parentOf(r.id)?.let(SettingsCategories::title) ?: Tx.s(R.string.home_crumb_settings), SettingsCategories.title(r.id))
@@ -1151,11 +1178,11 @@ internal fun TopBar() {
         val tight = bar > 0.dp && centred < TightSide
         val pad = if (tight) 14.dp else 22.dp
         val density = androidx.compose.ui.platform.LocalDensity.current
-        var endWidth by remember { androidx.compose.runtime.mutableStateOf(TightSide) }
+        var endWidth by remember { io.github.zahakj.tandem.data.mutableStateOf(TightSide) }
         // Nobody sees the bar while the first setup asks, and its home may stand in half a screen: the clock gets that room.
         val side = if (!tight) centred.coerceAtLeast(0.dp) else if (io.github.zahakj.tandem.ui.setup.Setup.quiet) maxWidth - (pad + 26.dp + 12.dp) - pad else maxWidth * 0.45f
         // The page's title goes before the buttons' words: these fold to their symbol and count where it wouldn't fit beside them.
-        var readouts by remember { androidx.compose.runtime.mutableStateOf(TightSide) }
+        var readouts by remember { io.github.zahakj.tandem.data.mutableStateOf(TightSide) }
         val titled = page != Route.Home && crumb != null
         // On a small handheld with one screen these pages have Pip's mark and the name alone: the word Tandem would stay
         // beside a short name and go beside a long one, and the name would jump from system to system.
@@ -1186,6 +1213,7 @@ internal fun TopBar() {
                 }
                 Spacer(Modifier.width(12.dp))
                 Row(Modifier.onSizeChanged { readouts = with(density) { it.width.toDp() } }, verticalAlignment = Alignment.CenterVertically) {
+                BarMusicSign()
                 RadioStatusIcons(20.dp)
                 // The device's own readouts stay plain and neutral (the coloured buttons are Tandem's), with a soft shadow
                 // so they hold on bright art; the battery only takes a colour when it runs low.

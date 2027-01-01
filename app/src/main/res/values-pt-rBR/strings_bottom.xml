@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">Mesa de guia</string>
     <string name="bottom_ingame_setup_night">Criado-mudo</string>
     <string name="bottom_ingame_setup_frame">Porta-retrato</string>
-    <string name="bottom_ingame_setup_trophies">Sala de troféus</string>
+    <string name="bottom_ingame_setup_trophies">Sala de conquistas</string>
     <string name="bottom_ingame_setup_cosy">Mistura aconchegante</string>
+    <string name="bottom_ingame_setup_play">Página do jogo</string>
+    <string name="bottom_ingame_setup_native">Página do jogo e Monitor</string>
+    <string name="bottom_ingame_blurb_native">O jogo, os botões e como ele roda</string>
+    <string name="bottom_piece_captures">Capturas</string>
+    <string name="bottom_piece_latest">Últimas capturas</string>
+    <string name="bottom_ingame_original">Voltar ao original</string>
+    <string name="bottom_ingame_original_done">O original voltou: %1$s.</string>
     <string name="bottom_ingame_setup_mine">Minha montagem</string>
     <string name="bottom_ingame_by_tandem">Do Tandem</string>
     <string name="bottom_ingame_by_you">Sua</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d por %2$d</string>
     <string name="bottom_ingame_to_add">Adicionar uma peça</string>
     <string name="bottom_ingame_blurb_classic">O companheiro de hoje</string>
+    <string name="bottom_ingame_blurb_play">O jogo, os botões e suas capturas</string>
     <string name="bottom_ingame_use">Usar</string>
     <string name="bottom_ingame_on">Em uso: %1$s</string>
     <string name="bottom_ingame_trying">Testando %1$s. Ainda não salvo.</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">Bateria</string>
     <string name="bottom_value_playtime">Tempo de jogo</string>
     <string name="bottom_value_run">Esta sessão</string>
-    <string name="bottom_value_trophies">Troféus</string>
+    <string name="bottom_value_trophies">Conquistas</string>
     <string name="bottom_value_game">Jogo</string>
     <string name="bottom_value_heat">Calor</string>
     <string name="bottom_value_fan">Ventoinha</string>

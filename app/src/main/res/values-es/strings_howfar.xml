@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="one">Alrededor de %1$d hora</item>
+        <item quantity="other">Unas %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="one">Alrededor de %1$d minuto</item>
+        <item quantity="other">Unos %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="one">Falta alrededor de %1$d hora</item>
+        <item quantity="other">Faltan unas %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="one">Falta alrededor de %1$d minuto</item>
+        <item quantity="other">Faltan unos %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="one">Queda aproximadamente %1$d hora a tu ritmo</item>
+        <item quantity="other">Quedan unas %1$d horas a tu ritmo</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="one">Queda aproximadamente %1$d minuto a tu ritmo</item>
+        <item quantity="other">Quedan unos %1$d minutos a tu ritmo</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="one">Suele durar aproximadamente %1$d hora</item>
+        <item quantity="other">Suele durar unas %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="one">Suele durar aproximadamente %1$d minuto</item>
+        <item quantity="other">Suele durar unos %1$d minutos</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="one">Lo normal es acabarlo en aproximadamente %1$d hora</item>
+        <item quantity="other">Lo normal es acabarlo en unas %1$d horas</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="one">Lo normal es acabarlo en aproximadamente %1$d minuto</item>
+        <item quantity="other">Lo normal es acabarlo en unos %1$d minutos</item>
+    </plurals>
+    <string name="howfar_about">%1$d%% aprox.</string>
+    <string name="howfar_story">%1$d%% de la historia</string>
+    <string name="howfar_played">%1$s de juego</string>
+    <string name="howfar_story_done">Historia terminada</string>
+    <string name="howfar_finished">Terminado</string>
+    <string name="howfar_finished_on">Terminado: %1$s</string>
+    <string name="howfar_your_mark">Tu marca: %1$s</string>
+    <string name="howfar_row">Progreso</string>
+    <string name="howfar_mark_first">Capítulo 1</string>
+    <string name="howfar_mark_write">Escríbelo tú</string>
+    <string name="howfar_mark_place">Colocarla en el camino</string>
+    <string name="howfar_mark_none">Sin marca</string>
+    <string name="howfar_mark_about">¿Por dónde vas en %1$s?</string>
+    <string name="howfar_main">Historia</string>
+    <string name="howfar_extra">Con extras</string>
+    <string name="howfar_everything">Todo</string>
+    <string name="howfar_seen">Última vez, %1$s</string>
+    <string name="howfar_seen_some_time">Última vez</string>
+</resources>

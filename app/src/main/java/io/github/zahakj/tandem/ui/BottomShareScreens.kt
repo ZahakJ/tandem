@@ -563,7 +563,7 @@ internal fun AboveHints(foot: Boolean = true, content: @Composable (width: Float
 }
 
 /** The foot the buttons have to themselves under what is looked at ([KeysFoot]). */
-private val HINTS_FOOT = 60.dp
+internal val HINTS_FOOT = 60.dp
 
 /** The chip at the end of My things' row: to the page that gets things from others. What is tried and not saved is asked about first. */
 @Composable

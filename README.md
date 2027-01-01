@@ -50,9 +50,9 @@
     <td width="33%" align="center"><img src="site/assets/screenshots/own-bottom.webp" alt="Three bottom-screen setups while a game plays: one with a clock over the game's picture and the week's play time, a light one with the picture and buttons, and a dark one with gauges for battery, memory and fan."><br><b>Your own bottom screen</b></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/trophies.webp" alt="Trophies: Coral Quest on a tall shelf with 12 of 30 earned, its badges in color and the rest in gray, two more games below."><br><b>Trophies on a shelf</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/achievements.webp" alt="Achievements: the art of Coral Quest over the whole screen, 12 of 30 earned, and the next one to get."><br><b>Achievements for every game</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/play-next.webp" alt="Play next: three windows side by side, 20 min, 1 to 2 h and All evening, each with a game and the reasons for it."><br><b>A game for the time you have</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/stats-hills.webp" alt="Stats: this week, 6 h 20 min, the four games with their times, and a mountain for each day played."><br><b>Your week as mountains</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/journal.webp" alt="The Journal: this week, 6 h 20 min, its four games with their times, and the days as a strip of the games' art."><br><b>Your week in the Journal</b></td>
   </tr>
   <tr>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/screensaver-lake.webp" alt="The Lantern lake screensaver: game covers floating as lanterns over a lake at night, with the moon, the time and the date."><br><b>Screensavers from your games</b></td>
@@ -66,7 +66,7 @@
   </tr>
 </table>
 
-<sub>Screenshots, many with made-up games. The Monitor, Trophies, Play next and Stats are drawn by Tandem itself.</sub>
+<sub>Screenshots, many with made-up games. The Monitor, Achievements, Play next and the Journal are drawn by Tandem itself.</sub>
 
 <p align="center">
   <picture>
@@ -82,12 +82,14 @@
   read the back, Orbit spins your systems on a ring, Library puts every game in one list. Try them live from
   **Start › Layout**.
 - **Dress it all the way down.** Themes and theme packs, Android icon packs, drawn art sets, nine UI sound packs, three
-  airy songs and three grooves, all original, or your own music, and 15 widgets. Share the whole look as one file.
+  airy songs and two grooves, all original, or your own music, and 16 widgets. Share the whole look as one file.
 - **The bottom screen keeps working.** Mid-game it holds Pip's companion, your notes, the manual, achievements, a guide
   or map app of your choosing, or [Tandem Monitor](docs/guide/monitor.md) with the frame rate that really reached the
-  screen. Pick a ready setup, or [build your own](docs/guide/themes.md#in-game) from pieces. Only one screen? Everything
-  else works the same.
+  screen. Pick a ready setup, or [build your own](docs/guide/themes.md#in-game) from pieces. Only one screen? A small
+  [menu over the game](docs/guide/monitor.md#the-menu-on-one-screen) has the tools instead.
 - **Back where you were, not at the title screen.** Leave a game, pick it again, carry on (AYN and Retroid: nothing to install; elsewhere with Shizuku).
+- **Your music, in games too.** A [music app](docs/guide/music.md) for your own songs, with a level for the music and, where the
+  handheld allows it, one for the game.
 - **104 systems.** The emulators you have, found and offered for each, and [the ones you're missing](docs/guide/platforms.md#get-emulators) downloaded straight from their makers, inside Tandem.
 - **Room for more.** [Archive a game](docs/guide/library.md#archiving-a-game) to free its space and keep its tile, art and play time. Keep [your saves on your own PC](docs/guide/pc-games.md#keep-your-saves-on-your-pc).
 - **Bump into people.** Pass another Tandem with Bump on, and their Duo comes to live in your Plaza.
@@ -189,12 +191,13 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Progress**
 
-- **Stats** draws your week, month or year as mountains, and every game can have a status (backlog, playing, finished...).
-- **Journal** shows the month as a calendar of covers, with each day's sessions and notes.
-- **Trophies** has a shelf for each game: Tandem's own on every system, RetroAchievements with full lists and players'
-  hints, and Steam achievements.
+- **Journal** has every time you played: a week in your games' art, a month as a calendar of covers, a year in twelve
+  pictures, with each day's sessions and notes. Every game can have a status (backlog, playing, finished...).
+- **Achievements** has every game in one list, from RetroAchievements and Steam: how far you are, what to go for next,
+  and players' hints.
 - **Play next** has a game for the time you have: 20 minutes, an hour or two, or all evening. Your own list is there too.
-- Each of the four has layouts to choose from.
+- **How far you are** in a game, and games found by how long they take or how much is left.
+- Play next, Achievements and the Journal each have layouts to choose from.
 - Notes per game as plain Markdown: checklists, sketches, and screenshots from the bottom screen.
 
 **Make it yours**
@@ -205,23 +208,25 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   move: a tab, a reel, a page, an order.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own picture, GIF or
-  video on each screen, your own pictures and GIFs as tile art, 15 widgets, picked from a gallery of live previews.
+  video on each screen, your own pictures and GIFs as tile art, 16 widgets, picked from a gallery of live previews.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
-- Six original soundtracks, from the calm, airy Cloud to Plaza's marimba, nine UI sound packs, or your own music. With iiDB,
+- Five original soundtracks, from the calm, airy Cloud to Plaza's marimba, nine UI sound packs, or your own music. With iiDB,
   **Game soundbites** play a short clip of the game you rest on, and the music steps back under it.
 - One row of icons, with what you choose above and below it.
+- Six fonts, each shown in its own letters.
 - Share your look, or get one from the community gallery.
 - English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil); Gregorian, Hijri or Chinese calendars.
 
 **Everyday**
 
 - Home-screen mode with an apps drawer, a dock and five screensavers.
-- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Play next as colored buttons in the middle of the
+- **The system bar:** the Plaza, Achievements, Journal, Gallery and Settings as colored buttons in the middle of the
   top bar, on every layout. The other screen shows a live card of the one you highlight (your week, latest
-  trophies, newest pictures, what is first on your list), and a tap on anything there opens it. Colorful, or one quiet gray.
+  achievements, newest pictures), and a tap on anything there opens it. Colorful, or one quiet gray.
   **Start › Tools** holds every one of Tandem's own apps, Files, Notes and the Handbook too, bar or no bar
   ([The top bar](docs/guide/controls.md#the-top-bar)).
+- **All apps:** your Android apps in a place of their own, pinned and lately used first, then in groups.
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
   A/B per controller. Wi-Fi and Bluetooth show green when connected and gray when not, on the tiles and the status
@@ -305,6 +310,7 @@ The [guide index](docs/guide/README.md) lists every page. Good places to start:
 | [The Shop](docs/guide/pc-games.md) | Your own games, from a folder on your PC or RomM |
 | [Bump and the Plaza](docs/guide/plaza.md) | Your character, bumping into other Tandems, privacy |
 | [System](docs/guide/system.md) | Memory and storage: closing apps, cleaning up, deleting files |
+| [Music](docs/guide/music.md) | Your own songs, on the home and beside a game |
 | [Tandem Monitor](docs/guide/monitor.md) | The real frame rate, judder and what holds a game back |
 | [Privacy](docs/guide/privacy.md) · [FAQ](docs/guide/faq.md) | What goes where; common fixes |
 
@@ -340,6 +346,8 @@ Bugs to [Issues](https://github.com/ZahakJ/tandem/issues), ideas and setups to
 ## License
 
 GPL-3.0-or-later ([LICENSE](LICENSE)), with a permission to ship Discord's Social SDK
-([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). Nunito typeface under the SIL Open Font License. Arcade titles from
+([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). The typefaces Nunito, Baloo 2,
+Fraunces, Tektur, Handjet and Inclusive Sans are under the SIL Open Font License
+([texts](app/src/main/assets/licenses)). Arcade titles from
 BSD-licensed files of MAME ([notice](app/src/main/assets/licenses/BSD-3-Clause-MAME.txt)). Not affiliated
 with AYN or any emulator project. Game titles and artwork in the screenshots belong to their owners.

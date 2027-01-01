@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.data.GridSpan
+import io.github.zahakj.tandem.inside.GamePictures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -44,7 +45,7 @@ import java.io.File
 
 object BigArt {
     /** A big tile's pictures: its wide art and the logo over it (either may be missing). */
-    class Art(val hero: File?, val logo: File?)
+    class Art(val hero: File?, val logo: File?, internal val at: Int = 0)
 
     private val found = mutableStateMapOf<String, Art>()
 
@@ -53,16 +54,21 @@ object BigArt {
 
     fun get(item: GridItem): Art? = found[key(item)]
 
+    /** The games' pictures are others by now. It shows until it is looked up again, so nothing goes blank meanwhile. */
+    internal fun old(art: Art): Boolean = art.at != GamePictures.revision
+
     /** Finds [item]'s pictures (reads the disk: off the main thread). */
-    private fun look(item: GridItem): Art = Art(
+    private fun look(item: GridItem, at: Int): Art = Art(
         runCatching { heroFor(item) }.getOrNull(),
         runCatching { FolderLooks.logo(item) }.getOrNull()?.takeIf { it.isFile },
+        at,
     )
 
     suspend fun load(item: GridItem): Art {
         val k = key(item)
-        found[k]?.let { return it }
-        val a = withContext(Dispatchers.IO) { look(item) }
+        found[k]?.let { if (!old(it)) return it }
+        val at = GamePictures.revision
+        val a = withContext(Dispatchers.IO) { look(item, at) }
         found[k] = a
         return a
     }
@@ -90,7 +96,7 @@ internal fun bigTile(item: GridItem, span: GridSpan): Boolean = span != GridSpan
 internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
     val ctx = LocalContext.current
     val art = BigArt.get(item)
-    if (art == null) LaunchedEffect(BigArt.key(item)) { BigArt.load(item) }
+    if (art == null || BigArt.old(art)) LaunchedEffect(BigArt.key(item), GamePictures.revision) { BigArt.load(item) }
     val deep = lerp(item.color, Palette.Night.copy(alpha = 1f), 0.6f)
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(item.color, deep)))) {
         val hero = art?.hero

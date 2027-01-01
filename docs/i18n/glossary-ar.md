@@ -32,7 +32,7 @@ The words Tandem uses in Arabic, chosen once and used everywhere. Read this befo
 Tandem, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB, SteamGridDB,
 ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, system and console
 names (Switch, PlayStation, Game Boy…: Nintendo and Sony market them in Latin letters in the Arab world), game
-titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG),
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG),
 button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD", "USB", "Wi-Fi", "GPL-3.0".
 
 ## Android's own words (match the device)
@@ -139,10 +139,8 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Connected controllers | أذرع التحكّم المتصلة | "ذراع تحكّم" is the usual Arabic for a gamepad |
 | Controller (Built-in) | ذراع التحكّم (المدمج) | |
 | Companion (app/screen) | الرفيق | |
-| Trophy | جائزة (جوائز) | PlayStation's Arabic word |
-| Achievement | إنجاز (إنجازات) | Xbox's Arabic word |
+| Achievement | إنجاز (إنجازات) | One word everywhere; never "trophy" |
 | Bronze / Silver / Gold / Platinum | برونزية / فضية / ذهبية / بلاتينية | |
-| Stats & trophies | الإحصاءات والجوائز | |
 | Play time | وقت اللعب | |
 | Session | جلسة لعب | |
 | Status: Backlog / Playing / Finished / Completed / Shelved / Endless | قائمة الانتظار / قيد اللعب / أنهيتها / مكتملة 100% / مؤجّلة / بلا نهاية | Short tags |
@@ -210,7 +208,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Look again | ابحث مجددًا | |
 | Get (an emulator) | نزّل | Never أحضر; احصل على is for a key or a code |
 | Everything so far (All time) | منذ البداية | |
-| Earned (trophy, achievement) | حصلت عليها | Not yet: لم تحصل عليها بعد |
+| Earned (achievement) | حصلت عليه | Not yet: لم تحصل عليه بعد |
 | Archive / Archived / Get back (a game) | أرشفة / مؤرشفة / استرجاع | Say تُحذف ملفاتها and what stays. Never for Shelved (مؤجّلة) |
 | Space freed | تحرّر | |
 | To go, left | المتبقي: … | The colon keeps any number or time right |

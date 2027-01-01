@@ -224,4 +224,19 @@
     <string name="monitor_screen_help">Elige en qué pantalla se abre el panel de Tandem.</string>
     <string name="monitor_pick_detail_own">Presiona el botón del Monitor, o cualquier otro que no uses en tus juegos.</string>
     <string name="monitor_own_button">Botón de %1$s</string>
+    <string name="monitor_menu">Menú sobre el juego</string>
+    <string name="monitor_menu_help">Un pequeño menú en la pantalla del juego, con el botón que elijas.</string>
+    <string name="monitor_menu_key">Botón del menú</string>
+    <string name="monitor_menu_key_help">El botón que abre el menú.</string>
+    <string name="monitor_menu_gesture">Gesto del menú</string>
+    <string name="monitor_menu_gesture_help">Cómo pulsas el botón para abrir el menú.</string>
+    <string name="monitor_menu_pick_detail">Elige un botón que tus juegos no necesiten. Con doble pulsación o al mantenerlo, su pulsación normal sigue llegando al juego.</string>
+    <string name="monitor_menu_pick_done">%1$s ya abre el menú</string>
+    <string name="monitor_menu_pick_taken">%1$s ya abre el panel. Elige otro.</string>
+    <string name="monitor_bright">Brillo de pantalla</string>
+    <string name="monitor_bright_help">Ajusta las dos pantallas a la vez o cada una por separado.</string>
+    <string name="monitor_bright_each">Cada pantalla</string>
+    <string name="monitor_bright_both">Las dos a la vez</string>
+    <string name="monitor_bright_step">Paso del brillo</string>
+    <string name="monitor_bright_step_help">Cuánto cambia con cada pulsación.</string>
 </resources>

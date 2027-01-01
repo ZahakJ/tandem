@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Achievements: the games, and what each has to earn, from RetroAchievements and Steam. -->
+    <string name="achievements_view_closest">Closest</string>
+    <string name="achievements_view_all">All</string>
+    <string name="achievements_view_missable">Can be missed</string>
+    <!-- One achievement's state, and the view of those that are earned. -->
+    <string name="achievements_earned">Earned</string>
+    <string name="achievements_earned_on">Earned %1$s</string>
+    <!-- Before the name of the achievement to go for next. -->
+    <string name="achievements_next">Next</string>
+    <string name="achievements_have_it">%1$d%% have it</string>
+    <string name="achievements_have_it_under">Under 1%% have it</string>
+    <string name="achievements_players_have">%1$d%% of players have it</string>
+    <string name="achievements_players_under">Under 1%% of players have it</string>
+    <string name="achievements_under_one">Under 1%%</string>
+    <string name="achievements_more">More</string>
+    <string name="achievements_softcore">%1$d softcore</string>
+    <plurals name="achievements_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="achievements_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <!-- Under a game's name, when every one is earned. -->
+    <plurals name="achievements_all_earned">
+        <item quantity="one">All %1$d earned</item>
+        <item quantity="other">All %1$d earned</item>
+    </plurals>
+    <string name="achievements_none">No achievements here.</string>
+    <string name="achievements_none_yet">None earned yet</string>
+    <string name="achievements_none_missable">Nothing can be missed here.</string>
+    <string name="achievements_none_locked">All earned.</string>
+    <string name="achievements_days">Days</string>
+    <string name="achievements_secret">Secret achievement</string>
+    <string name="achievements_secret_how">The game hides it until you earn it.</string>
+    <string name="achievements_secrets">Secrets</string>
+    <string name="achievements_secrets_shown">Shown</string>
+    <string name="achievements_secrets_hidden">Hidden</string>
+    <string name="achievements_sign_in">Sign in to see your achievements.</string>
+    <string name="achievements_only_reads">Tandem only reads what you earned.</string>
+    <string name="achievements_looking">Looking for achievements…</string>
+    <string name="achievements_empty_how">Games with achievements appear here once you play them.</string>
+    <string name="achievements_new">Achievement earned: %1$s</string>
+    <plurals name="achievements_new_many">
+        <item quantity="one">%1$d achievement earned in %2$s</item>
+        <item quantity="other">%1$d achievements earned in %2$s</item>
+    </plurals>
+    <string name="achievements_sort">Sort by</string>
+    <string name="achievements_by_played">Last played</string>
+    <string name="achievements_by_earned">Most earned</string>
+    <string name="achievements_by_nearest">Nearest to done</string>
+    <string name="achievements_by_latest">Latest earned</string>
+    <!-- The order of a game's list: those most players have come first. -->
+    <string name="achievements_order_likeliest">Easiest first</string>
+    <string name="achievements_from">Source</string>
+    <string name="achievements_from_everywhere">Everywhere</string>
+    <string name="achievements_points_title">Points</string>
+    <string name="achievements_finished_games">Finished games</string>
+</resources>

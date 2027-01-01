@@ -52,7 +52,7 @@ class SetupShot {
 
     /** Its (top) screen in pixels and its density; [two]: with a Thor's lower screen. */
     private enum class On(val w: Int, val h: Int, val density: Float, val two: Boolean = false, val font: Float = 1f) {
-        Two(1920, 1080, 369f / 160f, true), Wide(1920, 1080, 2.5f), Four(1280, 960, 2f), Small(640, 480, 1.2f),
+        Two(1920, 1080, 369f / 160f, true), Wide(1920, 1080, 2.5f), Four(1280, 960, 2f), Small(640, 480, 1.2f), Low(1280, 720, 1.67f),
         /** Small ones with large text. */
         Large(1138, 854, 2f, font = 1.3f), Large4(1280, 960, 2f, font = 1.3f)
     }
@@ -86,12 +86,12 @@ class SetupShot {
     }
 
     /** [found]: how many systems the shelf has found, for the questions about the games. */
-    private fun shoot(name: String, step: Setup.Step, on: On, lang: String = "en", found: Int = 0, reading: Boolean = false, installed: Set<String> = emptySet(), like: Setup.Like = Setup.Like(), half: Int = 0, then: () -> Unit = {}) {
+    private fun shoot(name: String, step: Setup.Step, on: On, lang: String = "en", found: Int = 0, reading: Boolean = false, installed: Set<String> = emptySet(), like: Setup.Like = Setup.Like(), half: Int = 0, every: Int = 0, calm: Boolean = false, then: () -> Unit = {}) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         HomeLayoutsShot().apply { library(); loader() }
         val libs = Libraries.all
-        Store.updateSettings { it.copy(welcomeDone = false, whatsNew = false, autoImportDone = true, cocoonSetupDone = true) }
+        Store.updateSettings { it.copy(welcomeDone = false, whatsNew = false, autoImportDone = true, cocoonSetupDone = true, reduceMotion = calm) }
         Lang.choose(lang)
         ScreenRoles.hasBottom = on.two; ScreenRoles.plainSecond = false
         put(Emulators, "installed", installed + "com.android.vending")
@@ -119,6 +119,7 @@ class SetupShot {
         }
         settle(1500)
         rule.runOnUiThread { Libraries.all = libs; Setup.like = like; Setup.begin(ctx, step) }
+        if (every > 0) return sheet("${on.name.lowercase()}-$name-motion", on, every)
         settle(2500)
         rule.runOnUiThread { then() }
         // Halfway into the next question: nothing of it may be cut while it fades in.
@@ -139,6 +140,25 @@ class SetupShot {
         if (name.startsWith("guide")) for ((n, from, wide) in if (on.two) listOf(Triple("setup-layout", 0, on.w), Triple("setup-layout-bottom", on.w, 1240)) else listOf(Triple("setup-layout-one", 0, on.w)))
             File(dir, "guide").apply { mkdirs() }.resolve("$n-$lang.png").outputStream().use { Bitmap.createBitmap(full, x + from, 0, wide, on.h).compress(Bitmap.CompressFormat.PNG, 100, it) }
         full.recycle()
+    }
+
+    /** Twelve moments of what moves, [every] ms apart, four in a row. */
+    private fun sheet(name: String, on: On, every: Int) {
+        settle(600)
+        val w = on.w + if (on.two) 1240 else 0
+        val cell = android.graphics.Rect(0, 0, w * 300 / on.h, 300)
+        val all = Bitmap.createBitmap(cell.width() * 4, 900, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(all)
+        val smooth = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+        for (i in 0 until 12) {
+            val full = SettingsClarityShot.picture(rule.activity)
+            val small = Bitmap.createScaledBitmap(Bitmap.createBitmap(full, 0, 0, w, on.h), cell.width(), cell.height(), true)
+            canvas.drawBitmap(small, (i % 4 * cell.width()).toFloat(), (i / 4 * 300).toFloat(), smooth)
+            full.recycle(); small.recycle()
+            settle(every)
+        }
+        File(dir, "$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
     }
 
     private val backup by lazy { File(System.getProperty("java.io.tmpdir"), "cocoon_backup_2026-03-12_09-01-59").apply { mkdirs() } }
@@ -167,6 +187,23 @@ class SetupShot {
     @Test fun halfW() = half(On.Wide)
     @Test fun half4() = half(On.Four)
     @Test fun halfAr() = half(On.Two, "ar")
+
+    /** The game of the questions about playing, as it goes on: paused and taken up again, left with the Home button. */
+    private fun game(step: Setup.Step, on: On, every: Int) = shoot(step.name.lowercase(), step, on, every = every)
+    @Test fun gamePauses2() = game(Setup.Step.Resume, On.Two, 500)
+    @Test fun gamePausesW() = game(Setup.Step.Resume, On.Wide, 500)
+    @Test fun gamePauses4() = game(Setup.Step.Resume, On.Four, 500)
+    @Test fun gameGoesHome2() = game(Setup.Step.HomeScreen, On.Two, 400)
+    @Test fun gameHops2() = game(Setup.Step.Panel, On.Two, 100)
+    @Test fun gameStill2() = shoot("still-resume", Setup.Step.Resume, On.Two, calm = true)
+    @Test fun gameStillW() = shoot("still-resume", Setup.Step.Resume, On.Wide, calm = true)
+    @Test fun gameStillLow() = shoot("still-resume", Setup.Step.Resume, On.Low, calm = true)
+    @Test fun gameStill4() = shoot("still-resume", Setup.Step.Resume, On.Four, calm = true)
+    @Test fun gameStillPlays2() = shoot("still-panel", Setup.Step.Panel, On.Two, calm = true)
+    @Test fun resumeLow() = resume(On.Low)
+    @Test fun homescreenLow() = homescreen(On.Low)
+    @Test fun homescreen4() = homescreen(On.Four)
+    @Test fun homescreenS() = homescreen(On.Small)
 
     @Test fun files2() = files(On.Two)
     @Test fun folder2() = folder(On.Two)

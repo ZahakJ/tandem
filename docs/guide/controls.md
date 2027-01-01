@@ -96,7 +96,7 @@ Put any of Tandem's commands on the button you like, a chord of buttons, or a ho
 
 **Settings › Controls › Buttons › Rebind buttons** lists every command Tandem has on a button, with what it is on now: Open / Select, Back, Game options, Swap screens / Search, Start menu, Quick settings, Running games (held, and pressed together), Surprise me, Hidden games, Previous and Next tab or page, Page up and Page down, Side panel, Favorite, Screenshot, Clip, Read the story, Search and Controller Home. A button you gave to something yourself always goes first: if the left stick's click was already yours, it stays that, and Search has no button until you give it one. On a handheld with one screen there is nothing to swap, and that row reads Search / Delete letter.
 
-Favorite, Screenshot and Clip have no button until you give them one. Screenshot and Clip capture the game on the other screen, as the companion's chips do, while Tandem is in front.
+Favorite is on <kbd>R3</kbd> held in a new setup; in one from before it has no button until you give it one. Screenshot and Clip have none until you give them one. Screenshot and Clip capture the game on the other screen, as the companion's chips do, while Tandem is in front.
 
 Picking a tile up on the icon grid has no row of its own: it is a hold of whatever button **Game options** is on (<kbd>Y</kbd> unless you moved it, <kbd>X</kbd> with Swap X and Y). Its menu opens the moment you press; keep holding and the menu makes way for the tile. A system, list or folder opens its Edit page when you let go instead. If Game options is a chord or a hold, holding it picks nothing up.
 
@@ -120,7 +120,7 @@ Some bindings can't work and are refused with the reason:
 
 **Swap A and B** and **Swap X and Y** are the same thing as bindings: they swap Open with Back and Game options with Swap screens / Search (an older setup's swaps become bindings on first start). Hints use + and − for Start and Select in the Nintendo style.
 
-A button that a hold or chord uses waits for its release before it does its tap: with the defaults that is <kbd>Select</kbd>, <kbd>Start</kbd> (holds), <kbd>L1</kbd> and <kbd>R1</kbd> (part of <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), so <kbd>L1</kbd> and <kbd>R1</kbd> turn pages as you let go. Held on its own for half a second, a shoulder starts turning them, four a second, until you let go or press another button (the private-mode chord still works, and nothing more turns once it fires). The icon grid's zoom goes on step by step the same way, up to its biggest or smallest icons.
+A button that a hold or chord uses waits for its release before it does its tap: with the defaults that is <kbd>Select</kbd>, <kbd>Start</kbd> (holds), in a new setup <kbd>R3</kbd> (held for Favorite), <kbd>L1</kbd> and <kbd>R1</kbd> (part of <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), so <kbd>L1</kbd> and <kbd>R1</kbd> turn pages as you let go. Held on its own for half a second, a shoulder starts turning them, four a second, until you let go or press another button (the private-mode chord still works, and nothing more turns once it fires). The icon grid's zoom goes on step by step the same way, up to its biggest or smallest icons.
 
 The controller's own **Nintendo button labels** switch is applied first; bindings name buttons as printed on the controller. Bindings work while Tandem is in front; outside it, the **Controller Home button** service keeps using the guide button whatever Controller Home is bound to.
 
@@ -161,7 +161,7 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | --- | --- |
 | Make it yours | The Studio, on your home. It sits above the row the panel opens on: <kbd>Start</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> |
 | Switch games | Only while a game runs: the game switcher |
-| All apps | The apps drawer |
+| All apps | Every app you have, in a place of its own |
 | Settings | Settings' home, where every page and the search are: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> from the home |
 | Search | Search all games |
 | Memory & storage | The [System](system.md) app: what's running and what fills the handheld |
@@ -179,9 +179,9 @@ Themes, sounds and music are in **Settings › Make it yours** and **Settings �
 
 ### Tools
 
-<kbd>Start</kbd> › **Tools** is the one home for Tandem's own apps, so each is two presses away even with the system bar off: the **Plaza** (with how many people are new, or "Bump is off"; not in private mode), **Stats**, **Trophies**, **Journal**, **Gallery** and **Play next**, then **Files**, **Notes**, **Controller test**, **Themes** and the **Handbook**.
+<kbd>Start</kbd> › **Tools** is the one home for Tandem's own apps, so each is two presses away even with the system bar off: the **Plaza** (with how many people are new, or "Bump is off"; not in private mode), **Achievements**, **Journal**, **Gallery** and **Play next**, then **Music**, **Files**, **Notes**, **Controller test**, **Themes** and the **Handbook**.
 
-![Start › Tools: Tandem's own apps in a list, the Shop and the Plaza among them.](../../site/assets/screenshots/guide/start-tools.webp "Start › Tools")
+![Start › Tools: Tandem's own apps in a list, the Shop, the Plaza and Music among them.](../../site/assets/screenshots/guide/start-tools.webp "Start › Tools")
 
 That keeps the Start panel's first page short: places to go, and ways to arrange the home. Widgets are edited where they sit (<kbd>Y</kbd> on one) or in **Settings › Make it yours › Widgets › Customize widgets**.
 
@@ -209,20 +209,20 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 | **✦ Scraping 12/40** | While a scrape runs (**⏸ Scraping paused** while it waits) | Nothing; the progress is on the other screen |
 | **● 2 open** | While games are running (the dot pulses) | The [game switcher](#the-game-switcher) |
 | **▦ Grid** (the games view) | Inside a system or collection | The next view: Grid, List, Carousel, Shelf, Case (and System world on Console) |
-| **★ Stats** | Only with **Stats and Quick buttons** on | Stats |
+| **★ Stats** | Only with **Stats and Quick buttons** on | The Journal, on the year |
 | **◐ Quick** | Only with **Stats and Quick buttons** on | Quick settings |
 | Battery, clock | As set in **Settings › Make it yours › Top bar › Clock** and **Battery** | |
 
-Stats and Quick are off at first: <kbd>Start</kbd> › **Tools** › **Stats** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Make it yours › Top bar › Stats and Quick buttons** to have them in the bar too.
+Stats and Quick are off at first: <kbd>Start</kbd> › **Tools** › **Journal** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Make it yours › Top bar › Stats and Quick buttons** to have them in the bar too.
 
 Press <kbd>▲</kbd> from the top of a page to reach the bar, <kbd>◀</kbd> / <kbd>▶</kbd> to move along it, and <kbd>▼</kbd> to go back to the page, onto what you had highlighted there.
 
-On the home screen, the **system bar** sits in the middle of the top bar: the Plaza, Stats, Trophies, Journal, Gallery and Play next as round buttons, one color each, and Settings unless it is on the dock. A dot or a number on one says something is new there. A highlighted button's name and live line show in the path (**Tandem › Stats · 15m today**), and the other screen previews it: your week, the latest trophies, the newest screenshots. <kbd>A</kbd> opens it, <kbd>Y</kbd> has its menu. **Settings › Make it yours › Top bar › System bar** turns it off, and their tiles come back to the icon grid.
+On the home screen, the **system bar** sits in the middle of the top bar: the Plaza, Achievements, Journal, Gallery and Settings as round buttons, one color each. A dot or a number on one says something is new there. A highlighted button's name and live line show in the path (**Tandem › Journal · 15m today**), and the other screen previews it: your week, the latest achievements, the newest screenshots. <kbd>A</kbd> opens it, <kbd>Y</kbd> has its menu. **Place** in that menu moves it: **Top bar**, **Home**, **Dock**, or only in **Start**. The same row is on the app wherever it stands, on every home layout, and nothing stands in two places unless you add it twice. Library is one list of games, so the apps on the home show in its top bar. **Settings › Make it yours › Top bar › System bar** turns it off, and they are tiles on the home.
 
-The preview is a live card for that button. **Stats**: this week in the layout Stats has, your days in a row, and the game you played most. **Trophies**: how many you have earned, by how rare they are, the latest three and the one you are closest to. **Journal**: a ribbon of your day, midnight to midnight, and its sessions. **Gallery**: your newest pictures. **Play next**: the next game over its art and the queue after it. **Plaza**: the people you met. **Settings**: its pages. Tap anything on the card to open it right there: a session opens the Journal on it, a picture the Gallery on it, a page that page of Settings.
+The preview is a live card for that button. **Achievements**: how many you have earned, the next one to get and the latest three. **Journal**: your time this week, then a ribbon of your day, midnight to midnight, and its sessions. **Gallery**: your newest pictures. **Play next**: the next game over its art and the queue after it. **Plaza**: the people you met. **Settings**: its pages. Tap anything on the card to open it right there: a session opens the Journal on it, a picture the Gallery on it, a page that page of Settings.
 
-![Spotlight with the system bar: round buttons in the middle of the top bar, Stats highlighted.](../../site/assets/screenshots/guide/system-bar.webp "Top screen: the system bar, Stats highlighted")
-![The bottom screen at the same moment: a preview of Stats, with this week's play time.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
+![Spotlight with the system bar: round buttons in the middle of the top bar, the Journal highlighted.](../../site/assets/screenshots/guide/system-bar.webp "Top screen: the system bar, the Journal highlighted")
+![The bottom screen at the same moment: a preview of the Journal, with this week's play time.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
 
 ![The top bar over a system's games: Tandem › Nintendo DS on the left, the Shelf view chip, Wi-Fi, Bluetooth, the battery and the clock on the right, over the DS games on a shelf.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
 
@@ -595,19 +595,19 @@ Tandem gives a very light tick from the handheld's motor each time the highlight
 
 ## Built-in apps
 
-Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gallery, Play next) and all of them from <kbd>Start</kbd> › **Tools**, which also has Files, Notes, Controller test, Themes and the Handbook. Any of them can also sit on the icon grid like any other tile (<kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** puts one there, <kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes it off):
+Tandem's own apps open from the system bar (Plaza, Achievements, Journal, Gallery, Play next) and all of them from <kbd>Start</kbd> › **Tools**, which also has Music, Files, Notes, Controller test, Themes and the Handbook. Any of them can also sit on the icon grid like any other tile (<kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** puts one there, <kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes it off):
 
 | App | Buttons |
 | --- | --- |
 | Gallery | The top screen shows the highlighted screenshot or clip large; the other screen is the browser, a timeline grouped by day and game. The D-pad moves, <kbd>L1</kbd> / <kbd>R1</kbd> jump between groups and <kbd>L2</kbd> / <kbd>R2</kbd> between days (or drag the date scrubber). <kbd>A</kbd> zooms in (the D-pad looks around) or plays a clip with its sound. <kbd>X</kbd> opens the albums: All, On this day, Favorites, Screenshots, Clips, one per game and one per system. <kbd>Y</kbd> has Add to Favorites, Share, Slideshow, Set as wallpaper, Use as game art, Select several and Delete. <kbd>Select</kbd> (or holding <kbd>A</kbd>) selects several: <kbd>A</kbd> picks one, <kbd>X</kbd> the whole group, <kbd>Y</kbd> shares, favorites or deletes them, <kbd>B</kbd> stops |
-| Journal | The month as a calendar on the top screen: each day you played wears the cover of the game you played most, **+2** says there were two more, and a pencil marks a day with a note. The other screen has the day: its sessions, how long each was, and its notes. The D-pad moves over the days and <kbd>L1</kbd> <kbd>R1</kbd> change the month. <kbd>A</kbd> steps into the day, where <kbd>A</kbd> on a session opens its game, <kbd>A</kbd> on a note writes in it and <kbd>X</kbd> opens the game's trophies. <kbd>Y</kbd> (**More**) has **Note**, **Edit this session** (its length, its day and time, merging, deleting), **Game note**, **Rate**, **Only this game** (the days you played it), **Change layout** (The month, The day or Days played), **Export play stats** (two CSV files in ROMs/tandem) and **Clear all sessions** |
+| Journal | A week, a month or a year on the top screen, <kbd>L1</kbd> <kbd>R1</kbd> to change, and the day you are on on the other: its sessions, how long each was, and its notes. The D-pad moves over the days, and past the edge to the time before. <kbd>A</kbd> steps into the day, where <kbd>A</kbd> on a session opens its game, <kbd>A</kbd> on a note writes in it and <kbd>X</kbd> opens the game's achievements. <kbd>Y</kbd> (**More**) has **Note**, **Edit this session** (its length, its day and time, merging, deleting), **Game note**, **Rate**, **Only this game** (the days you played it), **All time**, **By system**, **By status**, **Change layout**, **Save picture**, **Export play stats** (two CSV files in ROMs/tandem) and **Clear all sessions**. More in [The Journal](library.md#the-journal) |
 | Notes | <kbd>A</kbd> opens a notebook, a note or the highlighted part of a note, <kbd>X</kbd> adds, <kbd>Y</kbd> has the options, <kbd>Select</kbd> searches; drawing has its own buttons (see [Notes](notes.md)) |
 | Play next | <kbd>A</kbd> plays (or edits a note), <kbd>X</kbd> sets an idea aside, <kbd>Y</kbd> has your list and **Change layout**, <kbd>Select</kbd> is Surprise me |
 | Files | <kbd>A</kbd> opens a folder, <kbd>Y</kbd> deletes the file or folder after a confirm, <kbd>B</kbd> goes up a folder |
 | System | <kbd>L1</kbd> / <kbd>R1</kbd> Memory or Storage. Memory: <kbd>A</kbd> brings an app back, <kbd>Y</kbd> closes it (twice), <kbd>X</kbd> closes background apps. Storage: <kbd>A</kbd> opens, <kbd>X</kbd> sorts, <kbd>Y</kbd> has Delete, <kbd>Select</kbd> measures again (see [System](system.md)) |
 | Controller test | Every button and stick lights up as you press it; hold <kbd>B</kbd> to leave |
 | Plaza | Everyone you've bumped into: <kbd>L1</kbd> / <kbd>R1</kbd> New or Everyone, <kbd>A</kbd> or <kbd>Y</kbd> on someone for Wave back, Hide and Block, <kbd>X</kbd> edits Me (see [Bump and the Plaza](plaza.md)) |
-| Themes, Stats, Trophies | Open their screens (Trophies opens its own page: a shelf for each game, its list on the other screen) |
+| Themes, Achievements | Open their screens (Achievements lists your games, with the highlighted one large on the other screen) |
 
 ## Reading a manual
 

@@ -111,7 +111,8 @@ object PlazaBottom {
     var showMe by mutableStateOf(false)
     var visitor by mutableStateOf<Visitor?>(null)
 
-    val active: Boolean get() = (showPlaza || showMe) && !Privacy.enabled
+    /** And its page is the one open: turned round, that is known before the page has gone. */
+    val active: Boolean get() = (showPlaza && Nav.route == Route.Tool(PlazaUi.ID) || showMe && Nav.route == Route.Tool(MeEditor.ROUTE_ID)) && !Privacy.enabled
 }
 
 object PlazaUi {
@@ -818,7 +819,7 @@ private fun PlazaIdle(modifier: Modifier) {
 @Composable
 fun MyCard(modifier: Modifier = Modifier) {
     val d = PlazaStore.data
-    val (fav, recent) = remember(d.me, Libraries.all, Store.meta) { TandemPass.previewTitles() }
+    val (fav, recent) = fromLibrary(d.me, Libraries.all) { TandemPass.previewTitles() }
     PassCardView(d.me.avatar, d.me.name, d.me.greeting, fav, recent, modifier, lines = listOf(Tx.p(R.plurals.plaza_their_passes, d.passes, d.passes)), header = Tx.s(R.string.plaza_card_preview_header))
 }
 

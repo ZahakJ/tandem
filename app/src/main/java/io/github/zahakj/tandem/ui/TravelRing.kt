@@ -72,6 +72,10 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     /** Bumped when the focused tile moves (a scroll), so the overlay draws again: the only state the draw reads for it. */
     private var moved by mutableIntStateOf(0)
     private var hop = 0f
+    /** How much the tile it is on grows about its middle once the highlight rests on it (1.1 for a tenth), the ring with it. */
+    private var grow = 1f
+    /** How much smaller the tile it is on is drawn while pressed (1 when it isn't), read as the ring is drawn. */
+    private var dip: () -> Float = { 1f }
     private var key: String? = null
     var color by mutableStateOf(Color.White)
         private set
@@ -79,6 +83,10 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     private var stroke by mutableFloatStateOf(1f)
     /** How far the ring still is from [target] (left, top, right, bottom), springing back to nothing. */
     private val lag = Animatable(Rect.Zero, Rect.VectorConverter)
+    /** How far the tile is grown and lifted: 0 while a held direction passes over the tiles, 1 on the one it rests on. */
+    private val swell = Animatable(1f)
+    /** The tiles beside the one it rests on, making room for it. */
+    internal val give = GiveWay(scope)
     /** 0 while no tile here has the highlight, 1 while one has. */
     private val shown = Animatable(0f)
     /** The overlay itself: the tiles' places are asked in its coordinates, where the ring is drawn. */
@@ -89,37 +97,51 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     internal var along: () -> Unit = {}
 
     /**
-     * Where [c] is in the overlay, raised by [hop] (the lift of the tile the ring is on). Asked of the overlay, not
+     * Where [c] is in the overlay, before its own grow and lift. Asked of the overlay, not
      * worked out from two places in the window: those are in the window's px, and with the grid drawn smaller (a
      * scaled layer above both) they are not the overlay's own.
      */
     private fun boxOf(c: LayoutCoordinates): Rect {
-        val o = overlay?.takeIf { it.isAttached } ?: return c.boxInRoot().translate(0f, -hop)
+        val o = overlay?.takeIf { it.isAttached } ?: return c.boxInRoot()
         val p = o.localPositionOf(c, Offset.Zero)
         // Both corners: while the tiles change size (the grid's zoom) it is drawn larger or smaller than it is laid out.
         val q = o.localPositionOf(c, Offset(c.size.width.toFloat(), c.size.height.toFloat()))
-        return Rect(p.x, p.y - hop, q.x, q.y - hop)
+        return Rect(p.x, p.y, q.x, q.y)
+    }
+
+    /** [t] as its tile is drawn: grown about its middle and raised, as far as it has [swell]ed. */
+    private fun drawn(t: Rect): Rect {
+        val s = swell.value
+        val more = (1f + (grow - 1f) * s) * dip() - 1f
+        val x = t.width * more / 2f
+        val y = t.height * more / 2f
+        return Rect(t.left - x, t.top - y - hop * s, t.right + x, t.bottom + y - hop * s)
     }
 
     /**
      * Tile [key] has the highlight and is laid out at [at] (its coordinates before its own grow and lift), with this
-     * [corner] radius, ring colour, [stroke] width and [hop] (how far it rises). Called when it takes the highlight
-     * and whenever it moves while it has it.
+     * [corner] radius, ring colour, [stroke] width, [hop] (how far it rises) and [grow]. Called when it takes the highlight
+     * and whenever it moves while it has it. [passing]: a held direction only passes over it, it neither grows nor rises.
+     * [dip]: how much smaller it is drawn while pressed, for the ring to give way with it.
      */
-    fun report(key: String, at: LayoutCoordinates, corner: Float, color: Color, stroke: Float, hop: Float) {
-        val was = target
+    fun report(key: String, at: LayoutCoordinates, corner: Float, color: Color, stroke: Float, hop: Float, grow: Float, passing: Boolean, dip: () -> Float) {
+        val was = target?.let(::drawn)
         this.corner = corner
         this.color = color
         this.stroke = stroke
         this.hop = hop
+        this.grow = grow
+        this.dip = dip
         // A tile that is gone took the ring with it: the next one doesn't have it fly in from there.
         val there = place?.isAttached == true
         place = at
-        val to = boxOf(at)
-        target = to
+        target = boxOf(at)
+        val to = drawn(target!!)
         moved++
         if (key == this.key && was != null) return
         this.key = key
+        swell(!passing)
+        if (!passing) give.rest(key)
         // From where the ring is drawn now, unless it was gone (the highlight came from the dock, say): then it
         // appears on the tile, never flying in from somewhere far.
         val from = was?.takeIf { there && shown.value > 0.05f && rail == null }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
@@ -134,7 +156,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         scope.launch {
             lag.snapTo(start)
             if (pending === start) pending = null
-            if (from != null) lag.animateTo(Rect.Zero, if (held) spring(1f, 10_000f) else spring(0.75f, 900f), initialVelocity = velocity)
+            if (from != null) lag.animateTo(Rect.Zero, if (held) spring(1f, 10_000f) else Motion.focus(), initialVelocity = velocity)
         }
         scope.launch { shown.animateTo(1f, Motion.timed(90)) }
     }
@@ -144,27 +166,38 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
 
     private fun offset(): Rect = pending ?: lag.value
 
+    /** The highlight has come to rest on tile [key]: the ring grows with it. */
+    fun rest(key: String) { if (key == this.key) { swell(true); give.rest(key) } }
+
+    private fun swell(on: Boolean) {
+        val to = if (on) 1f else 0f
+        if (swell.targetValue != to) scope.launch { swell.animateTo(to, Motion.focus()) }
+    }
+
     /** Tile [key] lost the highlight: the ring fades unless another tile here takes it at once (it travels there). */
     fun leave(key: String) {
+        give.leave(key)
         if (this.key != key) return
         this.key = null
         scope.launch { shown.animateTo(0f, Motion.timed(140)) }
     }
 
-    /** Draws the ring, grown by [grow] about its middle as the tile is, within [edges]; nothing while [hidden] (a swap arriving). */
-    internal fun DrawScope.drawRing(grow: Float, gap: Float, hidden: Boolean, edges: RingEdges) {
+    /** Draws the ring round its tile, grown as the tile is, within [edges]; nothing while [hidden] (a swap arriving). */
+    internal fun DrawScope.drawRing(gap: Float, hidden: Boolean, edges: RingEdges) {
         moved
         along()
         val a = shown.value
         if (a < 0.01f || hidden) return
-        val rail = rail?.invoke()?.translate(0f, -hop)
+        val rail = rail?.invoke()
         val t = rail ?: place?.takeIf { it.isAttached }?.let { boxOf(it).also { b -> target = b } } ?: return
         val l = if (rail != null) Rect.Zero else offset()
-        val r = Rect(t.left + l.left, t.top + l.top, t.right + l.right, t.bottom + l.bottom)
-        val c = r.center
+        val on = drawn(t)
+        val r = Rect(on.left + l.left, on.top + l.top, on.right + l.right, on.bottom + l.bottom)
+        val c = r.center + RowEnd.lean(density)
         val inflate = gap + stroke / 2f
-        val halfW = (r.width / 2f + inflate) * grow
-        val halfH = (r.height / 2f + inflate) * grow
+        val grown = (1f + (grow - 1f) * swell.value) * dip()
+        val halfW = r.width / 2f + inflate * grown
+        val halfH = r.height / 2f + inflate * grown
         val side = edges.horizontal
         // A row's start is its right edge in right to left.
         val flip = side && layoutDirection == LayoutDirection.Rtl
@@ -172,13 +205,13 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         val to = (if (side) size.width else size.height) + (if (flip) edges.before() else edges.after())
         // Scrolled away whole, the icon with the highlight is kept by the grid just past its edge, in the first column: its
         // ring, wider than the icon, would reach back in there.
-        if (rail == null && (if (side) t.right <= from + 1f || t.left >= to - 1f else t.bottom + hop <= from + 1f || t.top + hop >= to - 1f)) return
+        if (rail == null && (if (side) t.right <= from + 1f || t.left >= to - 1f else t.bottom <= from + 1f || t.top >= to - 1f)) return
         val brush = fadeOf(edges, from, to, flip)
         // Only where the grid ends the way it scrolls: along its other sides tiles and ring have room to rise and grow.
         clipRect(if (side) from else -size.width, if (side) -size.height else from, if (side) to else size.width * 2, if (side) size.height * 2 else to) {
             drawRoundRect(
-                brush, Offset(c.x - halfW, c.y - halfH), Size(halfW * 2, halfH * 2), CornerRadius((corner + inflate) * grow),
-                alpha = a, style = Stroke(stroke * grow),
+                brush, Offset(c.x - halfW, c.y - halfH), Size(halfW * 2, halfH * 2), CornerRadius((corner + inflate) * grown),
+                alpha = a, style = Stroke(stroke * grown),
             )
         }
     }
@@ -209,7 +242,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
 
         /** The travelling highlight is wanted: its setting on, motion not reduced, the theme animating. */
         val wanted: Boolean
-            get() = Store.settings.look.highlightTravel && !Store.settings.reduceMotion && Motion.style != AnimationStyle.Off
+            get() = Store.settings.look.highlightTravel && !Motion.still
     }
 }
 
@@ -225,8 +258,8 @@ fun rememberTravelRing(enabled: Boolean = true): TravelRing? {
  * The layer the ring is drawn in: lay it over the grid, the same size. [hidden] is read while drawing (a swap's
  * clock: the tiles fly in on their own then, and the ring waits for them). [edges]: where the grid's tiles end.
  */
-internal fun Modifier.travelOverlay(ring: TravelRing, grow: () -> Float, gap: Float, edges: RingEdges, hidden: () -> Boolean): Modifier =
-    onGloballyPositioned { ring.overlay = it }.drawBehind { with(ring) { drawRing(grow(), gap, hidden(), edges) } }
+internal fun Modifier.travelOverlay(ring: TravelRing, gap: Float, edges: RingEdges, hidden: () -> Boolean): Modifier =
+    onGloballyPositioned { ring.overlay = it }.drawBehind { with(ring) { drawRing(gap, hidden(), edges) } }
 
 /** A tile's box in the window, unclipped (a tile half scrolled out keeps its whole ring). */
 fun LayoutCoordinates.boxInRoot(): Rect = Rect(positionInRoot(), size.toSize())

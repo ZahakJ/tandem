@@ -3,7 +3,7 @@ package io.github.zahakj.tandem.data
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -12,7 +12,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.Executors
 
 /**
  * A kind of downloaded picture or clip. [dir] is the folder under ROMs/downloaded_media/<system>/ (the layout
@@ -142,7 +141,7 @@ enum class ScrapeSource(
     ),
     Igdb(
         "IGDB", R.string.scrape_source_igdb_gives,
-        setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Gameplay), MetaType.entries.toSet() - MetaType.TimeToBeat,
+        setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Gameplay), MetaType.entries.toSet(),
     ),
     SteamGridDb(
         "SteamGridDB", R.string.scrape_source_sgdb_gives,
@@ -338,7 +337,7 @@ data class ScrapeSettings(
  */
 object ScrapeConfig {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var file: File? = null
     /** Passwords, keys and developer credentials are kept sealed ([SecretSeal]); user names stay as they are. */
     private val seal = SealedFields("scraping.json", setOf("ssPassword", "ssDevId", "ssDevPassword", "sgdbKey", "igdbClientId", "igdbSecret"))
@@ -372,14 +371,6 @@ object ScrapeConfig {
     }
 
     private fun save(f: File, snapshot: ScrapeSettings) {
-        writer.execute {
-            // A failed write (a full card) keeps the old file; thrown here it would end the app.
-            runCatching {
-                val text = seal.seal(json.encodeToString(snapshot))
-                val tmp = File(f.path + ".tmp")
-                tmp.writeText(text)
-                tmp.renameTo(f)
-            }
-        }
+        writer.execute { SafeSave.text(f, writer) { seal.seal(json.encodeToString(snapshot)) } }
     }
 }

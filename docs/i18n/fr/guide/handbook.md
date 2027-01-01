@@ -2,7 +2,7 @@
 
 Ce guide, dans Tandem : toutes ses pages, à lire à la manette sur la console, sans connexion Internet. Il est fabriqué à partir du même Markdown que ce site au moment où Tandem est compilé, donc les deux disent toujours la même chose.
 
-![L’accueil du Guide : la barre de recherche, Reprendre là où tu t’es arrêté sur Installer Tandem sur l’AYN Thor, et les cartes de la rubrique Démarrer : Bien démarrer, Tous les paramètres, FAQ et dépannage, Le Guide.](../../../../site/assets/screenshots/guide/handbook-home.webp "L’accueil du Guide")
+![L’accueil du Guide : la barre de recherche, Reprendre là où tu t’es arrêté, et les cartes de la rubrique Démarrer : Bien démarrer, Tous les paramètres, FAQ et dépannage, Le Guide.](../../../../site/assets/screenshots/guide/handbook-home.webp "L’accueil du Guide")
 
 ## L’ouvrir
 

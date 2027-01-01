@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="other">約%1$d時間</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="other">約%1$d分</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="other">残り約%1$d時間</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="other">残り約%1$d分</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="other">あなたのペースであと約%1$d時間</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="other">あなたのペースであと約%1$d分</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="other">ふつうは約%1$d時間</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="other">ふつうは約%1$d分</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="other">多くの人は約%1$d時間でクリア</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="other">多くの人は約%1$d分でクリア</item>
+    </plurals>
+    <string name="howfar_about">約%1$d%%</string>
+    <string name="howfar_story">ストーリーの%1$d%%</string>
+    <string name="howfar_played">プレイ時間 %1$s</string>
+    <string name="howfar_story_done">ストーリークリア</string>
+    <string name="howfar_finished">クリア済み</string>
+    <string name="howfar_finished_on">%1$sにクリア</string>
+    <string name="howfar_your_mark">メモした場所：%1$s</string>
+    <string name="howfar_row">進み具合</string>
+    <string name="howfar_mark_first">第1章</string>
+    <string name="howfar_mark_write">自分で書く</string>
+    <string name="howfar_mark_place">道の上に置く</string>
+    <string name="howfar_mark_none">なし</string>
+    <string name="howfar_mark_about">「%1$s」はどこまで進みましたか？</string>
+    <string name="howfar_main">ストーリー</string>
+    <string name="howfar_extra">寄り道も</string>
+    <string name="howfar_everything">すべて</string>
+    <string name="howfar_seen">最後の場所、%1$s</string>
+    <string name="howfar_seen_some_time">最後の場所</string>
+</resources>

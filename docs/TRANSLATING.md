@@ -90,7 +90,7 @@ to copy.
 | A composable | `Text(Tx.s(R.string.panels_quick_title))` |
 | A click handler, a callback, a coroutine | `Toasts.show(Tx.s(R.string.panels_quick_saver_on))` |
 | A sentence with values | `Tx.s(R.string.panels_start_folder_made, name)` for `Made the folder %1$s. …` |
-| A count | `Tx.p(R.plurals.panels_start_trophies, n)` (`%1$d` is `n`) |
+| A count | `Tx.p(R.plurals.achievements_points, n)` (`%1$d` is `n`) |
 | A count with more arguments | `Tx.p(R.plurals.home_x, n, n, name)` (pass `n` yourself among the arguments) |
 | A date shown to the user | `Dates.text(ms, DateKind.ShortDay)` (or `Dates.lines`, `Dates.main`, `Dates.relative`): see [Dates and calendars](#dates-and-calendars) |
 | Android formatters | `Formatter.formatShortFileSize(Tx.context, …)`; for dates, a `DateKind` that calls them (`DateKind.Added`) |
@@ -167,7 +167,7 @@ Gregorian with Hijri or Chinese beside it. Every date a person sees goes through
 | `\'` | an apostrophe: `can\'t` (a bare `'` fails the build or the test) |
 | `\"` | a double quote |
 | `\@`, `\?` | an `@` or `?` at the very start |
-| `&amp;` `&lt;` | `&` and `<` (`Stats &amp; trophies`) |
+| `&amp;` `&lt;` | `&` and `<` (`Up &amp; down`) |
 | `…` | the one-character ellipsis, as the English uses it |
 | `\n` | a line break (rare; prefer letting text wrap) |
 
@@ -262,7 +262,7 @@ All run in `testDebugUnitTest`:
   wide; Arabic is about as long. Rows are one line with `ShrinkText` or ellipsis: check yours in `en-XA` (a third
   longer). Short labels (tiles, segmented options, hints) get a comment in the XML asking to stay short.
 - A label in a tight place never cuts silently: `FitText` (one line: shrinks to three quarters before any "…"; chips,
-  value pills, button hints, quick tiles' values, trophy names) and `ShrinkText` (two lines, then shrinks; tile names,
+  value pills, button hints, quick tiles' values) and `ShrinkText` (two lines, then shrinks; tile names,
   menu labels). Japanese and Chinese have no spaces, so `ShrinkText` keeps such a label on one line or breaks it at a
   phrase (`CjkBreaks`: after と, の, ・…, between katakana and kanji, between two-character Chinese words), never one
   character off; the type also asks Android for phrase breaking in Japanese. `fitsOnRow` counts a CJK character as
@@ -480,11 +480,11 @@ labels; Ctrl, Shift, Enter… are translated on real keyboards in French, not in
 `RunningTasks.kt`, `FocusGuard.kt`, `Chords.kt`, `Platforms.kt`, `CocoonPlatforms.kt`, `AcnhSave.kt` (one or two
 each, mostly launch problems shown in toasts).
 
-### E. Stats, built-in apps and widgets: `strings_stats.xml`, `strings_apps.xml`, `strings_widgets.xml` (≈ 830)
+### E. The Journal, built-in apps and widgets: `strings_stats.xml`, `strings_apps.xml`, `strings_widgets.xml` (≈ 830)
 
-`ui/StatsUi.kt` (46, in `strings_story.xml`), `ui/StatsLibrary.kt` (17), `ui/Trophies.kt` (3), `data/Trophies.kt` (56: trophy names and
-how to earn them), `ui/PlaySessions.kt` (25), `ui/GalleryApp.kt` (57), `ui/NotesApp.kt` (49), `ui/NoteEditor.kt`
-(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalUi.kt` (22) with `ui/JournalCalendar.kt`, `JournalDayPane.kt`, `JournalPages.kt` and `JournalLayouts.kt` (18),
+`ui/StatsScene.kt` (in `strings_story.xml`), `ui/StatsLibrary.kt` (17), `ui/AchievementsNow.kt` and `ui/AchievementsPage.kt` (in
+`strings_achievements.xml`), `ui/PlaySessions.kt` (25), `ui/GalleryApp.kt` (57), `ui/NotesApp.kt` (49), `ui/NoteEditor.kt`
+(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalUi.kt` (22) with `ui/JournalCalendar.kt`, `JournalDayPane.kt` and `JournalPages.kt`,
 `ui/FilesApp.kt` (18), `ui/ControllerTestApp.kt` (8), `ui/BuiltInApps.kt` (34), `ui/ManualReader.kt` (27),
 `data/ManualFiles.kt` (5), `ui/CompanionNotes.kt` (33), `ui/Widgets.kt` (26), `ui/WidgetKinds.kt` (162),
 `ui/WidgetEditor.kt` (40), `ui/GridWidgets.kt` (21), `ui/AppWidgets.kt` (25), `data/WidgetStore.kt` (8),

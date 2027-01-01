@@ -57,7 +57,7 @@ class OptionSweepShot {
     private val loading = java.util.concurrent.atomic.AtomicInteger()
 
     /** Rows whose pictures are written whatever the result. */
-    private val kept = setOf("Games view", "Grid size", "Card shape", "Shelf look", "Dock style", "Dock icon shape", "Clock", "Battery", "Keep cover proportions")
+    private val kept = setOf("Games view", "Grid size", "Card shape", "Shelf look", "Dock style", "Dock icon shape", "Clock", "Battery", "Keep cover proportions", "Card corners")
 
     /** Rows a still picture of the top screen can't show, each with why. */
     private val unseen = mapOf(
@@ -91,9 +91,9 @@ class OptionSweepShot {
 
     /** Rows where some values may look the same in a still picture, each with why. */
     private val alike = mapOf(
+        "Wrap new games" to "nothing in this library is new; the paper itself is in NewWrapShot",
         "Highlight style" to "Pulse is Glow that moves",
         "Icon art/Console photos = Fanart backdrops" to "both put the photo on the icon; the backdrop beside a system on the other screen differs",
-        "prism/Card corners/Sharp = Crisp" to "one small step, on the one system icon that wears it there; it is seen on the cards of the other homes",
         "Button hints/Bottom screen = Off" to "only the home's own screen is looked at; the other one is in HomeHintsShot",
         "Zoom hint/Bottom screen = Off" to "only the home's own screen is looked at; the other one is in HomeHintsShot",
     )
@@ -469,74 +469,6 @@ class OptionSweepShot {
         return any(rule.onRoot(useUnmergedTree = true).fetchSemanticsNode())
     }
 
-    /**
-     * Bar icons is held like Choose dock apps: A puts a button away and brings it back, the home's bar follows, B is
-     * done as one step Y takes back, and leaving without saving puts them all back.
-     */
-    @Test fun barIcons() {
-        start()
-        // Another test's dock may hold some of these buttons, and Bar icons lists those too (barIconsHasTheDocked).
-        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook")) }
-        put("grid")
-        val all = SystemBar.shownIds()
-        assertEquals("everything shows to begin with", BarPicker.list(), all)
-        Studio.show(spot = "topbar")
-        settle()
-        Studio.tapKnob(BarPicker.ROW)
-        settle()
-        assertTrue("held", Studio.holdsBar)
-        Studio.tapA()
-        settle()
-        assertEquals("the first is put away", all.drop(1), SystemBar.shownIds())
-        assertEquals("and is still under the highlight", all[0], BarPicker.at)
-        assertTrue("still held, and a change not saved", Studio.holdsBar && Studio.dirty)
-        Studio.onKey(android.view.KeyEvent.KEYCODE_DPAD_RIGHT, true, 0)
-        Studio.onKey(android.view.KeyEvent.KEYCODE_DPAD_RIGHT, false, 0)
-        settle()
-        assertEquals(all[1], BarPicker.at)
-        Studio.tapA()
-        settle()
-        shot().let { save(it, "bar-icons-held"); it.recycle() }
-        Studio.tapB()
-        settle()
-        assertEquals("done keeps it", all.drop(2), SystemBar.shownIds())
-        Studio.undoLast()
-        settle()
-        assertEquals("one step back", all, SystemBar.shownIds())
-        Studio.tapBarIconRow(all.last())
-        settle()
-        assertEquals(all.dropLast(1), SystemBar.shownIds())
-        Studio.close()
-        if (Studio.leaving) Studio.leaveWith(1)
-        settle()
-        assertEquals("not saved: as it was", all, SystemBar.shownIds())
-    }
-
-    /** A button that stands in the dock is in Bar icons too, faint, and A moves it to the bar. */
-    @Test fun barIconsHasTheDocked() {
-        start()
-        put("grid")
-        val home = io.github.zahakj.tandem.data.HomeStore.settings
-        try {
-            io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = true, dock = listOf("tandem:handbook", "tandem:settings")) }
-            settle()
-            assertTrue("in the dock, not in the bar", "settings" !in SystemBar.shownIds())
-            Studio.show(spot = "topbar")
-            settle()
-            Studio.tapKnob(BarPicker.ROW)
-            settle()
-            assertTrue("offered", "settings" in BarPicker.list() && !BarPicker.shown("settings"))
-            shot().let { save(it, "bar-icons-docked"); it.recycle() }
-            Studio.tapBarIcon("settings")
-            settle()
-            assertTrue("in the bar", "settings" in SystemBar.shownIds())
-            assertEquals("and only there", listOf("tandem:handbook"), Dock.pinned(ApplicationProvider.getApplicationContext()))
-            Studio.close()
-            if (Studio.leaving) Studio.leaveWith(1)
-            settle()
-        } finally { io.github.zahakj.tandem.data.HomeStore.updateSettings { home } }
-    }
-
     private val twins = listOf("tandem:themes", "tandem:journal", "tandem:gallery", "tandem:settings")
 
     private fun added() = io.github.zahakj.tandem.data.IconGridStore.config.added.filter { it in twins }
@@ -571,18 +503,18 @@ class OptionSweepShot {
             FocusMemory.forget(Route.Home.key); settle(2500)
             shot().let { save(it, "twins-before"); it.recycle() }
             imported(0, true)
-            CocoonSetup.dropTwins(ctx); settle(2500)
+            OwnApps.tidy(ctx); settle(2500)
             assertEquals(emptyList<String>(), added())
             shot().let { save(it, "twins-after"); it.recycle() }
 
             Store.updateSettings { it.copy(look = it.look.copy(barHidden = listOf("gallery"))) }
             imported(0, true)
-            CocoonSetup.dropTwins(ctx)
+            OwnApps.tidy(ctx)
             assertEquals("not in the bar, so its tile stays", listOf("tandem:gallery"), added())
 
             Store.updateSettings { it.copy(look = it.look.copy(barHidden = emptyList())) }
             imported(0, false)
-            CocoonSetup.dropTwins(ctx)
+            OwnApps.tidy(ctx)
             assertEquals("no import made these", twins, added())
         }
     }
@@ -608,14 +540,14 @@ class OptionSweepShot {
         }
     }
 
-    private fun Studio.tapBarIconRow(id: String) { tapKnob(BarPicker.ROW); settle(); tapBarIcon(id) }
-
     /** With every button put away, Up from the top of any home leaves the highlight on the page, and Down still moves. */
     @Test fun upWithNoBar() {
         start()
         val lost = ArrayList<String>()
+        // Nothing on the home either: the Library would have it in its bar.
+        io.github.zahakj.tandem.data.IconGridStore.update { it.copy(hidden = it.hidden + "tandem:upnext") }
         for (layout in StudioPlan.layouts) {
-            put(layout) { it.copy(barHidden = emptyList()) }
+            put(layout) { it.copy(barHidden = emptyList(), barIcons = null) }
             put(layout) { it.copy(barHidden = SystemBar.ids) }
             assertTrue(SystemBar.shownIds().isEmpty())
             press(android.view.KeyEvent.KEYCODE_DPAD_DOWN)

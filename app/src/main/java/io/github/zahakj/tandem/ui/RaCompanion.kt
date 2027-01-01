@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,9 +39,11 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.NetGate
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
-import io.github.zahakj.tandem.RaList
 import io.github.zahakj.tandem.RetroAchievements
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.Feat
+import io.github.zahakj.tandem.data.FeatOrder
+import io.github.zahakj.tandem.data.FeatView
 import kotlinx.coroutines.launch
 
 /*
@@ -66,9 +69,11 @@ object CompanionAchievements {
     fun follow(key: String) { if (forKey != key) hide() }
 
     /** Whether the page is offered for [info]'s game: signed in, a system with achievements, not hidden, not known to have none. */
-    fun offered(info: CompanionInfo): Boolean {
-        if (!RetroAchievements.enabled || RetroAchievements.consoleId(info.systemId) == null) return false
-        val game = Libraries.byKey(info.key) ?: return false
+    fun offered(info: CompanionInfo): Boolean = offered(info.key, info.systemId)
+
+    fun offered(key: String, systemId: String): Boolean {
+        if (!RetroAchievements.enabled || RetroAchievements.consoleId(systemId) == null) return false
+        val game = Libraries.byKey(key) ?: return false
         return !Privacy.isHidden(game) && RetroAchievements.knownMatch(game) != 0
     }
 }
@@ -93,65 +98,61 @@ fun CompanionAchievementsPanel(info: CompanionInfo) {
         if (progress == null || again > 0) RetroAchievements.progress(g, maxAgeMs = if (again > 0) 0L else 10 * 60 * 1000L)?.let { progress = it }
         done = true
     }
-    var filter by remember(info.key) { mutableStateOf(RaList.Filter.Locked) }
-    var opened by remember(info.key) { mutableStateOf<Int?>(null) }
+    val set = remember(progress, game) { val g = game; val p = progress; if (g != null && p != null) GameFeats.one(g, p) else null }
+    var view by remember(info.key) { mutableStateOf(FeatView.Closest) }
+    var opened by remember(info.key) { mutableStateOf<String?>(null) }
     val p = progress
-    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val ink = rowInk
+    Column(Modifier.fillMaxSize().background(ink.ground).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TapButton(Tx.s(R.string.screens_back_companion)) { CompanionAchievements.hide() }
-            Text(p?.title?.ifBlank { null } ?: info.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(set?.title ?: info.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.forNames(), color = ink.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (game != null) TapButton(Tx.s(R.string.accounts_steam_look_again)) { again++ }
         }
-        if (p != null && p.total > 0) {
-            RaProgressHeader(p)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (f in listOf(RaList.Filter.Locked, RaList.Filter.Missable, RaList.Filter.All)) {
-                    val on = f == filter
-                    Box(
-                        Modifier.height(36.dp).clip(ButtonShape).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
-                            .clickable { filter = f; opened = null }.padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(raFilterLabel(f), style = MaterialTheme.typography.labelLarge, color = if (on) RaColor else Palette.Muted, maxLines = 1) }
-                }
-            }
+        // The page is for what is still to get, so that comes first; all of them earned, it shows those.
+        val at = if (set == null || view in set.views) view else FeatView.All
+        if (set != null) Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            FeatViews(set.views, at, ink, Modifier.weight(1f)) { view = it; opened = null }
+            Spacer(Modifier.width(16.dp))
+            HowFar(set, ink, 0.dp)
         }
-        val list = remember(p, filter) { RaList.shown(p?.achievements.orEmpty(), filter, RaList.Sort.Default, p?.players ?: 0) }
+        val list = remember(set, at) { set?.view(at, FeatOrder.Likeliest).orEmpty() }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
                 game == null -> PipNote(Tx.s(R.string.accounts_steam_nothing), Tx.s(R.string.screens_comp_ach_no_game), mood = 2)
                 p == null && !done -> PipNote(Tx.s(R.string.accounts_steam_fetching), Tx.s(R.string.accounts_achievements_loading_text))
                 p == null -> PipNote(Tx.s(R.string.accounts_achievements_failed), Tx.s(if (NetGate.closed) R.string.accounts_ra_list_private else R.string.accounts_ra_list_failed_text), mood = 2)
-                p.achievements.isEmpty() -> PipNote(Tx.s(R.string.accounts_steam_nothing), Tx.s(R.string.accounts_ra_list_none_text), mood = 2)
-                list.isEmpty() -> PipNote(Tx.s(R.string.accounts_ra_list_empty), Tx.s(R.string.screens_comp_ach_empty), mood = 1)
+                set == null -> PipNote(Tx.s(R.string.accounts_steam_nothing), Tx.s(R.string.accounts_ra_list_none_text), mood = 2)
+                list.isEmpty() -> PipNote(FeatText.none(at), "", mood = 1)
                 else -> {
                     val state = rememberLazyListState()
-                    LazyColumn(
-                        Modifier.fillMaxSize().fadingEdges(state), state = state,
-                        contentPadding = PaddingValues(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(list, key = { "${it.id}:${it.order}" }) { a ->
-                            CompanionAchievementCard(a, p.players, opened == a.id) { opened = if (opened == a.id) null else a.id }
+                    LazyColumn(Modifier.fillMaxSize().fadingEdges(state), state = state, contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        items(list, key = { it.key }) { f ->
+                            CompanionAchievement(f, p, at, ink, opened == f.key) { opened = if (opened == f.key) null else f.key }
                         }
                     }
                 }
             }
         }
-        if (p != null && list.isNotEmpty() && opened == null) {
-            Text(Tx.s(R.string.screens_comp_ach_tap), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (list.isNotEmpty() && opened == null) {
+            Text(Tx.s(R.string.screens_comp_ach_tap), style = MaterialTheme.typography.labelMedium, color = ink.quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** One achievement; opened, its whole description and players' hints, fetched by the tap that opened it. */
+private val NotOn = mutableStateOf(false)
+
+/** One achievement; opened, its whole description, what is known of it and players' hints, fetched by the tap that opened it. */
 @Composable
-private fun CompanionAchievementCard(a: RetroAchievements.Achievement, players: Int, open: Boolean, onTap: () -> Unit) {
+private fun CompanionAchievement(f: Feat, p: RetroAchievements.Progress, view: FeatView, ink: RowInk, open: Boolean, onTap: () -> Unit) {
+    val id = remember(f.key, p) { GameFeats.retro(f, p)?.id } ?: return
     val scope = rememberCoroutineScope()
-    var page by remember(a.id) { mutableStateOf(RetroAchievements.hints.cached(a.id)) }
-    var asking by remember(a.id) { mutableStateOf(false) }
-    var failed by remember(a.id) { mutableStateOf(false) }
-    var shown by remember(a.id) { mutableStateOf(RaHintsPopup.isRevealed(a.id)) }
+    var page by remember(id) { mutableStateOf(RetroAchievements.hints.cached(id)) }
+    var asking by remember(id) { mutableStateOf(false) }
+    var failed by remember(id) { mutableStateOf(false) }
+    var shown by remember(id) { mutableStateOf(RaHintsPopup.isRevealed(id)) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.Card.copy(alpha = 0.85f)).animateContentSize()
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (open) ink.chip else Color.Transparent).animateContentSize()
             .clickable {
                 onTap()
                 // The tap that opens it is the only thing that fetches its hints.
@@ -159,36 +160,31 @@ private fun CompanionAchievementCard(a: RetroAchievements.Achievement, players: 
                     asking = true
                     failed = false
                     scope.launch {
-                        page = RetroAchievements.hints.load(a.id)
+                        page = RetroAchievements.hints.load(id)
                         failed = page == null
                         asking = false
                     }
                 }
             }
-            .padding(10.dp),
+            .padding(horizontal = 10.dp, vertical = 2.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RaBadge(a, 44.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(a.title, style = MaterialTheme.typography.titleSmall, color = if (a.earned) Palette.Text else Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(a.description, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = if (open) 6 else 2, overflow = TextOverflow.Ellipsis)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Pill(Tx.p(R.plurals.accounts_ra_list_pts, a.points), RaColor)
-                if (a.type == RaList.MISSABLE) Pill(Tx.s(R.string.accounts_ra_list_missable), Palette.Peach)
-                else raRarity(a, players)?.let { Pill(it, Palette.Lavender) }
-            }
+        QuietRow(FeatText.title(f), if (open) "" else FeatText.detail(f), ink, NotOn, 60.dp, end = FeatText.end(f), warm = f.missable && !f.earned, tick = f.earned && view == FeatView.All, names = true) {
+            FeatBadge(f.badge, f.earned, it, plate = if (open) ink.ground else ink.chip, mark = ink.quiet)
+        }
+        if (open) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (f.detail.isNotBlank()) Text(FeatText.detail(f), style = MaterialTheme.typography.bodyLarge.forNames(), color = ink.ink)
+            Text(FeatText.facts(f).joinParts(), style = MaterialTheme.typography.labelLarge, color = ink.quiet)
         }
         if (open) {
             Spacer(Modifier.height(8.dp))
             val pg = page
             when {
-                asking || (pg == null && !failed) -> Text(Tx.s(R.string.accounts_ra_hints_asking), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
+                asking || (pg == null && !failed) -> Text(Tx.s(R.string.accounts_ra_hints_asking), style = MaterialTheme.typography.labelLarge, color = ink.quiet)
                 pg == null -> Text(Tx.s(if (NetGate.closed) R.string.accounts_ra_hints_private else R.string.accounts_ra_hints_failed_text), style = MaterialTheme.typography.labelLarge, color = Palette.Peach)
-                pg.comments.isEmpty() -> Text(Tx.s(R.string.accounts_ra_hints_none_text), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
+                pg.comments.isEmpty() -> Text(Tx.s(R.string.accounts_ra_hints_none_text), style = MaterialTheme.typography.labelLarge, color = ink.quiet)
                 else -> Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.NightDeep)
-                        .clickable { shown = true; RaHintsPopup.reveal(a.id) },
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(ink.ground)
+                        .clickable { shown = true; RaHintsPopup.reveal(id) },
                 ) {
                     if (!shown) Text(
                         Tx.s(R.string.accounts_ra_hints_spoilers_tap), Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
@@ -197,7 +193,7 @@ private fun CompanionAchievementCard(a: RetroAchievements.Achievement, players: 
                     // A few at a time on this small screen; More fetches the next page (another tap).
                     for (c in pg.comments) RaComment(c, shown)
                     if (pg.more) Box(
-                        Modifier.fillMaxWidth().height(44.dp).clickable { scope.launch { RetroAchievements.hints.more(a.id)?.let { page = it } } },
+                        Modifier.fillMaxWidth().height(44.dp).clickable { scope.launch { RetroAchievements.hints.more(id)?.let { page = it } } },
                         contentAlignment = Alignment.Center,
                     ) { Text(Tx.s(R.string.accounts_ra_hints_more, pg.comments.size, pg.total), style = MaterialTheme.typography.titleSmall, color = RaColor) }
                 }

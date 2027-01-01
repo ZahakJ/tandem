@@ -16,7 +16,7 @@ refresh rate it is set to), a video wallpaper on each screen, a game suspended (
 | Frames over 16.7 ms in the first 500 ms after a Home return | 0 | 0 to 2 (one run in four up to 4), worst 17 to 27 ms (was about 9, worst 35 to 48 ms) |
 | D-pad held on the grid | janky < 1 %, p95 ≤ 8.3 ms | janky 0.4 to 0.6 %, p95 9 ms, p99 14 to 17 ms (was 0.9 %, 10, 15) |
 | Idle CPU on the home | < 3 % of one core (still wallpaper), < 15 % (drawn backdrop or video) | 13 to 15 % (video; was about 30 %) |
-| Idle CPU in the screensaver | ≤ 25 % of one core | clock 13 %, drifting covers and big art 20 %, lantern lake 25 %, cover wall 26 % (a fast build on the Thor, 25 s each, plugged in) |
+| Idle CPU in the screensaver | ≤ 25 % of one core | clock 13 %, drifting covers and big art 20 %, cover wall 26 % (a fast build on the Thor, 25 s each, plugged in); lantern lake 21 %, drifting covers 25 % (a test build on a Retroid Pocket Duo, 20 s each) |
 | PSS | ≤ 220 MB | 200 to 237 MB, 265 with both videos playing (was 229 to 326) |
 | Rescan with no folder changed | ≤ 250 ms | about 30 ms |
 | UI thread blocked by scraping or a running game | never over 8 ms | not measured by the script |

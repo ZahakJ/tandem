@@ -70,6 +70,7 @@ export const SECTIONS = [
     pages: [
       ["themes", "docs/guide/themes.md", "Themes"],
       ["widgets", "docs/guide/widgets.md", "Widgets"],
+      ["music", "docs/guide/music.md", "Music"],
       ["apps", "docs/guide/apps.md", "Android apps"],
       ["notes", "docs/guide/notes.md", "Notes"],
     ],

@@ -275,7 +275,7 @@
     <string name="settings_search_where_layouts">الرئيسية والتخطيط › التخطيطات</string>
     <string name="settings_search_where_scrape">المكتبة والصور › جلب صور المكتبة</string>
     <string name="settings_search_where_sources">المكتبة والصور › إعداد المصادر</string>
-    <string name="settings_search_where_stats">الأدوات › الإحصاءات</string>
+    <string name="settings_search_where_stats">الأدوات › اليوميات</string>
     <string name="settings_search_theme">سمة</string>
     <string name="settings_search_layout">تخطيط</string>
     <string name="settings_search_kinds">الصور المراد تنزيلها</string>
@@ -298,8 +298,12 @@
     <string name="settings_updates_auto_help">اسأل GitHub عن إصدار جديد مرة في اليوم.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">العب ألعاب DroidDeck من Tandem.</string>
-    <string name="settings_sub_esde">ES-DE</string>
-    <string name="settings_sub_esde_help">استخدم المحاكيات المذكورة في قوائم ES-DE لديك.</string>
+    <string name="settings_sub_esde">ES-DE وCocoon</string>
+    <!-- How many of the page's switches are on: "4 of 6 on". -->
+    <string name="settings_sub_esde_on">%1$d من %2$d قيد التشغيل</string>
+    <string name="settings_group_esde">ES-DE</string>
+    <string name="settings_group_cocoon">Cocoon</string>
+    <string name="settings_sub_esde_help">اختر ما يأخذه Tandem من هذين التطبيقين.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">العب ألعاب GameNative من Tandem.</string>
     <string name="settings_continue_card">بطاقة «تابِع»</string>
@@ -349,7 +353,7 @@
     <string name="settings_access_shizuku_ask">أتسمح لـ Tandem باستخدام Shizuku؟</string>
     <string name="settings_access_ask_off">يمكنك تعطيل ذلك متى شئت من الإعدادات.</string>
     <string name="settings_access_apps">الألعاب والتطبيقات</string>
-    <string name="settings_access_apps_detail">رؤيتها وإغلاقها ونقلها وإيقافها مؤقتًا</string>
+    <string name="settings_access_apps_detail">رؤيتها وإغلاقها ونقلها وإيقافها مؤقتًا، وخفض صوت اللعبة</string>
     <string name="settings_access_screen">الشاشة والأزرار</string>
     <string name="settings_access_screen_detail">أخذ لقطات الشاشة والمقاطع، وإرسال الضغطات واللمسات</string>
     <string name="settings_access_wireless">الاتصال اللاسلكي</string>

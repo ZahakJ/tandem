@@ -54,6 +54,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -137,6 +138,17 @@ internal object WorldStart {
 /** One of a world's tabs: its strip entry and its row. */
 private class WorldTab(val id: String, val strip: StripGroup, val entries: List<HomeEntry>)
 
+/** [new] with the tabs and entries that did not change kept as they were ([carried]). */
+private fun carriedTabs(old: List<WorldTab>, new: List<WorldTab>): List<WorldTab> {
+    val was = old.associateBy { it.id }
+    val out = new.map { t ->
+        val o = was[t.id] ?: return@map t
+        val entries = carriedEntries(o.entries, t.entries)
+        if (entries === o.entries && t.strip == o.strip) o else WorldTab(t.id, t.strip, entries)
+    }
+    return if (out.size == old.size && out.indices.all { out[it] === old[it] }) old else out
+}
+
 /** The world's tabs for [lib]: only those with something in them, so a system never played opens on All games. */
 private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color: Color, bottom: Boolean): List<WorldTab> {
     val games = Collections.visible(lib.games)
@@ -145,9 +157,9 @@ private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color:
     ) { Launcher.launch(ctx, g) }
     // A game of this system running now leads Recent, whenever it was last counted as played.
     val running = nowPlaying()?.game?.key?.let { k -> games.firstOrNull { it.key == k } }
-    val recent = (listOfNotNull(running) + games.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }).distinctBy { it.key }.take(12)
+    val recent = (listOfNotNull(running) + games.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed }).distinctBy { it.key }.take(12)
         .map { entry(ConsoleWorld.RECENT, it, playedAgo(it.meta.lastPlayed)) }
-    val top = games.filter { it.meta.playSeconds >= 60 }.sortedByDescending { it.meta.playSeconds }.take(12)
+    val top = games.filter { it.meta.playSeconds >= 60 }.byOnceDescending { it.meta.playSeconds }.take(12)
         .map { entry(ConsoleWorld.TOP, it, formatPlayLong(it.meta.playSeconds)) }
     val all = games.sortedBy { it.title.lowercase() }.map { entry(ConsoleWorld.ALL, it, lib.platform.name) }
     val id = lib.platform.id
@@ -190,7 +202,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     val id = lib.platform.id
     val color = Palette.forName(id)
     val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
-    val tabs = remember(lib, bottom, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, io.github.zahakj.tandem.RunningGames.list) { worldTabs(ctx, lib, color, bottom) }
+    val tabs = fromLibrary(lib, bottom, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, io.github.zahakj.tandem.RunningGames.list, carry = ::carriedTabs) { worldTabs(ctx, lib, color, bottom) }
     val keys = remember(tabs) { tabs.flatMap { t -> t.entries.map { it.key } } }
     // The remembered entry (L1 / R1 and a tab tap move it, then tick) says which tab is open.
     // Shown for an option of Make it yours (StudioPlace): nobody moves in it, and it opens again on the tab each value
@@ -209,7 +221,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     }
     val row = tabs.getOrNull(tab)?.entries.orEmpty()
     LaunchedEffect(id, tab) { tabs.getOrNull(tab)?.let { ConsoleWorld.lastTab[id] = it.id } }
-    val systemHero = remember(id, Store.meta) { ThemePacks.systemHero(id) ?: heroOf(Collections.visible(lib.games)) }
+    val systemHero = fromLibrary(id, lib) { ThemePacks.systemHero(id) ?: heroOf(Collections.visible(lib.games)) }
     val systemLogo = remember(id) { ThemePacks.systemLogo(id) }
     // The highlight's art once it rests; the system's own while nothing with art is highlighted. Watched in an effect, so
     // a step along the row recomposes none of this.
@@ -246,7 +258,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
             WorldHeader(lib.platform.name, systemLogo, color, Modifier.padding(start = 26.dp, end = 26.dp, top = 4.dp))
             ConsoleTabs(
                 tabs.map { it.strip }, tabs.getOrNull(tab)?.strip?.key, Modifier.padding(start = 26.dp, end = 26.dp),
-                Tx.p(R.plurals.home_games_count, Collections.visible(lib.games).size) to color,
+                Tx.p(R.plurals.home_games_count, fromLibrary(lib) { Collections.visible(lib.games).size }) to color,
                 live = liveTab(tabs.map { it.strip }, tabs.flatMap { it.entries }),
             )
             ConsoleWordsRoom(Modifier.weight(1f)) { room -> shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) } }

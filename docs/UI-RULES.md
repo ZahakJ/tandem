@@ -111,7 +111,7 @@ Touch does what the controller does, through the same code (helpers in `ui/Touch
 
 - **Entries take two taps.** An entry is a thing in a list, grid, shelf or dock that shows its details when
   highlighted: games, systems, collections, apps, icon grid tiles, the Recently played strip, the Resume page,
-  Gallery, Files, Play next, Journal and Stats rows. The first tap highlights it (the other screen shows it); a tap
+  Gallery, Files, Play next, Journal and Achievements rows. The first tap highlights it (the other screen shows it); a tap
   on the highlighted entry opens it. Mark them `FocusCard(entry = true)`; a tile that draws its own focusable box
   uses `Modifier.touchEntry()` before its `focusable()`.
 - **The other screen's panels act on the first tap.** A system bar button's panel (ui/ToolPanels.kt) has no

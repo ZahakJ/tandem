@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monitor_bright">Luminosità degli schermi</string>
+    <string name="monitor_bright_help">Regola i due schermi insieme o ciascuno per conto suo.</string>
+    <string name="monitor_bright_each">Ogni schermo</string>
+    <string name="monitor_bright_both">Tutti e due insieme</string>
+    <string name="monitor_bright_step">Passo della luminosità</string>
+    <string name="monitor_bright_step_help">Di quanto cambia a ogni pressione.</string>
+</resources>

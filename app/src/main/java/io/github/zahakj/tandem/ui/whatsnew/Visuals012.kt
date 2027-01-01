@@ -50,6 +50,7 @@ import io.github.zahakj.tandem.monitor.PipFace
 import io.github.zahakj.tandem.ui.FitText
 import io.github.zahakj.tandem.ui.Glyph
 import io.github.zahakj.tandem.ui.GlyphChip
+import io.github.zahakj.tandem.ui.ChargeBolt
 import io.github.zahakj.tandem.ui.GlyphIcon
 import io.github.zahakj.tandem.ui.MonitorPip
 import io.github.zahakj.tandem.ui.Palette
@@ -646,7 +647,12 @@ internal fun SwitchPackagesVisual() {
                         Box(
                             Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.92f))
                                 .padding(horizontal = 5.dp, vertical = 1.dp),
-                        ) { FitText(Tx.s(R.string.library_extras_native_badge), MaterialTheme.typography.labelSmall, color = Palette.Butter, minScale = 0.6f) }
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                ChargeBolt(MaterialTheme.typography.labelSmall, Palette.Butter)
+                                FitText(Tx.s(R.string.library_extras_native_badge), MaterialTheme.typography.labelSmall, color = Palette.Butter, minScale = 0.6f)
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(5.dp))

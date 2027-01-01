@@ -368,7 +368,7 @@ object ShopConnect {
             ShopUi.fresh()
             code = null; last = null
             show(Page.Done)
-            Sounds.goodNews()
+            Sounds.achievement()
         }
     }
 

@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">Bureau du guide</string>
     <string name="bottom_ingame_setup_night">Table de nuit</string>
     <string name="bottom_ingame_setup_frame">Cadre photo</string>
-    <string name="bottom_ingame_setup_trophies">Salle des trophées</string>
+    <string name="bottom_ingame_setup_trophies">Salle des succès</string>
     <string name="bottom_ingame_setup_cosy">Mélange douillet</string>
+    <string name="bottom_ingame_setup_play">Page du jeu</string>
+    <string name="bottom_ingame_setup_native">Page du jeu et Moniteur</string>
+    <string name="bottom_ingame_blurb_native">Le jeu, ses boutons et ses performances</string>
+    <string name="bottom_piece_captures">Captures</string>
+    <string name="bottom_piece_latest">Dernières captures</string>
+    <string name="bottom_ingame_original">Revenir à l’original</string>
+    <string name="bottom_ingame_original_done">L’original est de retour : %1$s.</string>
     <string name="bottom_ingame_setup_mine">Mon montage</string>
     <string name="bottom_ingame_by_tandem">Par Tandem</string>
     <string name="bottom_ingame_by_you">Par toi</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d sur %2$d</string>
     <string name="bottom_ingame_to_add">Ajouter une pièce</string>
     <string name="bottom_ingame_blurb_classic">Le compagnon actuel</string>
+    <string name="bottom_ingame_blurb_play">Le jeu, ses boutons et tes captures</string>
     <string name="bottom_ingame_use">Utiliser</string>
     <string name="bottom_ingame_on">Utilisé : %1$s</string>
     <string name="bottom_ingame_trying">Essai de %1$s. Pas encore enregistré.</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">Batterie</string>
     <string name="bottom_value_playtime">Temps de jeu</string>
     <string name="bottom_value_run">Cette session</string>
-    <string name="bottom_value_trophies">Trophées</string>
+    <string name="bottom_value_trophies">Succès</string>
     <string name="bottom_value_game">Jeu</string>
     <string name="bottom_value_heat">Chaleur</string>
     <string name="bottom_value_fan">Ventilateur</string>

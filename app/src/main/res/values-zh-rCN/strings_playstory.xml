@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="playstory_since">
+        <item quantity="other">自%2$s起玩了%1$d次</item>
+    </plurals>
+    <plurals name="playstory_times">
+        <item quantity="other">玩过%1$d次</item>
+    </plurals>
+    <string name="playstory_once">玩过一次，%1$s</string>
+    <string name="playstory_average">平均</string>
+    <string name="playstory_longest">最长</string>
+    <string name="playstory_row">最多连续</string>
+    <string name="playstory_last">上次游玩</string>
+    <plurals name="playstory_days">
+        <item quantity="other">%1$d天</item>
+    </plurals>
+    <string name="playstory_today">今天</string>
+    <string name="playstory_achievements">成就</string>
+    <plurals name="playstory_to_earn">
+        <item quantity="other">%1$d项成就待获得</item>
+    </plurals>
+    <string name="playstory_all_earned">已获得全部成就</string>
+    <string name="playstory_closest">最接近</string>
+    <string name="playstory_note">笔记，%1$s</string>
+    <string name="playstory_note_first">写下第一条笔记</string>
+    <string name="playstory_note_first_sub">它会和游戏一起保留。</string>
+    <string name="playstory_none">玩得越多，山就越高。</string>
+    <string name="playstory_open">游玩时间</string>
+    <string name="playstory_edit">编辑时间</string>
+</resources>

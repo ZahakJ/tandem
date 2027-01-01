@@ -180,7 +180,7 @@ object Media {
 
     /** Whether one of the art folders [names] has a picture of [game]. */
     private fun inFolders(game: Game, names: List<String>): Boolean = game.platform.artIds.any { id ->
-        names.any { d -> ArtHome.basesOf(game).any { game.stem.lowercase() in dirListing(File(it, "${ArtHome.FOLDER}/$id/$d")) } }
+        names.any { d -> ArtHome.basesOf(game).any { game.stem.lowercase() in dirListing(game.platform.id, File(it, "${ArtHome.FOLDER}/$id/$d")) } }
     }
 
     /**
@@ -217,10 +217,9 @@ object Media {
             MediaKind.Front -> listOf("box2dfront")
             MediaKind.Spine -> listOf("box2dside")
         }
-        val stem = game.stem
+        val stem = game.stem.lowercase()
         for (base in ArtHome.basesOf(game)) for (id in game.platform.artIds) for (d in names) {
-            val dir = File(base, "${ArtHome.FOLDER}/$id/$d")
-            if (dirListing(dir).any { it == stem.lowercase() }) return true
+            if (stem in dirListing(game.platform.id, File(base, "${ArtHome.FOLDER}/$id/$d"))) return true
         }
         val theirs = when (kind) {
             MediaKind.Box -> EsDeKind.Cover
@@ -249,17 +248,23 @@ object Media {
         return kind.shrunkBefore(o.outWidth, o.outHeight)
     }
 
-    // Listing a folder for every game would be slow; cache each folder's file keys for a short while.
-    private val listings = HashMap<String, Pair<Long, Set<String>>>()
+    // Listing a folder for every game would be slow; cache each folder's file keys for a short while. All of a
+    // system's, however many places it has, and only the last systems': those of every system stayed for good once the
+    // scrape page had counted what is missing.
+    private val listings = object : LinkedHashMap<String, HashMap<String, Pair<Long, Set<String>>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, HashMap<String, Pair<Long, Set<String>>>>): Boolean = size > 4
+    }
 
-    private fun dirListing(dir: File): Set<String> = synchronized(listings) {
+    private fun dirListing(system: String, dir: File): Set<String> = synchronized(listings) {
         val now = System.currentTimeMillis()
-        listings[dir.path]?.takeIf { now - it.first < 60_000 }?.second ?: run {
-            val keys = dir.list().orEmpty().map { n ->
+        val here = listings.getOrPut(system) { HashMap() }
+        here[dir.path]?.takeIf { now - it.first < 60_000 }?.second ?: run {
+            val leftOut = Taking.leftOut(dir)
+            val keys = dir.list().orEmpty().filter { leftOut?.invoke(it) != true }.map { n ->
                 val cut = n.indexOf("__")
                 (if (cut > 0) n.substring(0, cut) else n.substringBeforeLast('.')).lowercase()
             }.toSet()
-            listings[dir.path] = now to keys
+            here[dir.path] = now to keys
             keys
         }
     }
@@ -396,7 +401,7 @@ object Media {
 
     /** The picture at [f] was set aside or put back, still the same one: what the screens decoded of it stays good, so Undo shows it at once. */
     private fun moved(f: File, game: Game) {
-        synchronized(listings) { listings.remove(f.parent.orEmpty()) }
+        synchronized(listings) { listings.values.forEach { it.remove(f.parent.orEmpty()) } }
         io.github.zahakj.tandem.FileChecks.forget(f.path)
         io.github.zahakj.tandem.ui.CoverArts.forget(game.key, f.path)
     }
@@ -404,7 +409,7 @@ object Media {
     /** [game]'s saved [kind] in its folder, with one of [exts]: its own, else the shared one. Reads the disk. */
     fun saved(game: Game, kind: MediaKind, exts: List<String> = listOf("jpg", "png")): File? {
         val names = ownNames(game) + game.stem
-        for (dir in dirsOf(game, kind)) for (name in names) for (e in exts) File(dir, "$name.$e").let { if (it.isFile) return it }
+        for (dir in dirsOf(game, kind)) for (name in names) for (e in exts) File(dir, "$name.$e").let { if (it.isFile && Taking.shows(it)) return it }
         return null
     }
 

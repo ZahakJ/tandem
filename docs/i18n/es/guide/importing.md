@@ -34,6 +34,8 @@ Tandem muestra las imágenes, los videos y los manuales que escrapeó ES-DE dire
 - **Lo que escrapees después en ES-DE** aparece tras el siguiente escaneo, sin importar nada.
 - **Lo tuyo va primero:** el arte que elegiste en Tandem, luego el de tus carpetas de juegos y `ROMs/downloaded_media`, y después el de ES-DE.
 
+¿No quieres todo? **ES-DE y Cocoon**, en los ajustes de la biblioteca, tiene un interruptor para las imágenes, los vídeos y los detalles de cada app. Lo desactivado deja de leerse y mostrarse; no se borra nada y al activarlo vuelve todo. Los favoritos y el tiempo de juego se quedan.
+
 ## Qué se trae
 
 Cada entrada `<game>` se empareja con un juego de tu biblioteca por **nombre de archivo**, así que los archivos tienen que ser los mismos que vio el otro frontend. Se traen títulos, descripciones, géneros, favoritos, historial de juego y arte.

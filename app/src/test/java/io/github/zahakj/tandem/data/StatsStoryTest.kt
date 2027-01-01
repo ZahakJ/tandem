@@ -8,7 +8,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** What Stats may say of a week, a month and a year (StatsRange.kt, StatsHours.kt, StatsStory.kt). */
+/** What the Journal may say of a week, a month and a year (StatsRange.kt, StatsStory.kt). */
 class StatsStoryTest {
     private val zone = ZoneId.of("UTC")
     private val thu = LocalDate.of(2026, 12, 24)
@@ -54,21 +54,10 @@ class StatsStoryTest {
     @Test fun oneSumForEverySpan() {
         val l = (0 until 300).map { s("g${it % 7}", thu.minusDays((it * 5L) % 340), it % 24, 1 + it * 13 % 170) }.toTypedArray()
         val days = JournalDays.byDay(l.toList(), zone)
-        val m = Mounts(days, thu)
         val y = page(StatSpan.Year, *l)
-        assertEquals(y.seconds, m.of(y.time, DayOfWeek.MONDAY).sumOf { it.seconds })
-        assertEquals("the days of its months", y.seconds, m.days.filter { it.from in y.time }.sumOf { it.seconds })
+        assertEquals("the days of its months", y.seconds, days.filterKeys { it in y.time }.values.sumOf { it.seconds })
         assertEquals("the games' own", y.seconds, y.games.sumOf { it.seconds })
         assertEquals("the twelve months'", y.seconds, (0..11).sumOf { page(StatSpan.Month, *l, back = it).seconds })
-        for (x in m.days + m.months) assertEquals(x.seconds, x.bands.sumOf { it.seconds })
-        // A month's weeks add up to it whatever day they begin on, and none reaches out of it.
-        for (first in listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY, DayOfWeek.SATURDAY)) for (back in 0..11) {
-            val p = page(StatSpan.Month, *l, back = back)
-            val w = m.of(p.time, first)
-            assertEquals("$first $back", p.seconds, w.sumOf { it.seconds })
-            assertTrue(w.size <= 6 && w.all { it.from in p.time && it.to in p.time && it.to.toEpochDay() - it.from.toEpochDay() < 7 })
-            for ((a, b) in w.zipWithNext()) assertTrue(a.to < b.from && b.from.dayOfWeek == first)
-        }
     }
 
     @Test fun theLongestSittingAndOfTwoAsLongTheLater() {
@@ -82,15 +71,6 @@ class StatsStoryTest {
         assertNull("as much", page(StatSpan.Week, s("a", mon, 19, 60), s("a", mon, 22, 30), s("a", mon, 9, 45), s("a", mon, 10, 45)).daypart)
         assertEquals(Daypart.Morning, Daypart.of(5)); assertEquals(Daypart.Night, Daypart.of(4)); assertEquals(Daypart.Afternoon, Daypart.of(12))
         assertEquals(Daypart.Evening, Daypart.of(18)); assertEquals(Daypart.Evening, Daypart.of(22)); assertEquals(Daypart.Night, Daypart.of(23))
-    }
-
-    @Test fun aSittingPastMidnightGoesOnTheNextDay() {
-        val t = StatHours.tiles(JournalDays.byDay(listOf(s("a", mon, 23, 120)), zone).values, zone)
-        assertEquals(listOf(mon to 23f, mon.plusDays(1) to 0f), t.map { it.day to it.start })
-        assertEquals(2f, t.map { it.end - it.start }.sum(), 0.01f)
-        assertEquals(0..24, StatHours.axis(t))
-        assertEquals("never fewer than nine hours", 12..21, StatHours.axis(StatHours.tiles(JournalDays.byDay(listOf(s("a", mon, 13, 30)), zone).values, zone)))
-        for (h in 0..23) StatHours.axis(listOf(HourTile("a", mon, h.toFloat(), h + 0.5f))).let { assertTrue("$h: $it", it.first <= h && it.last >= h + 0.5f && it.first >= 0 && it.last <= 24 && it.last - it.first >= 9) }
     }
 
     @Test fun theTallestStandsInTheMiddle() {

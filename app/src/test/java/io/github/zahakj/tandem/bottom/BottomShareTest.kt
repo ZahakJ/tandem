@@ -157,6 +157,9 @@ class BottomShareTest {
             assertEquals(s.look!!.theme, back.look!!.theme); assertEquals(s.background!!.kind, back.background!!.kind)
             assertEquals(0, c.lostPieces); assertFalse(c.lostParts)
         }
+        // A Game page that keeps the art under it among pages of another look arrives so.
+        val among = Setup(id = "mine", pages = listOf(BuiltIn.openGame.copy(ground = Page.GROUND_ART), PageEdit.starter("own1")), look = LookRef("tandem/oled"))
+        assertEquals(listOf(Page.GROUND_ART, null), content(write(BottomShare.pack(among, "Mine", shelf))).setup!!.pages!!.map { it.ground })
     }
 
     @Test fun aLookAloneAndAPieceAlone() {

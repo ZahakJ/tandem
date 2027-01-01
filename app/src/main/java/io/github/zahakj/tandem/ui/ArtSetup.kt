@@ -120,7 +120,7 @@ object ArtSetup {
     }
     fun open(s: ScrapeSource) { awaiting = null; sheet = s }
     fun close() { if (sheet != null) closeSheet() else wizard = false; Nav.focusTick++ }
-    internal fun closeSheet() { sheet = null; awaiting = null }
+    internal fun closeSheet() { sheet = null; awaiting = null; GameTimes.cardClosed() }
 
     /** Moves the highlighted source one place earlier (-1) or later (1); at either end it stays put. */
     internal fun moveHighlighted(by: Int) {

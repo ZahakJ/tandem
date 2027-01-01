@@ -55,7 +55,8 @@ data class Piece(
 
 /**
  * A page. [measure]: how its rows are measured. "squares" is the grid's equal squares; "classic" keeps each row as
- * tall as its piece has always been, and belongs to the built-in pages as they ship. Anything else reads as squares.
+ * tall as its piece has always been, and belongs to the built-in pages as they ship. "fit" is the same squares with rows
+ * as tall as what is in them ([FitRows]), for pages without boxes. Anything else reads as squares.
  */
 @Serializable
 data class Page(
@@ -63,8 +64,19 @@ data class Page(
     val name: String? = null,
     val measure: String? = null,
     val pieces: List<Piece> = emptyList(),
+    /** "art": this page stands on the game's art whatever the setup's look (a game page kept among others from before looks had one). */
+    val ground: String? = null,
 ) {
     val classic: Boolean get() = measure == MEASURE_CLASSIC
+
+    /** Its rows are as tall as what is in them. */
+    val fits: Boolean get() = measure == MEASURE_FIT
+
+    /** Nothing on it changes by the second, so no clock need run for it. */
+    val quiet: Boolean get() = fits && pieces.all { it.kind == Kinds.TITLE || Kinds.tick(it) == Tick.Still }
+
+    /** The measure this page has once a piece of it is changed. */
+    val onGrid: String get() = if (fits) MEASURE_FIT else MEASURE_SQUARES
 
     /** The rows of the page, top to bottom, each from the start side. */
     fun rows(): List<List<Piece>> = pieces.groupBy { it.y }.toSortedMap().values.map { r -> r.sortedBy { it.x } }
@@ -74,6 +86,8 @@ data class Page(
     companion object {
         const val MEASURE_CLASSIC = "classic"
         const val MEASURE_SQUARES = "squares"
+        const val MEASURE_FIT = "fit"
+        const val GROUND_ART = "art"
     }
 }
 
@@ -81,7 +95,7 @@ data class Page(
 @Serializable
 data class LookRef(val theme: String = BottomIds.THEME_HOME, val over: JsonObject? = null)
 
-/** The background block: "plain", "gradient", "grid" (faint lines), "art" (the game's), "picture" or "gif", the last two with a picture kept in Tandem's files. */
+/** The background block: "plain", "gradient", "grid" (faint lines), "art" (the game's), "top" (the game's along the top, fading into a ground made from it), "picture" or "gif", the last two with a picture kept in Tandem's files. */
 @Serializable
 data class Background(val kind: String = "plain", val picture: String? = null, val dim: Float? = null, /** A gradient's direction in degrees: 0 across, 90 down. */ val angle: Int? = null,
     /** A gradient's two or three colours, "#RRGGBB"; null: a pair from the look. */ val colours: List<String>? = null,
@@ -201,9 +215,14 @@ object BottomIds {
     const val SETUP_CLASSIC = "tandem/classic"
     const val PAGE_COMPANION = "tandem/companion"
     const val PAGE_MONITOR = "tandem/monitor"
+    const val PAGE_PLAY = "tandem/play/1"
     /** The home's own theme, whatever it is. */
     const val THEME_HOME = "tandem/home"
     const val THEME_NIGHT = "tandem/night"
+    /** Made from the game's art: its tone in the ground, on the home's theme. */
+    const val THEME_ART = "tandem/art"
+    const val PAGE_OPEN_MONITOR = "tandem/native/2"
+    const val SETUP_NATIVE = "tandem/native"
     const val MOVE_CLASSIC = "tandem/classic"
 
     /** The five moments a move belongs to. */
@@ -226,7 +245,7 @@ object BottomIds {
 object Kinds {
     /** The game's card: Pip, its name and how long. Dial "face": "companion" (with Pip beside it) or "monitor". */
     const val TITLE = "tandem/title"
-    /** Buttons. Dial "set": "game" (the Monitor and this game's tools), "apps", "levels", "chips", "bar". Dial "tint": "one" draws every mark in the look's accent. */
+    /** Buttons. Dial "set": "game" (the Monitor and this game's tools), "apps", "levels", "chips", "bar". Dial "tint": "one" draws every mark in the look's accent. Dial "part" of "game" without a box: "captures" (Screenshot and Clip) or "rest" (all else there is to do). */
     const val BUTTONS = "tandem/buttons"
     const val FRAMES = "tandem/frames"
     const val GRAPH = "tandem/graph"
@@ -240,7 +259,7 @@ object Kinds {
     /** This run and the total; style "week": the last seven days as bars. */
     const val PLAYTIME = "tandem/playtime"
     const val NOTES = "tandem/notes"
-    /** Dial "of": "art" (the game's) or the id of a picture of one's own. */
+    /** Dial "of": "art" (the game's), "box", "latest" (the player's own latest of the game) or the id of a picture of one's own. */
     const val PICTURE = "tandem/picture"
     const val TROPHIES = "tandem/trophies"
     const val MUSIC = "tandem/music"
@@ -254,7 +273,10 @@ object Kinds {
     /** The readings a piece can show, in their usual order. */
     val READS = listOf("gpu", "cpu", "heat", "power", "memory", "fan")
 
-    fun reads(p: Piece): List<String> = p.dial("of")?.split(',')?.map { it.trim() }?.filter { it in READS }?.distinct()?.takeIf { it.isNotEmpty() } ?: READS
+    /** What only the open readings show: how long a frame takes, the slowest hundredth, this run. */
+    val MORE_READS = listOf("frame", "low", "run")
+
+    fun reads(p: Piece): List<String> = p.dial("of")?.split(',')?.map { it.trim() }?.filter { it in READS || it in MORE_READS }?.distinct()?.takeIf { it.isNotEmpty() } ?: READS
 
     /** How often each built-in kind changes; anything else is still until it says otherwise. */
     fun tick(p: Piece): Tick = when (p.kind) {
@@ -268,7 +290,7 @@ object Kinds {
 
 /** Whether [p] closes the game itself; a page with none gets the frame's own small Close game. A title under three squares wide has no room for it. */
     fun closesGame(p: Piece): Boolean =
-        (p.kind == TITLE && p.w >= 3 && p.dial("face") != "monitor" && p.dial("close") != "off") || (p.kind == BUTTONS && p.dial("set") == "close")
+        (p.kind == TITLE && !OpenStyle.has(p) && p.w >= 3 && p.dial("face") != "monitor" && p.dial("close") != "off") || (p.kind == BUTTONS && (p.dial("set") == "close" || (p.dial("set") == "game" && OpenStyle.has(p) && p.dial("part") != "captures")))
 }
 
 /** What Tandem ships: the classic setup, whose two pages are today's Companion and Monitor. */
@@ -299,7 +321,7 @@ object BuiltIn {
 
     val classic = Setup(id = BottomIds.SETUP_CLASSIC, pages = listOf(companion, monitor), look = LookRef(), background = Background(), motion = Motion())
 
-    fun page(id: String): Page? = classic.pages?.firstOrNull { it.id == id }
+    fun page(id: String): Page? = setups.firstNotNullOfOrNull { s -> s.pages.orEmpty().firstOrNull { it.id == id } }
 
     private fun p(id: String, kind: String, x: Int, y: Int, w: Int, h: Int, style: String? = null, vararg d: Pair<String, String>) =
         Piece(id, kind, x, y, w, h, style, if (d.isEmpty()) null else dials(*d))
@@ -344,8 +366,42 @@ object BuiltIn {
         p("cogam2", Kinds.BUTTONS, 0, 3, 6, 1, "tiles", "set" to "game", "tint" to "one"), p("colevl", Kinds.BUTTONS, 0, 4, 6, 1, "cards", "set" to "levels", "tint" to "one"),
     ))
 
-    /** Tandem's setups: today's, then the six made of squares. */
-    val setups = listOf(classic, tuner, desk, night, frame, trophies, cosy)
+    /** The game's page as it was kept before it was made of its own pieces: a stored one is that page now (BottomCodec). */
+    internal val oldPlay = Page(BottomIds.PAGE_PLAY, measure = Page.MEASURE_CLASSIC, pieces = listOf(
+        p("plpict", Kinds.PICTURE, 0, 0, 4, 2, null, "of" to "art"), p("plplay", Kinds.PLAYTIME, 4, 0, 2, 2), p("pltitl", Kinds.TITLE, 0, 2, 6, 1),
+        p("plgame", Kinds.BUTTONS, 0, 3, 6, 1, "tiles", "set" to "game"), p("pllevl", Kinds.BUTTONS, 0, 4, 6, 1, "cards", "set" to "levels"),
+    ))
+
+    /**
+     * The game's page without boxes, made of pieces: the title on the art, the two captures side by side, the rest of
+     * what there is to do in a list beside the latest pictures, the levels as lines.
+     */
+    val openGame = Page(BottomIds.PAGE_PLAY, measure = Page.MEASURE_FIT, pieces = listOf(
+        p("pltitl", Kinds.TITLE, 0, 0, 6, 1, OpenStyle.OPEN),
+        p("plcapt", Kinds.BUTTONS, 0, 1, 6, 1, OpenStyle.WIDE, "set" to "game", "part" to "captures"),
+        p("plgame", Kinds.BUTTONS, 0, 2, 4, 2, OpenStyle.ROWS, "set" to "game", "part" to "rest"),
+        p("plpict", Kinds.PICTURE, 4, 2, 2, 2, OpenStyle.OPEN, "of" to "latest"),
+        p("pllevl", Kinds.BUTTONS, 0, 4, 6, 1, OpenStyle.LINES, "set" to "levels"),
+    ))
+
+    /** The Monitor the same way: today's readings, switches and buttons, the frame rate large on the art. */
+    val openMonitor = Page(BottomIds.PAGE_OPEN_MONITOR, measure = Page.MEASURE_FIT, pieces = listOf(
+        p("nmtitl", Kinds.TITLE, 0, 0, 4, 1, OpenStyle.OPEN),
+        p("nmfram", Kinds.FRAMES, 4, 0, 2, 1, OpenStyle.LARGE),
+        p("nmchip", Kinds.BUTTONS, 0, 1, 6, 1, OpenStyle.WIDE, "set" to "chips"),
+        p("nmgraf", Kinds.GRAPH, 0, 2, 6, 1, OpenStyle.OPEN),
+        p("nmread", Kinds.READINGS, 0, 3, 6, 1, OpenStyle.OPEN, "of" to "frame,low,gpu,cpu,heat,power,memory,run"),
+        p("nmbar0", Kinds.BUTTONS, 0, 4, 6, 1, OpenStyle.ROWS, "set" to "bar"),
+    ))
+
+    /** The two together: the game's page, and the Monitor a step on. */
+    val native = Setup(id = BottomIds.SETUP_NATIVE, pages = listOf(openGame, openMonitor), look = LookRef(BottomIds.THEME_ART), background = Background("top"), motion = Motion())
+
+    /** The game's own page alone. */
+    val play = native.copy(id = "tandem/play", pages = listOf(openGame))
+
+    /** Tandem's setups: today's, then the six made of squares, then the game's own page, alone and with its Monitor. */
+    val setups = listOf(classic, tuner, desk, night, frame, trophies, cosy, play, native)
 
     fun setup(id: String): Setup? = setups.firstOrNull { it.id == id }
 }
@@ -453,7 +509,10 @@ data class Whole(val id: String, val pages: List<Page>, val look: LookRef, val b
 }
 
 /** A piece as the editor offers it: a kind in one of its ways, and the squares it takes when added. */
-data class Offer(val id: String, val kind: String, val w: Int, val h: Int, val style: String? = null, val set: String? = null)
+data class Offer(val id: String, val kind: String, val w: Int, val h: Int, val style: String? = null, val set: String? = null, /** The rest of its dials. */ val more: Map<String, String> = emptyMap()) {
+    /** The dials a piece made from this has; null for none. */
+    val dials: JsonObject? get() = (listOfNotNull(set?.let { "set" to it }) + more.toList()).takeIf { it.isNotEmpty() }?.let { d -> JsonObject(d.associate { it.first to JsonPrimitive(it.second) }) }
+}
 
 /**
  * Changing a page of squares (the editor, ui/InGameStudio.kt). Every change gives a new page or null when it can't be
@@ -469,14 +528,41 @@ object PageEdit {
         Offer("chips", Kinds.BUTTONS, 6, 1, "cards", "chips"), Offer("music", Kinds.MUSIC, 4, 2),
     )
 
-    /** The offer a piece was made from, by its kind and (for buttons) its set. */
-    fun offer(p: Piece): Offer? = offers.firstOrNull { it.kind == p.kind && (p.kind != Kinds.BUTTONS || it.set == p.dial("set")) }
+    /** What a page without boxes is made of: Tandem's own two pages can be built again from these. */
+    private val open = listOf(
+        Offer("title", Kinds.TITLE, 4, 1, OpenStyle.OPEN), Offer("captures", Kinds.BUTTONS, 6, 1, OpenStyle.WIDE, "game", mapOf("part" to "captures")),
+        Offer("game", Kinds.BUTTONS, 4, 2, OpenStyle.ROWS, "game", mapOf("part" to "rest")), Offer("latest", Kinds.PICTURE, 2, 2, OpenStyle.OPEN, more = mapOf("of" to "latest")),
+        Offer("levels", Kinds.BUTTONS, 6, 1, OpenStyle.LINES, "levels"), Offer("frames", Kinds.FRAMES, 2, 1, OpenStyle.LARGE), Offer("chips", Kinds.BUTTONS, 6, 1, OpenStyle.WIDE, "chips"),
+        Offer("graph", Kinds.GRAPH, 6, 1, OpenStyle.OPEN), Offer("readings", Kinds.READINGS, 6, 1, OpenStyle.OPEN, more = mapOf("of" to "frame,low,gpu,cpu,heat,power,memory,run")),
+        Offer("bar", Kinds.BUTTONS, 6, 1, OpenStyle.ROWS, "bar"), Offer("trophies", Kinds.TROPHIES, 3, 1, OpenStyle.OPEN), Offer("pip", Kinds.PIP, 2, 1, OpenStyle.OPEN),
+    )
 
-    /** The ways a kind can look; one way only gives an empty list. */
+    /** What can be added to [page]: on one without boxes those pieces first, then the kinds that only come in one. */
+    fun offers(page: Page): List<Offer> = if (!page.fits) offers else open + offers.filter { o -> open.none { it.id == o.id } }
+
+    /** The offer a piece was made from, by its kind and (for buttons) its set; on a page without boxes by its part too. */
+    fun offer(p: Piece): Offer? = open.firstOrNull { OpenStyle.has(p) && it.kind == p.kind && it.set == p.dial("set") && (it.more["part"] ?: "") == (p.dial("part") ?: "") } ?: offers.firstOrNull { it.kind == p.kind && (p.kind != Kinds.BUTTONS || it.set == p.dial("set")) }
+
+    /** The ways [p] can look, the ones without a box last; one way only gives an empty list. */
+    fun styles(p: Piece): List<String> = styles(p.kind, p.dial("set"))
+
+    fun styles(kind: String, set: String?): List<String> = (boxed(kind, set) + OpenStyle.of(kind, set)).takeIf { it.size > 1 }.orEmpty()
+
+    /** The ways [p] can look on [page]: without a box only where the page is drawn that way (rows measured to fit). */
+    fun styles(page: Page, p: Piece): List<String> = if (page.fits) styles(p) else styles(p.kind)
+
+    /** The ways with a box. The first is how a piece looks that names none. */
+    private fun boxed(kind: String, set: String?): List<String> = when (kind) {
+        Kinds.BUTTONS -> if (set == "levels" || set == "chips") listOf("cards") else listOf("tiles")
+        else -> styles(kind).ifEmpty { listOf("card") }
+    }
+
+    /** The ways a kind can look in a box. */
     fun styles(kind: String): List<String> = when (kind) {
         Kinds.FRAMES -> listOf("dial", "number", "tag")
         Kinds.CLOCK -> listOf("digital", "bare", "hands")
         Kinds.PLAYTIME -> listOf("plain", "week")
+        Kinds.MUSIC -> listOf("card", "cover", "open")
         else -> emptyList()
     }
 
@@ -499,8 +585,10 @@ object PageEdit {
     fun add(page: Page, offer: Offer, random: kotlin.random.Random = kotlin.random.Random.Default): Pair<Page, String>? {
         // Readings belong together: a second lot joins the first, which then shows all it can, as wide as there is room.
         if (offer.kind == Kinds.READINGS) page.pieces.firstOrNull { it.kind == Kinds.READINGS }?.let { r ->
-            val all = r.copy(dials = r.dials?.let { d -> JsonObject(d.filterKeys { it != "of" }) }?.takeIf { it.isNotEmpty() })
-            val wide = page.copy(measure = "squares", pieces = page.pieces.map { if (it.id == r.id) all else it })
+            // Without a box they can show more than the boxed ones do, so there all is said by name and none is lost.
+            val names = if (!OpenStyle.has(r)) null else (Kinds.reads(r) + Kinds.reads(BuiltIn.openMonitor.pieces.first { it.kind == Kinds.READINGS })).distinct().joinToString(",")
+            val all = r.copy(dials = JsonObject(r.dials.orEmpty().filterKeys { it != "of" } + listOfNotNull(names?.let { "of" to JsonPrimitive(it) })).takeIf { it.isNotEmpty() })
+            val wide = page.copy(measure = page.onGrid, pieces = page.pieces.map { if (it.id == r.id) all else it })
             return (if (r.w >= offer.w) wide else (offer.w downTo r.w + 1).firstNotNullOfOrNull { w -> place(wide, r.id, minOf(r.x, BottomGrid.COLUMNS - w), r.y, w, r.h)?.takeIf { p -> p.pieces.zip(wide.pieces).all { (a, b) -> a.id == r.id || a == b } } } ?: wide) to r.id
         }
         if (offer.kind != Kinds.STICKER && full(page)) return null
@@ -509,8 +597,7 @@ object PageEdit {
             val at = free(page.pieces, w, h) ?: continue
             var id = BottomIds.newPieceId(random)
             while (page.pieces.any { it.id == id }) id = BottomIds.newPieceId(random)
-            val dials = offer.set?.let { JsonObject(mapOf("set" to JsonPrimitive(it))) }
-            return page.copy(measure = "squares", pieces = page.pieces + Piece(id, offer.kind, at.first, at.second, w, h, offer.style, dials)) to id
+            return page.copy(measure = page.onGrid, pieces = page.pieces + Piece(id, offer.kind, at.first, at.second, w, h, offer.style, offer.dials)) to id
         }
         return null
     }
@@ -525,7 +612,7 @@ object PageEdit {
         val nh = h.coerceIn(1, BottomGrid.ROWS)
         val moved = p.copy(x = x.coerceIn(0, BottomGrid.COLUMNS - nw), y = y.coerceIn(0, BottomGrid.ROWS - nh), w = nw, h = nh)
         // A sticker lies over the others: nothing makes room for it.
-        if (p.kind == Kinds.STICKER) return page.copy(measure = "squares", pieces = page.pieces.map { if (it.id == id) moved else it })
+        if (p.kind == Kinds.STICKER) return page.copy(measure = page.onGrid, pieces = page.pieces.map { if (it.id == id) moved else it })
         val stay = page.pieces.filter { it.id != id && !hits(it, moved.x, moved.y, moved.w, moved.h) }
         val settled = (stay + moved).toMutableList()
         for (o in page.pieces.filter { it.id != id && hits(it, moved.x, moved.y, moved.w, moved.h) }) {
@@ -534,7 +621,7 @@ object PageEdit {
             settled.add(o.copy(x = fit.first.first, y = fit.first.second, w = fit.second, h = fit.third))
         }
         // In the page's own order, so nothing else changes about it.
-        return page.copy(measure = "squares", pieces = page.pieces.map { o -> settled.first { it.id == o.id } })
+        return page.copy(measure = page.onGrid, pieces = page.pieces.map { o -> settled.first { it.id == o.id } })
     }
 
     /** Whether [page] holds as many pieces as the editor puts on one (stickers lie over them and are not counted). */
@@ -552,7 +639,7 @@ object PageEdit {
             settled.add(p.copy(x = at.first, y = at.second))
         }
         val next = page.pieces.map { o -> settled.first { it.id == o.id } }
-        return if (next == page.pieces) page else page.copy(measure = "squares", pieces = next)
+        return if (next == page.pieces) page else page.copy(measure = page.onGrid, pieces = next)
     }
 
     /** What a new page starts from: the time, large and bare, over the game's buttons. Never an empty lattice. */
@@ -560,6 +647,12 @@ object PageEdit {
         Piece("${id}c", Kinds.CLOCK, 0, 0, 6, 2, "bare", JsonObject(mapOf("date" to JsonPrimitive("on")))),
         Piece("${id}g", Kinds.BUTTONS, 0, 4, 6, 1, "tiles", JsonObject(mapOf("set" to JsonPrimitive("game")))),
     ))
+
+    /** What a new page starts from beside pages without boxes: the title on the art, and what there is to do. */
+    fun openStarter(id: String): Page = Page(id, measure = Page.MEASURE_FIT, pieces = open.let { all ->
+        fun of(o: String, at: String, y: Int, w: Int) = all.first { it.id == o }.let { Piece(id + at, it.kind, 0, y, w, it.h, it.style, it.dials) }
+        listOf(of("title", "t", 0, 6), of("game", "g", 1, 6))
+    })
 
     /** The next size up ([step] 1) or down (-1) from [w] by [h]. */
     fun size(w: Int, h: Int, step: Int): Pair<Int, Int> {
@@ -570,12 +663,12 @@ object PageEdit {
     /** [page] with the piece [id] in its kind's next way to look; the same page when it has only one. */
     fun restyle(page: Page, id: String): Page {
         val p = page.pieces.firstOrNull { it.id == id } ?: return page
-        val all = styles(p.kind).takeIf { it.isNotEmpty() } ?: return page
+        val all = styles(page, p).takeIf { it.isNotEmpty() } ?: return page
         val next = all[(all.indexOf(p.style) + 1).mod(all.size)]
-        return page.copy(measure = "squares", pieces = page.pieces.map { if (it.id == id) it.copy(style = next) else it })
+        return page.copy(measure = page.onGrid, pieces = page.pieces.map { if (it.id == id) it.copy(style = next) else it })
     }
 
-    fun remove(page: Page, id: String): Page = page.copy(measure = "squares", pieces = page.pieces.filter { it.id != id })
+    fun remove(page: Page, id: String): Page = page.copy(measure = page.onGrid, pieces = page.pieces.filter { it.id != id })
 
     /** The piece on the square [x], [y]. */
     fun at(page: Page, x: Int, y: Int): Piece? =

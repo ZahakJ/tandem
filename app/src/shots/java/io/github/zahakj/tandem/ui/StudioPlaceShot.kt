@@ -194,6 +194,9 @@ class StudioPlaceShot {
      */
     private fun iconArt(layout: String) {
         open(layout)
+        // Logos sway while Tandem is in use and stop where they are once idle, by the real clock: turned a little further in the
+        // next picture, a logo looked narrower, as if it had come back so with its picture.
+        io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(floating = false) }
         val roms = File(ThemePacks.tandemDir, "framed").apply { mkdirs() }
         File(roms, "theme.json").writeText("""{"name":"Framed","mode":"dark"}""")
         val ink = android.graphics.Paint().apply { color = android.graphics.Color.RED; style = android.graphics.Paint.Style.STROKE; strokeWidth = 60f }

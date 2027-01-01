@@ -133,6 +133,8 @@ object SwapFx {
      * on to all of it, its picture too, and going through a big library kept every icon that had been on the screen.
      */
     internal val tiles = HashMap<String, LayoutCoordinates>()
+    /** The same tiles as they are drawn: grown and risen while highlighted ([drawnTile]). */
+    internal val drawn = HashMap<String, LayoutCoordinates>()
     internal var dock: LayoutCoordinates? = null
     /** The grid's icon corner radius in px. */
     internal var tileCorner = 0f
@@ -706,17 +708,20 @@ internal fun ThemeFadeOverlay(slot: ScreenSlot) {
 }
 
 /** This is home-grid tile [key]: [SwapFx.tiles] knows its place for as long as it is there. */
-internal fun Modifier.swapTile(key: String): Modifier = this then SwapTileElement(key)
+internal fun Modifier.swapTile(key: String): Modifier = this then SwapTileElement(key, drawn = false)
 
-private data class SwapTileElement(val key: String) : ModifierNodeElement<SwapTileNode>() {
-    override fun create() = SwapTileNode(key)
-    override fun update(node: SwapTileNode) { if (node.key != key) { node.drop(); node.key = key; node.at?.let { SwapFx.tiles[key] = it } } }
+/** The same tile inside the layer it grows in: [SwapFx.drawn] knows it. */
+internal fun Modifier.drawnTile(key: String): Modifier = this then SwapTileElement(key, drawn = true)
+
+private data class SwapTileElement(val key: String, val drawn: Boolean) : ModifierNodeElement<SwapTileNode>() {
+    override fun create() = SwapTileNode(key, if (drawn) SwapFx.drawn else SwapFx.tiles)
+    override fun update(node: SwapTileNode) { if (node.key != key) { node.drop(); node.key = key; node.at?.let { node.tiles[key] = it } } }
 }
 
-private class SwapTileNode(var key: String) : Modifier.Node(), LayoutAwareModifierNode {
+private class SwapTileNode(var key: String, val tiles: HashMap<String, LayoutCoordinates>) : Modifier.Node(), LayoutAwareModifierNode {
     var at: LayoutCoordinates? = null
     /** Another screen's grid may have this tile by now: then it is that one's. */
-    fun drop() { if (at != null && SwapFx.tiles[key] === at) SwapFx.tiles.remove(key) }
-    override fun onPlaced(coordinates: LayoutCoordinates) { at = coordinates; SwapFx.tiles[key] = coordinates }
+    fun drop() { if (at != null && tiles[key] === at) tiles.remove(key) }
+    override fun onPlaced(coordinates: LayoutCoordinates) { at = coordinates; tiles[key] = coordinates }
     override fun onDetach() { drop(); at = null }
 }

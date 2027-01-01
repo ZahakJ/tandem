@@ -88,6 +88,7 @@ import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.bottom.Background
 import io.github.zahakj.tandem.bottom.BottomIds
 import io.github.zahakj.tandem.bottom.Kinds
+import io.github.zahakj.tandem.bottom.OpenStyle
 import io.github.zahakj.tandem.bottom.NoSets
 import io.github.zahakj.tandem.bottom.Page
 import io.github.zahakj.tandem.bottom.Piece
@@ -248,6 +249,7 @@ internal fun ownTitle(p: io.github.zahakj.tandem.bottom.OwnPiece): String = p.na
 })
 
 internal fun offerTitle(o: Offer): String = Tx.s(when (o.id) {
+    "captures" -> R.string.bottom_piece_captures; "latest" -> R.string.bottom_piece_latest; "bar" -> R.string.monitor_hub_controls
     "title" -> R.string.bottom_piece_title; "frames" -> R.string.bottom_piece_frames; "graph" -> R.string.bottom_piece_graph; "readings" -> R.string.bottom_piece_readings
     "clock" -> R.string.bottom_piece_clock; "battery" -> R.string.bottom_piece_battery; "playtime" -> R.string.bottom_piece_playtime; "notes" -> R.string.screens_comp_notes
     "picture" -> R.string.bottom_piece_picture; "trophies" -> R.string.apps_achievements_title; "pip" -> R.string.bottom_piece_pip; "logo" -> R.string.bottom_piece_logo
@@ -377,7 +379,7 @@ private fun classicPlace(p: Piece, wide: Dp, high: Dp, top: Dp): List<Dp>? = whe
 }
 
 /** One of the device's switches as a page shows it: its place among the Monitor's chips, its name and what it is set to. */
-internal class ChipLook(val index: Int, val name: String, val word: String)
+internal class ChipLook(val index: Int, val name: String, val word: String, val glyph: Glyph = Glyph.Chart)
 
 /** What a drawing of a page shows where no game is there to ask: made-up notes, trophies, days and readings over time. */
 internal class PieceSample(val notes: List<String>, val trophies: RetroAchievements.Progress?, val days: LongArray, val history: List<Pair<Float?, Float?>>, /** The track the music piece shows; null: the one that plays now. */ val track: String? = null)
@@ -404,9 +406,11 @@ internal class PieceEnv(
     val fromClassic: Boolean = false,
     /** A drawing in the editor that should move though no game runs (a GIF behind the page). */
     val lively: Boolean = false,
+    /** Which screens show the game, in a word; null where the device can't change that. */
+    val screens: String? = null,
 ) {
-    /** The same, in another look (a fixed preview of one dial). */
-    fun with(look: BottomLook) = PieceEnv(info, ctx, look, now, snap, readout, face, steady, tools, apps, canClose, levels, lit, tap, says, armed, labels, chips, sample)
+    /** The same, in another look (a fixed preview of one dial, a page in the colours of the game's art). */
+    fun with(look: BottomLook) = PieceEnv(info, ctx, look, now, snap, readout, face, steady, tools, apps, canClose, levels, lit, tap, says, armed, labels, chips, sample, marked, held, touch, over, fromClassic, lively, screens)
 
     /** Changes when the clock or anything the device reports does: the second, the frames, the levels. */
     val readings: Long get() = now xor (System.identityHashCode(snap).toLong() shl 16) xor (System.identityHashCode(readout).toLong() shl 32) xor (System.identityHashCode(levels).toLong() shl 8)
@@ -416,7 +420,7 @@ internal class PieceEnv(
 }
 
 /** The name of a page that came with one of Tandem's setups, among other pages: the setup's ("Tuner", "Trophies"). */
-private fun tandemPage(id: String): String? = id.removePrefix("tandem/").substringBefore('/').takeIf { id.startsWith("tandem/") && it in setOf("tuner", "desk", "night", "frame", "trophies", "cosy") }
+private fun tandemPage(id: String): String? = id.removePrefix("tandem/").substringBefore('/').takeIf { id.startsWith("tandem/") && it in setOf("tuner", "desk", "night", "frame", "trophies", "cosy", "play") }
     ?.let { InGameStudio.name(io.github.zahakj.tandem.bottom.Setup(id = "tandem/$it")) }
 
 /** The tabs' names for [faces]: a page's own, else Companion, numbered from the second on. */
@@ -424,7 +428,7 @@ internal fun faceNames(faces: List<Page>): List<String> {
     // A page keeps one name whatever is on it: the player's, the name it came with from Tandem, or its number; today's
     // companion and a page alone are the Companion.
     val names = faces.mapIndexed { i, p ->
-        p.name?.takeIf { it.isNotBlank() } ?: if (p.classic || faces.size == 1) Tx.s(R.string.screens_tab_companion) else tandemPage(p.id) ?: Tx.s(R.string.bottom_ingame_page_n, i + 1)
+        p.name?.takeIf { it.isNotBlank() } ?: if (p.id == BottomIds.PAGE_OPEN_MONITOR) Tx.s(R.string.screens_panel_monitor) else if (p.classic || p.id == BottomIds.PAGE_PLAY || faces.size == 1) Tx.s(R.string.screens_tab_companion) else tandemPage(p.id) ?: Tx.s(R.string.bottom_ingame_page_n, i + 1)
     }
     // No two tabs read the same: a name met again takes its page's number.
     val seen = HashSet<String>().apply { add(Tx.s(R.string.screens_panel_game)) }
@@ -440,7 +444,7 @@ internal class FaceTabs(val names: List<String>, val at: Int, val opens: List<In
 
 internal fun faceTabs(faces: List<Page>, at: Int): FaceTabs {
     val game = Tx.s(R.string.screens_panel_game)
-    val named = faces.size > 1 && faces.all { !it.name.isNullOrBlank() || it.classic || tandemPage(it.id) != null }
+    val named = faces.size > 1 && faces.all { !it.name.isNullOrBlank() || it.classic || it.id == BottomIds.PAGE_OPEN_MONITOR || tandemPage(it.id) != null }
     // The switch keeps to a width that leaves Close game whole: at most three tabs. With more pages than that, the
     // page in view is named beside the Game and the dots say where it lies among the others.
     return if (named && faces.size <= 2) FaceTabs(listOf(game) + faceNames(faces), at + 1, listOf(-1) + faces.indices)
@@ -516,17 +520,22 @@ internal fun SwitchTabs(
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         val ground by androidx.compose.animation.animateColorAsState(track, androidx.compose.animation.core.tween(180), label = "switch-ground")
         val lit by androidx.compose.animation.animateColorAsState(on, androidx.compose.animation.core.tween(180), label = "switch-lit")
-        // Where each tab lies in the row, as laid out; the highlight slides between them.
+        // Where each tab lies in the row, as laid out; the highlight slides between them. Only a change of tab moves it: with the
+        // row itself (L1 beside it comes or goes) and the first time it is simply there.
         val left = remember { androidx.compose.runtime.mutableStateMapOf<Int, Float>() }
         val wide = remember { androidx.compose.runtime.mutableStateMapOf<Int, Float>() }
-        val known = left.containsKey(at)
-        val x by androidx.compose.animation.core.animateFloatAsState(left[at] ?: 0f, if (known) androidx.compose.animation.core.tween<Float>(180) else androidx.compose.animation.core.snap<Float>(), label = "switch-x")
-        val w by androidx.compose.animation.core.animateFloatAsState(wide[at] ?: 0f, if (known) androidx.compose.animation.core.tween<Float>(180) else androidx.compose.animation.core.snap<Float>(), label = "switch-w")
+        val spot by androidx.compose.animation.core.animateFloatAsState(at.toFloat(), androidx.compose.animation.core.tween<Float>(180), label = "switch-at")
+        fun between(of: Map<Int, Float>): Float {
+            val a = spot.toInt()
+            val from = of[a] ?: return of[at] ?: 0f
+            return from + ((of[a + 1] ?: from) - from) * (spot - a)
+        }
         Row(
             Modifier.clip(RoundedCornerShape(StripCorner + 3.dp)).background(ground).padding(3.dp)
                 .drawBehind {
+                    val w = between(wide)
                     if (w > 0f) drawRoundRect(
-                        lit.copy(alpha = 0.22f), androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height),
+                        lit.copy(alpha = 0.22f), androidx.compose.ui.geometry.Offset(between(left), 0f), androidx.compose.ui.geometry.Size(w, size.height),
                         androidx.compose.ui.geometry.CornerRadius(StripCorner.toPx()),
                     )
                 },
@@ -537,7 +546,7 @@ internal fun SwitchTabs(
                 val here = i == at
                 Row(
                     Modifier.onGloballyPositioned { c -> left[i] = c.positionInParent().x; wide[i] = c.size.width.toFloat() }
-                        .clip(RoundedCornerShape(StripCorner)).clickable { onTab(i) }.padding(horizontal = 14.dp, vertical = 7.dp),
+                        .clip(RoundedCornerShape(StripCorner)).onlyTouched().clickable { onTab(i) }.padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(16.dp)) { GlyphIcon(if (i == 0) first else Glyph.Pip, if (here) lit else off) }
@@ -651,12 +660,14 @@ internal fun SquaresPage(
                     // (the same picture is not on a page three times). Asked once per game and remembered; until the first
                     // answer the pieces whose place hangs on it wait, then fade in once.
                     val covered = page.pieces.any { it.kind == Kinds.TROPHIES && it.w > 1 } && page.pieces.any { it.kind == Kinds.PICTURE && it.dial("of") == "box" }
-                    var noSet by remember(env.info.key, covered) { mutableStateOf(if (!covered) false else env.sample?.let { s -> (s.trophies?.total ?: 0) <= 0 } ?: NoSets.known(env.info.key)) }
-                    val waited = remember(env.info.key, covered) { noSet == null }
-                    LaunchedEffect(env.info.key, covered) {
+                    // The answer hangs on the sign-in and on the game being hidden too: with either changed it is asked afresh.
+                    val asked = env.info.key + "|" + RetroAchievements.enabled + "|" + remember(env.info.key) { io.github.zahakj.tandem.Privacy.isHiddenKey(env.info.key) }
+                    var noSet by remember(asked, covered) { mutableStateOf(if (!covered) false else env.sample?.let { s -> (s.trophies?.total ?: 0) <= 0 } ?: NoSets.known(asked)) }
+                    val waited = remember(asked, covered) { noSet == null }
+                    LaunchedEffect(asked, covered) {
                         if (!covered || env.sample != null) return@LaunchedEffect
                         val none = (Libraries.byKey(env.info.key)?.let { g -> runCatching { RetroAchievements.stored(g) }.getOrNull() }?.total ?: 0) <= 0
-                        NoSets.learn(env.info.key, none); noSet = none
+                        NoSets.learn(asked, none); noSet = none
                     }
                     val boxes = if (covered) page.pieces.filter { it.kind == Kinds.PICTURE && it.dial("of") == "box" }.map { it.id }.toSet() else emptySet()
                     // A piece with nothing to show now gives its room to the one above it.
@@ -773,12 +784,11 @@ private fun noNotes(env: PieceEnv): Boolean {
     return hasNotes[info.key] != true
 }
 
-/** Whether [p] has nothing to show now: a tag without frames, switches the device lacks, music that is silent. */
+/** Whether [p] has nothing to show now: a tag without frames, switches the device lacks. */
 @Composable
 private fun gone(p: Piece, env: PieceEnv, tools: Boolean): Boolean = when (p.kind) {
     // No note yet, and the game's buttons on the page open Notes: the empty card gives its room away.
     Kinds.NOTES -> tools && noNotes(env)
-    Kinds.MUSIC -> env.sample?.track == null && Music.now == null
     // The box beside the screen art: with no box of its own it would be the same picture twice.
     Kinds.PICTURE -> p.dial("of") == "box" && (env.info.box == null || env.info.hero == null || env.info.box == env.info.hero)
     // Frames the device doesn't give: the piece is left out (the editor still shows it, and says what it needs).
@@ -790,7 +800,9 @@ private fun gone(p: Piece, env: PieceEnv, tools: Boolean): Boolean = when (p.kin
 }
 
 @Composable
-private fun PieceView(p: Piece, env: PieceEnv) {
+internal fun PieceView(p: Piece, env: PieceEnv) {
+    if (isReading(p)) { OpenReading(p, env, still = !env.lively && env.sample != null); return }
+    if (OpenStyle.has(p) && p.kind != Kinds.PIP) { OpenAlone(p, env); return }
     when (p.kind) {
         Kinds.TITLE -> TitlePiece(p, env)
         Kinds.LOGO -> LogoPiece(p, env)
@@ -798,14 +810,14 @@ private fun PieceView(p: Piece, env: PieceEnv) {
         Kinds.FRAMES -> FramesPiece(p, env)
         Kinds.GRAPH -> GraphPiece(p, env)
         Kinds.READINGS -> ReadingsPiece(p, env)
-        Kinds.PIP -> PipPiece(env)
+        Kinds.PIP -> PipPiece(env, bare = p.style == OpenStyle.OPEN)
         Kinds.CLOCK -> ClockPiece(p, env)
         Kinds.BATTERY -> BatteryPiece(env)
         Kinds.PLAYTIME -> PlayTimePiece(p, env)
         Kinds.NOTES -> NotesPiece(p, env)
         Kinds.PICTURE -> PicturePiece(p, env)
         Kinds.TROPHIES -> TrophiesPiece(p, env)
-        Kinds.MUSIC -> MusicPiece(env)
+        Kinds.MUSIC -> MusicPiece(p, env)
         Kinds.STICKER -> StickerPiece(p, env)
         // One of the player's own, when Tandem has it; a piece this Tandem can't draw keeps its place.
         else -> io.github.zahakj.tandem.bottom.OwnMake.idOf(p.kind)?.let { BottomStore.piece(it) }?.takeIf { io.github.zahakj.tandem.bottom.OwnMake.kind(it) != null }?.let { OwnPieceView(it, p, env) } ?: Box(Modifier.fillMaxSize().border(1.dp, env.look.t.text.copy(alpha = 0.14f), env.look.shape), contentAlignment = Alignment.Center) {
@@ -977,18 +989,22 @@ private fun TitlePiece(p: Piece, env: PieceEnv) {
     val info = env.info
     Card(env) {
         val thumb = info.box ?: info.hero
+        // A game without a picture shows the icon of its system, never a stand-in of Tandem's own.
+        val system = if (thumb == null) Libraries.byId(info.systemId)?.platform else null
         // One square: the game's picture alone, no words to cut.
         if (p.w == 1) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (thumb != null) AsyncImage(File(thumb), null, Modifier.fillMaxHeight().aspectRatio(1f).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-                else PipCompanion(40.dp, env.steady, cheer = { 0f }, face = env.face)
+                // No picture: the system's own icon; with none known, the name as small as it must be.
+                else if (system != null) PlainSystemIcon(system, 40.dp)
+                else ShrinkText(info.title, MaterialTheme.typography.labelLarge.forNames(), Modifier.padding(4.dp), maxLines = 4, minScale = 0.6f)
             }
             return@Card
         }
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             if (thumb != null) AsyncImage(File(thumb), null, Modifier.fillMaxHeight().aspectRatio(1f).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-            else PipCompanion(44.dp, env.steady, cheer = { 0f }, face = env.face)
-            Spacer(Modifier.width(10.dp))
+            else if (system != null) PlainSystemIcon(system, 44.dp)
+            if (thumb != null || system != null) Spacer(Modifier.width(10.dp))
             BoxWithConstraints(Modifier.weight(1f)) {
                 // A long name takes two lines, smaller, before it is cut; a narrow piece says how long, not on what.
                 val long = info.title.length * 9.5f > maxWidth.value
@@ -1013,7 +1029,10 @@ private fun TitlePiece(p: Piece, env: PieceEnv) {
     }
 }
 
-/** Close game, the same two presses as everywhere. */
+/**
+ * Close game, the same two presses as everywhere. On a page of squares, in every look: quiet in the look's own words
+ * until it is pressed, then the look's color of closing behind "Again to close".
+ */
 @Composable
 internal fun CloseChip(env: PieceEnv) {
     val t = env.look.t
@@ -1021,10 +1040,10 @@ internal fun CloseChip(env: PieceEnv) {
     val armed = env.armed
     Text(
         Tx.s(if (armed) R.string.home_live_close_armed else R.string.screens_comp_close_game),
-        Modifier.clip(shape).background(t.peach.copy(alpha = if (armed) 0.30f else 0.14f))
+        Modifier.clip(shape).background(if (armed) t.peach.copy(alpha = 0.34f) else t.text.copy(alpha = 0.10f))
             .then(if (env.lit(CompanionItem.CloseGame)) Modifier.border(2.5.dp, t.accent, shape) else Modifier)
             .clickable { env.tap(CompanionItem.CloseGame) }.padding(horizontal = 12.dp, vertical = 6.dp),
-        style = MaterialTheme.typography.labelMedium, color = env.look.ink(t.peach), maxLines = 1,
+        style = MaterialTheme.typography.labelMedium, color = if (armed) t.text else t.text.copy(alpha = 0.82f), maxLines = 1,
     )
 }
 
@@ -1433,10 +1452,10 @@ private fun ReadingsPiece(p: Piece, env: PieceEnv) {
 }
 
 @Composable
-private fun PipPiece(env: PieceEnv) {
+private fun PipPiece(env: PieceEnv, bare: Boolean = false) {
     val t = env.look.t
     val s = env.snap
-    Card(env, CompanionItem.Monitor) {
+    Card(env, CompanionItem.Monitor, bare = bare) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         // In one square Pip stands alone: words would be cut.
         if (maxWidth < 104.dp) PipCompanion(minOf(40.dp, maxHeight), env.steady, cheer = { 0f }, face = env.face)
@@ -1775,7 +1794,8 @@ private fun TrophiesPiece(p: Piece, env: PieceEnv) {
     val t = env.look.t
     val info = env.info
     // What Tandem has kept of this game's set: nothing is asked of the network from a page in a game.
-    val progress by produceState(env.sample?.trophies, info.key) {
+    // Asked again when the sign-in changes: signed out, the list gives way to the art at once, as the page beside it does.
+    val progress by produceState(env.sample?.trophies, info.key, RetroAchievements.enabled) {
         if (env.sample == null) value = Libraries.byKey(info.key)?.let { g -> runCatching { RetroAchievements.stored(g) }.getOrNull() }
     }
     val pr = progress
@@ -1824,31 +1844,11 @@ private fun TrophiesPiece(p: Piece, env: PieceEnv) {
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 Text(a.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(a.description, style = MaterialTheme.typography.labelSmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.labelSmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MusicPiece(env: PieceEnv) {
-    val t = env.look.t
-    // Tandem's own music stops for a game: with nothing playing the piece is left out, never a track that is silent.
-    val title = env.sample?.track ?: Music.now?.title ?: return
-    Card(env) {
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.fillMaxHeight(0.8f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(t.lavender, t.peach))), contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxSize(0.42f).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f)))
-                Box(Modifier.fillMaxSize(0.12f).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(Tx.s(R.string.bottom_music_tandem), style = MaterialTheme.typography.labelSmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -52,9 +52,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableLongStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -910,7 +910,7 @@ private fun WifiPopup(ctx: Context) {
                 f != null && f.startsWith("net:") -> {
                     val failed = WifiPanel.joining?.takeIf { WifiPanel.netKey(it.ssid) == f }?.phase.let { it == WifiJoin.Phase.WrongPassword || it == WifiJoin.Phase.Failed }
                     ButtonHint("A", Tx.s(if (failed) R.string.radios_try_again else R.string.radios_wifi_join), Palette.Mint)
-                    ButtonHint("Y", Tx.s(R.string.radios_options), Palette.Butter)
+                    ButtonHint("Y", Tx.s(R.string.radios_options), Palette.Butter, glyph = Glyph.Menu)
                 }
                 f == WifiPanel.SEARCH -> {
                     ButtonHint("A", Tx.s(R.string.radios_search), Palette.Mint)
@@ -1533,7 +1533,7 @@ private fun BtPopup(ctx: Context) {
                 else -> R.string.radios_bt_pair
             }
             if (a != null) ButtonHint("A", Tx.s(a), Palette.Mint)
-            if (f != null) ButtonHint("Y", Tx.s(R.string.radios_options), Palette.Butter)
+            if (f != null) ButtonHint("Y", Tx.s(R.string.radios_options), Palette.Butter, glyph = Glyph.Menu)
             when (BtPanel.focused) {
                 BtPanel.SEARCH -> {
                     ButtonHint("A", Tx.s(R.string.radios_search), Palette.Mint)

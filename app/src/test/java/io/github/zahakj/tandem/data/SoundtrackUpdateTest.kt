@@ -57,7 +57,7 @@ class SoundtrackUpdateTest {
     }
 
     @Test fun aChosenSoundtrackStays() {
-        for (id in listOf("plaza", "lagoon", "terrace")) for (picked in listOf(true, false)) {
+        for (id in listOf("plaza", "terrace")) for (picked in listOf(true, false)) {
             val dir = tmp.newFolder()
             File(dir, "settings.json").writeText(Store.json.encodeToString(Settings(welcomeDone = true, look = Look(soundtrack = id, soundtrackPicked = picked))).also {
                 assertFalse(it.contains("calmDefault"))
@@ -67,6 +67,51 @@ class SoundtrackUpdateTest {
             assertEquals(picked, s.look.soundtrackPicked)
             assertEquals(id, start(dir).look.soundtrackId)
         }
+    }
+
+    /** Lagoon was taken out: whoever had it goes on with Shore, from settings of any age, and it is written down once. */
+    @Test fun lagoonGoesOnAsShore() {
+        for (calm in listOf("", ""","calmDefault":true""")) for (picked in listOf(true, false)) for (music in listOf(true, false)) {
+            val dir = tmp.newFolder()
+            val old = """{"welcomeDone":true,"look":{"soundtrack":"lagoon","soundtrackPicked":$picked,"music":$music,"musicVolume":0.3}$calm}"""
+            File(dir, "settings.json").writeText(old)
+            val s = start(dir)
+            // Nothing else of theirs changed: music that was on is on, as loud as it was.
+            assertEquals(Store.json.decodeFromString<Settings>(old).look.copy(soundtrack = "shore"), s.look)
+            assertEquals("shore", s.look.soundtrackId)
+            assertEquals(music, s.look.music)
+            assertTrue(stored(dir), "\"soundtrack\":\"shore\"" in stored(dir) && "lagoon" !in stored(dir))
+            assertFalse(Store.readSettings(File(dir, "settings.json")).second)
+            assertEquals(s, start(dir))
+        }
+    }
+
+    /** A backup from before brings Shore back too, over whatever was chosen since. */
+    @Test fun aBackupThatNamesLagoonBringsShore() {
+        val files = tmp.newFolder()
+        File(files, "settings.json").writeText("""{"welcomeDone":true,"calmDefault":true,"look":{"soundtrack":"plaza"}}""")
+        val b = BackupFiles.write(tmp.newFolder(), mapOf("settings.json" to { """{"look":{"soundtrack":"lagoon","soundtrackPicked":true}}""" }), setOf(BackupCategory.Look), automatic = false)
+        BackupFiles.restore(b, files, setOf(BackupCategory.Look))
+        val s = start(files)
+        assertEquals("shore", s.look.soundtrack)
+        assertTrue(s.look.soundtrackPicked && s.look.music)
+    }
+
+    /** A saved setup keeps the sound of now, so one that names Lagoon leaves Shore playing. */
+    @Test fun aSavedSetupThatNamesLagoonLeavesTheMusicAlone() {
+        val setup = SetupRules.decode("""[{"id":"a","name":"Dusk","look":{"theme":"paper","soundtrack":"lagoon","soundtrackPicked":true}}]""").single()
+        val now = Settings(look = Look(soundtrack = "shore", soundtrackPicked = true), calmDefault = true)
+        val s = SetupRules.restore(setup, now, HomeSettings(), WidgetConfig()).first
+        assertEquals("paper", s.look.theme)
+        assertEquals("shore", s.look.soundtrackId)
+        assertEquals("shore", setup.look.soundtrackId)
+    }
+
+    /** The music app, left on Lagoon, carries on with Shore. */
+    @Test fun theMusicAppCarriesOnWithShore() {
+        assertEquals("shore", MusicPrefs(place = MusicPlace("own", own = "lagoon", ms = 5)).within().place!!.own)
+        assertEquals(MusicPlace("own", own = "lamp"), MusicPrefs(place = MusicPlace("own", own = "lamp")).within().place)
+        assertNull(MusicPrefs().within().place)
     }
 
     /** Calm and Meadow Tales went long ago and played as Plaza since: that is what such a setup heard. */

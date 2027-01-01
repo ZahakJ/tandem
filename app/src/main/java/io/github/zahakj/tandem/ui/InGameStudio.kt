@@ -32,8 +32,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,6 +82,7 @@ import io.github.zahakj.tandem.bottom.Moves
 import io.github.zahakj.tandem.bottom.OwnMove
 import io.github.zahakj.tandem.bottom.BottomStore
 import io.github.zahakj.tandem.bottom.BuiltIn
+import io.github.zahakj.tandem.bottom.Original
 import io.github.zahakj.tandem.bottom.Kinds
 import io.github.zahakj.tandem.bottom.Page
 import io.github.zahakj.tandem.bottom.Setup
@@ -266,6 +267,21 @@ object InGameStudio {
 
     internal fun start() { BottomStore.drafts.clear(); BottomStore.moveDrafts.clear(); moveMaking = null; moveAt = null; moment = BottomIds.MOMENTS[0]; maker = null; making = null; ticking = null; told.clear(); saved = BottomStore.on(); worn = saved; shown = saved; tab = backAt; backAt = 0; pageAt = 0; held = null; mark = null; menu = null; open = true }
 
+    /** Whether something the player changed would be lost with another setup on. Only trying one after the other changes nothing. */
+    internal val edited: Boolean get() = BottomStore.drafts.isNotEmpty() || BottomStore.moveDrafts.isNotEmpty() || !tandems(worn) && BottomStore.all().none { it == worn }
+
+    /** Uses [s]; with changes to another one that are not saved, asks about those first (B: nothing happens). */
+    internal fun use(s: Setup, then: () -> Unit = {}) = askFirst(s.id) { wear(s); then() }
+
+    /** [go] at once, or after asking about unsaved changes to a setup other than [to]. */
+    internal fun askFirst(to: String, go: () -> Unit) {
+        if (to == worn.id || !edited) { go(); return }
+        Confirm.ask(
+            { Tx.s(R.string.studio_leave_title) }, { Tx.s(R.string.bottom_ingame_leave_detail, name(worn)) }, { Tx.s(R.string.studio_hint_save) },
+            alt = { Tx.s(R.string.studio_leave_discard) }, altAction = { drop(); go() },
+        ) { if (save()) go() else { Sounds.error(); Toasts.show(Tx.s(R.string.bottom_ingame_not_saved)) } }
+    }
+
     internal fun wear(s: Setup) { worn = s; shown = s; pageAt = 0; held = null; mark = null }
 
     /** Writes what is used; false when it couldn't be written (the old file stays). */
@@ -419,7 +435,7 @@ object InGameStudio {
         val own = OwnMake.idOf(p.kind)?.let { BottomStore.piece(it) } ?: return
         val copy = own.copy(id = "p" + BottomIds.newPieceId(), name = null)
         BottomStore.drafts[copy.id] = copy
-        put(page.let { now -> now.copy(measure = "squares", pieces = now.pieces.map { if (it.id == id) it.copy(kind = OwnMake.kindId(copy.id)) else it }) })
+        put(page.let { now -> now.copy(measure = now.onGrid, pieces = now.pieces.map { if (it.id == id) it.copy(kind = OwnMake.kindId(copy.id)) else it }) })
     }
 
     /** A kept piece's new name. */
@@ -466,7 +482,7 @@ object InGameStudio {
         val t = ticking?.takeIf { it.size >= 2 } ?: return null
         val tag = "g" + BottomIds.newPieceId()
         val now = page
-        put(now.copy(measure = "squares", pieces = now.pieces.map { if (it.id in t) it.copy(group = tag) else it }))
+        put(now.copy(measure = now.onGrid, pieces = now.pieces.map { if (it.id in t) it.copy(group = tag) else it }))
         ticking = null
         return now.pieces.first { it.id in t }.id
     }
@@ -480,7 +496,7 @@ object InGameStudio {
         val placed: Piece = if (what == "sticker") {
             if (now.pieces.count { it.kind == Kinds.STICKER } >= BottomGrid.MAX_STICKERS) return false
             val at = PageEdit.free(now.pieces, 1, 1) ?: (0 to 0)
-            OwnMake.sticker(Piece(BottomIds.newPieceId(), Kinds.STICKER, at.first, at.second), OwnSticker()).also { put(now.copy(measure = "squares", pieces = now.pieces + it)) }
+            OwnMake.sticker(Piece(BottomIds.newPieceId(), Kinds.STICKER, at.first, at.second), OwnSticker()).also { put(now.copy(measure = now.onGrid, pieces = now.pieces + it)) }
         } else {
             val id = "p" + BottomIds.newPieceId()
             val kind = if (what == "dial" || what == "bar") OwnKinds.FACE else what
@@ -506,7 +522,7 @@ object InGameStudio {
 
     internal fun editSticker(change: (OwnSticker) -> OwnSticker) {
         val p = madePiece?.takeIf { it.kind == Kinds.STICKER } ?: return
-        put(page.let { now -> now.copy(measure = "squares", pieces = now.pieces.map { if (it.id == p.id) OwnMake.sticker(it, change(OwnMake.sticker(it))) else it }) })
+        put(page.let { now -> now.copy(measure = now.onGrid, pieces = now.pieces.map { if (it.id == p.id) OwnMake.sticker(it, change(OwnMake.sticker(it))) else it }) })
     }
 
     /** Names the own piece being made: named, it stays in My things to use again. */
@@ -536,7 +552,7 @@ object InGameStudio {
         val now = page
         val p = now.pieces.firstOrNull { it.id == id } ?: return
         val tag = if (p.group != null) null else now.pieces.firstNotNullOfOrNull { it.group } ?: ("g" + BottomIds.newPieceId())
-        put(now.copy(measure = "squares", pieces = now.pieces.map { if (it.id == id) it.copy(group = tag) else it }))
+        put(now.copy(measure = now.onGrid, pieces = now.pieces.map { if (it.id == id) it.copy(group = tag) else it }))
     }
 
     /** Keeps the group the piece [id] is in under [name], to place again as one. */
@@ -702,7 +718,7 @@ object InGameStudio {
 
     /** The piece [id] in its next style ([to] null) or in [to]. */
     internal fun restyle(id: String, to: String? = null) {
-        fun change(p: Page) = if (to == null) PageEdit.restyle(p, id) else p.copy(measure = "squares", pieces = p.pieces.map { if (it.id == id) it.copy(style = to) else it })
+        fun change(p: Page) = if (to == null) PageEdit.restyle(p, id) else p.copy(measure = p.onGrid, pieces = p.pieces.map { if (it.id == id) it.copy(style = to) else it })
         if (held == id) base = base?.let(::change)
         put(change(page))
     }
@@ -778,7 +794,7 @@ object InGameStudio {
     internal fun addPage(): Boolean {
         val mine = own()
         if (mine.pages!!.size >= BottomGrid.MAX_PAGES) return false
-        worn = mine.copy(pages = mine.pages + PageEdit.starter(BottomIds.newPieceId()))
+        worn = mine.copy(pages = mine.pages + BottomIds.newPieceId().let { if (page.fits) PageEdit.openStarter(it) else PageEdit.starter(it) })
         shown = worn; pageAt = pages.size - 1; held = null; mark = null
         return true
     }
@@ -794,6 +810,33 @@ object InGameStudio {
 
     /** The page holds as many pieces as one page takes. */
     internal val full: Boolean get() = PageEdit.full(page)
+
+    /** Whether the page in view came from Tandem and was changed since. */
+    internal val pageChanged: Boolean get() = pages.getOrNull(pageAt.coerceIn(0, pages.size - 1))?.let { p -> Original.page(p) != null && !Original.untouched(p) } == true
+
+    /** Whether the piece [id] came with its page and was changed since. */
+    internal fun pieceChanged(id: String): Boolean = held == null && Original.back(page, id) != null
+
+    /** The page in view as Tandem made it, with the look and the background it came with. What was there is one press away, and the stored setup stays. */
+    internal fun pageBack() {
+        val was = worn; val at = pageAt
+        val id = pages[at.coerceIn(0, pages.size - 1)].id
+        val name = faceNames(pages).getOrElse(at) { "" }
+        worn = Original.back(worn, id, "my" + BottomIds.newPieceId()) ?: return
+        shown = worn; pageAt = pages.indexOfFirst { it.id == id }.coerceAtLeast(0); letGo(); mark = null
+        Toasts.show(Tx.s(R.string.bottom_ingame_original_done, name), action = undo(was, at))
+    }
+
+    /** Only the piece [id] as Tandem made it, in its first place; the others make room. */
+    internal fun pieceBack(id: String) {
+        val was = worn; val at = pageAt
+        val name = page.pieces.firstOrNull { it.id == id }?.let(::pieceName) ?: return
+        put(Original.back(page, id) ?: return); letGo(); mark = id
+        Toasts.show(Tx.s(R.string.bottom_ingame_original_done, name), action = undo(was, at, id))
+    }
+
+    /** [on]: the piece the highlight is on, which stays the one picked. */
+    private fun undo(was: Setup, at: Int, on: String? = null) = Toasts.Action(Tx.s(R.string.bottom_ingame_undo)) { worn = was; shown = was; pageAt = at; letGo(); mark = on }
 
     internal fun removePage() {
         val all = pages
@@ -835,7 +878,7 @@ object InGameStudio {
     internal fun setTheme(id: String) {
         onSquares()
         val mine = own()
-        worn = mine.copy(look = LookRef(id), background = LookGrounds.of(id) ?: mine.background); shown = worn
+        worn = mine.copy(look = LookRef(id), background = if (id == BottomIds.THEME_ART) Background("top") else LookGrounds.of(id) ?: mine.background); shown = worn
     }
 
     /** [ground] as a gradient of [shades] with the colour at [i] set to [to]. */
@@ -935,12 +978,16 @@ object InGameStudio {
         "tandem/frame" -> Tx.s(R.string.bottom_ingame_setup_frame)
         "tandem/trophies" -> Tx.s(R.string.bottom_ingame_setup_trophies)
         "tandem/cosy" -> Tx.s(R.string.bottom_ingame_setup_cosy)
+        "tandem/play" -> Tx.s(R.string.bottom_ingame_setup_play)
+        BottomIds.SETUP_NATIVE -> Tx.s(R.string.bottom_ingame_setup_native)
         else -> s.name?.takeIf { it.isNotBlank() } ?: Tx.s(R.string.bottom_ingame_setup_mine)
     }
 
     /** What is in a setup: its three largest pieces by name; today's companion says so. */
     fun blurb(s: Setup): String {
         val first = Whole.of(s).faces.first()
+        if (first.id == BottomIds.PAGE_PLAY && Whole.of(s).faces.size > 1) return Tx.s(R.string.bottom_ingame_blurb_native)
+        if (first == BuiltIn.openGame) return Tx.s(R.string.bottom_ingame_blurb_play)
         if (first.classic) return Tx.s(R.string.bottom_ingame_blurb_classic)
         return first.pieces.sortedByDescending { it.w * it.h }.map(::pieceName).distinct().take(3).joinParts()
     }
@@ -988,11 +1035,13 @@ internal fun drawnEnv(
     if (stranger) return standInEnv(ctx, whole, page)
     val info = drawnGame()
     androidx.compose.runtime.SideEffect { InGameStudio.game = info }
-    val levels = remember { CompanionLevels().apply { shown = 11; volume = 9; maxVolume = 15; wifi = true } }
+    // Ready before a page on the game's art is turned to, so that page never begins black.
+    LaunchedEffect(info.hero, info.box) { if (PagePictures.drawn(info) == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PagePictures.drawing(info) } }
+    val levels = remember { CompanionLevels().apply { bright = 11; shown = 11; volume = 9; maxVolume = 15; wifi = true } }
     val thor = remember { MonitorDevice.kind(ctx) == DeviceKind.Thor }
     val chips = if (!thor) emptyList() else listOf(
-        ChipLook(0, Tx.s(R.string.monitor_hub_refresh), Tx.s(R.string.monitor_hz, 60)), ChipLook(1, Tx.s(R.string.monitor_hub_perf), Tx.s(R.string.play_perf_standard)),
-        ChipLook(2, Tx.s(R.string.monitor_hub_fan), Tx.s(R.string.play_perf_fan_smart)),
+        ChipLook(0, Tx.s(R.string.monitor_hub_refresh), Tx.s(R.string.monitor_hz, 60)), ChipLook(1, Tx.s(R.string.monitor_hub_perf), Tx.s(R.string.play_perf_standard), Glyph.Bolt),
+        ChipLook(2, Tx.s(R.string.monitor_hub_fan), Tx.s(R.string.play_perf_fan_smart), Glyph.Fan),
     )
     val readout = remember { ReadoutHold().next(drawnSnap, true) }
     val steady = rememberSteadyClock(on = false)
@@ -1040,7 +1089,10 @@ internal fun SetupDrawing(
         CompositionLocalProvider(LocalDensity provides Density(d.density * scale, d.fontScale)) {
             Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(width.dp, (width / ratio).dp)) {
                 val env = drawnEnv(whole, page, mark, held, touch, over, fromClassic, lively, stranger)
-                if (real) ClassicDrawing(if (stranger) StandIn.info(env.ctx, WallClock.now()) else env.info, env.tools, env.apps, env.levels, env.steady, env.readout)
+                if (face.fits) {
+                    GamePageDrawing(env, if (stranger) StandIn.info(env.ctx, WallClock.now()) else env.info, face, whole, if (whole.faces.size > 1) faceTabs(whole.faces, at.coerceIn(0, whole.faces.size - 1)) else null)
+                }
+                else if (real) ClassicDrawing(if (stranger) StandIn.info(env.ctx, WallClock.now()) else env.info, env.tools, env.apps, env.levels, env.steady, env.readout)
                 else {
                     val closes = page.pieces.any(Kinds::closesGame)
                     val faces = whole.faces
@@ -1196,7 +1248,7 @@ fun InGameScreen() {
                 } else if (held != null) {
                     ButtonHint("✥", Tx.s(R.string.bottom_ingame_move), Palette.Lavender)
                     ButtonHint("L R", Tx.s(R.string.bottom_ingame_resize), Palette.Lavender)
-                    if (studio.page.pieces.firstOrNull { it.id == held }?.let { PageEdit.styles(it.kind).isNotEmpty() } == true) ButtonHint("Y", Tx.s(R.string.bottom_ingame_style), Palette.Butter, onClick = { studio.restyle(held) })
+                    if (studio.page.pieces.firstOrNull { it.id == held }?.let { PageEdit.styles(studio.page, it).isNotEmpty() } == true) ButtonHint("Y", Tx.s(R.string.bottom_ingame_style), Palette.Butter, onClick = { studio.restyle(held) })
                     ButtonHint("X", Tx.s(R.string.bottom_ingame_more), Palette.Sky, onClick = { openMenu("more") })
                     ButtonHint("A", Tx.s(R.string.bottom_ingame_drop), Palette.Mint, onClick = { studio.letGo() })
                 } else if (studio.tab == 4 && studio.bareShelf) {
@@ -1205,7 +1257,7 @@ fun InGameScreen() {
                     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { leave() })
                 } else {
                     ButtonHint("A", Tx.s(if (studio.tab == 1) R.string.bottom_ingame_move else R.string.bottom_ingame_use), Palette.Mint)
-                    if (studio.tab != 3 || FocusMemory.get(route).orEmpty().startsWith("move:own/")) ButtonHint("Y", Tx.s(R.string.bottom_ingame_more), Palette.Butter)
+                    if (studio.tab != 3 || FocusMemory.get(route).orEmpty().startsWith("move:own/")) ButtonHint("Y", Tx.s(R.string.bottom_ingame_more), Palette.Butter, glyph = Glyph.Menu)
                     if (studio.tab == 2 && studio.groundFile(here) != null) ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Lavender, onClick = { studio.frameGround(here) })
                     ButtonHint("X", Tx.s(R.string.studio_hint_save), Palette.Sky, onClick = { save() })
                     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { leave() })
@@ -1248,7 +1300,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupsTab(route: Stri
                 FocusCard(
                     Modifier.width(wide).takesFocus(route, key, target == key), glow = Palette.Mint, shape = RoundedCornerShape(14.dp), lifts = false,
                     onFocus = { FocusMemory.remember(route, key); studio.shown = setup },
-                    onClick = { studio.wear(setup); Sounds.confirm() },
+                    onClick = { studio.use(setup) { Sounds.confirm() } },
                 ) {
                     Column(Modifier.fillMaxWidth().padding(6.dp)) {
                         Box {
@@ -1279,7 +1331,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PiecesTab(route: Stri
     val page = studio.page
     val pages = studio.pages
     // Tandem's pieces, then the player's own that have a name, then the door to making one.
-    val offers = PageEdit.offers + studio.ownOffers() + Offer("make", "tandem/make", 1, 1)
+    val offers = PageEdit.offers(studio.page) + studio.ownOffers() + Offer("make", "tandem/make", 1, 1)
     val names = faceNames(pages)
     val keys = page.pieces.map { "piece:" + it.id } + offers.map { "offer:" + it.id } + pages.indices.map { "page:$it" } + "page:add"
     val target = rememberFocusTarget(route, keys)
@@ -1336,13 +1388,15 @@ private fun androidx.compose.foundation.layout.ColumnScope.PiecesTab(route: Stri
             )
         }
         // What can be added: A puts it in the first free place and in hand.
-        Box(Modifier.weight(0.53f).fillMaxHeight()) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(0.53f).fillMaxHeight()) {
+            // Two beside each other where three would leave no room for their names.
+            val abreast = if (maxWidth < 360.dp) 2 else 3
             val whole = remember(studio.worn) { Whole.of(studio.worn) }
             val env = drawnEnv(whole, page)
             val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
             KeepInView(grid, offers.indexOfFirst { "offer:" + it.id == target })
             LazyVerticalGrid(
-                GridCells.Fixed(3), Modifier.fillMaxSize().fadingEdges(grid), state = grid,
+                GridCells.Fixed(abreast), Modifier.fillMaxSize().fadingEdges(grid), state = grid,
                 contentPadding = PaddingValues(top = FocusRoom, bottom = FocusRoom, start = FocusRoomSide, end = FocusRoomSide),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -1362,7 +1416,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PiecesTab(route: Stri
                     ) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             // The piece itself, small, in this setup's look; a wide one shows its first squares.
-                            val sample = remember(offer) { Piece("thumb", offer.kind, 0, 0, minOf(offer.w, 3), minOf(offer.h, 2), offer.style, offer.set?.let { kotlinx.serialization.json.JsonObject(mapOf("set" to kotlinx.serialization.json.JsonPrimitive(it))) }) }
+                            val sample = remember(offer) { Piece("thumb", offer.kind, 0, 0, minOf(offer.w, 3), minOf(offer.h, 2), offer.style, offer.dials) }
                             Box(Modifier.width(50.dp).fillMaxHeight().clip(RoundedCornerShape(7.dp)).background(env.look.t.background), contentAlignment = Alignment.Center) {
                                 val group = OwnMake.idOf(offer.kind)?.let { BottomStore.piece(it) }?.takeIf { OwnMake.kind(it) == OwnKinds.GROUP }?.let { OwnMake.group(it) }
                                 if (offer.id == "make") Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Plus, Palette.Mint) }
@@ -1371,7 +1425,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PiecesTab(route: Stri
                             }
                             Spacer(Modifier.width(8.dp))
                             // One word stays whole (smaller if it must); several may take two lines.
-                            studio.offerName(offer).let { n -> if (' ' in n) Text(n, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) else ShrinkText(n, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.7f) }
+                            studio.offerName(offer).let { n -> if (' ' in n) Text(n, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) else ShrinkText(n, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.6f) }
                         }
                     }
                 }
@@ -1421,8 +1475,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.LooksTab(route: Strin
         key, Tx.s(title),
         (if (usual) listOf<String?>(null) else emptyList()) .plus(all).map { v -> LookOption(Tx.s(word(key, v ?: "")), now == v, { studio.setDial(key, v) }) { draw(v) } },
     )
-    val themes = remember(BottomStore.revision) {
-        listOf(BottomIds.THEME_HOME to Tx.s(R.string.bottom_look_home)) + BuiltInThemes.list.map { "tandem/" + it.id to it.name } +
+    // The game's art as the look: where a page is drawn without boxes; one of squares has no such ink.
+    val onArt = whole.pages.any { it.fits }
+    val themes = remember(BottomStore.revision, onArt) {
+        listOfNotNull(BottomIds.THEME_HOME to Tx.s(R.string.bottom_look_home), (BottomIds.THEME_ART to Tx.s(R.string.bottom_look_art)).takeIf { onArt }) + BuiltInThemes.list.map { "tandem/" + it.id to it.name } +
             BuiltInLooks.list.map { it.theme.id to lookName(it.theme.id) } + BottomStore.themes().map { it.id to (it.name ?: Tx.s(R.string.bottom_look_mine)) }
     }
     val stripes: @Composable () -> Unit = {
@@ -1447,7 +1503,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.LooksTab(route: Strin
         add(LookDial("theme", Tx.s(R.string.bottom_look_start), themes.map { (id, name) ->
             LookOption(name, ref.theme == id, { studio.setTheme(id) }) {
                 val b = LookGrounds.of(id)
-                thumb(clock, remember(id, BottomStore.revision, Themes.live) { BottomLook.of(whole.copy(look = LookRef(id))) }, b?.let { { LookGrounds.Behind(id, it) } })
+                if (id == BottomIds.THEME_ART) (env.info.hero ?: env.info.box)?.let { coil.compose.AsyncImage(java.io.File(it), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) } ?: thumb(clock, look)
+                else thumb(clock, remember(id, BottomStore.revision, Themes.live) { BottomLook.of(whole.copy(look = LookRef(id))) }, b?.let { { LookGrounds.Behind(id, it) } })
             }
         }))
         add(LookDial("colours", Tx.s(R.string.bottom_look_colours), (LookDials.COLOURS + LookDials.EDGE_COLOUR).mapIndexed { i, key ->
@@ -1468,7 +1525,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.LooksTab(route: Strin
             Triple(ground.copy(kind = "gradient", angle = 45, picture = null, frame = null), R.string.bottom_look_gradient, " ↘"), Triple(ground.copy(kind = "gradient", angle = 0, picture = null, frame = null), R.string.bottom_look_gradient, " →"),
             Triple(Background(kind = "grid"), R.string.bottom_look_grid, ""),
             Triple(Background(kind = "art", dim = ground.dim), R.string.bottom_look_art, ""),
-        ).map { (b, title, arrow) ->
+        ).plus(if (onArt) listOf(Triple(Background(kind = "top"), R.string.bottom_look_art, " ↑")) else emptyList()).map { (b, title, arrow) ->
             LookOption(Tx.s(title) + arrow, ground.kind == b.kind && (b.kind != "gradient" || groundTurn(ground.angle ?: 90) == b.angle), { studio.setGround(b) }) {
                 when (b.kind) {
                     "gradient" -> gradient(b)()
@@ -1481,6 +1538,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.LooksTab(route: Strin
                     }
                     "art" -> Box(Modifier.fillMaxSize().background(t.backgroundDeep)) {
                         (env.info.hero ?: env.info.box)?.let { coil.compose.AsyncImage(java.io.File(it), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                    }
+                    // Along the top, fading into the ground.
+                    "top" -> Box(Modifier.fillMaxSize().background(t.background)) {
+                        (env.info.hero ?: env.info.box)?.let { coil.compose.AsyncImage(java.io.File(it), null, Modifier.fillMaxWidth().fillMaxHeight(0.7f), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                        Box(Modifier.fillMaxWidth().fillMaxHeight(0.7f).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(t.background.copy(alpha = 0f), t.background))))
                     }
                     else -> Box(Modifier.fillMaxSize().background(t.background))
                 }
@@ -1627,7 +1689,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.MineTab(route: Strin
             Modifier.fillMaxWidth().fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = FocusRoom),
             horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            if (showSetups) for (s in setups) MineTile("mine:setup:" + s.id, route, target, wide, high, studio.name(s), if (several) Tx.s(R.string.bottom_share_kind_setup) else null, on = s.id == studio.worn.id, used = studio.usedFor(s), onFocus = { studio.shown = s }, onClick = { studio.wear(s); Sounds.confirm() }) {
+            if (showSetups) for (s in setups) MineTile("mine:setup:" + s.id, route, target, wide, high, studio.name(s), if (several) Tx.s(R.string.bottom_share_kind_setup) else null, on = s.id == studio.worn.id, used = studio.usedFor(s), onFocus = { studio.shown = s }, onClick = { studio.use(s) { Sounds.confirm() } }) {
                 SetupDrawing(s, Modifier.height(high).aspectRatio(1240f / 1080f))
             }
             // The player's pieces: A puts one on the page, Y takes it off the shelf.
@@ -1752,7 +1814,7 @@ fun InGameMenu() {
     val what = rememberLatest(studio.menu)
     PanelGuard(open)
     val close: () -> Unit = { studio.menu = null; Nav.focusTick++ }
-    ActionMenuHost(open, onClose = close) spec@{
+    val lines: @Composable () -> MenuSpec? = spec@{
         val kind = what ?: return@spec null
         val route = InGameStudio.ROUTE
         val actions: List<MenuAction>
@@ -1763,13 +1825,13 @@ fun InGameMenu() {
                 val s = studio.shown
                 title = studio.name(s); sub = studio.blurb(s)
                 actions = buildList {
-                    add(MenuAction("use", Tx.s(R.string.bottom_ingame_use), Glyph.Play, Palette.Mint) { close(); studio.wear(s) })
+                    add(MenuAction("use", Tx.s(R.string.bottom_ingame_use), Glyph.Play, Palette.Mint) { close(); studio.use(s) })
                     add(MenuAction("copy", Tx.s(R.string.bottom_ingame_copy), Glyph.Plus, Palette.Sky) {
                         close()
                         studio.copy(s)?.let { FocusMemory.remember(route, "setup:" + it.id); studio.shown = it; Nav.focusTick++ } ?: Toasts.show(Tx.s(R.string.bottom_ingame_not_saved))
                     })
                     add(MenuAction("for", Tx.s(R.string.bottom_scope_use_for), Glyph.Gamepad, Palette.Lavender) { studio.menu = "scope" })
-                    add(MenuAction("mix", Tx.s(R.string.bottom_mix), Glyph.Grid, Palette.Butter) { close(); studio.openMix(s) })
+                    add(MenuAction("mix", Tx.s(R.string.bottom_mix), Glyph.Grid, Palette.Butter) { close(); studio.askFirst("") { studio.openMix(s) } })
                     add(MenuAction("share", Tx.s(R.string.bottom_share_title), Glyph.Share, Palette.Sky) { close(); BottomSharing.open(BottomSharing.setup(s)) })
                     if (!studio.tandems(s)) {
                         add(MenuAction("rename", Tx.s(R.string.bottom_ingame_rename), Glyph.Pencil, Palette.Butter) {
@@ -1785,7 +1847,7 @@ fun InGameMenu() {
                 val info = studio.game
                 val scopes = BottomStore.scopes()
                 actions = buildList {
-                    add(MenuAction("all", Tx.s(R.string.bottom_scope_all), Glyph.Play, Palette.Mint) { close(); studio.wear(s); if (studio.save()) Toasts.show(Tx.s(R.string.studio_saved)) else Toasts.show(Tx.s(R.string.bottom_ingame_not_saved)) })
+                    add(MenuAction("all", Tx.s(R.string.bottom_scope_all), Glyph.Play, Palette.Mint) { close(); studio.use(s) { if (studio.save()) Toasts.show(Tx.s(R.string.studio_saved)) else Toasts.show(Tx.s(R.string.bottom_ingame_not_saved)) } })
                     val systems = Libraries.all.orEmpty().filter { l -> l.games.any { io.github.zahakj.tandem.Privacy.canShow(it) } }
                     if (systems.isNotEmpty()) {
                         fun pickSystem(title: String, then: (io.github.zahakj.tandem.PlatformLibrary) -> Unit) = ChoicePicker.open(
@@ -1862,6 +1924,7 @@ fun InGameMenu() {
                 title = faceNames(studio.pages).getOrElse(studio.pageAt) { Tx.s(R.string.bottom_ingame_page_n, studio.pageAt + 1) }; sub = Tx.s(R.string.bottom_ingame_page_n, studio.pageAt + 1)
                 actions = buildList {
                     add(MenuAction("tidy", Tx.s(R.string.bottom_ingame_tidy), Glyph.Grid, Palette.Mint) { close(); if (studio.tidy()) Sounds.confirm() })
+                    if (studio.pageChanged) add(MenuAction("original", Tx.s(R.string.bottom_ingame_original), Glyph.Undo, Palette.Sky) { close(); studio.pageBack(); FocusMemory.remember(route, "page:" + studio.pageAt) })
                     add(MenuAction("rename", Tx.s(R.string.bottom_ingame_rename), Glyph.Pencil, Palette.Butter) {
                         close(); TextEntry.ask({ Tx.s(R.string.bottom_ingame_name_ask) }, studio.pages.getOrNull(studio.pageAt)?.name.orEmpty()) { t -> studio.namePage(t) }
                     })
@@ -1879,7 +1942,8 @@ fun InGameMenu() {
                 actions = buildList {
                     if (studio.held == null) add(MenuAction("move", Tx.s(R.string.bottom_ingame_move), Glyph.Move, Palette.Mint) { close(); studio.pickUp(p.id) })
                     if (studio.makes(p)) add(MenuAction("change", Tx.s(R.string.bottom_mix_change), Glyph.Pencil, Palette.Sky) { close(); studio.changeMade(p.id) })
-                    if (PageEdit.styles(p.kind).isNotEmpty()) add(MenuAction("style", Tx.s(R.string.bottom_ingame_style), Glyph.Theme, Palette.Butter) { studio.restyle(p.id) })
+                    if (PageEdit.styles(studio.page, p).isNotEmpty()) add(MenuAction("style", Tx.s(R.string.bottom_ingame_style), Glyph.Theme, Palette.Butter) { studio.restyle(p.id) })
+                    if (studio.pieceChanged(p.id)) add(MenuAction("original", Tx.s(R.string.bottom_ingame_original), Glyph.Undo, Palette.Sky) { close(); studio.pieceBack(p.id) })
                     if (p.kind != Kinds.STICKER) add(MenuAction("group", Tx.s(if (p.group == null) R.string.bottom_group_add else R.string.bottom_group_leave), Glyph.Grid, Palette.Lavender) { close(); studio.group(p.id) })
                     if (p.group != null) add(MenuAction("keepgroup", Tx.s(R.string.bottom_group_keep), Glyph.Save, Palette.Butter) {
                         close()
@@ -1892,6 +1956,8 @@ fun InGameMenu() {
         }
         MenuSpec("ingamemenu:$kind", title, sub, Palette.Mint, actions, aspect = 1240f / 1080f) { }
     }
+    // While it goes it keeps the lines it had: what was chosen may have taken one of them away.
+    ActionMenuHost(open, onClose = close) { rememberLatest(if (open) lines() else null) }
 }
 
 /** The In game row for Settings (Screens, Companion & captures) and Make it yours: what is on, and the door to the picker. */

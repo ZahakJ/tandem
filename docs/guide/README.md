@@ -33,6 +33,7 @@ they are in Tandem's [Handbook](handbook.md).
 | --- | --- |
 | [Themes](themes.md) | Themes, layouts, wallpapers and sounds |
 | [Widgets](widgets.md) | Widgets for every screen |
+| [Music](music.md) | Play your own songs, in games too |
 | [Android apps](apps.md) | Open Android apps on either screen |
 | [Notes](notes.md) | Write notes for each game |
 

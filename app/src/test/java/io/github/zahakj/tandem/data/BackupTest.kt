@@ -70,6 +70,59 @@ class BackupTest {
         assertFalse(File(games, BackupFiles.BOTTOM_PICTURES_HOME).exists())
     }
 
+    /** What a full storage kept from being saved is in the file before a part of a backup joins it, or nothing is put back. */
+    @Test fun aChangeStillWaitingToBeSavedOutlivesAPartOfABackup() {
+        val s = BackupFiles.write(File(root, "b"), sources(), all, automatic = false, now = 1000)
+        val files = File(root, "owed").apply { mkdirs() }
+        val f = File(files, "settings.json").apply { writeText("""{"kept":"old","look":{"theme":"paper"}}""") }
+        val held = File(f.path + ".tmp/held").apply { mkdirs() }
+        val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val waits = SafeSave.waits
+        SafeSave.waits = listOf(60_000L)
+        try {
+            assertFalse(writer.submit<Boolean> { SafeSave.text(f, writer) { """{"kept":"new","look":{"theme":"paper"}}""" } }.get())
+            fun look() = BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look]
+            assertTrue("${look()}", look() is RestoreOutcome.Failed)
+            assertTrue("nothing changed", "old" in f.readText() && "paper" in f.readText())
+            held.parentFile!!.deleteRecursively()
+            assertEquals(RestoreOutcome.Restored, look())
+            assertTrue(f.readText(), "new" in f.readText() && "oled" in f.readText())
+        } finally { SafeSave.waits = waits; SafeSave.instead(f) {}; writer.shutdown() }
+    }
+
+    /** The stores read files again that this part of a backup never touched: one of those still waiting stops it as well. */
+    @Test fun aFileNotInThatPartIsWaitedForToo() {
+        val s = BackupFiles.write(File(root, "b"), sources(), all, automatic = false, now = 1000)
+        val files = File(root, "other").apply { mkdirs() }
+        val f = File(files, "library.json").apply { writeText("old") }
+        File(f.path + ".tmp/held").mkdirs()
+        val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val waits = SafeSave.waits
+        SafeSave.waits = listOf(60_000L)
+        var read = ""
+        try {
+            assertFalse(writer.submit<Boolean> { SafeSave.text(f, writer) { "new" } }.get())
+            fun look() = BackupFiles.restore(s, files, setOf(BackupCategory.Look), reload = { read = f.readText() }).outcomes[BackupCategory.Look]
+            assertTrue(look() is RestoreOutcome.Failed); assertEquals("", read)
+            File(f.path + ".tmp").deleteRecursively()
+            assertEquals(RestoreOutcome.Restored, look()); assertEquals("new", read)
+        } finally { SafeSave.waits = waits; SafeSave.instead(f) {}; writer.shutdown() }
+    }
+
+    /** A save only queued on its store's thread is waited for. */
+    @Test fun aQueuedSaveIsInTheFileFirst() {
+        val s = BackupFiles.write(File(root, "b"), sources(), all, automatic = false, now = 1000)
+        val files = File(root, "queued").apply { mkdirs() }
+        val f = File(files, "settings.json").apply { writeText("""{"kept":"old"}""") }
+        val writer = SafeSave.writer()
+        try {
+            writer.execute { Thread.sleep(300) }
+            writer.execute { SafeSave.text(f, writer) { """{"kept":"new"}""" } }
+            assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+            assertTrue(f.readText(), "new" in f.readText() && "oled" in f.readText())
+        } finally { writer.shutdown() }
+    }
+
     @Test fun picturesStopAtTheLimitSmallestFirst() {
         val home = File(root, "files/" + BackupFiles.BOTTOM_PICTURES_HOME)
         picture(home, "pa.webp", 400); picture(home, "pb.webp", 300); picture(home, "pc.gif", 500)

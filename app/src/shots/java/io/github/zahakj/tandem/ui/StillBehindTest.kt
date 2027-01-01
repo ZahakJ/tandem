@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,9 +92,14 @@ class StillBehindTest {
             a.addContentView(view, FrameLayout.LayoutParams(w, 1080).apply { leftMargin = x })
         }
 
+        /** Its content let go, or its library still counts in the next test. */
+        fun close() = view.disposeComposition()
         fun hide() { life.currentState = Lifecycle.State.CREATED; view.visibility = View.GONE }
         fun show() { life.currentState = Lifecycle.State.RESUMED; view.visibility = View.VISIBLE }
     }
+
+    private val open = ArrayList<Win>()
+    @After fun closed() { open.forEach { it.close() } }
 
     /** A test that ended while Compose waited for a frame leaves its dispatcher waiting for good: nothing after it is composed. */
     @Before fun freshFrames() {
@@ -156,6 +162,7 @@ class StillBehindTest {
             Win(a, 0, 1920, top) { Themes.Driver(); SwapStage(ScreenSlot.Top) { TandemTheme { if (Store.settings.look.swapScreens) BottomContent() else Main(1) } } },
             Win(a, 1920, 1280, low) { SwapStage(ScreenSlot.Bottom) { TandemTheme { if (Store.settings.look.swapScreens) Main(1) else BottomContent() } } },
         )
+        open += wins
         val wrong = ArrayList<String>()
         for ((layout, rows) in listOf("grid" to 2, "grid" to 1, "console" to 2, "carousel" to 2, "stage" to 2, "library" to 2, "spotlight" to 2, "prism" to 2)) for (swap in listOf(true, false)) {
             home(layout, rows, swap)
@@ -181,6 +188,7 @@ class StillBehindTest {
         var n by mutableIntStateOf(0)
         var read = 0
         val w = Win(a, 0, 400, gate) { read = n; androidx.compose.runtime.SideEffect { n++ } }
+        open += w
         frames(20)
         assertTrue("it runs on: $read", read > 5)
         w.hide(); gate.isOpen = false
@@ -198,7 +206,34 @@ class StillBehindTest {
 
     /** With the library on the bottom screen, taking that screen down out of sight moves nothing and makes no other library. */
     @Config(shadows = [FilesAllowed::class])
-    @Test fun takenDownInPeace() {
+    @Test fun takenDownInPeace() = away(5 * 60 + 20)
+
+    /** Ten seconds away, as behind Android's settings: hidden and shown again, with a controller, the highlight is where it was. */
+    @Config(shadows = [FilesAllowed::class])
+    @Test fun aShortAbsence() {
+        // By touch Android gives nothing the focus by itself.
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        away(10)
+    }
+
+    /** The highlighted tile taken away meanwhile, by touch (Android gives nothing the focus then): its neighbour has the highlight before anything counts it as missing. */
+    @Config(shadows = [FilesAllowed::class])
+    @Test fun goneMeanwhile() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        away(10, gone = Gone.Away)
+    }
+
+    /** The same, gone only once Tandem is back (the games are read again then). */
+    @Config(shadows = [FilesAllowed::class])
+    @Test fun goneOnReturn() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        away(10, gone = Gone.Back)
+    }
+
+    private enum class Gone { Away, Back }
+
+    private fun away(seconds: Int, gone: Gone? = null) {
+        val short = seconds < 60
         val roms = File(android.os.Environment.getExternalStorageDirectory(), "ROMs")
         for ((sys, ext) in listOf("gba" to "gba", "snes" to "sfc", "nds" to "nds", "gb" to "gb")) for (i in 1..3) File(roms, "$sys/Game $i.$ext").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(64)) }
         home("grid")
@@ -233,10 +268,30 @@ class StillBehindTest {
         val said = Selection.current
         assertNotNull(said)
         c.pause().stop()
-        repeat(5 * 60 + 20) { Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) }
+        fun takeAway() = io.github.zahakj.tandem.data.IconGridStore.remove(key, default = true)
+        if (gone == Gone.Away) takeAway()
+        repeat(seconds) { Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) }
         frames(60, drawn = true)
-        assertEquals("no library where nobody sees it", 0, IconGrid.composed)
+        if (!short) assertEquals("no library where nobody sees it", 0, IconGrid.composed)
         assertTrue("it still belongs below", ScreenRoles.libraryOnBottom)
+        if (gone != null) {
+            c.start().resume()
+            if (gone == Gone.Back) takeAway()
+            // ControlsGuard looks after 0.7 s and may give the screens back for good.
+            val by = (ControlsGuard.GRACE_MS / 16).toInt()
+            var at = -1
+            repeat(300) {
+                frames(1, drawn = true)
+                assertTrue("the screens stay swapped in frame $it: ${where()}", Store.settings.look.swapScreens && ScreenRoles.libraryOnBottom)
+                if (at < 0 && FocusMemory.holder(Route.Home.key).let { h -> h != null && h != key }) at = it
+            }
+            assertTrue("the tile is gone", !PageFocus.has(Route.Home.key, key))
+            assertTrue("a highlight in frame $at", at in 0 until by)
+            assertTrue("it stays: ${FocusMemory.holder(Route.Home.key)}", FocusMemory.holder(Route.Home.key).let { h -> h != null && h != key })
+            println("$gone: a highlight in frame $at")
+            c.pause().stop().destroy()
+            return
+        }
         assertEquals(key, FocusMemory.get(Route.Home.key)); assertEquals(said, Selection.current)
         c.start().resume()
         // Told otherwise, the top screen made a library of its own for the first frames back, and that moved the highlight.

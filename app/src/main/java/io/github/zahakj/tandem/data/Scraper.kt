@@ -6,9 +6,9 @@ import android.content.Context
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableLongStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.BuildConfig
 import io.github.zahakj.tandem.Game
@@ -307,6 +307,8 @@ object Scraper {
     /** What was found is saved at least this often, or as soon as this many games have something. */
     private const val FLUSH_MS = 5_000L
     private const val FLUSH_GAMES = 20
+    /** As many games as IGDB is asked the times of in one go: few enough that they come while one looks on. */
+    private const val TIMES_AT_ONCE = 40
 
     // -----------------------------------------------------------------------------------------------------------
 
@@ -411,7 +413,8 @@ object Scraper {
                 eachGame(games, maxOf(3, ssThreads).coerceAtMost(MAX_WORKERS), before = { waitIfBackgrounded(r) },
                     failed = { g, e -> gameFailed(g, e); p.failed.incrementAndGet(); p.miss(g.key) },
                     after = { p.done.incrementAndGet() },
-                ) { g -> withItsCard(g, { waitForCard(r, p, g) }) { w.process(g) } }
+                ) { g -> withItsCard(g, { waitForCard(r, p, g) }) { w.process(g) }; w.lateTimes() }
+                w.lateTimes(all = true)
                 p.current = ""
                 p.source = ""
                 withContext(Dispatchers.Main) { flush(p); publish(p, r); r.state = RunState.Done }
@@ -539,12 +542,13 @@ object Scraper {
     }
 
     /** What a run does with [g], on its own: for the tests. */
-    internal suspend fun scrapeOne(g: Game, o: ScrapeOptions, sources: RunSources) = Progress().let { p -> Worker(p, o, sources).process(g); flush(p) }
+    internal suspend fun scrapeOne(g: Game, o: ScrapeOptions, sources: RunSources) = Progress().let { p -> Worker(p, o, sources).run { process(g); lateTimes(all = true) }; flush(p) }
 
     private fun flush(p: Progress) {
         if (p.pending.isEmpty()) return
         val batch = HashMap(p.pending)
-        batch.keys.forEach { p.pending.remove(it) }
+        // Only what was copied: a time may have come for the same game since.
+        batch.forEach { (k, v) -> p.pending.remove(k, v) }
         Store.updateAll(batch)
     }
 
@@ -595,7 +599,10 @@ object Scraper {
 
             // Details: each field from the first source that has it.
             val own = sources.hackOf(g)
-            val details = detailsFrom(sources.order, types, own, { t, s -> trace.line("${g.title}: ${t.name} from ${s.name}") }) { src -> hitOf(src)?.also { if (found == null) found = it.details.name } }
+            // IGDB is asked for the times of many games at once, so those come on their own ([timeOf]).
+            val alone = MetaType.TimeToBeat in types && ScrapeSource.Igdb in sources.order
+            var details = detailsFrom(sources.order, if (alone) types - MetaType.TimeToBeat else types, own, { t, s -> trace.line("${g.title}: ${t.name} from ${s.name}") }) { src -> hitOf(src)?.also { if (found == null) found = it.details.name } }
+            val later = alone && timeOf(g, ::hitOf) { details = details.copy(time = it) }
             val filled = types.filterTo(HashSet(), details::has)
 
             // Pictures and clips: the first source with one that downloads.
@@ -707,10 +714,52 @@ object Scraper {
             }
             if (filled.isNotEmpty()) p.withDetails.incrementAndGet()
             if (saved.isEmpty() && filled.isEmpty() && !savedClip && types.isEmpty() && !needClip && again.containsAll(kinds)) p.upToDate.incrementAndGet()
-            else if (saved.isEmpty() && filled.isEmpty() && !savedClip) {
+            else if (saved.isEmpty() && filled.isEmpty() && !savedClip && !later) {
                 // A source had pictures but none would download: a failure (worth another try), not just a miss.
                 if (offered) p.failed.incrementAndGet()
                 p.miss(g.key)
+            }
+        }
+
+        /** Games waiting for IGDB's times: each with its number there ([askable] before they are sent). */
+        private val waiting = ConcurrentLinkedQueue<Pair<Game, Int>>()
+
+        /**
+         * [g]'s time from the first source, in the player's order, that has it: [got] now, or true when IGDB is to be
+         * asked for it with others ([lateTimes]).
+         */
+        private suspend fun timeOf(g: Game, hitOf: suspend (ScrapeSource) -> Hit?, got: (TimeToBeat) -> Unit): Boolean {
+            for (s in sources.order) if (MetaType.TimeToBeat in s.details) {
+                val h = hitOf(s) ?: continue
+                if (s == ScrapeSource.Igdb && h.igdbId > 0) { waiting += g to h.igdbId; return true }
+                h.details.time?.takeIf { it.any }?.let { got(it); return false }
+            }
+            return false
+        }
+
+        /** IGDB's times for the games waiting, once there are enough of them (or [all]); the sources after it for those it has none of. */
+        suspend fun lateTimes(all: Boolean = false) {
+            if (!all && waiting.size < TIMES_AT_ONCE) return
+            val now = ArrayList<Pair<Game, Int>>()
+            while (true) now += waiting.poll() ?: break
+            if (now.isEmpty()) return
+            waitWhileBackgrounded()
+            // Hidden while it waited: its number isn't sent either.
+            now.retainAll(askable(now) { Privacy.isHidden(it) })
+            if (now.isEmpty()) return
+            val times = sources.times(now.map { it.second })
+            val after = sources.order.dropWhile { it != ScrapeSource.Igdb }.drop(1).filter { MetaType.TimeToBeat in it.details }
+            for ((g, id) in now) {
+                var t = times[id]
+                for (s in after) {
+                    if (t != null) break
+                    // Hidden since: not sent anywhere.
+                    if (Privacy.isHidden(g)) break
+                    waitWhileBackgrounded()
+                    t = sources.lookup(s, g, emptyList(), false, null)?.details?.time?.takeIf { it.any }
+                }
+                val got = t ?: continue
+                p.pending.compute(g.key) { _, prev -> { m -> apply(prev?.invoke(m) ?: m, emptyMap(), Details(time = got), setOf(MetaType.TimeToBeat), o.mode == ScrapeMode.Refresh) } }
             }
         }
 
@@ -1035,3 +1084,6 @@ internal suspend fun <T> eachGame(
         }
     }
 }
+
+/** The games of [waiting] that may still be asked about elsewhere: none that was [hidden] since. */
+internal fun askable(waiting: List<Pair<Game, Int>>, hidden: (Game) -> Boolean): List<Pair<Game, Int>> = waiting.filterNot { hidden(it.first) }

@@ -104,17 +104,20 @@ class WhatsNewFitShot {
 
     private fun Rect.contains(o: Rect): Boolean = o.left >= left - 1f && o.top >= top - 1f && o.right <= right + 1f && o.bottom <= bottom + 1f
 
-    private fun deck(device: String, density: Float, tag: String, mayScroll: Boolean) {
+    private fun deck(device: String, density: Float, tag: String, mayScroll: Boolean, only: String? = null, font: Float = 1f, light: Boolean = false) {
         Store.init(ApplicationProvider.getApplicationContext())
         Lang.choose(tag)
+        Store.updateSettings { it.copy(look = it.look.copy(theme = if (light) "paper" else io.github.zahakj.tandem.data.Look().theme)) }
+        io.github.zahakj.tandem.ui.Themes.init(ApplicationProvider.getApplicationContext())
+        if (only != null) sampleGames(ApplicationProvider.getApplicationContext())
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(density, 1f)) {
+            CompositionLocalProvider(LocalDensity provides Density(density, font)) {
                 TandemTheme { Box(Modifier.fillMaxSize()) { WhatsNewOverlay() } }
             }
         }
         val bad = ArrayList<String>()
-        for (d in Decks.all) {
+        for (d in Decks.all.filter { only == null || it.version == only }) {
             WhatsNew.show(d)
             rule.waitForIdle()
             for (i in d.slides.indices) {
@@ -122,8 +125,10 @@ class WhatsNewFitShot {
                 rule.waitForIdle()
                 rule.mainClock.advanceTimeBy(3000)
                 rule.waitForIdle()
+                // Pictures read off the main thread.
+                if (only != null) repeat(10) { Thread.sleep(25); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
                 val where = "$device ${d.version} ${d.slides[i].id} $tag"
-                bad += cutTexts(DeckTag, where, mayScroll && Decks.all.indexOf(d) < whole)
+                bad += cutTexts(DeckTag, where, mayScroll && (font > 1f || Decks.all.indexOf(d) < whole))
                 save("wnfit-$device-${shortVersion(d.version)}-${i + 1}-${d.slides[i].id}-$tag")
             }
             WhatsNew.close()
@@ -151,6 +156,16 @@ class WhatsNewFitShot {
     @Test fun retroidChinese() = retroid("zh-CN")
     @Test fun retroidSpanish() = retroid("es")
     @Test fun retroidPortuguese() = retroid("pt-BR")
+
+    /** The newest deck on a 4:3 screen of 569 by 427 dp, and with large text and in a light theme on 16:9; words may scroll with large text only. */
+    private fun square(tag: String, font: Float = 1f) = deck(if (font > 1f) "square-large" else "square", 2.25f, tag, mayScroll = font > 1f, only = "0.18.0", font = font)
+
+    @Config(qualifiers = SQUARE) @Test fun squareEnglish() = square("en")
+    @Config(qualifiers = SQUARE) @Test fun squareArabic() = square("ar")
+    @Config(qualifiers = SQUARE) @Test fun squareFrench() = square("fr")
+    @Config(qualifiers = SQUARE) @Test fun squareLarge() = square("en", 1.3f)
+    @Test fun wideLarge() = deck("wide-large", 3f, "en", mayScroll = true, only = "0.18.0", font = 1.3f)
+    @Test fun wideLight() = deck("wide-light", 3f, "en", mayScroll = false, only = "0.18.0", light = true)
 
     /** The other screen's list: every slide's short name whole, at the Thor's bottom screen. */
     private fun companion(tag: String) {
@@ -182,6 +197,7 @@ class WhatsNewFitShot {
     @Config(qualifiers = BOTTOM) @Test fun companionChinese() = companion("zh-CN")
 
     private companion object {
+        const val SQUARE = "w1280dp-h960dp-land-mdpi"
         /** The Thor's bottom screen, in pixels (drawn at 369 dpi). */
         const val BOTTOM = "w1080dp-h1240dp-port-mdpi"
     }

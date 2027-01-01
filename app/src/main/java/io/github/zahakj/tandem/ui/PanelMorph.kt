@@ -37,7 +37,7 @@ import io.github.zahakj.tandem.data.Store
  * which skips it with Reduce motion.
  */
 
-/** Where a popup grows from: [from] is the tile's bounds in the window (null when it isn't on screen). */
+/** Where a popup grows from: [from] is the tile's bounds in the window, as it is drawn just now (null when it isn't on screen). */
 class PanelMorph(
     val from: () -> Rect?,
     /** The tile's picture, shown zooming into the panel at the start. */
@@ -50,9 +50,10 @@ class PanelMorph(
 /** A morph from the icon grid's home tile [key], or null when that tile isn't on screen. */
 fun tileMorph(key: String?, art: TileArt?, color: Color): PanelMorph? {
     if (key == null) return null
-    SwapFx.tiles[key]?.takeIf { it.isAttached } ?: return null
+    fun tile() = (SwapFx.drawn[key] ?: SwapFx.tiles[key])?.takeIf { it.isAttached }
+    tile() ?: return null
     return PanelMorph(
-        from = { SwapFx.tiles[key]?.takeIf { it.isAttached }?.boundsInWindow() },
+        from = { tile()?.boundsInWindow() },
         art = art, color = color,
         cornerShare = Store.settings.look.gridRoundness.coerceIn(0f, 0.5f),
     )
@@ -88,7 +89,9 @@ fun MorphBox(morph: PanelMorph, progress: () -> Float, content: @Composable () -
     // The tile's rect inside this box, or (no tile on screen) a smaller copy of the panel in its middle.
     fun startRect(): Rect? {
         val me = self ?: return null
-        val o = origin ?: return Rect(me.width * 0.08f, me.height * 0.08f, me.width * 0.92f, me.height * 0.92f)
+        // The highlighted tile grows and rises while the panel is on its way: followed frame by frame, or it stood out
+        // round the smaller copy landing on it.
+        val o = (if (progress() < 0.98f) morph.from() else null) ?: origin ?: return Rect(me.width * 0.08f, me.height * 0.08f, me.width * 0.92f, me.height * 0.92f)
         return o.translate(-me.left, -me.top)
     }
     val tileSide = origin?.width ?: 0f

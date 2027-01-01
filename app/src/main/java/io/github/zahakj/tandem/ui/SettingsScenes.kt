@@ -59,6 +59,7 @@ import kotlin.math.roundToInt
 private val ChoiceScenes: Map<String, @Composable (String) -> Unit> = mapOf(
     "Hold Back to move" to { v -> MoveScene(apps = v != "off", games = v == "games") },
     "Off after" to { v -> WaitScene(v.toIntOrNull() ?: 0, 10, saver = false) },
+    "Clip length" to { v -> ClipLengthScene(v.toIntOrNull() ?: 15) },
     "Screensaver starts" to { v -> WaitScene(v.toIntOrNull() ?: 0, 30, saver = true) },
     "Screensaver goes dark" to { v -> WaitScene(v.toIntOrNull() ?: 0, 60, saver = false) },
     "X button" to { v -> XButtonScene(v) },
@@ -78,8 +79,11 @@ private val ChoiceScenes: Map<String, @Composable (String) -> Unit> = mapOf(
     "Open the Monitor with" to { v ->
         ButtonScene(when (v) { ShortcutSource.Device.id -> Pressed.Middle; ShortcutSource.Off.id -> Pressed.None; ShortcutSource.Key.id -> Pressed.Face; else -> Pressed.Corner })
     },
+    "Screen brightness" to { v -> BrightnessScene(together = v == "both") },
+    "Brightness step" to { v -> StepScene(v.toIntOrNull() ?: 5) },
     "Monitor gesture" to { v -> GestureScene(Gesture.of(v)) },
-    "Middle button opens" to { v -> if (v == io.github.zahakj.tandem.monitor.MonitorSettings.OPENS_MONITOR) MonitorFaceScene() else CompanionScene(false) },
+    "Menu gesture" to { v -> GestureScene(Gesture.of(v)) },
+    "Middle button opens" to { v -> if (v == io.github.zahakj.tandem.monitor.MonitorSettings.OPENS_MONITOR) MonitorFaceScene() else if (ScreenRoles.gamesHaveSecond) CompanionScene(false) else MenuScene() },
     "Hold the Home button" to { v -> HoldHomeScene(tandem = v != "recents") },
 )
 
@@ -229,6 +233,20 @@ private fun WaitScene(minutes: Int, max: Int, saver: Boolean) = Box(Modifier.fil
     if (minutes > 0) FitText("$minutes", 0.2f)
 }
 
+/** A clip as the Gallery plays it, with its seconds, on a line that is a minute long. */
+@Composable
+private fun ClipLengthScene(seconds: Int) = Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    MiniScreen { t, u ->
+        val w = size.width - 28 * u
+        miniArt(t, 14 * u, 8 * u, w, 60 * u)
+        drawRoundRect(Color.Black.copy(alpha = 0.55f), Offset(size.width / 2 - 24 * u, 23 * u), Size(48 * u, 30 * u), CornerRadius(8 * u))
+        miniBar(14 * u, 80 * u, w, 6 * u, t.muted, 0.3f)
+        miniBar(14 * u, 80 * u, w * seconds / 60, 6 * u, t.peach)
+    }
+    // On the picture's middle, a little over the screen's.
+    Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.BiasAlignment(0f, -0.24f)) { FitText("$seconds", 0.2f) }
+}
+
 /** [text] alone in the middle, [part] of the picture tall. */
 @Composable
 private fun FitText(text: String, part: Float) = Box(Modifier.fillMaxHeight(part).aspectRatio(1.4f), contentAlignment = Alignment.Center) {
@@ -279,13 +297,13 @@ private fun FeelScene(waves: Int) = MiniScreen { t, u ->
 // --- Lists ------------------------------------------------------------------------------------------------------------
 
 /** A made-up game: always the same few, so a list's order is the only thing that changes. */
-private class Sample(val name: String, val hue: Int, val year: Int, val stars: Float, val hours: Int, val played: Int, val added: Int, val system: String, val mine: Int)
+private class Sample(val name: String, val hue: Int, val year: Int, val stars: Float, val hours: Int, val played: Int, val added: Int, val system: String, val mine: Int, val length: Int, val way: Int)
 
 private val Samples = listOf(
-    Sample("Comet Run", 0, 1998, 4.2f, 12, 3, 1, "SNES", 10),
-    Sample("Island Days", 1, 2020, 4.6f, 85, 2, 4, "Switch", 7),
-    Sample("Night Garden", 2, 2005, 4.9f, 4, 1, 2, "GBA", 8),
-    Sample("Paper Kingdom", 3, 2012, 3.8f, 30, 4, 3, "3DS", 9),
+    Sample("Comet Run", 0, 1998, 4.2f, 12, 3, 1, "SNES", 10, 10, 95),
+    Sample("Island Days", 1, 2020, 4.6f, 85, 2, 4, "Switch", 7, 60, 40),
+    Sample("Night Garden", 2, 2005, 4.9f, 4, 1, 2, "GBA", 8, 6, 65),
+    Sample("Paper Kingdom", 3, 2012, 3.8f, 30, 4, 3, "3DS", 9, 25, 80),
 )
 
 /** The same four games in [order], each with the value it is ordered by. */
@@ -300,6 +318,8 @@ private fun SortScene(order: SortOrder) {
         SortOrder.MyRating -> Samples.sortedByDescending { it.mine }
         SortOrder.Added -> Samples.sortedByDescending { it.added }
         SortOrder.System -> Samples.sortedBy { it.system }
+        SortOrder.Length -> Samples.sortedBy { it.length }
+        SortOrder.Progress -> Samples.sortedByDescending { it.way }
     }
     LinesScene(games.mapIndexed { i, g ->
         Line(g.name, g.hue, when (order) {
@@ -309,6 +329,8 @@ private fun SortScene(order: SortOrder) {
             SortOrder.Rating -> "★ ${g.stars}"
             SortOrder.MyRating -> "★ ${RatingUi.stars(g.mine)}"
             SortOrder.System -> g.system
+            SortOrder.Length -> io.github.zahakj.tandem.data.HowFar.about(g.length * 3600L)
+            SortOrder.Progress -> "${g.way}%"
             SortOrder.Recent, SortOrder.Added -> ""
         }, when (order) { SortOrder.Recent -> Glyph.History; SortOrder.Added -> Glyph.Plus; else -> null }.takeIf { i == 0 })
     })
@@ -530,6 +552,19 @@ private fun MonitorFaceScene() = Box(Modifier.fillMaxSize()) {
         }
     }
     Text("60 fps", Modifier.align(Alignment.TopStart).padding(14.dp), style = MaterialTheme.typography.headlineSmall, color = Palette.Mint, maxLines = 1) // tx-ok: a reading, as the Monitor shows it
+}
+
+/** The menu over the game: a sheet along the starting edge, its rows under one another, the first one lit. */
+@Composable
+private fun MenuScene() = MiniScreen { t, u ->
+    val w = size.width * 0.36f
+    drawRect(t.cardHigh.copy(alpha = 1f), Offset.Zero, Size(w, size.height))
+    val step = (size.height - 34 * u) / 5
+    for (i in 0 until 5) {
+        val y = 26 * u + i * step
+        if (i == 0) drawRoundRect(t.mint, Offset(5 * u, y), Size(w - 10 * u, step - 3 * u), CornerRadius(4 * u))
+        miniBar(11 * u, y + (step - 3 * u) / 2 - 2 * u, w * (0.5f - 0.06f * (i % 3)), 4 * u, if (i == 0) t.backgroundDeep else t.text, if (i == 0) 0.8f else 0.4f)
+    }
 }
 
 /** Holding Home: Tandem's covers to switch between, or Android's tall app cards. */

@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="journal_day_none">プレイなし</string>
-    <string name="journal_day_longest">今週いちばん長い日。</string>
     <string name="journal_empty">遊んだゲームがここに表示されます。</string>
-    <string name="journal_most_played">いちばん遊んだゲーム</string>
     <string name="journal_note_add">ひとことを書く</string>
     <string name="journal_picture">画像</string>
-    <string name="journal_trail_more">+%1$d</string>
     <string name="journal_game_gone">このゲームはもうライブラリにありません。</string>
-    <string name="journal_hint_day">日</string>
-    <string name="journal_hint_month">月</string>
     <string name="journal_hint_open">ひらく</string>
     <string name="journal_more_edit">このプレイを編集</string>
     <string name="journal_more_only">このゲームだけ</string>
@@ -20,7 +15,5 @@
     <plurals name="journal_days_played">
         <item quantity="other">%1$d日プレイ</item>
     </plurals>
-    <plurals name="journal_games">
-        <item quantity="other">%1$d本</item>
-    </plurals>
+    <!-- How the week is drawn: with the games' own art, or as hills. -->
 </resources>

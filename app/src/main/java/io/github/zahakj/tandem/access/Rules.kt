@@ -60,6 +60,9 @@ object Rules {
         Act("appops", "set", self, "(?:PROJECT_MEDIA|SYSTEM_ALERT_WINDOW)", "allow"),
         Act("appops", "get", self, "PROJECT_MEDIA"),
         Act("pm", "grant", self, """android\.permission\.RECORD_AUDIO"""),
+        // Showing and hiding a game's own second screen in Eden Duo (GameScreens.kt): its two builds, as the manifest names them.
+        Act("pm", "grant", self, """io\.github\.zahakj\.edenduo\.permission\.CONTROL_COMPANION"""),
+        Act("pm", "grant", self, """dev\.igawa6\.edenduo\.permission\.CONTROL_COMPANION"""),
         // Its own update and nothing else: Android refuses a file that is another app's, or signed by another key.
         Act("pm", "install", "-r", "--pkg", self, "-S", INT),
         Act("settings", "put", "secure", "enabled_accessibility_services", """[A-Za-z0-9_.$/:]*$self/[A-Za-z0-9_.$]+[A-Za-z0-9_.$/:]*"""),
@@ -84,6 +87,8 @@ object Rules {
         Act("input", "-d", INT, "tap", INT, INT),
         Act("input", "-d", INT, "keyevent", "4"),
         Act("input", "keyevent", "--longpress", INT),
+        // The sticks in their middle on the main screen: this one line, nothing in it varies.
+        Act("input", "joystick", "-d", "0", "motionevent", "MOVE", "0", "0"),
         // Pictures and clips of the game.
         Act("mkdir", "-p", "$SHARED/ROMs/(?:screenshots|clips)"),
         // Into the screenshots folder, or beside the note it is for, which may be on a card.

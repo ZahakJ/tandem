@@ -379,13 +379,16 @@ internal fun BoxScope.ScreenPicture(file: File, pw: Int, ph: Int, w: Int, h: Int
 /** The first tile on a screen's page: Let Tandem choose. */
 private const val TANDEM = "tandem"
 
+/** A picture's tile, always this tall. */
+private val TILE = 104.dp
+
 /**
  * A screen's page: the screen big with the highlighted picture on it, Let Tandem choose, every picture the game has,
  * and the ways to get more. A shows a picture there at once; the screen and the tiles say which is on it.
  */
 @Composable
-internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBack: () -> Unit, addFromFile: () -> Unit) {
-    val options by produceState<List<ArtOption>?>(null, g.key, g.meta, ScreenArtUi.revision, FindArt.results[g.key]) {
+internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, addFromFile: () -> Unit) {
+    val options by produceState<List<ArtOption>?>(null, g.key, g.meta, Libraries.all, ScreenArtUi.revision, FindArt.results[g.key]) {
         value = withContext(Dispatchers.IO) { ScreenArt.options(g) }
     }
     val showing = rememberShowing(g)
@@ -406,35 +409,58 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
     // R2 adjusts the picture on show: the highlighted one, or the one that is there.
     val adjust = { f: File -> ScreenArtUi.adjust(g, s, f, chosen = hovered != null && f != current) }
     ArtFraming.Offer(preview?.file, open = adjust)
-    Column(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) { val tall = maxHeight; Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(if (s == ArtScreen.Top) Glyph.TopScreen else Glyph.BottomScreen, color, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(ScreenArtUi.screenName(s), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
-        Row(Modifier.fillMaxWidth().height(112.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        val picture = @Composable { high: Modifier ->
             Box(contentAlignment = Alignment.BottomCenter) {
-                ScreenFrame(s, preview, Modifier.fillMaxHeight())
-                preview?.file?.takeIf { ArtFraming.can(it) }?.let { f -> AdjustChip { adjust(f) } }
+                ScreenFrame(s, preview, high)
+                preview?.file?.takeIf { ArtFraming.can(it) }?.let { f -> Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomCenter) { AdjustChip { adjust(f) } } }
             }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                when {
-                    onTandem -> ChooserChip(pinned = false)
-                    hovered == null || hovered.file == current -> ChooserChip(pinned)
-                    else -> Text(Tx.s(R.string.library_screenart_preview), style = MaterialTheme.typography.labelLarge, color = Palette.Sky, maxLines = 1)
-                }
-                val o = hovered ?: list.firstOrNull { it.file == preview?.file }
-                if (o != null) Text(
-                    listOfNotNull(artKindLabel(o.kind), ScreenArt.sizeLabel(o)?.let { Sides.ltr(it) }, artOriginLabel(o.origin)).joinParts(),
-                    style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                val small = s == ArtScreen.Bottom && preview != null && preview.width > 0 && ArtFit.coverZoom(preview.width, preview.height, BOTTOM_W, BOTTOM_H) > ArtFit.SOFT
-                if (small) Text(Tx.s(R.string.library_screenart_small), style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                // A says what it will do: show this picture here (also one Tandem chose, to keep it), or hand back.
-                if (hovered != null && (hovered.file != current || !pinned)) ButtonHint("A", Tx.s(R.string.library_screenart_use_here), Palette.Mint, tappable = false)
-                if (onTandem && pinned) ButtonHint("A", Tx.s(R.string.library_screenart_let_tandem), Palette.Mint, tappable = false)
+        }
+        val who = @Composable {
+            when {
+                onTandem -> ChooserChip(pinned = false)
+                hovered == null || hovered.file == current -> ChooserChip(pinned)
+                else -> Text(Tx.s(R.string.library_screenart_preview), style = MaterialTheme.typography.labelLarge, color = Palette.Sky, maxLines = 1)
+            }
+        }
+        val what = @Composable { lines: Int ->
+            val o = hovered ?: list.firstOrNull { it.file == preview?.file }
+            if (o != null && lines > 0) Text(
+                listOfNotNull(artKindLabel(o.kind), ScreenArt.sizeLabel(o)?.let { Sides.ltr(it) }, artOriginLabel(o.origin)).joinParts(),
+                style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = lines, overflow = TextOverflow.Ellipsis,
+            )
+            val small = s == ArtScreen.Bottom && preview != null && preview.width > 0 && ArtFit.coverZoom(preview.width, preview.height, BOTTOM_W, BOTTOM_H) > ArtFit.SOFT
+            if (small) Text(Tx.s(R.string.library_screenart_small), style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            else if (o != null && lines == 0) FitText(listOfNotNull(artKindLabel(o.kind), ScreenArt.sizeLabel(o)?.let { Sides.ltr(it) }).joinParts(), MaterialTheme.typography.labelMedium, color = Palette.Muted)
+        }
+        // A says what it will do: show this picture here (also one Tandem chose, to keep it), or hand back.
+        val does = @Composable {
+            if (hovered != null && (hovered.file != current || !pinned)) ButtonHint("A", Tx.s(R.string.library_screenart_use_here), Palette.Mint)
+            if (onTandem && pinned) ButtonHint("A", Tx.s(R.string.library_screenart_let_tandem), Palette.Mint)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            // On a small screen the picture gives way to the words; where that is not enough they stand under it, always as tall.
+            // The list under it always has room for a whole tile and its glow: a low page has a small head, with fewer words.
+            val room = textRoom
+            val left = tall - 30.dp * room - 4.dp - TILE - 20.dp
+            val high = listOf(112.dp, 84.dp).firstOrNull { maxWidth - it * aspectOf(s) - 14.dp >= 120.dp * room && maxOf(it, 84.dp * room) <= left }
+            if (high == null && 92.dp + 60.dp * room > left) Row(Modifier.fillMaxWidth().height(maxOf(64.dp, 58.dp * room)), verticalAlignment = Alignment.CenterVertically) {
+                picture(Modifier.height(64.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { who(); what(0) }
+            } else if (high != null) Row(Modifier.fillMaxWidth().height(maxOf(high, 84.dp * textRoom)), verticalAlignment = Alignment.CenterVertically) {
+                picture(Modifier.height(high))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) { who(); what(2); does() }
+            } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                picture(Modifier.height(84.dp))
+                Row(Modifier.height(24.dp * textRoom), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { who(); does() }
+                what(2)
             }
         }
         val state = rememberScrollState()
@@ -442,7 +468,9 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
             Column(Modifier.padding(start = 10.dp, end = 10.dp, top = FocusRoom / 2, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionTitle(if (options == null) Tx.s(R.string.library_screenart_all_loading) else Tx.s(R.string.library_screenart_all, list.size), Palette.Mint)
                 val tiles: List<ArtOption?> = if (options == null) emptyList() else listOf(null) + list
-                for (line in tiles.chunked(4)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // As many in a line as have room for a picture's name and size.
+                BoxWithConstraints(Modifier.fillMaxWidth()) { val across = ((maxWidth + 10.dp) / (118.dp * textRoom)).toInt().coerceIn(2, 4)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { for (line in tiles.chunked(across)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (o in line) {
                         if (o == null) TandemTile(
                             auto, s, chosen = !pinned, Modifier.weight(1f).takesFocus(route, TANDEM, target == TANDEM),
@@ -457,8 +485,8 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
                             ) { ScreenArtUi.hovered = null; ScreenArtUi.use(g, s, o) }
                         }
                     }
-                    repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
-                }
+                    repeat(across - line.size) { Spacer(Modifier.weight(1f)) }
+                } } }
                 if (options != null && list.isEmpty()) Text(
                     Tx.s(R.string.library_screenart_none), Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -471,7 +499,7 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
                 if (options != null) LiftRows(route, more, { a -> ScreenArtUi.hovered = null; ScreenArtUi.tandemHovered = false; GameEditor.focusedRow = a.id }, target)
             }
         }
-    }
+    } }
 }
 
 /** Find art, the sources' results (named, with a way to set up SteamGridDB when it has no key), and a picture from a file. */
@@ -498,7 +526,7 @@ private fun moreRows(g: Game, screen: ArtScreen, addFromFile: () -> Unit): List<
  */
 @Composable
 private fun TandemTile(auto: Shown?, s: ArtScreen, chosen: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    FocusCard(modifier.height(104.dp), glow = Palette.Mint, shape = RoundedCornerShape(14.dp), onFocus = onFocus, onClick = onClick) {
+    FocusCard(modifier.height(TILE), glow = Palette.Mint, shape = RoundedCornerShape(14.dp), onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Palette.CardHigh)) {
             Box(Modifier.fillMaxWidth().weight(1f).background(Palette.Mint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 if (auto != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0.38f }) {
@@ -536,7 +564,7 @@ private fun OptionTile(
 ) {
     val small = s == ArtScreen.Bottom && o.readable && ArtFit.coverZoom(o.width, o.height, BOTTOM_W, BOTTOM_H) > ArtFit.SOFT
     val glow = if (onScreen && pinned) Palette.Butter else Palette.Sky
-    FocusCard(modifier.height(104.dp), glow = glow, shape = RoundedCornerShape(14.dp), onFocus = onFocus, onClick = onClick) {
+    FocusCard(modifier.height(TILE), glow = glow, shape = RoundedCornerShape(14.dp), onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Palette.CardHigh)) {
             Box(Modifier.fillMaxWidth().weight(1f).background(Palette.NightDeep), contentAlignment = Alignment.Center) {
                 val boxy = o.kind == ArtKind.Box || o.kind == ArtKind.Front || o.kind == ArtKind.Icon

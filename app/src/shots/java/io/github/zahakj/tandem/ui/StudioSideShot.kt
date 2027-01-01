@@ -205,7 +205,7 @@ class StudioSideShot {
             ui { Studio.show(spot = spot, knob = knob) }; settle(2000)
             ui { Studio.tapKnob(knob) }; settle(2500)
             save(s, "$pre-$spot"); inside(s, spot)
-            assertTrue("${s.name} $spot: no cells in the panel", nodes().any { tag(it) == "side-cell" })
+            assertTrue("${s.name} $spot: no cells in the panel", nodes().any { tag(it) == "side-cell" || tag(it)?.startsWith("bar-icon:") == true })
             ui { Studio.tapB() }; settle(1200)
         }
         ui { Studio.show(spot = "tiles") }; settle(1500)

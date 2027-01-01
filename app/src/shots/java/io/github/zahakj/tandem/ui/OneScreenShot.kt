@@ -106,6 +106,12 @@ abstract class OneScreenPages {
     /** The library on the lower screen, its details on the upper one. */
     protected var swap = false
 
+    /** False: as on the handheld, where Start, Settings and more are composed ahead while nobody presses anything. */
+    protected var guest = true
+
+    /** What a test found, beside its pictures. */
+    protected fun note(name: String, lines: List<String>) = File(dir, "$name.txt").writeText(lines.joinToString("\n"))
+
     /** The picture of now, kept for the sheet; given to [look] first, so one picture does for both. */
     protected fun shoot(name: String, look: (Bitmap) -> Unit = {}) {
         val at = System.nanoTime()
@@ -135,7 +141,7 @@ abstract class OneScreenPages {
         StartMenu.close()
         GameEditor.close(); StoryReader.close(); Panels.close(); SaveUi.close(); EmulatorPicker.close(); RadioPanel.close(); SmartFolderForm.close(); TileEditor.close(); if (LayoutSwitch.open) LayoutSwitch.cancel(); if (RatingUi.edit != null) RatingUi.cancel(); repeat(2) { if (StatusEditor.open) StatusEditor.back() }
         ArchiveGame.close(); ShopGet.close(); Library.romsDir.deleteRecursively()
-        PlayNextUi.close(); TrophiesUi.close(); JournalUi.close(); StatsUi.close()
+        PlayNextUi.close(); AchievementsUi.close(); JournalUi.close(); JournalData.clock = null
         IconGrid.openFolder = null; IconGrid.menu = null; IconGrid.adding = false; IconGrid.selecting = null; FolderPopup.close(); Confirm.request = null; TextEntry.request = null
         LaunchFx.endCloseAsk(); LaunchFx.endPlayerAsk(); UpdatePopup.close(); DeleteGame.close(); BackupUi.close(); PinPad.close(); NotesMenu.close()
         PlaySessions.menuFor = null; PlaySessions.lengthFor = null; PlaySessions.dateFor = null; PassPrimer.open = false; PassPrivacy.open = false
@@ -172,6 +178,8 @@ abstract class OneScreenPages {
         for (id in SettingsPlan.pages.keys - SettingsPlan.twoScreens) on("settings $id") { Nav.goNow(Route.Settings); Nav.goNow(SettingsCategories.route(id)) }
         on("settings search") { Nav.goNow(Route.Settings); SettingsSearch.show() }
         on("game edit") { GameEditor.edit(game("Coral Quest")) }
+        on("game edit page") { GameEditor.edit(game("Coral Quest")); ScreenArtUi.openScreen(game("Coral Quest"), io.github.zahakj.tandem.data.ArtScreen.Top) }
+        on("tile edit") { TileEditor.open("s:snes", null) }
         for (s in GameEditSection.entries.drop(1)) on("game edit ${s.name}") { GameEditor.edit(game("Coral Quest")); GameEditor.section = s }
         on("choose art") { GameEditor.chooseArt(game("Coral Quest")) }
         on("story") { StoryReader.open(game("Coral Quest")) }
@@ -250,18 +258,16 @@ abstract class OneScreenPages {
         on("gallery pictures albums", go = pictured { Nav.goNow(Route.Tool("gallery")); GalleryUi.openAlbums() })
         on("gallery pictures all", go = pictured { Nav.goNow(Route.Tool("gallery")); GalleryUi.openAlbum(GalleryTimeline.ALL) })
         // The four places with something in them.
-        fun played(go: () -> Unit): () -> Unit = {
+        fun played(now: java.time.LocalDateTime = java.time.LocalDateTime.now(), go: () -> Unit): () -> Unit = {
             val names = listOf("Coral Quest", "Comet Courier", "Star Kite Racing", "Drift Island")
             val hour = 3600_000L
             io.github.zahakj.tandem.data.HomeStore.editSessions {
-                (0 until 12).map { io.github.zahakj.tandem.data.PlaySession(game(names[it % 4]).key, System.currentTimeMillis() - (it * 13L + 2) * hour, 1800L + it * 420L) }
+                (0 until 12).map { io.github.zahakj.tandem.data.PlaySession(game(names[it % 4]).key, now.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - (it * 13L + 2) * hour, 1800L + it * 420L) }
             }
             go()
         }
         on("play next") { PlayNextUi.show() }
-        on("journal played", go = played { JournalUi.show() })
-        on("trophies played", go = played { TrophiesUi.show() })
-        on("stats played", go = played { StatsUi.show() })
+        on("achievements played", go = played { AchievementsUi.show() })
         // Two screens, an app on the other one: the buttons are here all the same.
         fun taken(go: () -> Unit): () -> Unit = { ScreenRoles.hasBottom = true; ScreenRoles.bottomTaken = true; go() }
         on("taken home", "shelves", taken {})
@@ -269,9 +275,13 @@ abstract class OneScreenPages {
         on("taken settings", go = taken { Nav.goNow(Route.Settings) })
         on("taken screens", go = taken { Nav.goNow(Route.Settings); Nav.goNow(SettingsCategories.route("screens")) })
         on("taken play next", go = taken { PlayNextUi.show() })
-        on("taken journal", go = taken { JournalUi.show() })
-        on("taken trophies", go = taken { TrophiesUi.show() })
-        on("taken stats", go = taken { StatsUi.show() })
+        on("taken achievements", go = taken { AchievementsUi.show() })
+        // The Journal on fixed days, whenever the test runs: what a day adds up to decides how wide it is and what it says.
+        for ((name, now) in listOf("evening" to java.time.LocalDateTime.of(2026, 12, 20, 21, 41), "morning" to java.time.LocalDateTime.of(2026, 12, 23, 10, 5), "new year" to java.time.LocalDateTime.of(2027, 1, 1, 0, 30))) for (span in io.github.zahakj.tandem.data.StatSpan.entries) {
+            fun dated(go: () -> Unit) = played(now) { JournalData.clock = { now.toLocalDate() }; go() }
+            on("journal $span $name", go = dated { JournalUi.show(span) })
+            on("taken journal $span $name", go = dated(taken { JournalUi.show(span) }))
+        }
         addAll(questions())
         on("shop connected") { PictureStage.show(rule.activity, "shop", Lang.locale.toLanguageTag()) }
     }
@@ -338,7 +348,7 @@ abstract class OneScreenPages {
         SettingsClarityShot.start(ctx)
         widest()
         HomeLayoutsShot().apply { library(); loader() }
-        Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true) }
+        Store.updateSettings { it.copy(watchFolders = false, welcomeDone = true, whatsNew = false, autoImportDone = true) }
         ScreenRoles.hasBottom = other != null
         ScreenRoles.plainSecond = false
         rule.mainClock.autoAdvance = false
@@ -348,7 +358,7 @@ abstract class OneScreenPages {
                 .apply { screenWidthDp = size.w; screenHeightDp = size.h; fontScale = size.font }
             CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalConfiguration provides here,
-                LocalDensity provides Density(dot, size.font), LocalLibraryGuest provides true,
+                LocalDensity provides Density(dot, size.font), LocalLibraryGuest provides guest,
             ) {
                 Box(Modifier.fillMaxSize().background(Color.Black)) {
                     Box(Modifier.size(size.w.dp, size.h.dp).clipToBounds()) {
@@ -527,7 +537,7 @@ class OneScreenButtonsShot : OneScreenPages() {
     @Test @Config(qualifiers = "w1720dp-h1100dp-land-mdpi") fun panelsSayTheirButtonsOnceAtTheFoot() {
         open()
         val wrong = ArrayList<String>()
-        val panels = setOf("systems open", "folder popup", "system folder", "system folder marking", "week popup", "genres popup", "grid add", "apps", "smart folder", "gallery pictures", "system memory", "system storage", "system monitor")
+        val panels = setOf("systems open", "folder popup", "system folder", "system folder marking", "week popup", "genres popup", "grid add", "apps", "smart folder", "gallery pictures", "system memory", "system storage", "system monitor", "game edit", "game edit Details", "game edit page", "tile edit")
         // Cards of their own size, not down to the edge.
         val cards = setOf("choices", "emulator picker", "archive pc", "archive back", "back up", "home app", "plaza primer", "plaza privacy", "notes menu", "clear art", "one row offer", "update")
         // Pages of the built-in apps, and the search: along the foot too, not in a card at the side or under the keys.
@@ -981,6 +991,11 @@ class OneScreenCutShot : OneScreenPages() {
     @Test fun english() = look("en", 1f)
     @Test fun french() = look("fr", 1f)
     @Test fun arabicLarge() = look("ar", 1.3f)
+    /** Large English on the pages whose names have to give way: the Console home and Edit game. */
+    @Test fun englishLarge() = look("en", 1.3f, "cut-en-large") {
+        val long = game("Coral Quest").let { Game(it.platform, it.file, "Coral Quest and the Lantern Harbor", null) }
+        pages().filter { it.first == "home console" || it.first.startsWith("game edit") } + Triple("game edit long", "grid") { GameEditor.edit(long) }
+    }
 
     /** The pages that say Bump's and Pip's names in Arabic: a whole sentence stands where English has one word. */
     @Test fun namesArabic() = look("ar", 1f, "names-ar", ::named)
@@ -1045,7 +1060,7 @@ class OneScreenCutShot : OneScreenPages() {
         open()
         val cut = LinkedHashSet<String>()
         val seen = LinkedHashSet<String>()
-        val full = listOf("achievements", "upnext", "pad", "gallery", "journal", "files", "stats", "themes").map { "tandem:$it" }
+        val full = listOf("achievements", "upnext", "pad", "gallery", "journal", "files", "notes", "themes").map { "tandem:$it" }
         fun placed(m: SemanticsMatcher) = rule.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
         for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) for (layout in listOf("carousel", "console", "stage", "shelves", "spotlight", "list")) for (apps in listOf(null, full)) {
             val page = "$lang $layout ${if (apps == null) "new" else "full"}"

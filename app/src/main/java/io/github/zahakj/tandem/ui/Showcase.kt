@@ -515,7 +515,7 @@ private fun DrawScope.besides(): Pair<Pair<Offset, Size>, Pair<Offset, Size>> {
     return (Offset(x, y) to top) to (Offset(x + top.width + gap, y) to bottom)
 }
 
-private fun DrawScope.screens(): Pair<Pair<Offset, Size>, Pair<Offset, Size>> {
+internal fun DrawScope.screens(): Pair<Pair<Offset, Size>, Pair<Offset, Size>> {
     val d = thor()
     return (d.top.at to d.top.size) to (d.bottom.at to d.bottom.size)
 }

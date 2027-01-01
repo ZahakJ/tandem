@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music app (ui/MusicScreen.kt). See values/strings_music.xml for where each shows. -->
+<resources>
+    <string name="music_title">音乐</string>
+    <string name="music_blurb">你的歌曲和 Tandem 的音乐</string>
+    <string name="music_all">全部歌曲</string>
+    <string name="music_loved">收藏</string>
+    <string name="music_tandems">来自 Tandem</string>
+    <string name="music_none">还没有歌曲。按 Y 选择文件夹。</string>
+    <string name="music_looking">正在查找歌曲</string>
+    <string name="music_play">播放</string>
+    <string name="music_pause">暂停</string>
+    <string name="music_next">下一首</string>
+    <string name="music_previous">上一首</string>
+    <string name="music_more">选项</string>
+    <string name="music_love">加入收藏</string>
+    <string name="music_unlove">取消收藏</string>
+    <string name="music_shuffle">随机播放</string>
+    <string name="music_again">循环播放</string>
+    <string name="music_again_all">全部</string>
+    <string name="music_again_one">这首歌</string>
+    <string name="music_timer">睡眠定时</string>
+    <string name="music_timer_song">播完这首</string>
+    <string name="music_in_games">游戏中继续播放</string>
+    <string name="music_screen_off">熄屏后继续播放</string>
+    <string name="music_folders">音乐文件夹</string>
+    <string name="music_folder_add">添加文件夹</string>
+    <string name="music_folder_out">从列表中移除</string>
+    <string name="music_folder_not">请选择本机上的文件夹</string>
+    <string name="music_with_game">随游戏播放</string>
+    <string name="music_carry_on">继续</string>
+    <plurals name="music_songs">
+        <item quantity="other">%1$d 首歌</item>
+    </plurals>
+    <plurals name="music_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <!-- While playing (ui/MusicPiece.kt): nothing is on, goes on with the last album; the albums to choose from; the songs that follow. -->
+    <string name="music_start">播放音乐</string>
+    <string name="music_albums">专辑</string>
+    <string name="music_coming">接下来</string>
+    <!-- Beside a running game: the game's own level, only the player's music is heard, and a game whose sound can't be set. -->
+    <string name="music_game">游戏</string>
+    <string name="music_only">只听我的音乐</string>
+    <string name="music_game_not">无法调节这个游戏的声音</string>
+    <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
+    <string name="music_open">打开音乐</string>
+    <string name="music_stop">停止音乐</string>
+    <string name="music_sign">在主页显示封面</string>
+</resources>

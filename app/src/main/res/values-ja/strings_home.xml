@@ -283,7 +283,6 @@
     <string name="home_crumb_genres">ジャンル</string>
     <string name="home_crumb_settings">設定</string>
     <string name="home_crumb_systems">機種</string>
-    <string name="home_crumb_apps">アプリ</string>
     <string name="home_crumb_look">見た目と雰囲気</string>
     <string name="home_crumb_theme_packs">テーマパック</string>
     <string name="home_crumb_library">ライブラリとアート</string>
@@ -302,22 +301,10 @@
     <string name="home_dock_all_apps">アプリ</string>
 
     <string name="home_apps_title">すべてのアプリ</string>
-    <string name="home_apps_hint_open">開く</string>
-    <string name="home_apps_hint_options">オプション</string>
     <string name="home_apps_hint_search">検索</string>
     <string name="home_apps_search">アプリを検索</string>
     <string name="home_apps_show_hidden">非表示のアプリを表示</string>
-    <string name="home_apps_gathering">アプリを集めています…</string>
-    <string name="home_apps_gathering_detail">少々お待ちください。</string>
-    <string name="home_apps_on_dock">ドックにあるアプリ</string>
-    <string name="home_apps_all">すべてのアプリ</string>
-    <string name="home_apps_none">表示できるアプリはありません</string>
     <string name="home_apps_no_match">「%1$s」に一致するアプリはありません</string>
-    <string name="home_apps_hidden_match">アプリ一覧で非表示にしたアプリが1つ一致しています。</string>
-    <string name="home_apps_try_other">文字を減らすか、別の名前で試してください。</string>
-    <string name="home_apps_clear_search">検索を消去</string>
-    <string name="home_apps_stock_home">Androidのホーム（標準のランチャー）</string>
-    <string name="home_apps_stock_home_value">Homeでここに戻る</string>
     <string name="home_apps_stock_home_failed">Android標準のホーム画面を開けません</string>
 
     <string name="home_explainer_done">Tandemがホーム画面になりました ✨</string>

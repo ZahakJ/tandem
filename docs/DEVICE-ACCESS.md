@@ -115,6 +115,24 @@ The helper costs some fifty megabytes, too much beside a game. So while one play
   turned off, Tandem was updated or killed. `logcat` ends with it.
 - With Shizuku, or when it can't start or keeps ending, Tandem looks every 2.5 seconds.
 
+### The game's level
+
+`access/GameLevel.kt`, asked by `GameSound.kt`. Android gives every player of an app a level over the app's own
+(`IPlayer.setVolume`, found through `getActivePlaybackConfigurations`). The helper sets that and nothing else:
+
+- One app at a time: one somebody installed, alone under its number, seen on a screen now, and known to Tandem as one that
+  plays games. Only 0 to 1. Behind something else the game has its own sound; asleep nothing changes.
+- Only players that say they are a game, media or button sounds, or don't say. An alarm, a ringtone, a notification or a call of
+  the same app is at 1, also when it begins later or while the device sleeps. One that is played as media can't be told apart.
+- Nothing is written to Android's settings. The level belongs to the player and ends with it.
+- It is given back when the game closes, when the Tandem that asked is gone, when access is turned off and before the
+  helper ends. If the helper is killed, Tandem has the next one give it back. If both are, the game's name is still in
+  `noBackupFilesDir/game-sound`, and the next start gives it back.
+- New players are met as Android tells of them, and every second. During ringing and calls Android uses the same level, so
+  nothing is touched until they are over. The helper stays up while a game is turned down.
+- **What it can't do:** SoundPool ignores the level. The low-latency path straight to the sound chip was not to be had on the
+  Thor and is unproven. A new player may be heard for a moment before it is set.
+
 ### Saves
 
 `save-sync.sh` and `save-store.sh` say at their top what each step does. What they hold to:
@@ -142,8 +160,10 @@ The helper costs some fifty megabytes, too much beside a game. So while one play
 | Running games, resume, the game switcher | `Running.kt`, `SecondaryHome.kt`, `HomeBack.kt` | shell |
 | Closing a game or a companion app | `Launcher.kt`, `GameExit.kt` | shell |
 | Memory and Storage pages | `SystemProbe.kt` | shell |
-| Screenshots, clips without a question | `GameShot.kt`, `GameClip.kt`, `Notes.kt` | shell |
+| Screenshots, clips without a question | `GameShot.kt`, `GameClip.kt`, `InGameMenu.kt`, `Notes.kt` | shell |
 | The Deck, focus back to the game | `Deck.kt`, `FocusGuard.kt`, `FocusCatcher.kt` | shell |
+| Telling the game its sticks are in the middle, when one was pushed as the menu over it opened and let go in it: nothing is started for it before the menu has seen that | `InGameMenu.kt` | shell |
+| The volume of the game in front (Shizuku can't) | `GameSound.kt` | shell |
 | Moving an app to the other screen | `AppMove.kt` | shell |
 | Wi-Fi, Bluetooth, Airplane, offline for hidden games | `Radios.kt`, `RadioLinks.kt`, `Offline.kt` | shell |
 | Brightness, rotation, volume of a second screen, immersive | `ui/QuickPanel.kt`, `monitor/DeviceLink.kt`, `audio/VolumeKeys.kt`, `Immersion.kt` | shell |
@@ -161,6 +181,6 @@ The helper costs some fifty megabytes, too much beside a game. So while one play
 
 ## Tests
 
-`RulesTest` (what is let through and what isn't), `RightsTest` (what counts as having let go), `HandheldTest` (a stand-in
+`RulesTest` (what is let through and what isn't), `RightsTest` (what counts as having let go), `GameLevelTest` and `GameSoundKeeperTest` (every way a game gets its sound back), `HandheldTest` (a stand-in
 for the maker's service that refuses, hangs, dies, talks rubbish, and helpers with the wrong token or uid),
 `SaveSyncScriptTest` and `SaveStoresTest` (both scripts on made-up saves, also ended part way).

@@ -72,6 +72,8 @@ Tandem passe en revue chaque dossier de jeux et `ROMs` une fois chacun, au déma
 
 </details>
 
+![La Super Nintendo avec un dossier par genre, chacun avec sa couleur et une jaquette.](../../../../site/assets/screenshots/system-grid.webp "Un système, ses dossiers en premier")
+
 ### Jeux sur plusieurs disques
 
 Un jeu sur plusieurs disques ne fait **qu’une vignette**, et l’écran du bas indique **3 disques** dans sa ligne d’infos.
@@ -316,13 +318,13 @@ Une rangée n’apparaît que si quelque chose y correspond. L’écran du bas e
 ![À jouer sur l’écran du haut : trois fenêtres côte à côte, 20 min, 1 à 2 h et toute la soirée, chacune avec un jeu, son image et ses raisons.](../../../../site/assets/screenshots/guide/play-next.webp "À jouer")
 ![L’écran du bas d’À jouer : Ta liste avec trois jeux dans l’ordre, et dessous Idées avec un bouton pour ajouter chacune.](../../../../site/assets/screenshots/guide/play-next-bottom.webp "Ta liste et les idées")
 
-<kbd>Select</kbd> ouvre **À jouer** : un jeu pour le temps que tu as. Il est aussi dans la barre système et dans <kbd>Start</kbd> › **Outils**.
+<kbd>Select</kbd> ouvre **À jouer** : un jeu pour le temps que tu as. Il est aussi sur l’accueil et dans <kbd>Start</kbd> › **Outils**.
 
 - Il y a trois fenêtres, une par durée : 20 min, 1 à 2 h et toute la soirée. Chacune a son propre jeu. **Gauche** et **Droite** passent de l’une à l’autre, <kbd>A</kbd> lance le jeu, <kbd>X</kbd> le met de côté pour quelques jours (**Pas maintenant**), et <kbd>Select</kbd> de nouveau, c’est Surprends-moi.
 - **Bas** mène à **Ta liste** et **Idées** sur l’autre écran. Ta liste est à toi, dans ton ordre : <kbd>Y</kbd> › **Déplacer dans ta liste**, ou maintiens une ligne et fais-la glisser. <kbd>Y</kbd> ajoute aussi un jeu ou une note, modifie une note et enlève ce que tu as déjà joué. Un jeu de ta liste n’est jamais aussi dans Idées.
 - Chaque raison est prouvée sur la console : pas de temps restant sans durée connue, pas de « tient en 20 minutes » avant trois sessions sur un jeu. Les jeux masqués n’apparaissent jamais.
 - <kbd>Y</kbd> › **Changer la disposition**, aussi dans <kbd>Start</kbd>, propose **Trois fenêtres**, **Un à la fois** et **Ta liste**, puis les durées, les raisons et d’où viennent les idées. La page change à mesure que tu choisis. <kbd>X</kbd> enregistre, <kbd>Y</kbd> la remet comme avant. C’est la même chose dans **À ta façon** › **Outils**.
-- <kbd>L1</kbd> et <kbd>R1</kbd> mènent au Journal ou aux Stats, et <kbd>B</kbd>, dans chacun, revient là où tu les as ouverts.
+- <kbd>L1</kbd> et <kbd>R1</kbd> mènent au Journal ou à À suivre, et <kbd>B</kbd>, dans chacun, revient là où tu les as ouverts.
 
 ## Dossiers de l’accueil
 
@@ -523,24 +525,23 @@ Le statut s’affiche sur l’autre écran avec le jeu, à côté de son temps d
 
 **Nouveau statut**, au bout de la liste, crée le tien : un nom (24 caractères au plus), une icône et une couleur. <kbd>Start</kbd> l’enregistre et le donne au jeu. Tu peux en avoir douze. **Modifier les statuts** permet de les changer ou de les supprimer ; Tandem demande une fois et indique combien de jeux n’auront plus de statut.
 
-Ils apparaissent partout où sont les autres : sur le jeu, dans la recherche, les dossiers intelligents, les collections et les Stats. Ils ne comptent ni comme terminés ni comme à jouer, et Tandem n’en change jamais un de lui-même.
+Ils apparaissent partout où sont les autres : sur le jeu, dans la recherche, les dossiers intelligents, les collections et le Journal. Ils ne comptent ni comme terminés ni comme à jouer, et Tandem n’en change jamais un de lui-même.
 
-### Trophées
+### Succès
 
-![La page Trophées : Coral Quest sur la grande étagère, 12 sur 30 gagnés, ses badges en couleur et les autres en gris, celui qui est choisi en grand à côté, et les étagères de deux autres jeux dessous.](../../../../site/assets/screenshots/guide/trophies.webp "Trophées")
-![L’écran du bas des Trophées : Coral Quest, les onglets Plus proches, Tous, Peut se rater et Gagné, et la liste avec un trophée ouvert : ce qu’il faut faire, combien de joueurs l’ont et ses points.](../../../../site/assets/screenshots/guide/trophies-bottom.webp "La liste sur l’écran du bas")
+![La page Succès : l’image de Coral Quest en plein écran avec son nom, 12 sur 30 obtenus et le prochain.](../../../../site/assets/screenshots/guide/achievements.webp "Succès")
+![L’écran du bas des Succès : les jeux en une liste, Coral Quest en surbrillance, chacun avec ce que tu as et une fine ligne de progression.](../../../../site/assets/screenshots/guide/achievements-bottom.webp "Les jeux sur l’écran du bas")
 
-**Trophées** réunit les succès de tes jeux, de RetroAchievements et de Steam, avec leurs propres badges, sur une étagère par jeu. Ceux que tu as gagnés viennent d’abord, en couleur ; les autres suivent en gris, en commençant par ceux que le plus de joueurs ont. Le jeu où tu es a la grande étagère, et la rangée du haut, **À portée**, montre ce qui est le plus proche dans tes autres jeux : l’un des trois derniers qui restent, ou un trophée qu’au moins la moitié des joueurs ont.
+**Succès** réunit ce qu’il y a à obtenir dans tes jeux, sur RetroAchievements et Steam. L’écran du bas liste les jeux, celui du haut montre le jeu où tu es : combien tu en as, et le prochain à viser. Sur une console à un seul écran, les deux sont côte à côte.
 
-- <kbd>▲</kbd> <kbd>▼</kbd> passent d’un jeu à l’autre, <kbd>◀</kbd> <kbd>▶</kbd> d’un trophée à l’autre. **+12** au bout d’une rangée, c’est le nombre qu’il y a encore après.
-- L’autre écran (le côté, sur une console à un seul écran) liste les trophées du jeu : **Plus proches**, **Tous**, **Peut se rater** et **Gagné**, à changer avec <kbd>L1</kbd> et <kbd>R1</kbd>. Celui où tu es est ouvert : ce qu’il faut faire, combien de joueurs l’ont et ce qu’il vaut. **Peut se rater**, c’est ce que RetroAchievements marque ainsi, rien d’autre.
-- <kbd>A</kbd> entre dans la liste, <kbd>X</kbd> lance le jeu.
-- <kbd>Y</kbd> › **Changer la disposition**, aussi dans <kbd>Start</kbd>, propose **La vitrine**, **Plus proches** (celui que tu es le plus près de gagner, en grand devant l’image de son jeu, avec les suivants sur l’autre écran) et **Derniers** (ce que tu as gagné, le plus récent d’abord). **Ordre des étagères** range les jeux selon le dernier joué, le plus de trophées gagnés ou le plus près d’être complet, et **Trophées secrets** montre le nom des trophées qu’un jeu cache.
-- <kbd>Y</kbd> a **Jours**, qui ouvre le Journal au jour où tu l’as gagné, et **Comptes** : tes comptes RetroAchievements et Steam (<kbd>A</kbd> connecte ou cherche à nouveau) et tout ce que tu as gagné ces 30 derniers jours. **Source** ne garde sur la page que ceux de RetroAchievements, de Steam ou les objectifs de Tandem, si tu en as de plusieurs, et **Jeux terminés** les ouvre dans Stats.
+- <kbd>A</kbd> ouvre un jeu. Sa liste a **Plus proches** (ce qui reste, en commençant par ceux que le plus de joueurs ont), **Tous**, **Peut se rater** et **Obtenu** ; <kbd>L1</kbd> et <kbd>R1</kbd> passent de l’un à l’autre. L’écran du haut montre le succès où tu es : comment l’obtenir, combien de joueurs l’ont et ses points. **Peut se rater**, c’est ce que RetroAchievements marque ainsi, rien d’autre.
+- <kbd>A</kbd> sur un succès RetroAchievements montre ce qu’en disent les autres joueurs. <kbd>X</kbd> lance le jeu.
+- <kbd>Y</kbd> sur les jeux a **Trier par** (dernier joué, plus obtenus, plus proches de la fin ou derniers obtenus) et **Jeux terminés**, qui les ouvre dans le Journal. **Source** ne garde sur la page que RetroAchievements ou Steam, si tu as les deux.
+- <kbd>Y</kbd> › **Changer la disposition** en a trois. **Liste** est celle décrite plus haut. **Mur** montre tous les badges du jeu sur l’écran du haut, d’abord et en couleur ceux que tu as obtenus. Sur un petit écran, les badges sont la page, et <kbd>L1</kbd> <kbd>R1</kbd> passent d’un jeu à l’autre. **Derniers** montre ce que tu as obtenu jour après jour, dans tous tes jeux.
+- <kbd>Y</kbd> dans un jeu a un autre ordre pour sa liste, tes points, **Chercher à nouveau** et **Jours**, qui ouvre le Journal au jour où tu l’as obtenu.
+- <kbd>Y</kbd> › **Comptes** a tes comptes RetroAchievements et Steam (<kbd>A</kbd> connecte ou cherche à nouveau) et tout ce que tu as obtenu ces 30 derniers jours.
 
-Les badges sont gardés sur l’appareil dès que tu les as vus (48 Mo au plus) : la vitrine est complète même sans réseau. Un trophée que son jeu cache s’appelle **Trophée secret** jusqu’à ce que tu le gagnes. Quand tu reviens d’un jeu avec RetroAchievements ou Steam, Tandem te dit ce que tu as gagné.
-
-Les **Objectifs de Tandem** sont 25 trophées de Tandem lui-même, gagnés en jouant, sur toutes les machines (joue une heure, finis cinq jeux, joue sept jours de suite…), plus un trophée de platine quand tu les as tous, sur leur propre étagère à la fin. Ils sont activés au départ ; désactive-les dans <kbd>Y</kbd> › **Changer la disposition** › **Objectifs de Tandem**. Ils sont recalculés chaque fois à partir de ton historique de jeu, et le jour où tu as gagné chacun pour la première fois est gardé, qu’ils soient activés ou non : les désactiver puis les réactiver ne fait rien perdre.
+Les badges sont gardés sur l’appareil dès que tu les as vus (48 Mo au plus) : la page est complète même sans réseau. Un succès que son jeu cache s’appelle **Succès secret** jusqu’à ce que tu l’obtiennes ; <kbd>Y</kbd> › **Secrets** montre les noms. Quand tu reviens d’un jeu, Tandem te dit ce que tu as obtenu. La même liste s’ouvre avec <kbd>Y</kbd> › **Succès** sur un jeu.
 
 ### RetroAchievements
 
@@ -582,7 +583,7 @@ Ensuite :
 
 - **L’écran du bas** affiche une pastille **Steam**, combien tu en as débloqué, et les derniers déblocages avec les prochains à obtenir en gris, sous le temps de jeu du jeu.
 - **<kbd>Y</kbd> › Succès** sur le jeu les liste tous : son icône (grise tant qu’il est verrouillé), son nom, sa description (un succès caché le reste jusqu’à ce que tu le débloques), quand tu l’as débloqué, et sa rareté en part des joueurs qui l’ont. <kbd>A</kbd> affiche la description ; <kbd>X</kbd> redemande à Steam.
-- **Trophées** a une étagère pour chacun de tes jeux Steam qui ont des succès, à côté de ceux de RetroAchievements, et <kbd>Y</kbd> › **Comptes** a ton compte Steam.
+- **Succès** a tes jeux Steam à côté de ceux de RetroAchievements, et <kbd>Y</kbd> › **Comptes** a ton compte Steam.
 - **Quand tu reviens** d’un jeu Steam, Tandem le recherche en arrière-plan et Pip te dit ce que tu as débloqué : un message par succès, avec son icône et sa rareté, pour les trois premiers, puis un pour le reste. Rien n’est dit la première fois qu’un jeu est recherché : te connecter avec cent succès déjà gagnés ne fait donc pas de bruit.
 
 Un jeu Steam streamé ([un fichier `.moonlight`](streaming.md#a-tile-for-each-streamed-game)) s’y joint dès que son fichier a une ligne `[steam] <app id>`. Les jeux masqués ne sont jamais recherchés, et rien n’est envoyé en mode privé. Ce que reçoit Steam est dans [Confidentialité](privacy.md#what-is-sent-and-to-whom).
@@ -591,7 +592,7 @@ Un jeu Steam streamé ([un fichier `.moonlight`](streaming.md#a-tile-for-each-st
 
 <kbd>Y</kbd> › **Ta note** donne à un jeu d’une demi-étoile à cinq. <kbd>◀</kbd> <kbd>▶</kbd> avancent d’une demi-étoile, ou glisse le doigt sur les étoiles. <kbd>A</kbd> enregistre, <kbd>X</kbd> efface la note, <kbd>B</kbd> la laisse comme elle était. Dans le Journal, <kbd>Y</kbd> › **Noter** note le jeu choisi.
 
-Elle n’est qu’à toi : le scraping n’y touche jamais, et la note téléchargée garde sa place. Trie et filtre avec elle, utilise-la dans les dossiers intelligents, et retrouve tes préférés sous **Tes mieux notés** dans les Stats.
+Elle n’est qu’à toi : le scraping n’y touche jamais, et la note téléchargée garde sa place. Trie et filtre avec elle, utilise-la dans les dossiers intelligents, et retrouve tes préférés sous **Tes mieux notés** dans le Journal.
 
 Tes statuts et tes notes restent sur la console et dans tes [sauvegardes](#back-up-and-restore). Ils ne sont jamais sur ta carte Bump ni sur Discord.
 
@@ -604,22 +605,30 @@ Pour chaque jeu, tu as le temps de jeu total, le nombre de lancements et la date
 > [!NOTE]
 > Une session de moins de dix secondes est considérée comme un faux départ et n’est pas comptée (le jeu devient quand même ta dernière partie, et Continuer l’affiche), et une session compte six heures au maximum, au cas où la console se serait mise en veille avec un jeu ouvert.
 
-### Stats
+### Où tu en es
 
-![Les Stats sur l’écran du haut : cette semaine, 6 h 20 min, 2 h 10 min de plus que la semaine dernière, les quatre jeux avec leurs temps, et une montagne par jour de jeu, divisée par jeu.](../../../../site/assets/screenshots/guide/stats-hills.webp "Stats")
-![L’écran du bas des Stats : Semaine, Mois et Année, les quatre jeux avec une barre, leur temps et son évolution, et les cartes de la plus longue session et du moment où tu joues le plus.](../../../../site/assets/screenshots/guide/stats-hills-bottom.webp "Les jeux sur l’écran du bas")
+**Temps de jeu**, dans le menu <kbd>Y</kbd> d’un jeu, est une page pour un seul jeu : quand tu as joué, combien de temps et où tu en es. RetroAchievements et la durée habituelle du jeu le disent quand ils le peuvent. **Progression** est ton propre repère : un chapitre ou tes mots.
 
-L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stats**, l’appli **Stats** sur la grille d’icônes, ou la pastille **★ Stats** de la barre du haut quand elle est activée. Chaque jour de jeu est une montagne aussi haute que son temps, divisée par jeu : deux fois plus de temps, deux fois plus haut. La période d’avant se tient derrière en pointillés, et le total dit combien tu as joué de plus ou de moins.
+**Durée** et **Temps restant**, dans la recherche, trouvent les jeux selon leur longueur ou ce qu’il en reste : **Une soirée**, **Un week-end**, **Quelques semaines** ou **Long**. **Récupérer les durées** demande celles qui manquent.
 
-- <kbd>L1</kbd> et <kbd>R1</kbd> passent entre **Semaine**, **Mois** et **Année**. Dans le mois, chaque semaine est une montagne, et dans l’année, chaque mois, à la couleur du jeu le plus joué.
-- <kbd>◀</kbd> et <kbd>▶</kbd> vont à la semaine, au mois ou à l’année d’avant, et reviennent.
-- <kbd>▲</kbd> et <kbd>▼</kbd> parcourent tes jeux, du plus joué au moins joué. Le jeu où tu es reste éclairé dans l’image. **Nouveau** marque un jeu auquel tu n’avais jamais joué.
-- <kbd>A</kbd> montre les jours du jeu dans le Journal, et <kbd>X</kbd> ses trophées.
-- Touche un jour pour l’ouvrir dans le Journal, ou un mois pour le voir jour par jour.
+### Le Journal
 
-<kbd>Y</kbd> (**Plus**) propose **Enregistrer l’image**, qui enregistre la semaine, le mois ou l’année comme une image à part dans `ROMs/screenshots`, pour la Galerie, **Changer la disposition**, **Depuis toujours** (temps de jeu importé compris), **Par système**, **Par statut** et **Exporter les stats de jeu**.
+![Le Journal sur l’écran du haut : cette semaine, 6 h 20 min, 2 h 10 min de plus que la semaine dernière, ses quatre jeux avec leurs temps, et les jours en une bande faite des illustrations des jeux.](../../../../site/assets/screenshots/guide/journal.webp "Le Journal")
+![L’écran du bas du Journal : jeudi 24 décembre, 1 h 20 min, ses trois sessions avec leurs heures, et de quoi ajouter une note.](../../../../site/assets/screenshots/guide/journal-bottom.webp "Le jour en surbrillance")
 
-**Changer la disposition** en offre trois : **Les montagnes**, comme ci-dessus, **Les collines** (une par jeu, la plus haute pour le plus joué) et **Les heures** (chaque session à son heure). C’est aussi là que tu choisis sur quoi s’ouvrent les Stats, si la période d’avant s’affiche, et le jour où commence la semaine, que le Journal suit aussi.
+Le **Journal** garde chaque fois que tu as joué, et ce que ça fait en tout. Il s’ouvre depuis la barre système ou <kbd>Start</kbd> › **Outils** › **Journal**, et la pastille **★ Stats** de la barre du haut, quand elle est activée, l’ouvre sur l’année. L’écran du haut montre une semaine, un mois ou une année ; l’autre, le jour où tu es. Avec un seul écran, ils se le partagent.
+
+- <kbd>L1</kbd> et <kbd>R1</kbd> passent entre **Semaine**, **Mois** et **Année**.
+- La croix va d’un jour à l’autre, et dans l’année d’un mois à l’autre. Passé le bord vient la semaine, le mois ou l’année d’avant.
+- Dans la semaine, chaque session est aussi large qu’elle a duré. Dans le mois, un jour porte la jaquette du jeu le plus joué, et dans l’année, un mois porte son illustration.
+- <kbd>A</kbd> entre dans le jour : ses sessions, tes notes, ce que tu as obtenu et les captures que tu as prises. Là, <kbd>A</kbd> ouvre le jeu ou écrit la note, et <kbd>X</kbd> ouvre les succès du jeu.
+- Touche un jeu à côté du total pour ne garder que lui. <kbd>B</kbd> ramène les autres.
+
+<kbd>Y</kbd> (**Plus**) propose **Note**, **Note du jeu**, **Noter** et **Ce jeu seulement**, les listes **Depuis toujours** (temps de jeu importé compris), **Par système** et **Par statut**, puis **Changer la disposition**, **Enregistrer l’image**, **Exporter les stats de jeu** et **Effacer toutes les sessions**. **Changer la disposition** dessine la semaine, le mois ou l’année de trois façons. **Illustrations** montre ce que tu as joué en images. **Collines** a une colline par jeu, la plus haute pour le plus joué. **Heures** montre à quel moment de la journée tu as joué. **Enregistrer l’image** met la semaine, le mois ou l’année dans `ROMs/screenshots`, pour la Galerie.
+
+**Changer la disposition** règle aussi sur quoi s’ouvre le Journal (le mois au début), s’il compare avec la période d’avant, le jour où commence la semaine, si un jour du mois montre son jeu principal ou tous, et un crayon sur les jours avec une note.
+
+![Décembre dans le Journal, en calendrier dont les jours joués portent la jaquette de leurs jeux.](../../../../site/assets/screenshots/guide/journal-month.webp "Le mois")
 
 **Par statut** liste tes jeux : En cours, À jouer, Terminés (complétés compris), En pause, Sans fin et tes propres statuts, et **Tes mieux notés** dès que tu as noté un jeu. <kbd>A</kbd> sur l’un d’eux liste ses jeux, et <kbd>A</kbd> y lance le jeu. **Joués, sans statut** passe en revue les jeux joués sans statut, un par un, du plus joué au moins joué.
 
@@ -627,10 +636,7 @@ L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stat
 
 ### Modifier les sessions
 
-![Le Journal sur l’écran du haut : décembre en calendrier dont les jours joués portent la jaquette de leurs jeux, le 24 en surbrillance, et à côté 22 h, 17 jours joués et le jeu le plus joué.](../../../../site/assets/screenshots/guide/journal.webp "Le Journal")
-![L’écran du bas du Journal : la semaine en haut, puis jeudi 24 décembre, 1 h 20 min sur 3 jeux, ses trois sessions avec leurs heures, et de quoi ajouter une note.](../../../../site/assets/screenshots/guide/journal-bottom.webp "Le jour sur l’écran du bas")
-
-Corrige une session qui a trop duré ou fusionne les deux moitiés d’une même soirée. Les sessions sont dans le **Journal** : à leur jour, ou sous leur jeu dans sa liste des jeux. <kbd>Y</kbd> sur un jeu › **Modifier** › **Ranger** › **Sessions de jeu…** ouvre le Journal sur ce jeu.
+Corrige une session qui a trop duré ou fusionne les deux moitiés d’une même soirée. Les sessions sont dans le **Journal**, au jour où elles ont commencé. Là, <kbd>Y</kbd> › **Ce jeu seulement** ne laisse que les jours d’un jeu. <kbd>Y</kbd> sur un jeu › **Modifier** › **Ranger** › **Sessions de jeu…** ouvre le Journal sur ce jeu.
 
 <kbd>Y</kbd> sur une session › **Modifier cette session** ouvre son menu :
 
@@ -646,7 +652,7 @@ Corrige une session qui a trop duré ou fusionne les deux moitiés d’une même
 > [!WARNING]
 > Supprimer et effacer des sessions est définitif.
 
-Après chaque changement, le temps de jeu, le nombre de parties et la dernière partie du jeu sont recalculés à partir de ses sessions, et Stats suit.
+Après chaque changement, le temps de jeu, le nombre de parties et la dernière partie du jeu sont recalculés à partir de ses sessions, et le Journal suit.
 
 <details>
 <summary>Temps de jeu importé, notes du Journal, jeux supprimés et masqués</summary>
@@ -664,7 +670,7 @@ Fais de la place sans quitter le canapé : <kbd>Y</kbd> sur un jeu › **Modifi
 
 - **Les fichiers du jeu,** avec toutes leurs parties (voir plus bas).
 - **Ses visuels téléchargés** (activé par défaut) : chaque image et clip nommés d’après le jeu dans `ROMs/downloaded_media/<system>/<kind>/`. Si un autre jeu du même système a le même nom de fichier, il affiche les mêmes visuels : ils restent donc.
-- **La fiche de Tandem** : ses infos, son favori, sa place dans ta liste, sa vignette sur la grille de l’accueil, ses collections et sa mémoire des dossiers masqués. **Garder les stats, le statut et la note** (activé pour les jeux de la Boutique, désactivé pour les autres) garde son temps de jeu, ses sessions, ses notes du Journal, son statut et ta note pour l’appli Stats.
+- **La fiche de Tandem** : ses infos, son favori, sa place dans ta liste, sa vignette sur la grille de l’accueil, ses collections et sa mémoire des dossiers masqués. **Garder les stats, le statut et la note** (activé pour les jeux de la Boutique, désactivé pour les autres) garde son temps de jeu, ses sessions, ses notes du Journal, son statut et ta note pour le Journal.
 - **Les sauvegardes restent dans l’émulateur.** Tandem ne sait pas où chaque émulateur les range, donc il n’y touche jamais.
 
 Maintiens **Supprimer** (<kbd>A</kbd>, ou du doigt) jusqu’à ce que l’anneau se remplisse ; lâcher avant annule. Un message indique combien de place a été libérée.
@@ -712,7 +718,7 @@ Tandem garde tout ce qu’il sait dans de simples fichiers JSON, dans le stockag
 
 - `library.json` : ce qu’il sait de chaque jeu : titre, description, genres, développeur, éditeur, année, joueurs, note, favori, masqué, émulateur choisi, chemins des visuels et historique de jeu.
 - `settings.json` : tes paramètres, y compris l’apparence, les dossiers masqués et la surveillance des dossiers.
-- `icon-grid.json` (grille de l’accueil et dossiers), `home.json` (dock et réglages de l’accueil), `widgets.json`, `tools.json` (les dispositions des outils), `playnext.json` (ta liste d’À jouer), `sessions.json` (sessions de jeu), `journal.json`, `own.json` (tes statuts et tes notes), `extras.json`, `trophies.json` (le jour où chaque trophée a été gagné ; pas dans les sauvegardes, puisque les trophées sont recalculés à partir de tes parties), `systems.json` (choix d’émulateurs, dossiers des systèmes et dossiers de jeux que tu as ajoutés), `app-prefs.json` (tes choix pour les applis Android, voir [Applis Android](apps.md)), `controllers.json`, `scraping.json` et `manual-pages.json` (la page où chaque notice a été laissée).
+- `icon-grid.json` (grille de l’accueil et dossiers), `home.json` (dock et réglages de l’accueil), `widgets.json`, `tools.json` (les dispositions des outils), `playnext.json` (ta liste d’À jouer), `sessions.json` (sessions de jeu), `journal.json`, `own.json` (tes statuts et tes notes), `extras.json`, `systems.json` (choix d’émulateurs, dossiers des systèmes et dossiers de jeux que tu as ajoutés), `app-prefs.json` (tes choix pour les applis Android, voir [Applis Android](apps.md)), `controllers.json`, `scraping.json` et `manual-pages.json` (la page où chaque notice a été laissée).
 
 </details>
 

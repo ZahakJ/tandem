@@ -16,13 +16,16 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.exp
+import kotlin.math.PI
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
 
 /**
  * The opening's course: every value of it at a moment, in milliseconds since it began. Plain numbers, the same for
@@ -142,13 +145,42 @@ internal class LightClock {
 /** Where the light lies on one screen: the hinge's height, and how strongly the part under it shows (a reflection on one screen). */
 internal class LightPlace(val hinge: Float, val below: Float, val belowRuns: Float)
 
+/**
+ * How the night's stars go, by the seconds since they began: all of them the same way along the hinge, on both screens
+ * and in the reflection, the near ones a little faster than the far. At 0 they stand as they always did.
+ *
+ * Nothing here grows without end, so it is as fine after a night as at once; each comes round at a moment that shows nothing.
+ */
+internal object Drift {
+    /** In 1080ths of the screen's height a second. */
+    const val FAR = 3.0
+    const val NEAR = 5.0
+    /** The width of a cell with one star at most, and after how many the same stars come again. */
+    private const val FAR_CELL = 62
+    private const val NEAR_CELL = 190
+    private const val CELLS = 1024
+    /** Every star twinkles a whole number of times in this many seconds. */
+    private const val TURN = 60.0
+    /** A star no wider than this many pixels would flicker as it passes from one to the next. */
+    const val SOFT = 1.05f
+
+    fun far(s: Double): Float = (s * FAR % (FAR_CELL * CELLS)).toFloat()
+    fun near(s: Double): Float = (s * NEAR % (NEAR_CELL * CELLS)).toFloat()
+    fun turn(s: Double): Float = (s % TURN / TURN).toFloat()
+    /** The twinkling comes in from nothing. */
+    fun twinkle(s: Double): Float = (s / 3).coerceIn(0.0, 1.0).toFloat().let { it * it * (3 - 2 * it) }
+}
+
 /** Draws the light at [t] over the whole of this layer. One of the two ways, by what Android can do. */
 internal interface LightPainter {
     /** Makes ready what doesn't change, for this size and place. It draws right without it, only slower. */
     suspend fun prepare(width: Int, height: Int, place: LightPlace) {}
 
-    /** [lift]: how much brighter than it settles the line along the hinge is. */
-    fun DrawScope.light(t: Float, place: LightPlace, lift: Float = 0f)
+    /** With the stars where they are after [sky] seconds, or without [stars]. [lift]: how much brighter than it settles the line along the hinge is. */
+    fun DrawScope.light(t: Float, place: LightPlace, sky: Double = 0.0, stars: Boolean = true, lift: Float = 0f)
+
+    /** Only the stars, to lay over the settled light without them: together the same picture, and little to draw. */
+    fun DrawScope.stars(place: LightPlace, sky: Double, lift: Float = 0f)
 
     companion object {
         fun make(): LightPainter = if (Build.VERSION.SDK_INT >= 33) runCatching { ShaderLight() }.getOrElse { BrushLight() } else BrushLight()
@@ -159,12 +191,13 @@ internal interface LightPainter {
 private val DrawScope.unit get() = size.height / 1080f
 
 /**
- * The night never changes, only the light over it: for the opening it is painted once, before the light is seen, and
- * each frame lays the light on that picture. Painting it anew each time took most of a frame.
+ * The night itself never changes, only its stars and the light over it: for the opening it is painted once, before the
+ * light is seen, and each frame lays them on that picture. Painting it anew each time took most of a frame.
  */
 @RequiresApi(33)
 private class ShaderLight : LightPainter {
-    private val whole by lazy { RuntimeShader(HEAD + SKY + LIGHT).let { it to ShaderBrush(it) } }
+    private val whole by lazy { RuntimeShader(HEAD + SKY + GLOW + LIGHT).let { it to ShaderBrush(it) } }
+    private val alone by lazy { RuntimeShader(HEAD + GLOW + STARS).let { it to ShaderBrush(it) } }
     private var over: Pair<RuntimeShader, ShaderBrush>? = null
     private var made: Triple<Int, Int, LightPlace>? = null
 
@@ -178,7 +211,7 @@ private class ShaderLight : LightPainter {
                 seen.beginRecording(width, height).drawRect(0f, 0f, width.toFloat(), height.toFloat(), android.graphics.Paint().apply { shader = sky })
                 seen.endRecording()
                 val night = Bitmap.createBitmap(seen, width, height, Bitmap.Config.HARDWARE)
-                val s = RuntimeShader(HEAD + PAINTED + LIGHT)
+                val s = RuntimeShader(HEAD + PAINTED + GLOW + LIGHT)
                 s.setInputShader("uNight", BitmapShader(night, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP))
                 s to ShaderBrush(s)
             }.getOrNull()
@@ -192,14 +225,28 @@ private class ShaderLight : LightPainter {
         setFloatUniform("uPlace", place.hinge, place.below, place.belowRuns, unit)
     }
 
-    override fun DrawScope.light(t: Float, place: LightPlace, lift: Float) {
+    private fun RuntimeShader.lit(t: Float, sky: Double, lift: Float) {
+        val n = LightNow.of(t)
+        setFloatUniform("uLight", n.width, n.core + lift, n.core + lift * 0.8f, n.front)
+        setFloatUniform("uTime", t / 1000f)
+        setFloatUniform("uDrift", Drift.far(sky), Drift.near(sky), Drift.turn(sky), Drift.twinkle(sky))
+        setFloatUniform("uSoft", if (sky > 0) Drift.SOFT else 0f)
+    }
+
+    override fun DrawScope.stars(place: LightPlace, sky: Double, lift: Float) {
+        val (shader, brush) = alone
+        shader.where(size.width, size.height, place, unit)
+        shader.lit(Spark.END, sky, lift)
+        drawRect(brush, blendMode = BlendMode.Plus)
+    }
+
+    override fun DrawScope.light(t: Float, place: LightPlace, sky: Double, stars: Boolean, lift: Float) {
         val painted = over?.takeIf { made?.let { (w, h, p) -> w == size.width.toInt() && h == size.height.toInt() && p === place } == true }
         val (shader, brush) = painted ?: whole
         shader.where(size.width, size.height, place, unit)
-        val n = LightNow.of(t)
-        shader.setFloatUniform("uLight", n.width, n.core + lift, n.core + lift * 0.8f, n.front)
+        shader.lit(t, sky, lift)
         shader.setFloatUniform("uEdge", LightNow.EDGE)
-        shader.setFloatUniform("uTime", t / 1000f)
+        shader.setFloatUniform("uStars", if (stars) 1f else 0f)
         drawRect(brush)
     }
 
@@ -210,7 +257,8 @@ uniform float2 uSize;
 uniform float4 uPlace;  // the hinge's y, the strength under it, how much faster the front runs there, the unit
 uniform float4 uLight;  // the line's width, its core, the bloom, the front
 uniform float uTime;
-uniform float uEdge;   // how bright the front itself is
+uniform float4 uDrift;  // how far the far stars have gone, the near ones, where in its turn the twinkling is, how strong
+uniform float uSoft;    // no star is narrower, in pixels
 
 float hash(float2 p) {
   float3 q = fract(float3(p.xyx) * 0.1031);
@@ -224,22 +272,34 @@ float noise(float2 p) {
 }
 float sq(float x) { return x * x; }
 
-// One star at most in each cell, never cut by the cell's edge.
-float star(float2 q, float cell, float many, float r0, float r1) {
+// One star at most in each cell, never cut by the cell's edge. The cells move with their stars, by go.
+float3 star(float2 q, float from, float go, float u, float cell, float many, float r0, float r1) {
+  q += from;
+  q.x -= go;
   float2 id = floor(q / cell);
+  q -= (id + 0.5) * cell;
+  // The same ones come again after 1024 cells, as go does.
+  id.x -= 1024.0 * floor((id.x + 512.0) / 1024.0);
   float h = hash(id + cell);
-  if (h > many) return 0.0;
+  if (h > many) return float3(0.0);
   float a = hash(id + 7.3), b = hash(id + 19.1), s = h / many;
   float2 at = (float2(a, b) - 0.5) * cell * 0.72;
-  float d = length(q - (id + 0.5) * cell - at);
+  float d = length(q - at);
   float r = mix(r0, r1, s * s);
-  return (exp(-sq(d / r)) + 0.12 * exp(-d / (r * 2.6))) * (0.3 + 0.7 * a);
+  if (d > 16.0 * r) return float3(0.0);
+  // Wider than it is where it would flicker between two pixels, and paler by as much: the same light.
+  float wide = max(r, uSoft / u);
+  float heart = pow(r / wide, 1.82) * exp(-sq(d / wide));
+  // Each twinkles in its own time, five to fourteen times a minute.
+  float own = hash(id + 53.9);
+  float lit = 1.0 + uDrift.w * (0.16 + 0.20 * own) * sin(6.2831853 * (floor(5.0 + 9.99 * own) * uDrift.z + b));
+  float3 tint = mix(float3(1.0), float3(0.81, 0.90, 1.0), hash(floor(((id + 0.5) * cell + at - from) / 62.0)));
+  return tint * (heart + 0.12 * exp(-d / (r * 2.6))) * (0.3 + 0.7 * a) * lit;
 }
 
 float3 stars(float x, float d, float u, bool up) {
   float2 q = float2(x, up ? d : d + 2000.0 * u) / u;
-  float s = 0.55 * star(q, 62.0, 0.46, 0.75, 1.25) + 0.95 * star(q + 31.0, 190.0, 0.62, 1.3, 2.3);
-  return mix(float3(1.0), float3(0.81, 0.90, 1.0), hash(floor(q / 62.0))) * s;
+  return 0.55 * star(q, 0.0, uDrift.x, u, 62.0, 0.46, 0.75, 1.25) + 0.95 * star(q, 31.0, uDrift.y, u, 190.0, 0.62, 1.3, 2.3);
 }
 """
         private const val SKY = """
@@ -255,7 +315,7 @@ float3 sky(float2 xy, float nx, float x, float v, float d, float u, float side, 
   n += float3(0.431, 0.357, 0.816) * left * (0.05 + 0.36 * cloud);
   n += float3(0.184, 0.498, 0.722) * right * (0.04 + 0.30 * cloud);
   n *= 1.0 - 0.45 * smoothstep(0.55, 1.1, length(float2(nx * 0.53, (v - 0.42) * 1.05)));
-  return n + stars(x, d, u, up);
+  return n;
 }
 """
         private const val PAINTED = """
@@ -275,42 +335,10 @@ half4 main(float2 xy) {
   return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
 }
 """
-        private const val LIGHT = """
-half4 main(float2 xy) {
-  bool up = xy.y <= uPlace.x;
-  float side = max(up ? uPlace.x : uSize.y - uPlace.x, 1.0);
-  float u = uPlace.w;
-  float d = abs(xy.y - uPlace.x);
-  float v = d / side;
-  float k = up ? 1.0 : mix(1.0, uPlace.y, smoothstep(0.0, 0.12, v));
-  float x = xy.x - 0.5 * uSize.x;
-  float nx = 2.0 * x / uSize.x;
-  float front = uLight.w * (up ? 1.0 : uPlace.z);
-  // The front bows: its middle runs a little ahead of its ends.
-  float lead = front - 0.11 * nx * nx;
-
-  float3 col = float3(0.0);
-  float shown = smoothstep(0.0, 0.2, lead - v);
-  if (shown > 0.0) {
-    float3 n = sky(xy, nx, x, v, d, u, side, up);
-    // The stars are brighter for a moment as the front leaves them.
-    float wake = 2.4 * exp(-sq((lead - v - 0.12) / 0.10)) * step(front, 1.34);
-    if (wake > 0.01) n += stars(x, d, u, up) * wake;
-    col = n * shown * mix(0.75, 1.0, k);
-  }
-
+        // What the settled light is made of, and how much of the night it lets through.
+        private const val GLOW = """
+float3 glow(float x, float nx, float d, float side, float u) {
   float3 light = float3(0.0);
-  // The front itself.
-  float seen = uEdge * smoothstep(0.01, 0.12, front) * clamp(1.1 - front * 0.75, 0.0, 1.0);
-  float f = (v - lead) * side / u;
-  if (seen > 0.0 && abs(f) < 900.0) {
-    float ends = exp(-sq(nx / 0.62));
-    float far = f > 0.0 ? 1.0 : 1.7;
-    light += seen * ends * (float3(0.965, 0.953, 1.0) * 0.42 * exp(-sq(f / (20.0 * far)))
-      + float3(0.560, 0.430, 1.0) * 0.46 * exp(-sq(f / (60.0 * far)))
-      + float3(0.300, 0.680, 1.0) * 0.20 * exp(-abs(f) / (100.0 * far)));
-    light += seen * 0.8 * exp(-sq(f / 1.9)) * (1.0 - smoothstep(0.30, 0.86, abs(nx)));
-  }
   // The line along the hinge and the light around it.
   float w = uLight.x * uSize.x;
   float bh = min(0.68 * side, w * 0.84 + 16.0 * u) * 0.5;
@@ -332,6 +360,64 @@ half4 main(float2 xy) {
   light += uLight.y * run * tint * (exp(-sq(d / (3.4 * u))) + 0.42 * exp(-d / (13.0 * u)));
   light += uLight.y * 0.18 * exp(-sq((d - 19.0 * u) / (1.5 * u))) * (1.0 - smoothstep(0.1, 0.62, a));
   }
+  return light;
+}
+float under(float v, bool up) { return up ? 1.0 : mix(1.0, uPlace.y, smoothstep(0.0, 0.12, v)); }
+"""
+        private const val STARS = """
+half4 main(float2 xy) {
+  bool up = xy.y <= uPlace.x;
+  float side = max(up ? uPlace.x : uSize.y - uPlace.x, 1.0);
+  float u = uPlace.w;
+  float d = abs(xy.y - uPlace.x);
+  float x = xy.x - 0.5 * uSize.x;
+  float3 s = stars(x, d, u, up);
+  if (s.r < 0.0005) return half4(0.0);
+  float v = d / side, nx = 2.0 * x / uSize.x, k = under(v, up);
+  float lead = uLight.w * (up ? 1.0 : uPlace.z) - 0.11 * nx * nx;
+  s *= smoothstep(0.0, 0.2, lead - v) * mix(0.75, 1.0, k) * exp(-glow(x, nx, d, side, u) * k * 1.25);
+  s = clamp(s, 0.0, 1.0);
+  return half4(half3(s), max(s.r, max(s.g, s.b)));
+}
+"""
+        private const val LIGHT = """
+uniform float uEdge;   // how bright the front itself is
+uniform float uStars;  // 0: without them
+half4 main(float2 xy) {
+  bool up = xy.y <= uPlace.x;
+  float side = max(up ? uPlace.x : uSize.y - uPlace.x, 1.0);
+  float u = uPlace.w;
+  float d = abs(xy.y - uPlace.x);
+  float v = d / side;
+  float k = under(v, up);
+  float x = xy.x - 0.5 * uSize.x;
+  float nx = 2.0 * x / uSize.x;
+  float front = uLight.w * (up ? 1.0 : uPlace.z);
+  // The front bows: its middle runs a little ahead of its ends.
+  float lead = front - 0.11 * nx * nx;
+
+  float3 col = float3(0.0);
+  float shown = smoothstep(0.0, 0.2, lead - v);
+  if (shown > 0.0) {
+    float3 n = sky(xy, nx, x, v, d, u, side, up);
+    // The stars are brighter for a moment as the front leaves them.
+    if (uStars > 0.0) n += stars(x, d, u, up) * (1.0 + 2.4 * exp(-sq((lead - v - 0.12) / 0.10)) * step(front, 1.34));
+    col = n * shown * mix(0.75, 1.0, k);
+  }
+
+  float3 light = float3(0.0);
+  // The front itself.
+  float seen = uEdge * smoothstep(0.01, 0.12, front) * clamp(1.1 - front * 0.75, 0.0, 1.0);
+  float f = (v - lead) * side / u;
+  if (seen > 0.0 && abs(f) < 900.0) {
+    float ends = exp(-sq(nx / 0.62));
+    float far = f > 0.0 ? 1.0 : 1.7;
+    light += seen * ends * (float3(0.965, 0.953, 1.0) * 0.42 * exp(-sq(f / (20.0 * far)))
+      + float3(0.560, 0.430, 1.0) * 0.46 * exp(-sq(f / (60.0 * far)))
+      + float3(0.300, 0.680, 1.0) * 0.20 * exp(-abs(f) / (100.0 * far)));
+    light += seen * 0.8 * exp(-sq(f / 1.9)) * (1.0 - smoothstep(0.30, 0.86, abs(nx)));
+  }
+  light += glow(x, nx, d, side, u);
   light *= k;
 
   col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * exp(-light * 1.25);
@@ -347,14 +433,37 @@ half4 main(float2 xy) {
 internal class BrushLight : LightPainter {
     private val layer = Paint()
 
-    override fun DrawScope.light(t: Float, place: LightPlace, lift: Float) {
+    override fun DrawScope.light(t: Float, place: LightPlace, sky: Double, stars: Boolean, lift: Float) {
         drawRect(Color.Black)
         val n = LightNow.of(t)
-        if (place.hinge > 0f) half(n, place.hinge, up = true, k = 1f, runs = 1f)
-        if (place.hinge < size.height) half(n, size.height - place.hinge, up = false, k = place.below, runs = place.belowRuns, from = place.hinge)
+        val seen = if (stars) sky else null
+        if (place.hinge > 0f) half(n, place.hinge, up = true, k = 1f, runs = 1f, sky = seen)
+        if (place.hinge < size.height) half(n, size.height - place.hinge, up = false, k = place.below, runs = place.belowRuns, from = place.hinge, sky = seen)
     }
 
-    private fun DrawScope.half(n: LightNow, side: Float, up: Boolean, k: Float, runs: Float, from: Float = 0f) {
+    /** Laid on the light by [BlendMode.Screen], which comes out as if the light had been laid on them. */
+    override fun DrawScope.stars(place: LightPlace, sky: Double, lift: Float) {
+        if (place.hinge > 0f) clipRect(0f, 0f, size.width, place.hinge) { stars(sky, BlendMode.Screen) { place.hinge * (1 - it) } }
+        if (place.hinge < size.height) clipRect(0f, place.hinge, size.width, size.height) { stars(sky, BlendMode.Screen) { place.hinge + (size.height - place.hinge) * it } }
+    }
+
+    private inline fun DrawScope.stars(sky: Double, blend: BlendMode, y: (Float) -> Float) {
+        val u = unit
+        // Each comes in again past one side when it has gone past the other.
+        val past = 4f * u
+        val twinkle = Drift.twinkle(sky)
+        val turn = Drift.turn(sky) * 2 * PI.toFloat()
+        for ((i, s) in STARS.withIndex()) {
+            val r = (0.6f + 1.6f * s[2] * s[2] * s[2]) * u
+            val wide = if (sky > 0) maxOf(r, 1.15f * Drift.SOFT) else r
+            val go = sky * (Drift.FAR + (Drift.NEAR - Drift.FAR) * s[2]) * u
+            val x = ((s[0] * size.width + past + go) % (size.width + 2 * past)).toFloat() - past
+            val lit = (1 + twinkle * 0.26f * sin(turn * (5 + i % 10) + 40 * s[1])) * (r / wide).pow(1.82f)
+            drawCircle(if (s[3] > 0.8f) Color(0xFFCFE6FF) else Color.White, wide, Offset(x, y(s[1])), alpha = ((0.2f + 0.6f * s[3]) * lit).coerceAtMost(1f), blendMode = blend)
+        }
+    }
+
+    private fun DrawScope.half(n: LightNow, side: Float, up: Boolean, k: Float, runs: Float, from: Float = 0f, sky: Double?) {
         val u = unit
         val hinge = if (up) side else from
         val far = if (up) 0f else from + side
@@ -377,7 +486,7 @@ internal class BrushLight : LightPainter {
             )
             glow(listOf(Color(0xFF6E5BD0).copy(alpha = 0.2f), Color.Transparent), Offset(size.width * 0.25f, y(0.6f)), size.width * 0.3f, side * 0.4f)
             glow(listOf(Color(0xFF2F7FB8).copy(alpha = 0.16f), Color.Transparent), Offset(size.width * 0.8f, y(0.42f)), size.width * 0.28f, side * 0.36f)
-            for (s in STARS) drawCircle(if (s[3] > 0.8f) Color(0xFFCFE6FF) else Color.White, (0.6f + 1.6f * s[2] * s[2] * s[2]) * u, Offset(s[0] * size.width, y(s[1])), alpha = 0.2f + 0.6f * s[3])
+            if (sky != null) stars(sky, BlendMode.SrcOver) { y(it) }
             if (front < 1.3f) drawRect(
                 Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = y(front - 0.2f), endY = y(front)),
                 Offset(0f, top), area, blendMode = BlendMode.DstIn,

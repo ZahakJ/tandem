@@ -7,6 +7,12 @@
     <string name="tools_layout">レイアウト</string>
     <string name="tools_layout_windows">3つの窓</string>
     <string name="tools_layout_one">1本ずつ</string>
+    <string name="tools_layout_art">アート</string>
+    <string name="tools_layout_hills">丘</string>
+    <string name="tools_layout_hours">時間帯</string>
+    <string name="tools_layout_rows">リスト</string>
+    <string name="tools_layout_wall">バッジの壁</string>
+    <string name="tools_layout_latest">最新</string>
     <string name="tools_lengths">時間</string>
     <string name="tools_lengths_evening">20分・1〜2時間・夜</string>
     <string name="tools_lengths_short">10分・30分・1時間</string>
@@ -24,18 +30,12 @@
     <string name="tools_look_yes">ツールのレイアウトも使う</string>
     <string name="tools_look_no">スタイルだけ使う</string>
     <string name="tools_look_left">このバージョンにないため使えません: %1$s</string>
-    <string name="tools_layout_month">ひと月</string>
-    <string name="tools_layout_day">一日</string>
-    <string name="tools_layout_played">遊んだ日</string>
     <string name="tools_day_shows">日の表示</string>
     <string name="tools_day_main">メインのゲーム</string>
     <string name="tools_day_every">すべてのゲーム</string>
     <string name="tools_note_marks">ひとことの印</string>
     <string name="tools_week">週のはじまり</string>
     <string name="tools_week_region">地域に合わせる</string>
-    <string name="tools_layout_range">山なみ</string>
-    <string name="tools_layout_hills">丘</string>
-    <string name="tools_layout_hours">時間帯</string>
     <string name="tools_opens">開いたとき</string>
     <string name="tools_before">前の期間</string>
 </resources>

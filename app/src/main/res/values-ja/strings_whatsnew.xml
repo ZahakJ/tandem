@@ -106,8 +106,8 @@
     <string name="whatsnew_0110_me_body">「わたし」はキャラづくりの場所。顔、目、髪型、帽子、服などを、もっと親しみやすく描き直しました。迷ったら X でおまかせ、Y でひとつ戻せます。</string>
     <string name="whatsnew_0110_me_short">わたし</string>
 
-    <string name="whatsnew_0110_grooves_title">新しいグルーヴが3つ</string>
-    <string name="whatsnew_0110_grooves_body">前のBGMに代わって Plaza、Lagoon、Terrace が登場。マリンバ、カリンバ、はじく弦の、ゆるくて心地いいBGMで、Tandem の中で作った音楽です。設定 › サウンドとBGM で選べます。</string>
+    <string name="whatsnew_0110_grooves_title">新しいグルーヴ</string>
+    <string name="whatsnew_0110_grooves_body">前のBGMに代わって Plaza と Terrace が登場。マリンバやはじく弦の、ゆるくて心地いいBGMで、Tandem の中で作った音楽です。設定 › サウンドとBGM で選べます。</string>
     <string name="whatsnew_0110_grooves_short">グルーヴ</string>
 
     <string name="whatsnew_0110_glyphs_title">設定ひとつに、アイコンひとつ</string>
@@ -250,8 +250,8 @@
     <string name="whatsnew_0160_keep_body">ゲームをアーカイブして容量を空けても、タイルは残ります。セーブデータは自分のPCのフォルダーに置けます。</string>
     <string name="whatsnew_0160_keep_short">アーカイブとセーブ</string>
     <string name="whatsnew_0160_places_title">4つの場所が新しく</string>
-    <string name="whatsnew_0160_places_body">トロフィー、日記、記録、次に遊ぶが新しくなりました。記録は1週間を丘でえがきます。</string>
-    <string name="whatsnew_0160_places_short">トロフィーなど</string>
+    <string name="whatsnew_0160_places_body">実績、日記、記録、次に遊ぶが新しくなりました。記録は1週間を丘でえがきます。</string>
+    <string name="whatsnew_0160_places_short">実績など</string>
     <string name="whatsnew_0160_quiet_title">スリープ中は静かに</string>
     <string name="whatsnew_0160_quiet_body">本体がスリープすると、音楽も時計も動画も止まります。新しい曲も3つ: Cloud、Lamp、Shore。</string>
     <string name="whatsnew_0160_quiet_short">スリープと音楽</string>
@@ -267,15 +267,36 @@
     <string name="whatsnew_0170_emu_body">ほとんどがTandemの中でダウンロードできます。どれもそれぞれの開発元からです。</string>
     <string name="whatsnew_0170_emu_short">エミュレーター</string>
     <string name="whatsnew_0170_tools_title">4つのツールに新レイアウト</string>
-    <string name="whatsnew_0170_tools_body">トロフィー、日記、記録、次に遊ぶの見た目を変えられます。Yボタンから「レイアウトを変更」へ。</string>
+    <string name="whatsnew_0170_tools_body">日記、記録、次に遊ぶの見た目を変えられます。Yボタンから「レイアウトを変更」へ。</string>
     <string name="whatsnew_0170_tools_short">ツールのレイアウト</string>
     <string name="whatsnew_0170_savers_title">5つのスクリーンセーバー</string>
     <string name="whatsnew_0170_savers_body">設定 › プレイで選べます。オフのままでもかまいません。</string>
     <string name="whatsnew_0170_savers_short">スクリーンセーバー</string>
     <string name="whatsnew_0170_share_title">セットを共有</string>
-    <string name="whatsnew_0170_share_body">2画面の機種では、下画面をファイルにして送れます。もらったファイルは、使う前に中身を見られます。</string>
+    <string name="whatsnew_0170_share_body">2画面の機種なら、下画面をファイルにして送れます。</string>
     <string name="whatsnew_0170_share_short">共有</string>
     <string name="whatsnew_0170_artplace_title">アートを好きな場所に</string>
     <string name="whatsnew_0170_artplace_body">ダウンロードしたアートを、SDカード、ゲームと同じ場所、好きなフォルダーに保存できます。</string>
     <string name="whatsnew_0170_artplace_short">アートの場所</string>
+
+    <string name="whatsnew_0180_tagline">あそぶ時間をもっと</string>
+    <string name="whatsnew_0180_menu_title">ゲームの上にメニュー</string>
+    <string name="whatsnew_0180_menu_body">設定 › プレイ › モニターパネルでボタンを選べます。クリップには本体アクセスが必要です。</string>
+    <string name="whatsnew_0180_menu_short">ゲームメニュー</string>
+    <string name="whatsnew_0180_music_title">自分の音楽</string>
+    <string name="whatsnew_0180_music_body">好きな曲をTandemで再生。ゲーム中も聴けます。</string>
+    <string name="whatsnew_0180_music_body_game">ゲーム中も好きな曲を聴けます。本体アクセスがあれば、ゲームの音を下げられます。</string>
+    <string name="whatsnew_0180_music_short">自分の音楽</string>
+    <string name="whatsnew_0180_lower_title">ゲームのページとモニター</string>
+    <string name="whatsnew_0180_lower_body">2画面の機種では、ピースを変えたり、元に戻したりできます。</string>
+    <string name="whatsnew_0180_lower_short">ゲームのページ</string>
+    <string name="whatsnew_0180_apps_title">「すべてのアプリ」が1つのページに</string>
+    <string name="whatsnew_0180_apps_body">固定したアプリと最近のアプリが先頭に、残りはグループ別に並びます。</string>
+    <string name="whatsnew_0180_apps_short">すべてのアプリ</string>
+    <string name="whatsnew_0180_tools_title">新しくなった実績と日記</string>
+    <string name="whatsnew_0180_tools_body">ゲームのバッジをまとめて。日記は週、月、年で見られます。</string>
+    <string name="whatsnew_0180_tools_short">新しいページ</string>
+    <string name="whatsnew_0180_progress_title">どこまで進んだか</string>
+    <string name="whatsnew_0180_progress_body">ゲームでYボタンを押して「プレイ時間」へ。検索では長さでも探せます。</string>
+    <string name="whatsnew_0180_progress_short">進み具合</string>
 </resources>

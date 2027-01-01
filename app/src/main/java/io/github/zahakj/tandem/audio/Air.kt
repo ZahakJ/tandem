@@ -17,22 +17,22 @@ object Air {
     val all: List<Song> by lazy { listOf(cloud(), lamp(), shore()) }
 
     /** The warm floor under everything: comes up over seconds and lets go as slowly, so one chord melts into the next. */
-    private fun pad(gain: Float, pan: Float = 0f, attack: Double = 2.4, release: Double = 3.6, bright: Double = 0.45, octave: Int = 0) =
+    internal fun pad(gain: Float, pan: Float = 0f, attack: Double = 2.4, release: Double = 3.6, bright: Double = 0.45, octave: Int = 0) =
         Patch(Osc.Warm, gain = gain, pan = pan, attack = attack, decay = 6.0, sustain = 0.8f, release = release, unison = 3, detune = 7.0,
             octave = octave, bright = bright, vibRate = 0.23, vibDepth = 0.03, vibDelay = 0.0, velSens = 0.4f, reverb = 0.5f, chorus = 0.45f)
 
     /** A bass that is felt more than heard: a sine with a soft edge, so small speakers still have some of it. */
-    private fun deep(gain: Float, attack: Double = 0.25, release: Double = 2.5) =
+    internal fun deep(gain: Float, attack: Double = 0.25, release: Double = 2.5) =
         Patch(Osc.Triangle, gain = gain, attack = attack, decay = 4.0, sustain = 0.7f, release = release, cutoff = 320.0, keyTrack = 0.5,
             resonance = 0.55, velSens = 0.3f, reverb = 0.12f)
 
     /** An electric piano played softly with the lid down: warm, hardly any tine, a slow chorus. */
-    private fun keys(gain: Float, pan: Float = 0f) =
+    internal fun keys(gain: Float, pan: Float = 0f) =
         Patch(Osc.EPiano, gain = gain, pan = pan, attack = 0.012, decay = 5.0, sustain = 0.12f, release = 1.8, fmIndex = 1.1, fmDecay = 1.2,
             cutoff = 2400.0, keyTrack = 0.4, resonance = 0.55, velSens = 0.6f, reverb = 0.42f, chorus = 0.55f)
 
     /** A glass rubbed rather than struck: the note grows out of nothing and rings on. */
-    private fun glass(gain: Float, pan: Float = 0f, attack: Double = 1.1) =
+    internal fun glass(gain: Float, pan: Float = 0f, attack: Double = 1.1) =
         Patch(Osc.Fm, gain = gain, pan = pan, attack = attack, decay = 5.0, sustain = 0.35f, release = 4.5, fmRatio = 2.0, fmIndex = 0.5, vibRate = 3.4,
             vibDepth = 0.05, vibDelay = 1.0, velSens = 0.5f, reverb = 0.7f, chorus = 0.3f)
 

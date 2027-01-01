@@ -182,7 +182,7 @@ by default only here), the icon grid is the arrangeable launcher (with one row, 
 - R3, the hint or a tap opens `StoryReader`, the whole story with its paragraphs, in a popup: ▲▼ scroll, A or B close.
 - The details on the other screen set the story plain on the art (`PlainStory`, ui/StoryBox.kt): only the soft
   art-tinted shade (`artScrim`) and the words' glow behind it, the last line fading, and the Read hint inline at its
-  end with no pill. The logo gives way first (`detailsLogoCap`), so the story always keeps four whole lines; trophies
+  end with no pill. The logo gives way first (`detailsLogoCap`), so the story always keeps four whole lines; achievements
   and the play status share one line under the facts (`TrophyStatusLine`); the facts end with the time played, once.
 
 ### Motion

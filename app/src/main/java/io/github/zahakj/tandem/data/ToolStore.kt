@@ -2,7 +2,7 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -13,7 +13,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.io.File
-import java.util.concurrent.Executors
 
 /*
  * How Tandem's own tools are laid out: for each tool a layout and a few choices, kept in tools.json. The same format is
@@ -24,13 +23,13 @@ import java.util.concurrent.Executors
  */
 
 /**
- * One choice of a tool: [values], the first of them the default. [travels]: it goes with a shared look; anything about
+ * One choice of a tool: [values] in the order they are offered, the first of them the default unless [default] says
+ * another. [travels]: it goes with a shared look; anything about
  * your games or how you play does not. A choice of [ON] and [OFF] is written as true and false.
  * [shared]: one choice for every tool that has it, whichever it is changed in. [panel]: it is in the change panel; one
  * that is not is the tool's own to offer.
  */
-class ToolChoice(val id: String, val values: List<String>, val travels: Boolean, val shared: Boolean = false, val panel: Boolean = true) {
-    val default: String get() = values.first()
+class ToolChoice(val id: String, val values: List<String>, val travels: Boolean, val shared: Boolean = false, val panel: Boolean = true, val default: String = values.first()) {
     val onOff: Boolean get() = values.size == 2 && ON in values && OFF in values
 
     companion object {
@@ -71,9 +70,12 @@ object ToolPlans {
     /** The day weeks begin on, in every tool that shows weeks. */
     val Week = ToolChoice(WEEK, listOf(REGION, "monday", "sunday", "saturday"), travels = false, shared = true)
 
-    const val MONTH = "tandem/month"
-    const val DAY = "tandem/day"
-    const val PLAYED = "tandem/played"
+    const val OPENS = "opensOn"
+    const val BEFORE = "before"
+    /** What a span is drawn as: the art of what was played, a hill for each game, or the hours it was played at. */
+    const val ART = "tandem/art"
+    const val HILLS = "tandem/hills"
+    const val HOURS = "tandem/hours"
     /** What a day of the calendar shows: its main game, or every game it had. */
     const val DAY_SHOWS = "dayShows"
     const val MAIN = "main"
@@ -81,50 +83,36 @@ object ToolPlans {
     const val NOTE_MARKS = "noteMarks"
 
     val Journal = ToolPlan(
-        "journal", listOf(MONTH, DAY, PLAYED),
+        "journal", listOf(ART, HILLS, HOURS),
         listOf(
+            ToolChoice(OPENS, listOf("week", "month", "year"), travels = true, default = "month"),
             Week,
+            ToolChoice(BEFORE, listOf(ToolChoice.ON, ToolChoice.OFF), travels = true),
             ToolChoice(DAY_SHOWS, listOf(MAIN, EVERY), travels = true),
             ToolChoice(NOTE_MARKS, listOf(ToolChoice.ON, ToolChoice.OFF), travels = true),
         ),
     )
 
-    const val RANGE = "tandem/range"
-    const val HILLS = "tandem/hills"
-    const val HOURS = "tandem/hours"
-    const val OPENS = "opensOn"
-    const val BEFORE = "before"
-
-    val Stats = ToolPlan(
-        "stats", listOf(RANGE, HILLS, HOURS),
-        listOf(
-            ToolChoice(OPENS, listOf("week", "month", "year"), travels = true),
-            ToolChoice(BEFORE, listOf(ToolChoice.ON, ToolChoice.OFF), travels = true),
-            Week,
-        ),
-    )
-
-    const val CABINET = "tandem/cabinet"
-    const val CLOSEST = "tandem/closest"
+    /** The games and their lists; every badge of the game in view; or what was earned, day by day. */
+    const val ROWS = "tandem/rows"
+    const val WALL = "tandem/wall"
     const val LATEST = "tandem/latest"
-    const val SHELVES_BY = "shelvesBy"
-    const val GOALS = "goals"
+    const val SORT_BY = "sortBy"
     const val SECRETS = "secrets"
-    /** Whose trophies show: everybody's, or one of [FeatFrom]. */
+    /** Whose achievements show: everybody's, or one of [FeatFrom]. */
     const val SOURCE = "source"
     const val EVERYWHERE = "everywhere"
 
-    val Trophies = ToolPlan(
-        "trophies", listOf(CABINET, CLOSEST, LATEST),
+    val Achievements = ToolPlan(
+        "achievements", listOf(ROWS, WALL, LATEST),
         listOf(
-            ToolChoice(SHELVES_BY, ShelvesBy.entries.map { it.id }, travels = true),
-            ToolChoice(GOALS, listOf(ToolChoice.ON, ToolChoice.OFF), travels = false),
+            ToolChoice(SORT_BY, FeatSort.entries.map { it.id }, travels = true),
             ToolChoice(SECRETS, listOf(ToolChoice.OFF, ToolChoice.ON), travels = false),
             ToolChoice(SOURCE, listOf(EVERYWHERE) + FeatFrom.entries.map { it.name.lowercase(java.util.Locale.ROOT) }, travels = false, panel = false),
         ),
     )
 
-    val all: List<ToolPlan> = listOf(PlayNext, Journal, Trophies, Stats)
+    val all: List<ToolPlan> = listOf(PlayNext, Journal, Achievements)
 
     /** The day chosen for weeks to begin on; null: the region's. */
     fun weekStart(s: ToolsState): java.time.DayOfWeek? = s.of(Journal).value(Journal, WEEK).takeIf { it != REGION }?.let { java.time.DayOfWeek.valueOf(it.uppercase(java.util.Locale.ROOT)) }
@@ -207,7 +195,7 @@ object ToolsJson {
      * travel is left out and said too, never put on.
      */
     fun decode(text: String, share: Boolean = false): Read? {
-        val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return null
+        val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull()?.let(::current) ?: return null
         if (root.string("format") != FORMAT) return null
         val out = LinkedHashMap<String, ToolLook>()
         val left = ArrayList<LeftOut>()
@@ -234,6 +222,44 @@ object ToolsJson {
         return Read(ToolsState(out), left)
     }
 
+    private fun current(root: JsonObject): JsonObject = joined(achievements(root))
+
+    /**
+     * Up to 0.17 Stats was a tool of its own. What was chosen there is the Journal's now, but for what the Journal has
+     * already. Its hills and its hours are layouts of the Journal; every other layout of the two is nearest to the
+     * default. A file that names the month (a shared look) opens on it, unless Stats said the year:
+     * the week was what Stats opened on by itself, and a shared look says that too, so there it is nobody's choice.
+     */
+    private fun joined(root: JsonObject): JsonObject {
+        val was = (root[ToolPlans.Journal.id] as? JsonObject)?.string("layout")
+        val old = root[STATS] as? JsonObject ?: if (was in GONE) JsonObject(emptyMap()) else return root
+        val own = root[ToolPlans.Journal.id] as? JsonObject ?: JsonObject(emptyMap())
+        val layout = listOf(own, old).map { it.string("layout") }.firstOrNull { it in ToolPlans.Journal.layouts }
+        val opens = if (own.string("layout") == "tandem/month") mapOf(ToolPlans.OPENS to JsonPrimitive("month")) else emptyMap()
+        val chosen = if (old.string(ToolPlans.OPENS) == "week") old - ToolPlans.OPENS else old
+        val now = (opens + chosen + own).filterKeys { it != "layout" } + listOfNotNull(layout?.let { "layout" to JsonPrimitive(it) })
+        return JsonObject(root.filterKeys { it != STATS } + (ToolPlans.Journal.id to JsonObject(now)))
+    }
+
+    /**
+     * Up to 0.17 the achievements were "trophies": three layouts and an order of shelves. Who had the newest day by day
+     * has them so still, who had the nearest first has the games in that order; Tandem's own goals are no more.
+     */
+    private fun achievements(root: JsonObject): JsonObject {
+        val old = root[TROPHIES] as? JsonObject ?: return root
+        val rest = root.filterKeys { it != TROPHIES }
+        if (ToolPlans.Achievements.id in root) return JsonObject(rest)
+        val layout = old.string("layout")
+        val by = if (layout == "tandem/closest") JsonPrimitive(FeatSort.Nearest.id) else old["shelvesBy"]
+        val now = old.filterKeys { it != "shelvesBy" && it != "goals" && (it != "layout" || layout in ToolPlans.Achievements.layouts) } + listOfNotNull(by?.let { ToolPlans.SORT_BY to it })
+        return JsonObject(rest + (ToolPlans.Achievements.id to JsonObject(now)))
+    }
+
+    private const val TROPHIES = "trophies"
+    private const val STATS = "stats"
+    /** The Journal's own layouts up to 0.17. */
+    private val GONE = setOf("tandem/month", "tandem/day", "tandem/played")
+
     private fun JsonObject.string(k: String): String? = (this[k] as? JsonPrimitive)?.contentOrNull
 }
 
@@ -244,7 +270,7 @@ object ToolsJson {
  */
 object ToolsStore {
     const val FILE = "tools.json"
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
     private var base by mutableStateOf<ToolsState?>(null)
 
@@ -304,13 +330,6 @@ object ToolsStore {
         if (Draft.on || base != null) return
         val d = dir ?: return
         val s = state
-        writer.execute {
-            // A full or failing storage: the old file stays, the next change writes all of it again.
-            runCatching {
-                val tmp = File(d, "$FILE.tmp")
-                tmp.writeText(ToolsJson.encode(s))
-                check(tmp.renameTo(File(d, FILE)))
-            }.onFailure { runCatching { android.util.Log.w("Tandem", "$FILE not written", it) } }
-        }
+        writer.execute { SafeSave.text(File(d, FILE), writer) { ToolsJson.encode(s) } }
     }
 }

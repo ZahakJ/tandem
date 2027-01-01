@@ -129,8 +129,8 @@ private const val DEVELOP = 520f
 @Composable
 internal fun HomeKeyAbove(modifier: Modifier) {
     val t = remember { mutableFloatStateOf(0f) }
-    // The plane goes on from where it was in the question before.
-    val from0 = remember { playing(Ambient.ms) }
+    // It goes on from where it was in the question before.
+    val before = remember { played(Ambient.ms) }
     var on by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         var from = 0L
@@ -140,11 +140,12 @@ internal fun HomeKeyAbove(modifier: Modifier) {
     if (!on) return
     fun part(from: Float, to: Float): Float = ((t.floatValue % TURN - from) / (to - from)).coerceIn(0f, 1f)
     // 1: the game is over all of it. It is there from the start, and comes back once.
-    fun game(): Float = if (t.floatValue >= TURN + PRESS + 420f) 0f else if (part(PRESS, PRESS + 420f) > 0f) (1f - Travel.transform(part(PRESS, PRESS + 420f))) + Travel.transform(part(TURN - 320f, TURN)) else 1f
+    fun game(): Float = if (t.floatValue >= TURN + PRESS + 420f) 0f else if (part(PRESS, PRESS + 420f) > 0f) (1f - Travel.transform(part(PRESS, PRESS + 420f))) + Travel.transform(part(BACK, TURN)) else 1f
+    // The game stands still from the press on, and goes on from there when it comes back.
+    fun hops(): Float = before + t.floatValue.let { if (it < BACK) min(it, PRESS) else min(PRESS + it - BACK, 2 * PRESS + TURN - BACK) } / HopGame.HOP_MS
     Box(modifier.clipToBounds()) {
         Box(Modifier.fillMaxSize().graphicsLayer { val g = game(); alpha = g; val z = 0.9f + 0.1f * g; scaleX = z; scaleY = z }) {
-            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) { gameScenery(Rect(Offset.Zero, size), wood = false) }
-            Canvas(Modifier.fillMaxSize()) { plane(if (t.floatValue < TURN - 320f) (from0 + 0.05f + 1.1f * t.floatValue / ROUND) % 1.1f - 0.05f else 0.1f + 0.75f * (t.floatValue - TURN + 320f) / TURN, Rect(Offset.Zero, size)) }
+            PlayedGame(GameLook.Sea, Hops { hops() })
         }
         Canvas(Modifier.fillMaxSize()) {
             // It goes with the game, before the home's own words come up under it.
@@ -158,35 +159,43 @@ internal fun HomeKeyAbove(modifier: Modifier) {
 
 private const val TURN = 4200f
 private const val PRESS = 1700f
+private const val BACK = TURN - 320f
 
-private const val ROUND = 5600L
-private const val HOLD = 2300f
-private const val ON = 3700f
+internal const val ROUND = 5600L
+internal const val HOLD = 2300f
+internal const val ON = 3700f
 
-/** How far the plane is on its way in a game that is played, at [ms] of the shared clock. */
-private fun playing(ms: Long): Float = (ms % ROUND).toFloat() / ROUND * 1.1f - 0.05f
+/** The hops of a game that is played, at [ms] of the shared clock. */
+internal fun played(ms: Long): Float = (ms % (HopGame.LOOP * HopGame.HOP_MS)).toFloat() / HopGame.HOP_MS
+
+/** The hops of one held still for a while in every round, always at [HopGame.HELD] of a hop, and gone on with from there. */
+internal fun paused(ms: Long): Float {
+    val t = (ms % ROUND).toFloat()
+    val each = (ROUND - (ON - HOLD)) / HopGame.HOP_MS
+    return ms / ROUND % (HopGame.LOOP / each.toInt()) * each + HopGame.HELD + (if (t < HOLD) t - HOLD else (t - ON).coerceAtLeast(0f)) / HopGame.HOP_MS
+}
 
 /** A made-up game over all of this place: played, or ([paused]) held still again and again while it is, as the question asks. */
 @Composable
 internal fun GameAbove(paused: Boolean, modifier: Modifier) {
-    val alive = rememberAmbient(!Opening.still)
-    // How far into the round, and how far the plane is on its way: it stands still while the game does.
-    fun ms(): Float = if (alive) (Ambient.ms % ROUND).toFloat() else 3000f
+    val still = Opening.still
+    // With something of Android's in front the clock itself stands still, and the picture with it.
+    rememberAmbient(!still)
+    fun ms(): Float = if (still) 3000f else (Ambient.ms % ROUND).toFloat()
     fun held(): Float = if (!paused) 0f else ms().let { t -> (((t - HOLD) / 160f).coerceIn(0f, 1f) - ((t - ON) / 160f).coerceIn(0f, 1f)) }
-    fun way(): Float = ms().let { t -> if (paused) (if (t < HOLD) t / HOLD * 0.55f else if (t < ON) 0.55f else 0.55f + (t - ON) / (ROUND - ON) * 0.55f) else return playing(t.toLong()) } - 0.05f
+    fun hops(): Float = if (still) HopGame.HELD else if (paused) paused(Ambient.ms) else played(Ambient.ms)
     BoxWithConstraints(modifier.clipToBounds()) {
         val density = LocalDensity.current
         val h = with(density) { maxHeight.toPx() }
-        // Drawn once: only what is on it moves.
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) { gameScenery(Rect(Offset.Zero, size), wood = paused) }
-        Canvas(Modifier.fillMaxSize()) { plane(way(), Rect(Offset.Zero, size)) }
+        PlayedGame(if (paused) GameLook.Wood else GameLook.Sea, Hops { hops() })
         if (paused) {
             Canvas(Modifier.fillMaxSize()) {
                 val k = held()
                 if (k <= 0f) return@Canvas
-                drawRect(Color(0xFF04110E), alpha = 0.46f * k)
+                drawRect(Color(0xFF04110E), alpha = 0.34f * k)
                 val s = size.height * 0.2f * (0.86f + 0.14f * Arrive.transform(k))
-                pauseKey(center - Offset(s / 2, s / 2), s, k)
+                val u = size.height / 1080f
+                pauseKey(Offset(HopGame.keyX(size.width / u), HopGame.KEY_Y) * u - Offset(s / 2, s / 2), s, k)
             }
         } else Text(
             Tx.s(R.string.start_in_game),

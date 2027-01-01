@@ -44,15 +44,15 @@ object BarFacts {
     const val FIRST_LOOK_MS = 7L * 24 * 60 * 60 * 1000
 
     /**
-     * Trophies earned since the trophies were last looked at ([seen], epoch ms; null: never from the bar, so the last
-     * [FIRST_LOOK_MS]), newest first. [unlocked] maps a trophy to when it was first earned (TrophyRecord).
+     * Achievements earned since they were last looked at ([seen], epoch ms; null: never from the bar, so the last
+     * [FIRST_LOOK_MS]), newest first. [unlocked] maps an achievement to when it was earned.
      */
     fun newSince(unlocked: Map<String, Long>, seen: Long?, now: Long): List<String> {
         val since = seen ?: (now - FIRST_LOOK_MS)
         return unlocked.entries.filter { it.value > since && it.value <= now + 60_000 }.sortedByDescending { it.value }.map { it.key }
     }
 
-    /** The trophy earned last, if any. */
+    /** The one earned last, if any. */
     fun latest(unlocked: Map<String, Long>): String? = unlocked.maxByOrNull { it.value }?.key
 }
 
@@ -62,17 +62,5 @@ object BarFacts {
  * alone, so turning the bar off, or a layout without it, finds every tile where it was.
  */
 object BarTiles {
-    /**
-     * An import from another frontend wrote Tandem's own tiles down as put there by hand, so they stayed on the grid
-     * while the bar or the dock had them too. Once ([IconGridConfig.own]): the ones in its record ([imported]) that the
-     * bar has [taken] go, and their slots close up. A tile in a folder stays there, and so does any other.
-     */
-    fun withoutTwins(c: IconGridConfig, imported: Collection<String>, taken: Set<String>): IconGridConfig {
-        if (c.own >= 1) return c
-        val inFolders = c.folders.flatMap { it.items }.toSet()
-        val gone = c.added.filter { it in imported && it in taken && it !in inFolders }.toSet()
-        return c.copy(own = 1, added = c.added.filter { it !in gone }, order = closeUp(c.order, gone))
-    }
-
     fun closeUp(order: List<String>, gone: Set<String>): List<String> = if (gone.isEmpty()) order else order.filter { it !in gone }
 }

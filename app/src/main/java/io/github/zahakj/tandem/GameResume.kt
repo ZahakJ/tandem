@@ -49,8 +49,11 @@ object GameResume {
         false
     }
 
+    /** For the made-up game of the pictures build, which has no package of its own to be found by. */
+    internal var madeUp: Intent? = null
+
     /** The emulator's launcher activity, for when no task of its game is known: Android brings up what it finds. */
-    fun launcherIntent(ctx: Context, pkg: String): Intent? = ctx.packageManager.getLaunchIntentForPackage(pkg)?.apply {
+    fun launcherIntent(ctx: Context, pkg: String): Intent? = madeUp ?: ctx.packageManager.getLaunchIntentForPackage(pkg)?.apply {
         // The same flags the Android launcher uses: brings an existing task forward untouched.
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         setPackage(null)

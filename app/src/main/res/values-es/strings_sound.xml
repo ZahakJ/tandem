@@ -22,6 +22,8 @@
     <string name="sound_music_folder_add">Agrega a tandem/music</string>
     <string name="sound_shuffle">Mi música en aleatorio</string>
     <string name="sound_shuffle_help">Reproduce tus canciones en orden aleatorio.</string>
+    <string name="sound_places">Música para cada lugar</string>
+    <string name="sound_places_help">Ajustes, la tienda y otros lugares tienen su propia música.</string>
     <string name="sound_music_volume">Volumen de música</string>
     <string name="sound_music_volume_help">Ajusta qué tan fuerte suena la música.</string>
     <string name="sound_next">Siguiente canción</string>
@@ -55,9 +57,8 @@
     <string name="sound_mood_lamp">Piano eléctrico al caer la noche</string>
     <string name="sound_mood_shore">Notas de cristal junto al mar de noche</string>
     <string name="sound_mood_plaza">Marimba al sol</string>
-    <string name="sound_mood_lagoon">Kalimba al atardecer</string>
     <string name="sound_mood_terrace">Guitarra por la mañana</string>
-    <string name="sound_mood_passby">Una pequeña fanfarria alegre para las buenas noticias</string>
+    <string name="sound_mood_passby">Unas notas suaves para las buenas noticias</string>
     <string name="sound_game_previews">Fragmentos de sonido</string>
     <string name="sound_game_previews_help">Elige cuánto tarda en sonar el fragmento de un juego.</string>
     <string name="sound_game_previews_needs">Los fragmentos vienen de iiDB. Actívalo en %1$s.</string>

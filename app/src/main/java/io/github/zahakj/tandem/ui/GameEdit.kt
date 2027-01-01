@@ -16,6 +16,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.key
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -323,14 +327,18 @@ fun GameEditHost() {
             else -> false
         }
     }
-    OverlayPanel(visible, onClose = { stepBack(gridPage) }) {
+    OverlayPanel(visible, onClose = { stepBack(gridPage) }, front = true) {
         val gg = shown ?: return@OverlayPanel
         Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
+            val deeper = GameEditor.page != null || gridPage != null || ActionMenu.choosing != null
             EditHeader(gg, sections.keys.toList(), saving)
-            Row(Modifier.fillMaxWidth().weight(1f).padding(start = 18.dp, end = 10.dp, bottom = 12.dp)) {
-                EditPreview(gg, art, Modifier.width(216.dp).fillMaxHeight())
+            EditorBody(deeper, onB = { stepBack(gridPage) }) {
+              val beside = if (maxWidth < 572.dp) 168.dp else 216.dp
+              Row(Modifier.fillMaxSize()) {
+                EditPreview(gg, art, Modifier.width(beside).fillMaxHeight())
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f).fillMaxHeight()) { SectionPane(gg, art, sections, gridPage, tools) }
+              }
             }
         }
     }
@@ -530,7 +538,7 @@ private fun editRows(
     addAll(performanceActions(ctx, g))
 
     // --- Organize
-    add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
+    add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else favoriteButton()) { toggleFavorite(g) })
     add(StatusUi.action(g) {
         FocusMemory.forget(pageRoute("status"))
         FocusMemory.remember(pageRoute("status"), "st:" + StatusUi.currentRow(g))
@@ -564,7 +572,7 @@ private fun editRows(
         Sounds.toggle(!hiding)
         Undo.offer(if (hiding) hiddenToast() else Tx.s(R.string.menus_hidden_back)) { Store.update(g.key) { it.copy(hidden = !hiding) } }
     })
-    if (meta.everPlayed) add(MenuAction("sessions", Tx.s(R.string.menus_game_sessions), Glyph.Clock, Palette.Sky) { GameEditor.close(); PlaySessions.openFor(g) })
+    if (meta.everPlayed) add(MenuAction("sessions", Tx.s(R.string.playstory_edit), Glyph.Clock, Palette.Sky) { GameEditor.close(); Nav.closeOverlays(); JournalUi.showGame(g.key) })
 
     // --- Reset & delete
     val own = DETAIL_FIELDS.any { it in meta.lockedFields } || meta.title != null || meta.description != null || meta.genres.isNotEmpty() ||
@@ -611,24 +619,21 @@ private fun editRows(
 
 @Composable
 private fun EditHeader(g: Game, sections: List<GameEditSection>, saving: Boolean) = EditorTop(
-    Palette.Butter, Tx.s(R.string.library_gedit_heading), g.title, onDone = { GameEditor.close() },
+    Palette.Butter, Tx.s(R.string.library_gedit_heading), g.title,
     note = if (saving) { { Pill(Tx.s(R.string.library_art_saving), Palette.Butter) } } else null,
     tabs = if (sections.size > 1) { { Tabs(sections) } } else null,
 )
 
 /**
- * The top of the edit screens (a game's, a tile's): what is edited, its sections between L1 and R1, and Done. In one
+ * The top of the edit screens (a game's, a tile's): what is edited, and its sections between L1 and R1. In one
  * line where the name has room beside the sections; else the sections go under it, and the name keeps its place.
  */
 @Composable
 internal fun EditorTop(
-    color: Color, heading: String, title: String, onDone: (() -> Unit)? = null,
+    color: Color, heading: String, title: String,
     note: (@Composable () -> Unit)? = null, tabs: (@Composable () -> Unit)? = null,
 ) {
     val name = MaterialTheme.typography.titleLarge.forNames()
-    val done = @Composable { ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender, onClick = onDone) }
-    // Above there is no room to say it; the lower screen's row has it.
-    if (!hintsHere()) ChooseHint()
     val oneLine = @Composable {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(Glyph.Pencil, color, 30.dp)
@@ -643,9 +648,7 @@ internal fun EditorTop(
                 tabs()
                 Spacer(Modifier.width(6.dp))
                 ButtonHint("R1", "", Palette.Muted)
-                Spacer(Modifier.width(14.dp))
             }
-            done()
         }
     }
     val twoLines = @Composable {
@@ -653,8 +656,7 @@ internal fun EditorTop(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 GlyphChip(Glyph.Pencil, color, 26.dp)
                 FitText(title, name, Modifier.weight(1f).padding(horizontal = 10.dp), minScale = 0.65f)
-                if (note != null) { note(); Spacer(Modifier.width(10.dp)) }
-                done()
+                note?.invoke()
             }
             if (tabs != null) {
                 Spacer(Modifier.height(6.dp))
@@ -671,6 +673,30 @@ internal fun EditorTop(
     }
     val room = Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp)
     if (tabs == null) Box(room) { oneLine() } else FirstThatFits(room, oneLine, twoLines)
+}
+
+/**
+ * What an edit screen shows under its top, and what its buttons do: the lower screen's row says that, and where there is
+ * none this screen's own foot, B always among them. [deeper]: something is open in place of a section, which B leaves first; [onB] is what B does.
+ */
+@Composable
+internal fun ColumnScope.EditorBody(deeper: Boolean, onB: () -> Unit, content: @Composable BoxWithConstraintsScope.() -> Unit) {
+    val here = hintsHere()
+    val own = remember { HintSink(foot = true) }
+    val a = @Composable { ChooseHint() }
+    val b = @Composable { ButtonHint("B", Tx.s(if (deeper) R.string.common_back else R.string.grid_edit_done), Palette.Lavender, onClick = onB) }
+    if (!here) { a(); b() }
+    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(start = 18.dp, end = 10.dp, bottom = if (here) 6.dp else 12.dp)) {
+        val scope = this
+        CompositionLocalProvider(LocalHintSink provides if (here) own else LocalHintSink.current) { scope.content() }
+    }
+    if (here) FitHints(Modifier.align(Alignment.CenterHorizontally).padding(start = 18.dp, end = 18.dp, bottom = 10.dp)) {
+        // What the page says A does goes before the plain word for it.
+        val said = own.said.toList()
+        if (said.none { it.button == "A" }) a()
+        own.row().filter { it.button != "B" }.forEach { key(it) { it.hint(this) } }
+        b()
+    }
 }
 
 /** The sections as small pills, the one shown filled with its colour; a tap shows another. */
@@ -733,11 +759,10 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
                 Pip(pip, mood = mood, modifier = Modifier.align(Alignment.BottomEnd).offset(x = pip * 0.8f, y = pip * 0.02f).graphicsLayer { rotationZ = if (rtl) 6f else -6f })
             }
             Spacer(Modifier.height(10.dp))
-            Text(g.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.forNames().onArtInk(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text(
-                listOfNotNull(g.platform.name, g.meta.year?.toString()).joinParts(), style = MaterialTheme.typography.labelMedium,
-                color = lerp(color, Palette.Text, 0.45f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            // A long name is smaller, on two lines: whole, and no taller than one line and a half, so the small screen under it keeps its place.
+            val name = MaterialTheme.typography.titleMedium.forNames().onArtInk().let { it.copy(lineHeight = it.fontSize * 1.18f) }
+            ShrinkText(g.title, name, Modifier.padding(horizontal = 6.dp).heightIn(max = with(androidx.compose.ui.platform.LocalDensity.current) { name.fontSize.toDp() * 1.9f }), minScale = 0.6f, textAlign = TextAlign.Center)
+            FitText(listOfNotNull(g.platform.name, g.meta.year?.toString()).joinParts(), MaterialTheme.typography.labelMedium, color = lerp(color, Palette.Text, 0.45f))
             Spacer(Modifier.weight(1f).heightIn(min = 14.dp))
             // With one screen: that one, as the game shows on it.
             OtherScreen(g, art, color, Modifier.width(screenFull * scale))
@@ -767,7 +792,7 @@ private fun OtherScreen(g: Game, art: GameArtFiles, color: Color, modifier: Modi
             else ColorSweep(color, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.BottomStart) {
                 if (logo != null) LogoFitted(g, logo, Modifier.fillMaxWidth(0.6f).heightIn(max = side * 0.34f))
-                else Text(g.title, style = MaterialTheme.typography.labelLarge.forNames().onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                else ShrinkText(g.title, MaterialTheme.typography.labelLarge.forNames().onArt(), minScale = 0.5f, color = Color.White)
             }
         }
     }
@@ -821,9 +846,8 @@ private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSectio
     ) { key ->
         val base = GameEditor.routeOf(g, section)
         val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
-        val back: () -> Unit = { stepBack(gridPage) }
         when {
-            key.startsWith("choose:") && choosing != null -> Scrolling(choosing.label, sectionColor(section), null, onBack = back) {
+            key.startsWith("choose:") && choosing != null -> Scrolling(choosing.label, sectionColor(section), null) {
                 LiftRows("$base:choose", choosing.choices.orEmpty().mapIndexed { i, c ->
                     MenuAction("ch:$i", c.label, c.glyph ?: choosing.glyph, choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
                         c.pick()
@@ -832,7 +856,7 @@ private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSectio
                 }, onFocus)
             }
             key.startsWith("page:") && page != null -> EditPage(g, art, page, "$base:page:$page", sectionColor(section), tools)
-            key.startsWith("grid:") && gridPage != null -> Scrolling(gridPage.title, sectionColor(section), null, onBack = back) {
+            key.startsWith("grid:") && gridPage != null -> Scrolling(gridPage.title, sectionColor(section), null) {
                 LiftRows("$base:grid", gridPage.actions.map { a ->
                     if (a.choices != null || a.hold) a else a.withClick { a.onClick(); if (!IconGrid.choosingFolder) GameEditor.close() }
                 }, onFocus)
@@ -860,12 +884,11 @@ private class OpensInPlace(pad: Float) : PaddedBringIntoView(pad) {
 /** A titled, scrolling column: the section's (or page's) name in its colour, a line about it, [head] that stays, then [content]. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -> Unit)? = null, head: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
+private fun Scrolling(title: String, color: Color, blurb: String?, head: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     val state = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (onBack != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
         if (blurb != null) ShrinkText(blurb, MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), color = Palette.Muted)
         head?.invoke()
@@ -1133,7 +1156,7 @@ private fun SlotTile(k: MediaKind, art: GameArtFiles, modifier: Modifier, onClic
                     else -> GlyphIcon(slotGlyph(k), color, Modifier.size(12.dp))
                 }
                 Spacer(Modifier.width(5.dp))
-                FitText(slotLabel(k), MaterialTheme.typography.labelMedium, Modifier.weight(1f))
+                FitText(slotLabel(k), MaterialTheme.typography.labelMedium, Modifier.weight(1f), minScale = 0.6f)
                 if (!oneNarrow) when {
                     yours -> FitText(Tx.s(R.string.library_gedit_slot_yours), MaterialTheme.typography.labelSmall, Modifier.padding(start = 5.dp), color = Palette.Butter)
                     missing -> FitText(Tx.s(R.string.library_gedit_slot_missing), MaterialTheme.typography.labelSmall, Modifier.padding(start = 5.dp), color = Palette.Peach)
@@ -1176,27 +1199,27 @@ private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, co
     val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
     val close: () -> Unit = { Sounds.hushLanding(); GameEditor.page = null; Nav.focusTick++ }
     when {
-        ScreenArtUi.screenOf(page) != null -> ScreenPage(g, ScreenArtUi.screenOf(page)!!, route, color, onBack = close, addFromFile = tools.pickYours)
+        ScreenArtUi.screenOf(page) != null -> ScreenPage(g, ScreenArtUi.screenOf(page)!!, route, color, addFromFile = tools.pickYours)
         page.startsWith("slot:") -> {
             val k = MediaKind.entries.firstOrNull { it.name == page.removePrefix("slot:") } ?: return
             SlotPage(g, art, k, route, tools)
         }
-        page == "status" -> Scrolling(Tx.s(R.string.screens_status), color, null, onBack = close) {
+        page == "status" -> Scrolling(Tx.s(R.string.screens_status), color, null) {
             LiftRows(route, StatusUi.page(g, onBack = close, done = close).actions, onFocus)
         }
-        page == "logofit" -> Scrolling(Tx.s(R.string.library_gedit_logo_fit), color, Tx.s(R.string.library_gedit_logo_fit_sub).takeIf { !ScreenRoles.oneScreen }, onBack = close) {
+        page == "logofit" -> Scrolling(Tx.s(R.string.library_gedit_logo_fit), color, Tx.s(R.string.library_gedit_logo_fit_sub).takeIf { !ScreenRoles.oneScreen }) {
             LiftRows(route, logoRows(g), onFocus)
         }
-        page == "manual" -> Scrolling(Tx.s(R.string.library_manual_row), color, null, onBack = close) {
+        page == "manual" -> Scrolling(Tx.s(R.string.library_manual_row), color, null) {
             LiftRows(route, manualRows(g, tools), onFocus)
         }
         // The pickers of the old Edit details, as they were (GameExtrasEditor.kt): their own lists and focus.
         page == "ra" -> Column(Modifier.fillMaxSize()) {
-            PageTitle(Tx.s(R.string.library_edit_heading_ra), color, close)
+            PageTitle(Tx.s(R.string.library_edit_heading_ra), color)
             AchievementsPage(g, route, Modifier.weight(1f), done = close)
         }
         page == "app" -> Column(Modifier.fillMaxSize()) {
-            PageTitle(Tx.s(R.string.library_extras_app), color, close)
+            PageTitle(Tx.s(R.string.library_extras_app), color)
             CompanionAppPage(g, route, Modifier.weight(1f), done = close)
             if (g.meta.companionApp != null) Row(Modifier.padding(start = 14.dp, top = 6.dp)) {
                 PillButton(Tx.s(R.string.library_gedit_app_remove), Palette.Peach, Modifier) {
@@ -1210,10 +1233,9 @@ private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, co
 }
 
 @Composable
-private fun PageTitle(title: String, color: Color, onBack: () -> Unit) {
+private fun PageTitle(title: String, color: Color) {
     Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
     }
 }
 
@@ -1225,7 +1247,6 @@ private fun PageTitle(title: String, color: Color, onBack: () -> Unit) {
 private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, tools: EditTools) {
     val file = art.files[k]
     val color = if (file == null && k in GameEditPlan.CORE) Palette.Peach else Palette.Sky
-    val close: () -> Unit = { Sounds.hushLanding(); GameEditor.page = null; Nav.focusTick++ }
     val rows = buildList {
         // Nothing there yet: Find art first, as on the section.
         if (file == null && GameEditPlan.hasResults(k)) add(MenuAction("find", Tx.s(R.string.library_gedit_find), Glyph.FetchArt, Palette.Mint, sub = Tx.s(R.string.library_gedit_find_sub)) {
@@ -1259,12 +1280,15 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
             }
         })
     }
-    Scrolling(slotLabel(k), color, null, onBack = close) {
+    Scrolling(slotLabel(k), color, null) {
         Column {
-            Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            BoxWithConstraints(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
                 val wide = k != MediaKind.Box
+                // On a narrow page a wide picture leaves its words half the row.
+                val tall = if (wide) minOf(112.dp, maxWidth * 0.5f * 9f / 16f) else 112.dp
+                Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.height(112.dp).aspectRatio(if (wide) 16f / 9f else 1f).clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep)
+                    Modifier.height(tall).aspectRatio(if (wide) 16f / 9f else 1f).clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep)
                         .border(1.dp, Palette.Text.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center,
                 ) { SlotPicture(k, file, Modifier.fillMaxSize(), saysNone = true) }
@@ -1277,7 +1301,7 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                             k in art.fromMeta -> R.string.library_gedit_from_scrape
                             else -> R.string.library_gedit_from_folder
                         }),
-                        style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium, maxLines = 6, overflow = TextOverflow.Ellipsis,
                     )
                     // The source it came from, when Tandem saved it and knows.
                     val source = file?.let { io.github.zahakj.tandem.data.Media.sourceOf(it.path) }?.takeIf { it != io.github.zahakj.tandem.data.Media.FROM_DEVICE }
@@ -1315,7 +1339,7 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                         ShrinkText(keeps, MaterialTheme.typography.labelMedium, Modifier.weight(1f, fill = false), color = Palette.Butter)
                     }
                 }
-            }
+            } }
             LiftRows(route, rows, { GameEditor.focusedRow = it.id })
         }
     }

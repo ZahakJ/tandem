@@ -22,7 +22,7 @@ Yes. Your games don't need to be in `ROMs`: pick any folder, on the device or an
 
 ### Can I use it as my home screen?
 
-Yes. **Settings › Tandem › Home screen app** asks Android to make Tandem your Home app. Then the <kbd>Home</kbd> button brings you back to Tandem (to the Resume card if a game is still running), and your Android apps are in the apps drawer and the dock. See [Controls](controls.md#the-home-button).
+Yes. **Settings › Tandem › Home screen app** asks Android to make Tandem your Home app. Then the <kbd>Home</kbd> button brings you back to Tandem (to the Resume card if a game is still running), and your Android apps are in **All apps** and the dock. See [Controls](controls.md#the-home-button).
 
 ### Can I keep using ES-DE or Cocoon?
 
@@ -30,7 +30,7 @@ Yes. Tandem doesn't change their files, and it reads the same folders and artwor
 
 ### Does Tandem support Android apps and PC games?
 
-Yes. Your installed Android games show up as their own system, every other app is in the apps drawer, and you can pin apps to the dock. PS Vita (Vita3K) and Windows games (GameNative, DroidDeck, Winlator) are in [`platforms.json`](platforms.md) like any other system; PC games are small shortcut files, see [Windows and Steam games](library.md#windows-and-steam-games), except games installed in DroidDeck or GameNative, which show up on their own ([Games installed in DroidDeck and GameNative](library.md#games-installed-in-droiddeck-and-gamenative)). To play games streamed from your own PC, see [Streaming from a home PC](streaming.md).
+Yes. Your installed Android games show up as their own system, every other app is in **All apps**, and you can pin apps to the dock. PS Vita (Vita3K) and Windows games (GameNative, DroidDeck, Winlator) are in [`platforms.json`](platforms.md) like any other system; PC games are small shortcut files, see [Windows and Steam games](library.md#windows-and-steam-games), except games installed in DroidDeck or GameNative, which show up on their own ([Games installed in DroidDeck and GameNative](library.md#games-installed-in-droiddeck-and-gamenative)). To play games streamed from your own PC, see [Streaming from a home PC](streaming.md).
 
 ### I skipped the art sources at first launch. How do I set them up later and get art?
 

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="zero">نحو %1$d ساعة</item>
+        <item quantity="one">نحو ساعة</item>
+        <item quantity="two">نحو ساعتين</item>
+        <item quantity="few">نحو %1$d ساعات</item>
+        <item quantity="many">نحو %1$d ساعة</item>
+        <item quantity="other">نحو %1$d ساعة</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="zero">نحو %1$d دقيقة</item>
+        <item quantity="one">نحو دقيقة</item>
+        <item quantity="two">نحو دقيقتين</item>
+        <item quantity="few">نحو %1$d دقائق</item>
+        <item quantity="many">نحو %1$d دقيقة</item>
+        <item quantity="other">نحو %1$d دقيقة</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="zero">بقي نحو %1$d ساعة</item>
+        <item quantity="one">بقيت نحو ساعة</item>
+        <item quantity="two">بقي نحو ساعتين</item>
+        <item quantity="few">بقي نحو %1$d ساعات</item>
+        <item quantity="many">بقي نحو %1$d ساعة</item>
+        <item quantity="other">بقي نحو %1$d ساعة</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="zero">بقي نحو %1$d دقيقة</item>
+        <item quantity="one">بقيت نحو دقيقة</item>
+        <item quantity="two">بقي نحو دقيقتين</item>
+        <item quantity="few">بقي نحو %1$d دقائق</item>
+        <item quantity="many">بقي نحو %1$d دقيقة</item>
+        <item quantity="other">بقي نحو %1$d دقيقة</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="zero">بقي نحو %1$d ساعة بسرعتك</item>
+        <item quantity="one">بقي نحو ساعة بسرعتك</item>
+        <item quantity="two">بقي نحو ساعتين بسرعتك</item>
+        <item quantity="few">بقي نحو %1$d ساعات بسرعتك</item>
+        <item quantity="many">بقي نحو %1$d ساعة بسرعتك</item>
+        <item quantity="other">بقي نحو %1$d ساعة بسرعتك</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="zero">بقي نحو %1$d دقيقة بسرعتك</item>
+        <item quantity="one">بقي نحو دقيقة بسرعتك</item>
+        <item quantity="two">بقي نحو دقيقتين بسرعتك</item>
+        <item quantity="few">بقي نحو %1$d دقائق بسرعتك</item>
+        <item quantity="many">بقي نحو %1$d دقيقة بسرعتك</item>
+        <item quantity="other">بقي نحو %1$d دقيقة بسرعتك</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="zero">عادةً نحو %1$d ساعة</item>
+        <item quantity="one">عادةً نحو ساعة</item>
+        <item quantity="two">عادةً نحو ساعتين</item>
+        <item quantity="few">عادةً نحو %1$d ساعات</item>
+        <item quantity="many">عادةً نحو %1$d ساعة</item>
+        <item quantity="other">عادةً نحو %1$d ساعة</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="zero">عادةً نحو %1$d دقيقة</item>
+        <item quantity="one">عادةً نحو دقيقة</item>
+        <item quantity="two">عادةً نحو دقيقتين</item>
+        <item quantity="few">عادةً نحو %1$d دقائق</item>
+        <item quantity="many">عادةً نحو %1$d دقيقة</item>
+        <item quantity="other">عادةً نحو %1$d دقيقة</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="zero">ينهيها الأغلب في نحو %1$d ساعة</item>
+        <item quantity="one">ينهيها الأغلب في نحو ساعة</item>
+        <item quantity="two">ينهيها الأغلب في نحو ساعتين</item>
+        <item quantity="few">ينهيها الأغلب في نحو %1$d ساعات</item>
+        <item quantity="many">ينهيها الأغلب في نحو %1$d ساعة</item>
+        <item quantity="other">ينهيها الأغلب في نحو %1$d ساعة</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="zero">ينهيها الأغلب في نحو %1$d دقيقة</item>
+        <item quantity="one">ينهيها الأغلب في نحو دقيقة</item>
+        <item quantity="two">ينهيها الأغلب في نحو دقيقتين</item>
+        <item quantity="few">ينهيها الأغلب في نحو %1$d دقائق</item>
+        <item quantity="many">ينهيها الأغلب في نحو %1$d دقيقة</item>
+        <item quantity="other">ينهيها الأغلب في نحو %1$d دقيقة</item>
+    </plurals>
+    <string name="howfar_about">نحو %1$d%%</string>
+    <string name="howfar_story">%1$d%% من القصة</string>
+    <string name="howfar_played">%1$s من اللعب</string>
+    <string name="howfar_story_done">اكتملت القصة</string>
+    <string name="howfar_finished">أنهيتها</string>
+    <string name="howfar_finished_on">أنهيتها في %1$s</string>
+    <string name="howfar_your_mark">علامتك: %1$s</string>
+    <string name="howfar_row">التقدّم</string>
+    <string name="howfar_mark_first">الفصل 1</string>
+    <string name="howfar_mark_write">اكتبها بنفسك</string>
+    <string name="howfar_mark_place">ضعها على الطريق</string>
+    <string name="howfar_mark_none">بلا علامة</string>
+    <string name="howfar_mark_about">أين وصلت في %1$s؟</string>
+    <string name="howfar_main">القصة</string>
+    <string name="howfar_extra">مع الإضافات</string>
+    <string name="howfar_everything">كل شيء</string>
+    <string name="howfar_seen">آخر ظهور، %1$s</string>
+    <string name="howfar_seen_some_time">آخر ظهور</string>
+</resources>

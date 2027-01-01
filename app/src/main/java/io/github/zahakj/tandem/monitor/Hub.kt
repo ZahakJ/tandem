@@ -139,11 +139,14 @@ class Hub(ctx: Context, private val host: HubHost) {
         HubSection.Controls -> buildList {
             add(quick().map { HubItem.Quick(it) })
             // The levels are drawn two to a line (top and bottom screen); the highlight goes through them in reading order.
-            add(listOf(HubItem.Brightness)); if (device.bottomBrightness != null) add(listOf(HubItem.BottomBrightness))
+            add(listOf(HubItem.Brightness)); if (Brightness.Of.Bottom in brights()) add(listOf(HubItem.BottomBrightness))
             add(listOf(HubItem.Volume)); if (device.bottomVolume != null) add(listOf(HubItem.BottomVolume))
             settings().forEach { add(listOf(HubItem.Setting(it))) }
         }
     }
+
+    /** The brightness levels shown: each screen's, or one for both. */
+    fun brights(d: DeviceState = device): List<Brightness.Of> = Brightness.of(d.brightTogether, d.bottomBrightness)
 
     private fun grid() = Grid(rows().map { it.size })
 
@@ -163,9 +166,17 @@ class Hub(ctx: Context, private val host: HubHost) {
     }
 
     fun refresh() = worker.execute {
+        val levels = Brightness.mark()
         val d = runCatching { DeviceLink.read(app) }.onFailure { Log.w(MonitorPrefs.TAG, "Panel couldn't read the switches", it) }.getOrNull() ?: return@execute
-        main.post { device = d; spot = grid().clamp(spot) }
+        main.post {
+            // A level pressed meanwhile stays as pressed: what was read is from before it.
+            device = if (Brightness.fresh(levels)) d else d.copy(brightness = device.brightness, bottomBrightness = d.bottomBrightness?.let { device.bottomBrightness ?: it })
+            spot = grid().clamp(spot)
+        }
     }
+
+    /** The lower screen refused: what it really has, or no slider, is read again. */
+    private val levelSet: (Boolean) -> Unit = { took -> if (!took) refresh() }
 
     /** A volume moved somewhere else (the volume keys, AYN's panel): the two sliders follow, nothing else is read. */
     fun levels() = worker.execute {
@@ -220,7 +231,13 @@ class Hub(ctx: Context, private val host: HubHost) {
     /** A tap on one choice of a segmented row (or a slider's end): highlight the row and set it. */
     fun tapChoice(i: HubItem, value: Int) {
         locate(i)?.let { spot = it }
-        set(i, value)
+        set(i, if (i is HubItem.Brightness || i is HubItem.BottomBrightness) Brightness.hold(value) else value)
+    }
+
+    /** A tap on a level's − or +. */
+    fun tapStep(i: HubItem, by: Int) {
+        locate(i)?.let { spot = it }
+        step(i, by)
     }
 
     /** Puts the highlight on [i] (opening Controls on the level that was asked for). */
@@ -280,8 +297,8 @@ class Hub(ctx: Context, private val host: HubHost) {
 
     fun step(i: HubItem, by: Int) {
         when (i) {
-            HubItem.Brightness -> set(i, (device.brightness + by).coerceIn(0, SystemControls.BRIGHT_STEPS))
-            HubItem.BottomBrightness -> set(i, ((device.bottomBrightness ?: 0) + by).coerceIn(0, SystemControls.BRIGHT_STEPS))
+            HubItem.Brightness -> set(i, Brightness.step(device.brightness, by, device.brightStep))
+            HubItem.BottomBrightness -> set(i, Brightness.step(device.bottomBrightness ?: 0, by, device.brightStep))
             HubItem.BottomVolume -> set(i, ((device.bottomVolume ?: 0) + by).coerceIn(0, DevicePlan.BOTTOM_VOLUME_MAX))
             HubItem.Volume -> set(i, (device.volume + by).coerceIn(0, device.maxVolume))
             is HubItem.Setting -> if (isToggle(i.setting)) set(i, if (by > 0) 1 else 0) else DevicePlan.step(choices(i).map { it.first }, value(i), by)?.let { set(i, it) }
@@ -313,13 +330,18 @@ class Hub(ctx: Context, private val host: HubHost) {
     /** Sets [i] to [v]: at once on the panel, then on the device. */
     fun set(i: HubItem, v: Int) {
         val d = device
-        if (value(i, d) == v && i !is HubItem.Screens) return
+        // Together, the lower screen may still stand elsewhere: then the top one's own level is a change too.
+        val both = i is HubItem.Brightness && Brightness.Of.Both in brights(d)
+        if (value(i, d) == v && i !is HubItem.Screens && !(both && d.bottomBrightness != v)) return
         val needsShell = i !is HubItem.Brightness && i !is HubItem.Volume
         if (needsShell && !d.canWrite) { note = Tx.s(R.string.play_perf_needs_shizuku_toast); return }
         val on = v == 1
         when (i) {
-            HubItem.Brightness -> { device = d.copy(brightness = v); worker.execute { SystemControls.setBrightnessLevel(app, v) }; return }
-            HubItem.BottomBrightness -> { device = d.copy(bottomBrightness = v); worker.execute { DeviceLink.setBottomBrightness(app, v) }; return }
+            HubItem.Brightness -> {
+                device = d.copy(brightness = v, bottomBrightness = if (both) v else d.bottomBrightness)
+                Brightness.put(app, if (both) Brightness.Of.Both else Brightness.Of.Top, v, levelSet); return
+            }
+            HubItem.BottomBrightness -> { device = d.copy(bottomBrightness = v); Brightness.put(app, Brightness.Of.Bottom, v, levelSet); return }
             HubItem.BottomVolume -> { device = d.copy(bottomVolume = v); worker.execute { DeviceLink.put(listOf(AynKeys.BOTTOM_VOLUME to v.toString())) }; return }
             HubItem.Volume -> { device = d.copy(volume = v); SystemControls.setVolume(app, v); return }
             HubItem.Perf -> { device = d.copy(perf = v, fan = DevicePlan.fanFor(v, d.fan) ?: d.fan); change { DeviceLink.setPerf(v, d.fan) } }

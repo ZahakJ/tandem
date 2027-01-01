@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="length_name">时长</string>
+    <string name="length_left">剩余时间</string>
+    <string name="length_evening">一个晚上</string>
+    <string name="length_weekend">一个周末</string>
+    <string name="length_weeks">几个星期</string>
+    <string name="length_long">很长</string>
+    <string name="length_unknown">未知</string>
+    <string name="length_unknown_detail">暂无时长</string>
+    <string name="length_sort">时长</string>
+    <string name="length_sort_progress">进度</string>
+    <string name="length_none">还没有游戏有时长</string>
+    <string name="length_from">时长来自 %1$s。</string>
+    <string name="length_get">获取时长</string>
+    <string name="length_getting">正在获取时长：%1$d / %2$d</string>
+    <string name="length_getting_run">正在获取时长…</string>
+    <string name="length_wait">游戏较多时可能需要一些时间。</string>
+    <string name="length_by">时长来自 %1$s</string>
+    <string name="length_help">通关一款游戏通常要多久。</string>
+    <string name="length_left_help">已开始的游戏还剩多久。</string>
+    <plurals name="length_up_to">
+        <item quantity="other">%1$d 小时以内</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="other">超过 %1$d 小时</item>
+    </plurals>
+</resources>

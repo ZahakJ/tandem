@@ -32,6 +32,11 @@
     <string name="studio_font_terminal">طرفية</string>
     <string name="studio_font_narrow">رشيق</string>
     <string name="studio_font_hand">بخط اليد</string>
+    <string name="studio_font_bubble">فقاعة</string>
+    <string name="studio_font_story">حكاية</string>
+    <string name="studio_font_racer">سباق</string>
+    <string name="studio_font_pixel">بكسل</string>
+    <string name="studio_font_easy">قراءة سهلة</string>
     <string name="studio_layout_help">طريقة ترتيب الرئيسية.</string>
     <string name="studio_help_accent">لون المفاتيح والتحديد.</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->

@@ -97,14 +97,14 @@ object StudioPlan {
             "screens", R.string.studio_part_screens, Glyph.Image,
             p("Wallpaper", "Top screen", "Bottom screen", "Picture dimming") + on("spotlight", "Spotlight", "Spotlight backdrop") + on("stage", "Stage", "Stage backdrop") +
                 on("grid", "Icon grid", "Color on the grid's screen", "Color on the other screen", "Beside one row") +
-                otherScreen + inGame + p("Fine-tune", "Folder logo size"),
+                otherScreen + inGame + p("Fine-tune", "Folder logo size", "Your screenshots"),
             mirrors = otherScreen.toSet(),
         ),
         // What has no place of its own on the home: the lettering, how things move, what they sound like.
         Spot(
             "feel", R.string.studio_part_feel, Glyph.Motion,
             p("Make it yours", "Font") + on("nogrid", "Layout", "Game titles") + on("grid", "Motion & home", "Icon names") + p("Motion & home", "Floating titles") +
-                p("Motion", "Animation style", "Reduce motion") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
+                p("Motion", "Animation style", "Reduce motion") + p("Fine-tune", "Wrap new games") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
                 on("spotlight", "Spotlight", "Spotlight motion") + sounds,
             mirrors = sounds.toSet(),
         ),
@@ -272,12 +272,13 @@ object StudioPlan {
             "Top screen" -> if (l == "carousel" || l == "console" || l == "spotlight" || l == "stage") Place.Pages else Place.Home
             "Highlight style" -> if (l in ownHighlight) Place.Pages else Place.Home
             // The grid's big cards hardly grow: a game's card on a system's page shows every step.
+            "Wrap new games" -> Place.Pages
             "Focus zoom" -> if (l in ownHighlight || l == "grid" || l == "list") Place.Pages else Place.Home
             "Highlight thickness" -> if (l == "prism" || l == "list") Place.Pages else Place.Home
-            "Card corners" -> when (l) { "grid", "list" -> Place.Nowhere; "orbit", "spotlight", "stage" -> Place.Pages; else -> Place.Home }
+            "Card corners" -> when (l) { "grid", "list" -> Place.Nowhere; "orbit", "spotlight", "stage", "prism" -> Place.Pages; else -> Place.Home }
             "Surface" -> if (l == "grid" || l == "spotlight" || l == "prism") Place.Pages else Place.Home
             // The screens.
-            "Bottom screen", "Folder logo size", "Floating titles" -> Place.Other
+            "Bottom screen", "Folder logo size", "Your screenshots", "Floating titles" -> Place.Other
             "Style" -> if (l == "grid" || l == "spotlight") Place.Nowhere else Place.Other
             "Picture dimming" -> home(s.picture)
             // What is everywhere: how things move and sound, and the Share tab.
@@ -347,7 +348,7 @@ object StudioPlan {
         }
 
     /** The Fine-tune tab: the small dials, by label; each is a row of a part above, and a handle on it. */
-    val tune: List<String> = listOf("Highlight thickness", "Focus zoom", "Card corners", "Dock icon shape", "Dock icons", "Folder logo size")
+    val tune: List<String> = listOf("Highlight thickness", "Focus zoom", "Card corners", "Dock icon shape", "Dock icons", "Folder logo size", "Wrap new games", "Your screenshots")
 
     /** The part a dial of [tune] is a handle on. */
     fun spotOf(label: String): Spot? = spots.firstOrNull { s -> s.picks.any { it.label == label && it !in s.mirrors } }

@@ -52,13 +52,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import io.github.zahakj.tandem.data.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableFloatStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableLongStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -91,6 +91,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
+import coil.imageLoader
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
@@ -447,6 +448,8 @@ object GalleryUi {
 
     /** Set by whoever opens the Gallery on one picture (the system bar's panel): it opens on that picture, not on the shelf. */
     var landOn: String? = null
+    /** The album the Gallery opens on (a game's own captures, CapturePile.kt); null for where it opens by itself. */
+    var landAlbum: String? = null
     /** The pictures are known and where to open is decided; until then neither screen shows the one or the other. */
     var landed by mutableStateOf(false)
         private set
@@ -464,12 +467,38 @@ object GalleryUi {
         landed = true
         val on = landOn
         landOn = null
+        val wanted = landAlbum
+        landAlbum = null
         if (on != null) { atPath = on; return }
-        if (picking || all.isEmpty() || albums.first.size < 3) return
+        if (wanted != null && albums.first.any { it.id == wanted }) {
+            album = wanted
+            atPath = view.shots.firstOrNull()?.file?.path
+            return
+        }
+        if (!shelfWaits()) return
         shelfHome = true
         albumAt = GalleryTimeline.ALL
         albumsOpen = true
     }
+
+    /**
+     * Reads the covers the shelf opens with, all at once, so it opens with them whole: a clip's takes far longer to read
+     * than a picture's and stood there grey. Never waits longer than [COVERS_MS] for one that won't come.
+     */
+    suspend fun readCovers(ctx: android.content.Context) {
+        if (!shelfWaits()) return
+        val covers = albums.first.take(SHELF_FIRST).flatMap { a -> a.pile.take(3) }.map { it.file }.distinct()
+        kotlinx.coroutines.withTimeoutOrNull(COVERS_MS) {
+            kotlinx.coroutines.coroutineScope { for (f in covers) launch { ctx.imageLoader.execute(sizedRequest(ctx, f, THUMB_PX)) } }
+        }
+    }
+
+    /** The piles on the first screenful of the shelf, and a few under it. */
+    private const val SHELF_FIRST = 9
+    private const val COVERS_MS = 600L
+
+    /** It would open on the shelf: nothing was asked for, and there are piles enough. */
+    private fun shelfWaits() = landOn == null && landAlbum == null && !picking && !shots.isNullOrEmpty() && albums.first.size >= 3
 
     fun openAlbums(back: Boolean = false) {
         albumAt = album
@@ -643,19 +672,21 @@ private fun auraRing(own: Color): androidx.compose.runtime.State<Color> {
 @Composable
 fun GalleryScreen() {
     val app = BuiltInApps.byId(GalleryUi.ID)!!
+    val ctx = LocalContext.current.applicationContext
     val shots by androidx.compose.runtime.produceState(GalleryUi.shots, Gallery.version, Libraries.all, io.github.zahakj.tandem.Privacy.view) {
         GalleryFavs.load()
         val found = withContext(Dispatchers.IO) { Gallery.scan() }
         // Known before the first frame that shows them, so the Gallery lands where it means to (the shelf) at once.
         GalleryUi.shots = found
+        if (!GalleryUi.landed) GalleryUi.readCovers(ctx)
         GalleryUi.land()
         value = found
     }
-    androidx.compose.runtime.SideEffect { if (GalleryUi.shots !== shots) GalleryUi.shots = shots }
+    // Not while the covers are read: what was found is set already, this is still the nothing before it.
+    androidx.compose.runtime.SideEffect { if (GalleryUi.landed && GalleryUi.shots !== shots) GalleryUi.shots = shots }
     // The picture last looked at (or the one asked for) is where an album opens; the pictures known from last time land at once.
     remember { GalleryUi.atPath = FocusMemory.get(GalleryUi.route); GalleryUi.land(); 0 }
-    val releaseCtx = LocalContext.current.applicationContext
-    DisposableEffect(Unit) { onDispose { GalleryUi.release(releaseCtx); GalleryUi.reset(); ImagePick.cancel() } }
+    DisposableEffect(Unit) { onDispose { GalleryUi.release(ctx); GalleryUi.reset(); ImagePick.cancel() } }
     val list = shots
     val view = GalleryUi.view
     val at = GalleryUi.at()
@@ -666,6 +697,7 @@ fun GalleryScreen() {
 
     /** A: what it does on the highlighted picture. */
     fun primary() {
+        if (!GalleryUi.landed) return
         if (GalleryUi.albumsOpen) { GalleryUi.albums.first.getOrNull(GalleryUi.albumIndex())?.let { GalleryUi.openAlbum(it.id) }; return }
         if (GalleryUi.slideshow) { GalleryUi.stopSlideshow(); return }
         GalleryUi.primary()
@@ -686,6 +718,8 @@ fun GalleryScreen() {
         }
     }
     InterceptButtons(active) { b ->
+        // Nothing opens over a page that isn't there yet; B leaves it.
+        if (!GalleryUi.landed) return@InterceptButtons true
         if (GalleryUi.slideshow) { GalleryUi.stopSlideshow(); return@InterceptButtons true }
         if (GalleryUi.albumsOpen) return@InterceptButtons when (b) {
             Button.X -> { GalleryUi.closeAlbums(); true }
@@ -763,7 +797,7 @@ fun GalleryScreen() {
                     Key.DirectionDown -> 0 to 1
                     else -> return@onPreviewKeyEvent false
                 }
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent true
+                if (e.type != KeyEventType.KeyDown || !GalleryUi.landed) return@onPreviewKeyEvent true
                 if (GalleryUi.slideshow) { GalleryUi.stopSlideshow(); return@onPreviewKeyEvent true }
                 // Right to left, the grid runs from the right: Right steps back along it.
                 val dx = if (rtl) -dir.first else dir.first
@@ -781,7 +815,7 @@ fun GalleryScreen() {
             }
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null,
-                onLongClick = { if (!GalleryUi.picking && !GalleryUi.albumsOpen) GalleryUi.current()?.let { if (GalleryUi.selecting) GalleryUi.togglePick(it.file.path) else GalleryUi.startSelecting(it.file.path) } },
+                onLongClick = { if (GalleryUi.landed && !GalleryUi.picking && !GalleryUi.albumsOpen) GalleryUi.current()?.let { if (GalleryUi.selecting) GalleryUi.togglePick(it.file.path) else GalleryUi.startSelecting(it.file.path) } },
                 onClick = { primary() },
             )
             .focusable(),
@@ -1124,7 +1158,13 @@ fun GalleryBottomView() {
     val list = GalleryUi.shots
     // A calm, nearly opaque ground lit by the highlighted picture: thumbnails never sit on a busy wallpaper.
     Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.92f))) { AuraGround(0.42f, Modifier.fillMaxSize()) }
-    Column(Modifier.fillMaxSize()) {
+    // Its own row says the buttons, here from the start: the page's plain one never comes in its place.
+    KeyHints.Details()
+    // The header, what is under it and the row come together, once it is known where it opens.
+    val known = remember { GalleryUi.shots != null }
+    val opens = known || GalleryUi.landed
+    val here = animateFloatAsState(if (opens) 1f else 0f, Motion.fade(140), label = "gallery-here")
+    Column(Modifier.fillMaxSize().graphicsLayer { alpha = here.value }) {
         BrowserHeader(app.color)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             // Made anew once it has landed: it opens where it means to, with no change from one to the other.
@@ -1140,7 +1180,7 @@ fun GalleryBottomView() {
                     }
                 }
             } }
-            HintPill(Modifier.align(Alignment.BottomEnd).padding(10.dp)) { GalleryHints() }
+            if (opens) HintPill(Modifier.align(Alignment.BottomEnd).padding(10.dp)) { FitHints { GalleryHints() } }
         }
     }
 }
@@ -1224,7 +1264,7 @@ internal fun androidx.compose.foundation.layout.RowScope.GalleryHints() {
             ButtonHint("X", Tx.s(R.string.apps_gallery_albums), Palette.Sky)
             if (s != null) ButtonHint("Y", Tx.s(R.string.apps_gallery_options), Palette.Butter, glyph = Glyph.Menu)
             PairHint("L1", "R1", Tx.s(R.string.apps_gallery_groups), Palette.Lavender, onB = { GalleryUi.jumpGroup(1) }, tapA = false)
-            if (ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
     }
 }

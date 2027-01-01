@@ -116,6 +116,23 @@ internal object PictureStage {
         io.github.zahakj.tandem.monitor.RootShell.there = { false }
     }
 
+    /** Writes what 0.17 kept, in its own words, as text: nothing of today's code has a say in it. */
+    fun old(ctx: Context) {
+        fun file(name: String) = File(ctx.filesDir, name)
+        fun read(name: String) = file(name).takeIf { it.isFile }?.let { org.json.JSONObject(it.readText()) } ?: org.json.JSONObject()
+        Store.flush(); HomeStore.flush(); io.github.zahakj.tandem.data.IconGridStore.flush()
+        val settings = read("settings.json")
+        val look = settings.optJSONObject("look") ?: org.json.JSONObject()
+        look.remove("barIcons")
+        settings.put("look", look.put("homeLayout", "grid").put("barHidden", org.json.JSONArray(listOf("journal", "gallery"))))
+        val grid = read("icon-grid.json")
+        val order = grid.optJSONArray("order")?.let { a -> (0 until a.length()).map(a::getString) }.orEmpty().filter { "tandem:" !in it }
+        grid.put("own", 1).put("version", grid.optInt("version", 1)).put("added", org.json.JSONArray(listOf("tandem:stats"))).put("order", org.json.JSONArray(listOf("tandem:stats") + order))
+        file("settings.json").writeText(settings.toString())
+        file("icon-grid.json").writeText(grid.toString())
+        file("tools.json").writeText("""{"format":"tandem-tools","version":1,"trophies":{"layout":"tandem/latest","shelvesBy":"earned","secrets":true},"stats":{"layout":"tandem/hills","opensOn":"year","before":false},"journal":{"layout":"tandem/played","dayShows":"all"}}""")
+    }
+
     /**
      * Draws the games and writes the settings the pictures share, before Tandem is opened. Blocking. With [more], that
      * many further games with a box of their own each: a library of a real size, for measuring (`--ei more 1000`).
@@ -171,6 +188,107 @@ internal object PictureStage {
         for (d in 6 downTo 0) HomeStore.addSession(played[d % played.size].key, now - d * day - 3 * 3_600_000L, 1500L + 900L * ((d * 5) % 7))
     }
 
+    /**
+     * [prepare] with a library as large as the largest beside it: [games] in 62 systems, each with five pictures and a clip's
+     * name in the art folders and all a scrape brings in its details. For measuring memory; Tandem is started anew after it.
+     */
+    fun large(ctx: Context, games: Int) {
+        prepare(ctx)
+        val art = File(ctx.filesDir, "pictures")
+        val words = listOf("Moon", "Harbour", "Lantern", "Kite", "Glass", "Echo", "Paper", "Signal", "Velvet", "Marble", "Drift", "Orchard", "Comet", "Willow")
+        val kinds = listOf("covers" to "box.png", "fanart" to "key.png", "marquees" to "logo.png", "screenshots" to "key.png", "titlescreens" to "key.png", "videos" to null)
+        val some = io.github.zahakj.tandem.Platforms.all(ctx).filter { it.source == null && it.extensions.isNotEmpty() && it.folders.any { f -> !f.startsWith("/") } }.take(62)
+        val sum = some.indices.sumOf { 1.0 / (it + 2) }
+        val meta = HashMap<String, (GameMeta) -> GameMeta>()
+        some.forEachIndexed { i, p ->
+            val dir = File(folder(ctx), p.folders.first { !it.startsWith("/") }).apply { mkdirs() }
+            val media = kinds.map { (k, _) -> File(io.github.zahakj.tandem.Library.romsDir, "downloaded_media/${p.artIds.first()}/$k").apply { mkdirs() } }
+            repeat(maxOf(5, (games / (i + 2) / sum).toInt())) { n ->
+                val name = "${words[n % 14]} ${words[n / 14 % 14]} $n - The ${words[n * 5 % 14]} of ${words[n * 3 % 14]} (USA)"
+                val slug = made[n % made.size].title.replace(' ', '-')
+                val file = "$name.${p.extensions.first()}"
+                File(dir, file).createNewFile()
+                val at = kinds.mapIndexed { j, (_, like) ->
+                    File(media[j], name + if (like == null) ".mp4" else ".png").also { f -> if (!f.exists()) { if (like == null) f.createNewFile() else android.system.Os.link(File(art, "$slug-$like").path, f.path) } }.path
+                }
+                meta["${p.id}/$file"] = { m: GameMeta ->
+                    m.copy(
+                        title = "$name ", description = ("The harbour has been dark since the lantern went out, and only the kite maker's youngest remembers the way. ".repeat(6) + n).takeLast(600),
+                        genres = listOf("Action ${n % 9}"), developer = "Maker ${n % 400}", publisher = "House ${n % 200}", year = 1980 + n % 40, players = "1-${n % 4}", rating = n % 10 / 10f,
+                        box = at[0], hero = at[1], logo = at[2], screenshot = at[3], titleScreen = at[4], video = at[5], firstSeen = 1_700_000_000_000 + n,
+                    )
+                }
+            }
+        }
+        Store.updateAll(meta)
+    }
+
+    /**
+     * From now on ES-DE is looked for under [top] alone. Every reading of the systems names the handheld's storages anew
+     * and then goes through Tandem's own list of systems, always before the library is scanned: that list is given one
+     * that puts the made-up place back whenever it is read. False when it doesn't hold.
+     */
+    private fun ownEsDe(ctx: Context, top: File): Boolean {
+        val all = io.github.zahakj.tandem.Platforms
+        val esDe = io.github.zahakj.tandem.data.EsDe
+        val storages = { listOf(top) }
+        all.all(ctx)
+        val field = all::class.java.getDeclaredField("builtIn").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") val (stamp, list) = field.get(all) as Pair<Long, List<io.github.zahakj.tandem.Platform>>
+        field.set(all, stamp to object : AbstractList<io.github.zahakj.tandem.Platform>() {
+            override val size: Int get() = list.size
+            override fun get(index: Int): io.github.zahakj.tandem.Platform { esDe.storages = storages; return list[index] }
+        })
+        all.all(ctx)
+        return esDe.homes() == listOf(File(top, "ES-DE"))
+    }
+
+    /**
+     * An ES-DE folder of this app's own, with the made-up games' pictures, a clip ([clip], a file this app can read) and
+     * their details, which Tandem then has from nowhere else. After every start again: the place is only told, not kept.
+     */
+    fun esde(ctx: Context, clip: String?): String {
+        val top = File(ctx.filesDir, "taken").apply { mkdirs() }
+        if (!ownEsDe(ctx, top)) return "the made-up folder does not hold"
+        val home = File(top, "ES-DE")
+        if (!home.isDirectory) {
+            fun xml(t: String) = t.replace("&", "&amp;").replace("<", "&lt;")
+            val meta = HashMap<String, (GameMeta) -> GameMeta>()
+            for ((p, games) in Libraries.games.filter { it.remote == null && it.meta.box?.startsWith(ctx.filesDir.path) == true }.groupBy { it.platform }) {
+                val id = p.artIds.first()
+                val list = StringBuilder("<gameList>")
+                for (g in games) {
+                    val m = g.meta
+                    fun give(kind: String, from: String?, type: String) {
+                        val file = from?.let(::File)?.takeIf { it.isFile } ?: return
+                        file.copyTo(File(home, "downloaded_media/$id/$kind/${g.stem}.$type").apply { parentFile!!.mkdirs() }, overwrite = true)
+                    }
+                    give("covers", m.box, "png"); give("fanart", m.hero, "png"); give("marquees", m.logo, "png"); give("videos", clip, "mp4")
+                    list.append("<game><path>./${xml(g.file.name)}</path><name>${xml(g.title)} (ES-DE)</name><desc>This came from ES-DE.</desc><developer>ES-DE</developer></game>")
+                    meta[g.key] = { GameMeta(firstSeen = it.firstSeen) }
+                }
+                File(home, "gamelists/$id/gamelist.xml").apply { parentFile!!.mkdirs() }.writeText(list.append("</gameList>").toString())
+            }
+            if (meta.isEmpty()) { top.deleteRecursively(); return "no made-up games" }
+            Store.updateAll(meta)
+            io.github.zahakj.tandem.data.Importer.importAll(Libraries.all.orEmpty(), firstTime = true)
+            Store.flush()
+        }
+        io.github.zahakj.tandem.data.ScanCache.bump()
+        main.post { LibraryScan.request(ctx, announce = false, onlyIfChanged = false) }
+        return "ok"
+    }
+
+    /** A box picture ([like], by its number) chosen for the [n]th game of [system], or for the one the screens show ("shown"), as its art page does it. */
+    suspend fun choose(system: String, n: Int, like: Int = n) {
+        val g = if (system == "shown") (Selection.current as Selected.GameItem).game else Libraries.byId(system)!!.games[n]
+        val from = File(MainActivity.live!!.get()!!.filesDir, "pictures/${made[(like + 1) % made.size].title.replace(' ', '-')}-box.png")
+        io.github.zahakj.tandem.data.Scraper.useLocal(g, io.github.zahakj.tandem.data.MediaKind.Box, from.readBytes())
+    }
+
+    /** What the app's memory holds, in MB, once what is let go of is gone. */
+    fun heap(): String { repeat(3) { System.gc(); System.runFinalization(); Thread.sleep(150) }; return Runtime.getRuntime().let { "%.1f of %d MB".format(java.util.Locale.ROOT, (it.totalMemory() - it.freeMemory()) / 1048576f, it.maxMemory() shr 20) } }
+
     private fun look(layout: String = "carousel") = Look(theme = "pastel-night", iconPack = ThemePacks.ICONS_DRAWN, homeLayout = layout)
 
     /** What is wrong for a picture right now, or null: anything but the made-up games, or a page still on its way. */
@@ -218,7 +336,8 @@ internal object PictureStage {
         while (Nav.back()) Unit
         if (Nav.route != Route.Home) Nav.replace(Route.Home)
         FocusMemory.forget(Route.Home.key); FocusMemory.forget(Route.Settings.key)
-        setFound(null)
+        io.github.zahakj.tandem.data.IconGridStore.systemFolder("snes")?.let { f -> io.github.zahakj.tandem.data.IconGridStore.update { c -> c.copy(folders = c.folders.filter { it.id != f.id && it.id !in f.items.map { k -> k.substringAfter(':') } }) } }
+        setFound(null); held(io.github.zahakj.tandem.data.Scraper, "run", null)
         if (PcGames.on) { PcGames.disconnect(); Libraries.all = here ?: Libraries.all }
         Toasts.message = null
         Store.updateSettings { it.copy(welcomeDone = true, look = look(layout)) }
@@ -254,9 +373,35 @@ internal object PictureStage {
         io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = size != "two") }
     }
 
+    private fun nextVersion() = Updates.current.split('.').map { it.toIntOrNull() ?: 0 }.let { v -> (v.dropLast(1) + (v.last() + 1)).joinToString(".") }
+
     @Suppress("UNCHECKED_CAST")
     private fun setFound(r: Release?) {
         (Updates::class.java.getDeclaredField("found\$delegate").apply { isAccessible = true }.get(Updates) as MutableState<Release?>).value = r
+    }
+
+    /** System [id] with a folder for each kind of game. */
+    private fun folders(id: String) {
+        val games = system(id)?.games.orEmpty()
+        SystemFolders.open(id)
+        io.github.zahakj.tandem.data.IconGridStore.groupSystem(id, made.filter { it.system == id && it.here }.groupBy { it.genre }.map { (kind, l) -> kind to games.filter { g -> l.any { it.title == g.title } }.map { "game:${it.key}" } }, SystemFolders::genreLook)
+    }
+
+    /** The scrape page with a scrape of the whole library half way, or done: nothing is asked of anybody. */
+    private fun scraping(done: Boolean) {
+        ScrapeUi.open()
+        val s = io.github.zahakj.tandem.data.Scraper
+        val n = Libraries.games.size
+        held(s, "run", io.github.zahakj.tandem.data.ScrapeRun(io.github.zahakj.tandem.data.ScrapeScope.All, s.options(io.github.zahakj.tandem.data.ScrapeMode.Missing), n).also {
+            it.asked = listOf("LaunchBox", "libretro")
+            it.done = if (done) n else 9; it.withArt = if (done) 12 else 7; it.withDetails = if (done) n else 8; it.bytes = 21_000_000L
+            if (done) it.state = io.github.zahakj.tandem.data.RunState.Done else { it.current = "Lantern Bay"; it.source = "LaunchBox"; it.eta = 20 }
+        })
+    }
+
+    private fun held(owner: Any, field: String, value: Any?) {
+        @Suppress("UNCHECKED_CAST")
+        (owner.javaClass.getDeclaredField("$field\$delegate").apply { isAccessible = true }.get(owner) as MutableState<Any?>).value = value
     }
 
     private fun page(id: String, row: String) {
@@ -281,18 +426,28 @@ internal object PictureStage {
         "settings-updates" to { _ -> page("play/updates", "Updates/Updates") },
         "monitor-button" to { _ -> cards("controls/middle", "Middle button & Monitor/Monitor panel") },
         "sources" to { _ -> page("library", "Artwork & accounts/Set up sources"); main.postDelayed({ ArtSetup.openWizard() }, 1200) },
-        "emulators" to { _ -> EmulatorsUi.open() },
+        "home-carousel" to { _ -> },
+        "home-spotlight" to { _ -> },
+        "folders" to { _ -> folders("snes") },
+        "scrape" to { _ -> ScrapeUi.open() },
+        "scrape-running" to { _ -> scraping(done = false) },
+        "scrape-done" to { _ -> scraping(done = true) },
+        "launchbox" to { _ -> page("library", "Artwork & accounts/Set up sources"); main.postDelayed({ ArtSetup.open(io.github.zahakj.tandem.data.ScrapeSource.LaunchBox) }, 1200) },
+        "handbook-home" to { ctx -> Handbook.init(ctx); held(HandbookUi, "slug", null); Nav.goNow(Route.Tool(HandbookUi.ID)) },
+        // Their figures are put there by the picture test: a handheld has its own.
+        "system-memory" to { _ -> SystemUi.tab = SystemUi.MEMORY; Nav.goNow(Route.Tool(SystemUi.ID)) },
+        "system-storage" to { _ -> SystemUi.tab = SystemUi.STORAGE; Nav.goNow(Route.Tool(SystemUi.ID)) },
         "start" to { _ -> StartMenu.show() },
         "start-tools" to { _ -> StartMenu.show(); StartMenu.page = "tools" },
         "start-update" to { _ ->
-            setFound(Release(version = Updates.current.split('.').map { it.toIntOrNull() ?: 0 }.let { v -> (v.dropLast(1) + (v.last() + 1)).joinToString(".") }, notes = "", apkName = "", apkUrl = "", sumsUrl = ""))
+            setFound(Release(version = nextVersion(), notes = "", apkName = "", apkUrl = "", sumsUrl = ""))
             StartMenu.show()
         },
         "search" to { _ -> Nav.search = true; SearchState.query = "la" },
         "stage-find" to { _ ->
             Libraries.all.orEmpty().firstOrNull { it.platform.id == "snes" }?.let { l -> SearchState.find(l.platform.name, l.games) {}; SearchState.query = "la" }
         },
-        "system-bar" to { _ -> onAFriday(); TopBarFocus.returnTo = "stats" },
+        "system-bar" to { _ -> onAFriday(); TopBarFocus.returnTo = "journal" },
         "handbook-row" to { ctx ->
             Handbook.init(ctx)
             val (b, r) = Handbook.page("settings", "en")!!.findRow("Swap A and B")!!
@@ -334,13 +489,13 @@ internal object PictureStage {
 
     /** Pages for trying out on a handheld, which no picture of the guide shows. */
     private val trials: Map<String, (Context) -> Unit> = mapOf(
+        "emulators" to { _ -> EmulatorsUi.open() },
         "home-marquee" to { _ -> onTile("s:snes") },
         "home-panorama" to { _ -> onTile("s:snes") },
         "home-one-row-full" to { _ -> onTile("s:snes") },
-        "trophies" to { ctx -> trophies(ctx, TrophyLayout.Cabinet) },
-        "trophies-long" to { ctx -> trophies(ctx, TrophyLayout.Cabinet, long = true) },
-        "trophies-closest" to { ctx -> trophies(ctx, TrophyLayout.Closest) },
-        "trophies-latest" to { ctx -> trophies(ctx, TrophyLayout.Latest) },
+        "gallery" to { _ -> Nav.go(Route.Tool(GalleryUi.ID)) },
+        "achievements" to { ctx -> achievements(ctx) },
+        "achievements-long" to { ctx -> achievements(ctx, long = true) },
     )
 
     /** Pages for a film on a handheld, not for the guide's list. */
@@ -348,13 +503,13 @@ internal object PictureStage {
             val list = made.filter { it.here && it.hours <= 0 }.take(3)
             io.github.zahakj.tandem.data.PlayNextStore.updateList { list.mapIndexed { i, g -> io.github.zahakj.tandem.data.UpNextEntry(g.key, null, System.currentTimeMillis() + i) } }
             PlayNextUi.show()
-        }, "stats" to { _ -> months(); StatsUi.show() }, "studio-tools" to { _ -> Studio.show(tab = Studio.Tab.Tools) },
+        }, "studio-tools" to { _ -> Studio.show(tab = Studio.Tab.Tools) },
         // The screensaver's page as it comes; its cards by day, by night and as on a device with one screen.
         "saver-page" to { _ -> page("play/saver", "Screensaver/Screensaver") },
         "saver-cards" to { _ -> saver(22, one = false) },
         "saver-day" to { _ -> saver(13, one = false) },
         "saver-one" to { _ -> saver(18, one = true) },
-        "journal" to { _ -> journal(io.github.zahakj.tandem.data.ToolPlans.MONTH) }, "journal-day" to { _ -> journal(io.github.zahakj.tandem.data.ToolPlans.DAY) }, "journal-played" to { _ -> journal(io.github.zahakj.tandem.data.ToolPlans.PLAYED) })
+        "journal" to { _ -> journal(io.github.zahakj.tandem.data.StatSpan.Week) }, "journal-month" to { _ -> journal(io.github.zahakj.tandem.data.StatSpan.Month) }, "journal-year" to { _ -> journal(io.github.zahakj.tandem.data.StatSpan.Year) })
 
     private fun saver(hour: Int, one: Boolean) {
         val at = GregorianCalendar(2026, Calendar.DECEMBER, 20, hour, 41).timeInMillis
@@ -365,7 +520,7 @@ internal object PictureStage {
     }
 
 
-    /** Stats' week on a Friday, whatever day the picture is taken on: on the week's first day there is little to see. */
+    /** The Journal's week on a Friday, whatever day the picture is taken on: on the week's first day there is little to see. */
     private fun onAFriday() {
         val now = LocalDate.now()
         val friday = generateSequence(now) { it.minusDays(1) }.first { it.dayOfWeek == java.time.DayOfWeek.FRIDAY }
@@ -374,7 +529,7 @@ internal object PictureStage {
         JournalData.clock = { friday }
     }
 
-    /** Three months of evenings, so every length of Stats has its mountains. */
+    /** Three months of evenings, so every span of the Journal has something in it. */
     private fun months() {
         if (HomeStore.sessions.size > 60) return
         val played = made.filter { it.here && it.hours > 0 }
@@ -382,7 +537,7 @@ internal object PictureStage {
         for (d in 95 downTo 1) if (d % 6 != 2) for (n in 0..d % 2) HomeStore.addSession(played[(d / 9 + n * 3 + d % 2) % played.size].key, now - d * 86_400_000L - n * 5_400_000L, 900L + 700L * ((d * 5 + n * 3) % 9))
     }
 
-    private val layouts = mapOf("system-bar" to "spotlight", "spotlight-menu" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-marquee" to "grid", "home-panorama" to "grid", "home-one-row-full" to "grid", "home-coral" to "grid", "studio-number" to "grid")
+    private val layouts = mapOf("home-spotlight" to "spotlight", "folders" to "grid", "system-bar" to "spotlight", "spotlight-menu" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-marquee" to "grid", "home-panorama" to "grid", "home-one-row-full" to "grid", "home-coral" to "grid", "studio-number" to "grid")
 
     /** The look a page has beside its layout. */
     private val looks: Map<String, (Look) -> Look> = mapOf(
@@ -404,8 +559,8 @@ internal object PictureStage {
     /** Puts [page] on the screens in the language [tag]. Main thread. */
     fun show(a: ComponentActivity, page: String, tag: String) {
         // In game (the bottom screen's setups) and What's new are no pages of the guide: put up for looking at only.
-        val go = pages[page] ?: trials[page] ?: films[page] ?: measured[page]?.let { monitor -> { ctx: Context -> play(ctx, monitor, bare = page == "play-bare") } }
-            ?: (if (page == "ingame") { _: Context -> Nav.go(Route.InGame) } else if (page == "whatsnew") { _: Context -> io.github.zahakj.tandem.ui.whatsnew.WhatsNew.show() } else null) ?: error("no page called $page")
+        val go = pages[page] ?: plays[page]?.let { how -> { ctx: Context -> playPage(ctx, how) } } ?: trials[page] ?: films[page] ?: measured[page]?.let { monitor -> { ctx: Context -> play(ctx, monitor, bare = page == "play-bare") } }
+            ?: (if (page == "ingame") { _: Context -> Nav.go(Route.InGame) } else if (page == "whatsnew") { _: Context -> io.github.zahakj.tandem.ui.whatsnew.WhatsNew.show(io.github.zahakj.tandem.ui.whatsnew.Decks.all.last()) } else null) ?: error("no page called $page")
         if (here == null) here = Libraries.all
         clear(tag, layouts[page] ?: "carousel")
         looks[page]?.let { change -> Store.updateSettings { it.copy(look = change(it.look)) } }
@@ -421,8 +576,7 @@ internal object PictureStage {
     }
 
     /** The Journal over a made-up autumn: about two days in three played, some by two or three games, a few with a note. */
-    private fun lay(id: String) { io.github.zahakj.tandem.data.ToolsStore.update(JournalUi.plan) { it.withLayout(JournalUi.plan, id) }; JournalUi.relaid() }
-    private fun journal(layout: String) {
+    private fun journal(span: io.github.zahakj.tandem.data.StatSpan) {
         val today = LocalDate.of(2026, 12, 20)
         val zone = ZoneId.systemDefault()
         val games = made.filter { it.here }
@@ -438,17 +592,42 @@ internal object PictureStage {
         HomeStore.editSessions { sessions }
         ExtrasStore.updateNotes { it.copy(sessions = sessions.filterIndexed { i, _ -> i % 9 == 4 }.associate { s -> "${s.k}@${s.s}" to "Found the lighthouse at last." }) }
         JournalData.clock = { today }
-        JournalUi.close(); lay(layout)
-        JournalUi.show()
+        JournalUi.close()
+        JournalUi.show(span)
     }
 
-    /** Trophies over every made-up game, up to sixty of them; [long]: two hundred in the first. */
-    private fun trophies(ctx: Context, layout: TrophyLayout, long: Boolean = false) = thread {
+    /** One game's own page, over made-up play: by the usual time, by the steps of its story, with a mark, finished, or played once. */
+    private val plays = listOf("time", "story", "mark", "done", "once").associateBy { "playpage-$it" }
+    private fun playPage(ctx: Context, how: String) {
+        val today = LocalDate.of(2026, 12, 27)
+        val zone = ZoneId.systemDefault()
+        val g = game() ?: return
+        fun at(back: Long, hour: Int = 20) = today.minusDays(back).atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
+        val days = if (how == "once") listOf(24L) else (0L..84L).filter { (it * 7 + it / 9) % 5 < 2 && it / 12 % 3 != 1L } + 85L
+        HomeStore.editSessions { days.map { PlaySession(g.key, at(it), 60L * (35 + it * 17 % 95)) }.sortedBy { it.s } }
+        val seconds = HomeStore.sessions.filter { it.k == g.key }.sumOf { it.d }
+        val usual = (seconds * 1.45).toInt() / 3600 * 3600
+        Store.update(g.key) { it.copy(playSeconds = seconds, playCount = days.size, lastPlayed = at(days.min()), finishedAt = if (how == "done") at(0) else 0, status = null,
+            timeToBeat = io.github.zahakj.tandem.data.TimeToBeat(usual, usual * 5 / 4, usual * 2)) }
+        ExtrasStore.updateNotes { it.copy(sessions = mapOf("${g.key}@${at(days[days.size / 2])}" to "The key is under the third boat."), games = emptyMap()) }
+        io.github.zahakj.tandem.data.OwnStore.mark(g.key, if (how == "mark") io.github.zahakj.tandem.data.OwnMark("Chapter 5", at = at(1)) else null)
+        GameFeats.extraStories = if (how != "story") emptyMap() else mapOf(g.key to GameFeats.Story(io.github.zahakj.tandem.data.HowFar.Steps(9, 14), listOf(80L, 71, 60, 47, 40, 28, 14, 7, 2).map { at(it) }))
+        JournalData.clock = { today }
+        thread {
+            val set = MadeFeats.set(ctx, g, if (how == "once") 0 else 12, 30, io.github.zahakj.tandem.data.FeatFrom.Retro)
+            GameFeats.extra = set
+            kotlinx.coroutines.runBlocking { GameFeats.load() }
+            main.postDelayed({ PlayPageUi.show(g) }, 1500)
+        }
+    }
+
+    /** Achievements over every made-up game, up to sixty of them; [long]: two hundred in the first. */
+    private fun achievements(ctx: Context, long: Boolean = false) = thread {
         val sets = Libraries.games.sortedByDescending { PlayFacts.lastPlayed(it) }.take(60).flatMapIndexed { i, g ->
             val total = if (long && i == 0) 200 else 6 + i * 37 % 60
-            MadeTrophies.set(ctx, g, when (i % 6) { 4 -> total; 5 -> 0; else -> total * (2 + i % 5) / 7 }, total, if (i % 3 == 2) io.github.zahakj.tandem.data.FeatFrom.Steam else io.github.zahakj.tandem.data.FeatFrom.Retro)
+            MadeFeats.set(ctx, g, when (i % 6) { 4 -> total; 5 -> 0; else -> total * (2 + i % 5) / 7 }, total, if (i % 3 == 2) io.github.zahakj.tandem.data.FeatFrom.Steam else io.github.zahakj.tandem.data.FeatFrom.Retro)
         }
-        main.post { Places.closeAll(); TrophyFeats.extra = sets; TrophyChoices.layout = layout; TrophiesUi.show() }
+        main.post { Places.closeAll(); GameFeats.extra = sets; AchievementsUi.show() }
     }
 
     /**
@@ -472,8 +651,12 @@ internal object PictureStage {
         }
         val lanes = IconGrid.home?.lanes ?: 3
         val rest = IconGrid.home?.slots.orEmpty().filter { !isGapKey(it) && !isCoveredKey(it) }
+        // Every tile in the first place left for it: empty slots written here count as gaps somebody made, and stayed.
+        val spans = ids.associateWith { io.github.zahakj.tandem.data.GridSpan(2, 1) }
+        val vertical = Store.settings.look.gridScroll == "vertical"
         io.github.zahakj.tandem.data.IconGridStore.update { c ->
-            c.copy(order = ids + List(lanes) { "" } + rest, lanes = lanes, added = c.added + ids, spans = c.spans + ids.associateWith { io.github.zahakj.tandem.data.GridSpan(2, 1) })
+            val ext = (c.spans + spans).mapValues { io.github.zahakj.tandem.data.GridSlots.extent(it.value, vertical) }
+            c.copy(order = io.github.zahakj.tandem.data.GridSlots.tidy(ids + rest, lanes = lanes, ext = ext), lanes = lanes, added = c.added + ids, spans = c.spans + spans)
         }
     }
 
@@ -560,9 +743,10 @@ internal object PictureStage {
         if (bare) game()?.let { x -> Store.update(x.key) { it.copy(box = null, hero = null, logo = null, screenshot = null, bottomArt = null) } }
         val g = game() ?: return
         // The Monitor's process hears the middle button: up, and the button Tandem's though this app is not Home.
-        io.github.zahakj.tandem.monitor.MonitorLink.update(ctx) { it.copy(middle = io.github.zahakj.tandem.monitor.MiddleMode.Monitor.id, middleAway = true) }
+        io.github.zahakj.tandem.monitor.MonitorLink.update(ctx) { it.copy(middle = io.github.zahakj.tandem.monitor.MiddleMode.Monitor.id, middleAway = true, shortcut = "device", ownButton = true) }
         io.github.zahakj.tandem.monitor.MonitorLink.connect(ctx)
         Store.update(g.key) { it.copy(companion = io.github.zahakj.tandem.GameCompanion.TANDEM) }
+        io.github.zahakj.tandem.GameResume.madeUp = Intent(ctx, MadeUpGame::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         io.github.zahakj.tandem.GameCompanion.show(ctx, g, ctx.packageName, bottom = false)
         ctx.startActivity(
             Intent(ctx, MadeUpGame::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -584,11 +768,12 @@ internal object PictureStage {
 class MadeUpGame : android.app.Activity() {
     override fun onCreate(saved: android.os.Bundle?) {
         super.onCreate(saved)
+        io.github.zahakj.tandem.ui.InGameMenuTrial.game(this)
         setContentView(object : android.view.View(this) {
             private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-            private val began = android.os.SystemClock.uptimeMillis()
+            override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) = InGameMenuTrial.size(w, h)
             override fun onDraw(c: android.graphics.Canvas) {
-                val t = (android.os.SystemClock.uptimeMillis() - began) / 1000f
+                val t = InGameMenuTrial.played()
                 c.drawColor(0xFF0F4C75.toInt())
                 for (i in 0 until 40) {
                     paint.color = if (i % 3 == 0) 0xFF7FE7DC.toInt() else 0x667FE7DC
@@ -596,10 +781,24 @@ class MadeUpGame : android.app.Activity() {
                     val y = height * (0.1f + 0.8f * ((i * 0.37f) % 1f)) + 30f * kotlin.math.sin(t * 1.3f + i)
                     c.drawCircle(x, y, 12f + i % 5 * 9f, paint)
                 }
+                InGameMenuTrial.walk()
+                paint.color = 0xFFFFB25E.toInt()
+                c.drawCircle(width * (0.62f + InGameMenuTrial.walkX), height * (0.5f + InGameMenuTrial.walkY), 34f, paint)
                 postInvalidateOnAnimation()
             }
         })
+        // Full screen as most emulators, or with the system's bars as some keep them.
+        if (!intent.getBooleanExtra("bars", false)) window.decorView.windowInsetsController?.let {
+            it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            it.hide(android.view.WindowInsets.Type.systemBars())
+        }
     }
+
+    override fun onWindowFocusChanged(has: Boolean) { super.onWindowFocusChanged(has); InGameMenuTrial.focus(has) }
+    override fun onPause() { super.onPause(); InGameMenuTrial.front(false) }
+    override fun onResume() { super.onResume(); InGameMenuTrial.front(true) }
+    override fun dispatchGenericMotionEvent(e: android.view.MotionEvent): Boolean { InGameMenuTrial.stick(e); return super.dispatchGenericMotionEvent(e) }
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean { InGameMenuTrial.key(e); return super.dispatchKeyEvent(e) }
 }
 
 /** The folder of a made-up PC, on this device alone: it lists its games and gives none. */
@@ -691,7 +890,36 @@ class StageReceiver : BroadcastReceiver() {
         }
         when (intent.getStringExtra("do")) {
             "saver" -> answer { SaverTrial.act(intent) }
+            // A setup as 0.17 left it, for the next start: a layout of the trophies, Stats on the bar and on the home, the Journal on neither.
+            "old" -> thread { answer { PictureStage.old(ctx); Handler(Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400); "ok" } }
             "prepare" -> thread { answer { PictureStage.prepare(ctx, intent.getIntExtra("more", 0)); "ok" } }
+            // A library as large as the largest (`games`), one picture chosen in it (`system`, `n`), and what the memory holds.
+            "large" -> thread { answer { PictureStage.large(ctx, intent.getIntExtra("games", 16_000)); Store.flush(); "ok" } }
+            "choose" -> thread { answer { kotlinx.coroutines.runBlocking { PictureStage.choose(intent.getStringExtra("system") ?: "ps2", intent.getIntExtra("n", 0), intent.getIntExtra("like", intent.getIntExtra("n", 0))) }; "ok" } }
+            // What ES-DE gives, made up in this app's own folder (`clip`: a film for its games).
+            "esde" -> thread { answer { PictureStage.esde(ctx, intent.getStringExtra("clip")) } }
+            // Every file of it with its size and when it was written: Tandem only ever reads there.
+            "esdefiles" -> thread { answer {
+                val top = File(ctx.filesDir, "taken")
+                top.walk().filter { it.isFile }.map { "${it.relativeTo(top).path} ${it.length()} ${it.lastModified()}" }.sorted().joinToString("|")
+            } }
+            // As when Android tells of a file that came: this app's own folder is not one it tells of. The library is read again a little later.
+            "noticed" -> { Handler(Looper.getMainLooper()).post { answer { io.github.zahakj.tandem.FolderWatch::class.java.getDeclaredMethod("noticed").apply { isAccessible = true }.invoke(io.github.zahakj.tandem.FolderWatch); "ok" } } }
+            // What the memory holds this moment, with what nobody needs any more; and how large the library is.
+            "used" -> answer { Runtime.getRuntime().let { "${(it.totalMemory() - it.freeMemory()) shr 20} MB" } }
+            "size" -> answer { "${Libraries.games.size} games, ${Libraries.all.orEmpty().size} systems, ${Store.meta.size} with details, showing ${(Selection.current as? Selected.GameItem)?.game?.title}" }
+            "heap" -> thread { answer { PictureStage.heap() } }
+            // That system's games on show; the scrape page for the `n`th of them, and then its scrape as Start begins it (LaunchBox's
+            // list of 100 MB left out); and how it went.
+            "folder" -> answer { SystemFolders.open(intent.getStringExtra("system") ?: "ps2"); "ok" }
+            "scrape" -> answer {
+                val scope = io.github.zahakj.tandem.data.ScrapeScope.One(Libraries.byId(intent.getStringExtra("system") ?: "ps2")!!.games[intent.getIntExtra("n", 0)].key)
+                ScrapeUi.open(scope, now = true)
+                val o = io.github.zahakj.tandem.data.Scraper.options(io.github.zahakj.tandem.data.ScrapeMode.Refresh)
+                if (intent.getBooleanExtra("go", false)) ScrapeUi.start(scope, o.copy(sources = o.sources - io.github.zahakj.tandem.data.ScrapeSource.LaunchBox))
+                "ok"
+            }
+            "scraped" -> answer { io.github.zahakj.tandem.data.Scraper.run?.let { "${it.state} ${it.done} done, ${it.withArt} with art, ${it.failed} failed, ${it.missedCount} not found, ${it.bytes} bytes" } ?: "no scrape" }
             "show" -> answer { PictureStage.show(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getStringExtra("page").orEmpty(), intent.getStringExtra("lang") ?: "en"); "ok" }
             // One screen in use, as large as a wide, a square-ish or a small handheld's; "two" for both again.
             "screen" -> answer { PictureStage.screen(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getStringExtra("size") ?: "two", intent.getFloatExtra("text", 0f)); "ok" }
@@ -730,6 +958,8 @@ class StageReceiver : BroadcastReceiver() {
                 Handler(Looper.getMainLooper()).post { Gallery.version++ }
                 "${Gallery.scan().size} pictures"
             } }
+            // A file of our own as the top screen's wallpaper.
+            "wallfile" -> answer { Store.updateSettings { it.copy(look = it.look.copy(wallTop = "file:" + (intent.getStringExtra("file") ?: error("no file")))) }; "ok" }
             // The D-pad held down as Android repeats it: `key`, `times`.
             "held" -> answer { PictureStage.held(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getIntExtra("key", android.view.KeyEvent.KEYCODE_DPAD_RIGHT), intent.getIntExtra("times", 60)); "ok" }
             // While away: the hidden bottom screen goes, as it does by itself after five minutes in a game.
@@ -765,20 +995,30 @@ class StageReceiver : BroadcastReceiver() {
                     else -> error("what?")
                 }
             }
+            // The menu over a made-up game ([InGameMenuTrial]).
+            "menu" -> answer { InGameMenuTrial.act(ctx, intent) }
             // A press of the middle button, as the accessibility service hands it on: this app has no such service, and the
-            // real button would open the installed Tandem's panel too. "ready" first: the button is this app's, not being Home.
+            // real button would open the installed Tandem too. "ready" first; then "tap", "hold"; "state" says what is below.
             "middle" -> answer {
-                val link = io.github.zahakj.tandem.monitor.MonitorLink
-                if (intent.getStringExtra("what") == "ready") link.update(ctx) { it.copy(middleAway = true) }
-                else link.javaClass.getDeclaredMethod("send", Context::class.java, Int::class.javaPrimitiveType, android.os.Bundle::class.java).apply { isAccessible = true }
-                    .invoke(link, ctx, io.github.zahakj.tandem.monitor.MonitorService.MSG_PRESS, android.os.Bundle().apply {
-                        putBoolean(io.github.zahakj.tandem.monitor.MonitorService.X_HOLD, false)
-                        putLong(io.github.zahakj.tandem.monitor.MonitorService.X_AT, android.os.SystemClock.uptimeMillis())
-                    })
-                "ok"
+                val link = io.github.zahakj.tandem.monitor.MonitorLink; val service = io.github.zahakj.tandem.monitor.MonitorService
+                when (val what = intent.getStringExtra("what") ?: "tap") {
+                    "ready" -> { link.update(ctx) { it.copy(middle = io.github.zahakj.tandem.monitor.MiddleMode.Monitor.id, middleAway = true, shortcut = "device", ownButton = true) }; link.connect(ctx); "ok" }
+                    "state" -> io.github.zahakj.tandem.GameCompanion.shown()?.let { c ->
+                        "face ${c.face.value} page ${c.bottomPage.intValue} apps ${c.picker.mode} panel ${c.panel.up} keys ${c.panel.keys} menu ${io.github.zahakj.tandem.InGameMenu.shown}"
+                    } ?: "no companion"
+                    "apps" -> { val c = io.github.zahakj.tandem.GameCompanion.shown() ?: error("no companion"); c.picker.open(CompanionPicker.Mode.Open, pencil = true); "ok" }
+                    "tap", "hold" -> {
+                        link.javaClass.getDeclaredMethod("send", Context::class.java, Int::class.javaPrimitiveType, android.os.Bundle::class.java).apply { isAccessible = true }
+                            .invoke(link, ctx, service.MSG_PRESS, android.os.Bundle().apply { putBoolean(service.X_HOLD, what == "hold"); putLong(service.X_AT, android.os.SystemClock.uptimeMillis()) })
+                        "ok"
+                    }
+                    else -> error("what?")
+                }
             }
             "back" -> answer { if (PictureStage.back(MainActivity.live?.get() ?: error("Tandem is not open"))) "ok" else "home: not sent" }
             // The music at a volume of zero: "rest" false keeps it at work as before, for measuring one against the other.
+            // The player's album, with songs put in this app's own folder.
+            "album" -> answer { AlbumTrial.act(ctx, intent) }
             "music" -> answer { if (intent.hasExtra("rest")) SynthEngine.rest(intent.getBooleanExtra("rest", true)); "running ${SynthEngine.running} asleep ${SynthEngine.asleep} at ${SynthEngine.player?.seconds}" }
             // Every composable by name in a system trace, for finding what a slow frame composes.
             // The first setup from the opening, or at `step`; `one`: as on a handheld with one screen; `open`: this home, but its folder is still asked for.
@@ -797,6 +1037,8 @@ class StageReceiver : BroadcastReceiver() {
                 else android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Setup.first(a) }, 400)
                 "ok"
             }
+            // The opening's stars, `at` seconds on their way.
+            "stars" -> answer { io.github.zahakj.tandem.ui.setup.Opening.sky.doubleValue = intent.getFloatExtra("at", 0f).toDouble(); "ok" }
             // Asked for the folder, and nothing but what is kept says so: as after Android has closed Tandem.
             "folderless" -> answer { Store.updateSettings { it.copy(welcomeDone = false, setupAt = Setup.Step.Folder.name, setupPicks = mapOf(Setup.FOLDERLESS to "")) }; "ok" }
             // From its next start this app may not read the games, as when it is new: the opening, then the question for them.
@@ -862,6 +1104,39 @@ class StageReceiver : BroadcastReceiver() {
             }
             // One game's details changed, as reading its description does: what every screen looking again costs by itself.
             "artone" -> answer { Store.update(Libraries.games.last().key) { it.copy(description = it.description.orEmpty() + " ") }; "one" }
+            // The same game's other details: half a minute more played, another picture of it.
+            "playone" -> answer { Store.update(Libraries.games.last().key) { it.copy(playSeconds = it.playSeconds + 30) }; "one" }
+            "picone" -> answer { Store.update(Libraries.games.last().key) { it.copy(screenshot = "/nowhere/${System.nanoTime()}.png") }; "one" }
+            // What a person changes about the game last played, a folder and the apps on the home (`what`), through the same doors as the menus.
+            "follow" -> answer {
+                val g = io.github.zahakj.tandem.Collections.continuePlaying().first()
+                val now = System.currentTimeMillis()
+                when (val what = intent.getStringExtra("what")) {
+                    "rate" -> io.github.zahakj.tandem.data.OwnStore.update { it.rated(g.key, (it.rating(g.key) ?: 5) % 10 + 1) }
+                    "status" -> Store.update(g.key) { it.copy(status = if (it.status == "finished") "playing" else "finished", statusAt = now) }
+                    "rename" -> Store.update(g.key) { it.copy(title = "Renamed " + now % 1000) }
+                    // Another game played for an hour: it is the last one now.
+                    "played" -> Libraries.games.first { it.key != g.key && it.meta.lastPlayed == 0L }.let { o ->
+                        Store.update(o.key) { it.copy(playSeconds = it.playSeconds + 3600, playCount = it.playCount + 1, lastPlayed = now) }
+                        io.github.zahakj.tandem.data.HomeStore.addSession(o.key, now - 3_600_000, 3600)
+                    }
+                    "folder" -> io.github.zahakj.tandem.data.IconGridStore.let { s ->
+                        if (s.folder("made") == null) s.update { c -> c.copy(folders = c.folders + io.github.zahakj.tandem.data.HomeFolder("made", "Evenings", listOf("game:" + g.key, "s:" + g.platform.id))) }
+                        else s.renameFolder("made", "Weekend " + now % 1000)
+                    }
+                    "app" -> {
+                        val pkg = intent.getStringExtra("pkg")!!
+                        io.github.zahakj.tandem.data.IconGridStore.update { it.copy(added = (it.added + "app:$pkg").distinct()) }
+                        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(dock = (it.dock.orEmpty() + pkg).distinct()) }
+                    }
+                    // All apps as a tile of the home, first in it, and in a folder of its own.
+                    "allapps" -> io.github.zahakj.tandem.data.IconGridStore.update { c ->
+                        c.copy(added = (c.added + "allapps").distinct(), folders = c.folders.filter { it.id != "made" } + io.github.zahakj.tandem.data.HomeFolder("made", "Evenings", listOf("allapps", "s:" + g.platform.id)))
+                    }
+                    else -> error("no change called $what")
+                }
+                "ok"
+            }
             "artstrict" -> answer { android.os.StrictMode.setThreadPolicy(android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyListener({ it.run() }) { v -> strictSeen.incrementAndGet(); strictWhat = v.stackTrace.filter { "tandem" in it.className }.take(3).joinToString(" < ") }.build()); "strict" }
             "artcheck" -> thread { answer {
                 val g = Libraries.games

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All apps as a place (ui/AppsPlace.kt): the names of its shelves, and when an app was last opened. -->
+<resources>
+    <string name="appsplace_shelf_pinned">Pinned</string>
+    <string name="appsplace_shelf_lately">Lately</string>
+    <string name="appsplace_shelf_media">Video and music</string>
+    <string name="appsplace_shelf_web">Web and social</string>
+    <string name="appsplace_shelf_more">More apps</string>
+    <string name="appsplace_shelf_emulators">Emulators</string>
+    <string name="appsplace_shelf_system">System</string>
+    <string name="appsplace_hide_hidden">Hide hidden apps</string>
+    <string name="appsplace_android_home">Android home</string>
+    <string name="appsplace_opened_today">Last opened today</string>
+    <string name="appsplace_opened_yesterday">Last opened yesterday</string>
+    <!-- %1$s: a date -->
+    <string name="appsplace_opened_on">Last opened %1$s</string>
+    <plurals name="appsplace_opened_days">
+        <item quantity="one">Last opened %1$d day ago</item>
+        <item quantity="other">Last opened %1$d days ago</item>
+    </plurals>
+</resources>

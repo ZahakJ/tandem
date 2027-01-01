@@ -47,6 +47,8 @@ Está desactivado hasta que lo actives, en la configuración inicial o en **Ajus
 
 Tandem inicia un pequeño ayudante propio que solo hace una lista fija de cosas y no responde a ninguna otra app. Elige **Desactivado** y se detiene al momento.
 
+Con **Integrado**, el juego también tiene su propio volumen: bájalo, o quítalo del todo para oír solo tu música. Vale para el juego que tienes delante y vuelve a la normalidad cuando el juego se cierra, cuando Tandem se detiene o cuando eliges **Desactivado**. En algunos juegos de Android, los efectos cortos no se pueden bajar así.
+
 - **Reinicia la consola**: el servicio del fabricante no respondió. Reinicia para intentarlo de nuevo; mientras tanto puedes usar Shizuku.
 - **No disponible**: el sistema de la consola no lo permite, por ejemplo tras una actualización. Usa Shizuku.
 
@@ -67,7 +69,7 @@ Continuar es el motivo principal, pero una vez que está en marcha Shizuku o el 
 | Los íconos de Wi-Fi, Bluetooth y Modo avión se cambian ahí mismo en Ajustes rápidos | Los íconos abren la página de ajustes de Android |
 | Darse a sí mismo el acceso a notificaciones y el acceso a No interrumpir | Los das tú en los ajustes de Android |
 | Instalar una actualización de Tandem sin preguntar | Android te pide confirmar |
-| Darse a sí mismo el permiso de control de Eden Duo para el botón **Pantalla del juego** (requiere Shizuku) | Tandem no puede dárselo solo |
+| Darse a sí mismo el permiso de control de Eden Duo para el botón **Pantalla del juego** | Tandem no puede dárselo solo |
 | [Peanuts Native](switch.md#peanuts-native): juegos de Switch nativos y **Compilar versión nativa** | Los juegos de Switch se juegan en Eden Duo o Eden |
 | **Cerrarla con el juego**, en la app complementaria de un juego | La app se queda abierta |
 | **Juegos ocultos sin conexión** ([modo privado](privacy.md#private-mode)) | No disponible |

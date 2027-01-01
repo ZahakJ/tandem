@@ -37,9 +37,9 @@
         <item quantity="other">Joué il y a %1$d semaines.</item>
     </plurals>
     <plurals name="playnext_say_trophies">
-        <item quantity="one">Encore %1$d trophée.</item>
-        <item quantity="many">Encore %1$d trophées.</item>
-        <item quantity="other">Encore %1$d trophées.</item>
+        <item quantity="one">Encore %1$d succès.</item>
+        <item quantity="many">Encore %1$d succès.</item>
+        <item quantity="other">Encore %1$d succès.</item>
     </plurals>
     <plurals name="playnext_say_added">
         <item quantity="one">Ajouté il y a %1$d jour.</item>

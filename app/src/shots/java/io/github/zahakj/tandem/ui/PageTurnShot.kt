@@ -98,13 +98,21 @@ abstract class PageTurns {
      */
     protected val bottom = Rect(960, 0, 1580, 476)
 
+    /** All of the other screen, its row of buttons too: turned round, that is the home's from first to last. */
+    protected val details = Rect(960, 0, 1580, 540)
+
+    /** The side of a place [missing] asks about (a quarter of the size, as [detail]), and the frames the home surely takes to go. */
+    private val PLACE = 10
+    protected val LEAVES = 5
+
     /** All that is kept of a frame: its measurements and a small picture. The whole one is let go at once. */
     protected inner class Frame(whole: Bitmap) {
         private val up = detail(whole, top)
         private val low = detail(whole, bottom)
+        private val all = detail(whole, details)
         val small: Bitmap = Bitmap.createScaledBitmap(whole, 790, 270, true)
         init { whole.recycle() }
-        fun of(side: String) = if (side == "top") up else low
+        fun of(side: String) = when (side) { "top" -> up; "details" -> all; else -> low }
     }
 
     /** How much of what [f] shows is in neither [a] nor [b]; nothing for a frame with too little on it to say. */
@@ -119,6 +127,40 @@ abstract class PageTurns {
         return 1 - (pa * fa + pb * fb) / ff
     }
 
+    /**
+     * The places of the home ([a]) that are not in [f] while the rest of it is: a row of buttons that blinks off, words that
+     * jumped for one. Nothing for a frame with too little on it to say. [wide]: how wide the picture is; [from]: the first line asked about.
+     */
+    protected fun missing(f: FloatArray, a: FloatArray, wide: Int, from: Int = 0): List<String> {
+        val aa = dot(a, a)
+        if (dot(f, f) < 0.05 * aa) return emptyList()
+        val whole = dot(f, a) / aa
+        val out = ArrayList<String>()
+        for (y0 in from..a.size / wide - PLACE step PLACE) for (x0 in 0..wide - PLACE step PLACE) {
+            var own = 0.0; var got = 0.0
+            for (y in y0 until y0 + PLACE) for (x in x0 until x0 + PLACE) { val i = y * wide + x; own += a[i] * a[i]; got += a[i] * f[i] }
+            if (own > 3000 && got / own < whole * 0.4) out += "${x0 * 4},${y0 * 4}"
+        }
+        return if (whole < 0.05) listOf("all of it") else out
+    }
+
+    /**
+     * What the home's strips of buttons on the top screen say, for a screen reader too. Not Settings' own: kept ready behind
+     * the home, it has words nobody sees yet, and counted with the home's they hid a word of it that did change.
+     */
+    protected fun saidOnTop(): Set<String> = said { it < 960f }
+
+    /** The same on the other screen. */
+    protected fun saidBelow(): Set<String> = said { it >= 960f }
+
+    private fun said(at: (Float) -> Boolean): Set<String> {
+        val strip = androidx.compose.ui.test.hasTestTag("hint-pill") or androidx.compose.ui.test.hasTestTag("bare-hint")
+        val behind = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("kept:${Route.Settings.key}"))
+        return rule.onAllNodes((strip or androidx.compose.ui.test.hasAnyAncestor(strip)) and !behind, useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.boundsInRoot.width > 0f && at(it.boundsInRoot.left) }
+            .flatMap { n -> n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() } + n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.map { it.text } }.toSet()
+    }
+
     /** As on a first opening after a start: no picture read or decoded yet. */
     protected fun cold() {
         HomeLayoutsShot().loader()
@@ -129,20 +171,34 @@ abstract class PageTurns {
     /**
      * [then]: presses during the change, by frame. The page it ends on is taken once it has settled. [only]: nothing
      * but the page left and the page opened ever shows on that screen (a third page, one of them scrolled elsewhere).
-     * [together]: both screens change at the same time.
+     * [together]: both screens change at the same time. [stays]: the frames the home surely takes to go. [keeps]: turned
+     * round before it had gone, the other screen shows what it had from first to last. [ticks]: the device's clock runs
+     * along, which tells presses that follow each other quickly.
      */
-    protected fun change(name: String, frames: Int = 18, strict: Boolean = true, only: List<String> = emptyList(), together: Boolean = true, shared: Double = 0.35, dark: Int = 2, then: Map<Int, () -> Unit> = emptyMap(), go: () -> Unit) {
+    protected fun change(name: String, frames: Int = 18, strict: Boolean = true, only: List<String> = emptyList(), together: Boolean = true, shared: Double = 0.35, dark: Int = 2, then: Map<Int, () -> Unit> = emptyMap(), leavesHome: Boolean = false, stays: Int = LEAVES, keeps: Boolean = false, ticks: Boolean = false, go: () -> Unit) {
         val a = Frame(shot())
+        val said = if (leavesHome) saidOnTop() else emptySet()
         go()
         Snapshot.sendApplyNotifications()
         val list = ArrayList<Frame>()
         for (i in 0 until frames.coerceAtMost(24)) {
             then[i]?.let { it(); Snapshot.sendApplyNotifications() }
             rule.mainClock.advanceTimeByFrame()
+            if (ticks) org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16))
             list += Frame(shot())
+            // While the home is the page that shows, it says what it said: no button changes its word on the way out.
+            if (leavesHome && PageAlong.turn?.front == Route.Home) (saidOnTop() - said).let { if (it.isNotEmpty()) wrong += "$name frame $i: the home now says $it" }
         }
         settle()
         val b = Frame(shot())
+        // The home stays as it was until it has gone; turned round, the other screen never had anything else.
+        if (leavesHome || keeps) for (side in if (!leavesHome) listOf("details") else if (ScreenRoles.alone) listOf("top") else listOf("top", "details")) {
+            val wide = (if (side == "top") top else details).width() / 4
+            val away = list.map { missing(it.of(side), a.of(side), wide, if (side == "top") 14 else 0) }
+            log.append("$name $side misses: ").append(away.joinToString(" ") { "${it.size}" }).append('\n')
+            val ends = if (then.isNotEmpty() && side == "details") list.size else stays
+            away.take(ends).forEachIndexed { i, m -> if (m.isNotEmpty() && !(side == "top" && "prism" in name)) wrong += "$name $side frame $i: gone or moved, ${m.size} places: ${m.take(6)}" }
+        }
         val spans = HashMap<String, IntRange>()
         for (side in listOf("top", "bottom")) {
             val seen = list.map { parts(it.of(side), a.of(side), b.of(side)) }
@@ -150,9 +206,9 @@ abstract class PageTurns {
                 val rest = list.map { other(it.of(side), a.of(side), b.of(side)) }
                 log.append("$name $side else: ").append(rest.joinToString(" ") { v -> v?.let { "%.2f".format(it) } ?: "-" }).append('\n')
                 // A list's faded edge begins as the albums come: these pictures, drawn without a graphics chip, miss the
-                // list for that one frame.
+                // list for that one frame. What is left then is the header and the row, about a twentieth of the page.
                 val edges = name == "gallery-grid"
-                rest.forEachIndexed { i, v -> if (v != null && v > 0.6 && !(edges && seen[i]?.let { it.first < 0.05 && it.second in 0.05..0.6 } == true)) wrong += "$name $side frame $i: something else (%.2f)".format(v) }
+                rest.forEachIndexed { i, v -> if (v != null && v > 0.6 && !(edges && seen[i]?.let { it.first < 0.05 && it.second in 0.04..0.6 } == true)) wrong += "$name $side frame $i: something else (%.2f)".format(v) }
             }
             log.append("$name $side: ").append(seen.joinToString(" ") { p -> p?.let { "%.2f/%.2f".format(it.first, it.second) } ?: "alike" }).append('\n')
             if (!strict || then.isNotEmpty()) continue
@@ -230,7 +286,7 @@ abstract class PageTurns {
         settle(6000)
     }
 
-    /** Play next, the Journal, Trophies and Stats aren't routes: each closes itself. Whether one was open. */
+    /** Play next, the Journal, Achievements and Stats aren't routes: each closes itself. Whether one was open. */
     protected fun closeOwn(): Boolean {
         val was = Places.open
         Places.closeAll()
@@ -251,9 +307,9 @@ abstract class PageTurns {
         val id = "$layout-$tag"
         open(layout, tag, more)
         visit(Route.Settings)
-        change("$id-to-settings") { Nav.goNow(Route.Settings) }
+        change("$id-to-settings", leavesHome = true) { Nav.goNow(Route.Settings) }
         change("$id-back") { Nav.back() }
-        change("$id-twice", then = mapOf(3 to { Nav.back() }, 6 to { Nav.goNow(Route.Settings) }, 12 to { Nav.back() })) { Nav.goNow(Route.Settings) }
+        change("$id-twice", then = mapOf(3 to { Nav.back() }, 6 to { Nav.goNow(Route.Settings) }, 12 to { Nav.back() }), leavesHome = true) { Nav.goNow(Route.Settings) }
         done("home-$id")
     }
 
@@ -261,9 +317,10 @@ abstract class PageTurns {
      * The other screen over a second and more of a page change: it goes from what it had to what it ends on, once. What
      * leaves never comes back, what comes never goes, nothing else shows between them, and when both are the same it
      * stays. [at]: what happens on the way, by frame. [by]: the frame it is done at, nearly. [moves]: how much what it shows moves by itself.
+     * [round]: the page is turned round before it has gone, so what had begun to leave does come back.
      * [without]: a part of the other screen left out, for what sways there all the time (measured in quarters, as [detail]).
      */
-    protected fun once(name: String, frames: Int = 80, moves: Double = 0.2, without: Rect? = null, at: Map<Int, () -> Unit> = emptyMap(), by: Int? = null, go: () -> Unit) {
+    protected fun once(name: String, frames: Int = 80, moves: Double = 0.2, without: Rect? = null, at: Map<Int, () -> Unit> = emptyMap(), by: Int? = null, round: Boolean = false, go: () -> Unit) {
         val a = Frame(shot())
         val clock = java.time.Duration.ofMillis(16)
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
@@ -297,7 +354,7 @@ abstract class PageTurns {
             val was = (dot(now, old) * bb - dot(now, new) * ab) / det
             val comes = (dot(now, new) * aa - dot(now, old) * ab) / det
             log.append(" %.2f/%.2f".format(was, comes))
-            if (was > least + moves) wrong += "$name frame $i: the old view comes back (%.2f after %.2f)".format(was, least)
+            if (!round && was > least + moves) wrong += "$name frame $i: the old view comes back (%.2f after %.2f)".format(was, least)
             // The pictures' list is missed for one frame as it comes, as in change.
             val edges = name.endsWith("gallery") && i > 0 && i + 1 < list.size && comes < 0.2 && most in 0.2..0.7
             if (comes < most - moves && !edges) wrong += "$name frame $i: the new view goes (%.2f after %.2f)".format(comes, most)
@@ -346,7 +403,7 @@ abstract class PageTurns {
     /** Pictures are read within the frame that asks for them: what is filmed is the change, not how fast this machine reads. */
     protected fun atOnce() = HomeLayoutsShot().loader(kotlinx.coroutines.Dispatchers.Unconfined)
 
-    protected val bar = listOf("stats", "achievements", PlazaUi.ID, "upnext", ShopUi.ID, "gallery", HandbookUi.ID, "journal", io.github.zahakj.tandem.ThisWeek.ID)
+    protected val bar = listOf("achievements", PlazaUi.ID, "upnext", ShopUi.ID, "gallery", HandbookUi.ID, "journal", io.github.zahakj.tandem.ThisWeek.ID)
 
     /** Every page opened from the top bar, its button's card on the other screen, and back to it. */
     protected fun fromTheBar(layout: String) {
@@ -355,12 +412,13 @@ abstract class PageTurns {
             open(layout) { shop.connect(); played(); atOnce() }
             for (id in bar) {
                 // The Handbook and This week have no button: opened with another's card showing.
-                val button = id.takeIf { it in SystemBar.shownIds() } ?: "stats"
+                val button = id.takeIf { it in SystemBar.shownIds() } ?: "journal"
                 TopBarFocus.returnTo = button; Nav.focusTick++; settle()
                 val card = io.github.zahakj.tandem.Selected.Bar(button)
                 org.junit.Assert.assertEquals(card, io.github.zahakj.tandem.Selection.current)
-                // The friend tilts its head from side to side, and which way it ends on is chance.
-                val head = Rect(46, 8, 108, 74).takeIf { id == PlazaUi.ID }
+                // The friend tilts its head from side to side, and which way it ends on is chance; so does Pip bob where
+                // nothing is earned yet, over the words that say so.
+                val head = when (id) { PlazaUi.ID -> Rect(46, 8, 108, 74); "achievements" -> Rect(64, 52, 92, 82); else -> null }
                 once("bar-$layout-$id", without = head) {
                     TopBarFocus.returnTo = button
                     if (id == io.github.zahakj.tandem.ThisWeek.ID) Nav.go(Route.Collection(id)) else SystemBar.open(rule.activity, id)
@@ -378,6 +436,92 @@ abstract class PageTurns {
 class PageTurnShot : PageTurns() {
     @Test fun grid() = home("grid")
     @Test fun gridArabic() = home("grid", "ar")
+
+    /** An icon of the grid has the highlight, not the card above it: icon and ring stay as they were until the home has gone. */
+    @Test fun gridTile() = still {
+        onIcon()
+        // Its last frame too: an icon grows less than a card, and only there had it sunk far enough to be measured.
+        change("grid-tile-to-settings", leavesHome = true, stays = 6) { Nav.goNow(Route.Settings) }
+        change("grid-tile-back") { Nav.back() }
+        assertTrue("not back on the icon", onTile())
+        for (at in listOf(1, 3, 5)) { later(); change("grid-tile-twice-$at", then = mapOf(at to { Nav.back() }), leavesHome = true, ticks = true) { Nav.goNow(Route.Settings) } }
+        later()
+        change("grid-tile-fast", then = mapOf(2 to { Nav.back() }, 4 to { Nav.goNow(Route.Settings) }, 6 to { Nav.back() }), leavesHome = true, ticks = true) { Nav.goNow(Route.Settings) }
+        done("grid-tile")
+    }
+
+    /** Settings opened in the middle of quick steps, the icon's light card still up: that goes with the home, and turned round it comes back with it and makes way for the details, once. */
+    @Test fun gridTilePassing() = still {
+        onIcon()
+        for (at in listOf(3, 5)) {
+            later()
+            press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(80))
+            press(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+            repeat(6) { rule.mainClock.advanceTimeByFrame() }
+            assertTrue("nothing is passed by", io.github.zahakj.tandem.Selection.passing != null)
+            once("grid-tile-passing-$at", at = mapOf(at to { Nav.back() }), round = true) { Nav.goNow(Route.Settings) }
+        }
+        done("grid-tile-passing")
+    }
+
+    /** Every page turned round halfway, on its way in and on its way out: the other screen never shows anything but what it had. */
+    @Test fun turnedRound() = still {
+        open("grid")
+        val pages = listOf("settings" to Route.Settings, "system" to Route.System("snes"), "collection" to Route.Collection("fav"), "genres" to Route.Genres, "widgets" to Route.Widgets, "gallery" to Route.Tool("gallery"), "system-app" to Route.Tool(SystemUi.ID), "handbook" to HandbookUi.route)
+        for ((n, r) in pages) {
+            visit(r); later()
+            change("round-$n", then = mapOf(3 to { Nav.back() }), keeps = true, ticks = true) { Nav.goNow(r) }
+            Nav.goNow(r); settle(); later()
+            change("round-$n-back", then = mapOf(3 to { Nav.goNow(r) }), keeps = true, ticks = true) { Nav.back() }
+            Nav.back(); settle()
+        }
+        // The friends there sway, so only what the home had is looked at.
+        for ((n, r) in listOf("plaza" to Route.Tool(PlazaUi.ID), "me" to Route.Tool(MeEditor.ROUTE_ID))) {
+            visit(r); later()
+            change("round-$n", then = mapOf(3 to { Nav.back() }), keeps = true, ticks = true) { Nav.goNow(r) }
+        }
+        done("turned-round")
+    }
+
+    /** A page that stands in for the home in Make it yours says no buttons of its own: the Studio has that screen, with nothing over it. */
+    @Test fun standInSaysNoButtons() {
+        val was = Store.settings.bottomMode
+        try {
+            open("carousel") { Store.updateSettings { it.copy(bottomMode = "clock") } }
+            Studio.show(knob = "Games view"); settle(3000)
+            assertTrue("no page stands in: ${Studio.row()?.en}", StudioPlace.page() != null)
+            assertTrue("its buttons are said over the Studio's", KeyHints.row == null)
+            done("stand-in")
+        } finally { Store.updateSettings { it.copy(bottomMode = was) } }
+    }
+
+    /** With nothing floating: what sways by itself is not where it was a few frames before, and counted as gone. */
+    private fun still(run: () -> Unit) {
+        val was = io.github.zahakj.tandem.data.ExtrasStore.settings.floating
+        io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(floating = false) }
+        try { run() } finally { io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(floating = was) } }
+    }
+
+    /** Long enough after the last press that nothing waits for it any more. */
+    private fun later() { settle(300); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(1000)); settle(600) }
+
+    private fun press(code: Int) = rule.runOnUiThread {
+        val now = android.os.SystemClock.uptimeMillis()
+        for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+            rule.activity.dispatchKeyEvent(android.view.KeyEvent(now, now, action, code, 0, 0, -1, 0, android.view.KeyEvent.FLAG_FROM_SYSTEM, android.view.InputDevice.SOURCE_KEYBOARD))
+    }
+
+    private fun onTile() = !HomeExtras.cardFocused && io.github.zahakj.tandem.Selection.current.let { it is io.github.zahakj.tandem.Selected.System || it is io.github.zahakj.tandem.Selected.GameItem }
+
+    /** The grid with the highlight on a system's icon, at rest. */
+    private fun onIcon() {
+        open("grid"); visit(Route.Settings)
+        repeat(3) { if (!onTile()) { press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT); settle(3000) } }
+        later()
+        assertTrue("no icon highlighted: ${io.github.zahakj.tandem.Selection.current}", onTile())
+        assertTrue("its details aren't up yet", io.github.zahakj.tandem.Selection.passing == null)
+    }
+
     @Test fun carousel() = home("carousel")
     @Test fun console() = home("console")
     @Test fun prism() = home("prism")
@@ -388,11 +532,79 @@ class PageTurnShot : PageTurns() {
     @Test fun shelves() = home("shelves")
     @Test fun consoleArabic() = home("console", "ar")
 
+    /** With one screen the home says its buttons at its own foot, and takes them along. */
+    private fun alone(layout: String) = try {
+        open(layout) { io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = true) } }
+        visit(Route.Settings)
+        change("one-$layout-to-settings", strict = false, leavesHome = true) { Nav.goNow(Route.Settings) }
+        change("one-$layout-back", strict = false) { Nav.back() }
+        change("one-$layout-twice", strict = false, then = mapOf(3 to { Nav.back() }), leavesHome = true) { Nav.goNow(Route.Settings) }
+        done("one-$layout")
+    } finally { io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = false) } }
+
+    /** From the dock, one of whose icons has the highlight: Open stays until the home has gone, and never turns into the home's own Play. */
+    private fun aloneFromTheDock(layout: String) = try {
+        open(layout) { io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = true) } }
+        visit(HandbookUi.route)
+        fun app() = io.github.zahakj.tandem.Selection.current is io.github.zahakj.tandem.Selected.App
+        for (i in 1..5) if (!app()) {
+            rule.runOnUiThread {
+                val now = android.os.SystemClock.uptimeMillis()
+                for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                    rule.activity.dispatchKeyEvent(android.view.KeyEvent(now, now, action, android.view.KeyEvent.KEYCODE_DPAD_DOWN, 0, 0, -1, 0, android.view.KeyEvent.FLAG_FROM_SYSTEM, android.view.InputDevice.SOURCE_KEYBOARD))
+            }
+            settle(3000)
+        }
+        assertTrue("never came to the dock: ${io.github.zahakj.tandem.Selection.current}", app())
+        val play = io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.screens_hint_play)
+        val says = saidOnTop()
+        assertTrue("the dock's own: $says", io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.screens_hint_open) in says && play !in says)
+        // The page that opens says its own already, unseen: only the home's Play is looked for.
+        change("one-$layout-dock-to-handbook", strict = false, then = (0 until 18).associateWith { i -> { if (PageAlong.turn?.front == Route.Home && play in saidOnTop()) wrong += "$layout frame $i: the home says $play as it leaves" } }) { Nav.goNow(HandbookUi.route) }
+        change("one-$layout-dock-back", strict = false) { Nav.back() }
+        done("one-$layout-dock")
+    } finally { io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(singleScreen = false) } }
+
+    @Test fun oneScreenDockStage() = aloneFromTheDock("stage")
+    @Test fun oneScreenDockCarousel() = aloneFromTheDock("carousel")
+
+    @Test fun oneScreenGrid() = alone("grid")
+    @Test fun oneScreenStage() = alone("stage")
+    @Test fun oneScreenShelves() = alone("shelves")
+    @Test fun oneScreenCarousel() = alone("carousel")
+    @Test fun oneScreenSpotlight() = alone("spotlight")
+
+    /** A game still running: the home says Close for it, and takes that along too. */
+    @Test fun stageRunning() {
+        val f = io.github.zahakj.tandem.RunningGames::class.java.getDeclaredField("list\$delegate").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val running = f.get(io.github.zahakj.tandem.RunningGames) as androidx.compose.runtime.MutableState<List<io.github.zahakj.tandem.RunningGame>>
+        fun made() {
+            running.value = Libraries.all.orEmpty().flatMap { it.games }.sortedByDescending { it.meta.lastPlayed }.take(2)
+                .mapIndexed { i, g -> io.github.zahakj.tandem.RunningGame("one.player$i", "Player", g, System.currentTimeMillis() - 600_000) }
+        }
+        try {
+            open("stage")
+            visit(Route.Settings)
+            // The real look at what runs, every twelve seconds, finds no such app: made up again right after one, they stay till the next.
+            made()
+            for (i in 1..20) if (running.value.isNotEmpty()) settle(1000)
+            assertTrue("nothing looked at what runs", running.value.isEmpty())
+            made(); settle()
+            val close = io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.common_close)
+            assertTrue("Close isn't said: ${saidOnTop()} ${saidBelow()}", (saidOnTop() + saidBelow()).any { close in it })
+            // Once, before that next look. Settings has its own lower page about the game later than others.
+            change("stage-running-to-settings", strict = false, leavesHome = true) { Nav.goNow(Route.Settings) }
+            assertTrue("the running game was gone before the home was", running.value.isNotEmpty())
+            done("stage-running")
+        } finally { running.value = emptyList() }
+    }
+
     /** Every page there is, from the home or from Settings, and back. */
     @Test fun pages() {
         open("carousel")
         val pages = listOf(
-            "system" to Route.System("snes"), "collection" to Route.Collection("fav"), "genres" to Route.Genres, "apps" to Route.Apps,
+            "system" to Route.System("snes"), "collection" to Route.Collection("fav"), "genres" to Route.Genres,
             "widgets" to Route.Widgets, "gallery" to Route.Tool("gallery"), "plaza" to Route.Tool("plaza"),
             "system-app" to Route.Tool(SystemUi.ID),
             "handbook" to HandbookUi.route,
@@ -468,7 +680,7 @@ class ConsoleBarPageTurnShot : PageTurns() {
     @Test fun barPagesConsole() = fromTheBar("console")
 }
 
-/** What opens over a page, and Play next, the Journal, Trophies and Stats. */
+/** What opens over a page, and Play next, the Journal, Achievements and Stats. */
 class PopupPageTurnShot : PageTurns() {
     /** Folders in a popup, as a page and over the whole screen; Start, search, the keyboard, a game's menu. */
     @Test fun panels() {
@@ -500,7 +712,7 @@ class PopupPageTurnShot : PageTurns() {
     }
 
     /**
-     * Play next, the Journal, Trophies and Stats: each opened over the home and closed again, then along the strip with
+     * Play next, the Journal, Achievements and Stats: each opened over the home and closed again, then along the strip with
      * L1 and R1 as far as the Journal, where they change the month. In every frame only the page left and the page opened show, never both and never neither.
      */
     @Test fun places() {
@@ -509,8 +721,7 @@ class PopupPageTurnShot : PageTurns() {
         val four = listOf(
             Place("play-next", { PlayNextUi.show() }, { PlayNextUi.back() }, { PlayNextUi.onButton(it) }, { PlayNextUi.showing }),
             Place("journal", { JournalUi.show() }, { JournalUi.back() }, { JournalUi.onButton(it) }, { JournalUi.showing }),
-            Place("trophies", { TrophiesUi.show() }, { TrophiesUi.back() }, { TrophiesUi.onButton(it) }, { TrophiesUi.showing }),
-            Place("stats", { StatsUi.show() }, { StatsUi.back() }, { StatsUi.onButton(it) }, { StatsUi.showing }),
+            Place("achievements", { AchievementsUi.show() }, { AchievementsUi.back() }, { AchievementsUi.onButton(it) }, { AchievementsUi.showing }),
         )
         val both = listOf("top", "bottom")
         // Once each first: what is filmed is the change, not the first gathering.
@@ -521,10 +732,10 @@ class PopupPageTurnShot : PageTurns() {
             change("place-${p.name}-back", only = both) { p.back() }
             assertTrue("${p.name} did not close", !Places.open)
         }
-        // Along the strip to the Journal and Stats, where L1 and R1 change the month and the length, as in Trophies its list.
+        // Along the strip to the Journal and Achievements, where L1 and R1 change the span and the list.
         for ((at, step) in listOf(0 to 1, 0 to -1)) {
             four[at].show(); settle(2500)
-            val to = (at + step + 4) % 4
+            val to = (at + step + 3) % 3
             change("place-${four[at].name}-${if (step > 0) "r1" else "l1"}", only = both) { four[at].button(if (step > 0) Button.R1 else Button.L1) }
             assertTrue("${four[to].name} is not the one open", four.indices.all { four[it].isOpen() == (it == to) })
             Places.closeAll(); settle()
@@ -536,7 +747,7 @@ class PopupPageTurnShot : PageTurns() {
     /** The Home button leaves them for the grid, as it leaves any other page. */
     @Test fun homeButtonClosesPages() {
         open("grid")
-        val pages = listOf("Play next" to { PlayNextUi.show() }, "Journal" to { JournalUi.show() }, "Trophies" to { TrophiesUi.show() }, "Stats" to { StatsUi.show() })
+        val pages = listOf("Play next" to { PlayNextUi.show() }, "Journal" to { JournalUi.show() }, "Achievements" to { AchievementsUi.show() })
         for ((name, show) in pages) {
             show(); settle()
             assertTrue("$name did not open", Places.open)
@@ -556,6 +767,93 @@ class PopupPageTurnShot : PageTurns() {
         key(android.view.KeyEvent.ACTION_DOWN)
         assertTrue(!Layers.handedBack)
     }
+
+    /** A folder closed while it still opens: its first game, highlighted late, isn't what the home says (its name stood over the tile's). */
+    @Test fun folderClosedEarly() {
+        open("grid")
+        val tile = io.github.zahakj.tandem.Selected.System(Libraries.all.orEmpty().first { it.platform.id == "gba" })
+        val late = ArrayList<String>()
+        for (n in 1..14) {
+            io.github.zahakj.tandem.Selection.current = tile
+            FolderPopup.open(Route.System("gba"))
+            Snapshot.sendApplyNotifications()
+            repeat(n) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+            FolderPopup.back()
+            Snapshot.sendApplyNotifications()
+            for (f in 0 until 12) {
+                rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+                // The home's own highlight is back on the tile the test never left: only a game of the folder is wrong.
+                val s = io.github.zahakj.tandem.Selection.current
+                if (s is io.github.zahakj.tandem.Selected.GameItem && s.game.platform.id == "gba" && s.game in tile.library.games) late += "closed after $n, frame $f: ${s.game.title}"
+            }
+            settle()
+        }
+        assertTrue(late.joinToString("\n"), late.isEmpty())
+    }
+
+    /** A folder opens: until its first item is highlighted the other screen shows the page's own item, with that one's buttons. */
+    @Test fun folderKeepsThePagesButtons() {
+        open("grid")
+        val tile = io.github.zahakj.tandem.Selected.System(Libraries.all.orEmpty().first { it.platform.id == "gba" })
+        io.github.zahakj.tandem.Selection.current = tile
+        settle(3000)
+        val own = saidBelow()
+        assertTrue("no buttons below", own.isNotEmpty())
+        val seen = ArrayList<Set<String>>()
+        FolderPopup.open(Route.System("gba"))
+        Snapshot.sendApplyNotifications()
+        var frames = 0
+        for (f in 0 until 60) {
+            rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+            if (io.github.zahakj.tandem.Selection.current == tile) frames++
+            seen += saidBelow()
+        }
+        assertTrue("the folder spoke at once", frames > 0)
+        settle(3000)
+        val game = saidBelow()
+        assertTrue("B isn't said in the folder: $game", game != own)
+        // The tile's row, then the first game's: never one with buttons of both.
+        val changed = seen.mapIndexedNotNull { f, s -> if (s == own || s == game) null else "frame $f: $s, neither $own nor $game" }
+        FolderPopup.back(); settle(3000)
+        assertTrue(changed.joinToString("\n"), changed.isEmpty())
+    }
+
+    /**
+     * Down to the dock and up again: the row below is the game's or the app's in every frame, or both as one goes and the
+     * other comes. The game's got an A as it left, and everything over it jumped up.
+     */
+    private fun dock(layout: String) {
+        open(layout)
+        fun app() = io.github.zahakj.tandem.Selection.current is io.github.zahakj.tandem.Selected.App
+        fun press(code: Int, name: String) {
+            val was = saidBelow()
+            rule.runOnUiThread {
+                val now = android.os.SystemClock.uptimeMillis()
+                for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                    rule.activity.dispatchKeyEvent(android.view.KeyEvent(now, now, action, code, 0, 0, -1, 0, android.view.KeyEvent.FLAG_FROM_SYSTEM, android.view.InputDevice.SOURCE_KEYBOARD))
+            }
+            Snapshot.sendApplyNotifications()
+            val seen = ArrayList<Set<String>>()
+            repeat(40) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); seen += saidBelow() }
+            settle(3000)
+            val now = saidBelow()
+            log.append("$name: $was -> $now\n")
+            seen.forEachIndexed { i, s -> if (s != was && s != now && s != was + now) wrong += "$name frame $i: $s, neither $was nor $now" }
+        }
+        // Some homes highlight nothing before the first key.
+        fun row() = !app() && io.github.zahakj.tandem.Selection.current != io.github.zahakj.tandem.Selected.Home
+        for (i in 1..3) if (!row()) press(if (app()) android.view.KeyEvent.KEYCODE_DPAD_UP else android.view.KeyEvent.KEYCODE_DPAD_RIGHT, "$layout first $i")
+        wrong.clear()
+        assertTrue("nothing highlighted: ${io.github.zahakj.tandem.Selection.current}", row())
+        for (i in 1..4) if (!app()) press(android.view.KeyEvent.KEYCODE_DPAD_DOWN, "$layout down $i")
+        assertTrue("never came to the dock: ${io.github.zahakj.tandem.Selection.current}", app())
+        for (i in 1..2) if (app()) press(android.view.KeyEvent.KEYCODE_DPAD_UP, "$layout up $i")
+        assertTrue("never came back up", !app())
+        done("dock-$layout")
+    }
+
+    @Test fun dockStage() = dock("stage")
+    @Test fun dockCarousel() = dock("carousel")
 
     /** A folder and search closed: the other screen has the page's own again as soon as the popup has gone. */
     @Test fun popupsClose() {
@@ -638,7 +936,7 @@ class SettingsPageTurnShot : PageTurns() {
         val shop = ShopShot()
         try {
             open("grid") { shop.connect(); played(); atOnce() }
-            fun card() { TopBarFocus.returnTo = "stats"; Nav.focusTick++; settle() }
+            fun card() { TopBarFocus.returnTo = "journal"; Nav.focusTick++; settle() }
             card()
             // The Shop sorts its lists off the main thread: every thread there is busy until frame 45.
             val free = java.util.concurrent.CountDownLatch(1)
@@ -721,7 +1019,7 @@ class SettingsPageTurnShot : PageTurns() {
         var side = 1f
         rule.setContent {
             turn = androidx.compose.runtime.remember { PageTurn(Route.Home) }
-            androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, side) }
+            androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, side, back = on == Route.Home) }
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 for ((r, c) in listOf(Route.Home to Color.Red, Route.Settings to Color.Blue, Route.Widgets to Color.Green)) Box(Modifier.fillMaxSize().then(turn.layer(r)).background(c))
             }
@@ -739,12 +1037,14 @@ class SettingsPageTurnShot : PageTurns() {
         @Suppress("UNCHECKED_CAST")
         val theme = live.get(Themes) as androidx.compose.runtime.MutableState<ThemeSpec>
         settle(600)
-        for (style in AnimationStyle.entries) for ((intensity, reduce, from) in listOf(Triple(0, false, 1f), Triple(1, true, -1f), Triple(2, false, -1f))) {
+        // From a side, then out of an item near a corner and back into it.
+        for (item in listOf(null, androidx.compose.ui.geometry.Offset(0.1f, 0.85f))) for (style in AnimationStyle.entries) for ((intensity, reduce, from) in listOf(Triple(0, false, 1f), Triple(1, true, -1f), Triple(2, false, -1f))) {
             theme.value = theme.value.copy(animation = style)
             io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(intensity = intensity) }
             Store.updateSettings { it.copy(reduceMotion = reduce) }
             side = from
-            val name = "$style $intensity ${if (reduce) "reduced" else ""} $from"
+            for (r in listOf(Route.Settings, Route.Widgets)) PageFrom.set(r, item)
+            val name = "${if (item == null) "" else "from an item "}$style $intensity ${if (reduce) "reduced" else ""} $from"
             // There, and back; then there with B after 2 to 7 frames, and a third page before that has come back.
             for (stop in listOf(0, 2, 5, 7)) {
                 on = Route.Settings; Snapshot.sendApplyNotifications()

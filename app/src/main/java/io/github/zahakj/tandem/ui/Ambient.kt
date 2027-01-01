@@ -201,9 +201,9 @@ object Ambient {
      */
     var livePreview by mutableStateOf(false)
 
-    /** Popups, panels, a still place over both ([PlaceCover]) and the launch animation cover the screens: nothing behind them needs to move. */
+    /** Popups, panels, a still place over both ([PlaceCover]), the music app's own room and the launch animation cover the screens: nothing behind them needs to move. */
     val covered: Boolean
-        get() = !Screensaver.active && (Nav.overlayOpen || Layers.top != null || PlaceCover.still) && !livePreview && !Setup.open
+        get() = !Screensaver.active && (Nav.overlayOpen || Layers.top != null || PlaceCover.still || MusicUi.active) && !livePreview && !Setup.open
 
     private fun schedule() {
         // Never queued twice (a wake-up and a new watcher at the same time would otherwise double the loop).

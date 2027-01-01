@@ -60,4 +60,42 @@ class MiddleMachineTest {
         assertEquals(null, p.event(MiddleExtras.DOWN, 10_000))
         assertEquals(Press.Hold, p.event(MiddleExtras.UP, 11_000))
     }
+
+    /** A tap before the screen is off brings it back, and the hold's late answer changes nothing any more. */
+    @Test fun aTapWhileTheScreenIsTurnedOff() {
+        val turn = ScreenTurn()
+        fun now() = if (turn.busy) Bottom.Off else Bottom.Base
+        assertEquals(BottomAct.ScreenOff, MiddleMachine.act(Press.Hold, now()))
+        val off = turn.begin()
+        assertEquals(BottomAct.ScreenOn, MiddleMachine.act(Press.Tap, now()))
+        val on = turn.begin()
+        assertEquals(false, turn.done(off))
+        assertEquals(Bottom.Off, now())
+        assertEquals(true, turn.done(on))
+        assertEquals(BottomAct.OpenCompanion, MiddleMachine.act(Press.Tap, now()))
+    }
+
+    /** The backlight's jobs run late and one after another: whatever the order, a screen with nothing over it is lit as before. */
+    @Test fun theBacklightAfterAQuickTap() {
+        var level = 7
+        val said = ArrayList<Int>()
+        val light = CoverLight({ level }, { level = it; said += it })
+        val jobs = ArrayDeque<() -> Unit>()
+        fun window(there: Boolean) { light.covered = there; jobs.addLast { light.settle() } }
+        // Off and on again before the first job has its turn: nothing to do for either.
+        window(true); window(false)
+        while (jobs.isNotEmpty()) jobs.removeFirst()()
+        assertEquals(7, level); assertEquals(emptyList<Int>(), said)
+        // On again between the two.
+        window(true); jobs.removeFirst()(); assertEquals(0, level)
+        window(false); window(true); window(false)
+        while (jobs.isNotEmpty()) jobs.removeFirst()()
+        assertEquals(7, level)
+        // And the next hold still knows what to put back.
+        window(true); window(true)
+        while (jobs.isNotEmpty()) jobs.removeFirst()()
+        assertEquals(0, level)
+        window(false); jobs.removeFirst()()
+        assertEquals(7, level)
+    }
 }

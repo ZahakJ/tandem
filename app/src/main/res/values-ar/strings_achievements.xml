@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="achievements_view_closest">الأقرب</string>
+    <string name="achievements_view_all">الكل</string>
+    <string name="achievements_view_missable">قد يفوتك</string>
+    <string name="achievements_earned">حصلت عليه</string>
+    <string name="achievements_earned_on">حصلت عليه في %1$s</string>
+    <string name="achievements_next">التالي</string>
+    <string name="achievements_have_it">%1$d%% حصلوا عليه</string>
+    <string name="achievements_have_it_under">أقل من 1%% حصلوا عليه</string>
+    <string name="achievements_players_have">%1$d%% من اللاعبين حصلوا عليه</string>
+    <string name="achievements_players_under">أقل من 1%% من اللاعبين حصلوا عليه</string>
+    <string name="achievements_under_one">أقل من 1%%</string>
+    <string name="achievements_more">المزيد</string>
+    <string name="achievements_softcore">%1$d softcore</string>
+    <plurals name="achievements_points">
+        <item quantity="zero">%1$d نقطة</item>
+        <item quantity="one">نقطة واحدة</item>
+        <item quantity="two">نقطتان</item>
+        <item quantity="few">%1$d نقاط</item>
+        <item quantity="many">%1$d نقطة</item>
+        <item quantity="other">%1$d نقطة</item>
+    </plurals>
+    <plurals name="achievements_left">
+        <item quantity="zero">لم يبقَ شيء</item>
+        <item quantity="one">بقي إنجاز واحد</item>
+        <item quantity="two">بقي إنجازان</item>
+        <item quantity="few">بقيت %1$d إنجازات</item>
+        <item quantity="many">بقي %1$d إنجازًا</item>
+        <item quantity="other">بقي %1$d إنجاز</item>
+    </plurals>
+    <plurals name="achievements_all_earned">
+        <item quantity="zero">حصلت عليها كلها</item>
+        <item quantity="one">حصلت على الإنجاز الوحيد</item>
+        <item quantity="two">حصلت على الإنجازين</item>
+        <item quantity="few">حصلت على الإنجازات الـ%1$d كلها</item>
+        <item quantity="many">حصلت على الإنجازات الـ%1$d كلها</item>
+        <item quantity="other">حصلت على الإنجازات الـ%1$d كلها</item>
+    </plurals>
+    <string name="achievements_none">لا إنجازات هنا.</string>
+    <string name="achievements_none_yet">لم تحصل على أيّ منها بعد</string>
+    <string name="achievements_none_missable">لا شيء قد يفوتك هنا.</string>
+    <string name="achievements_none_locked">حصلت عليها كلها.</string>
+    <string name="achievements_days">الأيام</string>
+    <string name="achievements_secret">إنجاز سرّي</string>
+    <string name="achievements_secret_how">تُخفيه اللعبة حتى تحصل عليه.</string>
+    <string name="achievements_secrets">السرّية</string>
+    <string name="achievements_secrets_shown">ظاهرة</string>
+    <string name="achievements_secrets_hidden">مخفية</string>
+    <string name="achievements_sign_in">سجّل الدخول لترى إنجازاتك.</string>
+    <string name="achievements_only_reads">يقرأ Tandem ما حصلت عليه فقط.</string>
+    <string name="achievements_looking">جارٍ البحث عن الإنجازات…</string>
+    <string name="achievements_empty_how">تظهر هنا الألعاب التي فيها إنجازات بعد أن تلعبها.</string>
+    <string name="achievements_new">حصلت على إنجاز: %1$s</string>
+    <plurals name="achievements_new_many">
+        <item quantity="zero">حصلت على %1$d إنجاز في %2$s</item>
+        <item quantity="one">حصلت على إنجاز واحد في %2$s</item>
+        <item quantity="two">حصلت على إنجازين في %2$s</item>
+        <item quantity="few">حصلت على %1$d إنجازات في %2$s</item>
+        <item quantity="many">حصلت على %1$d إنجازًا في %2$s</item>
+        <item quantity="other">حصلت على %1$d إنجاز في %2$s</item>
+    </plurals>
+    <string name="achievements_sort">الترتيب</string>
+    <string name="achievements_by_played">آخر لعب</string>
+    <string name="achievements_by_earned">الأكثر حصولًا</string>
+    <string name="achievements_by_nearest">الأقرب إلى الاكتمال</string>
+    <string name="achievements_by_latest">أحدث ما حصلت عليه</string>
+    <string name="achievements_order_likeliest">الأسهل أولًا</string>
+    <string name="achievements_from">المصدر</string>
+    <string name="achievements_from_everywhere">كل المصادر</string>
+    <string name="achievements_points_title">النقاط</string>
+    <string name="achievements_finished_games">ألعاب أنهيتها</string>
+</resources>

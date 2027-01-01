@@ -2,7 +2,7 @@
 
 Este guia, dentro do Tandem: todas as páginas, lidas com o controle no portátil, sem precisar de internet. Ele é feito do mesmo Markdown do site quando o Tandem é compilado, então os dois dizem sempre a mesma coisa.
 
-![O início do Guia: a barra de busca, Continuar de onde parou em Como configurar no AYN Thor, e os cartões da seção Primeiros passos: Primeiros passos, Todas as configurações, Perguntas e problemas, O Guia.](../../../../site/assets/screenshots/guide/handbook-home.webp "O início do Guia")
+![O início do Guia: a barra de busca, Continuar de onde parou, e os cartões da seção Primeiros passos: Primeiros passos, Todas as configurações, Perguntas e problemas, O Guia.](../../../../site/assets/screenshots/guide/handbook-home.webp "O início do Guia")
 
 ## Como abrir
 

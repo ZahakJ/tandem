@@ -131,6 +131,7 @@ my-pack/
   },
   "material": "frosted",
   "motion": "smooth",
+  "font": "racer",
   "backdrop": "starfield",
   "overlay": "none",
   "icon_style": "neon",
@@ -149,6 +150,7 @@ my-pack/
 | `shape.highlight_thickness` | Ring width in dp (0 to 10; Tandem always draws at least 2) |
 | `material` | `solid`, `frosted` or `outlined` |
 | `motion` | `bouncy`, `smooth`, `minimal` or `off` |
+| `font` | `tandem`, `bubble`, `story`, `racer`, `pixel` or `easy`; or one of the device's: `clean`, `book`, `terminal`, `narrow`, `hand`. A pack can't bring a font file |
 | `backdrop` | `blobs`, `starfield`, `waves`, `synthwave`, `bubbles`, `petals`, `fireflies`, `pixels`, `lcd`, `cubes`, `towers`, `marquee`, `shell`, `disc`, `visor`, `road`, `shooter`, `farm`, `meadow`, `torch`, `rainbow` or `plain` |
 | `overlay` | `none`, `scanlines` or `dot_matrix` |
 | `icon_style` | `bubble`, `neon`, `pixel`, `flat`, `plastic`, `chrome`, `lcd`, `sticker` or `rune` (carved) |
@@ -252,11 +254,11 @@ Videos play muted, looping and hardware decoded. The player is released whenever
 
 ## Sounds and music
 
-Tandem's UI sounds (nine packs: Modern, Playful, Chiptune, Bubbly, Minimal, Studio, Glass, Air and Thock) and its six
+Tandem's UI sounds (nine packs: Modern, Playful, Chiptune, Bubbly, Minimal, Studio, Glass, Air and Thock) and its five
 built-in soundtracks, background music with no tune at all (three calm and airy: Cloud, the default of a new
-setup: slow pads and no beat; Lamp: a soft electric piano; Shore: glassy notes over a far sea; and three rhythm
-beds: Lagoon: a kalimba bossa at dusk; Plaza: marimba and brushes; Terrace: fingerpicked guitar for the morning; the
-chosen one plays everywhere, with a short jingle, Passby, for good news), are synthesized by Tandem as it runs, so there are no sound files. Pip's voice is synthesized too: two to four soft, hummed notes with Pip's messages. Your own
+setup: slow pads and no beat; Lamp: a soft electric piano; Shore: glassy notes over a far sea; and two rhythm
+beds: Plaza: marimba and brushes; Terrace: fingerpicked guitar for the morning; the
+chosen one plays everywhere, with a short tune, Passby, for good news that rings over it in its own key), are synthesized by Tandem as it runs, so there are no sound files. Pip's voice is synthesized too: two to four soft, hummed notes with Pip's messages. Your own
 music goes in `ROMs/tandem/music/` (MP3, OGG, Opus, FLAC, M4A, WAV), picked with **Sound & music › Music** (My music).
 There are no system or game jingles: a game starts with the launch sound of whatever sound pack is playing.
 

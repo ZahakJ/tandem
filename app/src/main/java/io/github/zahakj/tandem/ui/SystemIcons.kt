@@ -124,12 +124,15 @@ fun CollectionIcon(id: String, label: String, color: Color, size: Dp, modifier: 
     else DrawnIcon(label, Devices.collection(id), color, size, modifier)
 }
 
+/** How round the icons here are, as a share of their side; null: as the theme's corners say. */
+internal val LocalIconRound = androidx.compose.runtime.compositionLocalOf<Float?> { null }
+
 @Composable
 private fun PackIcon(file: java.io.File, size: Dp, modifier: Modifier) {
     // At most a fifth of the side: pack icons often draw their own frame close to their edges, and a rounder clip
     // cut that frame off at the corners.
     AsyncImage(
-        file, null, modifier.size(size).clip(rounded(size * (Themes.live.corner / 104f).coerceIn(0.04f, 0.2f))),
+        file, null, modifier.size(size).clip(rounded(size * (LocalIconRound.current?.coerceAtMost(0.2f) ?: (Themes.live.corner / 104f).coerceIn(0.04f, 0.2f)))),
         contentScale = ContentScale.Crop,
     )
 }
@@ -155,7 +158,7 @@ fun DrawnIcon(
     val shown = subject ?: system?.let { ArtSubjects.of(it) }
     val sketch = remember(system, shown) { if (system == null || shown == null) null else ConsoleArt.of(system, shown) }
     val hold = remember { SketchHold() }
-    val radius = size * (theme.corner / 104f).coerceIn(0.04f, 0.3f)
+    val radius = size * (LocalIconRound.current ?: (theme.corner / 104f).coerceIn(0.04f, 0.3f))
     val text = label.take(10)
     Box(modifier.size(size).clip(rounded(radius))) {
         val pixels = if (style != IconStyle.Pixel) null else if (sketch != null) rememberPixelSketch(sketch) else rememberPixelDevice(device)

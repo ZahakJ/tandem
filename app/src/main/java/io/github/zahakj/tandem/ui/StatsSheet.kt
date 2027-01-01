@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * The picture Stats saves: a sheet of its own, the same size from every screen, without a button on it. It is laid out
@@ -46,11 +51,16 @@ import androidx.compose.ui.unit.sp
 private const val WIDE = 1920
 private const val HIGH = 1080
 
-/** Lays the sheet out for [scene] and hands its picture to [done]; null when it could not be taken. */
+/** The longest the sheet waits for its pictures, in milliseconds. */
+private const val PATIENCE = 4000L
+
+/** Lays the sheet out for [scene] and hands its picture to [done] once its [arts] are [ready]; null when it could not be taken. */
 @Composable
-internal fun StatsSheet(scene: StatView, inks: Map<String, Color>, arts: Map<String, Bitmap>, done: (Bitmap?) -> Unit) {
+internal fun StatsSheet(scene: StatView, inks: Map<String, Color>, arts: Map<String, Bitmap>, ready: Boolean, done: (Bitmap?) -> Unit) {
     val layer = rememberGraphicsLayer()
+    val there by rememberUpdatedState(ready)
     LaunchedEffect(Unit) {
+        withTimeoutOrNull(PATIENCE) { snapshotFlow { there }.first { it } }
         repeat(3) { withFrameNanos { } }
         // No GIF is ever on this sheet, so not through picture() (MovingPictures.kt).
         done(runCatching { layer.toImageBitmap().asAndroidBitmap() }.onFailure { android.util.Log.w("Tandem", "stats picture", it) }.getOrNull())

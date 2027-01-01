@@ -1,8 +1,8 @@
 package io.github.zahakj.tandem.bottom
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
 
@@ -23,7 +23,7 @@ object BottomStore {
     private val made = HashMap<String, OwnPiece?>()
 
     /** Pieces being made and not written yet (the editor's draft), by id: they show as if they were kept. */
-    val drafts = androidx.compose.runtime.mutableStateMapOf<String, OwnPiece>()
+    val drafts = io.github.zahakj.tandem.data.mutableStateMapOf<String, OwnPiece>()
 
     /**
      * What a file somebody shared holds while it is looked at (ui/BottomSharing.kt): drawn as if it were kept, and
@@ -59,7 +59,7 @@ object BottomStore {
     }
 
     /** Moves being made and not written yet (the editor's draft), by id. */
-    val moveDrafts = androidx.compose.runtime.mutableStateMapOf<String, OwnMove>()
+    val moveDrafts = io.github.zahakj.tandem.data.mutableStateMapOf<String, OwnMove>()
     private val moved = HashMap<String, OwnMove?>()
 
     /** The player's own move [id]: the one being made, else the one kept. */

@@ -34,6 +34,8 @@ O Tandem mostra as imagens, os vídeos e os manuais que o ES-DE buscou direto da
 - **O que você buscar depois no ES-DE** aparece após a próxima verificação, sem importar nada.
 - **O que é seu vem primeiro:** a arte que você escolheu no Tandem, depois a das suas pastas de jogos e de `ROMs/downloaded_media`, e então a do ES-DE.
 
+Não quer tudo? **ES-DE e Cocoon**, nos ajustes da biblioteca, tem um botão para as imagens, os vídeos e os detalhes de cada app. O que está desligado não é lido nem mostrado; nada é apagado e ligar de novo traz tudo de volta. Favoritos e tempo de jogo ficam.
+
 ## O que vem junto
 
 Cada entrada `<game>` é associada a um jogo da biblioteca pelo **nome do arquivo**, então os arquivos precisam ser os mesmos que o outro frontend viu. Títulos, descrições, gêneros, favoritos, histórico de jogo e arte vêm juntos.

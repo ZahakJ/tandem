@@ -1,0 +1,11 @@
+Tandem 0.18.0
+- A menu over your game, on one screen or two.
+- Two screens: a new Game page and Monitor, made of pieces. Yours stays until you choose.
+- A music app for your own songs, in games too.
+- Trophies is now Achievements. Stats is in the Journal.
+- All apps has a place of its own.
+- Find games by length.
+- Five new fonts.
+- One brightness for both screens, with device access.
+- Fixed: a crash with very large libraries.
+Thanks CruxisMithos and Gheovgos!

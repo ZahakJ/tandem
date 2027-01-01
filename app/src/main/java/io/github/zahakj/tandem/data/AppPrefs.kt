@@ -2,7 +2,7 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -10,7 +10,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /** Which screen an app opens on. */
 object AppScreen {
@@ -80,7 +79,7 @@ object AppPrefs {
     const val VERSION = 1
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var file: File? = null
 
     var data by mutableStateOf(AppsData(version = VERSION))
@@ -123,11 +122,7 @@ object AppPrefs {
     private fun save(snapshot: AppsData) {
         val target = file ?: return
         val text = encode(snapshot)
-        writer.execute {
-            val tmp = File(target.path + ".tmp")
-            tmp.writeText(text)
-            tmp.renameTo(target)
-        }
+        writer.execute { SafeSave.text(target, writer) { text } }
     }
 
     // ---- File format (no Android, so it can be tested) ----

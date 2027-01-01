@@ -242,6 +242,9 @@ internal object KeyHints {
     /** The height, in pixels, of the lower screen's row with its margins, as last drawn ([KeysFoot]). */
     var foot by mutableIntStateOf(0)
 
+    /** How far up, in pixels, a row taller than one line has pushed what stands over it by now ([aboveTheButtons]). */
+    var raised by androidx.compose.runtime.mutableFloatStateOf(0f)
+
     /** How near the player a row was said. A keyboard or a popup that says its own row is always in front. */
     const val PAGE = 0
     const val OVERLAY = 1
@@ -260,16 +263,17 @@ internal object KeyHints {
      *
      * With the screens swapped the library is the lower one and draws its hints itself. Not [withDetails] (a home, a
      * system, a folder): the details above have a row for those, and the hints go there, so it is one row then too.
+     * [front]: a menu or an edit page over them says its own there, in their place.
      */
     @Composable
-    fun Scope(level: Int, open: Boolean = true, quiet: Boolean = false, withDetails: Boolean = quiet, fallback: (@Composable RowScope.() -> Unit)? = null, content: @Composable () -> Unit) {
+    fun Scope(level: Int, open: Boolean = true, quiet: Boolean = false, withDetails: Boolean = quiet, front: Boolean = false, fallback: (@Composable RowScope.() -> Unit)? = null, content: @Composable () -> Unit) {
         val sink = remember(quiet) { HintSink(quiet) }
-        val here = ScreenRoles.alone || !withDetails && ScreenRoles.libraryOnBottom
+        val here = ScreenRoles.alone || !withDetails && !front && ScreenRoles.libraryOnBottom
         // The same tree either way: an app coming or going on the other screen starts nothing afresh in the page.
         androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides sink.takeUnless { if (quiet) HomeHints.withHome else here }) { content() }
         if (here || !open || quiet) return
         // What opens over it with the screens swapped says its own where it is.
-        if (ScreenRoles.libraryOnBottom && detailsCovered()) return
+        if (!front && ScreenRoles.libraryOnBottom && detailsCovered()) return
         val any = sink.said.isNotEmpty()
         if (!any && fallback == null) return
         if (!any && level == PAGE) {
@@ -285,7 +289,9 @@ internal object KeyHints {
         if (fallback != null && any && sink.said.none { it.button == null || it.button == "A" || it.button == "B" }) {
             androidx.compose.runtime.CompositionLocalProvider(LocalHintSink provides whole) { HintScope.fallback() }
         }
-        say(level) { if (sink.said.isNotEmpty()) sink.row(whole.said).forEach { androidx.compose.runtime.key(it) { it.hint(this) } } else live?.invoke(this) }
+        // As it was last said: as the popup leaves, [whole] says nothing any more while the row still fades.
+        val row = if (any) sink.row(whole.said) else null
+        say(level) { if (row != null) row.forEach { androidx.compose.runtime.key(it) { it.hint(this) } } else live?.invoke(this) }
     }
 
     /** How many details on the lower screen say the buttons themselves right now. */
@@ -324,8 +330,8 @@ internal object KeyHints {
 }
 
 /** The hints written inside a [KeyHints.Scope], each with the place it was written in. */
-/** [quiet]: nobody reads it out (a home whose buttons the details say, or nobody). */
-internal class HintSink(val quiet: Boolean = false) {
+/** [quiet]: nobody reads it out (a home whose buttons the details say, or nobody). [foot]: said at the foot of the same screen, not on the lower one. */
+internal class HintSink(val quiet: Boolean = false, val foot: Boolean = false) {
     class Said(val button: String?, val at: Int, val hint: @Composable RowScope.() -> Unit)
 
     val said = mutableStateListOf<Said>()
@@ -377,6 +383,9 @@ internal fun KeyPad(
     // Where a walk up or down began, and the key it is on now: any other key begins a new one.
     val walk = remember { Walk() }
     val live by rememberUpdatedState(layout)
+    // Asked as it is now: a key you only passed on the way out went on asking as if the keyboard still had the highlight,
+    // and took it when a popup over what is beside it closed.
+    val wants by rememberUpdatedState(target != null)
     DisposableEffect(walk) { onDispose { KeyHold.off(walk) } }
     LeftToRight {
         BoxWithConstraints(modifier.fillMaxWidth().onFocusChanged { if (!it.hasFocus) KeyHold.off(walk) }) {
@@ -396,7 +405,7 @@ internal fun KeyPad(
                                         down = to(KeyLayout.Move.Down)
                                     }
                                     .focusRequester(spot(r, i))
-                                    .takesFocus(route, "key:${k.id}", target == "key:${k.id}"),
+                                    .takesFocus(route, "key:${k.id}", target == "key:${k.id}") { wants },
                                 glow = if (k.id == Keys.DONE) Palette.Mint else glow, shape = RoundedCornerShape(10.dp), lifts = false,
                                 onFocus = {
                                     walk.on(layout, k.id)

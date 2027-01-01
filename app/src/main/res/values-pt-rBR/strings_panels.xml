@@ -7,7 +7,6 @@
     <string name="panels_start_switch_games">Trocar de jogo</string>
     <string name="panels_start_all_apps">Todos os apps</string>
     <string name="panels_start_search">Buscar</string>
-    <string name="panels_start_stats">Estatísticas e troféus</string>
     <string name="panels_start_new">Novo</string>
     <string name="panels_start_sort">Ordenar</string>
     <string name="panels_start_edit_grid">Editar grade</string>
@@ -23,10 +22,6 @@
     <string name="panels_layout_hint_layout">Layout</string>
     <string name="panels_layout_hint_size_plain">Tamanho</string>
     <string name="panels_start_update">O Tandem %1$s chegou</string>
-    <plurals name="panels_start_trophies">
-        <item quantity="one">%1$d troféu</item>
-        <item quantity="other">%1$d troféus</item>
-    </plurals>
     <plurals name="panels_start_playing">
         <item quantity="one">%1$d jogando</item>
         <item quantity="other">%1$d jogando</item>

@@ -47,6 +47,14 @@
     <string name="widgets_apps_blurb">Your dock apps in a mini dock.</string>
     <string name="widgets_greeting">Greeting</string>
     <string name="widgets_greeting_blurb">Pip says hello, with the time and your last game. A plays it.</string>
+    <string name="widgets_sticker_blurb">A picture of your own with no tile around it.</string>
+    <string name="widgets_sticker_drawing">Drawing</string>
+    <string name="widgets_sticker_tilt">Tilt</string>
+    <string name="widgets_sticker_tilt_left">Left</string>
+    <string name="widgets_sticker_tilt_none">None</string>
+    <string name="widgets_sticker_tilt_right">Right</string>
+    <string name="widgets_sticker_choose">Choose a picture</string>
+    <string name="widgets_sticker_use_drawing">Use a drawing</string>
     <string name="widgets_android">Android widget</string>
     <string name="widgets_android_blurb">A widget from one of your apps: weather, a calendar, music and more.</string>
 

@@ -51,10 +51,10 @@ fun studioSettings(): SettingSection {
         ) { id -> updateLook { it.copy(homeLayout = id) } }.copy(keywords = "home layout shelves grid carousel list console orbit spotlight stage prism"),
         choice(
             Tx.s(R.string.studio_font), Glyph.Text, Palette.Sky, Tx.s(R.string.studio_font_help),
-            Fonts.all.map { it.id to it.name }, look.font.orEmpty(),
+            Fonts.options(Themes.live.font), Fonts.picked(look.font, Themes.live.font),
             look = { id -> FontSpecimen(id) },
             en = "Font",
-        ) { id -> updateLook { it.copy(font = id.ifEmpty { null }) } }.copy(keywords = "font type typeface letters text serif mono rounded handwriting"),
+        ) { id -> updateLook { it.copy(font = id.takeIf { f -> f.isNotEmpty() && (f != io.github.zahakj.tandem.data.FontIds.TANDEM || Themes.live.font != null) }) } }.copy(keywords = "font type typeface letters text serif mono rounded handwriting pixel easy"),
         inGameRow().takeIf { !ScreenRoles.oneScreen },
         discoverRow(),
         SettingRow(
@@ -66,11 +66,13 @@ fun studioSettings(): SettingSection {
     ))
 }
 
-/** A face shown in itself: two big letters and the app's name, on the theme's card. */
+/** A face shown in itself: two big letters and its name on the theme's card, and with room for it a game as a page shows one. */
 @Composable
 private fun FontSpecimen(id: String) {
-    val family = Fonts.family(id)
+    val font = id.ifEmpty { Themes.live.font }
+    val family = Fonts.family(font)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Card), contentAlignment = Alignment.Center) {
+        if (maxHeight >= 170.dp && maxWidth >= 300.dp) return@BoxWithConstraints FontPage(family)
         // A board's tile is half as tall as an option's card: the letters alone there, smaller, so nothing is cut.
         val small = maxHeight < 100.dp
         Column(Modifier.padding(if (small) 2.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -79,7 +81,35 @@ private fun FontSpecimen(id: String) {
                 style = MaterialTheme.typography.displaySmall.copy(fontFamily = family, fontSize = if (small) 26.sp else 34.sp, lineHeight = if (small) 30.sp else 40.sp),
                 color = Palette.Accent, maxLines = 1,
             )
-            if (!small) Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.titleMedium.copy(fontFamily = family), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!small) {
+                ShrinkText(Fonts.name(font), MaterialTheme.typography.titleLarge.copy(fontFamily = family), maxLines = 1, minScale = 0.5f, color = Palette.Text)
+                // tx-ok: figures and marks, the same in every language
+                Text("0123456789 &!?", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = family), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Clip)
+            }
+        }
+    }
+}
+
+/** The game played last as its page has it, in [family]: its name, how long and when, and what the buttons do. */
+@Composable
+private fun FontPage(family: androidx.compose.ui.text.font.FontFamily) {
+    val game = remember(io.github.zahakj.tandem.Libraries.all, io.github.zahakj.tandem.Privacy.view) {
+        io.github.zahakj.tandem.Libraries.games.filter { io.github.zahakj.tandem.Privacy.canShow(it) }.maxByOrNull { it.meta.lastPlayed }
+    }
+    val type = remember(family, Lang.revision.intValue) {
+        tandemTypography(androidx.compose.ui.text.intl.LocaleList(Lang.locale.toLanguageTag()), Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl, family)
+    }
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = type) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically)) {
+            ShrinkText(game?.title ?: Tx.s(R.string.app_name), type.displaySmall, maxLines = 2, minScale = 0.6f, color = Palette.Text)
+            Text(game?.platform?.name ?: Tx.s(R.string.grid_type_game), style = type.titleMedium, color = Palette.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A time of its own when nothing was played yet: figures are part of a face.
+            val time = game?.meta?.playSeconds?.takeIf { it >= 60 } ?: (12 * 3600L + 45 * 60)
+            Text(Tx.s(R.string.grid_played_for, formatPlayLong(time)), style = type.bodyLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            androidx.compose.foundation.layout.Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                ButtonHint("A", Tx.s(R.string.home_spot_hint_play), Palette.Mint, tappable = false)
+                ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, tappable = false, glyph = Glyph.Menu)
+            }
         }
     }
 }
@@ -154,19 +184,23 @@ private fun SystemMark(small: Boolean) {
 
 /** The system bar's buttons as Bar buttons has them: each in its own colour, or all in one quiet tone with light marks. */
 @Composable
-internal fun BarButtonsScene(muted: Boolean) {
+internal fun BarButtonsScene(muted: Boolean, most: Int = 4) {
     // Four fit the smallest picture whole.
-    val ids = SystemBar.shownIds().ifEmpty { SystemBar.ids }.take(4)
+    val ids = SystemBar.shownIds().ifEmpty { SystemBar.ids }.take(most)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f)), contentAlignment = Alignment.Center) {
+    // As large as the bar itself has them, or as many as there are fit.
+    val gap = if (ids.size > 4) 4.dp else 6.dp
+    val size = ((maxWidth - 12.dp - gap * (ids.size - 1)) / ids.size).coerceIn(8.dp, 22.dp)
     androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f)),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
     ) {
         ids.forEach { id ->
             val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else SystemBar.tone(id)
-            Box(Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tone), contentAlignment = Alignment.Center) {
-                GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.size(13.dp))
+            Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(tone), contentAlignment = Alignment.Center) {
+                GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.size(size * 0.6f))
             }
         }
+    }
     }
 }
 

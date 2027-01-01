@@ -89,7 +89,7 @@ fun videoSnapFor(game: Game): File? {
         for (dir in listOf("videos", "video", "videosnaps")) {
             for (ext in listOf("mp4", "webm", "mkv")) {
                 val f = File(root, "downloaded_media/$id/$dir/${game.stem}.$ext")
-                if (f.isFile) return f
+                if (f.isFile && io.github.zahakj.tandem.data.Taking.shows(f)) return f
             }
         }
     }
@@ -109,7 +109,7 @@ fun videoSnapFor(game: Game): File? {
 @Composable
 fun HeroArt(game: Game, modifier: Modifier = Modifier, video: Boolean = true, onArt: (File) -> Unit = {}, onShown: (() -> Unit)? = null) {
     val look = Store.settings.look
-    val snap by produceState<File?>(null, game, look.videoSnaps, video) {
+    val snap by produceState<File?>(null, game, look.videoSnaps, video, io.github.zahakj.tandem.data.Taking.seen) {
         value = null
         if (!look.videoSnaps || !video) return@produceState
         delay(Store.settings.look.videoDelayMs.toLong().coerceIn(150, 5000))

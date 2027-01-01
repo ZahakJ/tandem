@@ -107,7 +107,7 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
                 when {
                     // One that could not be read: the theme's drawn backdrop in its place.
                     k.startsWith("file:") && k != hold.failed ->
-                        MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm, (shared && k == key) || (under && old != null && k == live), slot, k == key, shown = { hold.shown(k) }, broke = { hold.broke(k) })
+                        MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm || MusicUi.active, (shared && k == key) || (under && old != null && k == live), slot, k == key, shown = { hold.shown(k) }, broke = { hold.broke(k) })
                     k == "hero" -> { HeroWallpaper(slot, tint, theme.backdrop, calm); CalmVeil(calm); androidx.compose.runtime.LaunchedEffect(Unit) { hold.shown(k) } }
                     else -> {
                         // Under a popup that previews on the other screen (the folder designer), this screen's backdrop rests.
@@ -375,8 +375,8 @@ private fun HeroWallpaper(slot: ScreenSlot, tint: Color, fallback: BackdropStyle
     // The page's highlight, not a system bar button over it: the background stays the game's while the bar is visited.
     val art: File? = when (val s = Selection.page) {
         is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.keyArt(s.game, slot == ScreenSlot.Bottom) ?: lib.box(s.game) }
-        is Selected.System -> io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) }
-        is Selected.Group -> s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } }
+        is Selected.System -> fromLibrary(s) { io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) } }
+        is Selected.Group -> fromLibrary(s) { s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } } }
         else -> null
     }
     Box(Modifier.fillMaxSize()) {
@@ -410,7 +410,7 @@ fun Backdrop(style: BackdropStyle, tint: Color, modifier: Modifier = Modifier, t
     // On the shared ambient clock (Ambient.kt): read only in the draw lambda, ~30 fps once idle, stopped while the
     // screen is hidden or covered.
     val live = rememberAmbient(!(Themes.still || !moving))
-    val clock: () -> Float = if (live) AmbientLoop else StillClock
+    val drift = remember { BackdropDrift() }
     val tintState = animateAmbientColor(tint, Motion.fade(900))
     val sceneCache = remember(style, theme) { arrayOfNulls<Scene>(1) }
     Spacer(
@@ -425,15 +425,33 @@ fun Backdrop(style: BackdropStyle, tint: Color, modifier: Modifier = Modifier, t
                 ?: Scene(style, size, theme, density).also { sceneCache[0] = it }
             onDrawBehind {
                 drawRect(bg)
-                scene.draw(this, clock(), tintState.value)
+                scene.draw(this, drift.at(live) { Ambient.loop(LOOP_MS) }, tintState.value)
                 if (vignette != null) drawRect(vignette)
             }
         },
     )
 }
 
-private val AmbientLoop: () -> Float = { Ambient.loop(LOOP_MS) }
-private val StillClock: () -> Float = { 0.31f }
+/**
+ * Where a drawn backdrop is in its loop, 0..1. Told to stop (Settings opens over it, the screensaver) it holds the picture
+ * it is on, and goes on from there. It used to jump to one fixed picture: every star changed in the first frame of a page.
+ */
+internal class BackdropDrift {
+    /** What was drawn last; null before the first drawing. */
+    private var phase: Float? = null
+    /** How far it is from the shared clock, which went on while this one held; null while it holds. */
+    private var ahead: Float? = null
+
+    fun at(live: Boolean, clock: () -> Float): Float {
+        if (!live) { ahead = null; return phase ?: STILL.also { phase = it } }
+        val now = clock()
+        val by = ahead ?: (phase?.minus(now) ?: 0f).also { ahead = it }
+        return (now + by).mod(1f).also { phase = it }
+    }
+
+    /** The picture of one that never moved (reduced motion). */
+    private companion object { const val STILL = 0.31f }
+}
 
 /** Precomputed pieces for one backdrop at one size. */
 private class Scene(val style: BackdropStyle, val size: Size, val theme: ThemeSpec, val density: Float) {

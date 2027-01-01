@@ -82,6 +82,8 @@
     <string name="screens_comp_game_art">Arte del juego</string>
     <string name="screens_comp_tap_to_close">Toca para cerrar</string>
     <string name="screens_comp_close_game">Cerrar juego</string>
+    <string name="screens_row_close_game">Cerrar juego</string>
+    <string name="screens_row_minutes">%1$d min</string>
     <string name="screens_comp_light">Brillo</string>
     <string name="screens_comp_volume">Volumen</string>
     <string name="screens_comp_wifi_on">Wi-Fi activado</string>
@@ -141,7 +143,6 @@
     <string name="screens_rating_words_3">Me divertí</string>
     <string name="screens_rating_words_4">¡Buenísimo!</string>
     <string name="screens_rating_words_5">¡Inolvidable!</string>
-    <string name="screens_played_fact">%1$s de juego</string>
     <string name="screens_switch_zoom">Zoom</string>
     <string name="screens_switch_page">Página</string>
     <string name="screens_switch_skip">Saltar 5</string>
@@ -151,11 +152,13 @@
         <item quantity="other">%1$d discos</item>
     </plurals>
     <string name="screens_comp_achievements">Logros</string>
+    <string name="screens_comp_nearest">Logro más cercano</string>
+    <string name="screens_comp_latest">Tus últimas capturas</string>
     <string name="screens_comp_ach_no_game">Tandem no encuentra este juego en tu biblioteca ahora.</string>
-    <string name="screens_comp_ach_empty">No queda nada con este filtro. ¡Bien hecho!</string>
     <string name="screens_comp_ach_tap">Toca un logro para ver pistas de otros jugadores.</string>
     <string name="screens_panel_game">Juego</string>
     <string name="screens_tab_companion">Compañero</string>
+    <string name="screens_menu">Menú</string>
     <string name="screens_back_companion">‹ Compañero</string>
     <string name="screens_panel_monitor">Monitor</string>
     <string name="screens_panel_back_screen">Volver a la pantalla del juego</string>
@@ -174,5 +177,7 @@
     <string name="screens_comp_apps_none">Ninguna</string>
     <string name="screens_comp_tools">Este juego</string>
     <string name="screens_comp_no_game">Ningún juego abierto</string>
+    <string name="screens_comp_never">Aún no has jugado a nada</string>
+    <string name="screens_comp_never_hint">Aquí verás los juegos a los que juegues</string>
     <string name="screens_comp_choose">Elegir</string>
 </resources>

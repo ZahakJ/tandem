@@ -171,9 +171,17 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
     val origin = remember(s.routeKey) { ActionMenu.origin?.takeIf { it.isAttached && !hidden } }
     // The screen's own picture of it, but on the icon grid, which draws its tile afresh.
     val behind = remember(s.routeKey) { if (s.compact) null else ActionMenu.behind(origin) }
-    // Its place, and with its picture the highlighted look's: a little bigger and higher.
-    val from: Rect? = remember(s.routeKey) {
-        origin?.boundsInRoot()?.takeIf { it.width > 4f && it.height > 4f }?.let { if (behind != null) ActionMenu.originSeen?.invoke(it) ?: it else it }
+    // Its place, and with its picture the highlighted look's: a little bigger and higher. Moved along from this menu, the
+    // item is lifted from where it stands then: its picture is cut out of the screen's, and the old place shows its neighbour.
+    val seen = remember(s.routeKey) { ActionMenu.originSeen }
+    val last = remember(s.routeKey) { arrayOfNulls<Rect>(1) }
+    val now = {
+        origin?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 4f && it.height > 4f }?.let { if (behind != null) seen?.invoke(it) ?: it else it }?.also { last[0] = it } ?: last[0]
+    }
+    val from: Rect? = remember(s.routeKey, ActionMenu.moves.intValue) { now() }
+    val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
+    val stands by androidx.compose.runtime.key(s.routeKey) {
+        androidx.compose.animation.core.animateRectAsState(from ?: Rect.Zero, if (still) androidx.compose.animation.core.snap() else Motion.timed(120), label = "lift-from")
     }
     val lit = remember(s.routeKey) { ActionMenu.originLit != null }
     val words = androidx.compose.ui.text.rememberTextMeasurer()
@@ -189,7 +197,7 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         val margin = px(14.dp)
         val edge = px(24.dp)
         val fullW = px(LiftCardWidth)
-        val src = from?.translate(-self.x, -self.y) ?: run {
+        val src = (if (from != null) stands else null)?.translate(-self.x, -self.y) ?: run {
             val side = px(120.dp)
             Rect(Offset(wPx * (if (rtl) 0.66f else 0.34f) - side / 2, hPx / 2 - side / 2), Size(side, side / s.aspect))
         }
@@ -211,7 +219,8 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         val place = LiftPlace.of(
             src, wPx, hPx, fullW, px(LiftFit.tall(LiftRowHeight, s.actions.size, s.footer != null, perch, density.fontScale)),
             edge = if (s.compact) margin else edge, gap = gap, name = if (says) 0f else under, most = px(190.dp), rtl = rtl, whole = behind != null, rim = margin,
-            least = if (alone) px(LiftFit.tall(LiftRowHeight, 4, false, 0.dp, density.fontScale)) else 0f,
+            // A big tile on the smaller screen left the card half a row over it: there, too, the tile makes room.
+            least = px(LiftFit.tall(LiftRowHeight, 4, false, if (alone) 0.dp else perch, density.fontScale)),
         )
         val target = place.item
         // Over a tool the game stands in the middle of its page: that steps well back, or the name lies on somebody else's picture.
@@ -254,7 +263,10 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     Modifier.drawBehind {
                         drawRect(ground)
                         val at = behind.at?.takeIf { it.isAttached }?.positionInRoot() ?: Offset.Zero
-                        translate(at.x - from.left, at.y - from.top) { drawLayer(behind.picture) }
+                        // Where it is in this frame, which [from] knows only in the next.
+                        ActionMenu.moves.intValue
+                        val cut = now() ?: from
+                        translate(at.x - cut.left, at.y - cut.top) { drawLayer(behind.picture) }
                         // One that doesn't keep its highlight's look gets a ring, so it is plain which one this is.
                         if (!lit) drawOutline(
                             (shapeOf ?: RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))).createOutline(size, layoutDirection, this), ring, alpha = lift().coerceIn(0f, 1f), style = Stroke(4.dp.toPx()),
@@ -480,7 +492,9 @@ private fun LiftCard(s: MenuSpec, pip: PipPeek, side: LiftSide, footer: Boolean,
                 }
             }
             // What else the button does here (hold to pick the tile up), on the first level only.
-            if (footer && s.footer != null && level == "main") Row(
+            // Said on the other screen it takes no room here.
+            if (s.footer != null && level == "main" && !hintsHere()) ButtonHint("Y", s.footer, Palette.Muted, tappable = false)
+            else if (footer && s.footer != null && level == "main") Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { ButtonHint("Y", s.footer, Palette.Muted, tappable = false) }
@@ -541,13 +555,24 @@ internal class Glide {
     private var placed by mutableStateOf(false)
     val shown: Boolean get() = placed
 
-    /** The first time: there at once, as the circle (the whole bar when [still]). After that: glides to [top]. */
-    suspend fun moveTo(top: Float, still: Boolean) {
+    /** Where it is right now. */
+    val top: Float get() = y.value
+
+    /**
+     * The first time: there at once, as the circle (the whole bar when [still]). After that: glides to [top], by [spec].
+     * [lead]: how much of the way it has gone in the frame of the press itself, before the spring has it. [moved] is told
+     * every place on the way: a list that scrolls along takes its own place from it.
+     */
+    suspend fun moveTo(top: Float, still: Boolean, spec: androidx.compose.animation.core.AnimationSpec<Float> = spring(0.8f, 600f), lead: Float = 0f, moved: (Float) -> Unit = {}) {
         if (!placed) {
             y.snapTo(top)
             stretch.snapTo(if (still) 1f else 0f)
             placed = true
-        } else if (still) y.snapTo(top) else y.animateTo(top, spring(0.8f, 600f))
+            moved(top)
+        } else if (still) { y.snapTo(top); moved(top) } else {
+            if (lead > 0f && !y.isRunning) { val v = y.velocity; y.snapTo(y.value + (top - y.value) * lead); moved(y.value); y.animateTo(top, spec, v) { moved(value) } }
+            else y.animateTo(top, spec) { moved(value) }
+        }
     }
 
     /** Stretches the circle into the bar, in about a fifth of a second (at once when [still]). */
@@ -673,6 +698,9 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
             else -> { a.onClick(); Sounds.select() }
         }
     }
+    val size = androidx.compose.animation.core.animateFloatAsState(
+        if (Motion.still) 1f else if (pressed) 0.97f else if (focused) 1.015f else 1f, Motion.press(pressed), label = "menu-row",
+    )
     val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…")), a.label.removeSuffix("…")) { a.onClick() } else null
     val color = a.color
     val tall = LocalLiftRow.current
@@ -684,10 +712,10 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
             .focusRequester(requester)
             .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, AnswerCorner) else Modifier)
             .sideSteps(a.step)
-            .onFocusChanged { if (it.isFocused) { Sounds.move(); onFocused(); a.onFocus?.invoke() } else pressed = false }
+            .onFocusChanged { if (it.isFocused) { Sounds.landed(); onFocused(); a.onFocus?.invoke() } else pressed = false }
             // Clipped to the highlight's own shape, so nothing in the row ever pokes out of it.
             .graphicsLayer {
-                val sc = if (pressed) 0.97f else if (focused) 1.015f else 1f
+                val sc = size.value
                 scaleX = sc; scaleY = sc
                 shape = ButtonShape; clip = true
             }
@@ -697,6 +725,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
                 if (!select) return@onKeyEvent false
                 val was = pressed
                 pressed = e.type == KeyEventType.KeyDown
+                if (pressed && !was && e.nativeKeyEvent.repeatCount == 0) Sounds.press()
                 if (e.type == KeyEventType.KeyUp && was) click()
                 true
             }

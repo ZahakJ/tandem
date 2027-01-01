@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brazilian Portuguese. Stats and trophies. Play times ("3h 20m") are made elsewhere and passed in as %1$s. Date patterns are java.time letters, with literal words in single quotes. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<!-- Brazilian Portuguese. Stats. Play times ("3h 20m") are made elsewhere and passed in as %1$s. Date patterns are java.time letters, with literal words in single quotes. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="stats_tile_streak">Sequência</string>
     <plurals name="stats_tile_streak_days">
@@ -7,7 +7,6 @@
         <item quantity="other">%1$d dias</item>
     </plurals>
     <string name="stats_by_system">Por sistema</string>
-    <string name="stats_today">Hoje</string>
     <string name="stats_sessions_empty">Toda vez que você joga, uma sessão aparece aqui</string>
     <string name="stats_sessions_see_overview">Ver o resumo</string>
     <string name="stats_sessions_clear_all">Limpar todas as sessões</string>
@@ -66,76 +65,6 @@
     <string name="stats_sorter_stop">Parar por ora</string>
     <string name="stats_sorter_progress">%1$d de %2$d</string>
     <string name="stats_sorter_skip">Pular este</string>
-    <string name="stats_tier_bronze">Bronze</string>
-    <string name="stats_tier_silver">Prata</string>
-    <string name="stats_tier_gold">Ouro</string>
-    <string name="stats_tier_platinum">Platina</string>
-    <string name="stats_trophy_new">🏆 Troféu de %1$s: %2$s · %3$s</string>
-    <plurals name="stats_trophy_new_more">
-        <item quantity="one">🏆 Troféu de %2$s: %3$s (e mais %1$d)</item>
-        <item quantity="other">🏆 Troféu de %2$s: %3$s (e mais %1$d)</item>
-    </plurals>
-    <string name="stats_trophies_about">Os troféus vêm do seu jogo e dos status dos seus jogos, em todos os sistemas</string>
-    <plurals name="stats_trophies_earned">
-        <item quantity="one">%1$d de %2$d troféu</item>
-        <item quantity="other">%1$d de %2$d troféus</item>
-    </plurals>
-    <plurals name="stats_trophies_finished">
-        <item quantity="one">%1$d jogo zerado</item>
-        <item quantity="other">%1$d jogos zerados</item>
-    </plurals>
-    <string name="stats_trophy_first_play">Aperte Start</string>
-    <string name="stats_trophy_first_play_how">Jogue o seu primeiro jogo no Tandem</string>
-    <string name="stats_trophy_hour">Só mais uma fase</string>
-    <string name="stats_trophy_hour_how">Jogue por uma hora no total</string>
-    <string name="stats_trophy_ten_hours">Pegando o jeito</string>
-    <string name="stats_trophy_ten_hours_how">Jogue por 10 horas no total</string>
-    <string name="stats_trophy_hundred_hours">Centurião</string>
-    <string name="stats_trophy_hundred_hours_how">Jogue por 100 horas no total</string>
-    <string name="stats_trophy_thousand_hours">Vitalício</string>
-    <string name="stats_trophy_thousand_hours_how">Jogue por 1.000 horas no total</string>
-    <string name="stats_trophy_marathon">Maratona</string>
-    <string name="stats_trophy_marathon_how">Jogue por 3 horas seguidas</string>
-    <string name="stats_trophy_devoted">Devoto</string>
-    <string name="stats_trophy_devoted_how">Passe 25 horas em um só jogo</string>
-    <string name="stats_trophy_second_home">Segunda casa</string>
-    <string name="stats_trophy_second_home_how">Passe 100 horas em um só jogo</string>
-    <string name="stats_trophy_week">Semana ligada</string>
-    <string name="stats_trophy_week_how">Jogue 7 dias seguidos</string>
-    <string name="stats_trophy_month">Sem parar</string>
-    <string name="stats_trophy_month_how">Jogue 30 dias seguidos</string>
-    <string name="stats_trophy_regular">Frequentador</string>
-    <string name="stats_trophy_regular_how">Jogue 100 sessões</string>
-    <string name="stats_trophy_night_owl">Coruja</string>
-    <string name="stats_trophy_night_owl_how">Inicie um jogo entre 2h e 5h da madrugada</string>
-    <string name="stats_trophy_early_bird">Madrugador</string>
-    <string name="stats_trophy_early_bird_how">Inicie um jogo antes das 7h da manhã</string>
-    <string name="stats_trophy_travelled">Bem viajado</string>
-    <string name="stats_trophy_travelled_how">Jogue em 3 sistemas</string>
-    <string name="stats_trophy_globetrotter">Cidadão do mundo</string>
-    <string name="stats_trophy_globetrotter_how">Jogue em 8 sistemas</string>
-    <string name="stats_trophy_sampler">Degustador</string>
-    <string name="stats_trophy_sampler_how">Jogue 25 jogos diferentes</string>
-    <string name="stats_trophy_plans">Grandes planos</string>
-    <string name="stats_trophy_plans_how">Coloque 5 jogos na fila</string>
-    <string name="stats_trophy_credits">Sobem os créditos</string>
-    <string name="stats_trophy_credits_how">Zere um jogo</string>
-    <string name="stats_trophy_closer">Zerador</string>
-    <string name="stats_trophy_closer_how">Zere 5 jogos</string>
-    <string name="stats_trophy_finisher">Finalizador</string>
-    <string name="stats_trophy_finisher_how">Zere 25 jogos</string>
-    <string name="stats_trophy_completionist">Completista</string>
-    <string name="stats_trophy_completionist_how">Complete um jogo em 100%</string>
-    <string name="stats_trophy_perfectionist">Perfeccionista</string>
-    <string name="stats_trophy_perfectionist_how">Complete 10 jogos em 100%</string>
-    <string name="stats_trophy_monthly">Um jogo por mês</string>
-    <string name="stats_trophy_monthly_how">Zere 12 jogos em um ano</string>
-    <string name="stats_trophy_collector">Colecionador</string>
-    <string name="stats_trophy_collector_how">Tenha 100 jogos na sua biblioteca</string>
-    <string name="stats_trophy_archivist">Arquivista</string>
-    <string name="stats_trophy_archivist_how">Tenha 500 jogos na sua biblioteca</string>
-    <string name="stats_trophy_master">Mestre do Tandem</string>
-    <string name="stats_trophy_master_how">Conquiste todos os outros troféus</string>
     <string name="stats_date_weekday">EEE</string>
     <string name="stats_session_header">%1$s · %2$s · %3$s</string>
     <string name="stats_session_edit_length">Editar duração</string>

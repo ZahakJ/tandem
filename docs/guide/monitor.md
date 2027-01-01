@@ -147,7 +147,7 @@ the bottom screen, and **Game** brings it back. An app opened from the companion
 game keeps the controller; touch the app to type in it. Whenever the companion goes or lets go, the game gets the
 controller back; left alone with the controller for 90 seconds, the companion hands it back by itself.
 
-Out of a game, and on a single screen, it is Tandem Monitor's own window over the app in front, as below.
+Out of a game it is Tandem Monitor's own window over the app in front, as below. On a handheld with one screen, the button can open [a small menu](#the-menu-on-one-screen) in a game.
 
 The first page is the monitor: the game's cover and title with a few chips (live, and how warm the handheld is), the
 real frame rate against its target and whether it keeps pace, the frame times with the target and the 1 % low, the
@@ -198,6 +198,11 @@ without charging the battery), Stick lights and Clean memory (closes the apps in
 emulator, the keyboard or the Home app); brightness and volume for the top and the bottom screen; **Buttons go to**
 (the screen you touched last, or always the top or bottom one), **Controller style** (Standard, Xbox, off) and
 **Force landscape**.
+
+Each level has − and + for one step; Left and Right on the D-pad do the same. In **Settings › Screens › Tandem
+Monitor**, **Screen brightness** sets both screens at once or each on its own, and **Brightness step** makes a step 5 % or 10 %. Together,
+both screens take the level you set, even if they differed. The lowest is 5 %, so a screen never goes black. Quick
+settings has the same levels.
 
 The volume keys move both volumes at once, so the game and the bottom screen get louder or quieter together. The two
 volume sliders here set the screens apart, and the keys keep that gap.
@@ -280,6 +285,19 @@ The Duo's own monitor button stays Retroid's until you say otherwise; the first 
 
 Tandem never switches Retroid's panel off or changes its settings. Choose **Retroid's panel**, or remove Tandem, and the button is as it came. Closing Retroid's panel takes [device access](resume.md): without it, Retroid's button stays Retroid's, and a button you pick still opens Tandem's.
 
+### The menu on one screen
+
+On a handheld with one screen, the button opens a small menu over the game: **Resume**, **Achievements**, **Screenshot**, **Clip**, **Monitor**, **Home** and **Close game**. The clock and the battery are at its top. In a game you have marked, **Progress** is there too: it sets the next chapter, or takes the mark away. Home leaves the game running; Close game asks for a second press first. The game stays in sight behind it. <kbd>B</kbd>, the same button or a tap beside the menu closes it, and the controller is the game's again.
+
+![The menu over a game on one screen: the game's name and time played, then Resume, Achievements with 12 of 40, Screenshot, Clip, Monitor, Home and Close game, with the game in sight beside it.](../../site/assets/screenshots/guide/ingame-menu.webp "The menu over a game")
+
+- Pick the button first ([below](#opening-it-with-any-button)). **Shown first in games** says whether it opens the **Menu** or the **Monitor**. A button you picked before there was a menu still opens the Monitor.
+- **Screenshot** and **Clip** never have the menu in them. While a clip records, the button ends it early. A clip needs [device access](resume.md); without it, Screenshot is Android's own.
+- To record the game's sound, a clip pauses the game for a blink as it starts. Switch games would stay paused, so their clips have no game sound.
+- **Achievements** shows for a game with a RetroAchievements set, once you have signed in.
+
+With two screens the companion has all of this beside the game. For the menu over the game as well, turn on **Settings › Playing › Monitor panel › Menu over the game** and pick a button for it. Everything else stays as it was, the middle button too.
+
 ## Opening it with any button
 
 **Settings › Playing › Monitor panel › Monitor button** decides what opens the panel over a game:
@@ -332,7 +350,7 @@ free memory, the apps holding the most, and free storage.
 - **Monitor usage** (Tandem › For tinkerers): a small line with what the monitor itself costs, and what the middle button last sent.
 
 **Settings › Playing › Monitor panel › Shown first in games**:
-**Companion** (the default) or **Monitor**, in a game.
+**Companion** (the default) or **Monitor**, in a game. On one screen, **Menu** or **Monitor**.
 
 **Settings › Playing › Monitor panel**:
 

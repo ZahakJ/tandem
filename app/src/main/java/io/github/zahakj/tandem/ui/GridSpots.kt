@@ -123,7 +123,7 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
                 .onFocusChanged {
                     // Its first word is that nothing is focused yet: the highlight is on its way to where it already shows.
                     if (arrives[0] && !it.isFocused) return@onFocusChanged
-                    if (it.isFocused) { onFocus(); if (!arrives[0]) Sounds.move() } else pressed[0] = false
+                    if (it.isFocused) { onFocus(); if (!arrives[0]) Sounds.landed() } else pressed[0] = false
                     arrives[0] = false
                     focused[0] = it.isFocused
                     scope.launch { lit.animateTo(if (it.isFocused || hovered) 1f else 0f, Motion.focus()) }
@@ -134,7 +134,7 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
                 // Touch: the first tap highlights the spot, a tap on the highlighted spot opens Add here (no long
                 // press: on the grid a hold picks tiles up, and the menu is Y).
                 .pointerInput(onClick) {
-                    detectTapGestures(onTap = { if (focused[0]) { onClick(); Sounds.select() } else runCatching { requester.requestFocus() } })
+                    detectTapGestures(onTap = { if (focused[0]) { onClick(); Sounds.select() } else { runCatching { requester.requestFocus() }; Sounds.move() } })
                 }
                 .graphicsLayer { val s = if (gone.value) 1f else 1f + (grow - 1f) * lit.value; scaleX = s; scaleY = s }
                 .drawWithCache {

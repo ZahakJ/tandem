@@ -30,6 +30,7 @@ Toutes les pages du guide, dans l’ordre de lecture. Si tu débutes, commence p
 | --- | --- |
 | [Thèmes](themes.md) | Thèmes, dispositions, fonds et sons |
 | [Widgets](widgets.md) | Des widgets pour chaque écran |
+| [Musique](music.md) | Tes morceaux, même pendant les jeux |
 | [Applis Android](apps.md) | Ouvre tes applis sur l’écran de ton choix |
 | [Notes](notes.md) | Prends des notes pour chaque jeu |
 

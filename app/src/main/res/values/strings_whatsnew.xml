@@ -114,14 +114,14 @@
     <string name="whatsnew_0100_settings_body">Settings opens on eight tiles, each with a tiny live sketch of what\'s inside. Something odd? Send a bug report saves one for you, no computer needed.</string>
     <string name="whatsnew_0100_settings_short">Settings</string>
 
-    <!-- The last slide: Plaza, the new default soundtrack, its two sister grooves (Lagoon, Terrace) and the jingle for
-         good news. Plaza, Lagoon and Terrace are names: they stay as they are. -->
+    <!-- The last slide: Plaza, the new default soundtrack, its sister groove (Terrace) and the jingle for
+         good news. Plaza and Terrace are names: they stay as they are. -->
     <string name="whatsnew_0100_music_title">A new cozy soundtrack</string>
     <string name="whatsnew_0100_music_body">Fresh music to browse by, soft and warm, like a blanket for your library. Turn it up in Settings › Sound &amp; music.</string>
     <string name="whatsnew_0100_music_short">Soundtrack</string>
 
-    <!-- 0.11: Bump, the Plaza, Me, three new grooves, an icon for every setting, Switch saves, and the quieter fixes.
-         Bump is the feature's name: use the word your glossary chose for it. Plaza, Lagoon and Terrace are the
+    <!-- 0.11: Bump, the Plaza, Me, new grooves, an icon for every setting, Switch saves, and the quieter fixes.
+         Bump is the feature's name: use the word your glossary chose for it. Plaza and Terrace are the
          soundtracks' names and stay as they are; Peanuts Native is an app's name. -->
     <string name="whatsnew_0110_tagline">Bump into new friends</string>
     <string name="whatsnew_0110_pass_title">Bump into people</string>
@@ -136,8 +136,8 @@
     <string name="whatsnew_0110_me_body">Me is where you make your character: face, eyes, hairstyles, hats, outfits and more, all redrawn friendlier. Stuck? X picks something at random, Y takes it back.</string>
     <string name="whatsnew_0110_me_short">Me</string>
 
-    <string name="whatsnew_0110_grooves_title">Three new grooves</string>
-    <string name="whatsnew_0110_grooves_body">Plaza, Lagoon and Terrace replace the old soundtracks: easy background grooves on marimba, kalimba and plucked strings, made right in Tandem. Pick one in Settings › Sound &amp; music.</string>
+    <string name="whatsnew_0110_grooves_title">New grooves</string>
+    <string name="whatsnew_0110_grooves_body">Plaza and Terrace replace the old soundtracks: easy background grooves on marimba and plucked strings, made right in Tandem. Pick one in Settings › Sound &amp; music.</string>
     <string name="whatsnew_0110_grooves_short">Grooves</string>
 
     <string name="whatsnew_0110_glyphs_title">Every setting, its own icon</string>
@@ -286,8 +286,8 @@
     <string name="whatsnew_0160_keep_body">Archive a game to free its space; its tile stays. Saves can go to a folder on your PC.</string>
     <string name="whatsnew_0160_keep_short">Archive and saves</string>
     <string name="whatsnew_0160_places_title">Four places, made new</string>
-    <string name="whatsnew_0160_places_body">Trophies, Journal, Stats and Play next are redesigned. Stats draws your weeks as hills.</string>
-    <string name="whatsnew_0160_places_short">Trophies and more</string>
+    <string name="whatsnew_0160_places_body">Achievements, Journal, Stats and Play next are redesigned. Stats draws your weeks as hills.</string>
+    <string name="whatsnew_0160_places_short">Achievements and more</string>
     <string name="whatsnew_0160_quiet_title">Quiet while it sleeps</string>
     <string name="whatsnew_0160_quiet_body">Music, clocks and videos stop when the handheld sleeps. New songs: Cloud, Lamp and Shore.</string>
     <string name="whatsnew_0160_quiet_short">Sleep and songs</string>
@@ -303,15 +303,36 @@
     <string name="whatsnew_0170_emu_body">Most now download right in Tandem, each from its own maker.</string>
     <string name="whatsnew_0170_emu_short">Emulators</string>
     <string name="whatsnew_0170_tools_title">Four tools, your layouts</string>
-    <string name="whatsnew_0170_tools_body">Trophies, Journal, Stats and Play next have new layouts: press Y, then Change layout.</string>
+    <string name="whatsnew_0170_tools_body">Journal, Stats and Play next have new layouts: press Y, then Change layout.</string>
     <string name="whatsnew_0170_tools_short">Tool layouts</string>
     <string name="whatsnew_0170_savers_title">Five screensavers</string>
     <string name="whatsnew_0170_savers_body">Pick one in Settings › Playing, or leave it off.</string>
     <string name="whatsnew_0170_savers_short">Screensavers</string>
     <string name="whatsnew_0170_share_title">Share your setup</string>
-    <string name="whatsnew_0170_share_body">Two screens? Send your bottom pages as a file, and see what’s inside one before you use it.</string>
+    <string name="whatsnew_0170_share_body">With two screens, send your bottom pages as a file.</string>
     <string name="whatsnew_0170_share_short">Sharing</string>
     <string name="whatsnew_0170_artplace_title">Art where you want it</string>
     <string name="whatsnew_0170_artplace_body">Keep downloaded art on the SD card, with your games or in any folder.</string>
     <string name="whatsnew_0170_artplace_short">Place for art</string>
+
+    <string name="whatsnew_0180_tagline">More as you play</string>
+    <string name="whatsnew_0180_menu_title">A menu over your game</string>
+    <string name="whatsnew_0180_menu_body">Pick its button in Settings › Playing › Monitor panel. Clips need device access.</string>
+    <string name="whatsnew_0180_menu_short">Game menu</string>
+    <string name="whatsnew_0180_music_title">Your own music</string>
+    <string name="whatsnew_0180_music_body">Play your songs in Tandem, and go on listening in a game.</string>
+    <string name="whatsnew_0180_music_body_game">Play your songs in a game too. With device access, turn the game down.</string>
+    <string name="whatsnew_0180_music_short">Your music</string>
+    <string name="whatsnew_0180_lower_title">A new Game page and Monitor</string>
+    <string name="whatsnew_0180_lower_body">With two screens: change their pieces, or go back to the original.</string>
+    <string name="whatsnew_0180_lower_short">Game page</string>
+    <string name="whatsnew_0180_apps_title">All apps, a page of its own</string>
+    <string name="whatsnew_0180_apps_body">Pinned and recent apps come first, the rest in groups.</string>
+    <string name="whatsnew_0180_apps_short">All apps</string>
+    <string name="whatsnew_0180_tools_title">Achievements and Journal, drawn anew</string>
+    <string name="whatsnew_0180_tools_body">See a game’s badges together, and your week, month or year.</string>
+    <string name="whatsnew_0180_tools_short">New pages</string>
+    <string name="whatsnew_0180_progress_title">How far you are</string>
+    <string name="whatsnew_0180_progress_body">Press Y on a game for Play time, or find games by length in Search.</string>
+    <string name="whatsnew_0180_progress_short">Progress</string>
 </resources>

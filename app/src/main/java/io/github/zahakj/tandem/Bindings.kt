@@ -83,7 +83,8 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
     PageUp(R.string.controls_command_page_up, Binding.of(Pad.L2), R.string.controls_command_page_up_help),
     PageDown(R.string.controls_command_page_down, Binding.of(Pad.R2), R.string.controls_command_page_down_help),
     SidePanel(R.string.controls_command_side_panel, Binding.of(Pad.R2), R.string.controls_command_side_panel_help),
-    Favourite(R.string.controls_command_favourite, null, R.string.controls_command_favourite_help),
+    /** A stick held, which nothing else uses; a Tandem from before this default keeps it without a button ([ControllerStore.keepFavourite]). */
+    Favourite(R.string.controls_command_favourite, Binding.hold(Pad.R3), R.string.controls_command_favourite_help),
     Screenshot(R.string.controls_command_screenshot, null, R.string.controls_command_screenshot_help),
     Clip(R.string.controls_command_clip, null, R.string.controls_command_clip_help),
     /** A game's whole story, from wherever it is shown clipped: on a stick click, which nothing else uses. */
@@ -194,8 +195,11 @@ object Bindings {
     /** Every command bound to exactly [b], in command order. */
     fun commands(map: Map<Command, Binding?>, b: Binding): List<Command> = Command.entries.filter { map[it] == b }
 
-    /** How many commands are not on their default. */
-    fun changed(map: Map<Command, Binding?>): Int = Command.entries.count { map[it] != it.default }
+    /** [b] is something the player chose for [c]. Favorite without a button is how it always was, so that isn't. */
+    fun isChanged(c: Command, b: Binding?): Boolean = b != c.default && !(c == Command.Favourite && b == null)
+
+    /** How many commands the player moved. */
+    fun changed(map: Map<Command, Binding?>): Int = Command.entries.count { isChanged(it, map[it]) }
 
     /**
      * Commands that share a button by design (Side panel and Page down both start on R2: one acts on the home screen,

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music app (ui/MusicScreen.kt). See values/strings_music.xml for where each shows. -->
+<resources>
+    <string name="music_title">音楽</string>
+    <string name="music_blurb">自分の曲と、Tandemの曲</string>
+    <string name="music_all">すべての曲</string>
+    <string name="music_loved">お気に入り</string>
+    <string name="music_tandems">Tandemの曲</string>
+    <string name="music_none">まだ曲がありません。Yでフォルダを選べます。</string>
+    <string name="music_looking">曲を探しています</string>
+    <string name="music_play">再生</string>
+    <string name="music_pause">一時停止</string>
+    <string name="music_next">次の曲</string>
+    <string name="music_previous">前の曲</string>
+    <string name="music_more">オプション</string>
+    <string name="music_love">お気に入りに追加</string>
+    <string name="music_unlove">お気に入りから外す</string>
+    <string name="music_shuffle">シャッフル</string>
+    <string name="music_again">リピート</string>
+    <string name="music_again_all">すべて</string>
+    <string name="music_again_one">この曲</string>
+    <string name="music_timer">スリープタイマー</string>
+    <string name="music_timer_song">この曲が終わったら</string>
+    <string name="music_in_games">ゲーム中も流す</string>
+    <string name="music_screen_off">画面オフでも流す</string>
+    <string name="music_folders">音楽フォルダ</string>
+    <string name="music_folder_add">フォルダを追加</string>
+    <string name="music_folder_out">リストから外す</string>
+    <string name="music_folder_not">この本体のフォルダを選んでください</string>
+    <string name="music_with_game">ゲームといっしょに流す</string>
+    <string name="music_carry_on">つづきから</string>
+    <plurals name="music_songs">
+        <item quantity="other">%1$d曲</item>
+    </plurals>
+    <plurals name="music_minutes">
+        <item quantity="other">%1$d分</item>
+    </plurals>
+    <!-- While playing (ui/MusicPiece.kt): nothing is on, goes on with the last album; the albums to choose from; the songs that follow. -->
+    <string name="music_start">音楽を再生</string>
+    <string name="music_albums">アルバム</string>
+    <string name="music_coming">次の曲</string>
+    <!-- Beside a running game: the game's own level, only the player's music is heard, and a game whose sound can't be set. -->
+    <string name="music_game">ゲーム</string>
+    <string name="music_only">自分の音楽だけ</string>
+    <string name="music_game_not">このゲームの音は変えられません</string>
+    <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
+    <string name="music_open">「音楽」をひらく</string>
+    <string name="music_stop">音楽を止める</string>
+    <string name="music_sign">ホームにジャケットを表示</string>
+</resources>

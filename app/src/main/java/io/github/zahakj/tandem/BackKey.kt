@@ -3,7 +3,7 @@ package io.github.zahakj.tandem
 /**
  * The handheld's own Back button (KEYCODE_BACK: a Retroid's, a keyboard's, Android's navigation bar) while Tandem has
  * the keys: it does what B does, on every page and whichever screen has the focus. MainActivity turns it into the Back
- * command, so the pages that take B before Android's Back handlers (the Studio, Trophies, a color, a picture's frame)
+ * command, so the pages that take B before Android's Back handlers (the Studio, Achievements, a color, a picture's frame)
  * take it too, and it goes back on the press, as B does.
  *
  * Except where holding it may still move an app to the other screen (ControllerHomeService.onBack: Tandem isn't the app

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Arabic. Stats & trophies and the trophies themselves. Trophy names are playful on purpose.
+<!-- Arabic. Stats.
      See docs/i18n/glossary-ar.md. -->
 <resources>
 
@@ -17,7 +17,6 @@
     <string name="stats_by_system">حسب المنصّة</string>
 
 
-    <string name="stats_today">اليوم</string>
 
     <string name="stats_sessions_empty">كلما لعبت، تظهر هنا جلسة</string>
     <string name="stats_sessions_see_overview">اعرض النظرة العامة</string>
@@ -117,90 +116,8 @@
     <string name="stats_sorter_progress">%1$d من %2$d</string>
     <string name="stats_sorter_skip">تخطَّ هذه</string>
 
-    <string name="stats_tier_bronze">برونزية</string>
-    <string name="stats_tier_silver">فضية</string>
-    <string name="stats_tier_gold">ذهبية</string>
-    <string name="stats_tier_platinum">بلاتينية</string>
 
-    <string name="stats_trophy_new">🏆 جائزة %1$s: %2$s · %3$s</string>
-    <plurals name="stats_trophy_new_more">
-        <item quantity="zero">🏆 جائزة %2$s: %3$s</item>
-        <item quantity="one">🏆 جائزة %2$s: %3$s (وواحدة أخرى)</item>
-        <item quantity="two">🏆 جائزة %2$s: %3$s (واثنتان أخريان)</item>
-        <item quantity="few">🏆 جائزة %2$s: %3$s (و%1$d أخرى)</item>
-        <item quantity="many">🏆 جائزة %2$s: %3$s (و%1$d أخرى)</item>
-        <item quantity="other">🏆 جائزة %2$s: %3$s (و%1$d أخرى)</item>
-    </plurals>
-    <string name="stats_trophies_about">الجوائز تأتي من لعبك ومن حالات ألعابك، على كل المنصّات</string>
-    <plurals name="stats_trophies_earned">
-        <item quantity="zero">%1$d من %2$d جائزة</item>
-        <item quantity="one">%1$d من جائزة واحدة</item>
-        <item quantity="two">%1$d من جائزتين</item>
-        <item quantity="few">%1$d من %2$d جوائز</item>
-        <item quantity="many">%1$d من %2$d جائزة</item>
-        <item quantity="other">%1$d من %2$d جائزة</item>
-    </plurals>
-    <plurals name="stats_trophies_finished">
-        <item quantity="zero">لم تُنهِ أي لعبة</item>
-        <item quantity="one">أنهيت لعبة واحدة</item>
-        <item quantity="two">أنهيت لعبتين</item>
-        <item quantity="few">أنهيت %1$d ألعاب</item>
-        <item quantity="many">أنهيت %1$d لعبة</item>
-        <item quantity="other">أنهيت %1$d لعبة</item>
-    </plurals>
 
-    <string name="stats_trophy_first_play">اضغط Start</string>
-    <string name="stats_trophy_first_play_how">العب أول لعبة لك في Tandem</string>
-    <string name="stats_trophy_hour">مرحلة أخيرة فقط</string>
-    <string name="stats_trophy_hour_how">العب ساعة إجمالًا</string>
-    <string name="stats_trophy_ten_hours">خذ راحتك</string>
-    <string name="stats_trophy_ten_hours_how">العب 10 ساعات إجمالًا</string>
-    <string name="stats_trophy_hundred_hours">صاحب المئة</string>
-    <string name="stats_trophy_hundred_hours_how">العب 100 ساعة إجمالًا</string>
-    <string name="stats_trophy_thousand_hours">رفيق العمر</string>
-    <string name="stats_trophy_thousand_hours_how">العب 1000 ساعة إجمالًا</string>
-    <string name="stats_trophy_marathon">ماراثون</string>
-    <string name="stats_trophy_marathon_how">العب 3 ساعات في جلسة واحدة</string>
-    <string name="stats_trophy_devoted">وفيّ</string>
-    <string name="stats_trophy_devoted_how">اقضِ 25 ساعة في لعبة واحدة</string>
-    <string name="stats_trophy_second_home">بيتي الثاني</string>
-    <string name="stats_trophy_second_home_how">اقضِ 100 ساعة في لعبة واحدة</string>
-    <string name="stats_trophy_week">أسبوع بلا انقطاع</string>
-    <string name="stats_trophy_week_how">العب 7 أيام متتالية</string>
-    <string name="stats_trophy_month">سلسلة لا تنكسر</string>
-    <string name="stats_trophy_month_how">العب 30 يومًا متتاليًا</string>
-    <string name="stats_trophy_regular">زبون دائم</string>
-    <string name="stats_trophy_regular_how">العب 100 جلسة</string>
-    <string name="stats_trophy_night_owl">بومة الليل</string>
-    <string name="stats_trophy_night_owl_how">ابدأ لعبة بين الثانية والخامسة فجرًا</string>
-    <string name="stats_trophy_early_bird">طائر الصباح</string>
-    <string name="stats_trophy_early_bird_how">ابدأ لعبة قبل السابعة صباحًا</string>
-    <string name="stats_trophy_travelled">رحّالة</string>
-    <string name="stats_trophy_travelled_how">العب ألعابًا على 3 منصّات</string>
-    <string name="stats_trophy_globetrotter">ابن بطوطة</string>
-    <string name="stats_trophy_globetrotter_how">العب ألعابًا على 8 منصّات</string>
-    <string name="stats_trophy_sampler">من كل بستان زهرة</string>
-    <string name="stats_trophy_sampler_how">العب 25 لعبة مختلفة</string>
-    <string name="stats_trophy_plans">خطط كبيرة</string>
-    <string name="stats_trophy_plans_how">ضع 5 ألعاب في قائمة الانتظار</string>
-    <string name="stats_trophy_credits">شارة النهاية</string>
-    <string name="stats_trophy_credits_how">أنهِ لعبة</string>
-    <string name="stats_trophy_closer">الحاسم</string>
-    <string name="stats_trophy_closer_how">أنهِ 5 ألعاب</string>
-    <string name="stats_trophy_finisher">قاهر النهايات</string>
-    <string name="stats_trophy_finisher_how">أنهِ 25 لعبة</string>
-    <string name="stats_trophy_completionist">صائد الـ100%</string>
-    <string name="stats_trophy_completionist_how">أكمل لعبة بنسبة 100%</string>
-    <string name="stats_trophy_perfectionist">عاشق الكمال</string>
-    <string name="stats_trophy_perfectionist_how">أكمل 10 ألعاب بنسبة 100%</string>
-    <string name="stats_trophy_monthly">لعبة كل شهر</string>
-    <string name="stats_trophy_monthly_how">أنهِ 12 لعبة في سنة واحدة</string>
-    <string name="stats_trophy_collector">المقتني</string>
-    <string name="stats_trophy_collector_how">اجمع 100 لعبة في مكتبتك</string>
-    <string name="stats_trophy_archivist">أمين الأرشيف</string>
-    <string name="stats_trophy_archivist_how">اجمع 500 لعبة في مكتبتك</string>
-    <string name="stats_trophy_master">أستاذ Tandem</string>
-    <string name="stats_trophy_master_how">احصد كل الجوائز الأخرى</string>
 
     <string name="stats_date_weekday">EEE</string>
     <string name="stats_session_header">%1$s · %2$s · %3$s</string>

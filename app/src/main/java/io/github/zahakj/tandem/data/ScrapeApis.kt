@@ -28,6 +28,8 @@ data class IgdbGame(
     val cover: String?,
     val artworks: List<String>,
     val screenshots: List<String>,
+    /** Its number at IGDB, by which its times are asked; 0 for none. */
+    val id: Int = 0,
 ) {
     companion object {
         /**
@@ -45,6 +47,19 @@ data class IgdbGame(
  * token lives in memory only, for the run. IGDB allows 4 requests a second; the caller paces requests.
  */
 class Igdb(private val clientId: String, private val secret: String) {
+    companion object {
+        /** The most IGDB gives in one answer. */
+        const val MOST = 500
+
+        internal fun timesBody(ids: List<Int>) = "fields game_id,hastily,normally,completely; where game_id = (${ids.joinToString(",")}); limit $MOST;"
+
+        /** Its times by game: the story alone, with some extras, and everything, in seconds. */
+        internal fun timesIn(a: JSONArray): Map<Int, TimeToBeat> = a.objects().mapNotNull { o ->
+            val t = TimeToBeat(o.optInt("hastily").coerceAtLeast(0), o.optInt("normally").coerceAtLeast(0), o.optInt("completely").coerceAtLeast(0), ScrapeSource.Igdb.name)
+            if (t.any && o.optInt("game_id") > 0) o.optInt("game_id") to t else null
+        }.toMap()
+    }
+
     @Volatile private var token: String? = null
 
     /** Gets an app access token from Twitch. Throws [SourceDown] when the id or secret is wrong. */
@@ -132,6 +147,10 @@ class Igdb(private val clientId: String, private val secret: String) {
         return parse(best)
     }
 
+    /** How long the games [ids] take, those IGDB knows it of: one request for all of them (it answers for up to [MOST]). */
+    fun times(ids: Collection<Int>): Map<Int, TimeToBeat> =
+        ids.filter { it > 0 }.distinct().sorted().chunked(MOST).fold(emptyMap()) { all, some -> all + timesIn(query("game_time_to_beats", timesBody(some))) }
+
     private fun parse(j: JSONObject): IgdbGame {
         val companies = j.optJSONArray("involved_companies").objects()
         fun company(role: String) = companies.firstOrNull { it.optBoolean(role) }?.optJSONObject("company")?.optString("name")?.takeIf { it.isNotBlank() }
@@ -157,6 +176,7 @@ class Igdb(private val clientId: String, private val secret: String) {
             cover = j.optJSONObject("cover")?.optString("image_id")?.takeIf { it.isNotBlank() },
             artworks = j.optJSONArray("artworks").objects().mapNotNull { it.optString("image_id").takeIf(String::isNotBlank) },
             screenshots = j.optJSONArray("screenshots").objects().mapNotNull { it.optString("image_id").takeIf(String::isNotBlank) },
+            id = j.optInt("id"),
         )
     }
 }

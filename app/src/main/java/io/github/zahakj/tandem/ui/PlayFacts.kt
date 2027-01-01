@@ -12,7 +12,7 @@ import io.github.zahakj.tandem.data.Store
 import java.time.ZoneId
 
 /*
- * What Play next, the Journal, Trophies and Stats all say of your play, worked out in one place so they say the same:
+ * What Play next, the Journal and Achievements all say of your play, worked out in one place so they say the same:
  * when a game was last played, and how much has been played in all.
  */
 object PlayFacts {

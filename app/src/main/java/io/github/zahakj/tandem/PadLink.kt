@@ -6,7 +6,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.InputDevice
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.ControllerStore
 import io.github.zahakj.tandem.ui.Toasts
@@ -41,8 +41,11 @@ object PadLink {
     var state by mutableStateOf(PadPlan.State())
         private set
 
+    /** The pad whose A and Start the helper hears: only then is it offered, for elsewhere the offer would lead nowhere. */
+    private var heard by mutableStateOf<String?>(null)
+
     /** The pad on offer, for the companion's card (null: none). */
-    val offer: PadPlan.Pad? get() = state.pad(state.offer)
+    val offer: PadPlan.Pad? get() = state.pad(state.offer)?.takeIf { it.descriptor == heard }
 
     /** The pad in use, or null for the built-in controls. */
     val linked: PadPlan.Pad? get() = state.pad(state.linked)
@@ -69,8 +72,10 @@ object PadLink {
         else -> Tx.s(R.string.controls_padlink_needs_shizuku)
     }
 
-    private fun builtIn(): InputDevice? = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
-        .firstOrNull { Gamepads.isPad(it) && Gamepads.isBuiltIn(it) }
+    /** One Android itself calls built in; by its name only where there is none, as a pad may carry any name. */
+    private fun builtIn(): InputDevice? = builtIns().firstOrNull()
+    private fun builtIns(): List<InputDevice> = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
+        .filter { Gamepads.isPad(it) && Gamepads.isBuiltIn(it) }.sortedBy { it.isExternal }
 
     fun init(ctx: Context) {
         if (app != null) return
@@ -130,16 +135,22 @@ object PadLink {
         step.notice?.let { show(it.text) }
         if (state.offer != before.offer) {
             main.removeCallbacks(expire)
-            if (state.offer != null) {
-                main.postDelayed(expire, OFFER_MS)
-                offer?.let { if (GameCompanion.up()) notice = null else systemToast(Tx.s(R.string.controls_padlink_offer_toast, it.name)) }
-            }
+            heard = null
         }
         val want = state.linked?.let { Want(it, link = true) } ?: state.offer?.let { Want(it, link = false) }
         if (want != wanted) {
             wanted = want
             worker.execute { reconcile() }
         }
+    }
+
+    /** The helper listens to [pad]: now it is offered. */
+    private fun hears(pad: String) {
+        if (state.offer != pad || heard == pad) return
+        heard = pad
+        main.removeCallbacks(expire)
+        main.postDelayed(expire, OFFER_MS)
+        offer?.let { if (GameCompanion.up()) notice = null else systemToast(Tx.s(R.string.controls_padlink_offer_toast, it.name)) }
     }
 
     // --- Messages -------------------------------------------------------------------------------------------------
@@ -178,6 +189,7 @@ object PadLink {
         if (have != null && have.alive() && want != null && have.pad == want.pad) {
             if (want.link && !have.link) { have.send('l'); have.link = true }
             else if (!want.link && have.link) { have.send('w'); have.link = false }
+            if (!want.link) main.post { hears(want.pad) }
             return
         }
         if (have != null) Log.i(TAG, "Helper restart: alive=${have.alive()} same=${have.pad == want?.pad} want=$want")
@@ -186,42 +198,55 @@ object PadLink {
         if (want == null) return
         val h = start(want)
         if (h == null) {
+            // Root taken back since: it isn't asked for again on the next offer. A pad pulled out meanwhile says nothing about root.
+            if (io.github.zahakj.tandem.monitor.RootShell.wasRefused()) rootPads(false)
             main.post { if (wanted == want) { wanted = null; dispatch(PadPlan.Event.Failed(want.pad)) } }
             return
         }
         running = h
+        if (!want.link) main.post { hears(want.pad) }
     }
 
-    /** Runs a short command through Shizuku, else root (each argument quoted); its output or null. */
-    private fun command(vararg cmd: String): String? = Shell.run(*cmd) ?: Root.run(cmd.asList())
+    /** Runs a short command through Shizuku, else through root where [root] says it may be asked for (each argument quoted); its output or null. */
+    internal fun command(root: Boolean, vararg cmd: String): String? = Shell.runUnasked(*cmd) ?: if (root) Root.run(cmd.asList()) else null
 
-    private fun readLayout(path: String?): KeyLayout {
+    /**
+     * Whether root may be used for [want]. A pad the player chose, or lets play whenever it connects: yes. One only to
+     * be offered: where root was given before, never so that the root app asks by itself because a pad was plugged in.
+     */
+    private fun mayRoot(want: Want): Boolean =
+        want.link || io.github.zahakj.tandem.monitor.RootShell.granted || ControllerStore.settings.rootPads
+
+    private fun readLayout(path: String?, root: Boolean): KeyLayout {
         // Only a plain .kl path from dumpsys: it goes to `cat` through root.
         if (path == null || !PadArgs.layout(path)) return KeyLayout(emptyMap(), emptyMap())
-        val text = runCatching { File(path).readText() }.getOrNull() ?: command("cat", path).orEmpty()
+        val text = runCatching { File(path).readText() }.getOrNull() ?: command(root, "cat", path).orEmpty()
         return KeyLayout.parse(text)
     }
 
     private fun start(want: Want): Helper? {
         val ctx = app ?: return null
-        val target = builtIn() ?: return null
-        val nodes = InputNodes.parse(command("dumpsys", "input") ?: return null)
+        val own = builtIns().ifEmpty { return null }
+        val root = mayRoot(want)
+        val nodes = InputNodes.parse(command(root, "dumpsys", "input") ?: return null)
         val from = nodes.firstOrNull { it.descriptor == want.pad } ?: return null.also { Log.w(TAG, "No input node for the pad") }
-        val to = InputNodes.find(nodes, target.descriptor, target.name) ?: return null.also { Log.w(TAG, "No input node for ${target.name}") }
+        // The handheld's own is never a Bluetooth one, whatever it is called.
+        val to = own.firstNotNullOfOrNull { t -> InputNodes.find(nodes, t.descriptor, t.name)?.takeIf { !it.bluetooth } } ?: return null.also { Log.w(TAG, "No input node for ${own.first().name}") }
         // The helper runs as root on these: only /dev/input/eventN (a pad's name, which it chooses itself, never goes there).
         if (!PadArgs.node(from.path) || !PadArgs.node(to.path)) return null.also { Log.w(TAG, "Unexpected input node path") }
         val nintendo = want.pad in ControllerStore.nintendo
-        val source = readLayout(from.keyLayout ?: "/system/usr/keylayout/Generic.kl")
-        val rules = PadMap.build(source, readLayout(to.keyLayout), nintendo).map { it.arg }
+        val source = readLayout(from.keyLayout ?: "/system/usr/keylayout/Generic.kl", root)
+        val rules = PadMap.build(source, readLayout(to.keyLayout, root), nintendo).map { it.arg }
         val accept = PadMap.acceptKeys(source, nintendo).joinToString(",")
         val exe = File(ctx.applicationInfo.nativeLibraryDir, HELPER).path
         val args = listOf(exe, from.path, to.path, if (want.link) "link" else "watch") + rules + listOfNotNull(accept.ifEmpty { null }?.let { "A$it" })
         // Shizuku first (allowed already, no prompt), root when Shizuku can't (or isn't there).
-        for (via in listOf("shizuku", "root")) {
+        for (via in listOfNotNull("shizuku", "root".takeIf { root })) {
             val p = (if (via == "shizuku") Shell.spawn(args) else Root.spawn(args)) ?: continue
             val h = Helper(want.pad, p, want.link)
             // The first time, the root app asks the user: give them time to answer.
             if (h.awaitReady(if (via == "root") 30 else 3)) {
+                if (via == "root") rootPads(true)
                 Log.i(TAG, "Helper up through $via: ${from.name} to ${to.name}, ${if (want.link) "linked" else "watching"}")
                 return h
             }
@@ -229,6 +254,8 @@ object PadLink {
         }
         return null
     }
+
+    private fun rootPads(on: Boolean) { if (ControllerStore.settings.rootPads != on) ControllerStore.update { it.copy(rootPads = on) } }
 
     /** One running helper and the thread that reads what it says. */
     private class Helper(val pad: String, val process: Process, @Volatile var link: Boolean) {

@@ -146,7 +146,7 @@ tela inferior, e **Jogo** a traz de volta. Um app aberto pelo companheiro aparec
 jogo fica com o controle; toque no app para digitar nele. Sempre que o companheiro sai ou solta o controle, o jogo o recebe
 de volta; deixado parado com o controle por 90 segundos, o companheiro o devolve sozinho.
 
-Fora de um jogo, e em uma tela só, é a janela do próprio Tandem Monitor sobre o app em primeiro plano, como abaixo.
+Fora de um jogo, é a janela do próprio Tandem Monitor sobre o app em primeiro plano, como abaixo. Em um portátil de uma tela só, o botão pode abrir [um pequeno menu](#the-menu-on-one-screen) durante o jogo.
 
 A primeira página é o monitor: a capa e o título do jogo com algumas etiquetas (ao vivo, e o quanto o portátil está quente), a
 taxa de quadros real contra a meta e se ela mantém o ritmo, os tempos de quadro com a meta e o 1% piores, o
@@ -197,6 +197,8 @@ sem carregar a bateria), Luzes dos analógicos e Limpar memória (fecha os apps 
 emulador, o teclado ou o app de tela inicial); brilho e volume da tela superior e da inferior; **Botões vão para**
 (a tela que você tocou por último, ou sempre a superior ou a inferior), **Estilo do controle** (Padrão, Xbox, desativado) e
 **Forçar paisagem**.
+
+Cada nível tem − e + para um passo; esquerda e direita no direcional fazem o mesmo. Em **Configurações › Telas › Tandem Monitor**, **Brilho das telas** ajusta as duas telas juntas ou cada uma separadamente, e **Passo do brilho** deixa o passo em 5% ou 10%. Juntas, as duas telas ficam no nível escolhido, mesmo que antes fossem diferentes. O mínimo é 5%, então uma tela nunca fica preta. As Configurações rápidas têm os mesmos níveis.
 
 Os botões de volume mexem nos dois volumes de uma vez, então o jogo e a tela de baixo ficam mais altos ou mais baixos
 juntos. Os dois controles de volume aqui separam as telas, e os botões mantêm essa diferença.
@@ -279,6 +281,19 @@ AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.
 O botão do monitor do Duo continua sendo da Retroid até você dizer o contrário; a primeira configuração pergunta uma vez. Para dar o botão ao Tandem, escolha **Painel do Tandem** e aperte-o. O painel da Retroid também ouve o toque, então o Tandem o fecha na hora: ele pode aparecer por um instante. Segurar o botão continua apagando a tela inferior, como a Retroid fez.
 
 O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Escolha **Painel da Retroid**, ou remova o Tandem, e o botão fica como veio. Fechar o painel da Retroid precisa de [acesso ao dispositivo](resume.md): sem ele, o botão da Retroid continua sendo da Retroid, e um botão que você escolher ainda abre o do Tandem.
+
+### O menu em uma tela só
+
+Em um portátil com uma tela só, o botão abre um pequeno menu sobre o jogo: **Retomar**, **Conquistas**, **Captura**, **Clipe**, **Monitor**, **Início** e **Fechar jogo**. A hora e a bateria ficam no topo. Se o jogo tem uma marca sua, **Progresso** também aparece: põe o próximo capítulo ou tira a marca. Início deixa o jogo rodando; fechar o jogo pede antes um segundo toque. O jogo continua à vista atrás dele. <kbd>B</kbd>, o mesmo botão ou um toque fora do menu o fecha, e o controle volta para o jogo.
+
+![O menu sobre o jogo em uma tela só: o nome do jogo e o tempo jogado, depois continuar, conquistas (12 de 40), captura, clipe, monitor, início e fechar o jogo, com o jogo à vista ao lado.](../../../../site/assets/screenshots/guide/ingame-menu.webp "O menu sobre o jogo")
+
+- Escolha o botão primeiro ([mais abaixo](#opening-it-with-any-button)). **Mostrar primeiro no jogo** decide se ele abre o **Menu** ou o **Monitor**. Um botão escolhido antes de existir o menu continua abrindo o Monitor.
+- O menu nunca aparece nas capturas nem nos clipes. Durante um clipe, o botão o encerra antes. Um clipe precisa de [acesso ao dispositivo](resume.md); sem ele, a captura é a do Android.
+- Para gravar o som, o clipe pausa o jogo por um instante ao começar. Os jogos de Switch ficariam pausados, então os clipes deles não têm o som do jogo.
+- **Conquistas** aparece nos jogos com conquistas do RetroAchievements, depois que você entra na conta.
+
+Com duas telas, o companheiro já tem tudo isso ao lado do jogo. Para ter também o menu sobre o jogo, ligue **Menu sobre o jogo** nos ajustes do Monitor e escolha um botão. Todo o resto continua igual, inclusive o botão do meio.
 
 ## Abrir com qualquer botão
 

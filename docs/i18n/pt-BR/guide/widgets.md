@@ -76,13 +76,14 @@ Todos os widgets do Tandem e o que <kbd>A</kbd> faz em cada um.
 | Jogando agora | O jogo esperando em segundo plano (precisa de [acesso ao dispositivo](resume.md)) | Retoma o jogo |
 | Continuar jogando, Favoritos, Adicionados recentemente | Os seus jogos em uma faixa; <kbd>◀</kbd> / <kbd>▶</kbd> escolhem um | Joga |
 | Surpreenda-me | Um jogo aleatório (nunca jogados, todos ou favoritos) | Joga; o 🎲 sorteia outro |
-| Estatísticas | Hoje, os últimos 7 dias, a sua sequência e um gráfico | Abre as estatísticas |
-| Conquistas | Os últimos desbloqueios do RetroAchievements e da Steam (só com login; os da Steam são os que o Tandem viu por último) | Abre Troféus |
+| Estatísticas | Hoje, os últimos 7 dias, a sua sequência e um gráfico | Abre o Diário |
+| Conquistas | Os últimos desbloqueios do RetroAchievements e da Steam (só com login; os da Steam são os que o Tandem viu por último) | Abre Conquistas |
 | Pip | O Pip, reagindo à hora do dia e à sua sequência | O Pip diz outra coisa |
 | Sua lista | A sua lista de jogos para jogar em seguida | Joga (ou edita uma nota) |
 | Monitor do sistema | Memória livre, temperatura da CPU quando o Android informa, tempo ligado | Abre o [Sistema](system.md) em Memória |
 | Atalhos de apps | Os apps do dock | Abre o app |
 | Saudação | O Pip, a hora e o último jogo (padrão da tela inferior) | Joga o último jogo |
+| Adesivo | A sua própria imagem recortada (um PNG com fundo transparente ou um GIF) ou um desenho do Tandem, sem bloco em volta. **Escolher uma imagem** e **Inclinação** ficam nas opções dele | Dá um pulinho |
 | Widget do Android | Um widget de outro app, veja [abaixo](#android-widgets) | Aciona a ação principal do widget |
 
 **Sua lista.** Para colocar um jogo, aperte <kbd>Y</kbd> nele e escolha **Adicionar à sua lista**, ou aperte <kbd>A</kbd> no **+** ao fim do widget e digite um nome. Um nome que combina com um jogo adiciona esse jogo; o resto fica como nota. O menu <kbd>Y</kbd> do widget remove entradas e limpa os jogos já jogados.
@@ -116,5 +117,5 @@ Widgets do Android só atualizam com o Tandem na frente; enquanto um jogo roda, 
 Widgets não custam nada enquanto você joga: só atualizam com o Tandem na tela.
 
 - **Os tamanhos de armazenamento** são medidos em segundo plano quando você volta ao Tandem, no máximo a cada 15 minutos, e a medição para assim que um jogo começa.
-- **Sem rede:** os widgets do Tandem nunca a usam, exceto o de conquistas, que usa a sua conta do RetroAchievements como a tela de estatísticas.
+- **Sem rede:** os widgets do Tandem nunca a usam, exceto o de conquistas, que usa a sua conta do RetroAchievements como a página Conquistas.
 - **Widgets do Android** pertencem aos próprios apps, que buscam o que mostram com as permissões deles.

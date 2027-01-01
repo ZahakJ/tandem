@@ -32,6 +32,11 @@
     <string name="studio_font_terminal">Terminal</string>
     <string name="studio_font_narrow">Narrow</string>
     <string name="studio_font_hand">Handwritten</string>
+    <string name="studio_font_bubble">Bubble</string>
+    <string name="studio_font_story">Storybook</string>
+    <string name="studio_font_racer">Racer</string>
+    <string name="studio_font_pixel">Pixel</string>
+    <string name="studio_font_easy">Easy reading</string>
     <string name="studio_layout_help">How your home is arranged.</string>
     <string name="studio_help_accent">The color of toggles and highlights.</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->

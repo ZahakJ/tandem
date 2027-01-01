@@ -34,7 +34,7 @@ object IconPacks {
     fun folderHero(names: List<String>): File? = ThemePacks.folderArt(names, "hero")
     fun folderLogo(names: List<String>): File? = ThemePacks.folderArt(names, "logo")
 
-    private val prints = HashMap<String, Long>()
+    private val prints = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** A cheap content fingerprint (size and the first 64 KB), so two pack pictures of the same image count as one. */
     fun fingerprint(f: File): Long = prints.getOrPut(f.path) {

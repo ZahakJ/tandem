@@ -296,7 +296,7 @@
     <string name="settings_search_where_layouts">Accueil et disposition › Dispositions</string>
     <string name="settings_search_where_scrape">Bibliothèque et visuels › Scraper la bibliothèque</string>
     <string name="settings_search_where_sources">Bibliothèque et visuels › Configurer les sources</string>
-    <string name="settings_search_where_stats">Outils › Stats</string>
+    <string name="settings_search_where_stats">Outils › Journal</string>
     <!-- What a theme or layout result is, in its value tag. -->
     <string name="settings_search_theme">Thème</string>
     <string name="settings_search_layout">Disposition</string>
@@ -319,8 +319,12 @@
     <string name="settings_updates_auto_help">Demande à GitHub une fois par jour s’il y a une nouvelle version.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Lance tes jeux DroidDeck depuis Tandem.</string>
-    <string name="settings_sub_esde">ES-DE</string>
-    <string name="settings_sub_esde_help">Utilise les émulateurs de tes listes ES-DE.</string>
+    <string name="settings_sub_esde">ES-DE et Cocoon</string>
+    <!-- How many of the page's switches are on: "4 of 6 on". -->
+    <string name="settings_sub_esde_on">%1$d sur %2$d activés</string>
+    <string name="settings_group_esde">ES-DE</string>
+    <string name="settings_group_cocoon">Cocoon</string>
+    <string name="settings_sub_esde_help">Choisis ce que Tandem prend dans ces applis.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Lance tes jeux GameNative depuis Tandem.</string>
     <string name="settings_continue_card">Carte Continuer</string>
@@ -370,7 +374,7 @@
     <string name="settings_access_shizuku_ask">Laisser Tandem utiliser Shizuku ?</string>
     <string name="settings_access_ask_off">Désactive-le à tout moment dans les Paramètres.</string>
     <string name="settings_access_apps">Jeux et applis</string>
-    <string name="settings_access_apps_detail">Les voir, fermer, déplacer et mettre en pause</string>
+    <string name="settings_access_apps_detail">Les voir, fermer, déplacer et mettre en pause, baisser le son d’un jeu</string>
     <string name="settings_access_screen">Écran et boutons</string>
     <string name="settings_access_screen_detail">Faire des captures et des clips, simuler les boutons et le tactile</string>
     <string name="settings_access_wireless">Sans fil</string>

@@ -38,7 +38,7 @@ The words Tandem uses in French, chosen once and used everywhere. Read this befo
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game
-titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG,
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG,
 CSV), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), « USB », « Wi-Fi », « Bluetooth »,
 « GPL-3.0 », « PIN » (« code PIN »). System names come from `platforms.json` and stay as they are there,
 except Tandem's own Android Games system, which is « Jeux Android » (`library_android_games`; « les Jeux Android » in a sentence). Steam's
@@ -206,11 +206,9 @@ website menus are quoted the way Steam France writes them.
 | Time to beat (HowLongToBeat) | Durée de vie (Histoire / + Extras / 100 %) | French players' own word for how long a game lasts |
 | Lock / unlock (edited details) | Verrouiller / Déverrouiller | |
 | Match (RetroAchievements) | Correspondance / Associer | |
-| Trophy | Trophée | PlayStation FR |
+| Achievement, achievements | Succès | One word everywhere; never "trophy" |
 | Bronze / Silver / Gold / Platinum | Bronze / Argent / Or / Platine | PlayStation FR |
-| Achievement | Succès | Xbox and Steam FR |
 | Unlocked / Locked (achievement) | Débloqué / Verrouillé | |
-| Stats & trophies | Stats et trophées | |
 | Play stats | Stats de jeu | |
 | Play sessions / play history | Sessions de jeu / Historique de jeu | |
 | Session (the count) | Session | |
@@ -261,7 +259,6 @@ exact words, without the trailing `…`.
 | Start › Sort | Start › Trier | `panels_start_sort` |
 | Start › Edit grid | Start › Modifier la grille | `panels_start_edit_grid` |
 | Start › Hidden | Start › Masqués | `panels_start_hidden` |
-| Start › Stats & trophies | Start › Stats et trophées | `panels_start_stats` |
 | New › Smart folder | Nouveau › Dossier intelligent | `panels_start_new_smart_folder` |
 | Y › Move to folder | Y › Déplacer vers un dossier | `grid_sel_move_to_folder` |
 | Y › Add to favorites | Y › Ajouter aux favoris | `menus_game_favorite` |

@@ -444,10 +444,7 @@ private suspend fun atRest(ms: Long, due: () -> Int, held: () -> Boolean, go: su
 fun StudioHost() {
     val open = Studio.showing
     val ctx = LocalContext.current
-    DisposableEffect(ctx) {
-        Studio.ctx = ctx
-        onDispose { if (Studio.ctx === ctx) Studio.ctx = null }
-    }
+    Studio.hosts.Here()
     BackHandler(open && !Nav.overlayOpen) { Studio.tapB() }
     // Every button is the Studio's while it is open, ahead of the layouts' own handlers (as the layout try-on's are);
     // the D-pad, A and B are caught in the activity (Studio.onKey).
@@ -615,6 +612,8 @@ fun StudioHost() {
                         }.testTag(StudioStep.BESIDE),
                 ) { StudioRail() }
                 if (open && !single) StudioWord()
+                // Bar icons, held: the app under its highlight.
+                if (open && !single && Studio.holdsBar) BarAppCard(Modifier.align(Alignment.Center))
             }
             // On a wide screen the options stand in a panel at the end side, as tall as the screen; the home keeps the rest.
             val panel = with(LocalDensity.current) { if (single && span > 0) StudioFit.side(span.toDp(), room.toDp(), fontScale) else null }

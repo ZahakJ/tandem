@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.serializer
 import java.io.File
 import java.util.IdentityHashMap
@@ -30,8 +31,11 @@ object SafeJson {
     }
 
     /** Reads [file]; [Loaded.value] is null when it is missing or nothing in it could be read. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     fun <T> load(file: File, ser: KSerializer<T>, json: Json): Loaded<T> {
         if (!file.isFile) return Loaded(null, Outcome.Missing)
+        // A large one (the details of thousands of games) straight from the file: as one text it took twice its size on top.
+        if (file.length() > 1L shl 20) runCatching { return Loaded(file.inputStream().buffered(64 * 1024).use { tolerant(json).decodeFromStream(ser, it) }, Outcome.Read) }
         val text = runCatching { file.readText() }.getOrElse { return Loaded<T>(null, Outcome.Broken, keepCopy(file)) }
         val (value, outcome) = decodeWithOutcome(text, ser, json)
         if (outcome == Outcome.Repaired || outcome == Outcome.Broken) {

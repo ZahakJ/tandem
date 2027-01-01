@@ -379,6 +379,35 @@ class HomeHintsShot {
         done()
     }
 
+    /** A message stands where the zoom hint below is: the hint goes for it, and comes back once it has left. */
+    @Test fun zoomUnderMessage() {
+        open(swap = true)
+        /** The place of the hint, as it looks now. */
+        fun place(at: androidx.compose.ui.geometry.Rect, name: String): IntArray {
+            save(name)
+            val b = android.graphics.BitmapFactory.decodeFile(File(dir, "$name.png").path)
+            val w = at.width.toInt(); val h = at.height.toInt()
+            return IntArray(w * h).also { b.getPixels(it, 0, w, at.left.toInt(), at.top.toInt(), w, h); b.recycle() }
+        }
+        fun IntArray.unlike(o: IntArray) = indices.count { i -> listOf(16, 8, 0).any { s -> kotlin.math.abs((this[i] shr s and 255) - (o[i] shr s and 255)) > 12 } }
+        for (zoom in listOf(true, false)) {
+            fun message() { rule.runOnUiThread { Toasts.show("Icons: smaller", ms = 60_000, zoom = zoom) }; settle(800) }
+            home("grid", null, "bottom") { it.copy(wallBottom = "theme", gridRows = 2) }
+            val at = rule.onAllNodes(hasText("L1") and hasAnyAncestor(hasTestTag("bare-hint")), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.single { it.left >= 1664 }
+            val before = place(at, "message-$zoom-before")
+            message(); val with = place(at, "message-$zoom")
+            rule.runOnUiThread { Toasts.message = null }; settle(1500)
+            val after = place(at, "message-$zoom-after")
+            home("grid", null, "off") { it.copy(wallBottom = "theme", gridRows = 2) }
+            message(); val without = place(at, "message-$zoom-off")
+            rule.runOnUiThread { Toasts.message = null }; settle(1500)
+            if (with.unlike(without) > 0) wrong += "message (zoom $zoom): the hint still shows, ${with.unlike(without)} px of ${with.size}"
+            if (before.unlike(with) < with.size / 10) wrong += "message (zoom $zoom): the hint was not there before it"
+            if (after.unlike(before) > 0) wrong += "message (zoom $zoom): the hint is not back as it was"
+        }
+        done()
+    }
+
     /** One screen: there or not. */
     @Test fun oneScreen() {
         open(second = false)

@@ -139,7 +139,7 @@ fun SidePanelHost() {
                                 if (date2 != null) Text(date2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1)
                             }
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (battery in 0..100) Pill(batteryText(battery, charging), if (battery <= 20 && !charging) Palette.Peach else Palette.Mint)
+                                BatteryPill(battery, charging)
                                 if (total > 0) Pill(freeText(free), Palette.Sky)
                             }
                         }

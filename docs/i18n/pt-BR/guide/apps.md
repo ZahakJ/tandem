@@ -21,12 +21,12 @@ Aperte <kbd>Y</kbd> em qualquer app para abrir, mover, renomear ou ocultar.
 
 O menu do dock também move o app para a esquerda ou para a direita. Os nomes e ícones que você escolher valem em todo lugar onde o app aparece, inclusive em Jogos Android.
 
-## A gaveta Todos os apps
+## Todos os apps
 
-A gaveta lista todos os apps que você tem; é o último bloco do dock.
+Todos os seus apps em um lugar só deles: o último bloco do dock. O app em que você está aparece grande na outra tela.
 
 - **Buscar**, no alto (ou <kbd>X</kbd>), abre o teclado na tela; a lista diminui conforme você digita.
-- **No dock** vem primeiro, depois todos os apps por nome.
+- **Fixados** e **Recentes** vêm primeiro; depois, o resto em grupos: vídeo e música, web e redes sociais, emuladores e mais.
 - **Mostrar apps ocultos** aparece quando você ocultou algum; os ocultos aparecem esmaecidos até você desligar de novo.
 - Quando a busca não acha nada, um botão a limpa (ou mostra os apps ocultos, se um deles combinar).
 

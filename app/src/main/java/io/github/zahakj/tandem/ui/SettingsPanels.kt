@@ -166,7 +166,7 @@ internal fun PanelLines(lines: List<Pair<String, String>>, ink: Color) {
 @Composable
 private fun PanelTrack(r: SettingRow) {
     Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        ShrinkText(r.value, MaterialTheme.typography.displaySmall, color = r.color, maxLines = 1)
+        ShrinkText(r.live?.invoke() ?: r.value, MaterialTheme.typography.displaySmall, color = r.color, maxLines = 1)
         Spacer(Modifier.height(12.dp))
         ValueTrack(r.slider ?: 0f, r.color, Modifier.fillMaxWidth(), themed = r.themed)
     }
@@ -210,6 +210,9 @@ private val Insides: Map<String, () -> List<Pair<String, String>>> = mapOf(
 
 // --- Pictures for switches ------------------------------------------------------------------------------------------------
 
+/** Whether the switch with this English name has a picture of its own. */
+internal fun hasSwitchScene(en: String): Boolean = en in SwitchScenes
+
 /** A switch's picture, off and on, by the row's English name: only the ones whose effect can be seen. */
 private val SwitchScenes: Map<String, @Composable (Boolean) -> Unit> = mapOf(
     "Frame rate while playing" to { on -> CompanionScene(on) },
@@ -231,6 +234,7 @@ private val SwitchScenes: Map<String, @Composable (Boolean) -> Unit> = mapOf(
     "Memory card" to { on -> MonitorScene(5, on) },
     "Auto-rotate" to { on -> RotateScene(on) },
     "Shuffle my music" to { on -> ShuffleScene(on) },
+    "Music for each place" to { on -> PlaceMusicScene(on) },
     "Ignore The and A" to { on -> ArticlesScene(on) },
     "Close previous game" to { on -> ClosePreviousScene(on) },
     "Weekly picks" to { on -> WeekScene(on) },
@@ -244,6 +248,11 @@ private val SwitchScenes: Map<String, @Composable (Boolean) -> Unit> = mapOf(
     "Show what's new" to { on -> TilesOr(on, Glyph.Gift) },
     "Watch game folders" to { on -> WatchScene(on) },
     "Emulators from ES-DE" to { on -> EsDeScene(on) },
+    "Pictures from ES-DE" to { on -> TakenScene(pictures = on, details = true) },
+    "Videos from ES-DE" to { on -> VideoSnapScene(if (on) 650 else null) },
+    "Details from ES-DE" to { on -> TakenScene(pictures = true, details = on) },
+    "Art from Cocoon" to { on -> TakenScene(pictures = on, details = true) },
+    "Details from Cocoon" to { on -> TakenScene(pictures = true, details = on) },
     "Also when Tandem isn't Home" to { on -> MiddleAwayScene(on) },
     "Voice in clips" to { on -> ClipVoiceScene(on) },
     // A new version found: Tandem says so by itself.

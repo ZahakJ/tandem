@@ -54,6 +54,52 @@ class OwnStoreTest {
         assertNull(GameStatus.of(OwnStatus.newId()))
     }
 
+    @Test fun theNextMark() {
+        assertEquals("Chapter 6", OwnMark("Chapter 5").next()?.words)
+        assertEquals("Chapter 10, the harbour", OwnMark("Chapter 9, the harbour").next()?.words)
+        assertEquals("World 3-5", OwnMark("World 3-4").next()?.words)
+        assertEquals("in the same digits", "الفصل ٦", OwnMark("الفصل ٥").next()?.words)
+        assertNull("nothing to count on", OwnMark("The lighthouse").next())
+        assertEquals("the place goes along", 0.48f, OwnMark("Chapter 5", 0.4f).next()!!.way!!, 0.001f)
+        assertEquals("but never to the end", OwnMark.MOST, OwnMark("Chapter 5", 0.9f).next()!!.way!!, 0f)
+        assertEquals("one chapter says little about the next", 0.5f, OwnMark("Chapter 1", 0.5f).next()!!.way!!, 0f)
+        assertEquals("Chapter 6 of 12", OwnMark("Chapter 5 of 12").next()?.words)
+        assertEquals("6/12", OwnMark("5/12").next()?.words)
+        assertEquals("Act 2, Chapter 6", OwnMark("Act 2, Chapter 5").next()?.words)
+        assertNull("no room for one more digit", OwnMark("x".repeat(39) + "9").next())
+    }
+
+    /** A file that can be neither read nor copied is never written over: it is moved aside first, or nothing is written. */
+    @Test fun aFileThatCouldNotBeReadIsNotWrittenOver() {
+        val d = java.nio.file.Files.createTempDirectory("own").toFile()
+        val f = java.io.File(d, OwnStore.FILE)
+        val was = "not json at all"
+        f.writeText(was)
+        val write = SafeJson.write; val move = SafeJson.move
+        try {
+            SafeJson.write = { _, _ -> throw java.io.IOException("full") }
+            OwnStore.initIn(d)
+            SafeJson.move = { _, _ -> false }
+            OwnStore.mark("a", OwnMark("Chapter 5")); OwnStore.flush()
+            assertEquals("kept while it can't be moved", was, f.readText())
+            SafeJson.move = move
+            OwnStore.mark("b", OwnMark("Chapter 6")); OwnStore.flush()
+            assertEquals(setOf("a", "b"), OwnStore.decode(f.readText()).marks.keys)
+            assertEquals("the old one is beside it", listOf(was), d.listFiles()!!.filter { ".broken-" in it.name }.map { it.readText() })
+        } finally { SafeJson.write = write; SafeJson.move = move; OwnStore.update { OwnData() }; OwnStore.flush(); d.deleteRecursively() }
+    }
+
+    @Test fun marksAreKeptAndGoAlong() {
+        val d = OwnData().marked("snes/a", OwnMark("  Chapter \n 5 ", 2f, 7)).marked("snes/b", OwnMark(" ")).rated("snes/a", 9)
+        assertEquals(mapOf("snes/a" to OwnMark("Chapter 5", OwnMark.MOST, 7)), d.marks)
+        assertEquals(d, OwnStore.decode(OwnStore.encode(d)))
+        assertEquals("Chapter 5", d.rekeyed(mapOf("snes/a" to "snes/z")).marks["snes/z"]?.words)
+        assertEquals(9, d.rekeyed(mapOf("snes/a" to "snes/z")).rating("snes/z"))
+        assertSame(d, d.rekeyed(mapOf("snes/q" to "snes/z")))
+        assertTrue(d.marked("snes/a", null).marks.isEmpty())
+        assertEquals("a file from before marks", OwnData(ratings = mapOf("x" to 3)), OwnStore.decode("""{"ratings":{"x":3}}"""))
+    }
+
     @Test fun ratingsStayInHalfStars() {
         val d = OwnData().rated("snes/a", 9).rated("snes/b", 40).rated("snes/c", 0)
         assertEquals(9, d.rating("snes/a"))

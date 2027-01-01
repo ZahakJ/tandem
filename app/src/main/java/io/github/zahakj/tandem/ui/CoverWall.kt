@@ -44,7 +44,7 @@ private const val TurnMs = 90_000
  */
 @Composable
 fun CoverWall(games: List<Game>, color: Color, modifier: Modifier = Modifier, moving: Boolean = true) {
-    val covers = remember(games) {
+    val covers = remember(games, io.github.zahakj.tandem.inside.GamePictures.revision) {
         FolderLooks.strongGames(games).asSequence().mapNotNull { g -> Libraries.of(g)?.box(g) }.distinct().take(36).toList()
     }
     val clock = rememberSteadyClock(moving && !Store.settings.reduceMotion && rememberResumed() && !Screensaver.active && !Ambient.settled, fps = 20)

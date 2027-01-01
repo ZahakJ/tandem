@@ -46,9 +46,9 @@ The tables below list every setting, by the part that holds it.
 | Clock | System | 12-hour, 24-hour, like the system (System), or Hidden. |
 | Battery | Percentage | The battery beside the clock: Off, Icon, Percentage, or Icon and percentage. It is the same everywhere: the home, the Start panel, the bottom screen's clock, and the companion while you play. A bolt shows while charging. |
 | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
-| System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Play next (and Settings, unless it is on the dock) as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has all of them, plus Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
+| System bar | On | The Plaza, Achievements, Journal, Gallery and Settings as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Start has all of them too. Off, they are tiles on the home. |
 | Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs. |
-| Bar icons | All of them | Which of the system bar's buttons show. <kbd>◀</kbd> / <kbd>▶</kbd> go along them, <kbd>A</kbd> hides one or brings it back, <kbd>B</kbd> is done. Hidden ones stay in Start › Tools, and Settings stays in Start. |
+| Bar icons | Tandem's five | What the bar holds, and where Tandem's other apps stand: on the home, in the dock or only in Start. <kbd>A</kbd> picks one up, <kbd>◀</kbd> / <kbd>▶</kbd> carry it along, <kbd>▼</kbd> takes it off the bar and <kbd>▲</kbd> puts it on, <kbd>A</kbd> puts it down. <kbd>B</kbd> puts it back, or is done. <kbd>L1</kbd> / <kbd>R1</kbd> move the highlighted one along at once. A finger drags them too. The bar holds eight. |
 
 **Make it yours › Layout & icons**
 
@@ -130,7 +130,7 @@ You can have up to 12 rows, and one game can be in several. An empty row stays o
 | Dock icons | 8 apps | How many apps sit in the dock, 3 to 8; All apps always comes after them. |
 | Dock background | Bar | A soft bar behind the dock's icons, or the icons floating on their own (the **Icons only** dock style never has one). |
 | Dock on top, Auto-hide dock | Off, Off | The dock above the tiles; the dock small and faded until you move into it. |
-| Choose dock apps | | Which apps sit on the dock, and their order (opens the apps drawer). |
+| Choose dock apps | | Which apps sit on the dock, and their order (opens All apps). |
 | X and Y buttons | On | <kbd>X</kbd> and <kbd>Y</kbd> in the corners beside the icon grid's dock. Hidden, both still work and the dock gets their room. |
 
 **Make it yours › Color & highlight**
@@ -154,6 +154,8 @@ You can have up to 12 rows, and one game can be in several. An empty row stays o
 | Spotlight | Spotlight backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | Stage | Stage backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | All | Folder logo size | Tandem's | How wide a system's or folder's logo is over its art on the other screen: Tandem's own, Small, Medium, Large or Huge. |
+| All | Wrap new games | Off; On on a new setup | A game that is new in your library has paper and a ribbon over its cover until you first highlight it. More than 24 at once, or a card put back in, stay as they are. |
+| All | Your screenshots | Off; On on a new setup | A small pile of your own pictures of a game on its details. Tap it to open them in the Gallery. Not with the **Animated art** style. |
 
 **Make it yours › Text, motion & sound**
 
@@ -206,7 +208,8 @@ Which screen shows what, while you browse and while you play.
 | --- | --- | --- |
 | In game | Classic | The bottom screen while a game plays: pick a ready-made setup or build your own from pieces, with its own look and moves. A system or a game can have its own. |
 | Companion apps | Your browser and Discord | The few apps (up to three) on the companion's row, opening on the bottom screen beside the game; A on an app adds it or takes it off. The companion's **Choose apps** (Y on its row) is the same. |
-| Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
+| Clip length | 15 seconds | How long a clip records when you don't stop it: 15, 30 or 60 seconds. A minute takes about 90 MB. |
+| Voice in clips | On | The companion's clips record your microphone as well as the game's sound. |
 | Capture notice | On | A small card with a thumbnail at the top of the bottom screen when a screenshot or clip is saved, never over the game. Off, captures save quietly; one that fails still says why. |
 
 **Two screens › Tandem Monitor**
@@ -214,6 +217,8 @@ Which screen shows what, while you browse and while you play.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Monitor panel › <!-- row: Monitor panel settings --> | | Opens **Monitor panel** (Playing): whose panel opens, with which button, and where. |
+| Screen brightness <!-- row: Screen brightness --> | Each screen | Each screen, or Both together: one level sets the top and the bottom screen, in the Monitor's Controls and Quick settings. Needs Device access. |
+| Brightness step <!-- row: Brightness step --> | 5% | How much one press changes the brightness: 5% or 10%. |
 | Frame rate <!-- row: Frame rate while playing --> | Off | The frame rate as a small tag on the game's bottom-screen companion, beside its play time; tap it for the whole monitor. |
 | Frame-time graph, GPU card, CPU card, Heat card, Power card, Memory card | On | Which parts of the monitor show. |
 
@@ -237,9 +242,10 @@ Clicks, chimes, Pip's voice and the music while you browse.
 | Sounds | Custom sounds | | Shown with Custom when you have more than one: which recorded pack plays (Cocoon's from `ROMs/assets/sounds`, or a theme pack's own). |
 | Sounds | Sound volume | 50 % | How loud UI sounds are, compared with the system volume. |
 | Sounds | Pip's voice | On | Pip hums a few soft notes when it has something to tell you. |
-| Music | Music | My music | Music while you browse, and where it comes from: **Off**, **My music** (your songs from `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV), or a built-in soundtrack: **Cloud** (slow, soft chords and no beat), **Lamp** (a soft electric piano late in the evening), **Shore** (glassy notes over a quiet sea at night), **Lagoon** (a kalimba bossa by the water at dusk), **Plaza** (marimba and brushes in a sunny square) or **Terrace** (fingerpicked guitar on a sunny morning). An empty folder plays the built-in soundtrack: Cloud in a new Tandem, and still Plaza in one set up before Cloud, unless you pick another (one you picked stays yours). It fades out while a game runs and stays quiet while another app plays. |
+| Music | Music | My music | Music while you browse, and where it comes from: **Off**, **My music** (your songs from `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV), or a built-in soundtrack: **Cloud** (slow, soft chords and no beat), **Lamp** (a soft electric piano late in the evening), **Shore** (glassy notes over a quiet sea at night), **Plaza** (marimba and brushes in a sunny square) or **Terrace** (fingerpicked guitar on a sunny morning). An empty folder plays the built-in soundtrack: Cloud in a new Tandem, and still Plaza in one set up before Cloud, unless you pick another (one you picked stays yours). It fades out while a game runs and stays quiet while another app plays. |
 | Music | Music volume | 40 % | How loud the music plays. At zero, or with the handheld's sound turned all the way down, the music rests, and it carries on from there when you turn it up. |
 | Music | Shuffle my music | On | Plays your music folder in a random order. |
+| Music | Music for each place | Off | Settings plays Lamp, the shop Shore, the Plaza Plaza, play stats Cloud, and the Gallery Terrace; everywhere else plays the soundtrack you chose. **Next song** goes on with its song everywhere, until you choose a soundtrack again. For Tandem's own soundtracks only. |
 | Music | Next song | | Skips to another song. |
 | Music | Game soundbites <!-- row: Game soundbites --> | Off | Rest on a game and it plays a short soundbite from iiDB. It needs iiDB with your key (Library & art › Set up sources): turn this on, then scrape to fetch the clips. The music steps back while one plays. Choose how soon it plays: Off, Quick, Normal or Slow. |
 | Music | Soundbite volume <!-- row: Soundbite volume --> | 35 % | How loud the soundbites play. Shown with Game soundbites on. |
@@ -300,7 +306,7 @@ Where your games are, how they're sorted, and where their art and achievements c
 | Games & systems | Get emulators | | An emulator for each system that has none, got from its maker. See [Get emulators](platforms.md#get-emulators). |
 | Games & systems | Android apps | | Every app on the device, with a search and All apps / Games tabs; mark which are games (<kbd>Y</kbd> › **Treat as game**) for the Android Games system. See [Android apps](apps.md). |
 | Games & systems | DroidDeck ›, GameNative › | | Open **DroidDeck** and **GameNative** (below). |
-| Games & systems | ES-DE › | | Opens **ES-DE** (below). |
+| Games & systems | ES-DE & Cocoon › | | Opens **ES-DE & Cocoon** (below). |
 | Artwork & accounts | Scrape library | | The scrape screen: what to fetch (which pictures, details), for which games, the region and language, the cover shape, and the sources. See [Artwork and scraping](scraping.md). |
 | Artwork & accounts | Set up sources | | The art sources as tiles in the order they are asked (<kbd>L1</kbd> / <kbd>R1</kbd> change it), each with its card: **Get a key** opens the key's page in the browser, a copied key goes in with one press, and it is tested at once. See [Setting up sources](scraping.md#setting-up-sources). |
 | Artwork & accounts | Pictures from games | On | Games without art show the picture in their own file. See [Your library](library.md#artwork). |
@@ -341,10 +347,15 @@ See [Your games on your PC](pc-games.md). The first row shows until a PC is conn
 | DroidDeck library, GameNative library | | How many games Tandem found in that app (every store counted), or why none ("isn't installed", **Needs root**). <kbd>A</kbd> looks again. See [Games installed in DroidDeck and GameNative](library.md#games-installed-in-droiddeck-and-gamenative). |
 | Show DroidDeck games, Show GameNative games | On | The games installed in that app join your PC games and start straight in it. Off, they stay out; their play time is kept. |
 
-**Library & art › ES-DE**
+**Library & art › ES-DE & Cocoon**
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Pictures from ES-DE | On | Show ES-DE’s pictures and manuals. Off isn’t read or shown, at once. The files stay where they are, art you chose in Tandem stays, and on again brings all of it back. |
+| Videos from ES-DE | On | Play ES-DE’s game videos. |
+| Details from ES-DE | On | Use names and descriptions from ES-DE. |
+| Art from Cocoon | On | Show pictures and videos in your ROMs folder that Tandem didn’t save. |
+| Details from Cocoon | On | Use names and descriptions from your Cocoon backup. |
 | Emulators from ES-DE | On | Also offers the installed emulators in ES-DE's own lists. See [Emulators from ES-DE](platforms.md#emulators-from-es-de). |
 | Read ES-DE again | | Reads those lists again now. |
 
@@ -387,7 +398,10 @@ What happens when you start a game, and what Tandem does between games.
 | Your button <!-- row: Monitor button --> | | With a picked button: which one. A, then the new button, changes it. While Tandem's accessibility service is off it says so in peach, and A opens Android's Accessibility settings (the button needs it to work in games). |
 | Gesture <!-- row: Monitor gesture --> | Double press | With a picked button: Press (the button is the Monitor's alone), Double press (the first press still reaches the game) or Hold. |
 | Opens on <!-- row: Monitor screen --> | Bottom screen | The screen Tandem's panel opens on: the bottom one, or the top one over the game. |
-| Shown first in games <!-- row: Middle button opens --> | Companion | In a game, what the middle button (or your Monitor button) holds up on the bottom screen: the **Companion**, with the Monitor one step inside, or the **Monitor** itself. Out of a game it is always the Monitor. See [The middle button](monitor.md#the-middle-button). |
+| Shown first in games <!-- row: Middle button opens --> | Companion | In a game, what the middle button (or your Monitor button) holds up on the bottom screen: the **Companion**, with the Monitor one step inside, or the **Monitor** itself. Out of a game it is always the Monitor. See [The middle button](monitor.md#the-middle-button). On a handheld with one screen: the **Menu** over the game, or the **Monitor**. |
+| Menu over the game | Off | On a handheld with two screens: a small menu on the game's own screen too, on a button you pick. The middle button stays as it is. See [The menu on one screen](monitor.md#the-menu-on-one-screen). |
+| Menu button | | Which button opens the menu. A, then the new button, changes it; it can't be the one that opens the panel. It needs Tandem's accessibility service. |
+| Menu gesture | Double press | How you press it: Press, Double press or Hold. |
 | Works with other Home apps <!-- row: Also when Tandem isn't Home --> | Off | On an AYN Thor: whether the middle button stays Tandem's while another app is your Home screen. Off, AYN's own panel answers it then, as if Tandem weren't installed; it becomes Tandem's again once Tandem is Home. |
 | Hide AYN's panel <!-- row: Switch off AYN's panel --> | Off | On an AYN Thor, with the handheld's own device access, or Shizuku on a rooted handheld: while Tandem is Home and its panel has the middle button, AYN's own panel is switched off so it never flashes up with Tandem's. It comes back as soon as you turn this off, give the button back or pick another Home screen. Android keeps the change after Tandem is gone: turn this off before you uninstall Tandem or clear its data. See [AYN's panel](monitor.md#ayns-panel). |
 | Restore AYN's panel | (shown only when needed) | Shown when AYN's panel is found switched off while it shouldn't be (older Tandem releases did that for everyone): switches it back on now. |
@@ -397,7 +411,7 @@ What happens when you start a game, and what Tandem does between games.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Screensaver | Off | When nobody presses anything for a while, your screens show a screensaver made of your own games. Tandem keeps the screen on for it, also on battery, and then lets it go dark. It never comes over a game or a question, and with 15 % battery or less the screen goes dark instead. Any button or touch wakes it, and that press does nothing else. **Screensaver** in Quick settings (hold <kbd>Start</kbd>) starts it at once. It uses a little more battery than the home at rest. |
-| Style <!-- row: Screensaver style --> | Drifting covers | **Drifting covers** that come and go, each its own way, while Pip naps, **Big art** one game at a time, **Lantern lake** with your covers as lanterns by night and under balloons by day, the **Cover wall**, a plain **Clock**, **Shuffle** for another one each time, or a **Dark screen**. The cards move as the real ones do; <kbd>A</kbd> on one plays it at once. Hidden games never appear. |
+| Style <!-- row: Screensaver style --> | Drifting covers | **Drifting covers** that come and go, each its own way, while Pip naps, **Big art** one game at a time, **Lantern lake** at the hour it is, with your covers on paper lanterns, the **Cover wall**, a plain **Clock**, **Shuffle** for another one each time, or a **Dark screen**. The cards move as the real ones do; <kbd>A</kbd> on one plays it at once. Hidden games never appear. |
 | Starts <!-- row: Screensaver starts --> | After 2 min | How long nobody presses anything before it comes: 2, 5, 10, 15 or 30 minutes. |
 | Goes dark <!-- row: Screensaver goes dark --> | After 10 min | How long it plays before the screen goes dark: 5, 10, 30 or 60 minutes. |
 
@@ -423,7 +437,7 @@ Tandem itself: Bump, privacy, your data, the Home screen, updates and the langua
 | Tandem | Privacy & hidden › | | Opens **Privacy & hidden** (below). |
 | Tandem | Your data › | | Opens **Your data** (below). |
 | Language | Language | System default | The language Tandem speaks: System default (Android's), English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each named in itself. Both screens switch at once. In العربية every screen mirrors and reads from the right: Start slides in from the right, the side panel (R2) from the left, and Left on the D-pad moves towards the next option, cover or page (the way the arrow points on screen). Text not translated yet shows in English. On Android 13 and later it is the same setting as Android's own Settings › Apps › Tandem › Language. |
-| Language | Calendar | Gregorian | The calendar dates are shown in: Gregorian, Hijri (Umm al-Qura), Chinese (the lunar calendar), Gregorian + Hijri or Gregorian + Chinese. Each card shows the same day in it. Every date follows, on both screens at once: the clocks and the clock widget, the side panel (R2), the bottom screen, the screensaver, Stats, trophies, play sessions, the journal, backups, Steam's unlock dates. With two calendars the second date sits beside the Gregorian one, or on a smaller line under it where room is short (the clock widget, the side panel, the bottom screen); a trophy card and the cabinet's plaques have room for the main calendar only. "5 minutes ago" stays as it is. Dates are only shown this way: what Tandem saves, file names and exported play stats stay Gregorian. Search finds it as calendar, hijri, islamic, lunar or chinese. |
+| Language | Calendar | Gregorian | The calendar dates are shown in: Gregorian, Hijri (Umm al-Qura), Chinese (the lunar calendar), Gregorian + Hijri or Gregorian + Chinese. Each card shows the same day in it. Every date follows, on both screens at once: the clocks and the clock widget, the side panel (R2), the bottom screen, the screensaver, achievements, play sessions, the journal, backups, Steam's unlock dates. With two calendars the second date sits beside the Gregorian one, or on a smaller line under it where room is short (the clock widget, the side panel, the bottom screen); an achievement has room for the main calendar only. "5 minutes ago" stays as it is. Dates are only shown this way: what Tandem saves, file names and exported play stats stay Gregorian. Search finds it as calendar, hijri, islamic, lunar or chinese. |
 | More | Handbook | | This guide, on the handheld (see [The Handbook](handbook.md)). <kbd>Y</kbd> on any row in Settings opens that row in it. |
 | More | Bump › | | Opens **Bump** (below). |
 | More | Home screen app <!-- row: Use Tandem as the Home screen --> | Off | Asks Android to make Tandem your Home app. |
@@ -463,7 +477,7 @@ Tandem itself: Bump, privacy, your data, the Home screen, updates and the langua
 | Import Cocoon setup <!-- row: Import my Cocoon setup --> | | Brings your Cocoon home grid, folders, theme pack and look over from your newest Cocoon backup. See [Importing](importing.md). |
 | Undo Cocoon import | | Puts back the grid, look and dock you had before importing. Shown after an import. |
 | Import game details <!-- row: Import details --> | | Fills in names, descriptions and artwork links from `gamelist.xml` files (ES-DE, Cocoon backups). Only blanks are filled. |
-| Export play stats | | Writes `ROMs/tandem/play-stats.csv`. Your stats themselves are under <kbd>Start</kbd> › **Tools** › **Stats**. |
+| Export play stats | | Writes `ROMs/tandem/play-stats.csv`. Your stats themselves are under <kbd>Start</kbd> › **Tools** › **Journal**. |
 
 **Tandem › Updates**
 
@@ -488,7 +502,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 - What a scrape fetches (which pictures and details), Region and Language: **Settings › Library & art › Scrape library**.
 - Each art source and the order they are asked in: **Settings › Library & art › Set up sources**.
 - Your hidden folders and games, each with Unhide: <kbd>Start</kbd> › **Hidden**.
-- Play stats: the system bar's **Stats** button or <kbd>Start</kbd> › **Tools** › **Stats** (or the **★ Stats** chip in the top bar, with **Stats and Quick buttons** on).
+- Play stats: the system bar's **Journal** button or <kbd>Start</kbd> › **Tools** › **Journal** (or the **★ Stats** chip in the top bar, with **Stats and Quick buttons** on).
 
 ## Quick settings
 

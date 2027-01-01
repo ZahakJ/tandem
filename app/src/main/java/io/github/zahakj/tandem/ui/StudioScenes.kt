@@ -49,8 +49,7 @@ internal object SceneGames {
     @Composable
     fun list(): List<Game> {
         val all = Libraries.all
-        @Suppress("UNUSED_VARIABLE") val meta = Store.meta
-        return remember(all, meta) { (runCatching { Collections.continuePlaying() }.getOrDefault(emptyList()) + Libraries.games).distinctBy { it.key }.take(18) }
+        return fromLibrary(all) { (runCatching { Collections.continuePlaying() }.getOrDefault(emptyList()) + Libraries.games).distinctBy { it.key }.take(18) }
     }
 
     @Composable

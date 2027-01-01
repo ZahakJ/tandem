@@ -54,10 +54,10 @@ class MenuTilesShot {
     private fun settle(ms: Int) = repeat(ms / 100) { Snapshot.sendApplyNotifications(); ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS); rule.mainClock.advanceTimeBy(100); rule.waitForIdle() }
 
     private fun menus(): Map<String, List<Pair<String, String?>>> = mapOf(
-        "journal" to listOf(R.string.apps_journal_note, R.string.journal_more_edit, R.string.apps_journal_game_note, R.string.apps_journal_rate, R.string.journal_more_only, R.string.tools_change, R.string.home_play_export, R.string.stats_sessions_clear_all)
+        "journal" to listOf(R.string.apps_journal_note, R.string.journal_more_edit, R.string.apps_journal_game_note, R.string.apps_journal_rate, R.string.journal_more_only, R.string.menus_action_options, R.string.home_play_export, R.string.stats_sessions_clear_all)
             .mapIndexed { i, r -> Tx.s(r) to if (i in listOf(0, 2, 3, 4)) "Coral Quest" else null },
-        "trophies" to listOf(Tx.s(R.string.trophies_days) to null, Tx.s(R.string.trophies_from) to Tx.s(R.string.trophies_from_everywhere), Tx.s(R.string.trophies_finished_games) to null, Tx.s(R.string.settings_sub_accounts) to null, Tx.s(R.string.tools_change) to null),
-        "source" to listOf(Tx.s(R.string.trophies_from_everywhere) to null, "Tandem" to null, "Retro\u200BAchievements" to null, "Steam" to null),
+        "achievements" to listOf(Tx.s(R.string.achievements_days) to null, Tx.s(R.string.achievements_from) to Tx.s(R.string.achievements_from_everywhere), Tx.s(R.string.achievements_finished_games) to null, Tx.s(R.string.settings_sub_accounts) to null, Tx.s(R.string.tools_change) to null),
+        "source" to listOf(Tx.s(R.string.achievements_from_everywhere) to null, "Retro\u200BAchievements" to null, "Steam" to null),
         "language" to listOf(Tx.s(R.string.common_language_system) to null) + Lang.listed.take(7).map { it.name to null },
         "place" to of(R.string.shop_place_tandem, R.string.artplace_games, R.string.widgets_volume_sd),
         "opens" to of(R.string.grid_screens_default, R.string.grid_screens_top, R.string.grid_screens_bottom),

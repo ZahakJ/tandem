@@ -26,6 +26,18 @@ class GridFollowTest {
         assertTrue(GridFollow.keepDistance(-300f, 1400f, 0f, 1000f, 50f) < 0f)
     }
 
+    /** What comes first is whole whenever the highlighted tile is in view with it. */
+    @Test
+    fun standsAtTheStartWhenBothFit() {
+        // Scrolled 150: the tile at 400 is at 550 from the start, in view there.
+        assertEquals(-150f, GridFollow.toStart(-150f, 400f, 100f, 1000f, 50f)!!, 0f)
+        // It would end within the room kept at the end, or past it: the grid stays.
+        assertNull(GridFollow.toStart(-150f, 720f, 100f, 1000f, 50f))
+        assertNull(GridFollow.toStart(-600f, 700f, 100f, 1000f, 50f))
+        // At the start already.
+        assertNull(GridFollow.toStart(0f, 400f, 100f, 1000f, 50f))
+    }
+
     @Test
     fun aHeldStepsRingIsRoundItsIconFromTheFirstFrame() {
         val was = androidx.compose.ui.geometry.Rect(0f, 0f, 100f, 100f)

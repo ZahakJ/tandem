@@ -123,10 +123,10 @@ class LookFileTest {
             "artSet", "tileArt", "artSubject", "systemArtSets", "motion", "swapStyle", "floating", "intensity", "wallTop", "wallBottom", "wallDim",
             "homeLayout", "homeSections", "homeRows", "systemTiles", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
             "orbitContinue", "stageGroups", "stageCovers", "stageBackdrop", "gameView", "folderPopup", "fullscreenFolders", "cardShape", "shelfLook", "gridSize", "gridHeroSplit",
-            "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
+            "barIcons", "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
             "dockStyle", "dockTop", "dockAutoHide", "dockBackground", "dockCount", "dockIconShape",
             "barHidden", "zoomHint", "cornerButtons", "gameCounts",
-            "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "soundPack", "soundtrack",
+            "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "font", "soundPack", "soundtrack",
         )
         assertEquals(expected, fields)
         val lookFields = Look.serializer().descriptor.let { l -> (0 until l.elementsCount).map { l.getElementName(it) }.toSet() }
@@ -187,6 +187,14 @@ class LookFileTest {
         assertEquals("all", SharedLook.of(Look(gameCounts = "all"), Settings(), ExtrasSettings(), "theme", "theme").applyTo(Look()).gameCounts)
         assertNull(SharedLook(gameCounts = "some").sanitized().gameCounts)
         assertEquals(listOf("gallery"), SharedLook(barHidden = listOf("gallery", "../x", "gallery")).sanitized().barHidden)
+        // From a Tandem where Stats stood beside the Journal: that is there while one of the two was.
+        assertEquals(listOf("stats", "gallery"), SharedLook(barHidden = listOf("stats", "gallery")).sanitized().barHidden)
+        assertEquals(emptyList<String>(), SharedLook(barHidden = listOf("journal")).sanitized().barHidden)
+        assertEquals(listOf("plaza", "journal"), SharedLook(barIcons = listOf("plaza", "stats")).sanitized().barIcons)
+        // The bar's own order travels too; a look that knows only what is put away wins over an order chosen here.
+        assertEquals(listOf("settings", "files"), SharedLook.of(Look(barIcons = listOf("settings", "files")), Settings(), ExtrasSettings(), "theme", "theme").applyTo(Look()).barIcons)
+        assertNull(SharedLook(barHidden = listOf("stats")).applyTo(Look(barIcons = listOf("stats"))).barIcons)
+        assertEquals(listOf("system"), SharedLook(barIcons = listOf("system", "../x", "system")).sanitized().barIcons)
         val old = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(Look.serializer(), "{}")
         assertTrue(old.barHidden.isEmpty() && old.zoomHint && old.cornerButtons && old.gameCounts == "smart")
     }
@@ -210,13 +218,11 @@ class LookFileTest {
     @Test fun toolLayoutsHoldOnlyAllowListedKeys() {
         val files = unzip(withTools(toolsOf))
         val o = Json.parseToJsonElement(files.getValue(LookFile.TOOLS)) as JsonObject
-        assertEquals(setOf("format", "version", "playNext", "journal", "trophies", "stats"), o.keys)
-        // The day a week starts is the handheld's own.
-        assertEquals(setOf("layout", "opensOn", "before"), (o.getValue("stats") as JsonObject).keys)
+        assertEquals(setOf("format", "version", "playNext", "journal", "achievements"), o.keys)
         assertEquals(setOf("layout", "lengths", "reasons"), (o.getValue("playNext") as JsonObject).keys)
         // Not the day its weeks start on: that stays on the handheld.
-        assertEquals(setOf("layout", "dayShows", "noteMarks"), (o.getValue("journal") as JsonObject).keys)
-        assertEquals("whose trophies are Tandem's, and which are hidden, is nobody else's", setOf("layout", "shelvesBy"), (o.getValue("trophies") as JsonObject).keys)
+        assertEquals(setOf("layout", "opensOn", "before", "dayShows", "noteMarks"), (o.getValue("journal") as JsonObject).keys)
+        assertEquals("where they are from, and which are hidden, is nobody else's", setOf("layout", "sortBy"), (o.getValue("achievements") as JsonObject).keys)
         assertFalse(files.values.any { it.contains("SECRET") || it.contains("fresh") })
         assertTrue(files.getValue(LookFile.MANIFEST).contains("\"tools\""))
     }
@@ -472,6 +478,17 @@ class LookFileTest {
         assertEquals("hero", l.wallTop)
     }
 
+    /** A look shared when Lagoon was there brings Shore, as chosen. */
+    @Test fun aLookThatNamesLagoonBringsShore() {
+        val m = """{"format":"tandem-look","version":1,"name":"Dusk","look":{"soundtrack":"lagoon"}}"""
+        val look = LookFile.read(ByteArrayInputStream(zip("look.json" to m.toByteArray(), "theme.json" to theme)), File(tmp.root, "in")).manifest.look
+        assertEquals("shore", look.soundtrack)
+        val put = look.applyTo(Look(soundtrack = "plaza"))
+        assertEquals("shore", put.soundtrackId)
+        assertTrue(put.soundtrackPicked)
+        assertTrue(put.music)
+    }
+
     /** The rows a home shows travel; what only this handheld can fill, and the names given to rows, never do. */
     @Test fun homeRowsTravelWithoutThePlayersOwn() {
         val rows = HomeRows.BUILT_IN.map { RowSpec(it) } + RowSpec("row-1", of = "backlog", name = "Secret name") + RowSpec("row-2", of = "smart:private-folder")
@@ -517,7 +534,8 @@ class LookFileTest {
         assertEquals(io.github.zahakj.tandem.ui.ArtSubject.entries.map { it.id }, Ids.artSubject.toList())
         assertEquals(BackdropStyle.entries.map { it.id }, Ids.backdrop.toList())
         assertEquals(SoundPack.entries.map { it.id }, Ids.soundPack.toList())
-        assertEquals(io.github.zahakj.tandem.ui.SystemBar.ids, Ids.bar.toList())
+        // Stats is in the Journal; a look from before still names it.
+        assertEquals(io.github.zahakj.tandem.ui.SystemBar.ids, Ids.bar.toList() - "stats")
     }
 
     companion object {

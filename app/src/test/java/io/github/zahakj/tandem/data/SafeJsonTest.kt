@@ -54,6 +54,25 @@ class SafeJsonTest {
         assertNull(s.look.highlightThickness)
     }
 
+    /** Over 1 MB a file is read as it comes, not as one text: a cut one, or one bad value, is mended and set aside all the same. */
+    @Test fun aLargeDamagedFileIsMendedToo() {
+        val dir = Files.createTempDirectory("large").toFile()
+        val story = "x".repeat(600)
+        val whole = (0 until 3_000).joinToString(",", "{", "}") { """"gba/$it.gba":{"playCount":${it + 1},"description":"$story"}""" }
+        fun load(name: String, text: String) = java.io.File(dir, name).let { f -> f.writeText(text); assertTrue(f.length() > 1L shl 20); SafeJson.load<Map<String, GameMeta>>(f, Store.json) }
+        load("whole.json", whole).let { assertEquals(SafeJson.Outcome.Read, it.outcome); assertEquals(3_000, it.value!!.size) }
+        val cut = load("cut.json", whole.dropLast(700))
+        assertEquals(SafeJson.Outcome.Repaired, cut.outcome)
+        assertTrue(cut.value!!.size >= 2_998)
+        assertEquals(2_000, cut.value!!["gba/1999.gba"]!!.playCount)
+        val bad = load("bad.json", whole.replace(""""playCount":7,""", """"playCount":"lots","""))
+        assertEquals(SafeJson.Outcome.Repaired, bad.outcome)
+        assertEquals(3_000, bad.value!!["gba/2999.gba"]!!.playCount)
+        assertTrue(cut.kept && bad.kept)
+        assertEquals(2, dir.list()!!.count { ".broken-" in it })
+        dir.deleteRecursively()
+    }
+
     @Test fun unknownKeysAreIgnored() = assertKept(settings(good.replace("{\"sort\"", "{\"fromTheFuture\":{\"x\":[1,2]},\"sort\"")))
 
     @Test fun truncatedFileKeepsEverythingBeforeTheCut() {

@@ -174,7 +174,7 @@ class PolishShot {
             for (tag in languages) {
                 Lang.choose(tag)
                 val rows = ArrayList<Bitmap>()
-                for (id in listOf("stats", "journal", "achievements", "gallery")) {
+                for (id in listOf("journal", "achievements", "gallery")) {
                     Selection.current = Selected.Bar(id)
                     val me = Any()
                     TopBarFocus.hold(me, true); settle(900)

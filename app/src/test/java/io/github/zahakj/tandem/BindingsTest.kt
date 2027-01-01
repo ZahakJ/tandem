@@ -35,6 +35,28 @@ class BindingsTest {
         assertEquals(2, Bindings.changed(changed))
     }
 
+    @Test fun favoriteIsOnTheRightStickHeldInANewSetupOnly() {
+        val e = engine()
+        assertEquals(emptyList<Out>(), e.down(Pad.R3, 0))
+        assertEquals(listOf(fire(Command.Favourite)), e.tick(500))
+        assertEquals(emptyList<Out>(), e.up(Pad.R3, 700))
+        // Tapped, it still reads the story.
+        e.down(Pad.R3, 1000)
+        assertEquals(listOf(fire(Command.Story)), e.up(Pad.R3, 1100))
+        fun map(s: io.github.zahakj.tandem.data.ControllerSettings, first: Boolean) = Bindings.resolve(s.settled(first).bindings)
+        val none = io.github.zahakj.tandem.data.ControllerSettings()
+        assertEquals(Binding.hold(Pad.R3), map(none, true)[Command.Favourite])
+        // A setup from before: no button, R3 acts on the way down as it did, and nothing says it was changed.
+        val old = map(none, false)
+        assertNull(old[Command.Favourite])
+        assertEquals(listOf(fire(Command.Story)), engine(old).down(Pad.R3, 0))
+        assertEquals(0, Bindings.changed(old))
+        // What the player gave it stays, and settling happens once.
+        val chosen = none.copy(bindings = mapOf("Favourite" to "hold:L3"))
+        assertEquals(Binding.hold(Pad.L3), map(chosen, false)[Command.Favourite])
+        assertEquals(none.settled(true), none.settled(true).settled(false))
+    }
+
     @Test fun sidePanelAndPageDownShareR2WithoutClashing() {
         assertEquals(listOf(Command.PageDown, Command.SidePanel), Bindings.commands(defaults, Binding.of(Pad.R2)))
         assertEquals(emptyList<Command>(), Bindings.conflicts(defaults, Command.SidePanel, Binding.of(Pad.R2)))
@@ -296,10 +318,10 @@ class BindingsTest {
         assertEquals(emptyList<Out>(), e.up(Pad.L3, 600))
         assertEquals(emptyList<Out>(), e.down(Pad.L3, 1000))
         assertEquals(listOf(fire(Command.Search)), e.up(Pad.L3, 1100))
-        // L3 given to another command on its own: the two trade, so Search moves off it (here to no button at all).
+        // L3 given to another command on its own: the two trade, so Search moves to where Favorite was, R3 held.
         val swap = Bindings.plan(defaults, Command.Favourite, Binding.of(Pad.L3)) as Bindings.Plan.Swap
         assertEquals(listOf(Command.Search), swap.others)
-        assertNull(swap.map[Command.Search])
+        assertEquals(Binding.hold(Pad.R3), swap.map[Command.Search])
         assertEquals(listOf(fire(Command.Favourite)), engine(swap.map).down(Pad.L3, 0))
     }
 

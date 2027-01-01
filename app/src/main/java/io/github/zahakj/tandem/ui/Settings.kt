@@ -74,6 +74,7 @@ import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.data.Importer
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.SystemPrefs
 import java.io.File
 
 /**
@@ -134,6 +135,8 @@ data class SettingRow(
     val fixed: Boolean = false,
     /** For choice rows: [value] says something else than the option chosen (it isn't working, say), so it shows. */
     val said: Boolean = false,
+    /** A value that moves by itself (how far a scrape is), asked for where it is drawn: the pages are not made again for it. */
+    val live: (() -> String?)? = null,
     val onClick: () -> Unit,
 ) {
     val kind: RowKind get() = when {
@@ -363,13 +366,16 @@ fun dataSettings(): SettingSection {
     return SettingSection(Tx.s(R.string.settings_data), en = "Your data", rows = listOf(
         SettingRow(
             Tx.s(R.string.settings_data_import),
-            if (DataJobs.busy == "import") Tx.s(R.string.settings_data_importing) else "Cocoon · ES-DE", // tx-ok: app names
+            if (DataJobs.busy == "import") Tx.s(R.string.settings_data_importing) else listOfNotNull(
+                "Cocoon".takeIf { SystemPrefs.data.cocoonDetails }, "ES-DE".takeIf { SystemPrefs.data.esDeDetails }, // tx-ok: app names
+            ).joinToString(" · ").ifEmpty { Tx.s(R.string.common_off) },
             Palette.Sky, icon = Glyph.Download,
             help = Tx.s(R.string.settings_data_import_help),
             keywords = "gamelist xml es-de emulationstation metadata",
             en = "Import details",
         ) {
-            DataJobs.run("import", Tx.s(R.string.settings_data_importing_details), { Importer.importAll(Libraries.all.orEmpty()).games }) { n ->
+            if (!SystemPrefs.data.cocoonDetails && !SystemPrefs.data.esDeDetails) Toasts.show(Tx.s(R.string.library_take_import_off))
+            else DataJobs.run("import", Tx.s(R.string.settings_data_importing_details), { Importer.importAll(Libraries.all.orEmpty()).games }) { n ->
                 if (n > 0) Tx.p(R.plurals.settings_data_imported, n) else Tx.s(R.string.settings_data_import_none)
             }
         },
@@ -811,7 +817,8 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                     else -> Row(Modifier.widthIn(max = 220.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (stepper) GlyphIcon(Glyph.Back, if (focused) row.color else Palette.Muted.copy(alpha = 0.35f), Modifier.size(SettingsGrid.Mark))
                         if (stepper) Spacer(Modifier.width(SettingsGrid.MarkGap))
-                        if (row.value.isNotEmpty()) ValuePill(row.value, row.color, Modifier.weight(1f, fill = false))
+                        val said = row.live?.invoke() ?: row.value
+                        if (said.isNotEmpty()) ValuePill(said, row.color, Modifier.weight(1f, fill = false))
                         if (stepper) Spacer(Modifier.width(SettingsGrid.MarkGap))
                         if (stepper) GlyphIcon(Glyph.Chevron, if (focused) row.color else Palette.Muted.copy(alpha = 0.35f), Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
                         if (row.kind == RowKind.Link && !narrow) {

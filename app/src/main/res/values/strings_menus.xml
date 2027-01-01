@@ -121,7 +121,6 @@
     <string name="menus_game_hide">Hide this game</string>
     <string name="menus_game_folder_hidden">Folder hidden</string>
     <string name="menus_game_folder_hidden_help">Its folder is hidden, so it stays hidden with it whatever this says.</string>
-    <string name="menus_game_sessions">Play sessions…</string>
     <string name="menus_game_reset">Reset play history</string>
     <string name="menus_game_reset_help">The play time so far. Resetting forgets it, with the play count and sessions.</string>
     <string name="menus_game_reset_title">Reset play history?</string>
@@ -339,7 +338,7 @@
         <item quantity="other">%1$d★ and up</item>
     </plurals>
     <string name="menus_search_filter_none">No games pass these filters</string>
-    <string name="menus_search_filter_tip">Or press Up for filters: system, genre, year…</string>
+    <string name="menus_search_filter_tip">Or press Up for filters: system, genre, year</string>
     <!-- Button hint for L1 / R1 on the filter row. -->
     <string name="menus_search_filter_move">Next filter</string>
 </resources>

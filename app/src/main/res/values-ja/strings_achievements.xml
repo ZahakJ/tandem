@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="achievements_view_closest">近い順</string>
+    <string name="achievements_view_all">すべて</string>
+    <string name="achievements_view_missable">取り逃し注意</string>
+    <string name="achievements_earned">獲得済み</string>
+    <string name="achievements_earned_on">%1$sに獲得</string>
+    <string name="achievements_next">次</string>
+    <string name="achievements_have_it">獲得率%1$d%%</string>
+    <string name="achievements_have_it_under">獲得率1%%未満</string>
+    <string name="achievements_players_have">プレイヤーの%1$d%%が獲得</string>
+    <string name="achievements_players_under">プレイヤーの1%%未満が獲得</string>
+    <string name="achievements_under_one">1%%未満</string>
+    <string name="achievements_more">その他</string>
+    <string name="achievements_softcore">ソフトコア%1$d</string>
+    <plurals name="achievements_points">
+        <item quantity="other">%1$dポイント</item>
+    </plurals>
+    <plurals name="achievements_left">
+        <item quantity="other">残り%1$d</item>
+    </plurals>
+    <plurals name="achievements_all_earned">
+        <item quantity="other">%1$d個すべて獲得</item>
+    </plurals>
+    <string name="achievements_none">実績はありません。</string>
+    <string name="achievements_none_yet">まだ獲得していません</string>
+    <string name="achievements_none_missable">取り逃すものはありません。</string>
+    <string name="achievements_none_locked">すべて獲得しました。</string>
+    <string name="achievements_days">日ごと</string>
+    <string name="achievements_secret">シークレット実績</string>
+    <string name="achievements_secret_how">獲得するまで内容は表示されません。</string>
+    <string name="achievements_secrets">シークレット</string>
+    <string name="achievements_secrets_shown">表示</string>
+    <string name="achievements_secrets_hidden">非表示</string>
+    <string name="achievements_sign_in">ログインすると、実績が表示されます。</string>
+    <string name="achievements_only_reads">Tandemは獲得した実績を読み取るだけです。</string>
+    <string name="achievements_looking">実績を確認中…</string>
+    <string name="achievements_empty_how">実績のあるゲームを遊ぶと、ここに表示されます。</string>
+    <string name="achievements_new">実績獲得：%1$s</string>
+    <plurals name="achievements_new_many">
+        <item quantity="other">%2$sで実績を%1$d個獲得</item>
+    </plurals>
+    <string name="achievements_sort">並び順</string>
+    <string name="achievements_by_played">最近遊んだ順</string>
+    <string name="achievements_by_earned">獲得が多い順</string>
+    <string name="achievements_by_nearest">達成が近い順</string>
+    <string name="achievements_by_latest">最近獲得した順</string>
+    <string name="achievements_order_likeliest">取りやすい順</string>
+    <string name="achievements_from">サービス</string>
+    <string name="achievements_from_everywhere">すべて</string>
+    <string name="achievements_points_title">ポイント</string>
+    <string name="achievements_finished_games">クリアしたゲーム</string>
+</resources>

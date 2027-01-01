@@ -41,6 +41,16 @@ class RaListTest {
         assertEquals("missable", p.achievements.first { it.id == 11 }.type)
     }
 
+    @Test fun theNearestIsTheOneMostPlayersHave() {
+        val l = parsed().achievements
+        // Ring Collector (800) and Speedy (200) are earned: The End (100) comes before Secret Path (30).
+        assertEquals("The End", RaList.nearest(l)!!.title)
+        // As many players: the set's own order.
+        assertEquals("Secret Path", RaList.nearest(l.map { it.copy(awarded = 50) })!!.title)
+        assertNull(RaList.nearest(l.map { it.copy(earned = true) }))
+        assertNull(RaList.nearest(emptyList()))
+    }
+
     @Test fun aSetWithoutAchievementsReadsEmpty() {
         val p = RaList.parseProgress(2, """{"Title":"Nothing","NumAchievements":0,"Achievements":[]}""", "")!!
         assertEquals(0, p.total)

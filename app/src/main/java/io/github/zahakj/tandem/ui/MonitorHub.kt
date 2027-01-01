@@ -221,10 +221,19 @@ private fun Status(snap: Snapshot, timing: Boolean) {
         if (timing) java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(Tx.context)) "H:mm" else "h:mm a", locale).format(Date(at))
         else java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale).format(Date(at)),
         Tx.s(R.string.monitor_hub_net, String.format(java.util.Locale.ROOT, "%.1f", (speed ?: 0f) / 1024f)),
-        snap.battery?.let { (if (snap.power?.charging == true) "⚡" else "") + Tx.s(R.string.common_percent, it) },
+        snap.battery?.let { Tx.s(R.string.common_percent, it) },
     )
     Row(Modifier.fillMaxWidth().height(16.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        Text(parts.joinToString("   ·   ") { "⁨$it⁩" }, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
+        val charging = snap.battery != null && snap.power?.charging == true
+        val style = MaterialTheme.typography.labelMedium
+        Text((if (charging) parts.dropLast(1) else parts).joinToString("   ·   ") { "⁨$it⁩" }, style = style, color = Palette.Muted, maxLines = 1)
+        // The bolt is a drawing of its own, not part of the words: in Arabic it would land away from its number.
+        if (charging) {
+            Text("·", Modifier.padding(horizontal = 9.dp), style = style, color = Palette.Muted, maxLines = 1)
+            ChargeBolt(style, Palette.Muted)
+            Spacer(Modifier.width(2.dp))
+            Text("⁨${parts.last()}⁩", style = style, color = Palette.Muted, maxLines = 1)
+        }
     }
 }
 
@@ -364,7 +373,7 @@ private fun rememberCover(path: String): androidx.compose.ui.graphics.ImageBitma
                 android.graphics.BitmapFactory.decodeFile(path, o)
                 var sample = 1
                 while (o.outWidth / (sample * 2) >= 192 && o.outHeight / (sample * 2) >= 192) sample *= 2
-                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = io.github.zahakj.tandem.data.Shrink.held(o.outWidth, o.outHeight, sample) })?.asImageBitmap()
             }.getOrNull()
         }
     }
@@ -433,49 +442,47 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?, height: an
 }
 
 /** One number: its value (and a smaller second one), an icon and a name, and a thin bar for how full it is. */
-private class Stat(val value: String?, val extra: String?, val glyph: Glyph, val label: String, val fill: Float?, val color: Color? = null)
+internal class Stat(val value: String?, val extra: String?, val glyph: Glyph, val label: String, val fill: Float?, val color: Color? = null, val charging: Boolean = false)
+
+/**
+ * One reading as the Monitor says it, by its name (Kinds.READS, Kinds.MORE_READS). [timing]: a game's frames are being
+ * counted; without that the battery and the storage have the place of the frame time and the 1 % low. [run]: how long this
+ * run has been, null with no game (then how long the device has been on).
+ */
+internal fun statOf(what: String, snap: Snapshot, run: String?, timing: Boolean): Stat {
+    fun one(v: Float) = String.format(java.util.Locale.ROOT, "%.1f", v)
+    val target = snap.target?.takeIf { it > 0f }
+    return when (what) {
+        // Real frames only (frame generation's made-up ones left out): their target, 1 % low and frame time.
+        "frame" -> if (timing) frameMs(snap).let { frame -> Stat(frame?.let { Tx.s(R.string.monitor_ms, one(it)) }, null, Glyph.Timer, Tx.s(R.string.monitor_hub_frame), if (frame != null && frame > 0f && target != null) ((1000f / target) / frame).coerceIn(0f, 1f) else null) }
+            else Stat(snap.battery?.let { Tx.s(R.string.common_percent, it) }, null, Glyph.Battery, Tx.s(R.string.widgets_battery), snap.battery?.let { it / 100f }, charging = snap.power?.charging == true)
+        "low" -> if (timing) snap.lowFps.let { low -> Stat(low?.roundToInt()?.toString(), null, Glyph.Gauge, Tx.s(R.string.monitor_hub_low), if (low != null && target != null) (low / target).coerceIn(0f, 1f) else null) }
+            else SystemControls.storage().let { (free, total) -> Stat(if (total > 0) io.github.zahakj.tandem.Tx.size(free) else null, null, Glyph.Drive, Tx.s(R.string.monitor_hub_storage), if (total > 0) (1f - free.toFloat() / total) else null) }
+        // Without a shell to read the GPU, the game's own GPU time a frame (Peanuts+ says it).
+        "gpu" -> Stat(
+            snap.gpuBusy?.let { Tx.s(R.string.common_percent, it) } ?: snap.peanuts?.gpuMs?.let { Tx.s(R.string.monitor_ms, one(it)) },
+            snap.gpuMhz?.let { Tx.s(R.string.monitor_mhz, it) }, Glyph.Monitor, Tx.s(R.string.monitor_gpu),
+            snap.gpuBusy?.let { it / 100f } ?: snap.peanuts?.gpuMs?.let { ms -> target?.let { (ms * it / 1000f).coerceIn(0f, 1f) } },
+        )
+        "cpu" -> {
+            val core = snap.cores.mapNotNull { it.khz }.maxOrNull(); val most = snap.cores.mapNotNull { it.maxKhz }.maxOrNull()
+            Stat(core?.let { Tx.s(R.string.monitor_hub_ghz, one(it / 1e6f)) }, null, Glyph.Bolt, Tx.s(R.string.monitor_cpu), if (core != null && most != null && most > 0) core.toFloat() / most else null)
+        }
+        "heat" -> hottest(snap).let { hot -> Stat(hot?.let { Tx.s(R.string.monitor_celsius, it.roundToInt().toString()) }, snap.fanPct?.let { Tx.s(R.string.monitor_hub_fan_pct, it) }, Glyph.Fan, Tx.s(R.string.monitor_heat), hot?.let { (it / 100f).coerceIn(0f, 1f) }, warmthColor(Warmth.of(hot))) }
+        "fan" -> Stat(snap.fanPct?.let { Tx.s(R.string.common_percent, it) }, null, Glyph.Fan, Tx.s(R.string.monitor_hub_fan), snap.fanPct?.let { (it / 100f).coerceIn(0f, 1f) })
+        "power" -> Stat(snap.power?.let { Tx.s(R.string.monitor_watts, one(it.watts)) }, snap.battery?.let { Tx.s(R.string.common_percent, it) }, Glyph.Battery, Tx.s(R.string.monitor_power), snap.battery?.let { it / 100f })
+        // As AYN shows it: what is free; the bar fills with what is used.
+        "memory" -> Stat(snap.mem?.let { io.github.zahakj.tandem.Tx.size(it.available) }, null, Glyph.Memory, Tx.s(R.string.monitor_hub_ram_free), snap.mem?.usedFraction)
+        else -> if (run != null) Stat(run, null, Glyph.Clock, Tx.s(R.string.monitor_hub_run), null)
+            else Stat(NowPlaying.clock(android.os.SystemClock.elapsedRealtime()), null, Glyph.Clock, Tx.s(R.string.monitor_hub_uptime), null)
+    }
+}
 
 @Composable
 private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
-    val ctx = Tx.context
-    // Real frames only (frame generation's made-up ones left out): their target, 1 % low and frame time.
-    val target = snap.target
-    val low = snap.lowFps
-    val frame = frameMs(snap)
-    val hot = hottest(snap)
-    val core = snap.cores.mapNotNull { it.khz }.maxOrNull()
-    val coreMax = snap.cores.mapNotNull { it.maxKhz }.maxOrNull()
-    fun ghz(khz: Long) = String.format(java.util.Locale.ROOT, "%.1f", khz / 1e6f)
-    fun size(b: Long) = io.github.zahakj.tandem.Tx.size(b)
-    val m = snap.mem
     val now = if (snap.at > 0) snap.at else System.currentTimeMillis()
-    val first = if (timing) listOf(
-        Stat(frame?.let { Tx.s(R.string.monitor_ms, String.format(java.util.Locale.ROOT, "%.1f", it)) }, null, Glyph.Timer, Tx.s(R.string.monitor_hub_frame),
-            if (frame != null && frame > 0f && target != null && target > 0f) ((1000f / target) / frame).coerceIn(0f, 1f) else null),
-        Stat(low?.roundToInt()?.toString(), null, Glyph.Gauge, Tx.s(R.string.monitor_hub_low), if (low != null && target != null && target > 0f) (low / target).coerceIn(0f, 1f) else null),
-    ) else {
-        val (free, total) = SystemControls.storage()
-        listOf(
-            Stat(snap.battery?.let { Tx.s(R.string.common_percent, it) }, if (snap.power?.charging == true) "⚡" else null, Glyph.Battery, Tx.s(R.string.widgets_battery), snap.battery?.let { it / 100f }),
-            Stat(if (total > 0) size(free) else null, null, Glyph.Drive, Tx.s(R.string.monitor_hub_storage), if (total > 0) (1f - free.toFloat() / total) else null),
-        )
-    }
-    val rest = listOf(
-        // Without a shell to read the GPU, the game's own GPU time a frame (Peanuts+ says it).
-        Stat(
-            snap.gpuBusy?.let { Tx.s(R.string.common_percent, it) } ?: snap.peanuts?.gpuMs?.let { Tx.s(R.string.monitor_ms, String.format(java.util.Locale.ROOT, "%.1f", it)) },
-            snap.gpuMhz?.let { Tx.s(R.string.monitor_mhz, it) }, Glyph.Monitor, Tx.s(R.string.monitor_gpu),
-            snap.gpuBusy?.let { it / 100f } ?: snap.peanuts?.gpuMs?.let { ms -> snap.target?.takeIf { it > 0f }?.let { (ms * it / 1000f).coerceIn(0f, 1f) } },
-        ),
-        Stat(core?.let { Tx.s(R.string.monitor_hub_ghz, ghz(it)) }, null, Glyph.Bolt, Tx.s(R.string.monitor_cpu), if (core != null && coreMax != null && coreMax > 0) core.toFloat() / coreMax else null),
-        Stat(hot?.let { Tx.s(R.string.monitor_celsius, it.roundToInt().toString()) }, snap.fanPct?.let { Tx.s(R.string.monitor_hub_fan_pct, it) }, Glyph.Fan, Tx.s(R.string.monitor_heat), hot?.let { (it / 100f).coerceIn(0f, 1f) }, warmthColor(Warmth.of(hot))),
-        Stat(snap.power?.let { Tx.s(R.string.monitor_watts, String.format(java.util.Locale.ROOT, "%.1f", it.watts)) }, snap.battery?.let { Tx.s(R.string.common_percent, it) }, Glyph.Battery, Tx.s(R.string.monitor_power), snap.battery?.let { it / 100f }),
-        // As AYN shows it: what is free; the bar fills with what is used.
-        Stat(m?.let { size(it.available) }, null, Glyph.Memory, Tx.s(R.string.monitor_hub_ram_free), m?.usedFraction),
-        if (game != null) Stat(NowPlaying.clock(game.played(now)), null, Glyph.Clock, Tx.s(R.string.monitor_hub_run), null)
-        else Stat(NowPlaying.clock(android.os.SystemClock.elapsedRealtime()), null, Glyph.Clock, Tx.s(R.string.monitor_hub_uptime), null),
-    )
-    val all = first + rest
+    val run = game?.let { NowPlaying.clock(it.played(now)) }
+    val all = listOf("frame", "low", "gpu", "cpu", "heat", "power", "memory", "run").map { statOf(it, snap, run, timing) }
     Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
         for (row in all.chunked(4)) {
             Row(Modifier.fillMaxWidth().height(62.dp), horizontalArrangement = Arrangement.spacedBy(Gap)) {
@@ -492,6 +499,7 @@ private fun StatCard(s: Stat, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(horizontal = 12.dp, vertical = if (large) 4.dp else 8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("⁨${s.value ?: "–"}⁩", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = s.color ?: Palette.Text, maxLines = 1)
+            if (s.charging) { Spacer(Modifier.width(4.dp)); ChargeBolt(MaterialTheme.typography.labelMedium, s.color ?: Palette.Text, Modifier.align(Alignment.CenterVertically)) }
             s.extra?.let {
                 Spacer(Modifier.width(5.dp))
                 Text("⁨$it⁩", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 2.dp))
@@ -519,12 +527,13 @@ private fun Controls(hub: Hub) {
     // Fixed heights; the room left is spread between them.
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
         Toggles(hub, Modifier.height(92.dp))
+        val both = io.github.zahakj.tandem.monitor.Brightness.Of.Both in hub.brights()
         // AYN's Mode page: each screen's brightness and each screen's volume, two to a line.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-            Slider(hub, HubItem.Brightness, Glyph.Dim, d.brightness, BRIGHT_STEPS, pct(d.brightness, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_top))
+            Slider(hub, HubItem.Brightness, Glyph.Dim, d.brightness, BRIGHT_STEPS, pct(d.brightness, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(if (both) R.string.monitor_hub_screens_both else R.string.monitor_hub_top))
             // Half a line each, even while the bottom screen's level is unknown: the two lines always match.
-            d.bottomBrightness?.let { Slider(hub, HubItem.BottomBrightness, Glyph.Dim, it, BRIGHT_STEPS, pct(it, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
-                ?: if (d.bottomVolume != null) Spacer(Modifier.weight(1f)) else Unit
+            d.bottomBrightness?.takeIf { !both }?.let { Slider(hub, HubItem.BottomBrightness, Glyph.Dim, it, BRIGHT_STEPS, pct(it, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
+                ?: if (d.bottomVolume != null && !both) Spacer(Modifier.weight(1f)) else Unit
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Slider(hub, HubItem.Volume, Glyph.Volume, d.volume, d.maxVolume, pct(d.volume, d.maxVolume), Modifier.weight(1f), Tx.s(R.string.monitor_hub_top))
@@ -588,28 +597,48 @@ private fun Toggles(hub: Hub, modifier: Modifier) {
     }
 }
 
-/** A compact level: its icon, the track, the value. Left and Right step it; a tap on the track sets it there. */
+/**
+ * A level: − and + at its ends, and between them its icon, whose it is, the value, and the track under them. Left and
+ * Right step it as − and + do; a tap on the track sets it there.
+ */
 @Composable
 private fun Slider(hub: Hub, item: HubItem, glyph: Glyph, level: Int, max: Int, value: String, modifier: Modifier, label: String? = null) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Row(modifier.height(38.dp).clip(RowShape).lit(hub.isAt(item)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(18.dp)) { GlyphIcon(glyph, Palette.Muted) }
-        Spacer(Modifier.width(8.dp))
-        label?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, modifier = Modifier.padding(end = 10.dp)) }
-        Box(
-            Modifier.weight(1f).fillMaxHeight().pointerInput(max, rtl) {
+    Row(modifier.height(48.dp).clip(RowShape).lit(hub.isAt(item)).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        StepEnd("−") { hub.tapStep(item, -1) }
+        Column(
+            Modifier.weight(1f).padding(horizontal = 7.dp).fillMaxHeight().pointerInput(max, rtl) {
                 detectTapGestures { p ->
                     val f = (p.x / size.width).coerceIn(0f, 1f).let { if (rtl) 1f - it else it }
                     hub.tapChoice(item, (f * max).roundToInt())
                 }
             },
-            contentAlignment = Alignment.CenterStart,
+            verticalArrangement = Arrangement.Center,
         ) {
-            val f = (level / max.toFloat()).coerceIn(0f, 1f)
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.1f)))
-            Box(Modifier.fillMaxWidth(f).height(6.dp).clip(CircleShape).background(Palette.Accent))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(15.dp)) { GlyphIcon(glyph, Palette.Muted) }
+                Spacer(Modifier.width(6.dp))
+                FitText(label.orEmpty(), MaterialTheme.typography.labelMedium, Modifier.weight(1f), color = Palette.Muted)
+                Text(value, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            Box(contentAlignment = Alignment.CenterStart) {
+                val f = (level / max.toFloat()).coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.1f)))
+                Box(Modifier.fillMaxWidth(f).height(6.dp).clip(CircleShape).background(Palette.Accent))
+            }
         }
-        Text(value, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, modifier = Modifier.width(52.dp).padding(start = 10.dp))
+        StepEnd("+") { hub.tapStep(item, 1) }
+    }
+}
+
+/** One end of a level: a press of a finger is one step. As high as the line, so it is easily met. */
+@Composable
+private fun StepEnd(sign: String, onTap: () -> Unit) {
+    Box(Modifier.width(38.dp).fillMaxHeight().clickable(onClick = onTap), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+            Text(sign, style = MaterialTheme.typography.titleMedium, color = Palette.Text, maxLines = 1)
+        }
     }
 }
 

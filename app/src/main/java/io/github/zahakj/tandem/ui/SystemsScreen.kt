@@ -453,9 +453,9 @@ fun systemsSettings(): SettingSection {
             ) { if (SystemPrefs.data.esDeEmulators) EsDeText.look(ctx, say = true) else Toasts.show(Tx.s(R.string.library_settings_esde_off)) },
             SettingRow(
                 Tx.s(R.string.library_settings_apps), Tx.s(R.string.library_settings_apps_value), Palette.Sky, Glyph.Grid,
-                Tx.s(R.string.library_settings_apps_help),
+                Tx.s(R.string.grid_all_apps_blurb),
                 opens = true, keywords = "android games applications", en = "Android apps",
-            ) { Nav.go(Route.Apps) },
+            ) { Panels.openApps() },
             SettingRow(
                 Tx.s(R.string.library_settings_single), if (!hasSecond) Tx.s(R.string.library_settings_single_one) else onOff(prefs.singleScreen), Palette.Lavender, Glyph.Screens,
                 Tx.s(R.string.library_settings_single_help),
@@ -512,6 +512,11 @@ fun systemsSettings(): SettingSection {
                     io.github.zahakj.tandem.data.AppPrefs.updateAll { it.copy(holdBackMoves = v != "off", moveGames = if (v == "off") it.moveGames else v == "games") }
                 }.copy(keywords = keywords)
             },
+            choice(
+                Tx.s(R.string.library_settings_clip_length), Glyph.Timer, Palette.Lavender, Tx.s(R.string.library_settings_clip_length_help),
+                io.github.zahakj.tandem.GameClip.LENGTHS.map { "$it" to Tx.s(R.string.library_settings_clip_seconds, it) },
+                "${io.github.zahakj.tandem.GameClip.length(prefs.clipSeconds)}", en = "Clip length",
+            ) { v -> SystemPrefs.update { it.copy(clipSeconds = v.toInt()) } }.copy(keywords = "clip record video seconds minute long duration"),
             SettingRow(
                 Tx.s(R.string.library_settings_voice), onOff(prefs.clipVoice), Palette.Lavender, Glyph.Volume,
                 Tx.s(R.string.library_settings_voice_help),

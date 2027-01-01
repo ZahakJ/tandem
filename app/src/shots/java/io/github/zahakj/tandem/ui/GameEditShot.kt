@@ -11,7 +11,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.ArtIndex
@@ -20,9 +25,13 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.Platforms
+import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.MetaField
 import io.github.zahakj.tandem.data.Store
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -201,6 +210,45 @@ class GameEditShot {
         FindArt.results[full.key] = FindArt.Result(listOf("LaunchBox", "SteamGridDB"), setOf(io.github.zahakj.tandem.data.MediaKind.Box, io.github.zahakj.tandem.data.MediaKind.Hero), true, emptyList(), "Star Drift", offline = false, cancelled = false)
     })
     @Test fun noArtBoxPage() = shoot("en", "gedit-noart-box-page-en", edit({ raiders }, GameEditSection.Art, "slot:Box"))
+    /** Every page inside, with one screen: B is said once, at the foot, and a finger on it goes back to the section, then closes. */
+    private fun everyPage(tag: String, density: Float, text: Float) {
+        val n = "$tag-${if (density == 2f) "small" else "wide"}${if (text > 1f) "-large" else ""}"
+        shoot(tag, "gedit-pages-$n-section", edit({ full }, GameEditSection.Art), density = density, text = text, one = true)
+        fun b() = rule.onAllNodes(hasText("B") and hasAnyAncestor(hasTestTag("button-hint")), useUnmergedTree = true)
+        fun atFoot(what: String, word: Int) {
+            val said = b().fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+            assertEquals("$n $what: B said once", 1, said.size)
+            val high = rule.activity.window.decorView.height
+            assertTrue("$n $what: B at the foot, not at ${said[0].boundsInRoot} of $high", said[0].boundsInRoot.top > high * 0.85f && said[0].boundsInRoot.bottom <= high)
+            assertTrue("$n $what: what B says", rule.onAllNodes(hasText(Tx.s(word)) and hasAnyAncestor(hasTestTag("button-hint")), useUnmergedTree = true).fetchSemanticsNodes().any { it.layoutInfo.isPlaced })
+        }
+        atFoot("section", R.string.grid_edit_done)
+        for ((page, section) in listOf(
+            "screen:Top" to GameEditSection.Art, "screen:Bottom" to GameEditSection.Art, "slot:Hero" to GameEditSection.Art, "slot:Box" to GameEditSection.Art, "logofit" to GameEditSection.Art,
+            "status" to GameEditSection.Organize, "manual" to GameEditSection.Details, "ra" to GameEditSection.Play, "app" to GameEditSection.Play,
+        )) {
+            rule.runOnUiThread { GameEditor.section = section; GameEditor.page = page }; settle(2500)
+            save("gedit-pages-$n-${page.replace(':', '-').lowercase()}")
+            // What is highlighted shows whole: nothing of it is behind the head or the row of buttons.
+            val lit = rule.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+            for (f in lit) {
+                val seen = f.boundsInRoot
+                assertTrue("$n $page: the highlight shows whole, not $seen of ${f.size}", seen.height >= f.size.height - 2 && seen.width >= f.size.width - 2)
+            }
+            if (page.startsWith("screen:")) assertTrue("$n $page: a tile is highlighted", lit.any { it.size.height >= 90 * density })
+            atFoot(page, R.string.common_back)
+            b()[0].performTouchInput { click() }; settle(1000)
+            assertEquals("$n $page: a finger on B goes back", null, GameEditor.page)
+            assertTrue("$n $page: and only to the section", GameEditor.editing != null)
+        }
+        atFoot("section again", R.string.grid_edit_done)
+        b()[0].performTouchInput { click() }; settle(1000)
+        assertEquals("$n: then it closes", null, GameEditor.editing)
+    }
+    @Config(qualifiers = SMALL) @Test fun pagesSmall() = everyPage("en", 2f, 1f)
+    @Config(qualifiers = SMALL) @Test fun pagesSmallArabicLarge() = everyPage("ar", 2f, 1.3f)
+    @Config(qualifiers = SMALL) @Test fun pagesSmallFrenchLarge() = everyPage("fr", 2f, 1.3f)
+    @Test fun pagesArabicLarge() = everyPage("ar", 369f / 160f, 1.3f)
     @Test fun yMenu() = shoot("en", "gedit-ymenu-en", { GameEditor.close(); Nav.openMenu(raiders) }, menu = true)
 
     // The Art section: Find art, both screens with the picture each shows and who chose it, then the pictures.

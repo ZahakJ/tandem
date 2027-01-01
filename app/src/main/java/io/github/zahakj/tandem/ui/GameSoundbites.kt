@@ -65,7 +65,7 @@ internal fun GameSoundbiteEffect(activity: MainActivity) {
 
 /** One asynchronous local player for the library, released between previews and on launch. */
 internal object GameSoundbites {
-    var folderLayer by androidx.compose.runtime.mutableStateOf<Any?>(null)
+    var folderLayer by io.github.zahakj.tandem.data.mutableStateOf<Any?>(null)
     private var player: MediaPlayer? = null
     var generation = 0L
         private set

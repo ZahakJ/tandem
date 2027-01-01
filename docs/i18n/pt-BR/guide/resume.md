@@ -47,6 +47,8 @@ Ele fica desativado até você ativar, na configuração inicial ou em **Configu
 
 O Tandem inicia um pequeno ajudante próprio, que só faz uma lista fixa de coisas e não responde a nenhum outro app. Escolha **Desativado** e ele para na hora.
 
+Com **Integrado**, o jogo também tem um volume só dele: abaixe, ou zere para ouvir só a sua música. Vale para o jogo que está na tela e volta ao normal quando o jogo fecha, quando o Tandem para ou quando você escolhe **Desativado**. Em alguns jogos de Android, os efeitos curtos não podem ser abaixados assim.
+
 - **Reinicie o portátil**: o serviço do fabricante não respondeu. Reinicie para tentar de novo; enquanto isso, o Shizuku funciona.
 - **Indisponível**: o sistema do portátil não permite, por exemplo depois de uma atualização. Use o Shizuku.
 
@@ -67,7 +69,7 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando ou o acesso do próp
 | Blocos de Wi-Fi, Bluetooth e modo avião alternados na hora nas configurações rápidas | Os blocos abrem a tela do Android |
 | Dar a si mesmo o acesso a notificações e ao Não perturbe | Você permite nas configurações do Android |
 | Instalar uma atualização do Tandem sem perguntar | O Android pede confirmação |
-| Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** (precisa do Shizuku) | O Tandem não consegue se conceder |
+| Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** | O Tandem não consegue se conceder |
 | [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
 | O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
 | **Jogos ocultos offline** ([modo privado](privacy.md#private-mode)) | Indisponível |

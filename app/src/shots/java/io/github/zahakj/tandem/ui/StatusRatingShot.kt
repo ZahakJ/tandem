@@ -110,6 +110,18 @@ class StatusRatingShot {
 
     private fun menu(g: Game) { Selection.current = Selected.GameItem(g); Nav.openMenu(g); settle() }
 
+    /** Favorite in the Y menu says the button it is on, where it has one: a setup from before, and a new one. */
+    @Test fun favoriteButton() {
+        open("en")
+        val g = games.first { !it.meta.favorite }
+        val bindings = io.github.zahakj.tandem.data.ControllerStore
+        val new = io.github.zahakj.tandem.Bindings.defaults
+        rule.runOnUiThread { bindings.setBindings(new + (io.github.zahakj.tandem.Command.Favourite to null)) }
+        menu(g); save("favorite-before"); Nav.closeMenus(); settle()
+        rule.runOnUiThread { bindings.setBindings(new) }
+        menu(g); save("favorite-after"); Nav.closeMenus(); settle()
+    }
+
     private fun statuses(tag: String) {
         open(tag)
         val g = games[4]
@@ -137,10 +149,10 @@ class StatusRatingShot {
         while (StatusEditor.open) StatusEditor.back()
         settle()
 
-        StatsUi.show(); StatsUi.stepIn(StatsUi.Step.Library); settle(3500); save("stats-library")
-        StatsUi.stepIn(StatsUi.Step.Status(StatsUi.TOP)); settle(3000); save("stats-top")
+        JournalUi.show(); JournalUi.stepIn(StatStep.Library); settle(3500); save("stats-library")
+        JournalUi.stepIn(StatStep.Status(StatStep.TOP)); settle(3000); save("stats-top")
         StatusSorter.open(); settle(); save("stats-sorter"); StatusSorter.close(); settle()
-        StatsUi.close(); settle()
+        JournalUi.close(); settle()
     }
 
     private fun ratings(tag: String) {

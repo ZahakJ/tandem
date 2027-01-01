@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="length_name">Durée</string>
+    <string name="length_left">Temps restant</string>
+    <string name="length_evening">Une soirée</string>
+    <string name="length_weekend">Un week-end</string>
+    <string name="length_weeks">Quelques semaines</string>
+    <string name="length_long">Long</string>
+    <string name="length_unknown">Inconnue</string>
+    <string name="length_unknown_detail">Pas encore de durée</string>
+    <string name="length_sort">Durée</string>
+    <string name="length_sort_progress">Progression</string>
+    <string name="length_none">Aucun jeu n’a encore de durée</string>
+    <string name="length_from">Les durées viennent de %1$s.</string>
+    <string name="length_get">Récupérer les durées</string>
+    <string name="length_getting">Récupération des durées : %1$d sur %2$d</string>
+    <string name="length_getting_run">Récupération des durées…</string>
+    <string name="length_wait">Cela peut être long pour une grande ludothèque.</string>
+    <string name="length_by">Durées : %1$s</string>
+    <string name="length_help">Le temps qu’il faut d’habitude pour finir un jeu.</string>
+    <string name="length_left_help">Ce qu’il reste d’un jeu commencé.</string>
+    <plurals name="length_up_to">
+        <item quantity="one">Jusqu’à %1$d heure</item>
+        <item quantity="many">Jusqu’à %1$d heures</item>
+        <item quantity="other">Jusqu’à %1$d heures</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="one">Plus de %1$d heure</item>
+        <item quantity="many">Plus de %1$d heures</item>
+        <item quantity="other">Plus de %1$d heures</item>
+    </plurals>
+</resources>

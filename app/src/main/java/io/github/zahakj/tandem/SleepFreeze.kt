@@ -107,7 +107,12 @@ object SleepFreeze {
         val was = p.getStringSet(GAMES, null).orEmpty()
         if (pkg !in was) p.edit().putStringSet(GAMES, was + pkg).apply()
         follow(ctx, setOf(pkg))
+        GameSound.launched(ctx, pkg)
+        io.github.zahakj.tandem.music.GameMix.started(ctx)
     }
+
+    /** Every app Tandem has started a game in. */
+    fun launchedIn(ctx: Context): Set<String> = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(GAMES, null).orEmpty()
 
     /** Tandem saw which games are open ([running]): [SleepPauseService] is there for as long as one is. Not on the main thread. */
     fun follow(ctx: Context, running: Set<String>) {

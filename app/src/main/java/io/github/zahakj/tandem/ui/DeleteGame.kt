@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -269,7 +269,7 @@ object DeleteGame {
         Store.forgetKept()
         if (!keepStats) {
             HomeStore.forgetGame(key)
-            io.github.zahakj.tandem.data.OwnStore.rate(key, null)
+            io.github.zahakj.tandem.data.OwnStore.update { it.rated(key, null).marked(key, null) }
             ExtrasStore.updateNotes { n -> n.copy(games = n.games - key, sessions = n.sessions.filterKeys { !it.startsWith("$key@") }) }
         }
         if (HomeStore.ra.matches.containsKey(key)) HomeStore.updateRa { it.copy(matches = it.matches - key) }

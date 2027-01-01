@@ -29,10 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateListOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -646,7 +646,7 @@ private fun StorageCrumb(view: StorageView) {
 @Composable
 internal fun StorageHints(view: StorageView) {
     if (view is StorageView.Folder) ButtonHint("X", StoragePage.sortLabel(StoragePage.sort), Palette.Sky)
-    ButtonHint("Y", Tx.s(R.string.system_disk_options), Palette.Peach)
+    ButtonHint("Y", Tx.s(R.string.system_disk_options), Palette.Butter, glyph = Glyph.Menu)
 }
 
 private fun places(ctx: Context, r: StorageReport?): List<StorageEntry> {

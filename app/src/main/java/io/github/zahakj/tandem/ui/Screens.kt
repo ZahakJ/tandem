@@ -79,20 +79,19 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     val ctx = LocalContext.current
     val route = Route.Home.key
     // Worked out once per change of the library, its details or what's shown, not on every recomposition.
-    val meta = Store.meta
     val showHidden = Privacy.view
     // Continue playing starts with the game running now, as the other layouts' Continue place does.
     val runningKey = nowPlaying()?.game?.key
-    val continuing = remember(libs, meta, showHidden, runningKey) {
+    val continuing = fromLibrary(libs, showHidden, runningKey) {
         val recent = Collections.continuePlaying()
         val now = nowPlaying()?.game
         if (now == null || recent.firstOrNull()?.key == now.key) recent else listOf(now) + recent.filter { it.key != now.key }
     }
-    val collections = remember(libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden) { Collections.home() }
-    val genres = remember(libs, meta, showHidden) { Collections.genres() }
+    val collections = fromLibrary(libs, io.github.zahakj.tandem.data.OwnStore.data, showHidden) { Collections.home() }
+    val genres = fromLibrary(libs, showHidden) { Collections.genres() }
     val genreGames = remember(genres) { genres.values.flatten().distinct() }
     // Systems whose games are all hidden stay out of sight.
-    val systems = remember(libs, meta, showHidden) {
+    val systems = fromLibrary(libs, showHidden) {
         libs.mapNotNull { lib -> Collections.visible(lib.games).takeIf { it.isNotEmpty() }?.let { lib to it } }
     }
     // Package changes, not every return: each check asks the package manager about every pinned app.
@@ -106,11 +105,13 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     val sections = RowPicker.onHome()
     val ownGames = ownRowGames(sections, libs)
     val held = Studio.rowsHeld
+    // Tandem's own apps that stand on the home, after the systems.
+    val ownApps = OwnApps.home()
 
     val rows = buildList {
         if (now != null) add(HomeRow("now", listOfNotNull("now:resume", "now:more".takeIf { RunningGames.list.size > 1 })))
         if (systems.isEmpty()) add(HomeRow("empty", listOf("empty:rescan")))
-        fun systemsRow() = add(HomeRow("systems", systems.map { "s:${it.first.platform.id}" } + listOf("apps", "manage")))
+        fun systemsRow() = add(HomeRow("systems", systems.map { "s:${it.first.platform.id}" } + ownApps.map { it.key } + listOf("apps", "manage")))
         var any = false
         for (s in sections) {
             val was = size
@@ -187,7 +188,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     fun Section(id: String, title: String?, color: Color, content: @Composable () -> Unit) {
         val index = rows.indexOfFirst { it.id == id }
         // When a row gains focus the list snaps it to the top, so its heading and the whole row are in sight.
-        Column(Modifier.onFocusChanged { if (it.hasFocus && index >= 0) scope.launch { runCatching { outer.animateScrollToItem(snapIndex(index)) } } }) {
+        Column(Modifier.onFocusChanged { if (it.hasFocus && index >= 0) scope.launch { runCatching { outer.glideTo(snapIndex(index)) } } }) {
             val spec = if (held) sections.firstOrNull { it.id == id } else null
             if (spec != null) RowHandle(spec, vertical = true, Modifier.padding(start = 22.dp))
             else if (title != null && !(lone && id != "apps")) SectionTitle(title, color, Modifier.padding(start = 22.dp))
@@ -201,7 +202,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     NoAutoScrolling {
         LazyColumn(
             // Rows snap to the top; the row above peeks through the top padding and fades out, so nothing is cut.
-            Modifier.fillMaxSize().fadingEdges(outer, length = 12.dp),
+            Modifier.fillMaxSize().fadingEdges(outer, length = 12.dp, snaps = true),
             state = outer,
             contentPadding = PaddingValues(top = 12.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -245,12 +246,18 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                                     onClick = { Nav.go(Route.System(lib.platform.id)) },
                                 )
                             }
+                            items(ownApps, key = { it.key }) { app ->
+                                OwnAppCard(
+                                    app, Modifier.width(118.dp).height(118.dp).takesFocus(route, app.key, app.key == target),
+                                    onFocus = { Selection.current = app.onHomeSelected() }, onClick = { app.open(ctx) },
+                                )
+                            }
                             item("card:apps") {
                                 ShortcutCard(
                                     Tx.s(R.string.home_shelves_apps_card), Tx.s(R.string.home_shelves_apps_card_detail), Palette.Mint,
                                     Modifier.width(170.dp).height(118.dp).takesFocus(route, "apps", "apps" == target),
                                     onFocus = { Selection.current = Selected.Home },
-                                    onClick = { Nav.go(Route.Apps) },
+                                    onClick = { Panels.openApps() },
                                 )
                             }
                             item("card:systems") {
@@ -381,10 +388,9 @@ fun SystemScreen(route: Route.System) {
         EmptyState(Empty(Tx.s(R.string.home_none_system_gone), Tx.s(R.string.home_none_system_gone_detail)))
         return
     }
-    val meta = Store.meta
     val showHidden = Privacy.view
     val sort = Store.settings.sort
-    val folders = remember(lib, meta, showHidden, route.folder, Lang.revision.intValue) {
+    val folders = fromLibrary(lib, showHidden, route.folder, Lang.revision.intValue) {
         if (route.folder != null) emptyList() else lib.groups.mapNotNull { name ->
             val games = Collections.visible(lib.gamesIn(name)).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             val hidden = HiddenFolders.isHidden(lib.platform.id, name)
@@ -404,7 +410,7 @@ fun SystemScreen(route: Route.System) {
     val favsFirst = Store.settings.favoritesFirst
     val ignore = Store.settings.ignoreArticles
     val favs = remember(lib, showHidden, route.folder, sort, favsFirst) { Library.favoritesNow(lib.gamesIn(route.folder)) }
-    val games = remember(lib, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, route.folder, sort, favs, ignore) { Library.sorted(Collections.visible(lib.gamesIn(route.folder)), sort, favs) }
+    val games = fromLibrary(lib, io.github.zahakj.tandem.data.OwnStore.data, showHidden, route.folder, sort, favs, ignore) { Library.sorted(Collections.visible(lib.gamesIn(route.folder)), sort, favs) }
     val nothing = lib.gamesIn(route.folder).isEmpty() && folders.isEmpty()
     GameGrid(
         route.key, folders, games,
@@ -418,19 +424,18 @@ fun SystemScreen(route: Route.System) {
 fun CollectionScreen(route: Route.Collection, popup: Boolean = false) {
     // This week opens as its board: a row per slot, each pick with its reason (WeekBoardUi.kt).
     if (route.id == io.github.zahakj.tandem.ThisWeek.ID) return WeekBoardScreen(route.key, popup)
-    val meta = Store.meta
     val showHidden = Privacy.view
     val sort = Store.settings.sort
     val libs = Libraries.all
     // The language is a key: a collection of systems' most played makes its title when asked.
-    val c = remember(route.id, libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, Lang.revision.intValue) { Collections.byId(route.id) }
+    val c = fromLibrary(route.id, libs, io.github.zahakj.tandem.data.OwnStore.data, showHidden, Lang.revision.intValue) { Collections.byId(route.id) }
     // Play-based collections and smart folders keep their own order; the rest follow the chosen sort.
     val smart = route.id.startsWith(Collections.SMART)
     val ordered = route.id in ORDERED_COLLECTIONS || smart || route.id.startsWith(io.github.zahakj.tandem.data.HomeRows.PAGE) || route.id.startsWith(Collections.PLAYED)
     val favsFirst = Store.settings.favoritesFirst
     val ignore = Store.settings.ignoreArticles
     val favs = remember(route.id, libs, showHidden, sort, favsFirst) { if (ordered) null else Library.favoritesNow(c?.games.orEmpty()) }
-    val games = remember(c, sort, favs, ignore) { c?.games.orEmpty().let { if (ordered) it else Library.sorted(it, sort, favs) } }
+    val games = fromLibrary(c, sort, favs, ignore) { c?.games.orEmpty().let { if (ordered) it else Library.sorted(it, sort, favs) } }
     val empty = if (smart) Empty(Tx.s(R.string.home_none_smart), Tx.s(R.string.home_none_smart_detail), Tx.s(R.string.home_none_smart_edit)) {
         FolderPopup.close(); SmartFolderForm.edit(route.id.removePrefix(Collections.SMART))
     } else when (route.id) {
@@ -487,10 +492,9 @@ val ORDERED_COLLECTIONS = setOf(io.github.zahakj.tandem.ThisWeek.ID, "continue",
 
 @Composable
 fun GenresScreen() {
-    val meta = Store.meta
     val showHidden = Privacy.view
     val libs = Libraries.all
-    val folders = remember(libs, meta, showHidden, Lang.revision.intValue) {
+    val folders = fromLibrary(libs, showHidden, Lang.revision.intValue) {
         Collections.genres().map { (name, games) ->
             GroupItem(
                 "g:$name", name, Tx.p(R.plurals.home_genre_subtitle, games.size), games, Palette.forName(name),

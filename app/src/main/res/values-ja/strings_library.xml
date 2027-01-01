@@ -33,6 +33,18 @@
         <item quantity="other">%1$d機種</item>
     </plurals>
     <string name="library_settings_systems_help">機種のオン・オフとエミュレーターを設定します。</string>
+    <!-- What Tandem takes from ES-DE and Cocoon, two other launchers (data/Taking.kt). -->
+    <string name="library_take_esde_pictures">ES-DEの画像</string>
+    <string name="library_take_esde_pictures_help">ES-DEの画像と説明書を表示します。</string>
+    <string name="library_take_esde_videos">ES-DEの動画</string>
+    <string name="library_take_esde_videos_help">ES-DEのゲーム動画を再生します。</string>
+    <string name="library_take_esde_details">ES-DEのゲーム情報</string>
+    <string name="library_take_esde_details_help">ES-DEの名前と説明を使います。</string>
+    <string name="library_take_cocoon_art">Cocoonの画像と動画</string>
+    <string name="library_take_cocoon_art_help">ROMsフォルダーにある、Tandemが保存していない画像と動画を表示します。</string>
+    <string name="library_take_cocoon_details">Cocoonのゲーム情報</string>
+    <string name="library_take_cocoon_details_help">Cocoonのバックアップの名前と説明を使います。</string>
+    <string name="library_take_import_off">先にES-DEかCocoonのゲーム情報をオンにしてください</string>
     <string name="library_settings_esde">ES-DEのエミュレーター</string>
     <string name="library_settings_esde_help">ES-DEのリストにあるインストール済みエミュレーターも選べます。</string>
     <string name="library_settings_esde_again">ES-DEを読み直す</string>
@@ -58,7 +70,6 @@
     </plurals>
     <string name="library_settings_apps">Androidアプリ</string>
     <string name="library_settings_apps_value">ゲームとアプリ</string>
-    <string name="library_settings_apps_help">ゲームとして扱うアプリを選びます。</string>
     <string name="library_settings_single">1画面モード</string>
     <string name="library_settings_single_one">オン · 1画面</string>
     <string name="library_settings_single_help">上画面だけを使います。</string>
@@ -78,6 +89,9 @@
     <string name="library_settings_move_apps">アプリ</string>
     <string name="library_settings_move_games">アプリ＋ゲーム</string>
     <string name="library_settings_move_help">「戻る」長押しで、アプリをもう一方の画面に移します。</string>
+    <string name="library_settings_clip_length">クリップの長さ</string>
+    <string name="library_settings_clip_length_help">クリップを録画する時間を選びます。途中で止めることもできます。</string>
+    <string name="library_settings_clip_seconds">%1$d秒</string>
     <string name="library_settings_voice">クリップに声を入れる</string>
     <string name="library_settings_voice_help">ゲームのクリップに声を録音します。それ以外では録音しません。</string>
     <string name="library_settings_launch">起動アニメーション</string>
@@ -241,7 +255,7 @@
     <string name="library_manual_pictures">画像のフォルダ</string>
 
     <string name="library_extras_companion_badge">▣ おともアプリ</string>
-    <string name="library_extras_native_badge">⚡ ネイティブ</string>
+    <string name="library_extras_native_badge">ネイティブ</string>
     <string name="library_extras_title">おまけ</string>
     <string name="library_extras_none">なし</string>
     <string name="library_extras_app_closes">%1$s · ゲームのあとに終了</string>
@@ -366,48 +380,12 @@
     <string name="library_delete_hold">削除</string>
     <string name="library_app_just_now">たった今</string>
     <string name="library_app_all_apps">すべてのアプリ</string>
-    <string name="library_app_kind_tandem">Tandemのアプリ</string>
-    <string name="library_app_kind_drawer">アプリ一覧</string>
     <string name="library_app_kind_emulator">エミュレーター</string>
-    <string name="library_app_kind_game">Androidゲーム</string>
-    <string name="library_app_kind_system">システムアプリ</string>
-    <string name="library_app_kind_app">Androidアプリ</string>
-    <string name="library_app_drawer_blurb">この端末のすべてのアプリ。お気に入りはYでドックにピン留めできます。</string>
-    <string name="library_app_version">バージョン%1$s</string>
-    <string name="library_app_updated">%1$sに更新</string>
-    <string name="library_app_running">● 起動中</string>
-    <string name="library_app_in_android_games">Androidゲームに登録済み</string>
     <string name="library_android_games">Androidゲーム</string>
-    <string name="library_app_more">ほか%1$d</string>
-    <string name="library_app_apps">アプリ</string>
-    <string name="library_app_in_dock">ドック内</string>
-    <string name="library_app_played">プレイ回数</string>
-    <plurals name="library_app_times">
-        <item quantity="other">%1$d回</item>
-    </plurals>
-    <string name="library_app_not_yet">まだ</string>
-    <string name="library_app_last_played">最後に遊んだ日</string>
-    <string name="library_app_games_played">遊んだゲーム</string>
-    <string name="library_app_none_yet">まだなし</string>
-    <string name="library_app_time_played">プレイ時間</string>
-    <string name="library_app_last_used">最後に使った日</string>
-    <string name="library_app_installed">インストール日</string>
     <string name="library_app_hint_open">開く</string>
-    <string name="library_app_hint_pin">ドックにピン留め</string>
     <string name="library_app_hint_options">オプション</string>
     <string name="library_app_hint_swap">入れ替え</string>
-    <string name="library_app_recently_in">%1$sで最近遊んだゲーム</string>
 
-    <string name="library_apps_search">アプリを検索</string>
-    <string name="library_apps_finding">アプリを探しています…</string>
-    <string name="library_apps_all">すべてのアプリ</string>
-    <string name="library_apps_games">ゲーム</string>
-    <string name="library_apps_no_match">「%1$s」に一致するアプリはありません</string>
-    <string name="library_apps_no_games">ゲームの印がついたアプリはまだありません。「すべてのアプリ」に切り替えて、ゲームでYを押すと追加できます</string>
-    <string name="library_apps_none">アプリが見つかりません</string>
-    <string name="library_apps_game">Androidゲーム</string>
-    <string name="library_apps_app">Androidアプリ</string>
-    <string name="library_apps_badge_game">ゲーム</string>
     <string name="library_cocoon_folder">フォルダ</string>
     <string name="library_cocoon_no_backup">ROMs/backupsにCocoonのバックアップが見つかりませんでした。先にCocoonの設定でバックアップを作ってください</string>
     <string name="library_cocoon_backup_reason">Cocoonの取り込み</string>
@@ -643,4 +621,6 @@
     <plurals name="library_more_above">
         <item quantity="other">上にあと%1$d件</item>
     </plurals>
+    <string name="library_save_no_room">空き容量が足りないため、変更を保存できません。</string>
+    <string name="library_save_not_written">現在、変更を保存できません。</string>
 </resources>

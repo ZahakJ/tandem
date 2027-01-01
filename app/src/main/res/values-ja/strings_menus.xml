@@ -86,7 +86,6 @@
     <string name="menus_game_hide">このゲームを非表示にする</string>
     <string name="menus_game_folder_hidden">フォルダが非表示</string>
     <string name="menus_game_folder_hidden_help">入っているフォルダが非表示なので、ここの設定にかかわらず、いっしょに非表示のままです。</string>
-    <string name="menus_game_sessions">プレイ履歴…</string>
     <string name="menus_game_reset">プレイ履歴をリセット</string>
     <string name="menus_game_reset_help">これまでのプレイ時間です。リセットすると、プレイ回数と履歴といっしょに消えます。</string>
     <string name="menus_game_reset_title">プレイ履歴をリセットしますか？</string>
@@ -250,6 +249,6 @@
         <item quantity="other">%1$d★以上</item>
     </plurals>
     <string name="menus_search_filter_none">この絞り込みに合うゲームはありません</string>
-    <string name="menus_search_filter_tip">上を押すと絞り込みも: 機種、ジャンル、年…</string>
+    <string name="menus_search_filter_tip">上を押すと絞り込みも: 機種、ジャンル、年</string>
     <string name="menus_search_filter_move">次の絞り込み</string>
 </resources>

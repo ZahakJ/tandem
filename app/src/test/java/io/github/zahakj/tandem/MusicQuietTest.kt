@@ -76,6 +76,54 @@ class MusicQuietTest {
         assertTrue("not from its beginning", SynthEngine.player === song && at() > rested)
     }
 
+    /** The soundtrack is chosen by name: what one test chose is still there in the next. */
+    private fun choose(id: String) { Store.init(app); Store.updateSettings { it.copy(look = it.look.copy(soundtrack = id, placeMusic = false)) } }
+    private fun playing(id: String) {
+        volume(7)
+        org.robolectric.util.ReflectionHelpers.setField(Music, "lastJingle", -60_000L)
+        choose(id)
+        shown(library())
+        assertTrue("$id plays", until { SynthEngine.running && SynthEngine.player?.song?.id == id && at() > 0.5 })
+    }
+
+    /**
+     * Good news rings over the music: the same song plays on under it, and is alone again after. At most once a minute.
+     * (Nothing holds the sound to real time here: a tune is over in a moment, so the ones that rang out are counted.)
+     */
+    @Test fun goodNewsLeavesTheMusicPlaying() {
+        playing("cloud")
+        val song = SynthEngine.player
+        val before = at()
+        val rung = SynthEngine.rung
+        Music.jingle()
+        assertTrue("the tune rings out", until { SynthEngine.rung == rung + 1 })
+        assertTrue("the song went on", SynthEngine.player === song && at() > before)
+        Music.jingle()
+        ticks(2_000)
+        assertEquals("not twice in a minute", rung + 1, SynthEngine.rung)
+    }
+
+    /** Good news while another song comes in (a place with music of its own, Next song) rings over that one. */
+    @Test fun aChangeOfSongDoesntLoseTheTune() {
+        playing("cloud")
+        var rung = SynthEngine.rung
+        choose("lamp")
+        Music.refresh()
+        Music.jingle()
+        assertTrue("it rings over the song that came", until { SynthEngine.rung == rung + 1 && SynthEngine.player?.song?.id == "lamp" })
+        // The other way round: the song changes when the tune has only just been asked for.
+        org.robolectric.util.ReflectionHelpers.setField(Music, "lastJingle", -60_000L)
+        rung = SynthEngine.rung
+        Music.jingle()
+        ShadowLooper.idleMainLooper()
+        choose("shore")
+        Music.refresh()
+        assertTrue("it rings out all the same", until { SynthEngine.rung == rung + 1 })
+        assertTrue("shore plays", until { SynthEngine.player?.song?.id == "shore" })
+        ticks(2_000)
+        assertEquals("and once", rung + 1, SynthEngine.rung)
+    }
+
     @Test fun theBottomScreenKeepsItOn() {
         bottom(4)
         volume(0)

@@ -95,7 +95,7 @@
     <string name="controls_command_screenshot">Screenshot</string>
     <string name="controls_command_screenshot_help">Takes a screenshot of the game on the other screen.</string>
     <string name="controls_command_clip">Clip</string>
-    <string name="controls_command_clip_help">Records 15 seconds of the game on the other screen. Press again to stop.</string>
+    <string name="controls_command_clip_help">Records a clip of the game on the other screen. Press again to stop.</string>
     <string name="controls_command_story">Read the story</string>
     <string name="controls_command_story_help">Opens the highlighted game’s whole story.</string>
     <string name="controls_command_search">Search</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brazilian Portuguese. Sound and music. The grooves' names (Plaza, Lagoon, Terrace) and the jingle's (Passby) stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<!-- Brazilian Portuguese. Sound and music. The grooves' names (Plaza, Terrace) and the jingle's (Passby) stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="sound_group">Som e música</string>
     <string name="sound_group_theme_pack">Pacote de tema</string>
@@ -22,6 +22,8 @@
     <string name="sound_music_folder_add">Adicione em tandem/music</string>
     <string name="sound_shuffle">Embaralhar minhas músicas</string>
     <string name="sound_shuffle_help">Toque as suas músicas em ordem aleatória.</string>
+    <string name="sound_places">Música para cada lugar</string>
+    <string name="sound_places_help">As Configurações, a loja e outros lugares têm a própria música.</string>
     <string name="sound_music_volume">Volume da música</string>
     <string name="sound_music_volume_help">Ajuste a altura da música.</string>
     <string name="sound_next">Próxima música</string>
@@ -55,9 +57,8 @@
     <string name="sound_mood_lamp">Piano elétrico no fim da noite</string>
     <string name="sound_mood_shore">Notas de cristal à beira-mar, à noite</string>
     <string name="sound_mood_plaza">Marimba ao sol</string>
-    <string name="sound_mood_lagoon">Kalimba ao entardecer</string>
     <string name="sound_mood_terrace">Violão da manhã</string>
-    <string name="sound_mood_passby">Uma fanfarra animada para boas notícias</string>
+    <string name="sound_mood_passby">Algumas notas suaves para as boas notícias</string>
     <string name="sound_game_previews">Trechos de áudio</string>
     <string name="sound_game_previews_help">Escolha quanto tempo o trecho do jogo demora para tocar.</string>
     <string name="sound_game_previews_needs">Os trechos vêm do iiDB. Ative em %1$s.</string>

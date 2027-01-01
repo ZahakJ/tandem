@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The bottom-screen companion: no starting window or splash, no open/close animation (it fades itself in). -->
+    <!-- The companion's own window (CompanionPanel): the whole window fades over what is under it, in and out. -->
+    <style name="Tandem.Panel" parent="@android:style/Animation">
+        <item name="android:windowEnterAnimation">@anim/panel_in</item>
+        <item name="android:windowExitAnimation">@anim/panel_out</item>
+    </style>
     <!-- FocusTrampoline: nothing drawn, no animation, gone at once. -->
     <style name="Tandem.Trampoline" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowDisablePreview">true</item>

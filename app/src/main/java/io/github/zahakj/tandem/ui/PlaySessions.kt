@@ -63,7 +63,7 @@ import java.time.format.DateTimeFormatter
 
 /*
  * Editing play sessions from the Journal: Y on a session opens its menu (edit length, change
- * date and time, merge with the next one, delete), and each game's Y menu has "Play sessions…" for that game alone.
+ * date and time, merge with the next one, delete); the page of one game's play leads to that game's days (PlayPageUi.kt).
  * Every change goes through HomeStore.editSessions, which works the game's totals out again. Journal notes follow
  * their session: moved with it, joined when two merge, dropped when it goes.
  */
@@ -76,12 +76,6 @@ object PlaySessions {
     internal var focused: PlaySession? = null
 
     val open: Boolean get() = menuFor != null || lengthFor != null || dateFor != null
-
-    /** From a game's Y menu: the Journal on [g], with its sessions. */
-    fun openFor(g: Game) {
-        Nav.closeOverlays()
-        JournalUi.showGame(g.key)
-    }
 
     fun openMenu(s: PlaySession) {
         menuFor = s

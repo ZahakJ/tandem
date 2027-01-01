@@ -21,12 +21,12 @@ Appuie sur <kbd>Y</kbd> sur n’importe quelle appli pour l’ouvrir, la déplac
 
 Le menu du dock peut aussi déplacer l’appli vers la gauche ou la droite. Les noms et icônes que tu choisis s’affichent partout où l’appli apparaît, Jeux Android compris.
 
-## Le tiroir Toutes les applis
+## Toutes les applis
 
-Le tiroir liste toutes tes applis ; c’est la dernière vignette du dock.
+Toutes tes applis dans un lieu à elles : la dernière vignette du dock. L’appli où tu te trouves s’affiche en grand sur l’autre écran.
 
 - **Rechercher**, en haut (ou <kbd>X</kbd>), ouvre le clavier à l’écran ; la liste se resserre à mesure que tu tapes.
-- **Dans le dock** vient en premier, puis toutes les applis par nom.
+- **Épinglées** et **Récentes** viennent en premier, puis le reste par groupes : vidéo et musique, web et réseaux, émulateurs et plus.
 - **Afficher les applis masquées** apparaît dès que tu en as masqué une ; les applis masquées s’affichent en transparence jusqu’à ce que tu le désactives.
 - Quand une recherche ne trouve rien, un bouton l’efface (ou affiche les applis masquées, quand l’une d’elles correspond).
 

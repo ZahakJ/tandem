@@ -495,8 +495,13 @@
     <string name="look_bar_buttons_colourful">カラフル</string>
     <string name="look_bar_buttons_muted">控えめ</string>
     <string name="look_bar_icons">バーのアイコン</string>
-    <string name="look_bar_icons_help">隠したアイコンもStartから開けます。</string>
+    <string name="look_bar_icons_help">アイコンを持ち上げて、好きな場所に置けます。</string>
     <string name="look_bar_icons_count">%2$d個中%1$d個</string>
+    <string name="look_place_title">場所</string>
+    <string name="look_place_home">ホーム</string>
+    <string name="look_place_start">Start</string>
+    <string name="look_place_help">どこに置いてもStartから開けます。</string>
+    <string name="look_place_full">上部バーがいっぱいです。</string>
     <string name="look_game_counts">ゲームの数</string>
     <string name="look_game_counts_help">フォルダにゲームの数を表示します。</string>
     <string name="look_game_counts_smart">スマートフォルダ</string>

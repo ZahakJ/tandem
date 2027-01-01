@@ -38,7 +38,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -87,8 +89,6 @@ import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.PlaySession
 import io.github.zahakj.tandem.data.PlazaStore
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.TrophyList
-import io.github.zahakj.tandem.data.TrophyTier
 import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.TandemPass
@@ -102,46 +102,61 @@ import java.time.ZoneId
 import java.time.format.TextStyle
 
 /*
- * The system bar: Tandem's own things (the Plaza, Stats, Trophies, Journal, Gallery, Up next, Settings) as small
+ * The system bar: Tandem's own things (the Plaza, Achievements, Journal, Gallery, Up next, Settings) as small
  * drawn glyphs in the top bar, beside the clock, on the home screen of every layout, instead of app tiles among the
  * games. Up from the page reaches them, Down goes back. A glyph shows only whether something is new; highlighted it
- * opens out to its name and live line, and the other screen becomes a preview of it (SystemBarPreview). One already
- * pinned to the dock is not shown twice. Tandem's tools (Files, Notes, Controller test, Themes, the Handbook) are in
- * Start › Tools instead.
+ * opens out to its name and live line, and the other screen becomes a preview of it (SystemBarPreview). Which ones, and
+ * in what order, is the player's: each app stands in the bar, on the home, in the dock or only in Start (OwnApps.kt).
  */
 object SystemBar {
-    /** The buttons, in order: built-in app ids (BuiltInApps.kt). */
-    val ids = listOf(ShopUi.ID, PlazaUi.ID, "stats", "achievements", "journal", "gallery", "upnext", "settings")
+    /** What the bar can hold from Tandem itself, as Start › Tools lists it: built-in app ids (BuiltInApps.kt). */
+    val ids = listOf(ShopUi.ID, PlazaUi.ID, "achievements", "journal", "gallery", "upnext", "settings")
 
-    /** Tandem's tools: Start › Tools (StartPanel.kt), never the bar. */
-    val tools = listOf("files", "notes", "pad", "themes", HandbookUi.ID)
+    /** Tandem's tools: after them in Start › Tools (StartPanel.kt), and in the bar only when put there. */
+    val tools = listOf(MusicUi.ID, "files", "notes", "pad", "themes", HandbookUi.ID)
 
     /** Each button's drawn glyph: one stroke, one 24-unit grid (Glyphs.kt). */
     fun glyph(id: String): Glyph = when (id) {
         PlazaUi.ID -> Glyph.Fountain
         ShopUi.ID -> Glyph.Shop
-        "stats" -> Glyph.Chart
         "achievements" -> Glyph.Trophy
         "journal" -> Glyph.Journal
         "gallery" -> Glyph.Image
         "upnext" -> Glyph.UpNext
+        "files" -> Glyph.Folder
+        "notes" -> Glyph.Pencil
+        "pad" -> Glyph.Gamepad
+        "themes" -> Glyph.Theme
+        HandbookUi.ID -> Glyph.Handbook
+        MusicUi.ID -> Glyph.Music
+        SystemUi.ID -> Glyph.Memory
         else -> Glyph.Gear
     }
 
     /**
-     * Each button's colour: its tile's own hue, tuned with the others into one family (alike in depth, apart in
-     * hue, so the warm three, Trophies, Journal and Gallery, still tell apart and Plaza leans rose, not coral).
+     * Each app's colour, the same wherever it stands: its round button here, its tile ([tile]), Start › Tools and its
+     * panel on the other screen. One family in depth and softness, and icons that stand side by side are far apart in
+     * hue and, for eyes that don't tell red from green, in depth too (BarColorsTest).
      */
     fun tone(id: String): Color = when (id) {
-        PlazaUi.ID -> Color(0xFFD65A86)
-        ShopUi.ID -> Color(0xFF1B95A8)
-        "stats" -> Color(0xFF1FA393)
-        "achievements" -> Color(0xFFD69E1C)
-        "journal" -> Color(0xFFDB7A2C)
-        "gallery" -> Color(0xFFE0574A)
-        "upnext" -> Color(0xFF3E7FE0)
-        else -> Color(0xFF6E7FA3)
+        ShopUi.ID -> Color(0xFF33AA9A) // teal
+        PlazaUi.ID -> Color(0xFFC24A80) // rose
+        "achievements" -> Color(0xFFD69E1C) // gold
+        "journal" -> Color(0xFF3F9440) // green
+        "gallery" -> Color(0xFFA278DC) // violet
+        "upnext" -> Color(0xFF3170D6) // blue
+        MusicUi.ID -> Color(0xFFD74C37) // red
+        "files" -> Color(0xFFA39070) // sand
+        "notes" -> Color(0xFFB4651C) // amber brown
+        "pad" -> Color(0xFF84A045) // moss
+        "themes" -> Color(0xFFAF5CB7) // orchid
+        HandbookUi.ID -> Color(0xFF5453BD) // indigo
+        SystemUi.ID -> Color(0xFF2595BF) // sky
+        else -> Color(0xFF68728A) // slate
     }
+
+    /** The same colour for a tile and for marks on a card, a touch lighter: as the round button is at its top. */
+    fun tile(id: String): Color = androidx.compose.ui.graphics.lerp(tone(id), Color.White, 0.12f)
 
     /** The glyph on its button: a very light shade of the button's own hue, softer than plain white. */
     fun ink(id: String): Color = androidx.compose.ui.graphics.lerp(tone(id), Color.White, 0.9f)
@@ -149,22 +164,8 @@ object SystemBar {
     /** On in Settings: every home layout has it, and Tandem's tiles leave the grid. */
     fun shownIn(@Suppress("UNUSED_PARAMETER") layout: String = Store.settings.look.homeLayout): Boolean = Store.settings.look.systemBar
 
-    /** A built-in tile the bar (or Start › Tools) has taken off the icon grid. */
-    fun takesTile(id: String, layout: String = Store.settings.look.homeLayout): Boolean = shownIn(layout) && (id in ids || id in tools)
-
-    /** The buttons shown: the ones there are, less those put away (Bar icons; Start has them all). */
-    fun shownIds(): List<String> = Store.settings.look.barHidden.let { away -> offeredIds().filter { it !in away } }
-
-    /** The buttons there are to show: one already on the dock (Settings, often) isn't shown twice. */
-    fun offeredIds(): List<String> {
-        val home = HomeStore.settings
-        // Only where this layout shows the dock: in Prism a pinned button would be gone from both.
-        val docked = if (Dock.shownNow()) home.dock.orEmpty().toSet() else emptySet()
-        return there().filter { "tandem:$it" !in docked }
-    }
-
-    /** Every button there can be, the docked ones too. The Shop is there once a PC is connected (remote/). */
-    fun there(): List<String> = ids.filter { it != ShopUi.ID || io.github.zahakj.tandem.remote.PcGames.on }
+    /** The buttons shown, in their order (OwnApps.kt; Start has every app there is). */
+    fun shownIds(): List<String> = OwnApps.bar()
 
     fun item(id: String): BuiltInApp? = BuiltInApps.byId(id)
 
@@ -189,34 +190,58 @@ sealed interface BarPicture {
 }
 
 /** What a button says about itself now: a short line, a count of new things, a dot, a picture. Only what is true. */
-class BarLive(
+data class BarLive(
     val line: String? = null,
     val badge: Int = 0,
     val dot: Boolean = false,
     val picture: BarPicture? = null,
-    /** Trophies: the metal of the one earned last, for the cup. */
-    val tier: TrophyTier? = null,
 )
 
 /** The Gallery's newest pictures, looked up in the background now and then (the bar must never wait on storage). */
 object BarGallery {
-    var shots by mutableStateOf<List<Shot>>(emptyList())
-        private set
+    private var found by mutableStateOf<List<Shot>>(emptyList())
+    /** The games [found] was matched against; null: none were known yet. */
+    private var known by mutableStateOf<Set<String>?>(null)
+
+    /**
+     * Only what may be shown now, whatever changed since they were looked for: a game tucked away is gone at once. One that
+     * is no game's may be one's that wasn't known then, so it waits for the next look.
+     */
+    val shots: List<Shot> by derivedStateOf {
+        val told = known.let { k -> k != null && Libraries.all != null && Libraries.games.all { it.key in k } }
+        found.filter { s -> s.game?.let { Privacy.canShow(it) } ?: told }
+    }
+
+    private class State(val version: Int, val view: Any, val libs: Any?) {
+        fun same(o: State?) = o != null && version == o.version && libs === o.libs && view == o.view
+    }
+    private fun state() = State(Gallery.version, Privacy.view, Libraries.all)
+    private var seen: State? = null
     private var at = 0L
     private var running = false
 
-    /** Looks again unless it did within [maxAgeMs]. */
+    /** Looks again unless it did within [maxAgeMs] and nothing has changed since: the pictures, the games, or which may be shown. */
     fun refresh(maxAgeMs: Long = 30_000) {
         val now = android.os.SystemClock.elapsedRealtime()
-        if (running || (at > 0 && now - at < maxAgeMs)) return
+        val state = state()
+        if (running || (at > 0 && now - at < maxAgeMs && state.same(seen))) return
         running = true
-        var found: List<Shot> = emptyList()
-        inBackground({ found = runCatching { Gallery.scan(12) }.getOrDefault(emptyList()) }) {
-            shots = found
+        val games = if (state.libs == null) null else Libraries.games.mapTo(HashSet()) { it.key }
+        var shots: List<Shot> = emptyList()
+        inBackground({ shots = runCatching { Gallery.scan(12) }.getOrDefault(emptyList()) }) {
+            found = shots
+            known = games
+            seen = state
             at = android.os.SystemClock.elapsedRealtime()
             running = false
+            // Something changed while it looked.
+            if (!state().same(state)) refresh()
         }
     }
+
+    /** Keeps them up to date where they are shown. */
+    @Composable
+    fun Keep(resumes: Int = 0) = LaunchedEffect(resumes, Gallery.version, Privacy.view, Libraries.all) { refresh(if (Gallery.version > 0) 0 else 30_000) }
 }
 
 /** Sessions that may be shown: hidden games' only while they are revealed. */
@@ -231,16 +256,15 @@ fun rememberBarLive(): Map<String, BarLive> {
     barSample?.let { return it }
     val ctx = LocalContext.current
     val resumes = (ctx as? MainActivity)?.resumeCount?.intValue ?: 0
-    LaunchedEffect(resumes, Gallery.version) { BarGallery.refresh(if (Gallery.version > 0) 0 else 30_000) }
+    BarGallery.Keep(resumes)
     val minute by rememberMinute()
     val day = remember(minute) { LocalDate.now() }
     val sessions = HomeStore.sessions
-    val trophies = TrophyFeats.all
+    val trophies = GameFeats.all
     val seen = ExtrasStore.barSeen
     val plaza = PlazaStore.data
     val upNext = PlayNextStore.list
     val libs = Libraries.all
-    val meta = Store.meta
     val shots = BarGallery.shots
     val update = Updates.found?.takeIf { Updates.enabled }
     val private = Privacy.enabled
@@ -248,7 +272,21 @@ fun rememberBarLive(): Map<String, BarLive> {
     val lang = Lang.revision.intValue
     val shopOpen = io.github.zahakj.tandem.remote.PcGames.jobs.any { it.open }
     val shop = if (shopOpen) ShopUi.line() else null
-    return remember(shop, shopOpen, day, sessions, trophies, seen, plaza, upNext, libs, meta, shots, update, private, view, lang) {
+    return fromLibrary(shop, shopOpen, day, sessions, trophies, seen, plaza, upNext, libs, shots, update, private, view, lang) { barLiveOn(day) }
+}
+
+/** What every button says on [day]. It goes through the whole play history: on the main thread only where the bar itself needs it at once. */
+internal fun barLiveOn(day: LocalDate): Map<String, BarLive> {
+    val trophies = GameFeats.all
+    val seen = ExtrasStore.barSeen
+    val plaza = PlazaStore.data
+    val shots = BarGallery.shots
+    val update = Updates.found?.takeIf { Updates.enabled }
+    val private = Privacy.enabled
+    val shopOpen = io.github.zahakj.tandem.remote.PcGames.jobs.any { it.open }
+    val shop = if (shopOpen) ShopUi.line() else null
+    Lang.revision.intValue
+    return run {
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
         val shown = shownSessions()
@@ -264,34 +302,24 @@ fun rememberBarLive(): Map<String, BarLive> {
                     else -> BarLive()
                 }
             })
-            // Stats: today's play, else the streak that's running.
-            put("stats", run {
+            // Achievements: new since you last looked, else how many of all.
+            put("achievements", run {
+                val unlocked = trophies.filter { it.earned }.associate { it.key to it.earnedAt }
+                val fresh = BarFacts.newSince(unlocked, seen["achievements"], now)
+                when {
+                    fresh.isNotEmpty() -> BarLive(Tx.p(R.plurals.bar_new, fresh.size), badge = fresh.size)
+                    unlocked.isNotEmpty() -> BarLive(Tx.s(R.string.bar_trophies_count, unlocked.size, trophies.size))
+                    else -> BarLive()
+                }
+            })
+            // Journal: today's play, else the streak that's running, else when you last played.
+            put("journal", run {
                 val today = BarFacts.daySeconds(shown, day, zone)
                 val streak = BarFacts.streak(shown, day, zone)
+                val last = shown.maxOfOrNull { it.end }
                 when {
                     today >= 60 -> BarLive(Tx.s(R.string.bar_stats_today, formatPlayLong(today)))
                     streak >= 2 -> BarLive(Tx.p(R.plurals.bar_stats_streak, streak))
-                    else -> BarLive()
-                }
-            })
-            // Trophies: new since you last looked, else how many of all; the cup in the latest one's metal.
-            put("achievements", run {
-                val known = trophies.associateBy { it.key }
-                val unlocked = trophies.filter { it.earned }.associate { it.key to it.earnedAt }
-                val fresh = BarFacts.newSince(unlocked, seen["achievements"], now)
-                val tier = BarFacts.latest(unlocked)?.let { k -> known[k]?.let { TrophyText.tier(it) } }
-                when {
-                    fresh.isNotEmpty() -> BarLive(Tx.p(R.plurals.bar_new, fresh.size), badge = fresh.size, tier = tier)
-                    unlocked.isNotEmpty() -> BarLive(Tx.s(R.string.bar_trophies_count, unlocked.size, known.size), tier = tier)
-                    else -> BarLive()
-                }
-            })
-            // Journal: today's sessions, else when you last played.
-            put("journal", run {
-                val today = BarFacts.daySessions(shown, day, zone).size
-                val last = shown.maxOfOrNull { it.end }
-                when {
-                    today > 0 -> BarLive(Tx.p(R.plurals.bar_journal_today, today))
                     last != null -> BarLive(playedAgo(last))
                     else -> BarLive()
                 }
@@ -314,6 +342,30 @@ fun rememberBarLive(): Map<String, BarLive> {
             put(ShopUi.ID, BarLive(shop, dot = shopOpen))
             // Settings: a new Tandem waiting.
             put("settings", if (update != null) BarLive(Tx.s(R.string.bar_settings_update), dot = true) else BarLive())
+        }
+    }
+}
+
+/**
+ * What the tools say, kept ready in the background while one row has a banner ([Keep]), so a step onto a tool works nothing
+ * out. Null until it was worked out the first time.
+ */
+internal object BarLines {
+    private var made by mutableStateOf<Pair<Any, Map<String, BarLive>>?>(null)
+    /** Never what was said while more could be shown than now. */
+    val now: Map<String, BarLive>? get() = made?.takeIf { it.first == Privacy.view }?.second
+
+    @Composable
+    fun Keep() {
+        BarGallery.Keep((LocalContext.current as? MainActivity)?.resumeCount?.intValue ?: 0)
+        val minute by rememberMinute()
+        val day = remember(minute) { LocalDate.now() }
+        LaunchedEffect(day) {
+            withContext(fromLibraryOn) {
+                // Not for every game a scrape fills in: the changes of half a second are one.
+                snapshotFlow { Privacy.view to runCatching { barLiveOn(day) }.onFailure { android.util.Log.w("Tandem", "the tools' lines failed", it) }.getOrNull() }
+                    .collect { (view, lines) -> if (lines != null) made = view to lines; kotlinx.coroutines.delay(500) }
+            }
         }
     }
 }
@@ -419,9 +471,7 @@ internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
             .border(1.dp, Color.Black.copy(alpha = 0.14f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        // The chart's bars stand on a baseline low in its square: lifted so its middle lines up with the others'.
-        val nudge = if (id == "stats") -(size * 0.03f) else 0.dp
-        GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.offset(y = nudge).size(size * 0.58f))
+        GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.size(size * 0.58f))
     }
 }
 

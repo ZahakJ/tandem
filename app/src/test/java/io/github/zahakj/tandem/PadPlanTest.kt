@@ -27,6 +27,17 @@ class PadPlanTest {
         assertEquals(PadPlan.Notice.Playing("Xbox Wireless Controller"), taken.notice)
     }
 
+    /** The helper couldn't listen to it: no offer that leads nowhere, no second try until it reconnects, and the player may still choose it. */
+    @Test fun aPadThatCantBeListenedToIsNotOffered() {
+        val failed = run(devices(xbox), Event.Failed("x"))
+        assertNull(failed.state.offer)
+        assertNull("nothing is said: nobody asked", failed.notice)
+        assertNull(run(devices(xbox), from = failed.state).state.offer)
+        assertEquals("p", run(devices(xbox, pro), from = failed.state).state.offer)
+        assertEquals("x", run(Event.Choose("x"), from = failed.state).state.linked)
+        assertEquals("x", run(devices(), devices(xbox), from = failed.state).state.offer)
+    }
+
     @Test fun aPadConnectedBeforeTheGameIsOfferedWhenTheGameStarts() {
         // Connected at the library, then a game started.
         val offered = run(devices(xbox, inGame = false), devices(xbox))

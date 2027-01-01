@@ -96,7 +96,7 @@ Pon cualquier comando de Tandem en el botón que quieras, en una combinación de
 
 **Ajustes › Controles › Botones › Reasignar botones** lista cada comando que Tandem tiene en un botón, con dónde está ahora: Abrir / Seleccionar, Atrás, Opciones del juego, Intercambiar pantallas / Buscar, Menú Start, Ajustes rápidos, Juegos abiertos (mantenido, y en combinación), Sorpréndeme, Juegos ocultos, Pestaña o página anterior y siguiente, Página arriba y Página abajo, Panel lateral, Favorito, Captura, Clip, Leer la historia, Buscar y Home del mando. Un botón que tú le diste a algo siempre va primero: si el clic del stick izquierdo ya era tuyo, se queda así, y Buscar no tiene botón hasta que le des uno. En una consola de una sola pantalla no hay nada que intercambiar, y esa fila se llama Buscar / Borrar letra.
 
-Favorito, Captura y Clip no tienen botón hasta que les des uno. Captura y Clip graban el juego de la otra pantalla, igual que los chips del compañero, mientras Tandem está al frente.
+Favorito está en <kbd>R3</kbd> mantenido en una instalación nueva; en una anterior no tiene botón hasta que le des uno. Captura y Clip tampoco tienen hasta que se lo des. Captura y Clip graban el juego de la otra pantalla, igual que los chips del compañero, mientras Tandem está al frente.
 
 Levantar un ícono en la cuadrícula de íconos no tiene fila propia: es mantener el botón donde esté **Opciones del juego** (<kbd>Y</kbd> si no lo moviste, <kbd>X</kbd> con Intercambiar X e Y). Su menú se abre en cuanto presionas; si sigues manteniendo, le deja paso al ícono. En un sistema, una lista o una carpeta, la página Editar se abre al soltar. Si Opciones del juego es una combinación o un mantener, mantenerlo no levanta nada.
 
@@ -120,7 +120,7 @@ Algunas asignaciones no pueden funcionar y se rechazan con el motivo:
 
 **Intercambiar A y B** e **Intercambiar X e Y** son lo mismo que asignaciones: intercambian Abrir con Atrás y Opciones del juego con Intercambiar pantallas / Buscar (los intercambios de una configuración anterior se vuelven asignaciones al primer arranque). Las indicaciones usan + y − para Start y Select en el estilo Nintendo.
 
-Un botón que usa un mantener o una combinación espera a que lo sueltes antes de hacer su pulsación: con los valores predeterminados son <kbd>Select</kbd>, <kbd>Start</kbd> (mantener), <kbd>L1</kbd> y <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), así que <kbd>L1</kbd> y <kbd>R1</kbd> pasan páginas al soltarlos. Si mantienes uno sin otro botón medio segundo, empieza a pasarlas, cuatro por segundo, hasta que lo sueltes o presiones otro botón (la combinación del modo privado sigue funcionando, y una vez que se activa ya no pasa ninguna página más). El zoom de la cuadrícula de íconos sigue paso a paso del mismo modo, hasta los íconos más grandes o más pequeños.
+Un botón que usa un mantener o una combinación espera a que lo sueltes antes de hacer su pulsación: con los valores predeterminados son <kbd>Select</kbd>, <kbd>Start</kbd> (mantener), en una instalación nueva <kbd>R3</kbd> (mantenido para Favorito), <kbd>L1</kbd> y <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), así que <kbd>L1</kbd> y <kbd>R1</kbd> pasan páginas al soltarlos. Si mantienes uno sin otro botón medio segundo, empieza a pasarlas, cuatro por segundo, hasta que lo sueltes o presiones otro botón (la combinación del modo privado sigue funcionando, y una vez que se activa ya no pasa ninguna página más). El zoom de la cuadrícula de íconos sigue paso a paso del mismo modo, hasta los íconos más grandes o más pequeños.
 
 El interruptor de **etiquetas de botones de Nintendo** del propio mando se aplica primero; las asignaciones nombran los botones como vienen impresos en el mando. Las asignaciones funcionan mientras Tandem está al frente; fuera de él, el servicio **Botón Home del mando** sigue usando el botón guía, esté donde esté Home del mando.
 
@@ -161,7 +161,7 @@ Los interruptores del dispositivo (brillo, Wi-Fi, Ahorro de batería, el salvapa
 | --- | --- |
 | Hazlo tuyo | El Estudio, sobre tu inicio. Está encima de la fila en la que abre el panel: <kbd>Start</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> |
 | Cambiar de juego | Solo mientras corre un juego: el selector de juegos |
-| Todas las apps | El cajón de apps |
+| Todas las apps | Todas tus apps, en un lugar propio |
 | Ajustes | La portada de Ajustes, donde están todas las páginas y la búsqueda: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> desde el inicio |
 | Buscar | Busca en todos los juegos |
 | Memoria y espacio | La app [Sistema](system.md): qué está corriendo y qué llena la consola |
@@ -179,9 +179,9 @@ Los temas, sonidos y música están en **Ajustes › Hazlo tuyo** y **Ajustes �
 
 ### Herramientas
 
-<kbd>Start</kbd> › **Herramientas** es la casa de todas las apps propias de Tandem, así que cada una queda a dos toques aunque apagues la barra del sistema: la **Plaza** (con cuántas personas nuevas hay, o "Bump está apagado"; no en modo privado), **Estadísticas**, **Trofeos**, **Diario**, **Galería** y **Siguiente partida**, y después **Archivos**, **Notas**, **Prueba del mando**, **Temas** y la **Guía**.
+<kbd>Start</kbd> › **Herramientas** es la casa de todas las apps propias de Tandem, así que cada una queda a dos toques aunque apagues la barra del sistema: la **Plaza** (con cuántas personas nuevas hay, o "Bump está apagado"; no en modo privado), **Logros**, **Diario**, **Galería** y **Siguiente partida**, y después **Música**, **Archivos**, **Notas**, **Prueba del mando**, **Temas** y la **Guía**.
 
-![Start › Herramientas: las apps de Tandem en una lista, con la Tienda y la Plaza.](../../../../site/assets/screenshots/guide/start-tools.webp "Start › Herramientas")
+![Start › Herramientas: las apps de Tandem en una lista, con la Tienda, la Plaza y Música.](../../../../site/assets/screenshots/guide/start-tools.webp "Start › Herramientas")
 
 Así la primera página del panel Start queda corta: lugares a los que ir y formas de acomodar el inicio. Los widgets se editan donde están (<kbd>Y</kbd> sobre uno) o en **Ajustes › Hazlo tuyo › Widgets › Personalizar widgets**.
 
@@ -209,20 +209,20 @@ Una barra arriba de cada pantalla, salvo el inicio en cuadrícula de íconos (y 
 | **✦ Escrapeando 12/40** | Mientras corre un escrapeo (**⏸ Escrapeo en pausa** mientras espera) | Nada; el progreso está en la otra pantalla |
 | **● 2 abiertos** | Mientras hay juegos abiertos | [El selector de juegos](#the-game-switcher) |
 | **▦ Cuadrícula** (la vista de juegos) | Dentro de un sistema o colección | La vista siguiente: Cuadrícula, Lista, Carrusel, Estante, Estuche (y Mundo del sistema en Consola) |
-| **★ Estadísticas** | Solo con **Botones Estadísticas y Rápido** activado | Estadísticas |
+| **★ Estadísticas** | Solo con **Botones Estadísticas y Rápido** activado | El Diario, en el año |
 | **◐ Rápido** | Solo con **Botones Estadísticas y Rápido** activado | Ajustes rápidos |
 | Batería, reloj | Según **Ajustes › Hazlo tuyo › Barra superior › Reloj** y **Batería** | |
 
-Estadísticas y Rápido vienen desactivados: <kbd>Start</kbd> › **Herramientas** › **Estadísticas** y mantener <kbd>Start</kbd> (o la parte de arriba del panel lateral de <kbd>R2</kbd>) ya los abren. Activa **Ajustes › Hazlo tuyo › Barra superior › Botones Estadísticas y Rápido** para tenerlos también en la barra.
+Estadísticas y Rápido vienen desactivados: <kbd>Start</kbd> › **Herramientas** › **Diario** y mantener <kbd>Start</kbd> (o la parte de arriba del panel lateral de <kbd>R2</kbd>) ya los abren. Activa **Ajustes › Hazlo tuyo › Barra superior › Botones Estadísticas y Rápido** para tenerlos también en la barra.
 
 Presiona <kbd>▲</kbd> desde lo más alto de una página para llegar a la barra, <kbd>◀</kbd> / <kbd>▶</kbd> para moverte por ella y <kbd>▼</kbd> para volver a la página, a lo que tenías resaltado.
 
-En el inicio, la **barra del sistema** queda en el centro de la barra superior: Plaza, Estadísticas, Trofeos, Diario, Galería y Siguiente partida como botones redondos, cada uno de su color, y Ajustes si no está en el dock. Un punto o un número en uno avisa que hay algo nuevo ahí. Al resaltar un botón, su nombre y su línea en vivo aparecen en la ruta (**Tandem › Estadísticas**), y la otra pantalla lo previsualiza: tu semana, los últimos trofeos, las capturas más nuevas. <kbd>A</kbd> lo abre y <kbd>Y</kbd> muestra su menú. **Ajustes › Hazlo tuyo › Barra superior › Barra del sistema** la apaga, y sus íconos vuelven a la cuadrícula.
+En el inicio, la **barra del sistema** queda en el centro de la barra superior: Plaza, Logros, Diario, Galería y Ajustes como botones redondos, cada uno de su color. Un punto o un número en uno avisa que hay algo nuevo ahí. Al resaltar un botón, su nombre y su línea en vivo aparecen en la ruta (**Tandem › Diario**), y la otra pantalla lo previsualiza: tu semana, los últimos logros, las capturas más nuevas. <kbd>A</kbd> lo abre y <kbd>Y</kbd> muestra su menú. Ahí, **Lugar** lo mueve: **Barra superior**, **Inicio**, **Dock** o solo en **Start**. La misma opción está en la app donde sea que esté, en todos los diseños, y nada aparece en dos lugares salvo que lo agregues dos veces. La Biblioteca es una sola lista de juegos, así que las apps del inicio se ven en su barra superior. **Ajustes › Hazlo tuyo › Barra superior › Barra del sistema** la apaga, y pasan a ser íconos en el inicio.
 
-La vista previa es una tarjeta en vivo de ese botón. **Estadísticas**: esta semana con el diseño que tenga Estadísticas, tus días seguidos y lo más jugado. **Trofeos**: cuántos llevas, por metal, los tres últimos y el que tienes más cerca. **Diario**: una cinta con tu día, de medianoche a medianoche, y sus sesiones. **Galería**: tus capturas más nuevas. **Siguiente partida**: el siguiente juego sobre su arte y la cola que viene después. **Plaza**: la gente que conociste. **Ajustes**: sus páginas. Toca lo que sea en la tarjeta para abrirlo justo ahí: una sesión abre el Diario en ella, una captura la Galería en ella, una página esa página de Ajustes.
+La vista previa es una tarjeta en vivo de ese botón. **Logros**: cuántos llevas, el siguiente y los tres últimos. **Diario**: tu tiempo de esta semana y una cinta con tu día, de medianoche a medianoche, y sus sesiones. **Galería**: tus capturas más nuevas. **Siguiente partida**: el siguiente juego sobre su arte y la cola que viene después. **Plaza**: la gente que conociste. **Ajustes**: sus páginas. Toca lo que sea en la tarjeta para abrirlo justo ahí: una sesión abre el Diario en ella, una captura la Galería en ella, una página esa página de Ajustes.
 
-![Spotlight con la barra del sistema: botones redondos en el centro de la barra superior, con Estadísticas resaltado.](../../../../site/assets/screenshots/guide/system-bar.webp "Pantalla de arriba: la barra del sistema, con Estadísticas resaltado")
-![La pantalla inferior en ese momento: un adelanto de Estadísticas, con el tiempo jugado esta semana.](../../../../site/assets/screenshots/guide/system-bar-bottom.webp "Pantalla de abajo: su vista previa")
+![Spotlight con la barra del sistema: botones redondos en el centro de la barra superior, con el Diario resaltado.](../../../../site/assets/screenshots/guide/system-bar.webp "Pantalla de arriba: la barra del sistema, con el Diario resaltado")
+![La pantalla inferior en ese momento: un adelanto del Diario, con el tiempo jugado esta semana.](../../../../site/assets/screenshots/guide/system-bar-bottom.webp "Pantalla de abajo: su vista previa")
 
 ![La barra superior sobre los juegos de un sistema: Tandem › Nintendo DS a la izquierda; a la derecha, el chip de la vista Estante, Wi-Fi, Bluetooth, la batería y el reloj, sobre los juegos de DS en un estante.](../../../../site/assets/screenshots/guide/top-bar.webp "La barra superior")
 
@@ -595,19 +595,19 @@ Tandem da un toquecito muy suave con el motor de la consola cada vez que se muev
 
 ## Apps integradas
 
-Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Estadísticas, Trofeos, Diario, Galería, Siguiente partida) y todas desde <kbd>Start</kbd> › **Herramientas**, que además tiene Archivos, Notas, Prueba del mando, Temas, la Guía. Cualquiera puede estar también en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la pone ahí, <kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** la quita):
+Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Logros, Diario, Galería, Siguiente partida) y todas desde <kbd>Start</kbd> › **Herramientas**, que además tiene Música, Archivos, Notas, Prueba del mando, Temas, la Guía. Cualquiera puede estar también en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la pone ahí, <kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** la quita):
 
 | App | Botones |
 | --- | --- |
 | Galería | La pantalla de arriba muestra en grande la captura o el clip elegido; la otra es el explorador, una línea de tiempo agrupada por día y por juego. La cruceta se mueve, <kbd>L1</kbd> / <kbd>R1</kbd> saltan entre grupos y <kbd>L2</kbd> / <kbd>R2</kbd> entre días (o arrastra la barra de fechas). <kbd>A</kbd> amplía (la cruceta recorre la imagen) o reproduce un clip con sonido. <kbd>X</kbd> abre los álbumes: Todo, Tal día como hoy, Favoritos, Capturas, Clips, uno por juego y uno por sistema. <kbd>Y</kbd> tiene Añadir a favoritos, Compartir, Presentación, Poner de fondo, Usar como arte del juego, Elegir varias y Borrar. <kbd>Select</kbd> (o mantener <kbd>A</kbd>) permite elegir varias: <kbd>A</kbd> elige una, <kbd>X</kbd> todo el grupo, <kbd>Y</kbd> las comparte, las marca como favoritas o las borra, <kbd>B</kbd> termina |
-| Diario | El mes como calendario en la pantalla de arriba: cada día jugado lleva la portada del juego al que más jugaste, **+2** dice que hubo dos más y un lápiz marca un día con nota. La otra pantalla tiene el día: sus sesiones, cuánto duró cada una y sus notas. La cruceta se mueve por los días y <kbd>L1</kbd> <kbd>R1</kbd> cambian de mes. <kbd>A</kbd> entra en el día, donde <kbd>A</kbd> en una sesión abre su juego, en una nota escribe en ella y <kbd>X</kbd> abre los trofeos del juego. <kbd>Y</kbd> (**Más**) tiene **Editar esta sesión** (su duración, su día y hora, unirla, borrarla), **Nota del juego**, **Valorar**, **Solo este juego** (los días que lo jugaste), **Cambiar diseño** (El mes, El día o Días jugados), **Exportar estadísticas** (dos archivos CSV en ROMs/tandem) y **Borrar todas las sesiones** |
+| Diario | Una semana, un mes o un año en la pantalla de arriba, con <kbd>L1</kbd> <kbd>R1</kbd> para cambiar, y en la otra el día en el que estás: sus sesiones, cuánto duró cada una y sus notas. La cruceta se mueve por los días y, pasado el borde, al periodo anterior. <kbd>A</kbd> entra en el día, donde <kbd>A</kbd> en una sesión abre su juego, en una nota escribe en ella y <kbd>X</kbd> abre los logros del juego. <kbd>Y</kbd> (**Más**) tiene **Nota**, **Editar esta sesión** (su duración, su día y hora, unirla, borrarla), **Nota del juego**, **Valorar**, **Solo este juego** (los días que lo jugaste), **Desde siempre**, **Por sistema**, **Por estado**, **Cambiar diseño**, **Guardar imagen**, **Exportar estadísticas** (dos archivos CSV en ROMs/tandem) y **Borrar todas las sesiones**. Más en [El Diario](library.md#the-journal) |
 | Notas | <kbd>A</kbd> abre un cuaderno, una nota o la parte resaltada de una nota, <kbd>X</kbd> agrega, <kbd>Y</kbd> tiene las opciones, <kbd>Select</kbd> busca; dibujar tiene sus propios botones (mira [Notas](notes.md)) |
 | Siguiente partida | <kbd>A</kbd> juega (o edita una nota), <kbd>X</kbd> aparta una idea, <kbd>Y</kbd> tiene tu lista y **Cambiar diseño**, <kbd>Select</kbd> es Sorpréndeme |
 | Archivos | <kbd>A</kbd> abre una carpeta, <kbd>Y</kbd> borra el archivo o la carpeta tras confirmar, <kbd>B</kbd> sube una carpeta |
 | Sistema | <kbd>L1</kbd> / <kbd>R1</kbd> Memoria o Almacenamiento. Memoria: <kbd>A</kbd> trae de vuelta una app, <kbd>Y</kbd> la cierra (dos veces), <kbd>X</kbd> cierra las apps en segundo plano. Almacenamiento: <kbd>A</kbd> abre, <kbd>X</kbd> ordena, <kbd>Y</kbd> tiene Borrar, <kbd>Select</kbd> vuelve a medir (mira [Sistema](system.md)) |
 | Prueba del mando | Cada botón y stick se ilumina al presionarlo; mantén <kbd>B</kbd> para salir |
 | Plaza | Todas las personas con que te cruzaste: <kbd>L1</kbd> / <kbd>R1</kbd> Nuevos o Todos, <kbd>A</kbd> o <kbd>Y</kbd> sobre alguien para Devolver el saludo, Ocultar y Bloquear, <kbd>X</kbd> edita Yo (mira [Bump y la Plaza](plaza.md)) |
-| Temas, Estadísticas, Trofeos | Abren sus pantallas (Trofeos abre su propia página: un trofeo cada vez, y la lista en la otra pantalla) |
+| Temas, Logros | Abren sus pantallas (Logros tiene la lista de tus juegos, con el resaltado en grande en la otra pantalla) |
 
 ## Leer un manual
 

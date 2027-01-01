@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Arabic. Sound and music. Song titles and the soundtracks' names (Plaza, Lagoon, Terrace) stay as they are.
+<!-- Arabic. Sound and music. Song titles and the soundtracks' names (Plaza, Terrace) stay as they are.
      See docs/i18n/glossary-ar.md. -->
 <resources>
     <string name="sound_group">الصوت والموسيقى</string>
@@ -26,6 +26,8 @@
     <string name="sound_music_folder_add">أضف إلى tandem/music</string>
     <string name="sound_shuffle">تشغيل موسيقاي عشوائيًا</string>
     <string name="sound_shuffle_help">شغّل أغانيك بترتيب عشوائي.</string>
+    <string name="sound_places">موسيقى لكل مكان</string>
+    <string name="sound_places_help">للإعدادات والمتجر وأماكن أخرى موسيقاها الخاصة.</string>
     <string name="sound_music_volume">مستوى الموسيقى</string>
     <string name="sound_music_volume_help">اضبط ارتفاع الموسيقى.</string>
     <string name="sound_next">الأغنية التالية</string>
@@ -63,9 +65,8 @@
     <string name="sound_mood_lamp">بيانو كهربائي في آخر المساء</string>
     <string name="sound_mood_shore">نغمات بلّورية على شاطئ البحر ليلًا</string>
     <string name="sound_mood_plaza">ماريمبا تحت الشمس</string>
-    <string name="sound_mood_lagoon">كاليمبا عند الغروب</string>
     <string name="sound_mood_terrace">غيتار في الصباح</string>
-    <string name="sound_mood_passby">نغمة قصيرة مبهجة للأخبار السعيدة</string>
+    <string name="sound_mood_passby">نغمات ناعمة للأخبار السعيدة</string>
     <string name="sound_game_previews">مقاطع الألعاب الصوتية</string>
     <string name="sound_game_previews_help">اختر متى يبدأ مقطع اللعبة.</string>
     <string name="sound_game_previews_needs">تأتي المقاطع من iiDB. شغّله من «%1$s».</string>

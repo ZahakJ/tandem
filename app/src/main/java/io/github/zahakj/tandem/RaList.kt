@@ -43,6 +43,9 @@ object RaList {
     /** What a list shows: [list] filtered, then sorted. */
     fun shown(list: List<RetroAchievements.Achievement>, f: Filter, s: Sort, players: Int) = sort(filter(list, f), s, players)
 
+    /** The achievement still to get that most players have, the set's own order between equals; null with nothing left. */
+    fun nearest(list: List<RetroAchievements.Achievement>): RetroAchievements.Achievement? = list.filter { !it.earned }.sortedBy { it.order }.maxByOrNull { it.awarded }
+
     /** The share of the game's players who have [a] (0..1), or null when RetroAchievements didn't say. */
     fun share(a: RetroAchievements.Achievement, players: Int): Float? =
         if (players <= 0) null else (a.awarded.toFloat() / players).coerceIn(0f, 1f)
@@ -121,6 +124,8 @@ object RaList {
             memberSince = o["MemberSince"].str().orEmpty().substringBefore(' '),
             richPresence = o["RichPresenceMsg"].str().orEmpty().trim(),
             motto = o["Motto"].str().orEmpty().trim(),
+            lastGame = o["LastGameID"].int(),
+            presenceAt = o["RichPresenceMsgDate"].str().orEmpty().trim(),
         )
     }.getOrNull()
 

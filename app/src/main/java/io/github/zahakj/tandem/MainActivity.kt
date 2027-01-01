@@ -97,11 +97,12 @@ class MainActivity : ComponentActivity() {
         // And the AYN performance, fan and refresh-rate modes a game's profile changed.
         Performance.startup(this)
         io.github.zahakj.tandem.data.WidgetStore.init(this)
+        io.github.zahakj.tandem.data.MusicStore.init(this)
         io.github.zahakj.tandem.data.SetupStore.init(this)
         io.github.zahakj.tandem.data.AppPrefs.init(this)
         io.github.zahakj.tandem.data.IconGridStore.init(this)
         io.github.zahakj.tandem.ui.CocoonSetup.init(this)
-        io.github.zahakj.tandem.ui.CocoonSetup.dropTwins(this)
+        io.github.zahakj.tandem.ui.OwnApps.tidy(this)
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
         io.github.zahakj.tandem.data.PlayNextStore.init(this)
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.remote.Archiving.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
         io.github.zahakj.tandem.data.ControllerStore.init(this)
+        io.github.zahakj.tandem.data.ControllerStore.keepFavourite(first = !io.github.zahakj.tandem.data.Store.settings.welcomeDone)
         // Swap A and B / Swap X and Y from an older setup become bindings.
         io.github.zahakj.tandem.ui.Prompts.migrateSwaps()
         Gamepads.watch(this)
@@ -386,6 +388,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        InGameMenu.dismiss()
         MemoryRest.soon()
         ActiveHost.token = this
         UpdateReturn.mark(this, true)
@@ -445,7 +448,7 @@ class MainActivity : ComponentActivity() {
         // The screen going off, or Tandem's own screensaver, isn't leaving: the library is still what shows on waking.
         if (getSystemService(android.os.PowerManager::class.java)?.isInteractive != false && !Dreaming.active) UpdateReturn.mark(this, false)
         RetroArchCores.left()
-        io.github.zahakj.tandem.data.PlayNextStore.flush()
+        io.github.zahakj.tandem.data.SafeSave.flush()
         homeBack = false
         showing -= System.identityHashCode(this)
         io.github.zahakj.tandem.ui.SizeWatch.after("library covered")
@@ -782,10 +785,15 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The rest of [dispatchKeyEvent], once [code] is the key [event] stands for (A to select, B to go back, the D-pad). */
-    private fun afterBindings(event: KeyEvent, code: Int): Boolean =
+    private fun afterBindings(event: KeyEvent, code: Int, late: Boolean = false): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) Sounds.pressed(code)
+        return byBindings(event, code, late)
+    }
+
+    private fun byBindings(event: KeyEvent, code: Int, late: Boolean): Boolean =
         // Up from the top of a page is the way into the top bar: the only key that may move the focus there (TopBarGate).
-        if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.TopBarFocus.byUp { handleCommand(event, code) }
-        else handleCommand(event, code)
+        if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.TopBarFocus.byUp { handleCommand(event, code, late) }
+        else handleCommand(event, code, late)
 
     /**
      * B goes back on the way down: the key as Android has it goes back on its release, which made everything B closes
@@ -797,7 +805,7 @@ class MainActivity : ComponentActivity() {
     private class LateBack(val down: KeyEvent) { var up: KeyEvent? = null }
     private val lateBacks = ArrayList<LateBack>()
 
-    /** [late]: a B that waited for what the press before it opens (BackAfter.kt). */
+    /** [late]: it waited for its turn (BackAfter.kt): a B for what the press before it opens, an A for the highlight of what B went back to. */
     private fun handleCommand(event: KeyEvent, code: Int, late: Boolean = false): Boolean {
         if (code == KeyEvent.KEYCODE_BUTTON_B && consumedBack == (event.deviceId to event.downTime)) {
             if (event.action == KeyEvent.ACTION_UP) consumedBack = null
@@ -823,6 +831,19 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        if (code == KeyEvent.KEYCODE_BUTTON_B) { if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) BackAfter.buttons.wentBack() }
+        else if (!late) {
+            val pad = Gamepads.remap(event)
+            if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
+                val rest = { if (event.action == KeyEvent.ACTION_UP) BackAfter.buttons.up(pad); afterBindings(event, code, late = true); Unit }
+                if (BackAfter.buttons.rest(pad, rest)) return true
+            } else if (if (io.github.zahakj.tandem.ui.TryOnKeys.of(code) != null) BackAfter.buttons.behind else BackAfter.buttons.waiting) {
+                // Waiting, it is no button that is down: a B before it would wait for it in turn.
+                BackAfter.buttons.up(pad)
+                BackAfter.buttons.then(pad) { if (Pad.of(pad) != null) BackAfter.buttons.down(pad); afterBindings(event, code, late = true) }
+                return true
+            }
+        }
         if (!isDpad(code) && code != KeyEvent.KEYCODE_BUTTON_B) BackAfter.buttons.opening()
         // What is left of a press that began on another page does nothing on this one (HeldPress).
         if (!io.github.zahakj.tandem.ui.ownPress(event, code) { libraryRoot() }) return true
@@ -835,11 +856,13 @@ class MainActivity : ComponentActivity() {
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Make it yours: the D-pad, A and B are the Studio's while it is over the home.
         if (io.github.zahakj.tandem.ui.Studio.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        // The music app: its menu.
+        if (io.github.zahakj.tandem.ui.MusicUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Play next: the D-pad turns to another idea, A plays it and B leaves, in the frame of the press.
         if (io.github.zahakj.tandem.ui.PlayNextUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
-        if (io.github.zahakj.tandem.ui.TrophiesUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.PlayPageUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.AchievementsUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         if (io.github.zahakj.tandem.ui.JournalUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
-        if (io.github.zahakj.tandem.ui.StatsUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Nothing highlighted (after touch, say): the first D-pad press brings the highlight back.
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && code in DPAD_KEYS) io.github.zahakj.tandem.ui.FocusCards.rescue(libraryRoot())
         // Held on a keyboard's keys: one steady pace, and no further than the edge.
@@ -872,7 +895,11 @@ class MainActivity : ComponentActivity() {
                 if (event.action == KeyEvent.ACTION_DOWN && isDpad(code) && event.repeatCount >= 10 && !io.github.zahakj.tandem.ui.KeyHold.onKeys) {
                     repeat(if (event.repeatCount >= 28) 2 else 1) { deliver(event) }
                 }
-                return deliver(event)
+                if (event.action == KeyEvent.ACTION_DOWN && isDpad(code)) io.github.zahakj.tandem.ui.RowEnd.begins(event.downTime)
+                val taken = deliver(event)
+                // Nobody had anywhere to go that way: what is highlighted says so.
+                if (!taken && event.action == KeyEvent.ACTION_DOWN && isDpad(code)) io.github.zahakj.tandem.ui.RowEnd.hit(code)
+                return taken
             } else code
         }
         if (mapped == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && canGoBack()) {

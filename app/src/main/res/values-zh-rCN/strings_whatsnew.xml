@@ -106,8 +106,8 @@
     <string name="whatsnew_0110_me_body">在“我”里捏出你的形象：脸型、眼睛、发型、帽子、衣服等等，全都重画得更亲切了。没主意？按 X 随机来一个，按 Y 撤销。</string>
     <string name="whatsnew_0110_me_short">“我”</string>
 
-    <string name="whatsnew_0110_grooves_title">三段新律动</string>
-    <string name="whatsnew_0110_grooves_body">Plaza、Lagoon 和 Terrace 取代了旧配乐：马林巴、卡林巴和拨弦奏出的轻松背景律动，全在 Tandem 里做成。可在 设置 › 声音与音乐 里挑选。</string>
+    <string name="whatsnew_0110_grooves_title">新律动</string>
+    <string name="whatsnew_0110_grooves_body">Plaza 和 Terrace 取代了旧配乐：马林巴和拨弦奏出的轻松背景律动，全在 Tandem 里做成。可在 设置 › 声音与音乐 里挑选。</string>
     <string name="whatsnew_0110_grooves_short">律动</string>
 
     <string name="whatsnew_0110_glyphs_title">每项设置，都有图标</string>
@@ -250,8 +250,8 @@
     <string name="whatsnew_0160_keep_body">归档游戏可腾出空间，它的磁贴和游玩时间都会保留。存档可以放到你自己电脑的文件夹里。</string>
     <string name="whatsnew_0160_keep_short">归档与存档</string>
     <string name="whatsnew_0160_places_title">四个地方焕然一新</string>
-    <string name="whatsnew_0160_places_body">奖杯、日记、统计和接下来玩都重新设计了。统计把每周画成小山。</string>
-    <string name="whatsnew_0160_places_short">奖杯等</string>
+    <string name="whatsnew_0160_places_body">成就、日记、统计和接下来玩都重新设计了。统计把每周画成小山。</string>
+    <string name="whatsnew_0160_places_short">成就等</string>
     <string name="whatsnew_0160_quiet_title">休眠时安安静静</string>
     <string name="whatsnew_0160_quiet_body">掌机休眠时，音乐、时钟和视频都会停下。还有三首新曲：Cloud、Lamp 和 Shore。</string>
     <string name="whatsnew_0160_quiet_short">休眠与音乐</string>
@@ -267,15 +267,36 @@
     <string name="whatsnew_0170_emu_body">大多数模拟器现在可以直接在 Tandem 里下载，都来自各自的开发者。</string>
     <string name="whatsnew_0170_emu_short">模拟器</string>
     <string name="whatsnew_0170_tools_title">四个工具，布局随你</string>
-    <string name="whatsnew_0170_tools_body">奖杯、日记、统计和接下来玩都有了新布局：按 Y，再选“更改布局”。</string>
+    <string name="whatsnew_0170_tools_body">日记、统计和接下来玩都有了新布局：按 Y，再选“更改布局”。</string>
     <string name="whatsnew_0170_tools_short">工具布局</string>
     <string name="whatsnew_0170_savers_title">五种屏保</string>
     <string name="whatsnew_0170_savers_body">在 设置 › 游玩 里选一个，也可以一直关着。</string>
     <string name="whatsnew_0170_savers_short">屏保</string>
     <string name="whatsnew_0170_share_title">分享你的方案</string>
-    <string name="whatsnew_0170_share_body">有两块屏幕？把你的下屏存成一个文件发出去；收到的文件，使用前可以先看里面有什么。</string>
+    <string name="whatsnew_0170_share_body">有两块屏幕，就能把下屏存成文件发出去。</string>
     <string name="whatsnew_0170_share_short">分享</string>
     <string name="whatsnew_0170_artplace_title">图片放哪儿，你来定</string>
     <string name="whatsnew_0170_artplace_body">下载的图片可以放在 SD 卡、游戏旁边或任何文件夹里。</string>
     <string name="whatsnew_0170_artplace_short">图片位置</string>
+
+    <string name="whatsnew_0180_tagline">玩得更尽兴</string>
+    <string name="whatsnew_0180_menu_title">游戏上的菜单</string>
+    <string name="whatsnew_0180_menu_body">在 设置 › 游玩 › 监控面板 里选一个按键。录制片段需要设备权限。</string>
+    <string name="whatsnew_0180_menu_short">游戏菜单</string>
+    <string name="whatsnew_0180_music_title">你自己的音乐</string>
+    <string name="whatsnew_0180_music_body">在 Tandem 里播放你的歌，玩游戏时也能继续听。</string>
+    <string name="whatsnew_0180_music_body_game">玩游戏时也能听你的歌。有设备权限时，还能调低游戏声音。</string>
+    <string name="whatsnew_0180_music_short">你的音乐</string>
+    <string name="whatsnew_0180_lower_title">全新的游戏页和监控</string>
+    <string name="whatsnew_0180_lower_body">有两块屏幕时，可以更换其中的组件，也可以恢复原样。</string>
+    <string name="whatsnew_0180_lower_short">游戏页</string>
+    <string name="whatsnew_0180_apps_title">所有应用，自成一页</string>
+    <string name="whatsnew_0180_apps_body">固定和最近的应用在最前，其余分组排列。</string>
+    <string name="whatsnew_0180_apps_short">所有应用</string>
+    <string name="whatsnew_0180_tools_title">成就和日记，焕然一新</string>
+    <string name="whatsnew_0180_tools_body">一次看到游戏的全部徽章，还有你的一周、一月或一年。</string>
+    <string name="whatsnew_0180_tools_short">新页面</string>
+    <string name="whatsnew_0180_progress_title">你玩到哪了</string>
+    <string name="whatsnew_0180_progress_body">在游戏上按 Y 打开“游玩时间”，也可以在搜索里按时长找游戏。</string>
+    <string name="whatsnew_0180_progress_short">进度</string>
 </resources>

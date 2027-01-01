@@ -89,7 +89,7 @@ internal val textRoom: Float
     @Composable get() = LocalDensity.current.fontScale.coerceAtLeast(1f)
 
 /**
- * A page drawn for a 960 by 540 screen (Play next, the Journal, Trophies, Stats), on a small handheld's one screen: a
+ * A page drawn for a 960 by 540 screen (Play next, the Journal, Achievements), on a small handheld's one screen: a
  * little smaller, so it has the room it was made for, and large text only as large as its fixed places hold.
  */
 @Composable
@@ -136,26 +136,31 @@ internal fun OwnFoot(modifier: Modifier = Modifier, hints: @Composable RowScope.
 @Composable
 internal fun OneFootRow(active: Boolean, modifier: Modifier = Modifier, own: (@Composable RowScope.() -> Unit)? = null) {
     // A page on its way out keeps its own; the next one's come with it.
-    val last = remember { arrayOf<Pair<Selected, (@Composable RowScope.() -> Unit)?>?>(null) }
-    if (active || last[0] == null) last[0] = Selection.current to HintsBelow.content
-    val (now, below) = last[0]!!
+    val last = remember { arrayOf<FootSays?>(null) }
+    if (active || last[0] == null) last[0] = FootSays(Selection.current, Nav.route, HintsBelow.ownsA, HintsBelow.content)
+    val says = last[0]!!
     Box(modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         HintPill {
             FitHints {
-                if (own == null) FootHints(now, below) else { own(); ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender) }
+                if (own == null) FootHints(says) else { own(); ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender) }
             }
         }
     }
 }
 
+/** What the foot's buttons are for: all of one page. */
+private class FootSays(val on: Selected, val route: Route, val ownsA: Boolean, val below: (@Composable RowScope.() -> Unit)?)
+
 @Composable
-private fun RowScope.FootHints(s: Selected, below: (@Composable RowScope.() -> Unit)?) {
+private fun RowScope.FootHints(says: FootSays) {
+    val s = says.on
+    val below = says.below
     if (below != null) {
-        if (!HintsBelow.ownsA && s != Selected.Home) PressHint(s)
+        if (!says.ownsA && s != Selected.Home) PressHint(s)
         below()
         return
     }
-    val route = Nav.route
+    val route = says.route
     val inside = route != Route.Home
     when {
         route is Route.Tool && route.id == GalleryUi.ID -> { GalleryHints(); return }
@@ -170,7 +175,7 @@ private fun RowScope.FootHints(s: Selected, below: (@Composable RowScope.() -> U
         // Nothing the other screen would tell about, a button all the same (Connect, Look again).
         else -> ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
     }
-    if (inside || FolderPopup.route != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+    if (inside || FolderPopup.said != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 
 @Composable

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,26 +16,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.LocalContext
@@ -89,24 +83,6 @@ internal fun RaBadge(a: RetroAchievements.Achievement, size: Dp, modifier: Modif
     )
 }
 
-/** The filter's name, for its chip. */
-internal fun raFilterLabel(f: RaList.Filter): String = Tx.s(
-    when (f) {
-        RaList.Filter.All -> R.string.accounts_ra_list_all
-        RaList.Filter.Locked -> R.string.accounts_ra_list_locked
-        RaList.Filter.Unlocked -> R.string.accounts_ra_list_unlocked
-        RaList.Filter.Missable -> R.string.accounts_ra_list_missable
-    },
-)
-
-private fun raSortLabel(s: RaList.Sort): String = Tx.s(
-    when (s) {
-        RaList.Sort.Default -> R.string.accounts_ra_list_sort_default
-        RaList.Sort.Rarity -> R.string.accounts_ra_list_sort_rarity
-        RaList.Sort.Points -> R.string.accounts_ra_list_sort_points
-    },
-)
-
 /** The share of players who have [a], as a label ("2.3 %"), or null when unknown. */
 internal fun raRarity(a: RetroAchievements.Achievement, players: Int): String? =
     RaList.share(a, players)?.let { SteamApi.percentLabel(it * 100f) }
@@ -120,32 +96,6 @@ internal fun raEarnedLine(a: RetroAchievements.Achievement): String {
         a.earnedHardcore -> Tx.s(R.string.accounts_ra_list_hardcore_unlocked)
         ms > 0 -> Tx.s(R.string.accounts_steam_unlocked_on, Dates.text(ms, DateKind.Date))
         else -> Tx.s(R.string.accounts_steam_unlocked)
-    }
-}
-
-/** The progress in a set: earned of total, a bar, points, and how much was hardcore. */
-@Composable
-internal fun RaProgressHeader(p: RetroAchievements.Progress) {
-    val fraction = if (p.total == 0) 0f else (p.earned.toFloat() / p.total).coerceIn(0f, 1f)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("🏆 ${p.earned} / ${p.total}", style = MaterialTheme.typography.titleSmall, color = RaColor, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)).background(Palette.NightDeep)) {
-                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(RoundedCornerShape(50)).background(RaColor))
-            }
-            Spacer(Modifier.width(10.dp))
-            Text(
-                if (p.total > 0 && p.earned >= p.total) Tx.s(R.string.accounts_achievements_mastered) else Tx.s(R.string.common_percent, (fraction * 100).toInt()),
-                style = MaterialTheme.typography.labelLarge, color = RaColor, maxLines = 1,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (p.points > 0) Pill(Tx.p(R.plurals.accounts_ra_list_points, p.points, p.earnedPoints, p.points), RaColor)
-            if (p.hardcoreCount > 0) Pill(Tx.p(R.plurals.accounts_ra_list_hardcore, p.hardcoreCount), Palette.Peach)
-            val soft = p.achievements.count { it.earned && !it.earnedHardcore }
-            if (soft > 0) Pill(Tx.p(R.plurals.accounts_ra_list_softcore, soft), Palette.Lavender)
-        }
     }
 }
 
@@ -166,41 +116,9 @@ internal fun RaComment(c: RaList.Comment, revealed: Boolean) {
     }
 }
 
-// --- The popup ---------------------------------------------------------------------------------------------------
-
-/** The popup with every achievement of one RetroAchievements game, and its hints (Y › Achievements). */
 object RaUi {
-    const val ROUTE = "raach"
-    const val HINTS = "raach:hints"
-
-    var popupFor by mutableStateOf<Game?>(null)
-        private set
-
-    /** The achievement whose hints are showing, over the list. */
-    var hintFor by mutableStateOf<RetroAchievements.Achievement?>(null)
-
-    /** Kept for the session, so the list opens the way it was left. */
-    var filter by mutableStateOf(RaList.Filter.All)
-    var sort by mutableStateOf(RaList.Sort.Default)
-
-    /** Bumped by X: ask RetroAchievements again. */
-    var refresh by mutableIntStateOf(0)
-
-    fun openFor(game: Game) {
-        FocusMemory.forget(ROUTE)
-        hintFor = null
-        refresh = 0
-        popupFor = game
-    }
-
-    fun close() {
-        popupFor = null
-        hintFor = null
-        Nav.focusTick++
-    }
-
     /**
-     * True for a game the Y menu row and the popup apply to: signed in, not hidden, a system with achievements, not a
+     * True for a game that can have RetroAchievements: signed in, not hidden, a system with achievements, not a
      * Steam game, and not known to have none (matched to "none" by hand or by an earlier look).
      */
     fun applies(game: Game): Boolean =
@@ -208,156 +126,32 @@ object RaUi {
             RetroAchievements.consoleId(game.platform.id) != null && RetroAchievements.knownMatch(game) != 0
 }
 
+// --- What other players say ----------------------------------------------------------------------------------------
+
 /** Placed in HomeHost, so it opens over any screen. */
 @Composable
-fun RaAchievementsPopup() {
-    val g = RaUi.popupFor
-    val shown = rememberLatest(g)
-    PanelGuard(g != null)
-    InterceptButtons(g != null && TextEntry.request == null) { b ->
-        val hint = RaUi.hintFor
-        when {
-            hint != null && b == Button.X -> RaHintsPopup.more(hint)
-            hint != null -> Unit
-            b == Button.L1 || b == Button.R1 -> {
-                // L1 is the chip on the left: the previous one left to right, the next one right to left.
-                val by = (if (b == Button.R1) 1 else -1) * (if (rtlNow) -1 else 1)
-                RaUi.filter = RaList.step(RaUi.filter, by)
-                FocusMemory.forget(RaUi.ROUTE)
-                Nav.focusTick++
-                Sounds.page()
-            }
-            b == Button.Y -> { RaUi.sort = RaList.next(RaUi.sort); Sounds.toggle() }
-            b == Button.X -> {
-                Toasts.show(Tx.s(R.string.accounts_ra_list_asking))
-                RaUi.refresh++
-            }
-        }
+fun RaCommentsPopup() {
+    val about = RaHintsPopup.about
+    val shown = rememberLatest(about)
+    PanelGuard(about != null)
+    InterceptButtons(about != null && TextEntry.request == null) { b ->
+        if (b == Button.X) about?.let { RaHintsPopup.more(it) }
         true
     }
-    OverlayPanel(g != null, onClose = { if (RaUi.hintFor != null) { RaUi.hintFor = null; Nav.focusTick++ } else RaUi.close() }) {
-        val game = shown ?: return@OverlayPanel
-        var progress by remember(game.key) { mutableStateOf<RetroAchievements.Progress?>(null) }
-        var done by remember(game.key) { mutableStateOf(false) }
-        LaunchedEffect(game.key) { progress = RetroAchievements.stored(game) }
-        // Once on opening, and again on X: never while scrolling or filtering.
-        LaunchedEffect(game.key, RaUi.refresh) {
-            val again = RaUi.refresh > 0
-            val p = RetroAchievements.progress(game, maxAgeMs = if (again) 0L else 10 * 60 * 1000L)
-            if (p != null) progress = p
-            else if (again) Toasts.show(Tx.s(if (NetGate.closed) R.string.accounts_ra_list_private else R.string.accounts_ra_list_failed))
-            done = true
-        }
-        val hint = RaUi.hintFor
-        PanelSurface(Modifier.width(680.dp)) {
-            if (hint != null) with(RaHintsPopup) { Body(game, hint) }
-            else RaListBody(game, progress, done)
-        }
+    OverlayPanel(about != null, onClose = { RaHintsPopup.close() }) {
+        val a = shown ?: return@OverlayPanel
+        PanelSurface(Modifier.width(680.dp)) { with(RaHintsPopup) { Body(a) } }
     }
 }
 
-@Composable
-private fun ColumnScope.RaListBody(game: Game, p: RetroAchievements.Progress?, done: Boolean) {
-    val filter = RaUi.filter
-    val sort = RaUi.sort
-    val all = p?.achievements.orEmpty()
-    val list = remember(p, filter, sort) { RaList.shown(all, filter, sort, p?.players ?: 0) }
-    val counts = remember(p) { RaList.counts(all) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(p?.title?.ifBlank { null } ?: game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (p == null) {
-                Text(
-                    Tx.s(if (done) R.string.accounts_ra_list_failed else R.string.accounts_ra_list_asking),
-                    style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        Pill("RetroAchievements", RaColor) // tx-ok: a name
-    }
-    if (p != null && p.total > 0) {
-        Spacer(Modifier.height(8.dp))
-        RaProgressHeader(p)
-        Spacer(Modifier.height(10.dp))
-        // The filters, as chips L1 / R1 move between (a tap picks one too).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (f in RaList.Filter.entries) {
-                val on = f == filter
-                Box(
-                    Modifier.clip(ButtonShape).background(if (on) RaColor.copy(alpha = 0.28f) else Palette.NightDeep)
-                        .then(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)),
-                ) {
-                    Text(
-                        "${raFilterLabel(f)} · ${counts[f] ?: 0}",
-                        style = MaterialTheme.typography.labelLarge, color = if (on) RaColor else Palette.Muted, maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
-    Spacer(Modifier.height(8.dp))
-    val keys = list.map { "a:${it.id}:${it.order}" }
-    val target = rememberFocusTarget(RaUi.ROUTE, keys)
-    val state = rememberLazyListState()
-    KeepInView(state, keys.indexOf(target))
-    when {
-        p == null && !done -> PipNote(Tx.s(R.string.accounts_steam_fetching), Tx.s(R.string.accounts_achievements_loading_text))
-        p == null -> PipNote(Tx.s(R.string.accounts_achievements_failed), Tx.s(R.string.accounts_ra_list_failed_text), mood = 2)
-        all.isEmpty() -> PipNote(Tx.s(R.string.accounts_steam_nothing), Tx.s(R.string.accounts_ra_list_none_text), mood = 2)
-        list.isEmpty() -> PipNote(Tx.s(R.string.accounts_ra_list_empty), Tx.s(R.string.accounts_ra_list_empty_text), mood = 1)
-        else -> LazyColumn(
-            Modifier.weight(1f, fill = false).fadingEdges(state),
-            state = state,
-            contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(list, key = { "a:${it.id}:${it.order}" }) { a ->
-                val key = "a:${a.id}:${a.order}"
-                RaAchievementRow(a, p.players, Modifier.takesFocus(RaUi.ROUTE, key, key == target), onFocus = {
-                    FocusMemory.remember(RaUi.ROUTE, key)
-                    // The other screen shows the highlighted one with its whole description.
-                    io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.Setting(a.title, raEarnedLine(a), a.description.ifBlank { null }, RaColor, Tx.s(R.string.accounts_ra_list_hints))
-                }) {
-                    RaHintsPopup.open(game, a)
-                }
-            }
-        }
-    }
-    HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        ButtonHint("A", Tx.s(R.string.accounts_ra_list_hints), Palette.Mint)
-        ButtonHint("L1 R1", Tx.s(R.string.accounts_ra_list_filter), RaColor)
-        ButtonHint("Y", raSortLabel(sort), Palette.Sky)
-        ButtonHint("X", Tx.s(R.string.accounts_steam_look_again), RaColor)
-        ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-    }
-}
-
-/** One achievement: badge, title, description, when it was earned, its points, rarity and a Missable tag. */
-@Composable
-private fun RaAchievementRow(a: RetroAchievements.Achievement, players: Int, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    val rarity = raRarity(a, players)
-    FocusCard(modifier.fillMaxWidth().height(72.dp), glow = RaColor, shape = RoundedCornerShape(16.dp), onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            RaBadge(a, 50.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(a.title, style = MaterialTheme.typography.titleSmall.forNames(), color = if (a.earned) Palette.Text else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(raEarnedLine(a), style = MaterialTheme.typography.labelSmall, color = if (a.earned) RaColor else Palette.Muted, maxLines = 1)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Pill(Tx.p(R.plurals.accounts_ra_list_pts, a.points), RaColor)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (a.type == RaList.MISSABLE) Pill(Tx.s(R.string.accounts_ra_list_missable), Palette.Peach)
-                    if (rarity != null) Pill(rarity, if (RaList.share(a, players)!! <= 0.1f) Palette.Butter else Palette.Lavender)
-                }
-            }
-        }
-    }
-}
-
-/** The hints over the list: the achievement, then players' comments on it, fetched when it was opened. */
+/** One achievement and players' comments on it, fetched when it was opened. */
 object RaHintsPopup {
+    private const val ROUTE = "raach:hints"
+
+    /** The achievement whose comments are up. */
+    var about by mutableStateOf<RetroAchievements.Achievement?>(null)
+        private set
+
     /** Comments shown in full: blurred until A (or a tap) asks for them. Per achievement, for the session. */
     private val revealed = mutableStateOf(setOf<Int>())
     /** The comments of the achievement showing, once fetched; null while asking. */
@@ -370,11 +164,11 @@ object RaHintsPopup {
     /** A on an achievement: show it, and fetch its comments now (the only time they are fetched). */
     fun open(game: Game, a: RetroAchievements.Achievement) {
         if (Privacy.isHidden(game)) return
-        FocusMemory.forget(RaUi.HINTS)
+        FocusMemory.forget(ROUTE)
         forId = a.id
         page = RetroAchievements.hints.cached(a.id)
         failed = false
-        RaUi.hintFor = a
+        about = a
         Nav.focusTick++
         if (page == null) kotlinx.coroutines.MainScope().launch {
             val p = RetroAchievements.hints.load(a.id)
@@ -382,6 +176,11 @@ object RaHintsPopup {
             page = p
             failed = p == null
         }
+    }
+
+    fun close() {
+        about = null
+        Nav.focusTick++
     }
 
     /** X, or More: the next page of comments. */
@@ -397,15 +196,14 @@ object RaHintsPopup {
     fun reveal(id: Int) { revealed.value = revealed.value + id }
 
     @Composable
-    fun ColumnScope.Body(game: Game, a: RetroAchievements.Achievement) {
+    fun ColumnScope.Body(a: RetroAchievements.Achievement) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RaBadge(a, 64.dp)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(raEarnedLine(a), style = MaterialTheme.typography.labelMedium, color = if (a.earned) RaColor else Palette.Muted, maxLines = 1)
+                Text(listOfNotNull(raEarnedLine(a), a.points.takeIf { it > 0 }?.let { Tx.p(R.plurals.achievements_points, it, it) }).joinParts(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
             }
-            Pill(Tx.p(R.plurals.accounts_ra_list_pts, a.points), RaColor)
         }
         Spacer(Modifier.height(10.dp))
         SectionTitle(Tx.s(R.string.accounts_ra_hints_title), RaColor)
@@ -413,7 +211,7 @@ object RaHintsPopup {
         val p = page
         val open = isRevealed(a.id)
         val keys = p?.comments?.indices?.map { "h:$it" }.orEmpty() + listOfNotNull("more".takeIf { p?.more == true })
-        val target = rememberFocusTarget(RaUi.HINTS, keys.ifEmpty { listOf("none") })
+        val target = rememberFocusTarget(ROUTE, keys.ifEmpty { listOf("none") })
         val state = rememberLazyListState()
         KeepInView(state, keys.indexOf(target))
         when {
@@ -430,14 +228,14 @@ object RaHintsPopup {
                 ) {
                     itemsIndexed(p.comments, key = { i, _ -> "h:$i" }) { i, c ->
                         FocusCard(
-                            Modifier.fillMaxWidth().takesFocus(RaUi.HINTS, "h:$i", target == "h:$i"), glow = RaColor, shape = RoundedCornerShape(14.dp),
-                            lifts = false, onFocus = { FocusMemory.remember(RaUi.HINTS, "h:$i") }, onClick = { reveal(a.id) },
+                            Modifier.fillMaxWidth().takesFocus(ROUTE, "h:$i", target == "h:$i"), glow = RaColor, shape = RoundedCornerShape(14.dp),
+                            lifts = false, onFocus = { FocusMemory.remember(ROUTE, "h:$i") }, onClick = { reveal(a.id) },
                         ) { RaComment(c, open) }
                     }
                     if (p.more) item("more") {
                         FocusCard(
-                            Modifier.fillMaxWidth().height(48.dp).takesFocus(RaUi.HINTS, "more", target == "more"), glow = RaColor, shape = ButtonShape,
-                            onFocus = { FocusMemory.remember(RaUi.HINTS, "more") }, onClick = { more(a) },
+                            Modifier.fillMaxWidth().height(48.dp).takesFocus(ROUTE, "more", target == "more"), glow = RaColor, shape = ButtonShape,
+                            onFocus = { FocusMemory.remember(ROUTE, "more") }, onClick = { more(a) },
                         ) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(Tx.s(R.string.accounts_ra_hints_more, p.comments.size, p.total), style = MaterialTheme.typography.titleSmall, color = RaColor, maxLines = 1)

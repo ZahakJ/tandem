@@ -90,6 +90,14 @@ object Shortcuts {
     fun middle(s: MonitorSettings, kind: DeviceKind): MiddleMode =
         if (resolve(s, kind).source == ShortcutSource.Device && (s.home || s.middleAway || kind == DeviceKind.Retroid)) s.middleMode else MiddleMode.Ayn
 
+    /** The button of the menu over the game with two screens ([MonitorSettings.menu]); its own, never the handheld's. */
+    fun menu(s: MonitorSettings): Shortcut =
+        Shortcut(if (s.menu) ShortcutSource.Key else ShortcutSource.Off, s.menuKey?.takeIf { it > 0 }, Gesture.of(s.menuGesture))
+
+    /** Whether [key] opens the panel already, so it can't be the menu's: the picked button, or the middle one ([learned]). Plain. */
+    fun panelHas(s: MonitorSettings, kind: DeviceKind, key: Int, learned: Int?): Boolean =
+        key == learned || resolve(s, kind).let { it.keyActive && it.key == key }
+
     /** Whether the monitor's process must be up, waiting for a press. */
     fun needsService(s: MonitorSettings, kind: DeviceKind): Boolean =
         middle(s, kind) != MiddleMode.Ayn || resolve(s, kind).keyActive

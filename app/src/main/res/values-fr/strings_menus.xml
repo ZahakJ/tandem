@@ -105,7 +105,6 @@
     <string name="menus_game_hide">Masquer ce jeu</string>
     <string name="menus_game_folder_hidden">Dossier masqué</string>
     <string name="menus_game_folder_hidden_help">Son dossier est masqué, alors il reste masqué avec lui, quoi qu’indique ce réglage.</string>
-    <string name="menus_game_sessions">Sessions de jeu…</string>
     <string name="menus_game_reset">Effacer l’historique de jeu</string>
     <string name="menus_game_reset_help">Ton temps de jeu jusqu’ici. L’effacer supprime aussi le nombre de parties et les sessions.</string>
     <string name="menus_game_reset_title">Effacer l’historique de jeu ?</string>
@@ -314,6 +313,6 @@
         <item quantity="other">%1$d★ et plus</item>
     </plurals>
     <string name="menus_search_filter_none">Aucun jeu ne passe ces filtres</string>
-    <string name="menus_search_filter_tip">Ou appuie sur Haut pour filtrer : système, genre, année…</string>
+    <string name="menus_search_filter_tip">Ou appuie sur Haut pour filtrer : système, genre, année</string>
     <string name="menus_search_filter_move">Filtre suivant</string>
 </resources>

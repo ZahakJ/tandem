@@ -2,7 +2,7 @@
 
 This guide, inside Tandem: every page of it, read with the pad on the handheld, no internet needed. It is made from the same Markdown as this website when Tandem is built, so the two always say the same thing.
 
-![The Handbook's home: the search bar, Pick up where you left off on Setting up on the AYN Thor, and the Start section's cards: Getting started, Every setting, FAQ and troubleshooting, The Handbook.](../../site/assets/screenshots/guide/handbook-home.webp "The Handbook's home")
+![The Handbook's home: the search bar, Pick up where you left off, and the Start section's cards: Getting started, Every setting, FAQ and troubleshooting, The Handbook.](../../site/assets/screenshots/guide/handbook-home.webp "The Handbook's home")
 
 ## Opening it
 

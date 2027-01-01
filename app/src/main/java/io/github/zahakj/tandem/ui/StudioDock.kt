@@ -82,51 +82,6 @@ internal object DockPicker {
 }
 
 /**
- * Bar icons, in the Studio: the system bar's buttons as they stand in the bar. A puts the one under the highlight
- * away or brings it back, and the bar on the home follows at once. Their order stays Tandem's own.
- */
-internal object BarPicker {
-    /** The row this is, by its English label. */
-    const val ROW = "Bar icons"
-
-    /** The button under the highlight. */
-    var at by mutableStateOf<String?>(null)
-        private set
-
-    fun list(): List<String> = SystemBar.there()
-
-    /** It stands in the dock, so not in the bar too: A moves it to the bar. */
-    fun docked(id: String): Boolean = Dock.shownNow() && "tandem:$id" in HomeStore.settings.dock.orEmpty()
-
-    fun start() { at = list().firstOrNull() }
-
-    fun shown(id: String? = at): Boolean = id != null && id !in Store.settings.look.barHidden && !docked(id)
-
-    fun go(id: String) { at = id }
-
-    /** Left or right along the strip; false at its ends. */
-    fun step(by: Int): Boolean {
-        val all = list()
-        if (all.isEmpty()) return false
-        val next = all[(all.indexOf(at).coerceAtLeast(0) + by).coerceIn(0, all.lastIndex)]
-        if (next == at) return false
-        at = next
-        return true
-    }
-
-    fun toggle() {
-        val id = at ?: return
-        if (docked(id)) {
-            HomeStore.updateSettings { it.copy(dock = it.dock.orEmpty() - "tandem:$id") }
-            Store.updateSettings { it.copy(look = it.look.copy(barHidden = it.look.barHidden - id)) }
-        } else Store.updateSettings { it.copy(look = it.look.copy(barHidden = toggled(it.look.barHidden, id))) }
-    }
-
-    /** Kept in the bar's order, so the same buttons put away are the same list, whichever went first. */
-    fun toggled(hidden: List<String>, id: String): List<String> = SystemBar.ids.filter { (it in hidden) != (it == id) }
-}
-
-/**
  * Dock style as one choice: the bar's shape and whether anything lies behind it, which the look keeps as two values
  * (dockStyle, dockBackground). Icons only never has a ground, whatever the second one says.
  */

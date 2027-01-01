@@ -69,6 +69,9 @@ data class DeviceState(
     /** The bottom screen's brightness (0..BRIGHT_STEPS) and speaker level (0..15); null where it can't be read. */
     val bottomBrightness: Int? = null,
     val bottomVolume: Int? = null,
+    /** Both screens' brightness is one level, and what a press changes it by in percent (BrightnessRows.kt). */
+    val brightTogether: Boolean = false,
+    val brightStep: Int = 5,
     /** Shizuku answers: AYN's keys (and Wi-Fi, Bluetooth) can be changed. */
     val canWrite: Boolean = false,
 ) {

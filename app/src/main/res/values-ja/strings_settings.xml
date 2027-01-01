@@ -224,7 +224,7 @@
     <string name="settings_search_where_layouts">ホームとレイアウト › レイアウト</string>
     <string name="settings_search_where_scrape">ライブラリとアート › ライブラリの情報を取得</string>
     <string name="settings_search_where_sources">ライブラリとアート › 取得元の設定</string>
-    <string name="settings_search_where_stats">ツール › 記録</string>
+    <string name="settings_search_where_stats">ツール › 日記</string>
     <string name="settings_search_theme">テーマ</string>
     <string name="settings_search_layout">レイアウト</string>
     <string name="settings_search_kinds">ダウンロードするアートワーク</string>
@@ -242,8 +242,12 @@
     <string name="settings_updates_auto_help">1日1回、新しいバージョンをGitHubで確認します。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">DroidDeckのゲームをTandemから遊べます。</string>
-    <string name="settings_sub_esde">ES-DE</string>
-    <string name="settings_sub_esde_help">ES-DEのリストにあるエミュレーターを使えます。</string>
+    <string name="settings_sub_esde">ES-DEとCocoon</string>
+    <!-- How many of the page's switches are on: "4 of 6 on". -->
+    <string name="settings_sub_esde_on">%2$d個中%1$d個オン</string>
+    <string name="settings_group_esde">ES-DE</string>
+    <string name="settings_group_cocoon">Cocoon</string>
+    <string name="settings_sub_esde_help">これらのアプリから使うものを選びます。</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">GameNativeのゲームをTandemから遊べます。</string>
     <string name="settings_continue_card">「つづきから」カード</string>
@@ -293,7 +297,7 @@
     <string name="settings_access_shizuku_ask">TandemにShizukuの使用を許可しますか？</string>
     <string name="settings_access_ask_off">設定でいつでもオフにできます。</string>
     <string name="settings_access_apps">ゲームとアプリ</string>
-    <string name="settings_access_apps_detail">確認・終了・移動・一時停止</string>
+    <string name="settings_access_apps_detail">確認・終了・移動・一時停止、ゲームの音量を下げる</string>
     <string name="settings_access_screen">画面とボタン</string>
     <string name="settings_access_screen_detail">スクリーンショットとクリップの撮影、ボタン操作とタッチの送信</string>
     <string name="settings_access_wireless">ワイヤレス</string>

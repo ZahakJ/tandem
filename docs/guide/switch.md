@@ -55,7 +55,7 @@ Some Switch games get their own second screen on the bottom display.
 
 With Eden Duo, a game opens as usual on the top screen with Tandem below. When Eden Duo has a companion for that exact game version, a **Game screen** button on the bottom screen puts the game's own second screen there (a map, an inventory). **Hide**, top right, gives the screen back to Tandem.
 
-Tandem gives itself Eden Duo's control permission through Shizuku the first time. See [While you play](ayn-thor.md#while-you-play).
+Tandem gives itself Eden Duo's control permission through device access the first time. See [While you play](ayn-thor.md#while-you-play).
 
 ## Peanuts Native
 

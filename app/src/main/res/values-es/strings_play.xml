@@ -133,6 +133,7 @@
     <string name="play_capture_clip_starting">Iniciando…</string>
     <string name="play_capture_clip_recording">Grabando un clip</string>
     <string name="play_capture_clip_starting_line">%1$d segundos · Clip otra vez lo detiene</string>
+    <string name="play_capture_clip_starting_line_menu">Tu botón lo detiene</string>
     <string name="play_capture_saved_short">Guardado</string>
     <string name="play_player_kicker">● EMULADOR NUEVO</string>
     <string name="play_player_title">¿Abrir %1$s con %2$s?</string>

@@ -188,7 +188,9 @@ private val PrismListsStart = androidx.compose.ui.geometry.Rect(0f, 0.25f, 0.45f
 internal fun PrismHome(entries: List<HomeEntry>) {
     // Keep navigation and rendering in one composition, including after the spring keys change.
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        PrismContent(entries, maxWidth, maxHeight)
+        androidx.compose.runtime.CompositionLocalProvider(LocalIconRound provides prismRound(Themes.live.corner.takeIf { Store.settings.look.corner != null })) {
+            PrismContent(entries, maxWidth, maxHeight)
+        }
     }
 }
 
@@ -209,9 +211,8 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
             if (continuing.isNotEmpty()) add(PrismCategory("continue", recent, Glyph.History, continuing))
             if (consoles.isNotEmpty()) add(PrismCategory("systems", library, Glyph.Gamepad, consoles))
             if (groups.isNotEmpty()) add(PrismCategory("collections", collections, Glyph.Layers, groups))
-            add(PrismCategory("apps", apps, Glyph.Dots9, listOf(
-                HomeEntry("apps", apps, "", "", appsColor, emptyList(), null, Selected.Home) { Nav.go(Route.Apps) },
-            )))
+            add(PrismCategory("apps", apps, Glyph.Dots9, entries.filter { it.app != null } +
+                HomeEntry("apps", apps, "", "", appsColor, emptyList(), null, Selected.Home) { Panels.openApps() }))
         }
     }
     val route = Route.Home.key
@@ -294,6 +295,7 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
         Sounds.move()
     }
     val press = remember { TilePress() }
+    val sink = press.sink()
     fun leaveSystem(entry: HomeEntry) {
         press.pressed = false
         if (!still) outgoing = page
@@ -320,6 +322,12 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
     val swipeCategory by rememberUpdatedState<(Int) -> Unit>({ moveCategory(it) })
     LaunchedEffect(focused, item.selected) {
         if (focused) Selection.follow { Selection.current = item.selected }
+    }
+    // One of Tandem's own under the highlight: Y is its menu.
+    val own = item.app?.key?.takeIf { focused }
+    androidx.compose.runtime.DisposableEffect(own) {
+        if (own != null) Panels.focusedApp = own
+        onDispose { if (own != null && Panels.focusedApp == own) Panels.focusedApp = null }
     }
     InterceptButtons(focused) { button ->
         if (!GroupPaging.free) return@InterceptButtons false
@@ -422,7 +430,7 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
                         layer.Draw(w, h, axis, railY, selectedY, direction, accent, depth.asState(),
                             interactive = layer === page, lit = focused && layer === page, still = still,
                             choose = { select(category, it) }, openItem = ::openItem,
-                            back = ::leaveSystem, switch = ::moveCategory)
+                            back = ::leaveSystem, switch = ::moveCategory, sink = sink)
                     }
                 }
             }
@@ -434,7 +442,7 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
 private fun PrismPage.Draw(
     w: Dp, h: Dp, axis: Dp, railY: Dp, selectedY: Dp, direction: Int, accent: Color,
     depth: State<Float>, interactive: Boolean, lit: Boolean, still: Boolean,
-    choose: (HomeEntry) -> Unit, openItem: () -> Unit, back: (HomeEntry) -> Unit, switch: (Int) -> Unit,
+    choose: (HomeEntry) -> Unit, openItem: () -> Unit, back: (HomeEntry) -> Unit, switch: (Int) -> Unit, sink: State<Float>,
 ) {
     fun Modifier.pageClick(action: () -> Unit) = if (interactive) clickable(onClick = action) else this
     val thumbnails = system != null || category.key == "continue"
@@ -461,7 +469,7 @@ private fun PrismPage.Draw(
         shadow = if (Themes.live.dark) Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f) else Shadow(Palette.Night.copy(alpha = 0.95f), Offset.Zero, 12f),
     )
     val railCount = if (games) systems.size else categories.size
-    val headerStart = w - headerSystemBarWidth() - 24.dp
+    val headerStart = w - headerSystemBarWidth() - barSignWidth() - 24.dp
     val railWindow by remember(categoryPosition, railCount) {
         derivedStateOf { prismWindow(categoryPosition.value, railCount - 1, 4, 8) }
     }
@@ -483,10 +491,10 @@ private fun PrismPage.Draw(
                         translationX = direction * (thumbLeft + pitch * page * 0.55f).toPx()
                         val show = reveal(0.04f * abs(d).coerceAtMost(3f))
                         translationY = (rowY(d) - thumbHeight / 2 + h * 0.055f * (1f - show)).toPx()
-                        scaleX = (1f - 0.39f * distance) * (0.88f + 0.12f * show)
+                        scaleX = (1f - 0.39f * distance) * (0.88f + 0.12f * show) * (if (active) dip(sink.value) else 1f)
                         scaleY = scaleX
                         alpha = show * (1f - 0.25f * ease(-d)) * (1f - 0.55f * abs(page))
-                    }.menuOrigin(lit && active, shape = RoundedCornerShape(13)).focusProperties { canFocus = false }
+                    }.menuOrigin(lit && active, shape = prismCardShape()).focusProperties { canFocus = false }
                     .pageClick {
                         if (active) openItem() else choose(entry)
                     })
@@ -542,14 +550,14 @@ private fun PrismPage.Draw(
                     Box(Modifier.width(textX - left), contentAlignment = Alignment.CenterStart) {
                         val icon = Modifier.requiredSize(iconSize).graphicsLayer {
                             val distance = ease(abs(index - gamePosition.value))
-                            scaleX = 1f - distance * 0.39f
+                            scaleX = (1f - distance * 0.39f) * (if (index == itemIndex) dip(sink.value) else 1f)
                             scaleY = scaleX
                             if (index == itemIndex) alpha = 1f - ease(depth.value / 0.10f)
-                        }.menuOrigin(lit && index == itemIndex)
+                        }.menuOrigin(lit && index == itemIndex, round = LocalIconRound.current ?: 0.16f)
                         when (val selected = entry.selected) {
                             is Selected.System -> SystemIcon(selected.library.platform, iconSize, icon)
                             is Selected.Group -> CollectionIcon(entry.key.removePrefix("col:"), entry.title, entry.color, iconSize, icon)
-                            else -> GlyphIcon(category.glyph, PrismInk, icon)
+                            else -> GlyphIcon(entry.app?.let { SystemBar.glyph(it.id) } ?: category.glyph, PrismInk, icon)
                         }
                     }
                     val distance = { ease(abs(index - gamePosition.value)) }
@@ -623,9 +631,29 @@ private fun PrismPage.Draw(
     }
 }
 
+/**
+ * How round Prism's icons and game pictures are once Card corners is chosen, as a share of their side: its icons are
+ * small, so Sharp, Crisp and Soft stand wider apart here than on a card; from Rounded on it is as everywhere. Null while
+ * the theme decides.
+ */
+internal fun prismRound(chosen: Float?): Float? = chosen?.let { c ->
+    val at = PrismRounds.indexOfLast { it.first <= c }
+    if (at < 0) return PrismRounds.first().second
+    val (from, a) = PrismRounds[at]
+    val (to, b) = PrismRounds.getOrNull(at + 1) ?: return a
+    a + (b - a) * (c - from) / (to - from)
+}
+
+/** Card corners' six steps, Sharp to Pebble (FineTune.kt). */
+private val PrismRounds = listOf(2f to 0f, 8f to 0.07f, 12f to 0.125f, 18f to 18f / 104f, 26f to 0.25f, 34f to 0.3f)
+
+/** A game's picture: Rounded is the shape it has while the theme decides. */
+@Composable
+private fun prismCardShape() = RoundedCornerShape(LocalIconRound.current?.let { (it * 75).roundToInt() } ?: 13)
+
 @Composable
 private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, modifier: Modifier) {
-    val shape = RoundedCornerShape(13)
+    val shape = prismCardShape()
     val game = entry.game
     val slot = LocalScreenSlot.current
     val art = remember(game, game?.meta, Libraries.all, slot) {

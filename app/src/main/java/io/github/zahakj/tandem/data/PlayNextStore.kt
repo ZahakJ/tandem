@@ -2,13 +2,12 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * What Play next keeps: games set aside with "Not now" and until when ([notNow]), and your own list in your own order
@@ -31,7 +30,7 @@ object PlayNextStore {
     /** widgets.json as it was before the list moved out of it, kept for good. */
     const val KEPT = "widgets.before-list.json"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var state by mutableStateOf(PlayNextState())
@@ -127,30 +126,22 @@ object PlayNextStore {
 
     private fun write() {
         val d = dir ?: return
-        writer.execute { saved(d, state) }
+        writer.execute { SafeSave.keep(File(d, FILE), writer) { synchronized(files) { save(d, state) } } }
     }
 
-    /** The last write failed: what is in memory is newer than the files. */
-    @Volatile private var unsaved = false
-
-    /** Tries a write that failed once more, as Tandem goes to the background. */
-    fun flush() { if (unsaved) write() }
-
-    /** [save], or false with the old file as it was (a full or failing storage): the next change, or [flush], writes all of it again. */
+    /** [save], or false with the old file as it was (a full or failing storage): the list stays where it was until the next start. */
     private fun saved(d: File, s: PlayNextState): Boolean = runCatching { save(d, s) }
-        .onFailure { runCatching { android.util.Log.w("Tandem", "$FILE not written", it) } }.isSuccess.also { unsaved = !it }
+        .onFailure { runCatching { android.util.Log.w("Tandem", "$FILE not written", it) } }.isSuccess
 
-    @Synchronized
-    private fun save(d: File, s: PlayNextState) {
+    /** Held while the files are written, never the list's own lock: each step of an entry carried along would wait for the disk. */
+    private val files = Any()
+
+    private fun save(d: File, s: PlayNextState) = synchronized(files) {
         put(d, FILE, s)
         if (s.list != null) put(d, OWN, PlayNextState(list = s.list))
     }
 
-    private fun put(d: File, name: String, s: PlayNextState) {
-        val tmp = File(d, "$name.tmp")
-        tmp.writeText(json.encodeToString(s))
-        check(tmp.renameTo(File(d, name))) { "$name not written" }
-    }
+    private fun put(d: File, name: String, s: PlayNextState) = SafeSave.whole(File(d, name)) { it.writeText(json.encodeToString(s)) }
 
     fun encode(s: PlayNextState): String = json.encodeToString(s)
 

@@ -213,7 +213,7 @@ object FolderLooks {
      * "auto" picks (its default hero, a new folder's cover) come from the top of this list.
      */
     fun strongGames(games: List<Game>): List<Game> =
-        games.sortedWith(compareByDescending<Game> { it.meta.favorite }.thenByDescending { it.meta.playSeconds }.thenByDescending { it.meta.lastPlayed })
+        games.map { it.meta to it }.sortedWith(compareByDescending<Pair<io.github.zahakj.tandem.data.GameMeta, Game>> { it.first.favorite }.thenByDescending { it.first.playSeconds }.thenByDescending { it.first.lastPlayed }).map { it.second }
 
     /** Pictures for a mosaic or fan: the strongest games' covers, else what the folder shows inside (app icons too). */
     fun sources(plain: GridItem, n: Int): List<String> {

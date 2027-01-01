@@ -2,13 +2,12 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /** The user's choices for one system. */
 @Serializable
@@ -34,6 +33,8 @@ data class SystemsData(
     val launchAnimation: Boolean = true,
     /** Clips from the companion take your voice from the microphone too (GameClip.kt). */
     val clipVoice: Boolean = true,
+    /** How long a clip runs when nobody stops it, one of GameClip.LENGTHS. */
+    val clipSeconds: Int = 15,
     /** A small notice on the bottom screen when a screenshot or clip is saved (CaptureNotice.kt). Failures always show. */
     val captureNotice: Boolean = true,
     /** Turn auto-rotate back off whenever Tandem comes up: the Thor's firmware keeps switching it on. */
@@ -58,12 +59,19 @@ data class SystemsData(
     val gameNative: Boolean = true,
     /** The emulators and systems in the person's own ES-DE lists are offered too (EsDeEmulators.kt). */
     val esDeEmulators: Boolean = true,
+    /** What is taken from ES-DE and Cocoon ([Taking]): pictures (with manuals), videos, and the details in their game lists. */
+    val esDePictures: Boolean = true,
+    val esDeVideos: Boolean = true,
+    val esDeDetails: Boolean = true,
+    /** Pictures and videos in the art folders that Tandem didn't save: Cocoon's, and other apps'. */
+    val cocoonArt: Boolean = true,
+    val cocoonDetails: Boolean = true,
 )
 
 /** Systems, emulators and launch choices, kept in systems.json next to Tandem's other data. */
 object SystemPrefs {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var file: File? = null
 
     var data by mutableStateOf(SystemsData())
@@ -93,11 +101,7 @@ object SystemPrefs {
         synchronized(this) { data = change(data) }
         val snapshot = data
         val target = file ?: return
-        writer.execute {
-            val tmp = File(target.path + ".tmp")
-            tmp.writeText(json.encodeToString(snapshot))
-            tmp.renameTo(target)
-        }
+        writer.execute { SafeSave.text(target, writer) { json.encodeToString(snapshot) } }
     }
 
     fun updateSystem(id: String, change: (SystemConfig) -> SystemConfig) =

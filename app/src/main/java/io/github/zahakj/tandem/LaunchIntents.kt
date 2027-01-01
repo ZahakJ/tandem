@@ -201,9 +201,12 @@ object LaunchDisplay {
             ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)
             ?.let { firstNonDefault(it.asList(), Display::getDisplayId) }
 
+    /** The pictures build plays a handheld with one screen on one with two; never set in the app. */
+    internal var plainOne = false
+
     /** The second screen, if there is one: a presentation display first, else any non-default display. */
     fun secondary(ctx: Context): Display? =
-        presentation(ctx)
+        if (plainOne) null else presentation(ctx)
             ?: ctx.getSystemService(DisplayManager::class.java)?.displays?.let { firstNonDefault(it.asList(), Display::getDisplayId) }
 
     /** The first of [displays] that is not the default one, whatever it is flagged as. */
@@ -237,10 +240,15 @@ object LaunchDisplay {
     }
 
     /** Start options for the top or bottom screen; null with one screen. */
-    fun appOptions(ctx: Context, bottom: Boolean): Bundle? {
-        if (bottom) return optionsFor(ctx, true)
-        if (!dualScreen(ctx)) return null
-        return ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle()
+    fun appOptions(ctx: Context, bottom: Boolean, from: LiftFrom? = null): Bundle? {
+        if (bottom) {
+            val basic = optionsFor(ctx, true)
+            val display = displayId(ctx, true)
+            return if (basic != null && display != null) from?.options(display) ?: basic else basic
+        }
+        val lift = from?.options(Display.DEFAULT_DISPLAY)
+        if (!dualScreen(ctx)) return lift
+        return lift ?: ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle()
     }
 
     /** The display id of the bottom ([bottom]) or top screen; null when there is no bottom one. */
@@ -254,6 +262,15 @@ object LaunchDisplay {
         FocusGuard.bottomAppStarted = true
         io.github.zahakj.tandem.ui.SizeWatch.after("something opens below")
         return ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId).toBundle()
+    }
+}
+
+/** The tile an app is opened from: where Android lets it, the app's window grows out of [box] (in [view]'s own pixels). */
+class LiftFrom(private val view: android.view.View, private val box: android.graphics.Rect) {
+    /** Null when the app opens on another screen than the tile's. */
+    internal fun options(display: Int): Bundle? {
+        if (box.isEmpty || !view.isAttachedToWindow || view.display?.displayId != display) return null
+        return ActivityOptions.makeScaleUpAnimation(view, box.left, box.top, box.width(), box.height()).setLaunchDisplayId(display).toBundle()
     }
 }
 

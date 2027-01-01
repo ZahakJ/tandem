@@ -55,7 +55,7 @@ class SmallMovesShot {
 
     private fun ui(run: () -> Unit) { rule.runOnUiThread(run); Snapshot.sendApplyNotifications() }
 
-    private fun open() {
+    private fun open(before: () -> Unit = {}) {
         SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
         HomeLayoutsShot().apply { library(); loader() }
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, rowOffered = true, autoImportDone = true, look = it.look.copy(homeLayout = "grid")) }
@@ -65,6 +65,7 @@ class SmallMovesShot {
         Nav.route = Route.Home
         Nav.focusTick++
         Selection.current = Selected.Home
+        before()
         rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(369f / 320f, 1f), LocalLibraryGuest provides true) {
@@ -123,8 +124,8 @@ class SmallMovesShot {
         var folder = ""
         ui { folder = io.github.zahakj.tandem.data.IconGridStore.createFolder("Sea games", Libraries.all.orEmpty().flatMap { it.games }.take(6).map { "game:${it.key}" }, null, IconGrid.home!!, 0) }; settle()
         val places = listOf<Triple<String, () -> Unit, () -> Boolean>>(
-            Triple("stats", { StatsUi.show() }, { StatsUi.open }), Triple("journal", { JournalUi.show() }, { JournalUi.open }),
-            Triple("trophies", { TrophiesUi.show() }, { TrophiesUi.open }), Triple("upnext", { PlayNextUi.show() }, { PlayNextUi.open }),
+            Triple("journal", { JournalUi.show() }, { JournalUi.open }),
+            Triple("achievements", { AchievementsUi.show() }, { AchievementsUi.open }), Triple("upnext", { PlayNextUi.show() }, { PlayNextUi.open }),
             Triple("search", { Nav.search = true }, { Nav.search }), Triple("apps", { Panels.openApps() }, { Panels.apps }),
             Triple("quick", { Panels.toggleQuick() }, { Panels.quick }), Triple("layout", { LayoutSwitch.show(LayoutSwitch.Kind.Home) }, { LayoutSwitch.open }),
         )
@@ -163,7 +164,7 @@ class SmallMovesShot {
     private fun bNow() = ui {
         after.back {
             val code = KeyEvent.KEYCODE_BUTTON_B
-            fun places(down: Boolean) = PlayNextUi.onKey(code, down, 0) || TrophiesUi.onKey(code, down, 0) || JournalUi.onKey(code, down, 0) || StatsUi.onKey(code, down, 0)
+            fun places(down: Boolean) = PlayNextUi.onKey(code, down, 0) || AchievementsUi.onKey(code, down, 0) || JournalUi.onKey(code, down, 0)
             if (!places(true)) rule.activity.onBackPressedDispatcher.onBackPressed()
             places(false)
         }
@@ -181,7 +182,7 @@ class SmallMovesShot {
         val game = Libraries.byId("snes")!!.games.first()
         fun now(): List<Any?> = listOf(
             FolderPopup.route, IconGrid.openFolder, Nav.route, StartMenu.open, Nav.menuFor?.key, Nav.groupMenu, Nav.search, IconGrid.menu, GameEditor.isOpen,
-            PlayNextUi.open, JournalUi.open, TrophiesUi.open, StatsUi.open, Panels.quick, Panels.apps, Panels.anyOpen, Confirm.request != null, LayoutSwitch.open, Layers.top != null,
+            PlayNextUi.open, JournalUi.open, AchievementsUi.open, Panels.quick, Panels.apps, Panels.anyOpen, Confirm.request != null, LayoutSwitch.open, Layers.top != null,
         )
         val press = { a(KeyEvent.ACTION_DOWN); a(KeyEvent.ACTION_UP) }
         fun call(run: () -> Unit) = { ui { after.opening(); run() } }
@@ -198,7 +199,7 @@ class SmallMovesShot {
             Way("search in a system", null, inSystem, { tap(io.github.zahakj.tandem.Button.Search) }), Way("edit in a system", null, inSystem, call { GameEditor.edit(game) }),
             Way("Y in a folder", null, inOwn, { tap(Y) }), Way("Start in a folder", null, inOwn, { tap(io.github.zahakj.tandem.Button.Start) }),
             Way("A in Genres", null, { FolderPopup.open(Route.Genres) }, press),
-            Way("Stats", "s:gba", {}, call { StatsUi.show() }), Way("Journal", "s:gba", {}, call { JournalUi.show() }), Way("Trophies", "s:gba", {}, call { TrophiesUi.show() }), Way("Play next", "s:gba", {}, call { PlayNextUi.show() }),
+            Way("Journal", "s:gba", {}, call { JournalUi.show() }), Way("Achievements", "s:gba", {}, call { AchievementsUi.show() }), Way("Play next", "s:gba", {}, call { PlayNextUi.show() }),
             Way("Start over the Journal", null, { JournalUi.show() }, { tap(io.github.zahakj.tandem.Button.Start) }),
             Way("Gallery", "s:gba", {}, call { BuiltInApps.byId("gallery")!!.open(rule.activity) }), Way("Settings", "s:gba", {}, call { Nav.goNow(Route.Settings) }),
             Way("All apps", "s:gba", {}, call { Panels.openApps() }), Way("quick panel", "s:gba", {}, call { Panels.toggleQuick() }),
@@ -452,6 +453,21 @@ class SmallMovesShot {
         assertTrue("clear of the bar and the readouts: $note", note.right < 340f)
         ui { IconGrid.zoom(-1) }; settle(500)
         save("note-grid-back", shot())
+    }
+
+    /** The grid left scrolled on a narrower screen opens with its wide card whole when the highlighted tile is in view with it. */
+    @Test fun theCardIsWholeWhereItFits() {
+        val word = { box(io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.home_continue_last)).minOf { it.left } }
+        open {
+            ScrollMemory.put("home:icons:${Store.settings.look.gridScroll}", 0, 150)
+            FocusMemory.remember(Route.Home.key, "s:snes")
+        }
+        save("card-whole", shot())
+        assertTrue("the card is cut: ${word()}", word() > 30f)
+        // A move along the row while both still fit leaves it there.
+        val at = word()
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals("it moved for nothing", at, word(), 1f)
     }
 
     /** With a folder open none of the home's bar looks out over its edge. */

@@ -37,6 +37,7 @@ import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.GameStatus
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.OwnStatus
@@ -97,12 +98,12 @@ private fun waited(time: Long): String {
  */
 object StatusSorter {
     /** The games still to sort this time, by key; null while closed. */
-    var queue by androidx.compose.runtime.mutableStateOf<List<String>?>(null)
-    var done by androidx.compose.runtime.mutableIntStateOf(0)
+    var queue by io.github.zahakj.tandem.data.mutableStateOf<List<String>?>(null)
+    var done by io.github.zahakj.tandem.data.mutableIntStateOf(0)
 
     fun open() {
         val keys = Collections.visibleGames().filter { Privacy.canShow(it) && it.meta.status == null && it.meta.everPlayed }
-            .sortedByDescending { it.meta.playSeconds }.map { it.key }
+            .byOnceDescending { it.meta.playSeconds }.map { it.key }
         if (keys.isEmpty()) { Toasts.show(Tx.s(R.string.stats_sorter_none)); return }
         done = 0
         FocusMemory.forget(ROUTE)

@@ -101,7 +101,7 @@ Si tu as tes propres listes dans ES-DE, ou si tu utilises celles que quelqu’un
 - **Les nouveaux systèmes** des listes apparaissent dans **Autres systèmes**, avec leur dossier et leurs types de fichiers.
 - **Laissés de côté :** une commande que Tandem ne comprend pas ne donne aucun émulateur. La page du système dit laquelle et pourquoi.
 - **Si l’émulateur choisi disparaît** des listes, celui par défaut prend le relais et Tandem te le dit. Il redevient le tien à son retour.
-- **Paramètres › Bibliothèque et visuels › ES-DE › Émulateurs d’ES-DE** désactive tout cela, et **Relire ES-DE** regarde tout de suite.
+- **Paramètres › Bibliothèque et visuels › ES-DE et Cocoon › Émulateurs d’ES-DE** désactive tout cela, et **Relire ES-DE** regarde tout de suite.
 
 La première fois qu’un émulateur des listes lance un jeu, Tandem te demande une seule fois si tu es d’accord.
 

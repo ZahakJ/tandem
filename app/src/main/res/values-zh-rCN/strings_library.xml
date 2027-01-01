@@ -32,6 +32,18 @@
         <item quantity="other">%1$d 个平台</item>
     </plurals>
     <string name="library_settings_systems_help">开启或关闭平台，并选择模拟器。</string>
+    <!-- What Tandem takes from ES-DE and Cocoon, two other launchers (data/Taking.kt). -->
+    <string name="library_take_esde_pictures">ES-DE 的图片</string>
+    <string name="library_take_esde_pictures_help">显示 ES-DE 的图片和说明书。</string>
+    <string name="library_take_esde_videos">ES-DE 的视频</string>
+    <string name="library_take_esde_videos_help">播放 ES-DE 的游戏视频。</string>
+    <string name="library_take_esde_details">ES-DE 的游戏信息</string>
+    <string name="library_take_esde_details_help">使用 ES-DE 的名称和简介。</string>
+    <string name="library_take_cocoon_art">Cocoon 的图片和视频</string>
+    <string name="library_take_cocoon_art_help">显示 ROMs 文件夹中不是由 Tandem 保存的图片和视频。</string>
+    <string name="library_take_cocoon_details">Cocoon 的游戏信息</string>
+    <string name="library_take_cocoon_details_help">使用 Cocoon 备份中的名称和简介。</string>
+    <string name="library_take_import_off">请先开启 ES-DE 或 Cocoon 的游戏信息</string>
     <string name="library_settings_esde">ES-DE 里的模拟器</string>
     <string name="library_settings_esde_help">也列出 ES-DE 清单里已安装的模拟器。</string>
     <string name="library_settings_esde_again">重新读取 ES-DE</string>
@@ -57,7 +69,6 @@
     </plurals>
     <string name="library_settings_apps">Android 应用</string>
     <string name="library_settings_apps_value">游戏和应用</string>
-    <string name="library_settings_apps_help">选择哪些应用算作游戏。</string>
     <string name="library_settings_single">单屏</string>
     <string name="library_settings_single_one">开 · 单屏</string>
     <string name="library_settings_single_help">只使用上屏。</string>
@@ -77,6 +88,9 @@
     <string name="library_settings_move_apps">应用</string>
     <string name="library_settings_move_games">应用 + 游戏</string>
     <string name="library_settings_move_help">长按返回键，把应用移到另一块屏幕。</string>
+    <string name="library_settings_clip_length">片段时长</string>
+    <string name="library_settings_clip_length_help">选择一个片段录多久，随时可以提前停止。</string>
+    <string name="library_settings_clip_seconds">%1$d 秒</string>
     <string name="library_settings_voice">片段录制人声</string>
     <string name="library_settings_voice_help">仅在录制游戏片段时录下你的声音。</string>
     <string name="library_settings_launch">启动动画</string>
@@ -240,7 +254,7 @@
     <string name="library_manual_pictures">图片文件夹</string>
 
     <string name="library_extras_companion_badge">▣ 配套应用</string>
-    <string name="library_extras_native_badge">⚡ 原生</string>
+    <string name="library_extras_native_badge">原生</string>
     <string name="library_extras_title">附加</string>
     <string name="library_extras_none">无</string>
     <string name="library_extras_app_closes">%1$s · 游戏结束后关闭</string>
@@ -365,48 +379,12 @@
     <string name="library_delete_hold">删除</string>
     <string name="library_app_just_now">刚刚</string>
     <string name="library_app_all_apps">所有应用</string>
-    <string name="library_app_kind_tandem">Tandem 应用</string>
-    <string name="library_app_kind_drawer">应用列表</string>
     <string name="library_app_kind_emulator">模拟器</string>
-    <string name="library_app_kind_game">Android 游戏</string>
-    <string name="library_app_kind_system">系统应用</string>
-    <string name="library_app_kind_app">Android 应用</string>
-    <string name="library_app_drawer_blurb">这台设备上的所有应用。按 Y 把常用的固定到程序坞。</string>
-    <string name="library_app_version">版本 %1$s</string>
-    <string name="library_app_updated">%1$s更新</string>
-    <string name="library_app_running">● 运行中</string>
-    <string name="library_app_in_android_games">在 Android 游戏中</string>
     <string name="library_android_games">Android 游戏</string>
-    <string name="library_app_more">还有 %1$d 个</string>
-    <string name="library_app_apps">应用</string>
-    <string name="library_app_in_dock">在程序坞中</string>
-    <string name="library_app_played">已玩</string>
-    <plurals name="library_app_times">
-        <item quantity="other">%1$d 次</item>
-    </plurals>
-    <string name="library_app_not_yet">还没有</string>
-    <string name="library_app_last_played">上次游玩</string>
-    <string name="library_app_games_played">玩过的游戏</string>
-    <string name="library_app_none_yet">还没有</string>
-    <string name="library_app_time_played">游玩时长</string>
-    <string name="library_app_last_used">上次使用</string>
-    <string name="library_app_installed">安装时间</string>
     <string name="library_app_hint_open">打开</string>
-    <string name="library_app_hint_pin">固定到程序坞</string>
     <string name="library_app_hint_options">选项</string>
     <string name="library_app_hint_swap">交换</string>
-    <string name="library_app_recently_in">最近在 %1$s 里玩过</string>
 
-    <string name="library_apps_search">搜索应用</string>
-    <string name="library_apps_finding">正在找你的应用…</string>
-    <string name="library_apps_all">所有应用</string>
-    <string name="library_apps_games">游戏</string>
-    <string name="library_apps_no_match">没有和“%1$s”匹配的应用</string>
-    <string name="library_apps_no_games">还没有标记游戏。切换到“所有应用”，在游戏上按 Y 把它加进来</string>
-    <string name="library_apps_none">没有找到应用</string>
-    <string name="library_apps_game">Android 游戏</string>
-    <string name="library_apps_app">Android 应用</string>
-    <string name="library_apps_badge_game">游戏</string>
     <string name="library_cocoon_folder">文件夹</string>
     <string name="library_cocoon_no_backup">在 ROMs/backups 里没找到 Cocoon 备份。请先在 Cocoon 的设置里备份一份</string>
     <string name="library_cocoon_backup_reason">Cocoon 导入</string>
@@ -642,4 +620,6 @@
     <plurals name="library_more_above">
         <item quantity="other">上方还有 %1$d 个</item>
     </plurals>
+    <string name="library_save_no_room">空间不足，无法保存你的更改。</string>
+    <string name="library_save_not_written">目前无法保存你的更改。</string>
 </resources>

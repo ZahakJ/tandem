@@ -103,8 +103,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 44
-        versionName = "0.17.1"
+        versionCode = 45
+        versionName = "0.18.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")
@@ -248,7 +248,7 @@ class GuardedClass(private val name: String, next: org.objectweb.asm.ClassVisito
 
     /** The calls that go to TestGuard's function of the same name, with what they were made on as the first argument. */
     private val known = setOf(
-        "java/io/File.delete()Z", "java/io/File.createNewFile()Z", "java/io/File.renameTo($file)Z",
+        "android/system/Os.link(${text}${text})V", "java/io/File.delete()Z", "java/io/File.createNewFile()Z", "java/io/File.renameTo($file)Z",
         "kotlin/io/FilesKt.deleteRecursively($file)Z",
         "kotlin/io/FilesKt.writeText($file${text}Ljava/nio/charset/Charset;)V", "kotlin/io/FilesKt.writeText\$default($file${text}Ljava/nio/charset/Charset;ILjava/lang/Object;)V",
         "kotlin/io/FilesKt.appendText($file${text}Ljava/nio/charset/Charset;)V", "kotlin/io/FilesKt.appendText\$default($file${text}Ljava/nio/charset/Charset;ILjava/lang/Object;)V",
@@ -491,6 +491,9 @@ androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSo
 // Test classes run side by side, each in a process of its own: a quarter of the computer's threads, or -Ptandem.forks.
 tasks.withType<Test>().configureEach {
     maxParallelForks = providers.gradleProperty("tandem.forks").orNull?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
+    // Pictures are packed on every core at once, and packing holds the garbage collector off. Java 17 gives up after two tries
+    // and says the memory is full, with most of it free (JDK-8192647): it goes on trying instead.
+    jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:GCLockerRetryAllocationCount=1000")
 }
 
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).

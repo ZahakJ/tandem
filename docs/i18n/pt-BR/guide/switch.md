@@ -55,7 +55,7 @@ Alguns jogos de Switch ganham uma segunda tela própria no display inferior.
 
 Com o Eden Duo, o jogo abre como de costume na tela superior, com o Tandem embaixo. Quando o Eden Duo tem um companheiro para aquela versão exata do jogo, um botão **Tela do jogo** na tela inferior coloca ali a segunda tela do próprio jogo (um mapa, um inventário). **Ocultar**, no alto à direita, devolve a tela ao Tandem.
 
-Na primeira vez, o Tandem dá a si mesmo a permissão de controle do Eden Duo pelo Shizuku. Veja [Durante o jogo](ayn-thor.md#while-you-play).
+Na primeira vez, o Tandem dá a si mesmo a permissão de controle do Eden Duo pelo acesso ao dispositivo. Veja [Durante o jogo](ayn-thor.md#while-you-play).
 
 ## Peanuts Native
 

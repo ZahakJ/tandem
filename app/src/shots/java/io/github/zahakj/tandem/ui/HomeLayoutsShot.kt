@@ -355,12 +355,55 @@ class HomeLayoutsShot {
             at(middle)
             at("app:*")
         }) { it.copy(homeLayout = "carousel") }
-        CarouselMode.reel = null
         val on = io.github.zahakj.tandem.Selection.current
         org.junit.Assert.assertTrue("the highlight is not in the dock: $on", on is io.github.zahakj.tandem.Selected.App)
         // Its facts, which only the caption says.
         rule.onNodeWithText("Harbor Lights", substring = true, useUnmergedTree = true).assertExists()
+        // The dock's tile keeps the highlight, also for what it opens; Up is the cover still in the middle.
+        org.junit.Assert.assertEquals("on the dock's tile", "app:*", FocusMemory.get(Route.Home.key))
+        press(android.view.KeyEvent.KEYCODE_DPAD_UP)
         org.junit.Assert.assertEquals("up from the dock", middle, FocusMemory.get(Route.Home.key))
+        org.junit.Assert.assertEquals("up from the dock", "Midnight Harbour", litGame())
+        wideDock {
+            org.junit.Assert.assertEquals("up from the far end of a wide dock", middle, FocusMemory.get(Route.Home.key))
+            org.junit.Assert.assertEquals("up from the far end of a wide dock", "Midnight Harbour", litGame())
+        }
+        CarouselMode.reel = null
+    }
+    private fun litGame() = (io.github.zahakj.tandem.Selection.current as? io.github.zahakj.tandem.Selected.GameItem)?.game?.title
+    private fun press(code: Int) {
+        rule.runOnUiThread { for (what in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) rule.activity.dispatchKeyEvent(android.view.KeyEvent(what, code)) }
+        settle(1500)
+    }
+    /** From a game, down to a dock as wide as it gets, along to All apps at its far end, which stands under other games, and up: then [check]. */
+    private fun wideDock(check: () -> Unit) {
+        val home = io.github.zahakj.tandem.data.HomeStore
+        val before = home.settings.dock
+        val apps = listOf("handbook", "gallery", "journal", "notes", "themes", "achievements", "files").map { "tandem:$it" }
+        rule.runOnIdle { home.updateSettings { it.copy(dock = apps) } }; settle(2500)
+        try {
+            val forward = if (Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+            press(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+            org.junit.Assert.assertTrue("down is the dock: ${FocusMemory.get(Route.Home.key)}", FocusMemory.get(Route.Home.key).orEmpty().startsWith("app:"))
+            repeat(apps.size) { if (FocusMemory.get(Route.Home.key) != "app:*") press(forward) }
+            org.junit.Assert.assertEquals("along the dock", "app:*", FocusMemory.get(Route.Home.key))
+            // The game keeps its place over the dock, but its buttons are not its own then: A opens the dock's tile.
+            val play = rule.activity.getString(io.github.zahakj.tandem.R.string.screens_hint_play)
+            org.junit.Assert.assertEquals("$play while the dock has the highlight", 0, rule.onAllNodes(androidx.compose.ui.test.hasText(play), useUnmergedTree = true).fetchSemanticsNodes().count { n -> generateSequence(n.layoutInfo) { it.parentInfo }.all { it.isPlaced } })
+            press(android.view.KeyEvent.KEYCODE_DPAD_UP)
+            check()
+        } finally { home.updateSettings { it.copy(dock = before) } }
+    }
+    /** Stage: up from the dock is the game left there. */
+    @Test fun stageDock() {
+        shoot("en", "stage-dock-en") { it.copy(homeLayout = "stage") }
+        press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        val game = litGame()
+        org.junit.Assert.assertNotNull("a game has the highlight: ${io.github.zahakj.tandem.Selection.current}", game)
+        wideDock {
+            org.junit.Assert.assertEquals("up from the dock", game, litGame())
+            org.junit.Assert.assertEquals("the stage itself, not its strip", StageMode.STAGE, FocusMemory.get(Route.Home.key))
+        }
     }
     @Test fun carouselDock() = carouselDock("en")
     @Test fun carouselDockArabic() = carouselDock("ar")

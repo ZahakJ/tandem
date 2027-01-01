@@ -104,11 +104,12 @@ fun WidgetsScreen() {
             // Onto a second line before a word is squeezed.
             if (!ScreenRoles.alone) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ButtonHint("A", Tx.s(R.string.widgets_ed_customize), Palette.Mint)
-                ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter)
+                ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter, glyph = Glyph.Menu)
             }
             if (both && !ScreenRoles.alone) HintRow(0.dp, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PairHint("L1", "R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
             }
+            if (!ScreenRoles.alone && !hintsHere()) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -148,7 +149,7 @@ fun WidgetsScreen() {
     }
         if (ScreenRoles.alone) OwnFoot {
             ButtonHint("A", Tx.s(R.string.widgets_ed_customize), Palette.Mint)
-            ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter)
+            ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter, glyph = Glyph.Menu)
             if (both) ButtonHint("L1 R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
@@ -284,7 +285,7 @@ fun WidgetMenu() {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.width(250.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(kind.icon, style = MaterialTheme.typography.headlineSmall, color = kind.accent)
+                        KindSign(kind.icon, MaterialTheme.typography.headlineSmall, kind.accent)
                         Spacer(Modifier.width(8.dp))
                         Text(kind.label(w), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -418,7 +419,7 @@ fun WidgetGallery() {
                             }
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(kind.icon, style = MaterialTheme.typography.titleSmall, color = kind.accent)
+                                KindSign(kind.icon, MaterialTheme.typography.titleSmall, kind.accent)
                                 Spacer(Modifier.width(6.dp))
                                 Text(kind.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (!ok) Pill(Tx.s(R.string.widgets_ed_needs_sign_in), Palette.Peach)

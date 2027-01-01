@@ -101,6 +101,11 @@ class ShopShot {
         ShopUi.query = ""; ShopUi.system = null; ShopUi.filter = ShopUi.Filter.All
         Store.updateSettings { it.copy(look = Look()) }
         Library.romsDir.deleteRecursively()
+        // The PC gone, the library is read again, on threads of its own. What it writes is told to Compose by a message on the
+        // main thread: come as the test ends, that is lost, and no later test in this process ever comes to rest.
+        val scan = LibraryScan::class.java.getDeclaredField("runner").apply { isAccessible = true }.get(LibraryScan) as ScanRunner
+        for (i in 1..400) { ShadowLooper.idleMainLooper(50, java.util.concurrent.TimeUnit.MILLISECONDS); if (!scan.running) break; Thread.sleep(10) }
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); ShadowLooper.idleMainLooper()
     }
 
     private fun until(what: () -> Boolean) { repeat(500) { ShadowLooper.idleMainLooper(); if (what()) return; Thread.sleep(50) }; error("never came") }

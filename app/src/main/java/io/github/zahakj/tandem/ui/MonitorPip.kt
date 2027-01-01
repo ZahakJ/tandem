@@ -41,7 +41,7 @@ fun MonitorPip(face: PipFace, size: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size).graphicsLayer { translationY = -hop.value * size.toPx() * 0.16f }) { drawPip(face) }
 }
 
-private fun DrawScope.drawPip(face: PipFace) {
+internal fun DrawScope.drawPip(face: PipFace) {
     val w = size.width
     val h = size.height
     val r = CornerRadius(w * 0.14f)

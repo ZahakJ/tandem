@@ -17,7 +17,7 @@ Almacenamiento no puede medir apps ni datos de emuladores; las dos lo avisan.
 
 ## Memoria
 
-![Sistema en la pestaña Memoria: un anillo que dice 23% en uso y 12 GB libres de 16 GB, una gráfica del último minuto, usada, caché y swap, y Cerrar 2 apps en segundo plano; a la derecha las apps que corren, de la más grande a la más pequeña: el propio Android, Tandem (Al frente), System UI, Media Storage y Google Play services.](../../../../site/assets/screenshots/guide/system-memory.webp "Memoria")
+![Sistema en la pestaña Memoria: un anillo con el 60 % en uso y 4,9 GB libres de 12 GB, una gráfica del último minuto, la memoria usada, la caché y la de intercambio; a la derecha lo que está abierto: Coral Quest en segundo plano, Tandem al frente, el propio Android y dos apps.](../../../../site/assets/screenshots/guide/system-memory.webp "Memoria")
 
 - **Memoria libre** es lo que las apps pueden usar ahora mismo (la cifra “disponible” del propio Android, incluida la
   caché que puede devolver). La gráfica muestra el último minuto. Se actualiza más o menos una vez por segundo mientras
@@ -35,7 +35,7 @@ Almacenamiento no puede medir apps ni datos de emuladores; las dos lo avisan.
 
 ## Almacenamiento
 
-![Sistema en la pestaña Almacenamiento: 238 GB libres con una barra de colores y una lista de lo que la llena (Juegos, Juegos de PC, Arte y videos, Datos de emuladores, Tandem); a la derecha los Lugares: Almacenamiento interno, ROMs, Archivos más grandes, Cachés de emuladores y Cachés de sombreadores viejas, cada uno con su tamaño.](../../../../site/assets/screenshots/guide/system-storage.webp "Almacenamiento")
+![Sistema en la pestaña Almacenamiento: 113 GB libres con una barra de colores y una lista de lo que la llena (Juegos, Juegos de PC, Arte y videos, Datos de emuladores, Tandem); a la derecha los Lugares: Almacenamiento interno, ROMs, Archivos más grandes, Cachés de emuladores y Cachés de sombreadores viejas, cada uno con su tamaño.](../../../../site/assets/screenshots/guide/system-storage.webp "Almacenamiento")
 
 - **Espacio libre** y una barra de lo que llena el resto: **Juegos** (tus carpetas de juegos, por sistema), **Juegos de
   PC**, **Arte y videos** (lo que descargó Tandem), **Datos de emuladores**, **Tandem**, **Apps** y **Otros**.

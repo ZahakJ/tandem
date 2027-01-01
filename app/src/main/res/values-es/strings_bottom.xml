@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">Mesa de guía</string>
     <string name="bottom_ingame_setup_night">Mesita de noche</string>
     <string name="bottom_ingame_setup_frame">Marco de fotos</string>
-    <string name="bottom_ingame_setup_trophies">Sala de trofeos</string>
+    <string name="bottom_ingame_setup_trophies">Sala de logros</string>
     <string name="bottom_ingame_setup_cosy">Mezcla acogedora</string>
+    <string name="bottom_ingame_setup_play">Página del juego</string>
+    <string name="bottom_ingame_setup_native">Página del juego y Monitor</string>
+    <string name="bottom_ingame_blurb_native">El juego, sus botones y cómo funciona</string>
+    <string name="bottom_piece_captures">Capturas</string>
+    <string name="bottom_piece_latest">Últimas capturas</string>
+    <string name="bottom_ingame_original">Volver al original</string>
+    <string name="bottom_ingame_original_done">Original recuperado: %1$s.</string>
     <string name="bottom_ingame_setup_mine">Mi montaje</string>
     <string name="bottom_ingame_by_tandem">De Tandem</string>
     <string name="bottom_ingame_by_you">Tuyo</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d por %2$d</string>
     <string name="bottom_ingame_to_add">Añadir una pieza</string>
     <string name="bottom_ingame_blurb_classic">El compañero de hoy</string>
+    <string name="bottom_ingame_blurb_play">El juego, sus botones y tus capturas</string>
     <string name="bottom_ingame_use">Usar</string>
     <string name="bottom_ingame_on">En uso: %1$s</string>
     <string name="bottom_ingame_trying">Probando %1$s. Aún sin guardar.</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">Batería</string>
     <string name="bottom_value_playtime">Tiempo de juego</string>
     <string name="bottom_value_run">Esta sesión</string>
-    <string name="bottom_value_trophies">Trofeos</string>
+    <string name="bottom_value_trophies">Logros</string>
     <string name="bottom_value_game">Juego</string>
     <string name="bottom_value_heat">Calor</string>
     <string name="bottom_value_fan">Ventilador</string>

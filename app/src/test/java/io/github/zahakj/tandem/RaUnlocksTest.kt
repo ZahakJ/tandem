@@ -69,13 +69,13 @@ class RaUnlocksTest {
         // It comes late: the second look has it.
         earned = earned + (2 to now - 60_000)
         pass(42_000)
-        assertEquals(Tx.s(R.string.trophies_new, "Shell 2"), Toasts.message)
+        assertEquals(Tx.s(R.string.achievements_new, "Shell 2"), Toasts.message)
         assertTrue(Toasts.icon.orEmpty().endsWith("/Badge/02.png"))
 
         Toasts.message = null
         earned = earned + (3 to now - 30_000) + (4 to now - 20_000)
         RaUnlocks.afterSession(ctx, g.key, now - 600_000)
         pass(6_000)
-        assertEquals("the first of them was said already", Tx.p(R.plurals.trophies_new_many, 2, 2, "Coral Quest"), Toasts.message)
+        assertEquals("the first of them was said already", Tx.p(R.plurals.achievements_new_many, 2, 2, "Coral Quest"), Toasts.message)
     }
 }

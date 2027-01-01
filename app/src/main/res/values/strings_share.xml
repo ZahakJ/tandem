@@ -54,6 +54,7 @@
     <string name="share_part_layout">the %1$s layout</string>
     <string name="share_part_sounds">%1$s sounds</string>
     <string name="share_part_motion">motion and highlight</string>
+    <string name="share_part_font">font: %1$s</string>
 
     <!-- Show QR when the look isn't in the gallery yet. -->
     <string name="share_qr_no_link">No link yet</string>

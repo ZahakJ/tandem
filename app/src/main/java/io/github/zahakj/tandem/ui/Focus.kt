@@ -14,8 +14,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateListOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -115,7 +115,7 @@ object FocusMemory {
         for ((route, item) in mine) if (keys[route] == item) { keys.remove(route); steady.remove(route) }
     }
 
-    private class Promise(val route: String, val item: String, val at: Long, val here: () -> Boolean)
+    private class Promise(val route: String, val item: String, val at: Long, val who: Any?, val here: () -> Boolean)
     private var promised: Promise? = null
 
     /**
@@ -127,15 +127,15 @@ object FocusMemory {
      * layout is the same route, and one put on in the grid's place got no highlight at all, for a tile that never came.
      */
     fun promise(route: String, item: String, goes: Boolean = false, now: Long = android.os.SystemClock.uptimeMillis(), here: () -> Boolean = { true }) {
-        if (goes || holder(route) != item) promised = Promise(route, item, now, here)
+        if (goes || holder(route) != item) promised = Promise(route, item, now, lastOn[route]?.takeIf { it.second == item }?.first, here)
     }
 
-    /** A button or a finger: whatever it moves the highlight to is meant. */
+    /** A direction or a finger (not A or B: they move no highlight): whatever it moves the highlight to is meant. */
     fun pressed() { promised = null }
 
-    /** [item] on [route] may take the focus: it isn't [promise]d to another one. */
-    fun mayTake(route: String, item: String, now: Long = android.os.SystemClock.uptimeMillis()): Boolean =
-        promised?.let { it.route != route || it.item == item || now - it.at > PROMISE_MS || !it.here() } ?: true
+    /** [item] on [route] may take the focus: it isn't [promise]d to another one, nor to the same app's other tile ([twinHad]) when [who] asks. */
+    fun mayTake(route: String, item: String, now: Long = android.os.SystemClock.uptimeMillis(), who: Any? = null): Boolean =
+        promised?.let { it.route != route || it.item == item && !(who != null && it.who != null && it.who !== who && twinHad(route, item, who)) || now - it.at > PROMISE_MS || !it.here() } ?: true
 
     /** Something that never comes doesn't keep the highlight from the rest for longer than this. */
     const val PROMISE_MS = 3000L
@@ -162,10 +162,13 @@ object FocusMemory {
     fun lists(route: String, item: String): Boolean = orders[route]?.contains(item) == true
 
     /** The item (its own token) the focus was on last, on each route, and how often such an item went away ([left]). */
-    private val lastOn = HashMap<String, Any>()
-    private val lost = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+    private val lastOn = HashMap<String, Pair<Any, String>>()
+    private val lost = io.github.zahakj.tandem.data.mutableStateMapOf<String, Int>()
 
-    fun lastOn(route: String, who: Any) { lastOn[route] = who }
+    fun lastOn(route: String, item: String, who: Any) { lastOn[route] = who to item }
+
+    /** An app can have a tile on the grid and one in the dock, both by the name [item]: the highlight was on the other one, not on [who]. */
+    fun twinHad(route: String, item: String, who: Any): Boolean = lastOn[route].let { it != null && it.second == item && it.first !== who }
 
     /**
      * The item [who] left the screen. When it was the one highlighted (a row that goes away once pressed: Remove,
@@ -173,7 +176,7 @@ object FocusMemory {
      * nothing else asks it again and the highlight stayed where the row had been.
      */
     fun left(route: String, who: Any) {
-        if (lastOn[route] !== who) return
+        if (lastOn[route]?.first !== who) return
         lastOn.remove(route)
         lost[route] = (lost[route] ?: 0) + 1
     }
@@ -188,6 +191,8 @@ object FocusMemory {
         if (items.isEmpty()) return null
         val wanted = keys[route] ?: return items.first()
         if (wanted in items) return wanted
+        // Not one of these, but on the same page and not gone (the dock under Stage): it keeps its place.
+        if (previous != null && wanted !in previous && PageFocus.stands(route, wanted)) return wanted
         val present = items.toHashSet()
         if (wanted in passing) steady[route]?.takeIf { it in present }?.let { keys[route] = it; return it }
         val at = previous?.indexOf(wanted) ?: -1
@@ -197,6 +202,17 @@ object FocusMemory {
         } else null
         return (neighbour ?: items.first()).also { keys[route] = it }
     }
+}
+
+/**
+ * The highlight is where the page or popup that shows has it: nothing that was closed still holds it. Read as a frame
+ * begins, never while composing ([io.github.zahakj.tandem.BackAfter]).
+ */
+internal fun highlightLanded(): Boolean {
+    Layers.top?.let { return Layers.holds(it) }
+    if (Nav.overlayOpen || TopBarFocus.held) return true
+    val route = Nav.route.key
+    return FocusMemory.get(route).let { it == null || FocusMemory.holder(route) == it }
 }
 
 /** The item that should hold focus on [route]; recomputed when the items change or focus is handed back. */
@@ -214,7 +230,7 @@ fun rememberFocusTarget(route: String, items: List<String>): String? {
  */
 @Composable
 private fun keptTick(layer: KeptLayer): Int {
-    val tick = remember(layer) { androidx.compose.runtime.mutableIntStateOf(Nav.focusTick) }
+    val tick = remember(layer) { io.github.zahakj.tandem.data.mutableIntStateOf(Nav.focusTick) }
     LaunchedEffect(layer) {
         snapshotFlow { if (layer.dormant) -1 else Nav.focusTick }.collect { if (it >= 0) tick.intValue = it }
     }
@@ -231,7 +247,7 @@ object Layers {
     val top: Any? get() = open.lastOrNull()
     /** How many popups are open (state: SoundCues whooshes when it goes up or down). */
     val count: Int get() = open.size
-    fun push(id: Any, window: android.view.View? = null) { windows[id] = window; open.remove(id); open.add(id); handedBack = true }
+    fun push(id: Any, window: android.view.View? = null) { io.github.zahakj.tandem.Selection.opens(id); windows[id] = window; open.remove(id); open.add(id); handedBack = true }
     fun pop(id: Any) { if (open.remove(id)) handedBack = true; holding.remove(id); windows.remove(id) }
 
     /**
@@ -300,6 +316,10 @@ object PageFocus {
 
     /** [item] on [route] is on screen now. */
     fun has(route: String, item: String): Boolean = first { it.route == route && it.item == item && it.shown } != null
+
+    /** [item] is on [route]'s page, also while something is open over it; with [on], on that layer, also while its page is away. */
+    fun stands(route: String, item: String, on: Any? = null): Boolean =
+        first { it.route == route && it.item == item && if (on != null) it.layer === on else (it.layer as? KeptLayer)?.dormant != true } != null
 
     fun find(root: android.view.View, route: String, item: String?): FocusRequester? =
         item?.let { first { e -> e.root === root && e.shown && e.route == route && e.item == it }?.requester }
@@ -410,7 +430,7 @@ object TopBarFocus {
      */
     private val holding = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>())
     /** State, so the top bar's path (barCrumb) follows the highlight leaving the bar. */
-    var holders by androidx.compose.runtime.mutableIntStateOf(0)
+    var holders by io.github.zahakj.tandem.data.mutableIntStateOf(0)
         private set
     /** [who] (any object of the button's own) holds the focus ([has]) or let it go; repeats change nothing. */
     fun hold(who: Any, has: Boolean) {
@@ -519,12 +539,37 @@ val LocalScreenLeaving = staticCompositionLocalOf<() -> Boolean> { { false } }
  * [dormant] is false. A state, not a different layer value, so showing or hiding the screen recomposes nothing.
  * One inside another ([parent]: a home layout composed ahead inside the kept home, LayoutWarm) is dormant while either is.
  */
-class KeptLayer(private val parent: KeptLayer? = null) {
+class KeptLayer(private val parent: KeptLayer? = null, private val route: Route? = null) {
     private var own by mutableStateOf(true)
     var dormant: Boolean
         get() = own || parent?.dormant == true
         set(value) { own = value }
+
+    /** Its page isn't the one open, known in the very frame that changes: [dormant] follows once that is composed. */
+    val away: Boolean get() = dormant || route != null && route != shownRoute()
 }
+
+/**
+ * [lit], and still so while its screen goes, is away, and comes back until the highlight has been handed back: what an item
+ * says only while it is highlighted leaves and returns with its page.
+ */
+@Composable
+internal fun litWithPage(lit: Boolean): Boolean {
+    val layer = LocalLayer.current as? KeptLayer
+    val was = remember { booleanArrayOf(lit) }
+    val back = remember { mutableStateOf(false) }
+    // Only the one that had it asks for the page.
+    val away = (lit || was[0]) && layer?.dormant == true
+    if (lit) was[0] = true else if (!away && !back.value) was[0] = false
+    LaunchedEffect(lit, away) {
+        if (away) back.value = true
+        else if (back.value) { if (!lit) kotlinx.coroutines.delay(HANDED_BACK_MS); back.value = false }
+    }
+    return was[0]
+}
+
+/** By then the page coming back has its highlight; without it, the highlight went somewhere else. */
+internal const val HANDED_BACK_MS = 300L
 
 /** True when items in [layer] may take focus. Reads state: call it in composition or in a snapshotFlow. */
 fun layerActive(layer: Any?): Boolean = when (layer) {
@@ -613,6 +658,9 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
             repeat(12) { i ->
                 if (i == 0) androidx.compose.runtime.withFrameNanos { } else delay(70)
                 if (focused[0] || FocusMemory.movedOn(routeKey, itemKey)) return@collectLatest
+                // Its twin has it: asking on, the two took it from each other, and a press between them was lost.
+                if (FocusMemory.holder(routeKey) == itemKey) return@collectLatest
+                if (i == 0 && FocusMemory.twinHad(routeKey, itemKey, focused)) return@repeat
                 // B back from an app opened from the system bar: its button takes the highlight back (SystemBar.kt),
                 // so the page waits for it rather than flash its own first: on the home for as long as the button
                 // tries (it hands the focus back here, Nav.focusTick, if it never gets it), elsewhere a moment.
@@ -632,7 +680,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
     // the Console's row behind, whose onFocus then moved the home's highlight to it. Asked when focus moves, not
     // while composing, so a popup opening recomposes nothing.
     val guard = if (onPage) Modifier.focusProperties {
-        canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView)) && FocusMemory.mayTake(routeKey, itemKey)
+        canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView)) && FocusMemory.mayTake(routeKey, itemKey, who = focused)
     } else Modifier
     return this.then(guard).focusRequester(requester).onFocusChanged {
         if (focused[0] != it.isFocused) FocusCards.held(view.rootView, focused, it.isFocused)
@@ -640,7 +688,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
         FocusMemory.hold(routeKey, itemKey, it.isFocused)
         // A popup fading away records nothing: what it holds was forgotten as it closed.
         val live = onPage || Layers.isOpen(layer!!)
-        if (it.isFocused) FocusMemory.lastOn(routeKey, focused)
+        if (it.isFocused) FocusMemory.lastOn(routeKey, itemKey, focused)
         if (it.isFocused && live) FocusMemory.remember(routeKey, itemKey)
         if (it.isFocused && !onPage && live) FocusMemory.claim(layer!!, routeKey, itemKey)
         if (it.isFocused && (layer == null || layer is KeptLayer)) TopBarFocus.noted(requester)
@@ -717,10 +765,11 @@ private suspend fun androidx.compose.foundation.gestures.ScrollableState.show(
  * Keeps item [index] (the focus target) on screen: when a screen opens, when focus is handed back, and when the
  * target moves (after sorting, or a played game jumping to the front). Lazy lists only compose what's on screen,
  * so an item scrolled away can't take focus until it is scrolled to. [snap]: a list whose items snap to its top
- * (the home rows) puts the item at the top whenever it isn't wholly in view, instead of moving the least it can.
+ * (the home rows) puts the item at the top whenever it isn't wholly in view, instead of moving the least it can;
+ * [before]: with this many items ahead of it.
  */
 @Composable
-fun KeepInView(state: LazyListState, index: Int, room: Dp = KeepRoom, snap: Boolean = false) {
+fun KeepInView(state: LazyListState, index: Int, room: Dp = KeepRoom, snap: Boolean = false, before: Int = 0) {
     val roomPx = with(LocalDensity.current) { room.toPx() }
     LaunchedEffect(state, index, Nav.focusTick) {
         if (index < 0) return@LaunchedEffect
@@ -728,7 +777,7 @@ fun KeepInView(state: LazyListState, index: Int, room: Dp = KeepRoom, snap: Bool
         runCatching {
             if (!snap) state.keepVisible(index, roomPx)
             else if (state.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= state.layoutInfo.viewportStartOffset && it.offset + it.size <= state.layoutInfo.viewportEndOffset }) {
-                state.scrollToItem(index)
+                state.scrollToItem((index - before).coerceAtLeast(0))
                 if (index > 0 && roomPx > 0f) state.scrollBy(-roomPx)
             }
         }
@@ -792,6 +841,43 @@ internal class ListBringIntoView(pad: Float, val state: LazyListState) : PaddedB
             else -> d
         }
     }
+}
+
+/**
+ * Focus scrolling for a sideways list [state] of equal cards [step] apart (a card and the gap after it), [whole] of
+ * them showing whole beside a part of the next: it always comes to rest with a whole card at its start, [side] in,
+ * never with a neighbour cut there. Only the list's end can still cut one, where the last card stands at the end.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+internal class WholeCardsBringIntoView(private val side: Float, private val step: Float, private val whole: Int, private val state: LazyListState, private val rtl: Boolean) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        // From the list's own start: right to left, that is the right edge, and scrolling on goes left.
+        val at = if (rtl) containerSize - offset - size else offset
+        val d = when {
+            at < side - 1f -> at - side
+            at + size > containerSize - side + 1f -> at - side - (whole - 1) * step
+            else -> return 0f
+        }
+        val info = state.layoutInfo
+        val first = info.visibleItemsInfo.firstOrNull() ?: return 0f
+        val last = info.visibleItemsInfo.last()
+        // Never more than the list can really scroll (see ListBringIntoView).
+        val can = when {
+            d < 0f && first.index == 0 -> maxOf(d, first.offset.toFloat().coerceAtMost(0f))
+            d > 0f && last.index == info.totalItemsCount - 1 -> minOf(d, (last.offset + last.size - info.viewportEndOffset + info.afterContentPadding).toFloat().coerceAtLeast(0f))
+            else -> d
+        }
+        return if (rtl) -can else can
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun WholeCardScrolling(state: LazyListState, side: Dp, step: Dp, whole: Int, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val rtl = isRtl
+    val spec = remember(state, side, step, whole, density, rtl) { with(density) { WholeCardsBringIntoView(side.toPx(), step.toPx(), whole, state, rtl) } }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
 }
 
 /** The last item is on screen, all of it. What can still scroll then is the padding under it. */
@@ -948,11 +1034,11 @@ class RowFocus {
 @Composable
 fun rememberRowFocus(): RowFocus = remember { RowFocus() }
 
-/** Makes this container a row: Left/Right stop at its ends; entering it returns to [memory]'s last item. */
+/** Makes this container a row: Left/Right stop at its ends; entering it returns to [memory]'s last item, with [upDown] only by Up or Down. */
 @OptIn(ExperimentalComposeUiApi::class)
-fun Modifier.focusRow(memory: RowFocus? = null): Modifier = focusProperties {
-    exit = { d -> if (d == FocusDirection.Left || d == FocusDirection.Right) FocusRequester.Cancel else FocusRequester.Default }
-    if (memory != null) enter = { memory.lastRequester ?: FocusRequester.Default }
+fun Modifier.focusRow(memory: RowFocus? = null, upDown: Boolean = false): Modifier = focusProperties {
+    exit = { d -> if (d == FocusDirection.Left || d == FocusDirection.Right) RowEnd.stop(d) else FocusRequester.Default }
+    if (memory != null) enter = { d -> memory.lastRequester?.takeIf { !upDown || d == FocusDirection.Up || d == FocusDirection.Down } ?: FocusRequester.Default }
 }.focusGroup()
 
 /** An item of a row with a [RowFocus]: recorded when highlighted, so the row can come back to it. */
@@ -969,7 +1055,7 @@ fun Modifier.rowItem(memory: RowFocus, key: String): Modifier {
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun Modifier.screenContent(): Modifier = focusProperties {
-    exit = { d -> if (d == FocusDirection.Left || d == FocusDirection.Right) FocusRequester.Cancel else FocusRequester.Default }
+    exit = { d -> if (d == FocusDirection.Left || d == FocusDirection.Right) RowEnd.stop(d) else FocusRequester.Default }
 }.focusGroup()
 
 /**

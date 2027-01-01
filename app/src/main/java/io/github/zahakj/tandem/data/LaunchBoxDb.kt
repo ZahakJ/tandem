@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.util.Xml
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries

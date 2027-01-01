@@ -5,14 +5,12 @@ import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
@@ -37,19 +35,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
+import java.io.File
+import android.graphics.Bitmap
+import io.github.zahakj.tandem.GameShot
+import io.github.zahakj.tandem.Launcher
+import io.github.zahakj.tandem.data.GameStatus
+import io.github.zahakj.tandem.data.OwnStore
+import io.github.zahakj.tandem.data.StatSpan
+import io.github.zahakj.tandem.data.StatTime
+import io.github.zahakj.tandem.data.StatTimes
+import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.playStatus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.temporal.WeekFields
 import java.util.Date
 import java.util.Locale
 
 /*
- * Journal: the month as a calendar of what was played, and the day in it. This file is its state and its buttons;
- * the calendar is drawn in JournalCalendar.kt, a day's sittings in JournalDayPane.kt, and the pages of each layout in
- * JournalPages.kt. data/JournalDays.kt owns the days and their sums. On the calendar the D-pad moves over the days and
- * L1 and R1 change the month; A goes into the day, where A opens the game or the note, X its trophies and Y the rest:
- * the sitting's length, day, merging and deleting (PlaySessions.kt), the game's note and rating, clearing, the CSV files.
- * Like Play next it is a page over the home, driven by its own state.
+ * Journal: how much was played, on which days, and what a day held. One rule: the big screen shows a span (a week, a
+ * month or a year) and its total, the other one what is highlighted in it. L1 and R1 go between the spans, the D-pad
+ * over their days or months and past an edge to the time before or after; A goes into the day, where A opens the game or
+ * the note, X its achievements and Y the rest. Y also has the lists: all time, by system and by status (StatStep).
+ * This file is its state and its buttons. The pages are in JournalPages.kt, the week in JournalWeek.kt, the month in
+ * JournalCalendar.kt, the year in JournalYear.kt, a day's lines in JournalDayPane.kt; data/JournalDays.kt owns the days,
+ * data/StatsRange.kt the spans, StatsScene.kt what is said of them. Like Play next it is a page over the home, driven
+ * by its own state.
  */
 
 /** What the Journal draws from. Hidden games stay out of it while they are hidden. */
@@ -116,39 +131,66 @@ object JournalData {
         withContext(Dispatchers.Main) { pictures = made }
     }
 
-    /** What was earned on [date], Tandem's own and the achievements that came with a day. */
-    fun earned(date: LocalDate): List<Feat> = TrophyFeats.all.filter { it.earned && it.earnedAt > 0 && JournalDays.dayOf(it.earnedAt, zone) == date }
+    private class Earned(val of: List<Feat>, val only: String?, val days: Map<LocalDate, List<Feat>>)
+    private var feats: Earned? = null
+
+    /** What was earned on [date], in the order it was: only what has a date. */
+    fun earned(date: LocalDate): List<Feat> {
+        val all = GameFeats.all
+        val only = JournalUi.only
+        val f = feats?.takeIf { it.of === all && it.only == only } ?: Earned(
+            all, only, all.filter { it.earned && it.earnedAt > 0 && (only == null || it.game == only) }.sortedBy { it.earnedAt }.groupBy { JournalDays.dayOf(it.earnedAt, zone) },
+        ).also { feats = it }
+        return f.days[date].orEmpty()
+    }
 }
 
-/** A line under a day: one of its sittings, one of its notes, or the place for a first one. */
-sealed interface DayItem {
+/** A line of the day in view, or of the month in view in the year. */
+internal sealed interface DayItem {
     data class Sitting(val s: PlaySession) : DayItem
     data class Note(val note: JournalNote) : DayItem
     /** No note yet: one written here goes with [s]. */
     data class NoNote(val s: PlaySession) : DayItem
+    data class Earned(val feat: Feat) : DayItem
+    data class Picture(val shot: Shot) : DayItem
+    /** A game of the month, with its time. */
+    data class Played(val hill: Hill) : DayItem
 
     companion object {
-        /** The day's lines: its sittings in order, then its notes, or the place for one. */
-        fun of(d: JournalDay?, notes: List<JournalNote>): List<DayItem> =
-            d?.sessions.orEmpty().map { Sitting(it) } + notes.map { Note(it) } +
-                (if (notes.isEmpty()) listOfNotNull(d?.let { day -> day.sessions.lastOrNull { it.k == day.main } }).map { NoNote(it) } else emptyList())
+        /** The day's lines: its sittings in order, each with its note under it, or the place for a first one; then what was earned and the pictures taken. */
+        fun of(d: JournalDay?, notes: List<JournalNote>, earned: List<Feat> = emptyList(), pictures: List<Shot> = emptyList()): List<DayItem> = buildList {
+            val sittings = d?.sessions.orEmpty()
+            for (s in sittings) { add(Sitting(s)); notes.filterTo(ArrayList()) { it.sitting == s }.forEach { add(Note(it)) } }
+            notes.filter { it.sitting == null || it.sitting !in sittings }.forEach { add(Note(it)) }
+            if (notes.isEmpty()) sittings.lastOrNull { it.k == d?.main }?.let { add(NoNote(it)) }
+            earned.forEach { add(Earned(it)) }
+            pictures.forEach { add(Picture(it)) }
+        }
     }
 }
 
 object JournalUi {
-    /** Its layouts and choices, kept in data/ToolStore.kt. */
+    /** Its choices, kept in data/ToolStore.kt. */
     val plan = ToolPlans.Journal
 
     var open by mutableStateOf(false)
         private set
     var away by mutableStateOf(false)
         private set
-    /** The trophies opened from a sitting stand over it; B there comes back here. */
-    val showing: Boolean get() = open && !away && !TrophiesUi.showing
+    /** The achievements opened from a sitting stand over it; B there comes back here. */
+    val showing: Boolean get() = open && !away && !AchievementsUi.showing
     private var origin: Route? = null
 
-    /** How the Journal is laid out, by its name. */
-    val layout: String get() = ToolsStore.of(plan).layout(plan)
+    /** What the big screen shows, and how much one step of L1 and R1 widens or narrows. */
+    var span by mutableStateOf(StatSpan.Week)
+        private set
+    /** A list in place of the span: all time, by system, by status. */
+    internal var step by mutableStateOf<StatStep?>(null)
+        private set
+    /** Where its highlight is. */
+    var at by mutableIntStateOf(0)
+        private set
+    private var kept = ArrayList<Int>()
 
     /** Each day split among all its games instead of its main one, and the pencil on days with a note. */
     val everyGame: Boolean get() = ToolsStore.of(plan).value(plan, ToolPlans.DAY_SHOWS) == ToolPlans.EVERY
@@ -167,20 +209,38 @@ object JournalUi {
     /** [only] was chosen in here: B gives every game back before it leaves. */
     private var onlyHere = false
 
-    internal var ctx: Context? = null
+    internal val hosts = PageHosts()
+    private val ctx: Context? get() = hosts.ctx
     private var wanted: Long = 0
     private var wantedGame: String? = null
 
     val today: JournalDay? get() = JournalData.days[day]
-    val items: List<DayItem> get() = itemsOf(day)
-    internal fun itemsOf(date: LocalDate): List<DayItem> = DayItem.of(JournalData.days[date], JournalData.notes[date].orEmpty())
-    val item: DayItem? get() = if (inDay) items.getOrNull(pick) else null
+    internal val items: List<DayItem> get() = itemsOf(day)
+    internal fun itemsOf(date: LocalDate): List<DayItem> =
+        if (span == StatSpan.Year) monthOf(date).hills.map { DayItem.Played(it) }
+        else DayItem.of(JournalData.days[date], JournalData.notes[date].orEmpty(), JournalData.earned(date), JournalData.pictures[date].orEmpty())
+
+    /** The days every sum here is made of: every game's, or those of [only]. */
+    internal val counted: Map<LocalDate, JournalDay> get() = if (only != null) JournalData.days else StatsData.days
+    val time: StatTime get() = StatTimes.around(span, day, JournalData.first)
+    /** The span in view, or the list, in words and figures. */
+    internal val scene: StatView get() = StatsAhead.scene(time, step)
+    internal fun monthOf(date: LocalDate): StatView = StatsAhead.scene(StatTimes.around(StatSpan.Month, date, JournalData.first), null)
+    /** The row of a list the highlight is on. */
+    internal val hill: Hill? get() = if (step != null) scene.hills.getOrNull(at) else null
+    internal val item: DayItem? get() = if (inDay) items.getOrNull(pick) else null
 
     /** The sitting the highlight is on, or the one its note belongs to. */
-    val session: PlaySession? get() = when (val i = item) { is DayItem.Sitting -> i.s; is DayItem.Note -> i.note.sitting; is DayItem.NoNote -> i.s; null -> null }
+    val session: PlaySession? get() = when (val i = item) { is DayItem.Sitting -> i.s; is DayItem.Note -> i.note.sitting; is DayItem.NoNote -> i.s; else -> null }
 
     /** The game in view, by its key: the line's, or the one the Journal is of. */
-    val gameKey: String? get() = session?.k ?: (item as? DayItem.Note)?.note?.game ?: only
+    val gameKey: String? get() = if (step != null) hill?.game?.key else when (val i = item) {
+        is DayItem.Note -> i.note.sitting?.k ?: i.note.game
+        is DayItem.Earned -> i.feat.game
+        is DayItem.Played -> i.hill.key
+        is DayItem.Picture -> i.shot.game?.key
+        else -> session?.k
+    } ?: only
 
     /** A moment to open on: its day, where a panel that showed a session leads. */
     fun want(ms: Long) {
@@ -198,13 +258,18 @@ object JournalUi {
         val game = wantedGame
         val ms = wanted
         wantedGame = null; wanted = 0
-        if (game != null) { onlyHere = false; keepTo(game) }
+        step = null; entry = null; kept.clear()
+        // The days of one game are far apart: a month shows several.
+        if (game != null) { onlyHere = false; span = StatSpan.Month; keepTo(game) }
         else if (ms > 0) {
             if (only != null) { only = null; JournalData.gather() }
             inDay = false; pick = 0
             day = JournalDays.dayOf(ms, JournalData.zone).coerceIn(JournalData.earliest, JournalData.today)
         }
     }
+
+    /** One game's days alone, from in here: B gives every game back. */
+    internal fun keepOne(key: String) { onlyHere = true; Sounds.select(); keepTo(key) }
 
     private fun keepTo(key: String?) {
         only = key
@@ -215,12 +280,21 @@ object JournalUi {
         day = day.coerceIn(JournalData.earliest, JournalData.today)
     }
 
-    fun show() {
-        if (open) { away = false; if (wanted > 0 || wantedGame != null) arrive(); return }
+    /** Everything as it opens, on the latest day played. */
+    private fun fresh() {
         only = null; onlyHere = false
+        StatsData.ready()
         JournalData.gather()
         inDay = false; pick = 0
+        span = StatsLook.opensOn; step = null; at = 0; kept.clear(); entry = null; back = null
         day = JournalDays.opening(JournalData.days, JournalData.today)
+    }
+
+    /** [on]: the span to open on, where a place leads to more than the player's own first page. */
+    fun show(on: StatSpan? = null) {
+        if (open) { away = false; if (on != null) { step = null; span = on }; if (wanted > 0 || wantedGame != null) arrive(); return }
+        fresh()
+        if (on != null) span = on
         arrive()
         origin = Nav.route
         away = false
@@ -228,25 +302,34 @@ object JournalUi {
         Sounds.page()
     }
 
+    /** The list the Journal was opened on from Achievements: B there goes back to them, and to what stood here before ([back]). */
+    private var entry: StatStep? = null
+    private var back: (() -> Unit)? = null
+
+    /** The games finished, over Achievements; every status when none is. */
+    internal fun showFinished() {
+        val to = if (Libraries.games.any { it.meta.playStatus?.beaten == true }) StatStep.Status(GameStatus.Finished.id) else StatStep.Library
+        val s = step; val a = at; val k = ArrayList(kept); val i = inDay; val p = pick; val e = entry; val b = back
+        val was: (() -> Unit)? = if (open) ({ step = s; at = a; kept = k; inDay = i; pick = p; entry = e; back = b }) else null
+        if (!open) { fresh(); origin = Nav.route; open = true }
+        away = false; ToolMenu.drop(MENU)
+        step = to; at = 0; kept = ArrayList(); inDay = false; entry = to; back = was
+        Sounds.page()
+    }
+
     /** The page as it opens, made without opening it: what [JournalPreview] shows. */
-    internal fun peek() {
-        if (open) return
-        only = null; onlyHere = false; inDay = false; pick = 0
-        JournalData.gather()
-        day = JournalDays.opening(JournalData.days, JournalData.today)
+    internal fun peek() { if (!open) fresh() }
+
+    /** Another layout or choice was put on ([ToolChange]). Another layout shows the span in view, a choice what the Journal opens on. */
+    internal fun relaid(layoutToo: Boolean) {
+        inDay = false; pick = 0; step = null; at = 0; kept.clear()
+        if (!layoutToo) span = StatsLook.opensOn
     }
 
-    /** Another layout or choice was put on ([ToolChange]): the same day in it, the highlight on it. */
-    internal fun relaid() {
-        inDay = false; pick = 0
-        // Only days with something in them stand in Days played.
-        if (layout == ToolPlans.PLAYED && day !in JournalData.played) (JournalData.played.firstOrNull { it < day } ?: JournalData.played.lastOrNull())?.let { day = it }
-    }
-
-    /** Change layout, from the Y menu or from Tandem's own panel. */
+    /** The Journal's layouts and choices, from the Y menu. */
     fun changeLayout() {
         if (!open) return
-        inDay = false; pick = 0
+        inDay = false; pick = 0; step = null
         ToolChange.show(plan)
     }
 
@@ -256,7 +339,16 @@ object JournalUi {
         if (!open) return
         if (changing) ToolChange.drop()
         ToolMenu.drop(MENU)
-        open = false; away = false; origin = null
+        open = false; away = false; origin = null; sheet = false; entry = null; back = null
+        shown(0)
+    }
+
+    private var pages = 0
+    /** Pages of the Journal on a screen: once it is closed and the last has gone, so have the pictures of the hills. */
+    internal fun shown(by: Int) {
+        pages += by
+        if (pages > 0 || open) return
+        Peaks.clear(); StatsArt.clear(); StatsAhead.clear()
     }
 
     internal fun routeIs(route: Route) {
@@ -270,6 +362,50 @@ object JournalUi {
         val n = items.size
         if (n == 0) inDay = false
         pick = pick.coerceIn(0, (n - 1).coerceAtLeast(0))
+        if (step != null) at = at.coerceIn(0, (scene.hills.size - 1).coerceAtLeast(0))
+    }
+
+    /** Another span with the same day in it: from a month to the week of the day in view, and the other way. */
+    fun pickSpan(to: StatSpan) {
+        if (to == span && step == null) return
+        span = to; step = null; at = 0; kept.clear(); inDay = false; pick = 0
+        Sounds.select()
+    }
+
+    /** By [by] weeks, months or years: -1 is the one before. */
+    fun turn(by: Int) = when (span) {
+        StatSpan.Week -> goFar(day.plusWeeks(by.toLong()))
+        StatSpan.Month -> goMonth(by)
+        StatSpan.Year -> goFar(JournalDays.inMonth(day, YearMonth.from(day).plusYears(by.toLong()), LocalDate.MIN, LocalDate.MAX))
+    }
+
+    /** [to], or as near as the first play and today allow; past them there is nothing. */
+    private fun goFar(to: LocalDate) { if (to.coerceIn(JournalData.earliest, JournalData.today) == day) Sounds.error() else goDay(to) }
+
+    /** A month of the year touched: the highlight goes there; the one it is on already opens. */
+    fun tapMonth(m: YearMonth) {
+        if (m < YearMonth.from(JournalData.earliest) || m > YearMonth.from(JournalData.today)) return
+        if (m == YearMonth.from(day) && !inDay) { act(); return }
+        goDay(JournalDays.inMonth(day, m, JournalData.earliest, JournalData.today))
+    }
+
+    /** Into a list, or from one to another way to look at it. Only a status is a step further in. */
+    internal fun stepIn(s: StatStep) {
+        if (s is StatStep.Status || step == null) kept.add(at) else while (kept.size > 1) kept.removeLastOrNull()
+        step = s; at = 0; inDay = false; pick = 0
+        Sounds.select()
+    }
+
+    fun goTo(i: Int) {
+        if (i !in scene.hills.indices) return
+        if (at == i) { act(); return }
+        at = i
+        Sounds.move()
+    }
+
+    internal fun play(g: Game) {
+        val c = ctx ?: return
+        Launcher.launch(Host.activity ?: c, g)
     }
 
     private fun rtl() = Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -292,23 +428,9 @@ object JournalUi {
 
     /** [by] months on (or back), on the day of the same number. */
     fun goMonth(by: Int) {
-        if (layout == ToolPlans.PLAYED) {
-            val here = YearMonth.from(day)
-            val to = if (by < 0) JournalData.played.firstOrNull { YearMonth.from(it) < here } else JournalData.played.lastOrNull { YearMonth.from(it) > here }?.let { m -> JournalData.played.first { YearMonth.from(it) == YearMonth.from(m) } }
-            if (to != null) goDay(to) else Sounds.error()
-            return
-        }
         val to = YearMonth.from(day).plusMonths(by.toLong())
         if (to < YearMonth.from(JournalData.earliest) || to > YearMonth.from(JournalData.today)) { Sounds.error(); return }
         goDay(JournalDays.inMonth(day, to, JournalData.earliest, JournalData.today))
-    }
-
-    /** From one day played to the next: [by] 1 goes back in time, as the days are listed. */
-    private fun goPlayed(by: Int) {
-        val l = JournalData.played
-        val at = l.indexOf(day)
-        val to = if (at >= 0) l.getOrNull(at + by) else if (by > 0) l.firstOrNull { it < day } else l.lastOrNull { it > day }
-        if (to != null) goDay(to)
     }
 
     fun tapItem(i: Int) {
@@ -322,11 +444,17 @@ object JournalUi {
     /** A: into the day from the calendar; there it opens the game, or writes the note. */
     fun act() {
         if (changing) { ToolChange.a(); return }
+        if (step != null) { hill?.act?.invoke() ?: Sounds.error(); return }
+        // Nothing played at all: something to play.
+        if (!inDay && StatsData.days.isEmpty() && items.isEmpty()) { AchievementsUi.close(); close(); PlayNextUi.show(); return }
         if (!inDay) { if (items.isNotEmpty()) { inDay = true; pick = 0; Sounds.select() } else Sounds.error(); return }
         when (val i = item) {
             is DayItem.Sitting -> JournalData.game(i.s.k)?.let { Sounds.select(); Nav.openMenu(it) } ?: run { Sounds.error(); Toasts.show(Tx.s(R.string.journal_game_gone)) }
             is DayItem.Note -> { Sounds.select(); writeNote(i.note.key, i.note.sitting, i.note.game) }
             is DayItem.NoNote -> { Sounds.select(); writeNote(JournalData.noteKey(i.s), i.s, i.s.k) }
+            is DayItem.Earned -> achievementsOf(i.feat.game)
+            is DayItem.Picture -> (Host.activity ?: ctx)?.let { c -> Sounds.select(); away = true; openTool(c, "gallery") { GalleryUi.landOn = i.shot.file.path; FocusMemory.remember(Route.Tool("gallery").key, i.shot.file.path) } }
+            is DayItem.Played -> keepOne(i.hill.key)
             null -> Sounds.error()
         }
     }
@@ -350,18 +478,17 @@ object JournalUi {
         }
     }
 
-    /** The trophy X opens on: the first of the sitting's game, when it has any. */
-    val feat: Feat? get() = (item as? DayItem.Sitting)?.s?.k?.let { k -> TrophyFeats.all.firstOrNull { it.game == k } }
+    /** The first achievement of the game in view, when it has any: X opens them. */
+    val feat: Feat? get() = (if (step != null) hill?.game?.key else if (item is DayItem.Sitting || item is DayItem.Earned || item is DayItem.Played) gameKey else null)?.let { k -> GameFeats.all.firstOrNull { it.game == k } }
 
-    private fun trophies() {
-        val f = feat ?: run { Sounds.error(); return }
-        TrophiesUi.want(f.key)
-        TrophiesUi.show()
+    private fun achievementsOf(key: String?) {
+        val g = key?.let { Libraries.byKey(it) } ?: run { Sounds.error(); return }
+        AchievementsUi.showGame(g)
     }
 
     /** Y: what else can be done with the line in view and its game, and with the whole history. */
     fun more() {
-        val s = session ?: (items.firstNotNullOfOrNull { (it as? DayItem.NoNote)?.s ?: (it as? DayItem.Note)?.note?.sitting }.takeIf { !inDay })
+        val s = if (step != null || span == StatSpan.Year) null else session ?: (items.firstNotNullOfOrNull { (it as? DayItem.NoNote)?.s ?: (it as? DayItem.Note)?.note?.sitting }.takeIf { !inDay })
         val k = gameKey
         val g = k?.let { JournalData.game(it) }
         val all = JournalData.sessions()
@@ -370,11 +497,15 @@ object JournalUi {
             // Whose note and whose stars: a line of its own, for the history's rows are not about that game.
             if (s != null) add(MenuAction("note", Tx.s(R.string.apps_journal_note), Glyph.Pencil, Palette.Butter, sub = JournalData.title(s.k)) { writeNote(noteKeyOf(s), s, s.k) })
             if (inDay && s != null) add(MenuAction("edit", Tx.s(R.string.journal_more_edit), Glyph.Clock, Palette.Sky) { PlaySessions.openMenu(s) })
-            if (k != null) add(MenuAction("game", Tx.s(R.string.apps_journal_game_note), Glyph.Journal, Palette.Peach, sub = about) { writeGameNote(k) })
-            if (g != null) add(MenuAction("rate", Tx.s(R.string.apps_journal_rate), Glyph.Star, Palette.Butter, sub = about) { RatingUi.open(g) })
+            if (k != null && step == null) add(MenuAction("game", Tx.s(R.string.apps_journal_game_note), Glyph.Journal, Palette.Peach, sub = about) { writeGameNote(k) })
+            if (g != null && step == null) add(MenuAction("rate", Tx.s(R.string.apps_journal_rate), Glyph.Star, Palette.Butter, sub = about) { RatingUi.open(g) })
             if (only != null) add(MenuAction("every", Tx.s(R.string.journal_more_every), Glyph.Covers, Palette.Mint) { onlyHere = false; keepTo(null) })
-            else if (k != null) add(MenuAction("only", Tx.s(R.string.journal_more_only), Glyph.Eye, Palette.Mint, sub = about) { onlyHere = true; keepTo(k) })
+            else if (k != null && step == null) add(MenuAction("only", Tx.s(R.string.journal_more_only), Glyph.Eye, Palette.Mint, sub = about) { onlyHere = true; keepTo(k) })
+            if (step != StatStep.All) add(MenuAction("all", Tx.s(R.string.story_all), Glyph.Clock, Palette.Mint) { stepIn(StatStep.All) })
+            if (step != StatStep.Systems) add(MenuAction("systems", Tx.s(R.string.stats_by_system), Glyph.Gamepad, Palette.Lavender) { stepIn(StatStep.Systems) })
+            if (step != StatStep.Library) add(MenuAction("library", Tx.s(R.string.story_library), Glyph.Checklist, Palette.Peach) { stepIn(StatStep.Library) })
             add(MenuAction("layout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter) { changeLayout() })
+            if (scene.hills.isNotEmpty()) add(MenuAction("save", Tx.s(R.string.story_save), Glyph.Image, Palette.Sky) { sheet = true })
             if (all.isNotEmpty()) add(MenuAction("export", Tx.s(R.string.home_play_export), Glyph.Export, Palette.Sky) { (Host.activity ?: ctx)?.let { exportStats(it) } })
             if (all.isNotEmpty()) add(MenuAction("clear", Tx.s(R.string.stats_sessions_clear_all), Glyph.Trash, Palette.Peach) {
                 Confirm.hold({ Tx.s(R.string.stats_sessions_clear_all_ask) }, { clearDetail(all, null) }, { Tx.s(R.string.common_clear) }) {
@@ -383,15 +514,38 @@ object JournalUi {
                 }
             })
         }
-        // Nothing played or written yet: the one thing there is, without a list of one.
-        if (actions.size == 1) { changeLayout(); return }
         ToolMenu.open(MENU, actions)
+    }
+
+    /** The picture saved last, for the tests to look at. */
+    internal var saved: File? = null
+    /** The sheet to save is being laid out ([StatsSheet]). */
+    internal var sheet by mutableStateOf(false)
+        private set
+
+    /** What is in view as a picture in ROMs/screenshots, where the Gallery finds it. */
+    internal fun sheetDone(b: Bitmap?) {
+        sheet = false
+        CoroutineScope(Dispatchers.Main).launch {
+            val ok = b != null && runCatching {
+                withContext(Dispatchers.IO) {
+                    val dir = File(io.github.zahakj.tandem.Library.romsDir, "screenshots").apply { mkdirs() }
+                    val f = File(dir, GameShot.fileName("Tandem Journal", LocalDateTime.now())) // tx-ok: a file's name
+                    // A layer's picture is the graphics chip's: read back before it is written.
+                    val own = if (b.config == Bitmap.Config.HARDWARE) checkNotNull(b.copy(Bitmap.Config.ARGB_8888, false)) else b
+                    check(f.outputStream().use { own.compress(Bitmap.CompressFormat.PNG, 100, it) }) { "not written" }
+                    saved = f
+                    true
+                }
+            }.onFailure { android.util.Log.w("Tandem", "journal picture", it) }.getOrDefault(false)
+            Toasts.show(Tx.s(if (ok) R.string.story_saved else R.string.story_save_failed))
+        }
     }
 
     /** Whose menu [ToolMenu] shows. */
     const val MENU = "journal"
 
-    private fun owning() = showing && !Nav.overlayOpen && ChoicePicker.row == null && !PlaySessions.open
+    private fun owning() = showing && !Nav.overlayOpen && ChoicePicker.row == null && !PlaySessions.open && StatusSorter.queue == null
 
     private var aDown = false
     private var spent = 0
@@ -413,25 +567,36 @@ object JournalUi {
 
     private fun pad(dx: Int, dy: Int) {
         if (changing) { ToolChange.pad(dx, dy); return }
+        if (step != null) { if (dy != 0 && at + dy in scene.hills.indices) { at += dy; Sounds.move() }; return }
         if (inDay) {
             val to = pick + dy
-            // The day large on the big screen: its sittings stand side by side there.
-            if (layout == ToolPlans.DAY && dx != 0) { if (pick + dx in items.indices) { pick += dx; Sounds.move() } }
-            else if (dy != 0 && to in items.indices) { pick = to; Sounds.move() }
+            if (dy != 0 && to in items.indices) { pick = to; Sounds.move() }
             else if (dy < 0) { inDay = false; Sounds.move() }
             // Sideways the day itself changes, and the highlight goes back to it.
-            else if (dx != 0) step(dx)
-        } else if (layout == ToolPlans.PLAYED && dy != 0) { if (dy > 0) act() } else step(if (dx != 0) dx else dy * 7)
+            else if (dx != 0) move(dx, 0)
+        } else move(dx, dy)
     }
 
-    private fun step(by: Int) {
-        if (layout == ToolPlans.PLAYED) goPlayed(by) else goDay(JournalDays.step(day, by, JournalData.earliest, JournalData.today))
+    /** Over the days, or over the months of the year, as they stand: past an edge comes the time before or after. */
+    private fun move(dx: Int, dy: Int) {
+        // On the hours the days and the months stand under one another; over the hills the months stand in one row.
+        val hours = StatsLook.hours
+        if (span == StatSpan.Year) {
+            val by = if (hours) dy + dx * 12 else dx + dy * if (StatsLook.hills) 12 else YEAR_ACROSS
+            val m = YearMonth.from(day).plusMonths(by.toLong()).coerceIn(YearMonth.from(JournalData.earliest), YearMonth.from(JournalData.today))
+            if (m == YearMonth.from(day) && !inDay) Sounds.error() else goDay(JournalDays.inMonth(day, m, JournalData.earliest, JournalData.today))
+        } else goDay(JournalDays.step(day, if (hours) dy + dx * 7 else dx + dy * 7, JournalData.earliest, JournalData.today))
     }
+
+    /** The months of a year stand four in a row. */
+    internal const val YEAR_ACROSS = 4
 
     fun back() {
         if (changing) { ToolChange.b(); return }
         Sounds.back()
         when {
+            step != null && step == entry -> { val b = back; entry = null; back = null; if (b != null) { b(); AchievementsUi.uncover() } else close() }
+            step != null -> { step = if (step is StatStep.Status) StatStep.Library else null; at = kept.removeLastOrNull() ?: 0 }
             inDay -> inDay = false
             only != null && onlyHere -> { onlyHere = false; keepTo(null) }
             else -> close()
@@ -443,9 +608,9 @@ object JournalUi {
         if (ToolMenu.isOf(MENU)) return ToolMenu.onButton(b)
         if (changing && b != Button.Screenshot && b != Button.Clip) return ToolChange.onButton(b)
         when (b) {
-            Button.R1 -> goMonth(1)
-            Button.L1 -> goMonth(-1)
-            Button.X -> if (feat != null) trophies()
+            Button.R1 -> if (step == null) StatSpan.entries.getOrNull(span.ordinal + 1)?.let { pickSpan(it) }
+            Button.L1 -> if (step == null) StatSpan.entries.getOrNull(span.ordinal - 1)?.let { pickSpan(it) }
+            Button.X -> if (feat != null) achievementsOf(gameKey)
             Button.Y -> more()
             Button.Start, Button.Screenshot, Button.Clip -> return false
             else -> Unit
@@ -489,34 +654,43 @@ object JournalText {
 /** Once in the app root, over the home: the page, its buttons, and the gathering whenever what it draws from changes. */
 @Composable
 fun JournalHost() {
-    val ctx = LocalContext.current
-    DisposableEffect(ctx) {
-        JournalUi.ctx = ctx
-        onDispose { if (JournalUi.ctx === ctx) JournalUi.ctx = null }
-    }
+    JournalUi.hosts.Here()
     val open = JournalUi.open
     val showing = JournalUi.showing
     val sessions = HomeStore.sessions
     val notes = ExtrasStore.notes
     val libs = Libraries.all
     val view = Privacy.view
+    val meta = if (open) Store.meta else null
+    val own = OwnStore.data
     LaunchedEffect(open, sessions, notes, libs, view) { if (open) { JournalData.gather(); JournalUi.gathered() } else JournalCovers.rest() }
+    LaunchedEffect(open, sessions, meta, libs, view, own) {
+        // Closed there is time: many changes in a row, as while a library is read, are taken together.
+        if (open) StatsData.ready() else { if (libs == null) return@LaunchedEffect; delay(600) }
+        StatsData.refresh()
+        // The page it opens on, made too.
+        if (!open) withContext(Dispatchers.Default) { runCatching { StatsAhead.scene(StatTimes.back(StatsLook.opensOn, 0, StatsData.today, JournalData.first), null) } }
+    }
+    LaunchedEffect(open) { if (open) withContext(Dispatchers.Default) { runCatching { GameFeats.load() } } }
     LaunchedEffect(open, libs, view) { if (open) JournalData.loadPictures() }
-    BackHandler(showing && !Nav.overlayOpen && !PlaySessions.open) { JournalUi.back() }
+    // Made as the page comes up: a home drawn anew since the start would else have B before it.
+    if (showing) BackHandler(!Nav.overlayOpen && !PlaySessions.open && StatusSorter.queue == null) { JournalUi.back() }
     InterceptButtons(showing, front = true) { b: Button -> JournalUi.onButton(b) }
     val route = Nav.route
     LaunchedEffect(route) { JournalUi.routeIs(route) }
-    PlaceTurn(showing, Modifier.fillMaxSize(), still = true) { ToolStage(ToolChange.plan == JournalUi.plan) { JournalPage() } }
+    PlaceTurn(showing, Modifier.fillMaxSize(), still = true, start = true) { ToolStage(ToolChange.plan == JournalUi.plan) { JournalPage() } }
     // A session's own menu and its two editors, over the page.
     if (showing) PlaySessionPopups()
+    // Sorting the played games with no status, over the page.
+    StatusSorterPopup()
 }
 
-/** Make it yours, on Tools: the page itself over the home, in the layout being tried. */
+/** Make it yours, on Tools: the page itself over the home, with the choices being tried. */
 @Composable
 fun JournalPreview() {
     val up = Studio.toolHeld == JournalUi.plan && !JournalUi.open
     LaunchedEffect(up) { if (up) JournalUi.peek() else if (!JournalUi.open) JournalCovers.rest() }
-    val layout = JournalUi.layout
-    LaunchedEffect(layout) { if (up) JournalUi.relaid() }
+    val opens = StatsLook.opensOn
+    LaunchedEffect(opens) { if (up) JournalUi.relaid(layoutToo = false) }
     ToolPreview(up) { JournalPage() }
 }

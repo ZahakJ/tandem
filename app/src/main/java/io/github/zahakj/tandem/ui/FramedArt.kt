@@ -104,8 +104,8 @@ object ArtFrames {
 @Composable
 fun rememberArtFrame(file: File?, screen: ArtScreen): ArtFrame? {
     val stamp = file?.let { Images.stampOf(it.path) } ?: 0
-    val meta = Store.meta
-    return remember(file, screen, stamp, meta) { file?.let { ArtFrames.of(it, screen) } }
+    // Only a frame of its own that changed draws it again.
+    return remember(file, screen, stamp) { androidx.compose.runtime.derivedStateOf { file?.let { ArtFrames.of(it, screen) } } }.value
 }
 
 /** [ArtFrames.wall] under the look and theme in use. */

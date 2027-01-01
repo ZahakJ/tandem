@@ -151,13 +151,12 @@
     <!-- %1$s a date. -->
     <string name="accounts_ra_member_since">Membre depuis %1$s</string>
     <string name="accounts_achievements_recent">Gagnés ces 30 derniers jours</string>
-    <string name="accounts_achievements_failed">Impossible de récupérer tes trophées</string>
-    <string name="accounts_achievements_loading">Récupération de tes trophées…</string>
+    <string name="accounts_achievements_failed">Impossible de récupérer tes succès</string>
+    <string name="accounts_achievements_loading">Récupération de tes succès…</string>
     <string name="accounts_achievements_loading_text">Un instant.</string>
     <string name="accounts_achievements_none">Rien de neuf ce mois-ci</string>
     <string name="accounts_steam_games">Jeux Steam</string>
     <!-- A game's achievements: all earned. Short. -->
-    <string name="accounts_achievements_mastered">Maîtrisé ✨</string>
     <!-- Steam achievements (Steam is a name, never translated). Settings › Library & art › Accounts › Steam. -->
     <string name="accounts_steam_key">Clé API Steam</string>
     <!-- The key's value. Short. -->
@@ -215,22 +214,13 @@
     <!-- A game's progress: all unlocked. Short. -->
     <string name="accounts_steam_all_done">Tout débloqué ✨</string>
     <!-- A game's achievements popup. -->
-    <string name="accounts_steam_asking_again">Je redemande à Steam…</string>
-    <string name="accounts_steam_unreachable">Impossible de joindre Steam</string>
     <!-- %1$d unlocked, %2$d in all. -->
-    <string name="accounts_steam_up_to_date">À jour : %1$d sur %2$d débloqués</string>
-    <string name="accounts_steam_none_listed">Steam ne liste aucun succès pour ce jeu</string>
     <!-- %3$s a date. -->
-    <string name="accounts_steam_unlocked_looked">%1$d sur %2$d débloqués · vérifié le %3$s</string>
     <string name="accounts_steam_fetching">Récupération des succès…</string>
     <string name="accounts_steam_nothing">Rien à débloquer ici</string>
-    <string name="accounts_steam_nothing_text">Steam ne liste aucun succès pour ce jeu.</string>
     <!-- Button hints. Short. -->
-    <string name="accounts_steam_details">Détails</string>
     <string name="accounts_steam_look_again">Revérifier</string>
-    <string name="accounts_steam_hidden">Secret jusqu’à ce que tu le débloques</string>
     <!-- %1$s a share of players, like "2.3 %". -->
-    <string name="accounts_steam_players_have_it">%1$s des joueurs l’ont</string>
     <string name="accounts_steam_of_players">%1$s des joueurs</string>
     <!-- An achievement. %1$s a date. -->
     <string name="accounts_steam_unlocked">Débloqué</string>
@@ -262,7 +252,6 @@
     </plurals>
     <string name="accounts_ra_list_all">Tous</string>
     <string name="accounts_ra_list_locked">Verrouillés</string>
-    <string name="accounts_ra_list_unlocked">Débloqués</string>
     <string name="accounts_ra_list_missable">Manquables</string>
     <string name="accounts_ra_list_filter">Filtrer</string>
     <string name="accounts_ra_list_sort_default">Ordre d’origine</string>
@@ -271,17 +260,11 @@
     <string name="accounts_ra_list_hints">Indices</string>
     <string name="accounts_ra_list_asking">Je demande à RetroAchievements…</string>
     <string name="accounts_ra_list_failed">Impossible de joindre RetroAchievements</string>
-    <string name="accounts_ra_list_failed_text">Et rien n’a été gardé d’une fois précédente. X pour réessayer.</string>
+    <string name="accounts_ra_list_failed_text">Et rien n’a été gardé d’une fois précédente.</string>
     <string name="accounts_ra_list_private">Le mode privé garde Tandem hors ligne : voici ce qui a été gardé</string>
     <string name="accounts_ra_list_none_text">RetroAchievements ne liste aucun succès pour ce jeu.</string>
-    <string name="accounts_ra_list_empty">Rien ici</string>
-    <string name="accounts_ra_list_empty_text">Aucun succès pour ce filtre. L1 et R1 en choisissent un autre.</string>
     <string name="accounts_ra_list_hardcore_on">Hardcore · %1$s</string>
     <string name="accounts_ra_list_hardcore_unlocked">Débloqué en hardcore</string>
-    <plurals name="accounts_ra_list_points">
-        <item quantity="one">%1$d / %2$d point</item>
-        <item quantity="other">%1$d / %2$d points</item>
-    </plurals>
     <plurals name="accounts_ra_list_hardcore">
         <item quantity="one">%1$d en hardcore</item>
         <item quantity="other">%1$d en hardcore</item>

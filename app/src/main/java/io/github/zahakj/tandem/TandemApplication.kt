@@ -22,6 +22,8 @@ class TandemApplication : Application() {
         io.github.zahakj.tandem.data.SecretSeal.init(this)
         // Whatever starts first, a save reads what is kept before it writes (data/Stores.kt).
         if (main) io.github.zahakj.tandem.data.Stores.app = this
+        // Made here, before anything is drawn: made by the library scan while the first screen is being composed, its state is too new for that screen to read.
+        if (main) io.github.zahakj.tandem.data.Taking.make()
         if (main) io.github.zahakj.tandem.ui.BuiltInWallpapers.init(this)
         // Shizuku's binder reaches the process holding its provider (this one); with this, that process passes it on
         // to `:monitor` as soon as it has it (ShizukuPeers covers the other way round).
@@ -31,6 +33,8 @@ class TandemApplication : Application() {
         if (main) io.github.zahakj.tandem.access.Access.init(this)
         // A game an earlier process left paused goes on (SleepFreeze.kt).
         if (main) SleepFreeze.start(this)
+        // And a game whose sound was turned down gets it back.
+        if (main) GameSound.start(this)
         // AYN's panel left switched off when Tandem may not keep it so (issue #73): back on as soon as Shizuku is up.
         // Shizuku hands its binder to this process when it starts, even with Tandem closed, so a player who never opens
         // Tandem gets AYN's panel back too.

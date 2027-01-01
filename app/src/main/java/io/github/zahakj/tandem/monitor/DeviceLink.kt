@@ -30,6 +30,7 @@ object DeviceLink {
         val shell = Shell.ready()
         val ayn = AynDevice(ctx)
         val perf = int(ctx, AynKeys.PERF)
+        val prefs = MonitorPrefs.load(ctx)
         val led = if (perf == null) null
             else (if (shell) Shell.run("getprop", AynKeys.LED_SHOWN)?.trim()?.let { if (it.isEmpty()) null else it == "true" || it == "1" } else null)
                 ?: DevicePlan.ledOn(string(ctx, AynKeys.LED))
@@ -51,7 +52,9 @@ object DeviceLink {
             volume = SystemControls.volume(ctx),
             maxVolume = SystemControls.maxVolume(ctx),
             canWrite = shell,
-            bottomBrightness = if (shell) bottomBrightness(ctx) else null,
+            bottomBrightness = Brightness.readLower(ctx),
+            brightTogether = prefs.brightTogether,
+            brightStep = prefs.brightStep,
             bottomVolume = perf?.let { int(ctx, AynKeys.BOTTOM_VOLUME) ?: 7 },
         )
     }
@@ -90,25 +93,40 @@ object DeviceLink {
         (kotlin.math.sqrt(f.coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
     }.onFailure { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness unread", it) }.getOrNull()
 
-    fun setBottomBrightness(ctx: Context, level: Int): Boolean = runCatching {
+    /** [lit]: set by a person, so never off ([Brightness.lit]). A cover's 0 is really dark. */
+    fun setBottomBrightness(ctx: Context, level: Int, lit: Boolean = false): Boolean = runCatching {
         val id = bottomDisplay(ctx) ?: return false
         val l = level.coerceIn(0, SystemControls.BRIGHT_STEPS) / SystemControls.BRIGHT_STEPS.toFloat()
         val dm = displayManager()
         val set = dm?.let { dmCall("setBrightness") }
-        if (set != null && dmCall("getBrightness") != null) { set.invoke(dm, id, (l * l).coerceAtLeast(0.004f)); return true }
+        if (set != null && dmCall("getBrightness") != null) { set.invoke(dm, id, (l * l).coerceAtLeast(if (lit) Brightness.LEAST_LIT else 0.004f)); return true }
         // As it is read: the panel's backlight, 0 (the hold's cover) really dark.
         val max = panelBacklight()?.second ?: return false
         // The level last read, put back exactly (the hold's cover going): a level is coarser than the backlight.
-        val raw = if (level <= 0) 0 else lastRaw?.takeIf { levelOf(it, max) == level } ?: (l * l * max).roundToInt().coerceIn(1, max)
-        Shell.run("sh", "-c", "echo $raw > $BOTTOM_BACKLIGHT/brightness") != null
+        val kept = lastRaw?.takeIf { levelOf(it, max) == level }
+        val raw = when {
+            lit -> (kept ?: Brightness.lit(level, max)).coerceAtLeast(Brightness.lit(Brightness.LOWEST, max))
+            level <= 0 -> 0
+            else -> kept ?: (l * l * max).roundToInt().coerceIn(1, max)
+        }
+        // Read back: a refused write says nothing by itself, for the shell runs all the same. Two lines, for device access
+        // knows each by its whole text (Rules.shell).
+        shell("echo $raw > $BOTTOM_BACKLIGHT/brightness")
+        val stands = panelBacklight()?.first
+        // A panel may round what it is given: the same level will do, but never lit for dark or dark for lit.
+        (stands != null && (stands == 0) == (raw == 0) && levelOf(stands, max) == levelOf(raw, max))
+            .also { if (!it) Log.w(MonitorPrefs.TAG, "Bottom screen brightness not taken: asked $raw, stands at $stands") }
     }.getOrDefault(false)
+
+    /** Runs a line for the backlight; replaced by tests. */
+    internal var shell: (String) -> String? = { Shell.run("sh", "-c", it) }
 
     /** The bottom panel's backlight as last read (not 0). */
     @Volatile private var lastRaw: Int? = null
 
     /** The bottom panel's backlight and its maximum, through the shell; null without one. */
     private fun panelBacklight(): Pair<Int, Int>? {
-        val out = Shell.run("sh", "-c", "cat $BOTTOM_BACKLIGHT/brightness $BOTTOM_BACKLIGHT/max_brightness") ?: return null
+        val out = shell("cat $BOTTOM_BACKLIGHT/brightness $BOTTOM_BACKLIGHT/max_brightness") ?: return null
         val n = out.lines().mapNotNull { it.trim().toIntOrNull() }
         return if (n.size == 2 && n[1] > 0) n[0] to n[1] else null
     }

@@ -1,78 +1,61 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.ExtrasStore
+import io.github.zahakj.tandem.data.StatSpan
 import java.time.LocalDate
-import kotlin.math.roundToInt
+import java.time.YearMonth
 
 /*
- * The day in view as a list: its sittings in order, each with its time, how long it was and a bar as long as its share
- * of the day's longest, then its notes. Beside or under the calendar in every layout.
+ * What is highlighted in the span, as a list: a day's sittings in order, each with its note under it, then what was
+ * earned and the pictures taken; in the year the month's games; or one of the lists under Y. The rows are the ones
+ * Achievements has (AchievementRows.kt).
  */
 
 /** What [now] gives, [frames] frames after it changed: what has to be written anew for it does not hold up what moves. */
@@ -86,164 +69,134 @@ internal fun <T> aFrameLater(frames: Int = 1, now: () -> T): T {
     return shown
 }
 
-/** The one-line words of a day, each kind in its style, measured once and kept: a day gone back to costs nothing to write. */
-internal class DayType(private val measurer: TextMeasurer, base: TextStyle, names: TextStyle) {
-    val date = base.copy(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Black)
-    val line = base.copy(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
-    val title = names.copy(fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
-    val sitting = base.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
-
-    fun of(text: String, style: TextStyle, most: Int = Constraints.Infinity): TextLayoutResult =
-        measurer.measure(text, style, maxLines = 1, softWrap = false, overflow = if (most == Constraints.Infinity) TextOverflow.Clip else TextOverflow.Ellipsis, constraints = Constraints(maxWidth = most))
-
-    /** Measures the words of [day] before they are asked for. */
-    fun ready(day: LocalDate) {
-        val d = JournalData.days[day]
-        of(JournalText.date(day), date)
-        of(JournalText.day(d), line)
-        d?.sessions?.take(5)?.forEach { of(JournalData.title(it.k), title); of(JournalText.sitting(it), sitting) }
+/** The list beside or under the span, its heading and the buttons at its foot. */
+@Composable
+internal fun JournalList(modifier: Modifier, ink: RowInk, form: ArtForm) {
+    val inset = 14.dp
+    val side = when (form) { ArtForm.Wide -> 32.dp; ArtForm.Side -> if (oneNarrow) 20.dp else 30.dp; ArtForm.Band -> 24.dp } - inset
+    val step = JournalUi.step
+    Column(modifier.padding(top = when (form) { ArtForm.Wide -> 30.dp; ArtForm.Side -> if (oneNarrow) 4.dp else 28.dp; ArtForm.Band -> 6.dp }, bottom = if (form == ArtForm.Band) 8.dp else 16.dp)) {
+        val head = Modifier.padding(horizontal = side + inset)
+        val list = Modifier.fillMaxWidth().weight(1f).padding(horizontal = side)
+        if (step != null) StepRows(ink, inset, head, list, form)
+        // After the span, unless its lines are being gone through. The name and its lines change in one frame: never one day's name over another's games.
+        else (if (JournalUi.inDay) JournalUi.day else aFrameLater { JournalUi.day }).let { date -> if (JournalUi.span == StatSpan.Year) MonthRows(date, ink, inset, head, list, form) else DayRows(date, ink, inset, head, list, form) }
+        Box(Modifier.fillMaxWidth().padding(horizontal = side + inset).padding(top = if (form == ArtForm.Band) 6.dp else 10.dp), contentAlignment = Alignment.CenterStart) { FitHints(Modifier.underGameMenu().awayUnderFront()) { JournalHints() } }
     }
 }
 
-/** One line of a day: as wide as it is, smaller where there is no room (down to [minScale]), then cut short. */
+/** What the list is of, and one line about it; beside each other where height is short. */
 @Composable
-private fun DayWord(type: DayType, text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, minScale: Float = 1f) {
-    // New with the words, so what draws them is new too.
-    val made = remember(type, text, style) { arrayOfNulls<TextLayoutResult>(1) }
-    Spacer(
-        modifier.semantics { this.text = AnnotatedString(text) }.layout { inner, c ->
-            val whole = type.of(text, style)
-            val by = if (c.hasBoundedWidth && whole.size.width > c.maxWidth) maxOf(minScale, c.maxWidth.toFloat() / whole.size.width) else 1f
-            val r = if (whole.size.width * by > c.maxWidth + 1f) type.of(text, style, (c.maxWidth / by).toInt()) else whole
-            made[0] = r
-            val w = (r.size.width * by).roundToInt().coerceIn(c.minWidth, c.maxWidth)
-            val h = (r.size.height * by).roundToInt().coerceIn(c.minHeight, c.maxHeight)
-            val p = inner.measure(Constraints.fixed(w, h))
-            layout(w, h) { p.place(0, 0) }
-        }.drawBehind {
-            val r = made[0] ?: return@drawBehind
-            val by = minOf(1f, size.height / r.size.height)
-            translate(if (rtl) size.width - r.size.width * by else 0f) { scale(by, Offset.Zero) { drawText(r, color) } }
-        },
-    )
+private fun Head(title: String, line: String, ink: RowInk, form: ArtForm, modifier: Modifier) {
+    val base = LocalTextStyle.current
+    val name: @Composable (Modifier) -> Unit = { FitText(title, base.copy(fontSize = if (form == ArtForm.Wide) 27.sp else if (oneNarrow) 19.sp else 25.sp, lineHeight = if (form == ArtForm.Wide) 36.sp else if (oneNarrow) 25.sp else 33.sp, fontWeight = FontWeight.ExtraBold), it.testTag("journal-date"), color = ink.ink, minScale = 0.6f) }
+    val under: @Composable (Modifier) -> Unit = { FitText(line, base.copy(fontSize = if (oneNarrow) 14.sp else 16.sp, lineHeight = if (oneNarrow) 19.sp else 22.sp, fontWeight = FontWeight.SemiBold), it.testTag("journal-line"), color = ink.quiet, minScale = 0.7f) }
+    if (form == ArtForm.Band) Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        name(Modifier.weight(1f, fill = false))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { under(Modifier) }
+    } else Column(modifier.fillMaxWidth()) { name(Modifier); if (line.isNotBlank()) under(Modifier) }
+    Spacer(Modifier.height(if (form == ArtForm.Wide) 16.dp else if (oneNarrow) 4.dp else 12.dp))
 }
 
-/** The day's date, what it held, and its lines. */
+private val rowHigh: Dp
+    @Composable get() = (if (oneNarrow) 56.dp else 62.dp) * textRoom.coerceAtMost(1.4f)
+
 @Composable
-internal fun DayPane(modifier: Modifier = Modifier, heading: Boolean = true) {
-    val inDay = JournalUi.inDay
-    // After the calendar, unless its lines are being gone through. The date and its lines change in one frame: never one day's name over another's games.
-    val date = if (inDay) JournalUi.day else aFrameLater { JournalUi.day }
+private fun DayRows(date: LocalDate, ink: RowInk, inset: Dp, head: Modifier, list: Modifier, form: ArtForm) {
     val d = JournalData.days[date]
     val items = JournalUi.itemsOf(date)
-    val pick = JournalUi.pick
-    val measurer = rememberTextMeasurer(cacheSize = 160)
-    val base = LocalTextStyle.current
-    val names = base.forNames()
-    val type = remember(measurer, base, names) { DayType(measurer, base, names) }
-    // The days a press away, one a frame, in the frames after this one was written.
-    val now = JournalData.days
-    LaunchedEffect(type, date, now) {
-        withFrameNanos { }
-        for (by in longArrayOf(-1, 1, -7, 7)) { withFrameNanos { }; type.ready(date.plusDays(by)) }
+    // With nothing played at all, what the Journal is for.
+    if (JournalData.played.isEmpty() && JournalUi.only == null) {
+        Box(list.padding(horizontal = inset)) { Text(Tx.s(R.string.journal_empty), Modifier.testTag("journal-empty"), color = ink.quiet, fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold) }
+        return
     }
-    // Known before the first line is made, also after a day without any.
-    BoxWithConstraints(modifier.testTag("journal-pane"), propagateMinConstraints = true) { val narrow = maxWidth < 300.dp; Column {
-        if (heading) {
-            DayWord(type, JournalText.date(date), type.date, Palette.Text, Modifier.fillMaxWidth().testTag("journal-date"), minScale = 0.7f)
-            DayWord(type, JournalText.day(d), type.line, if (d != null) Palette.Mint else Palette.Muted, Modifier.padding(top = 1.dp, bottom = 10.dp).testTag("journal-line"))
-        }
-        if (items.isEmpty()) {
-            // With nothing played at all, what the Journal is for.
-            if (JournalData.played.isEmpty() && JournalUi.only == null) Text(
-                Tx.s(R.string.journal_empty), Modifier.testTag("journal-empty"), color = Palette.Muted, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
-            )
-            return@Column
-        }
-        val longest = d?.sessions?.maxOf { it.d } ?: 0L
-        val several = (d?.sessions?.size ?: 0) > 1
-        // Another day begins at the top of the list, whose rows are filled anew, not made anew: a held D-pad steps a day a frame.
-        run {
-            val list = rememberLazyListState()
-            val shown = remember { arrayOf(date) }
-            SideEffect { if (shown[0] != date) { shown[0] = date; list.requestScrollToItem(0) } }
-            KeepInView(list, if (inDay) pick else 0, 12.dp)
-            LazyColumn(
-                Modifier.fillMaxWidth().weight(1f).fadingEdges(list, dpad = false), list, contentPadding = PaddingValues(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                itemsIndexed(items) { i, item ->
-                    Line(inDay && pick == i, i) {
-                        when (item) {
-                            is DayItem.Sitting -> SittingLine(type, item, longest, narrow)
-                            is DayItem.Note -> NoteLine(if (several || item.note.sitting == null) JournalData.title(item.note.game) else null, item.note.text)
-                            is DayItem.NoNote -> NoteLine(null, null)
-                        }
-                    }
-                }
-                // The game's own note, where the Journal is of one game.
-                val own = JournalUi.only?.let { ExtrasStore.notes.games[it]?.trim() }
-                if (!own.isNullOrEmpty()) item {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("journal-game-note")) { Words(Tx.s(R.string.apps_journal_game_note), own, 4) }
+    Head(JournalText.weekday(date), listOf(JournalText.short(date), if (d == null) Tx.s(R.string.journal_day_none) else formatPlayLong(d.seconds)).joinParts(), ink, form, head)
+    // The game's own note, where the Journal is of one game.
+    JournalUi.only?.let { ExtrasStore.notes.games[it]?.trim() }?.takeIf { it.isNotEmpty() }?.let {
+        Text(it, head.padding(bottom = 10.dp).testTag("journal-game-note"), color = ink.quiet, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+    }
+    if (items.isEmpty()) { Spacer(list); return }
+    val rowH = rowHigh
+    val measurer = rememberTextMeasurer(cacheSize = 32)
+    val density = LocalDensity.current
+    val noteStyle = LocalTextStyle.current.forNames().copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(list) {
+        // A note is as high as its words.
+        val room = constraints.maxWidth - with(density) { (inset * 2 + rowH * 0.7f + 14.dp).roundToPx() }
+        val highs = remember(items, room, rowH, noteStyle, density) {
+            items.map { item ->
+                when (item) {
+                    is DayItem.Note -> with(density) { measurer.measure(item.note.text, noteStyle, maxLines = NOTE_LINES, constraints = Constraints(maxWidth = room.coerceAtLeast(1))).size.height.toDp() + 18.dp }
+                    is DayItem.NoNote -> rowH * 0.72f
+                    else -> rowH
                 }
             }
         }
-    } }
-}
-
-/** A note of the day in a place of its own height, two lines of it at most. */
-@Composable
-internal fun NoteOfDay(item: DayItem, i: Int, on: Boolean) = Line(on, i) {
-    val several = (JournalUi.today?.sessions?.size ?: 0) > 1
-    if (item is DayItem.Note) NoteLine(if (several || item.note.sitting == null) JournalData.title(item.note.game) else null, item.note.text, 1) else NoteLine(null, null)
-}
-
-@Composable
-private fun Line(on: Boolean, i: Int, content: @Composable RowScope.() -> Unit) {
-    val shape = RoundedCornerShape((Themes.live.corner * 0.75f).dp)
-    Row(
-        Modifier.fillMaxWidth().clip(shape).background(if (on) Palette.CardHigh else Palette.Card).border(2.dp, if (on) chosenInk else Color.Transparent, shape)
-            .clickable { JournalUi.tapItem(i) }.heightIn(min = 54.dp).padding(horizontal = 10.dp, vertical = 6.dp).testTag("journal-item"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = content,
-    )
-}
-
-@Composable
-private fun RowScope.SittingLine(type: DayType, item: DayItem.Sitting, longest: Long, narrow: Boolean) {
-    val s = item.s
-    val game = JournalData.game(s.k)
-    val ink = inkOnPaper(tone(game?.let { CoverColors.of(LocalContext.current, it) }, Palette.Sky), Palette.Card.copy(alpha = 1f))
-    val track = Palette.Text.copy(alpha = if (Themes.live.dark) 0.1f else 0.16f)
-    CoverTile(s.k, Modifier.size(48.dp, 44.dp))
-    val share = if (longest > 0) (s.d.toFloat() / longest).coerceIn(0.06f, 1f) else 0f
-    // Under the words where there is no room beside them.
-    val bar: @Composable (Modifier) -> Unit = { m ->
-        Box(m.height(if (narrow) 4.dp else 5.dp).drawBehind {
-            val r = CornerRadius(size.height / 2)
-            drawRoundRect(track, cornerRadius = r)
-            val w = size.width * share
-            drawRoundRect(ink, Offset(if (rtl) size.width - w else 0f, 0f), Size(w, size.height), r)
-        })
+        // The highlight is on the big screen until the day is entered.
+        QuietList(date, items.size, if (JournalUi.inDay) JournalUi.pick else -1, rowH, ink, Modifier.fillMaxSize(), inset = inset, highs = highs, tag = "journal-item", onTap = { JournalUi.tapItem(it) }) { i, on ->
+            val item = items.getOrNull(i) ?: return@QuietList
+            DayLine(item, ink, on, rowH, noteStyle)
+        }
     }
-    Column(Modifier.weight(1f)) {
-        DayWord(type, JournalData.title(s.k), type.title, Palette.Text)
-        DayWord(type, JournalText.sitting(s), type.sitting, Palette.Muted, minScale = 0.75f)
-        if (narrow) bar(Modifier.padding(top = 4.dp, bottom = 1.dp).fillMaxWidth())
+}
+
+/** The most lines of a note the day shows; A opens it whole. */
+private const val NOTE_LINES = 5
+
+@Composable
+private fun DayLine(item: DayItem, ink: RowInk, on: State<Boolean>, rowH: Dp, note: androidx.compose.ui.text.TextStyle) {
+    when (item) {
+        is DayItem.Sitting -> QuietRow(JournalData.title(item.s.k), JournalText.sitting(item.s), ink, on, rowH, names = true) { RowCover(item.s.k, it, ink) }
+        is DayItem.Earned -> QuietRow(FeatText.title(item.feat), item.feat.gameTitle, ink, on, rowH, names = true) { FeatBadge(item.feat.badge, true, it, plate = ink.chip, mark = ink.quiet) }
+        is DayItem.Picture -> QuietRow(Tx.s(R.string.journal_picture), listOfNotNull(item.shot.game?.title, Tx.time(java.util.Date(item.shot.time))).joinParts(), ink, on, rowH, names = true) {
+            AsyncImage(rememberSizedRequest(item.shot.file, with(LocalDensity.current) { 96.dp.roundToPx() }), null, Modifier.size(it).clip(rounded(it * 0.24f)).background(ink.chip), contentScale = ContentScale.Crop)
+        }
+        is DayItem.Played -> PlayedLine(item.hill, ink, on, rowH, tight = false)
+        is DayItem.Note, is DayItem.NoNote -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(rowH * 0.7f), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(18.dp)) { drawGlyph(Glyph.Pencil, if (on.value) ink.onMark else ink.quiet) }
+            }
+            Spacer(Modifier.width(14.dp))
+            val text = (item as? DayItem.Note)?.note?.text
+            // A note whose sitting is gone says of which game it is.
+            val about = (item as? DayItem.Note)?.note?.takeIf { it.sitting == null }?.let { JournalData.title(it.game) }
+            Say(
+                if (text == null) Tx.s(R.string.journal_note_add) else listOfNotNull(about, text).joinToString(": "), note, Modifier.weight(1f).testTag(if (text == null) "journal-note-add" else "journal-note"), lines = NOTE_LINES,
+            ) { if (on.value) ink.onMark else if (text == null) ink.quiet else ink.ink }
+        }
     }
-    if (!narrow) bar(Modifier.width(64.dp))
 }
 
+/** A game with its time, and how that stands against the time before. In a [tight] list the time is under the name, which was cut to a few letters beside it. */
 @Composable
-private fun RowScope.NoteLine(about: String?, text: String?, lines: Int = 5) {
-    Box(Modifier.size(48.dp, 44.dp), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.Pencil, if (text != null) Palette.Butter else Palette.Muted, Modifier.size(20.dp)) }
-    if (text == null) Text(Tx.s(R.string.journal_note_add), Modifier.weight(1f), color = Palette.Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    else Words(about?.let { listOf(Tx.s(R.string.apps_journal_note), it).joinParts() } ?: Tx.s(R.string.apps_journal_note), text, lines)
+private fun PlayedLine(h: Hill, ink: RowInk, on: State<Boolean>, rowH: Dp, tight: Boolean) = QuietRow(h.name, if (tight) listOf(h.value, h.sub).filter { it.isNotBlank() }.joinParts() else h.sub, ink, on, rowH, end = h.value.takeIf { !tight }, names = true) { size ->
+    if (h.game != null || h.color == null) RowCover(h.key, size, ink)
+    else Box(Modifier.size(size), contentAlignment = Alignment.Center) { Box(Modifier.size(16.dp).background(h.color, CircleShape)) }
 }
 
+/** The month in view in the year: its games, the most played first. */
 @Composable
-private fun RowScope.Words(label: String, text: String, lines: Int) {
-    Column(Modifier.weight(1f)) {
-        Text(label, color = Palette.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(text, Modifier.testTag("journal-note"), color = Palette.Text, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = lines, overflow = TextOverflow.Ellipsis, style = LocalTextStyle.current.forNames())
+private fun MonthRows(date: LocalDate, ink: RowInk, inset: Dp, head: Modifier, list: Modifier, form: ArtForm) {
+    val scene = JournalUi.monthOf(date)
+    val m = YearMonth.from(date)
+    val played = JournalData.month(m).played
+    Head(JournalText.month(m), if (scene.hills.isEmpty()) scene.none else listOf(scene.figure, Tx.p(R.plurals.journal_days_played, played)).joinParts(), ink, form, head)
+    if (scene.hills.isEmpty()) { Spacer(list); return }
+    val rowH = rowHigh
+    QuietList(m, scene.hills.size, if (JournalUi.inDay) JournalUi.pick else -1, rowH, ink, list, inset = inset, tag = "journal-item", onTap = { JournalUi.tapItem(it) }) { i, on ->
+        scene.hills.getOrNull(i)?.let { PlayedLine(it, ink, on, rowH, oneNarrow && form == ArtForm.Side) }
+    }
+}
+
+/** All time, by system or by status. */
+@Composable
+private fun StepRows(ink: RowInk, inset: Dp, head: Modifier, list: Modifier, form: ArtForm) {
+    val scene = journalScene()
+    Head(scene.title, listOf(scene.figure, scene.line).filter { it.isNotBlank() }.distinct().joinParts(), ink, form, head)
+    if (scene.hills.isEmpty()) { Box(list.padding(horizontal = inset)) { Text(scene.how ?: scene.none, Modifier.testTag("journal-none"), color = ink.quiet, fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold) }; return }
+    val rowH = rowHigh
+    QuietList(JournalUi.step ?: Unit, scene.hills.size, JournalUi.at, rowH, ink, list, inset = inset, tag = "journal-row", onTap = { JournalUi.goTo(it) }) { i, on ->
+        scene.hills.getOrNull(i)?.let { PlayedLine(it, ink, on, rowH, oneNarrow && form == ArtForm.Side) }
     }
 }
 
@@ -256,32 +209,36 @@ internal fun Modifier.underGameMenu(): Modifier =
 @Composable
 internal fun RowScope.JournalHints() {
     if (toolMenuHints(JournalUi.MENU)) return
-    // Drawn anew only when a hint changes, not with every day.
-    val some = aFrameLater { JournalUi.items.isNotEmpty() }
+    if (ToolChange.plan == JournalUi.plan && !ScreenRoles.alone) { ToolChangeHints(); return }
     if (Nav.menuFor != null) {
         // A game's own menu is open over the page.
         ChooseHint()
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, glyph = Glyph.Back)
         return
     }
-    if (JournalUi.inDay) {
-        when (JournalUi.item) {
-            is DayItem.Sitting -> if (JournalUi.gameKey?.let { JournalData.game(it) } != null) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint)
-            else -> ButtonHint("A", Tx.s(R.string.apps_journal_note), Palette.Mint)
+    val ui = JournalUi
+    // Drawn anew only when a hint changes, not with every day.
+    val some = aFrameLater { ui.items.isNotEmpty() }
+    when {
+        ui.step != null -> if (ui.hill?.act != null) {
+            if (ui.hill?.key == StatStep.UNSORTED) ButtonHint("A", Tx.s(R.string.story_hint_sort), Palette.Mint, glyph = Glyph.Sort)
+            else if (ui.step == StatStep.Library) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Rows)
+            else ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint, glyph = Glyph.Play)
         }
-        if (JournalUi.feat != null) ButtonHint("X", Tx.s(R.string.apps_achievements_title), Palette.Sky)
-    } else {
-        ButtonHint("◀▶", Tx.s(R.string.journal_hint_day), Palette.Sky)
-        MonthHints()
-        if (some) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint)
+        ui.inDay -> when (ui.item) {
+            is DayItem.Note, is DayItem.NoNote -> ButtonHint("A", Tx.s(R.string.apps_journal_note), Palette.Mint, glyph = Glyph.Pencil)
+            is DayItem.Earned -> ButtonHint("A", Tx.s(R.string.apps_achievements_title), Palette.Mint, glyph = Glyph.Trophy)
+            is DayItem.Picture -> ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Image)
+            is DayItem.Played -> ButtonHint("A", Tx.s(R.string.story_hint_days), Palette.Mint, glyph = Glyph.Calendar)
+            else -> if (ui.gameKey?.let { JournalData.game(it) } != null) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Rows)
+        }
+        else -> {
+            ButtonHint("L1 R1", StatsText.span(ui.span), Palette.Lavender, glyph = Glyph.Calendar)
+            if (some) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Rows)
+            else if (StatsData.days.isEmpty()) ButtonHint("A", Tx.s(R.string.story_play_something), Palette.Mint, glyph = Glyph.Play)
+        }
     }
-    ButtonHint("Y", Tx.s(R.string.trophies_more), Palette.Butter)
-    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
-}
-
-@Composable
-private fun MonthHints() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        PairHint("L1", "R1", Tx.s(R.string.journal_hint_month), Palette.Text)
-    }
+    if (ui.feat != null && ui.item !is DayItem.Earned) ButtonHint("X", Tx.s(R.string.apps_achievements_title), Palette.Sky, glyph = Glyph.Trophy)
+    ButtonHint("Y", Tx.s(R.string.achievements_more), Palette.Butter, glyph = Glyph.Menu)
+    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, glyph = Glyph.Back)
 }

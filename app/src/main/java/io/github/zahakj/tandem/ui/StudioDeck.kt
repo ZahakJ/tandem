@@ -339,7 +339,8 @@ private fun BoardDeck(title: String, glyph: Glyph, note: String, lit: Boolean) {
     val slim = LocalSlim.current
     // On a screen of its own the page is a stage: no title over it, the stage names what it shows.
     if (LocalSide.current && held == null) { SideBoard(rows, if (lit) Studio.knob else -1, title, glyph, note); return }
-    val staged = !slim && (held == null || (held.en != DockPicker.ROW && held.en != BarPicker.ROW && held.en != RowPicker.ROW))
+    val bar = held?.en == BarPicker.ROW
+    val staged = !slim && (held == null || bar || (held.en != DockPicker.ROW && held.en != RowPicker.ROW))
     Column(Modifier.fillMaxSize()) {
         if (staged) Unit else if (slim) {
             // Held, the strip has a title of its own. The parts are picked here: there is no room for them over the deck.
@@ -368,7 +369,7 @@ private fun BoardDeck(title: String, glyph: Glyph, note: String, lit: Boolean) {
         if (!staged && (!slim || held == null)) Spacer(Modifier.height(if (slim) 4.dp else 8.dp))
         when {
             held != null && held.en == DockPicker.ROW -> if (LocalSide.current) SideDock(held) else HeldDock(held)
-            held != null && held.en == BarPicker.ROW -> if (LocalSide.current) SideBar(held) else HeldBar(held)
+            held != null && held.en == BarPicker.ROW -> HeldBar(held)
             held != null && held.en == RowPicker.ROW -> HeldRows(io.github.zahakj.tandem.Libraries.all.orEmpty())
             held != null -> HeldKnob(held)
             rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -830,8 +831,8 @@ private fun HintButtons() {
                 b = Tx.s(R.string.studio_dock_done)
             }
             Studio.holdsBar -> {
-                a = Tx.s(if (BarPicker.shown()) R.string.menus_keyboard_hide else R.string.menus_keyboard_show)
-                b = Tx.s(R.string.studio_dock_done)
+                a = Tx.s(if (BarPicker.held) R.string.grid_hint_drop else R.string.studio_dock_move)
+                b = Tx.s(if (BarPicker.held) R.string.studio_hint_put_back else R.string.studio_dock_done)
             }
             Studio.level == Studio.Level.Adjust -> { a = Tx.s(R.string.studio_hint_keep); b = Tx.s(R.string.studio_hint_put_back) }
             else -> {
@@ -847,37 +848,6 @@ private fun HintButtons() {
         if (Studio.level == Studio.Level.Adjust || Studio.row()?.fixed != true) ButtonHint("A", a, Palette.Mint, onClick = { Studio.tapA() })
         ButtonHint("Select", Tx.s(R.string.studio_compare_before), Palette.Butter, onClick = { Studio.tapCompare() })
         ButtonHint("B", b, Palette.Lavender, onClick = { Studio.tapB() })
-}
-
-/** Bar icons, held: the system bar's buttons in its order, the ones put away faint ([BarPicker]). */
-@Composable
-private fun HeldBar(row: SettingRow) {
-    val all = BarPicker.list()
-    val at = all.indexOf(BarPicker.at).coerceAtLeast(0)
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            row.icon?.let { GlyphChip(it, row.color, if (LocalSlim.current) 22.dp else 30.dp); Spacer(Modifier.width(8.dp)) }
-            Text(row.label, Modifier.weight(1f, fill = false).alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(12.dp))
-            Text(row.value, Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = Palette.textOn(row.color, Palette.NightDeep), maxLines = 1)
-        }
-        Spacer(Modifier.height(8.dp))
-        val state = rememberLazyListState()
-        KeepInView(state, at, room = 60.dp)
-        LazyRow(
-            Modifier.fillMaxWidth().weight(1f).fadingEdges(state, horizontal = true, dpad = false), state = state,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = if (LocalSlim.current) 5.dp else 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            itemsIndexed(all, key = { _, id -> id }) { i, id ->
-                val on = BarPicker.shown(id)
-                val ink by animateFloatAsState(if (on) 1f else 0.35f, Motion.fade(160), label = "bar-icon")
-                OptionCard(
-                    SystemBar.item(id)?.title.orEmpty(), if (BarPicker.docked(id)) Tx.s(R.string.studio_part_dock) else null, focused = i == at, inUse = on, color = row.color, bleed = false,
-                    onTap = { Studio.tapBarIcon(id) },
-                ) { FitPicture { Box(Modifier.graphicsLayer { alpha = ink }.testTag(PictureFit.INK)) { BarButton(id, 52.dp) } } }
-            }
-        }
-    }
 }
 
 /** Choose dock apps, held: the dock's apps in their order, a line, then every other app ([DockPicker]). */
@@ -1524,25 +1494,6 @@ private fun SideDial(row: SettingRow) {
             ButtonHint(if (rtl) "◀" else "▶", "", row.color, onClick = { Studio.tapDial(1) })
         }
         ShrinkText(row.value, MaterialTheme.typography.titleMedium, Modifier.fillMaxWidth().padding(horizontal = 6.dp), maxLines = 1, minScale = 0.7f, color = Palette.Text)
-        SideAbout(helpOf(row))
-    }
-}
-
-/** Bar icons in a panel: the bar's buttons in its order, two to a line, the ones put away faint. */
-@Composable
-private fun SideBar(row: SettingRow) {
-    val all = BarPicker.list()
-    val at = all.indexOf(BarPicker.at).coerceAtLeast(0)
-    Column(Modifier.fillMaxSize()) {
-        SideHead(row.label, row.icon, row.color, part = row.value)
-        SideLines(all.size, at, Studio.SIDE_COLUMNS, 58.dp, Modifier.weight(1f), key = row.en, go = { all.getOrNull(it)?.let { id -> Studio.tapBarIcon(id) } }) { i, on ->
-            val id = all[i]
-            val shown = BarPicker.shown(id)
-            val ink by animateFloatAsState(if (shown) 1f else 0.35f, Motion.fade(160), label = "bar-icon")
-            SideCell(SystemBar.item(id)?.title.orEmpty(), on, row.color, shown, { Studio.tapBarIcon(id) }) {
-                FitPicture { Box(Modifier.graphicsLayer { alpha = ink }.testTag(PictureFit.INK)) { BarButton(id, 52.dp) } }
-            }
-        }
         SideAbout(helpOf(row))
     }
 }

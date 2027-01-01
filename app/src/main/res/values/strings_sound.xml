@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sound and music: Settings › Sound & music (SoundSettings.kt), the music player (Sound.kt), the UI sound packs
      (audio/Sfx.kt) and the built-in soundtracks (audio/Air.kt, audio/Plaza.kt). Keys start with sound_. See docs/TRANSLATING.md.
-     The soundtracks' names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace) and the jingle's (Passby) are names: they stay as they are and are not here. -->
+     The soundtracks' names (Cloud, Lamp, Shore, Plaza, Terrace) and the jingle's (Passby) are names: they stay as they are and are not here. -->
 <resources>
     <!-- Settings › Sound & music: the group titles. -->
     <string name="sound_group">Sound &amp; music</string>
@@ -28,7 +28,7 @@
     <string name="sound_pip_voice_help">Pip hums when it has something to say.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
 
-    <!-- Music: Off, My music (the music folder), or a built-in soundtrack (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace: names). -->
+    <!-- Music: Off, My music (the music folder), or a built-in soundtrack (Cloud, Lamp, Shore, Plaza, Terrace: names). -->
     <string name="sound_music">Music</string>
     <!-- An option of Music: your own songs from the music folder. Short. -->
     <string name="sound_music_folder">My music</string>
@@ -36,6 +36,8 @@
     <string name="sound_music_folder_add">Add to tandem/music</string>
     <string name="sound_shuffle">Shuffle my music</string>
     <string name="sound_shuffle_help">Play your songs in random order.</string>
+    <string name="sound_places">Music for each place</string>
+    <string name="sound_places_help">Settings, the shop and other places play their own soundtrack.</string>
     <string name="sound_music_volume">Music volume</string>
     <string name="sound_music_volume_help">Adjust how loud the music is.</string>
     <string name="sound_next">Next song</string>
@@ -87,12 +89,10 @@
     <string name="sound_mood_shore">Glass notes by the night sea</string>
     <!-- Plaza: soft marimba chords with a swing, a sunny square. -->
     <string name="sound_mood_plaza">Marimba in the sun</string>
-    <!-- Lagoon: a kalimba picking the chords on a slow, dreamy bossa rhythm, evening by the water. -->
-    <string name="sound_mood_lagoon">Kalimba at dusk</string>
     <!-- Terrace: a fingerpicked nylon guitar letting its chords ring, a sunny morning outside. -->
     <string name="sound_mood_terrace">Guitar in the morning</string>
-    <!-- Passby: the short jingle for good news, shared by all of them. -->
-    <string name="sound_mood_passby">A bright little fanfare for good news</string>
+    <!-- Passby: the short tune for good news that rings over whichever of them plays. -->
+    <string name="sound_mood_passby">A few soft notes for good news</string>
     <!-- Game soundbites (Sound & music › Music): a short clip of a game's sound, from the iiDB scraping source. "Set up sources" is scrape_sources_set_up. -->
     <string name="sound_game_previews">Game soundbites</string>
     <string name="sound_game_previews_help">Choose how soon a game\'s clip plays.</string>

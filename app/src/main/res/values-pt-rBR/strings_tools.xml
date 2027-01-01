@@ -7,6 +7,12 @@
     <string name="tools_layout">Layout</string>
     <string name="tools_layout_windows">Três janelas</string>
     <string name="tools_layout_one">Um de cada vez</string>
+    <string name="tools_layout_art">Arte</string>
+    <string name="tools_layout_hills">Morros</string>
+    <string name="tools_layout_hours">Horas</string>
+    <string name="tools_layout_rows">Lista</string>
+    <string name="tools_layout_wall">Mural</string>
+    <string name="tools_layout_latest">Últimas</string>
     <string name="tools_lengths">Durações</string>
     <string name="tools_lengths_evening">20 min, 1 a 2 h, noite</string>
     <string name="tools_lengths_short">10 min, 30 min, 1 h</string>
@@ -24,18 +30,12 @@
     <string name="tools_look_yes">Usar os layouts</string>
     <string name="tools_look_no">Só o visual</string>
     <string name="tools_look_left">Fica de fora, não existe nesta versão: %1$s</string>
-    <string name="tools_layout_month">O mês</string>
-    <string name="tools_layout_day">O dia</string>
-    <string name="tools_layout_played">Dias jogados</string>
     <string name="tools_day_shows">Um dia mostra</string>
     <string name="tools_day_main">Jogo principal</string>
     <string name="tools_day_every">Todos os jogos</string>
     <string name="tools_note_marks">Marcas de nota</string>
     <string name="tools_week">A semana começa</string>
     <string name="tools_week_region">Pela região</string>
-    <string name="tools_layout_range">A serra</string>
-    <string name="tools_layout_hills">Os morros</string>
-    <string name="tools_layout_hours">As horas</string>
     <string name="tools_opens">Abre em</string>
     <string name="tools_before">Período anterior</string>
 </resources>

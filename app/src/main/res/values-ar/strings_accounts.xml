@@ -148,12 +148,11 @@
     <string name="accounts_ra_loading">أحمّل ملفك الشخصي…</string>
     <string name="accounts_ra_member_since">عضو منذ %1$s</string>
     <string name="accounts_achievements_recent">حُصدت في آخر 30 يومًا</string>
-    <string name="accounts_achievements_failed">تعذّر جلب جوائزك</string>
-    <string name="accounts_achievements_loading">أجلب جوائزك…</string>
+    <string name="accounts_achievements_failed">تعذّر جلب إنجازاتك</string>
+    <string name="accounts_achievements_loading">أجلب إنجازاتك…</string>
     <string name="accounts_achievements_loading_text">لحظة واحدة.</string>
     <string name="accounts_achievements_none">لا جديد هذا الشهر</string>
     <string name="accounts_steam_games">ألعاب Steam</string>
-    <string name="accounts_achievements_mastered">أتقنتها ✨</string>
     <string name="accounts_steam_key">مفتاح Steam API</string>
     <string name="accounts_steam_key_set">مضبوط</string>
     <string name="accounts_steam_key_not_set">غير مضبوط</string>
@@ -215,18 +214,9 @@
     <string name="accounts_steam_bad_key">لم يقبل Steam مفتاح API. تحقّق منه في الإعدادات › المكتبة والصور › الحسابات</string>
     <string name="accounts_steam_private">يقول Steam إن تفاصيل ألعابك خاصة. في Steam: Profile › Edit › Privacy › Game details › Public</string>
     <string name="accounts_steam_all_done">اكتملت كلها ✨</string>
-    <string name="accounts_steam_asking_again">أسأل Steam مجددًا…</string>
-    <string name="accounts_steam_unreachable">تعذّر الوصول إلى Steam</string>
-    <string name="accounts_steam_up_to_date">محدَّث: %1$d من %2$d مفتوحة</string>
-    <string name="accounts_steam_none_listed">لا يذكر Steam أي إنجازات لهذه اللعبة</string>
-    <string name="accounts_steam_unlocked_looked">%1$d من %2$d مفتوحة · آخر بحث %3$s</string>
     <string name="accounts_steam_fetching">أجلب الإنجازات…</string>
     <string name="accounts_steam_nothing">لا شيء لفتحه هنا</string>
-    <string name="accounts_steam_nothing_text">لا يذكر Steam أي إنجازات لهذه اللعبة.</string>
-    <string name="accounts_steam_details">التفاصيل</string>
     <string name="accounts_steam_look_again">ابحث مجددًا</string>
-    <string name="accounts_steam_hidden">مخفي حتى تفتحه</string>
-    <string name="accounts_steam_players_have_it">يملكه %1$s من اللاعبين</string>
     <string name="accounts_steam_of_players">%1$s من اللاعبين</string>
     <string name="accounts_steam_unlocked">مفتوح</string>
     <string name="accounts_steam_unlocked_on">مفتوح · %1$s</string>
@@ -260,7 +250,6 @@
     </plurals>
     <string name="accounts_ra_list_all">الكل</string>
     <string name="accounts_ra_list_locked">مقفلة</string>
-    <string name="accounts_ra_list_unlocked">مفتوحة</string>
     <string name="accounts_ra_list_missable">قد تفوتك</string>
     <string name="accounts_ra_list_filter">تصفية</string>
     <string name="accounts_ra_list_sort_default">الترتيب الأصلي</string>
@@ -269,21 +258,11 @@
     <string name="accounts_ra_list_hints">تلميحات</string>
     <string name="accounts_ra_list_asking">أسأل RetroAchievements…</string>
     <string name="accounts_ra_list_failed">تعذّر الوصول إلى RetroAchievements</string>
-    <string name="accounts_ra_list_failed_text">ولا توجد نسخة محفوظة من قبل. اضغط X لتحاول مجددًا.</string>
+    <string name="accounts_ra_list_failed_text">ولا توجد نسخة محفوظة من قبل.</string>
     <string name="accounts_ra_list_private">الوضع الخاص يُبقي Tandem دون اتصال: هذه آخر نسخة محفوظة</string>
     <string name="accounts_ra_list_none_text">لا يذكر RetroAchievements أي إنجازات لهذه اللعبة.</string>
-    <string name="accounts_ra_list_empty">لا شيء هنا</string>
-    <string name="accounts_ra_list_empty_text">لا إنجاز يطابق هذه التصفية. اختر غيرها بـ L1 وR1.</string>
     <string name="accounts_ra_list_hardcore_on">hardcore · %1$s</string>
     <string name="accounts_ra_list_hardcore_unlocked">مفتوح في hardcore</string>
-    <plurals name="accounts_ra_list_points">
-        <item quantity="zero">%1$d / %2$d نقطة</item>
-        <item quantity="one">%1$d / %2$d نقطة</item>
-        <item quantity="two">%1$d / %2$d نقطة</item>
-        <item quantity="few">%1$d / %2$d نقاط</item>
-        <item quantity="many">%1$d / %2$d نقطة</item>
-        <item quantity="other">%1$d / %2$d نقطة</item>
-    </plurals>
     <plurals name="accounts_ra_list_hardcore">
         <item quantity="zero">%1$d في hardcore</item>
         <item quantity="one">%1$d في hardcore</item>

@@ -2,6 +2,8 @@ package io.github.zahakj.tandem.ui
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -84,6 +86,31 @@ class MovingPicturesTest {
         runCatching { MovingPictures.stopped { error("no picture") } }
         assertTrue("it goes on after a picture that failed, too", plays.isRunning)
         MovingPictures.rest(plays)
+    }
+
+    /** Held (Start open) and let go again, a GIF is never stopped: a stopped one starts from its first frame. */
+    @Test fun aHeldWallpaperGoesOnWhereItWas() {
+        val file = gif()
+        var paused by androidx.compose.runtime.mutableStateOf(false)
+        val asked = ArrayList<android.graphics.drawable.AnimatedImageDrawable>()
+        val was = MovingPictures.stillBy
+        MovingPictures.stillBy = { asked += it; Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888) }
+        try {
+            rule.setContent { MovingPicture(file, paused) }
+            fun view(): MovingView? {
+                fun find(v: android.view.View): MovingView? = v as? MovingView ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it)) } }
+                return find(rule.activity.window.decorView)
+            }
+            rule.waitUntil(5_000) { view() != null && MovingPictures.any }
+            val d = view()!!.drawable as android.graphics.drawable.AnimatedImageDrawable
+            paused = true
+            rule.waitUntil(5_000) { view()!!.held != null }
+            assertEquals(listOf(d), asked)
+            assertTrue("not stopped while it is held", d.isRunning)
+            paused = false
+            rule.waitUntil(5_000) { view()!!.held == null }
+            assertTrue(d.isRunning)
+        } finally { MovingPictures.stillBy = was }
     }
 
     private fun moving() = readMoving(gif()).also { assertNotNull("read as frames that play", it) }!!

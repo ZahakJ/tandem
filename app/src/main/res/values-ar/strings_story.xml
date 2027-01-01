@@ -16,7 +16,6 @@
     <string name="story_hint_sort">ترتيب</string>
     <string name="story_finished_year">أنهيتها هذا العام</string>
     <string name="story_completed_of">%1$d من %2$d أنهيتها</string>
-    <string name="story_more_help">إحصاءات بطرق أخرى، وحفظ الصورة في ملف.</string>
     <string name="story_save">حفظ الصورة</string>
     <string name="story_saved">حُفظت في ROMs/screenshots</string>
     <string name="story_save_failed">تعذّر حفظ الصورة</string>
@@ -51,13 +50,9 @@
     <string name="story_daypart_night">في الليل</string>
     <string name="story_empty">لم تلعب بعد</string>
     <string name="story_empty_more">يرتفع جبل لكل يوم تلعب فيه.</string>
-    <string name="story_empty_list">تظهر ألعابك هنا، والأكثر لعبًا أولًا.</string>
     <string name="story_play_something">اختر لعبة</string>
     <string name="story_none_then">لم تلعب شيئًا.</string>
     <string name="story_hint_days">الأيام</string>
-    <string name="story_hint_trophies">الجوائز</string>
-    <string name="story_hint_earlier">الأقدم</string>
-    <string name="story_hint_later">الأحدث</string>
     <plurals name="story_to_go">
         <item quantity="zero">بقي %1$d يوم</item>
         <item quantity="one">بقي يوم واحد</item>
@@ -73,14 +68,6 @@
         <item quantity="few">%1$d أيام لعب</item>
         <item quantity="many">%1$d يوم لعب</item>
         <item quantity="other">%1$d يوم لعب</item>
-    </plurals>
-    <plurals name="story_more_games">
-        <item quantity="zero">%1$d لعبة أخرى</item>
-        <item quantity="one">لعبة أخرى</item>
-        <item quantity="two">لعبتان أخريان</item>
-        <item quantity="few">%1$d ألعاب أخرى</item>
-        <item quantity="many">%1$d لعبة أخرى</item>
-        <item quantity="other">%1$d لعبة أخرى</item>
     </plurals>
     <plurals name="story_systems">
         <item quantity="zero">%1$d منصّة</item>

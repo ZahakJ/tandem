@@ -239,7 +239,22 @@ fun TabSwitchHint(label: String) {
 
 /** A picture's brightness where text can sit on it: a [COLS] x [ROWS] grid of luma (0 to 1) as cropped on screen. */
 @androidx.compose.runtime.Immutable
-class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepened: the scrim's tint. */ val shade: Color) {
+class ArtLight(
+    private val luma: FloatArray, /** Its darker parts' colour, deepened: the scrim's tint. */ val shade: Color,
+    /** The grey each cell is as light as ([greyOf]): a strong green or yellow is lighter than its luma says. */
+    private val grey: FloatArray = luma,
+) {
+    /** Every cell that [part] of the picture (0 to 1) touches: its middle and the grey it is as light as. */
+    internal inline fun under(part: androidx.compose.ui.geometry.Rect, each: (x: Float, y: Float, grey: Float) -> Unit) {
+        val c0 = (part.left * COLS).toInt().coerceIn(0, COLS - 1)
+        val c1 = (kotlin.math.ceil(part.right * COLS).toInt() - 1).coerceIn(c0, COLS - 1)
+        val r0 = (part.top * ROWS).toInt().coerceIn(0, ROWS - 1)
+        val r1 = (kotlin.math.ceil(part.bottom * ROWS).toInt() - 1).coerceIn(r0, ROWS - 1)
+        for (y in r0..r1) for (x in c0..c1) each((x + 0.5f) / COLS, (y + 0.5f) / ROWS, greyAt(x, y))
+    }
+
+    @PublishedApi internal fun greyAt(x: Int, y: Int): Float = grey[y * COLS + x]
+
     /**
      * How much text over the share [l], [t], [r], [b] of the picture (0 to 1) needs help: 0 on dark art, 1 on bright
      * art for [lightText] (the other way round for a light theme's dark text). Leans on the brightest tenth, since a
@@ -287,6 +302,12 @@ class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepe
         const val COVER_MAX = 0.62f
         private const val WHITE_OK = 0.43f
 
+        /** The grey as light as [c] (its relative luminance), 0 to 1 as it is written. */
+        internal fun greyOf(c: Color): Float {
+            val l = Contrast.luminance(c)
+            return if (l <= 0.0031308f) 12.92f * l else 1.055f * l.pow(1f / 2.4f) - 0.055f
+        }
+
         /**
          * The scrim [ground] (encoded luma) needs under white words for WCAG's 4.5:1 with a little to spare, as a share
          * of [COVER_MAX]: the alpha a with (1 - a) * ground + a * shade = [WHITE_OK].
@@ -322,7 +343,7 @@ class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepe
             r /= order.size; g /= order.size; b /= order.size
             val l = 0.2126f * r + 0.7152f * g + 0.0722f * b
             val k = minOf(0.6f, 0.07f / maxOf(l, 0.001f))
-            return ArtLight(luma, Color(r * k, g * k, b * k))
+            return ArtLight(luma, Color(r * k, g * k, b * k), FloatArray(luma.size) { greyOf(Color(rs[it], gs[it], bs[it])) })
         }
     }
 }
@@ -349,11 +370,17 @@ object ArtLights {
     private fun keyOf(data: Any): String =
         if (data is java.io.File) data.path + "@" + Images.stampOf(data.path) else data.toString()
 
+    private fun keyOf(model: Any, aspect: Float, align: Alignment, rtl: Boolean): String =
+        keyOf((model as? coil.request.ImageRequest)?.data ?: model) + "|" + (aspect * 50).toInt() + "|" + align + "|" + rtl
+
+    /** What [measure] would say at once, for a picture it has measured before; else null. */
+    fun known(model: Any, aspect: Float, align: Alignment, rtl: Boolean): ArtLight? = if (aspect <= 0f) null else cache.get(keyOf(model, aspect, align, rtl))
+
     /** [model] (a file or a Coil request) as shown cropped into a box of [aspect] at [align]. */
     suspend fun measure(ctx: android.content.Context, model: Any, aspect: Float, align: Alignment, rtl: Boolean, settle: Boolean = true): ArtLight? {
         if (aspect <= 0f) return null
         val data = (model as? coil.request.ImageRequest)?.data ?: model
-        val key = keyOf(data) + "|" + (aspect * 50).toInt() + "|" + align + "|" + rtl
+        val key = keyOf(model, aspect, align, rtl)
         cache.get(key)?.let { return it }
         if (settle) kotlinx.coroutines.delay(SETTLE_MS)
         return kotlinx.coroutines.withContext(thread) {
@@ -395,7 +422,7 @@ object ArtLights {
             if (o.outWidth <= 0 || o.outHeight <= 0) return null
             var sample = 1
             while (minOf(o.outWidth, o.outHeight) / (sample * 2) >= 64) sample *= 2
-            android.graphics.BitmapFactory.decodeFile(data.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            android.graphics.BitmapFactory.decodeFile(data.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = io.github.zahakj.tandem.data.Shrink.held(o.outWidth, o.outHeight, sample) })
         }.getOrNull()
         val req = coil.request.ImageRequest.Builder(ctx).data(data).size(64, 64)
             .precision(coil.size.Precision.INEXACT).scale(coil.size.Scale.FILL).allowHardware(false)
@@ -470,6 +497,9 @@ fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center, floo
     val slot = LocalScreenSlot.current
     val rtl = isRtl
     val report = remember(slot) { ArtReport(slot, floor) }
+    // The words of a game's card ask their own picture, and have its answer before it is drawn when it was measured before.
+    val card = LocalWordShade.current
+    remember(report, card) { card?.art = report }
     report.path = (model as? java.io.File)?.path
     androidx.compose.runtime.DisposableEffect(report) { ArtUnder.add(report); onDispose { ArtUnder.remove(report) } }
     val aspect = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -485,8 +515,11 @@ fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center, floo
         finally { if (floor) ArtLoads.end() }
         report.done = true
     }
-    return remember(report) {
+    return remember(report, if (card != null) listOf(card, model, alignment, rtl) else null) {
         Modifier.onGloballyPositioned { c ->
+            if (card != null && report.light == null && c.size.height > 0) {
+                ArtLights.known(model, c.size.width.toFloat() / c.size.height, alignment, rtl)?.let { card.known = true; report.light = it }
+            }
             val p = c.positionInRoot()
             val b = androidx.compose.ui.geometry.Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
             if (b != report.bounds) report.bounds = b
@@ -663,7 +696,7 @@ fun LogoAndLines(spot: ArtSpot, own: Boolean, modifier: Modifier = Modifier, gap
 /** Whether [game] has a logo picture, or stands there with its name in letters. */
 @Composable
 fun hasLogo(game: io.github.zahakj.tandem.Game): Boolean =
-    remember(game.key, io.github.zahakj.tandem.data.Store.meta) { io.github.zahakj.tandem.Libraries.of(game)?.logo(game) != null }
+    remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { io.github.zahakj.tandem.Libraries.of(game)?.logo(game) != null }
 
 /** Inside a [ProvideArtNeed]: the words here are over that spot's scrim already. */
 val LocalArtScrimmed = staticCompositionLocalOf { false }

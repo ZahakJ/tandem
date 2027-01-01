@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="journal_day_none">لم تلعب شيئًا.</string>
-    <string name="journal_day_longest">أطول يوم لك هذا الأسبوع.</string>
     <string name="journal_empty">تظهر هنا الألعاب التي تلعبها.</string>
-    <string name="journal_most_played">الأكثر لعبًا</string>
     <string name="journal_note_add">إضافة ملاحظة</string>
     <string name="journal_picture">صورة</string>
-    <string name="journal_trail_more">\u200E+%1$d</string>
     <string name="journal_game_gone">لم تعد هذه اللعبة في مكتبتك.</string>
-    <string name="journal_hint_day">اليوم</string>
-    <string name="journal_hint_month">الشهر</string>
     <string name="journal_hint_open">فتح</string>
     <string name="journal_more_edit">تعديل هذه الجلسة</string>
     <string name="journal_more_only">هذه اللعبة فقط</string>
@@ -30,12 +25,5 @@
         <item quantity="many">%1$d يوم لعب</item>
         <item quantity="other">%1$d يوم لعب</item>
     </plurals>
-    <plurals name="journal_games">
-        <item quantity="zero">%1$d لعبة</item>
-        <item quantity="one">لعبة واحدة</item>
-        <item quantity="two">لعبتان</item>
-        <item quantity="few">%1$d ألعاب</item>
-        <item quantity="many">%1$d لعبة</item>
-        <item quantity="other">%1$d لعبة</item>
-    </plurals>
+    <!-- How the week is drawn: with the games' own art, or as hills. -->
 </resources>

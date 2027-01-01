@@ -226,7 +226,7 @@ object BackupFiles {
     val parts: Map<BackupCategory, List<Part>> = mapOf(
         BackupCategory.Games to listOf(
             Part("library.json"), Part("sessions.json"), Part("journal.json"), Part("achievements.json"), Part("steam.json"), Part("settings.json", gameFields),
-            Part(WeekStore.FILE), Part(PlayNextStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE), Part(ArchiveStore.FILE),
+            Part(WeekStore.FILE), Part(PlayNextStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE), Part(ArchiveStore.FILE), Part(MusicStore.FILE),
         ),
         BackupCategory.Look to listOf(Part("settings.json", lookFields), Part("extras.json"), Part(BOTTOM), Part(BOTTOM_THINGS), Part(ToolsStore.FILE)),
         BackupCategory.Layout to listOf(Part("icon-grid.json"), Part("home.json"), Part("widgets.json")),
@@ -389,6 +389,9 @@ object BackupFiles {
         check: (file: String, text: String) -> Unit = { _, _ -> },
         reload: (BackupCategory) -> Unit = {},
     ): RestoreResult {
+        // Parts of a file stay as they are on the device, and [reload] reads files this never touched: whatever the stores
+        // still hold has to be in them first, or it is gone.
+        if (!SafeSave.settled()) return RestoreResult(categories.associateWith { RestoreOutcome.Failed(words(R.string.library_save_not_written, "your changes can't be saved right now")) })
         val out = LinkedHashMap<BackupCategory, RestoreOutcome>()
         var picturesMissing = 0
         for (cat in BackupCategory.entries.filter { it in categories }) {
@@ -405,7 +408,7 @@ object BackupFiles {
                 // The bottom screen's pictures before its files: if they can't be written, the look is not restored
                 // and says so, and no setup is left pointing at a picture that is not there.
                 if (cat == BackupCategory.Look) picturesMissing = putPicturesCounted(s, File(filesDir, BOTTOM_PICTURES_HOME)).second
-                texts.forEach { (file, text) -> atomicWrite(File(filesDir, file), text) }
+                texts.forEach { (file, text) -> File(filesDir, file).let { f -> SafeSave.instead(f) { atomicWrite(f, text) } } }
                 reload(cat)
                 RestoreOutcome.Restored
             }.getOrElse { RestoreOutcome.Failed(it.message?.takeIf { m -> m.isNotBlank() } ?: words(R.string.data_backup_cant_restore, "couldn't restore")) }
@@ -516,6 +519,7 @@ object Backups {
         val plaza = PlazaStore.data
         val own = OwnStore.data
         val archive = ArchiveStore.data
+        val music = MusicStore.prefs
         val bottom = File(ctx.filesDir, BackupFiles.BOTTOM).takeIf { it.isFile && it.length() < 1 shl 20 }?.let { runCatching { it.readText() }.getOrNull() }
         val things = io.github.zahakj.tandem.bottom.BottomStore.bundle()
         return mapOf(
@@ -541,12 +545,13 @@ object Backups {
             PlazaStore.FILE to { PlazaStore.encode(plaza) },
             OwnStore.FILE to { OwnStore.encode(own) },
             ArchiveStore.FILE to { ArchiveStore.encode(archive) },
+            MusicStore.FILE to { MusicStore.encode(music) },
         )
     }
 
     private fun initAll(ctx: Context) {
         Store.init(ctx); HomeStore.init(ctx); WidgetStore.init(ctx); IconGridStore.init(ctx); SystemPrefs.init(ctx)
-        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlayNextStore.init(ctx); ToolsStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx); ArchiveStore.init(ctx)
+        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlayNextStore.init(ctx); ToolsStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx); ArchiveStore.init(ctx); MusicStore.init(ctx)
     }
 
     fun appVersion(ctx: Context): String =
@@ -593,7 +598,7 @@ object Backups {
         initAll(ctx)
         val done = BackupFiles.restore(s, ctx.applicationContext.filesDir, categories, ::check) { cat ->
             when (cat) {
-                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlayNextStore.reload(); PlazaStore.reload(); OwnStore.reload(); ArchiveStore.restored() }
+                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlayNextStore.reload(); PlazaStore.reload(); OwnStore.reload(); ArchiveStore.restored(); MusicStore.reload() }
                 BackupCategory.Look -> { Store.reload(); ExtrasStore.reload(); ToolsStore.reload(); io.github.zahakj.tandem.bottom.BottomStore.restored(File(ctx.applicationContext.filesDir, BackupFiles.BOTTOM_THINGS)) }
                 BackupCategory.Layout -> { IconGridStore.reload(); HomeStore.reload(); WidgetStore.reload() }
                 BackupCategory.Systems -> { SystemPrefs.reload(); AppPrefs.reload(); ControllerStore.reload(); ScrapeConfig.reload() }
@@ -601,6 +606,8 @@ object Backups {
         }
         // A backup from before your list had a file of its own has it with the widgets.
         PlayNextStore.adopt()
+        // And one from before each of Tandem's own apps had one place may have them twice.
+        io.github.zahakj.tandem.ui.OwnApps.tidy(ctx)
         return done
     }
 
@@ -627,6 +634,7 @@ object Backups {
             PlazaStore.FILE -> PlazaStore.decode(text)
             OwnStore.FILE -> OwnStore.decode(text)
             ArchiveStore.FILE -> json.decodeFromString<ArchiveData>(text)
+            MusicStore.FILE -> json.decodeFromString<MusicPrefs>(text)
             else -> json.parseToJsonElement(text)
         }
     }

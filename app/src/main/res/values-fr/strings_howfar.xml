@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="one">Environ %1$d heure</item>
+        <item quantity="other">Environ %1$d heures</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="one">Environ %1$d minute</item>
+        <item quantity="other">Environ %1$d minutes</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="one">Encore %1$d heure environ</item>
+        <item quantity="other">Encore %1$d heures environ</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="one">Encore %1$d minute environ</item>
+        <item quantity="other">Encore %1$d minutes environ</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="one">Encore environ %1$d heure à ton rythme</item>
+        <item quantity="other">Encore environ %1$d heures à ton rythme</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="one">Encore environ %1$d minute à ton rythme</item>
+        <item quantity="other">Encore environ %1$d minutes à ton rythme</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="one">Environ %1$d heure en général</item>
+        <item quantity="other">Environ %1$d heures en général</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="one">Environ %1$d minute en général</item>
+        <item quantity="other">Environ %1$d minutes en général</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="one">Souvent fini en environ %1$d heure</item>
+        <item quantity="other">Souvent fini en environ %1$d heures</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="one">Souvent fini en environ %1$d minute</item>
+        <item quantity="other">Souvent fini en environ %1$d minutes</item>
+    </plurals>
+    <string name="howfar_about">Environ %1$d %%</string>
+    <string name="howfar_story">%1$d %% de l’histoire</string>
+    <string name="howfar_played">%1$s de jeu</string>
+    <string name="howfar_story_done">Histoire terminée</string>
+    <string name="howfar_finished">Terminé</string>
+    <string name="howfar_finished_on">Terminé le %1$s</string>
+    <string name="howfar_your_mark">Ton repère : %1$s</string>
+    <string name="howfar_row">Progression</string>
+    <string name="howfar_mark_first">Chapitre 1</string>
+    <string name="howfar_mark_write">L’écrire soi-même</string>
+    <string name="howfar_mark_place">Le placer sur le chemin</string>
+    <string name="howfar_mark_none">Aucun repère</string>
+    <string name="howfar_mark_about">Où en es-tu dans %1$s ?</string>
+    <string name="howfar_main">Histoire</string>
+    <string name="howfar_extra">Avec les extras</string>
+    <string name="howfar_everything">Tout</string>
+    <string name="howfar_seen">Vu le %1$s</string>
+    <string name="howfar_seen_some_time">Vu en dernier</string>
+</resources>

@@ -22,8 +22,10 @@ class RootShellTest {
     /** One test, in order: what was granted stays granted while the process runs. */
     @Test fun oneRefusalIsEnough() {
         answers(false)
+        assertFalse("nobody asked yet", RootShell.wasRefused())
         repeat(5) { assertFalse(RootShell.allowed()) }
         assertEquals("asked once", 1, asked)
+        assertTrue(RootShell.wasRefused())
         assertFalse(RootShell.worthTrying())
 
         RootShell.askAgain(null as File?)
@@ -35,6 +37,7 @@ class RootShellTest {
         answers(true)
         repeat(5) { assertTrue(RootShell.allowed()) }
         assertEquals("the yes is kept too", 3, asked)
+        assertFalse(RootShell.wasRefused())
     }
 
     @Test fun nothingIsAskedWithoutSu() {
@@ -42,6 +45,7 @@ class RootShellTest {
         answers(true)
         assertFalse(RootShell.allowed())
         assertEquals(0, asked)
+        assertFalse("no su is no refusal", RootShell.wasRefused())
     }
 
     /** Whatever starts `su` itself goes through the one place that remembers. */

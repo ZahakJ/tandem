@@ -106,7 +106,8 @@ object SystemUi {
 
 /** What the bottom screen shows while System is open. */
 object SystemBottom {
-    var active by mutableStateOf(false)
+    /** Known with the route, as the page changes: one turned round halfway never has the other page's view up for a frame. */
+    val active: Boolean get() = Nav.route == Route.Tool(SystemUi.ID)
 }
 
 internal fun size(bytes: Long): String = Tx.size(bytes.coerceAtLeast(0))
@@ -122,9 +123,8 @@ internal fun fullness(f: Float, base: Color): Color = when {
 fun SystemScreen() {
     val app = BuiltInApps.byId(SystemUi.ID)!!
     DisposableEffect(Unit) {
-        SystemBottom.active = true
         Selection.current = Selected.Home
-        onDispose { SystemBottom.active = false }
+        onDispose { }
     }
     InterceptButtons(toolActive(SystemUi.ID)) { b ->
         when (b) {

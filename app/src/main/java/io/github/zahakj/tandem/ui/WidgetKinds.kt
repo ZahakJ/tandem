@@ -83,6 +83,7 @@ import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.StorageInfo
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.VolumeInfo
+import io.github.zahakj.tandem.byOnceDescending
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.WidgetSize
@@ -117,7 +118,7 @@ object WidgetKinds {
             content = { s, m -> StorageWidget(s, m) },
         ),
         WidgetKind(
-            "battery", R.string.widgets_battery, R.string.widgets_battery_blurb, "⚡", Palette.Butter,
+            "battery", R.string.widgets_battery, R.string.widgets_battery_blurb, BATTERY_SIGN, Palette.Butter,
             listOf(Small, Medium, Tall), Small,
             options = listOf(toggleOption("temp", R.string.widgets_opt_temp, true), toggleOption("estimate", R.string.widgets_opt_estimate, true)),
             content = { s, m -> BatteryWidget(s, m) },
@@ -139,6 +140,13 @@ object WidgetKinds {
             content = { s, m -> NowPlayingWidget(s, m) },
         ),
         WidgetKind(
+            "music", R.string.music_title, R.string.music_blurb, "♪", Palette.Lavender,
+            listOf(Small, Medium, Wide, Tall), Medium,
+            // The controller has the tile as a whole: what a finger finds on it is here.
+            actions = { if (io.github.zahakj.tandem.music.Album.on) listOf(WidgetAction(Tx.s(R.string.music_next), color = Palette.Lavender, closes = false) { io.github.zahakj.tandem.music.Album.next() }) else emptyList() },
+            content = { s, m -> MusicWidget(s, m) },
+        ),
+        WidgetKind(
             "continue", R.string.widgets_continue, R.string.widgets_continue_blurb, "↺", Palette.Mint,
             listOf(Medium, Wide, Tall), Wide,
             content = { s, m ->
@@ -152,14 +160,7 @@ object WidgetKinds {
             options = listOf(WidgetOption("order", R.string.widgets_opt_order, listOf("name" to R.string.widgets_opt_order_name, "recent" to R.string.widgets_opt_order_recent, "most" to R.string.widgets_opt_order_most), "name")),
             content = { s, m ->
                 val order = s.opt("order")
-                val list = rememberGames(order) {
-                    val f = Collections.favorites()
-                    when (order) {
-                        "recent" -> f.sortedByDescending { it.meta.lastPlayed }
-                        "most" -> f.sortedByDescending { it.meta.playSeconds }
-                        else -> f
-                    }
-                }
+                val list = rememberGames(order) { favoritesBy(order) }
                 GameStrip(s, m, Tx.s(R.string.widgets_favorites), list.map { StripItem(it.key, it, it.title) }, Tx.s(R.string.widgets_favorites_empty), Tx.s(R.string.widgets_favorites_empty_detail))
             },
         ),
@@ -232,6 +233,8 @@ object WidgetKinds {
             listOf(Medium, Wide, Tall), Wide,
             content = { s, m -> GreetingWidget(s, m) },
         ),
+        // A picture with no card (StickerWidget.kt).
+        Stickers.kind,
         // Widgets from other apps, hosted (AppWidgets.kt).
         AppWidgetKind,
     )
@@ -253,19 +256,47 @@ internal fun hm(minutes: Long): String =
     if (minutes < 1) Tx.p(R.plurals.menus_time_long_minutes, 0) else formatPlayLong(minutes * 60)
 
 /** Play time for widgets: "0m", "under 1m", "45m", "2h 5m". */
-private fun shortPlay(seconds: Long): String = when {
+internal fun shortPlay(seconds: Long): String = when {
     seconds <= 0 -> hm(0)
     seconds < 60 -> Tx.s(R.string.widgets_under_minute)
     else -> hm(seconds / 60)
 }
 
+private fun favoritesBy(order: String): List<Game> = Collections.favorites().let { f ->
+    when (order) {
+        "recent" -> f.byOnceDescending { it.meta.lastPlayed }
+        "most" -> f.byOnceDescending { it.meta.playSeconds }
+        else -> f
+    }
+}
+
+/** Setting [key] of [w], or what it is by itself. */
+internal fun widgetOpt(w: io.github.zahakj.tandem.data.Widget, key: String): String =
+    w.options[key] ?: WidgetKinds.byId(w.type)?.options?.firstOrNull { it.key == key }?.default.orEmpty()
+
+/** What the Up next widget [w] is on: its first entry. */
+internal fun widgetUpNext(w: io.github.zahakj.tandem.data.Widget): Pair<io.github.zahakj.tandem.data.UpNextEntry, Game?>? {
+    val hide = widgetOpt(w, "played") == "hide"
+    return UpNext.shown().firstOrNull { (e, g) -> !(hide && UpNext.played(e, g)) }
+}
+
+/** The game widget [w] is about: of several the first, which A plays. Null for one about something else, or with none to show. */
+internal fun widgetGame(w: io.github.zahakj.tandem.data.Widget): Game? = when (w.type) {
+    "nowplaying" -> nowPlaying()?.game
+    "continue" -> Collections.continuePlaying().firstOrNull()
+    "favorites" -> favoritesBy(widgetOpt(w, "order")).firstOrNull()
+    "recent" -> Collections.recentlyAdded().firstOrNull()
+    "random" -> Surprise.current(w.id, widgetOpt(w, "pool"))
+    "upnext" -> widgetUpNext(w)?.second
+    else -> null
+}?.takeIf { Privacy.canShow(it) }
+
 /** A game list from the library, recomputed only when the library, its details or privacy change. */
 @Composable
 private fun rememberGames(vararg keys: Any?, compute: () -> List<Game>): List<Game> {
-    val meta = Store.meta
     val libs = Libraries.all
     val hidden = Privacy.view
-    return remember(meta, libs, hidden, *keys) { compute() }
+    return fromLibrary(libs, hidden, *keys, make = compute)
 }
 
 /**
@@ -339,7 +370,7 @@ private fun Header(icon: String, title: String, color: Color, modifier: Modifier
         // Too narrow for the title: the icon (and the count) say what it is.
         val titled = maxWidth >= 96.dp
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+            KindSign(icon, MaterialTheme.typography.labelLarge, color)
             Spacer(Modifier.width(5.dp))
             if (titled) Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             else Spacer(Modifier.weight(1f))
@@ -387,13 +418,13 @@ private fun EmptyNote(icon: String, title: String, detail: String?, color: Color
         // Too small for words (they would break mid-word): the icon says it. A short cell keeps the title; the
         // detail and the icon go first. Words shrink a little rather than break or lose their end.
         if (maxWidth < 64.dp || maxHeight < 36.dp) {
-            ShrinkToFit(Modifier.fillMaxSize()) { Text(icon, style = MaterialTheme.typography.headlineSmall, color = color, maxLines = 1) }
+            ShrinkToFit(Modifier.fillMaxSize()) { KindSign(icon, MaterialTheme.typography.headlineSmall, color) }
             return@BoxWithConstraints
         }
         val short = maxHeight < 64.dp
         Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             if (!compact && !short) {
-                Text(icon, style = MaterialTheme.typography.headlineSmall, color = color, maxLines = 1)
+                KindSign(icon, MaterialTheme.typography.headlineSmall, color)
                 Spacer(Modifier.height(2.dp))
             }
             ShrinkText(title, MaterialTheme.typography.titleSmall, maxLines = 2, minScale = 0.7f, textAlign = TextAlign.Center)
@@ -420,7 +451,7 @@ private fun Modifier.picked(on: Boolean, color: Color, shape: RoundedCornerShape
 
 // ---------------------------------------------------------------- storage
 
-private fun fullnessColor(f: Float, base: Color) = when {
+internal fun fullnessColor(f: Float, base: Color) = when {
     f >= 0.9f -> Palette.Peach
     f >= 0.75f -> Palette.Butter
     else -> base
@@ -599,7 +630,7 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
     val b = rememberPolled(30_000) { DeviceInfo.battery(ctx) }
     WidgetCard(s, m, onClick = { Panels.toggleQuick() }) { _, _ ->
         if (b == null || b.level < 0) {
-            EmptyNote("⚡", Tx.s(R.string.widgets_battery), Tx.s(R.string.widgets_checking), Palette.Butter, compact = true)
+            EmptyNote(BATTERY_SIGN, Tx.s(R.string.widgets_battery), Tx.s(R.string.widgets_checking), Palette.Butter, compact = true)
             return@WidgetCard
         }
         val color = when {
@@ -638,7 +669,7 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
             ) {
                 RingLabel(size) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (b.charging && size >= 50.dp) Text("⚡", style = MaterialTheme.typography.labelSmall, color = Palette.Butter, maxLines = 1)
+                        if (b.charging && size >= 50.dp) ChargeBolt(MaterialTheme.typography.labelSmall, androidx.compose.material3.LocalContentColor.current)
                         Text("${b.level}%", style = if (size > 60.dp) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false)
                     }
                 }
@@ -676,7 +707,7 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
                     val ringSize = min(min(w, h - used), if (big) 84.dp else 64.dp)
                     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         if (3 in kept) {
-                            Header("⚡", Tx.s(R.string.widgets_battery), Palette.Butter)
+                            Header(BATTERY_SIGN, Tx.s(R.string.widgets_battery), Palette.Butter)
                             Spacer(Modifier.height(6.dp))
                         }
                         ring(ringSize)
@@ -819,7 +850,7 @@ private fun ClockWidget(s: WidgetScope, m: Modifier) {
 }
 
 @Composable
-private fun AnalogFace(now: LocalDateTime, seconds: Boolean, modifier: Modifier) {
+internal fun AnalogFace(now: LocalDateTime, seconds: Boolean, modifier: Modifier) {
     Canvas(modifier) {
         val r = size.minDimension / 2
         val c = center
@@ -1076,7 +1107,7 @@ private fun UpNextWidget(s: WidgetScope, m: Modifier) {
     val ctx = LocalContext.current
     val hidePlayed = s.opt("played") == "hide"
     val entries = io.github.zahakj.tandem.data.PlayNextStore.list
-    val items = remember(entries, Store.meta, Libraries.all, Privacy.view, hidePlayed) {
+    val items = fromLibrary(entries, Libraries.all, Privacy.view, hidePlayed) {
         UpNext.shown().map { (e, g) -> StripItem("${e.key}|${e.note}|${e.added}", g, g?.title ?: e.note.orEmpty(), UpNext.played(e, g)) }
             .filter { !(hidePlayed && it.done) }
     }
@@ -1196,17 +1227,16 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
 // ---------------------------------------------------------------- play stats
 
 /** Today, the last 7 days and the streak, from the play history (hidden games only while revealed). */
-class MiniStats(val today: Long, val week: Long, val days: LongArray, val streak: Int, val playedToday: Boolean)
+data class MiniStats(val today: Long, val week: Long, val days: List<Long>, val streak: Int, val playedToday: Boolean)
 
 @Composable
 fun rememberMiniStats(): MiniStats {
     val sessions = HomeStore.sessions
     val hidden = Privacy.showHidden
     val view = Privacy.view
-    val meta = Store.meta
     // Re-read every few minutes so "today" moves on at midnight.
     val day = rememberNow(5 * 60_000).let { LocalDate.now().toEpochDay() }
-    return remember(sessions, view, meta, day) {
+    return fromLibrary(sessions, view, hidden, day) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val days = LongArray(7)
@@ -1221,7 +1251,7 @@ fun rememberMiniStats(): MiniStats {
         var d = if (today in playDays) today else today.minusDays(1)
         var streak = 0
         while (d in playDays) { streak++; d = d.minusDays(1) }
-        MiniStats(days[6], days.sum(), days, streak, today in playDays)
+        MiniStats(days[6], days.sum(), days.toList(), streak, today in playDays)
     }
 }
 
@@ -1232,7 +1262,7 @@ private fun StatsWidget(s: WidgetScope, m: Modifier) {
     val streakColor = if (st.streak > 0) Palette.Peach else Palette.Muted
     val week = Tx.s(R.string.widgets_stats_week, shortPlay(st.week))
     val lh = lineHeights()
-    WidgetCard(s, m, onClick = { StatsUi.show() }) { _, _ ->
+    WidgetCard(s, m, onClick = { JournalUi.show() }) { _, _ ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1285,7 +1315,7 @@ private val DAY_LETTERS get() = DateTimeFormatter.ofPattern(Tx.s(R.string.widget
 
 /** The last 7 days as soft bars that grow in; today is the warm one at the end (the right, or the left in right to left). */
 @Composable
-private fun WeekBars(days: LongArray, modifier: Modifier, labels: Boolean) {
+internal fun WeekBars(days: List<Long>, modifier: Modifier, labels: Boolean) {
     val grow = remember { Animatable(0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessVeryLow)) }
     val today = LocalDate.now()
@@ -1354,7 +1384,7 @@ private fun AchievementsWidget(s: WidgetScope, m: Modifier) {
         raList?.let { r -> mergedRecent(r, steamRecentUnlocks(steamGameEntries())) }
     }
     val lh = lineHeights()
-    WidgetCard(s, m, onClick = { TrophiesUi.show() }) { _, _ ->
+    WidgetCard(s, m, onClick = { AchievementsUi.show() }) { _, _ ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1410,22 +1440,24 @@ private fun AchievementsWidget(s: WidgetScope, m: Modifier) {
 
 // ---------------------------------------------------------------- Pip
 
+internal fun pipMood(chosen: String, hour: Int, st: MiniStats): Int = when (chosen) {
+    "happy" -> 0
+    "excited" -> 1
+    "sleepy" -> 2
+    else -> when {
+        hour < 6 -> 2
+        st.streak >= 3 || st.playedToday -> 1
+        else -> 0
+    }
+}
+
 @Composable
 private fun PipWidget(s: WidgetScope, m: Modifier) {
     val st = rememberMiniStats()
     val now = rememberNow(60_000)
     val hour = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()).hour
     val unplayed = rememberGames { Collections.neverPlayed() }.size
-    val mood = when (s.opt("mood")) {
-        "happy" -> 0
-        "excited" -> 1
-        "sleepy" -> 2
-        else -> when {
-            hour < 6 -> 2
-            st.streak >= 3 || st.playedToday -> 1
-            else -> 0
-        }
-    }
+    val mood = pipMood(s.opt("mood"), hour, st)
     val lines = remember(hour / 3, st.streak, st.playedToday, unplayed, Lang.revision.intValue) { pipLines(hour, st, unplayed) }
     var line by remember { mutableIntStateOf(0) }
     val hop = remember { Animatable(0f) }

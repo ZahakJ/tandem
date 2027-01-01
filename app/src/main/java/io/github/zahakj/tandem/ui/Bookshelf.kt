@@ -156,7 +156,7 @@ object CoverColors {
  * is picked anew. [warm] measures a whole list ahead of time.
  */
 object CoverShapes {
-    // By [id], filled on the main thread, and by [load] in the background (a state it makes is new, so no one reads it yet).
+    // By [id], filled on the main thread, and by [load] in the background, maybe while a shelf that reads them is being composed (data/States.kt).
     private val shapes = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.runtime.MutableState<Float?>>()
     // The game's key and the picture each shape was measured from, by [id].
     private val stamps = HashMap<String, Pair<String, CoverShapeCache.Stamp>>()
@@ -206,6 +206,26 @@ object CoverShapes {
             if (news.isEmpty()) return@inBackground
             synchronized(stamps) { for ((id, n) in news) stamps[id] = known.getValue(id).first to n.second }
             main.post { for ((id, n) in news) shapes[id]?.value = n.first; saveLater(ctx) }
+        })
+    }
+
+    /**
+     * What other apps give was switched on or off (data/Taking.kt): every shape is measured again from the cover the game
+     * has now, a remembered "none" too, and stays as it was until then. A cover that is the same file isn't opened.
+     */
+    fun follow(ctx: Context) {
+        val ids = shapes.keys.toList()
+        if (ids.isEmpty()) return
+        inBackground({
+            for (id in ids) {
+                val g = Libraries.byKey(id.substringBefore('\u0000'))?.takeIf { id(it) == id } ?: continue
+                val file = Libraries.of(g)?.box(g)
+                val was = synchronized(stamps) { stamps[id] }?.second
+                if (file == null && was == null || file != null && was == CoverShapeCache.Stamp.of(file)) continue
+                val now = file?.let { measure(ctx, id, g.key, it) }
+                if (now == null) { synchronized(stamps) { stamps.remove(id) }; main.post { saveLater(ctx) } }
+                main.post { shapes[id]?.value = now }
+            }
         })
     }
 
@@ -267,11 +287,13 @@ object CoverShapes {
                     games[key] = game
                     Libraries.of(game)?.box(game)
                 }
+                // All of them in one go, before anyone can see them.
+                val made = io.github.zahakj.tandem.data.forEveryScreen { kept.mapValues { androidx.compose.runtime.mutableStateOf<Float?>(it.value.first) } }
                 for ((key, shape) in kept) {
                     val id = id(games[key] ?: continue)
                     synchronized(stamps) { stamps[id] = key to shape.second }
                     // A cover asked for meanwhile is being measured; whichever comes first fills it in.
-                    val asked = shapes.putIfAbsent(id, androidx.compose.runtime.mutableStateOf(shape.first))
+                    val asked = shapes.putIfAbsent(id, made.getValue(key))
                     if (asked != null) main.post { if (asked.value == null) asked.value = shape.first }
                 }
             }
@@ -330,6 +352,24 @@ object ShelfPacks {
             for (g in todo) {
                 val pack = runCatching { look(app, g) }.getOrNull() ?: Pack(null, null, null, true)
                 main.post { states.getValue(id(g)).value = pack }
+            }
+        })
+    }
+
+    private var seen = 0
+
+    /** What other apps give was switched on or off (data/Taking.kt), as [now] says: all is looked up again, [games] shown as they were until then. */
+    fun follow(ctx: Context, games: List<Game>, now: Int) {
+        if (now == seen) return
+        seen = now
+        val here = games.distinctBy { id(it) }.mapNotNull { g -> known[id(g)]?.let { g to it } }
+        known.clear()
+        for ((g, state) in here) known[id(g)] = state
+        val app = ctx.applicationContext
+        inBackground({
+            for ((g, state) in here) {
+                val pack = runCatching { look(app, g) }.getOrNull() ?: Pack(null, null, null, true)
+                main.post { state.value = pack }
             }
         })
     }
@@ -476,6 +516,8 @@ fun BookshelfView(
     // A scrape that just finished may have brought box and spine scans.
     val scraped = io.github.zahakj.tandem.data.Scraper.run?.finished == true
     LaunchedEffect(scraped) { if (scraped) ShelfPacks.recheck(ctx, games) }
+    val taken = io.github.zahakj.tandem.data.Taking.seen
+    LaunchedEffect(taken) { ShelfPacks.follow(ctx, games, taken) }
     // The thickest spine and the widest cover among the folder's systems, for how many cases fit on a shelf.
     val widest = remember(games) {
         val specs = games.map { Cases.spec(it) }.distinct()
@@ -672,7 +714,8 @@ private fun Standing(
     // Read only while laying out and drawing, so the swing re-lays and redraws without recomposing anything.
     val me = remember { Any() }
     // Out of the shelf while a Y menu is about it, too.
-    val openState = animateFloatAsState(if (rememberLit(me, focused)) 1f else 0f, Motion.soft(), label = "case-open")
+    val openState = animateFloatAsState(if (staysLit(rememberLit(me, focused))) 1f else 0f, Motion.lift(), label = "case-open")
+    val sink = press.sink()
     val bring = remember { BringIntoViewRequester() }
     // Once it has swung open, its cover is brought fully into view (it was only a spine when the focus came).
     LaunchedEffect(focused) { if (focused) { kotlinx.coroutines.delay(260); runCatching { bring.bringIntoView() } } }
@@ -684,7 +727,7 @@ private fun Standing(
         .takesFocus(route, item.key, wanted)
         .liftOrigin(0.05f, lit = me)
         .touchEntry()
-        .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.move() } else press.pressed = false }
+        .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.landed() } else press.pressed = false }
         .focusable(interactionSource = interaction)
         .onKeyEvent { e -> tileKey(e, press, { onOpen(item) }, { onLong(item) }) }
         .onPreviewKeyEvent { e ->
@@ -700,7 +743,7 @@ private fun Standing(
         Box(
             base.size(box).graphicsLayer {
                 val open = openState.value
-                translationY = -10.dp.toPx() * open; scaleX = 1f + 0.08f * open; scaleY = scaleX
+                translationY = -10.dp.toPx() * open; scaleX = (1f + 0.08f * open) * dip(sink.value); scaleY = scaleX
                 shape = RoundedCornerShape(10.dp); clip = true; shadowElevation = (2f + 14f * open) * density.density
             },
         ) { TileArtView(item.art, box) }
@@ -733,7 +776,10 @@ private fun Standing(
                 val p = m.measure(Constraints.fixed((spinePx + coverPx).roundToInt(), with(density) { size.height.roundToPx() }))
                 layout(shown.roundToInt().coerceAtLeast(1), p.height) { p.place(-shift.roundToInt(), 0) }
             }
-            .then(if (swinging) Modifier.graphicsLayer { translationY = -8.dp.toPx() * openState.value } else Modifier),
+            .then(if (swinging) Modifier.graphicsLayer {
+                translationY = -8.dp.toPx() * openState.value
+                transformOrigin = TransformOrigin(0.5f, 1f); scaleX = dip(sink.value); scaleY = scaleX
+            } else Modifier),
     ) {
         // The case swings as it is laid out above, spine then cover, in either direction: right to left, the cover
         // came out behind the cases beside it.
@@ -746,7 +792,7 @@ private fun Standing(
                         transformOrigin = TransformOrigin(1f, 0.5f); rotationY = -82f * openState.value; cameraDistance = 14f * this.density
                     } else Modifier,
                 ),
-            ) { Spine(game, spec, pack, size.spine, size.height) }
+            ) { Spine(game, spec, pack, size.spine, size.height); WrapSpine(game) }
             if (swinging) Box(
                 Modifier.width(cover).fillMaxHeight().graphicsLayer {
                     val open = openState.value
@@ -760,7 +806,7 @@ private fun Standing(
                 val plastic = spec?.plastic
                 Box(Modifier.fillMaxSize().then(if (plastic != null) Modifier.background(Color(plastic)).padding(3.dp).clip(RoundedCornerShape(2.dp)) else Modifier)) {
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
-                        GameCover(game, size.height, only = own)
+                        GameCover(game, size.height, only = own, wraps = true)
                         PcGameMark(game)
                     }
                 }

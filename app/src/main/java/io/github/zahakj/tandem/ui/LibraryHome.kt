@@ -66,15 +66,17 @@ import kotlinx.coroutines.flow.collectLatest
  */
 
 private const val LIB = LayoutFocus.LIBRARY
+/** The row that gets the times ([TimesRow]); no game's key. */
+private const val LIB_TIMES = "times"
 
 /** The Library home. Composed by [HomeLayout] when there are games. */
 @Composable
 internal fun LibraryHome(libs: List<PlatformLibrary>) {
     val ctx = LocalContext.current
     val route = Route.Home.key
-    val all = remember(libs, Store.meta, io.github.zahakj.tandem.Privacy.view) { Collections.visibleGames() }
+    val all = fromLibrary(libs, io.github.zahakj.tandem.Privacy.view) { Collections.visibleGames() }
     val own = io.github.zahakj.tandem.data.OwnStore.data
-    val views = remember(all, own) { val tidied = HashMap<String, String>(); all.map { it to Collections.filterView(it, tidied) } }
+    val views = fromLibrary(all, own) { val tidied = HashMap<String, String>(); all.map { it to Collections.filterView(it, tidied) } }
     val filter = SearchState.filter
     val sort = Store.settings.sort
     val kept = remember(views, filter) {
@@ -82,7 +84,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
         if (!filter.active) views.map { it.first }
         else SearchFilter.results(views, "", filter, Int.MAX_VALUE, { "" }, { it.second }).first.map { it.first }
     }
-    val shown = remember(kept, sort, own) { Library.sorted(kept, sort) }
+    val shown = fromLibrary(kept, sort, own) { Library.sorted(kept, sort) }
     val latestKept = rememberUpdatedState(kept)
     val keys = remember(shown) { shown.map { LIB + it.key } }
     // Read only where it is needed (the pane, the shoulders), so a step down the list recomposes neither the list nor its
@@ -93,12 +95,20 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
     // What the home had highlighted may be no row here (a system, a game the filters hide): the first row stands in for
     // it. The dock's apps are further down this list.
     val rows = rememberUpdatedState(keys)
-    val known = remember { { key: String -> key in rows.value || key.startsWith("app:") } }
+    // Over games without a time: the row that gets the times, or how far that has got.
+    val looked = remember(views) { views.map { it.second } }
+    val times = GameTimes.ask(filter, "", looked)
+    val offered = rememberUpdatedState(times == GameTimes.Ask.Offer)
+    val known = remember { { key: String -> key in rows.value || key.startsWith("app:") || (key == LIB_TIMES && offered.value) } }
     // The highlight is on a filter's chip, or in its sheet: it stays there, whatever the filter leaves of the list.
     val asks = remember { { SearchState.toRow || !SearchState.inFilters } }
     // Only while the rows ask (takesFocusWhen): with none to have it, it would pull the highlight off a chip much later.
     LaunchedEffect(Nav.focusTick) { kotlinx.coroutines.delay(1500); SearchState.toRow = false }
-    KeepInView(state, Nav.focusTick.let { FocusMemory.get(route)?.let { k -> if (known(k)) keys.indexOf(k) else 0 } ?: -1 })
+    KeepInView(state, Nav.focusTick.let { FocusMemory.get(route)?.let { k -> if (k == LIB_TIMES || !known(k)) 0 else keys.indexOf(k).let { if (it <= 0 || times == GameTimes.Ask.None) it else it + 1 } } ?: -1 })
+    // The row comes in over the first game, which the list would hold on to: at the top it shows itself.
+    LaunchedEffect(times != GameTimes.Ask.None, filter) {
+        if (times != GameTimes.Ask.None && FocusMemory.get(route).let { it == null || !known(it) || it == LIB_TIMES || it == rows.value.firstOrNull() }) state.scrollToItem(0)
+    }
     val latest = rememberUpdatedState(shown)
     // A new order shows from its top: the list kept its place on the highlighted game (lazy lists hold on to the
     // first item by key, and the highlight kept it in view), so after L1 / R1 the rows around it looked unchanged.
@@ -162,7 +172,12 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
             SearchFilterRow(all, SearchState.inFilters)
             if (shown.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    EmptyNote(Tx.s(R.string.menus_search_filter_none), Tx.s(R.string.menus_search_filter_clear), Modifier.takesFocus(route, "lib:clear", true)) { SearchFilters.clear() }
+                    if (times == GameTimes.Ask.Offer) TimesNote(times, whole = true, focus = Modifier.takesFocus(route, "lib:clear", true))
+                    else if (times == GameTimes.Ask.Running) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        TimesNote(times, whole = true)
+                        PillButton(Tx.s(R.string.menus_search_filter_clear), Palette.Peach, Modifier.takesFocus(route, "lib:clear", true)) { SearchFilters.clear() }
+                    }
+                    else EmptyNote(Tx.s(R.string.menus_search_filter_none), Tx.s(R.string.menus_search_filter_clear), Modifier.takesFocus(route, "lib:clear", true)) { SearchFilters.clear() }
                 }
             } else Box(Modifier.fillMaxWidth().weight(1f)) {
               val dockRoom = remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -172,6 +187,12 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                 contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = 10.dp, bottom = 30.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (times == GameTimes.Ask.Offer) item(LIB_TIMES) {
+                    TimesRow(Modifier.remembersFocus(route, LIB_TIMES, false, known, asks)) {
+                        FocusMemory.remember(route, LIB_TIMES); focusedKey.value = LIB_TIMES; GameTimes.highlighted()
+                        SearchState.inResults = true; SearchState.inFilters = false; SearchState.toRow = false
+                    }
+                } else if (times == GameTimes.Ask.Running) item(LIB_TIMES) { TimesNote(times, whole = false) }
                 itemsIndexed(shown, key = { _, g -> g.key }) { i, g ->
                     LibraryRow(
                         g, sort, Modifier.remembersFocus(route, LIB + g.key, i == 0, known, asks),
@@ -210,13 +231,17 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
                 // Without room for all of them the last one goes, whole.
                 FirstThatFits(Modifier, { line(facts) }, { line(facts.dropLast(1).ifEmpty { facts }) })
             }
-            val value = when (sort) {
+            // What was filtered by says more than the order.
+            val f = SearchState.filter
+            val value = if (f.left != null || f.length != null) GameTimes.words(g, left = f.left != null) else when (sort) {
                 SortOrder.Recent -> m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }
                 SortOrder.MostPlayed -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }
                 SortOrder.Year -> m.year?.toString()
                 SortOrder.Rating -> m.rating?.takeIf { it > 0f }?.let { "★ ${"%.1f".format(it * 5)}" }
                 SortOrder.MyRating -> g.myRating?.let { "★ ${RatingUi.stars(it)}" }
                 SortOrder.System -> g.platform.shortName
+                SortOrder.Length -> GameTimes.words(g, left = false)
+                SortOrder.Progress -> io.github.zahakj.tandem.data.HowFar.progress(m, pace = Collections.pace())?.let { "${io.github.zahakj.tandem.data.HowFar.percent(it)}%" }
                 else -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }
             }
             // The value the order is by, as quiet words at the row's end (not a pill).
@@ -276,7 +301,7 @@ internal object LibrarySort {
 
     /** How many rows the list shows whole now (the dock at its end isn't one). */
     fun rowsShown(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Int = info.visibleItemsInfo.count {
-        it.key != "dock" && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
+        it.key != "dock" && it.key != LIB_TIMES && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
     }
 }
 

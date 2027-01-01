@@ -85,7 +85,6 @@
     <string name="menus_game_hide">Ocultar este juego</string>
     <string name="menus_game_folder_hidden">Carpeta oculta</string>
     <string name="menus_game_folder_hidden_help">Su carpeta está oculta, así que sigue oculto con ella, diga lo que diga esto.</string>
-    <string name="menus_game_sessions">Sesiones de juego…</string>
     <string name="menus_game_reset">Borrar historial de juego</string>
     <string name="menus_game_reset_help">El tiempo de juego hasta ahora. Al borrarlo se olvida, junto con las veces jugado y las sesiones.</string>
     <string name="menus_game_reset_title">¿Borrar el historial de juego?</string>
@@ -246,6 +245,6 @@
         <item quantity="other">%1$d★ o más</item>
     </plurals>
     <string name="menus_search_filter_none">Ningún juego pasa estos filtros</string>
-    <string name="menus_search_filter_tip">O presiona Arriba para filtrar: sistema, género, año…</string>
+    <string name="menus_search_filter_tip">O presiona Arriba para filtrar: sistema, género, año</string>
     <string name="menus_search_filter_move">Siguiente filtro</string>
 </resources>

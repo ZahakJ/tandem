@@ -15,7 +15,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import io.github.zahakj.tandem.data.SystemPrefs
@@ -186,6 +186,9 @@ object SecondaryHome {
     fun tandemInFront() {
         front = null
     }
+
+    /** Tandem's home on the bottom screen is seen: no app stands over it. */
+    @Volatile internal var inFront = false
 
     internal fun attach() { alive++ }
     internal fun detach() { alive = (alive - 1).coerceAtLeast(0) }
@@ -430,12 +433,14 @@ class SecondaryHomeActivity : ComponentActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // An app set to Auto, started from the library down here by touch, opens down here.
         if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) { touched = true; LaunchFrom.touch(bottom = true) }
-        return super.dispatchTouchEvent(ev)
+        // A finger here is use of Tandem as one on the top screen is: the highlight held for a tile on its way is let go.
+        return Idle.onTouch(ev) || super.dispatchTouchEvent(ev)
     }
 
     override fun onResume() {
         super.onResume()
         resumedOnce = true
+        SecondaryHome.inFront = true
         SystemBars.hide(window)
         defaultHome = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(true)
         SecondaryHome.shown(this)
@@ -458,6 +463,11 @@ class SecondaryHomeActivity : ComponentActivity() {
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)?.getChildAt(0)
         if (content != null) io.github.zahakj.tandem.ui.PageFocus.give(content)
         io.github.zahakj.tandem.ui.Nav.focusTick++
+    }
+
+    override fun onPause() {
+        SecondaryHome.inFront = false
+        super.onPause()
     }
 
     override fun onDestroy() {

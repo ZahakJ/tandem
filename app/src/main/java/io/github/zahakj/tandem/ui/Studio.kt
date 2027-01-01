@@ -4,9 +4,9 @@ import android.content.Context
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.R
@@ -127,8 +127,9 @@ object Studio {
 
     internal fun refocused() { backKey = null }
 
-    /** The activity, for what needs one (putting a setup on); set by StudioHost while it is composed. */
-    internal var ctx: Context? = null
+    /** The activity, for what needs one (putting a setup on), from [StudioHost]. */
+    internal val hosts = PageHosts()
+    internal val ctx: Context? get() = hosts.ctx
 
     /** The settings a look is tried over; null while nothing is tried. */
     private var tryBase: Settings? = null
@@ -467,7 +468,7 @@ object Studio {
     /** The tool chosen there. */
     var tool by mutableStateOf(ToolPlans.all.first())
         private set
-    fun pickTool(p: ToolPlan) { if (p != tool) { tool = p; Sounds.select() } }
+    fun pickTool(p: ToolPlan) { if (p != tool) { tool = p; if (ToolChange.row >= 0) ToolChange.rest(); Sounds.select() } }
     internal fun stepTool(by: Int, round: Boolean) { val all = ToolPlans.all; val to = all.indexOf(tool) + by; all.getOrNull(if (round) Math.floorMod(to, all.size) else to)?.let(::pickTool) }
 
     /** A tool's layout or choice is about to change on the Tools tab: that is a step Y takes back. */
@@ -624,7 +625,7 @@ object Studio {
     internal fun leave() {
         if (!open) return
         putBack()
-        if (level == Level.Adjust) { RowPicker.stop(); level = Level.Board; entry = null }
+        if (level == Level.Adjust) { RowPicker.stop(); BarPicker.stop(); level = Level.Board; entry = null }
         settle()
         if (away == null) away = Snap.take()
     }
@@ -692,7 +693,8 @@ object Studio {
             } else if (holdsDock) {
                 val by = along(if (b == Button.L1) -1 else 1)
                 if (ctx?.let { DockPicker.move(it, by) } == true) { Sounds.move(); noteRows() } else Sounds.error()
-            } else stepTab(if (b == Button.L1) -1 else 1)
+            } else if (holdsBar) BarPicker.nudge(along(if (b == Button.L1) -1 else 1))
+            else stepTab(if (b == Button.L1) -1 else 1)
             // The toast's own button first (Undo after Save), then Before.
             Button.Select -> if (Toasts.message != null && Toasts.action != null) Toasts.act() else compare()
             Button.Start -> close()
@@ -723,8 +725,9 @@ object Studio {
                     Sounds.move()
                 }
                 holdsRows -> RowPicker.pad(along(dx), dy)
+                holdsBar -> BarPicker.pad(along(dx), dy)
                 // In a panel the options stand two to a line: Up and Down go a line.
-                level == Level.Adjust -> if (dx != 0) stepOption(along(dx)) else if (side && dy != 0 && (sideGrid(row()) || holdsDock || holdsBar)) stepOption(dy * SIDE_COLUMNS)
+                level == Level.Adjust -> if (dx != 0) stepOption(along(dx)) else if (side && dy != 0 && (sideGrid(row()) || holdsDock)) stepOption(dy * SIDE_COLUMNS)
                 else -> {
                     val rows = rows()
                     val next = StudioPlan.moveKnob(knob, rows.size, along(dx), dy, if (side) 1 else StudioPlan.COLUMNS)
@@ -756,6 +759,7 @@ object Studio {
         when {
             tab == Tab.Discover && tryBase != null -> { dropTry(); Sounds.back() }
             holdsRows && RowPicker.back() -> Unit
+            holdsBar && BarPicker.back() -> Unit
             level == Level.Adjust -> putKnobBack(fade = true)
             tab == Tab.Parts && level == Level.Board -> { level = Level.Spots; Sounds.back() }
             else -> close()
@@ -824,7 +828,6 @@ object Studio {
     private fun stepOption(by: Int) {
         val row = row() ?: return
         if (row.en == DockPicker.ROW) { if (ctx?.let { DockPicker.step(it, by) } == true) Sounds.move(); return }
-        if (row.en == BarPicker.ROW) { if (BarPicker.step(by)) Sounds.move(); return }
         if (row.options == null) {
             // A dial: each step goes on at once (it is a small one).
             (if (by < 0) row.onLeft else row.onRight)?.invoke()
@@ -854,7 +857,7 @@ object Studio {
         // Choose dock apps: A puts the app on the dock or takes it off, and the strip stays up (B is done).
         if (row?.en == DockPicker.ROW) { ctx?.let { DockPicker.toggle(it) }; Sounds.toggle(ctx?.let { DockPicker.onDock(it) } == true); noteRows(); return }
         if (row?.en == RowPicker.ROW) { RowPicker.a(); return }
-        if (row?.en == BarPicker.ROW) { BarPicker.toggle(); Sounds.toggle(BarPicker.shown()); noteRows(); return }
+        if (row?.en == BarPicker.ROW) { BarPicker.a(); return }
         // The extra card (Custom colour…, a picture of your own) opens what it opens; the knob stays held.
         if (row?.options != null && option >= row.options.size) { row.pickerExtra?.second?.invoke(); Sounds.select(); return }
         commitPending()
@@ -883,6 +886,7 @@ object Studio {
         if (holdsStrip) {
             // Done: the dock or the bar stays as it was made, as one step Y takes back.
             RowPicker.stop()
+            BarPicker.stop()
             val before = entry
             entry = null
             level = Level.Board
@@ -913,12 +917,11 @@ object Studio {
     /** A tap on a row's name, on the home or in the deck. */
     fun tapHomeRow(id: String) { if (holdsRows) { row()?.let { touched += it.en }; fresh = null; RowPicker.tapRow(id) } }
 
-    /** A tap on a button in Bar icons' strip: the highlight goes there and it is put away or brought back. */
-    fun tapBarIcon(id: String) {
-        if (!holdsBar) return
-        BarPicker.go(id)
-        keepKnob()
-    }
+    /** A tap on an icon of Bar icons: it goes from the bar to the shelf, or from there to the bar. */
+    fun tapBarIcon(id: String) { if (holdsBar) { row()?.let { touched += it.en }; fresh = null; BarPicker.tap(id) } }
+
+    /** A finger has picked an icon up there. */
+    internal fun dragsBar(): Boolean { if (!holdsBar) return false; row()?.let { touched += it.en }; fresh = null; return true }
 
     /** A tap on an app in the dock's strip: the highlight goes there and it is put on or taken off. */
     fun tapDockApp(key: String) {

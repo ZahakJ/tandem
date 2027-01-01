@@ -67,10 +67,10 @@ import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, onShown: (() -> Unit)? = null) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, onShown: (() -> Unit)? = null) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.travels("g:${game.key}", game = true).fillMaxSize()) {
-        GameCover(game, fill = fill, only = only, least = least, still = still, onShown = onShown)
+        GameCover(game, fill = fill, only = only, least = least, still = still, wraps = wraps, onShown = onShown)
         // The icon out of the game's own file has no title on it, as box art has.
         if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(game)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
@@ -185,6 +185,8 @@ fun GameCard(
     only: CoverArts.Art? = null,
     /** Drawn over the art, inside the card (it grows with it): a running game's badge. */
     badge: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
+    /** A line under the name: why it is among what was looked for ("About 8 hours"). */
+    note: String? = null,
 ) {
     Column(modifier) {
         val keep = Store.settings.keepCoverRatio
@@ -201,18 +203,19 @@ fun GameCard(
                 FocusCard(
                     fitted, shape = Grid.gameShape,
                     glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
-                ) { GameArt(game, fill = fill, only = shape); badge?.invoke(this) }
+                ) { GameArt(game, fill = fill, only = shape, wraps = true); badge?.invoke(this) }
             }
         } else FocusCard(
             Modifier.fillMaxWidth().weight(1f), shape = Grid.gameShape,
             glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
-        ) { GameArt(game, fill = fill); badge?.invoke(this) }
+        ) { GameArt(game, fill = fill, wraps = true); badge?.invoke(this) }
         if (Titles.under(titles)) {
             Text(
                 game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = Palette.Muted,
             )
         }
+        if (note != null) Text(note, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
@@ -258,7 +261,7 @@ fun GroupCard(
     val ink = inkOn(deep, Color.White, Themes.live)
     val quiet = inkOn(deep, androidx.compose.ui.graphics.lerp(color, Color.White, 0.6f), Themes.live)
     // Only the first three covers are needed; don't look up art for every game in a big collection.
-    val covers = remember(games, Store.meta) { coversOf(games, 3) }
+    val covers = fromLibrary(games) { coversOf(games, 3) }
     FocusCard(faded, glow = color, onFocus = onFocus, entry = true, onClick = onClick) { focused ->
         Box(
             Modifier.fillMaxSize().background(
@@ -291,7 +294,7 @@ fun GroupCard(
                 ) {
                     ShrinkText(
                         title, MaterialTheme.typography.titleMedium.forNames().copy(fontSize = titleSize.sp, lineHeight = (titleSize * 1.18f).sp),
-                        Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2, color = ink,
+                        Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2, minScale = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) 0.5f else 0.78f, color = ink,
                     )
                     Text(
                         subtitle ?: Tx.p(R.plurals.library_games, games.size), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -421,10 +424,10 @@ fun SystemCard(
     onFocus: () -> Unit,
     onClick: () -> Unit,
     /** The games that may be shown (hidden ones left out). */
-    games: List<Game> = Collections.visible(lib.games),
+    games: List<Game> = fromLibrary(lib) { Collections.visible(lib.games) },
 ) {
     val color = Palette.forName(lib.platform.id)
-    val covers = remember(games, Store.meta) { games.asSequence().mapNotNull { lib.box(it) }.take(3).toList() }
+    val covers = fromLibrary(lib, games) { games.asSequence().mapNotNull { lib.box(it) }.take(3).toList() }
     // Tile style from Appearance: pastel gradient (the original), flat colour, glass with a colour stripe, or minimal.
     val tiles = Store.settings.look.systemTiles
     // The pastel wash deepens into the card where the name sits, so the name is light with a shadow (as on art); a

@@ -97,7 +97,7 @@ The first time a Screen off panel comes up with device access on, Tandem writes 
 The companion's tools, under **This game** (from the Game art style, its **Companion** tab reaches them):
 
 - **Screenshot** (needs [device access](resume.md)) saves the game's screen to `ROMs/screenshots/`, where the Gallery shows it, and copies it to the clipboard to paste into a chat. A small card with a thumbnail says so at the top of the bottom screen for a moment, never over the game; **Settings › Two screens › Companion & captures › Capture notice** turns it off (a capture that fails still says why).
-- **Clip** records the next 15 seconds of the game's screen and sound, and your voice unless **Settings › Two screens › Companion & captures › Voice in clips** is off; tap it again to stop sooner. Clips go to `ROMs/clips/` and play, with sound, in the Gallery, which can also share a picture or clip through Android's share sheet.
+- **Clip** records the game's screen and sound for the next 15 seconds (30 or 60 with **Clip length**, on the same page), and your voice unless **Settings › Two screens › Companion & captures › Voice in clips** is off; tap it again to stop sooner. Clips go to `ROMs/clips/` and play, with sound, in the Gallery, which can also share a picture or clip through Android's share sheet.
 - **Notes** opens the game's notebook, by touch, with screenshots straight into a note, sketches, checklists and glossaries. See [Notes](notes.md).
 - **Manual**, when the game has a manual or guide in `ROMs/manuals` (or one picked in its edit screen). It shows the manual on the bottom screen, page by page, under the game. Tap the sides of a page to turn, the middle to zoom, and the bar under it to jump; the page you were on is remembered for next time. See [Manuals and guides](library.md#manuals-and-guides).
 - **Achievements**, for a game with a RetroAchievements set once you are signed in, next to Manual: the set under the game, the ones still to get first (**Locked**, **Missable**, **All**). Tap one for its whole description and players' hints, which that tap fetches and which stay blurred until you tap them. It doesn't dim while open. See [RetroAchievements](library.md#retroachievements).
@@ -106,7 +106,7 @@ The companion's tools, under **This game** (from the Game art style, its **Compa
 
 Switch games start in [Eden Duo](https://github.com/igawa6/eden-duo) when it is installed (Eden with per-game companions). The game opens as usual, with Tandem below. When its companion is ready (an installed package for that exact game version), a **Game screen** button puts it on the bottom screen: Animal Crossing's island map and pockets, Fire Emblem's war map and units, and so on. Its **Hide** button, top right, hands the screen back to Tandem.
 
-Tandem gives itself Eden Duo's control permission through Shizuku the first time. Games built by Peanuts Native draw their own companion; see [Switch games](switch.md#peanuts-native).
+Tandem gives itself Eden Duo's control permission through device access the first time. Games built by Peanuts Native draw their own companion; see [Switch games](switch.md#peanuts-native).
 
 #### The Deck
 

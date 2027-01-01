@@ -305,7 +305,7 @@ fun plazaStartRow(): MenuAction? {
     val d = PlazaStore.data
     val fresh = PassBook.newCount(d)
     val sub = if (!d.on) Tx.s(R.string.plaza_start_off) else null
-    return MenuAction("plaza", Tx.s(R.string.plaza_app_title), null, Palette.Peach, icon = TIcon.Plaza, value = if (fresh > 0) Tx.p(R.plurals.plaza_start_new, fresh, fresh) else null, sub = sub) {
+    return MenuAction("plaza", Tx.s(R.string.plaza_app_title), null, SystemBar.tile(PlazaUi.ID), icon = TIcon.Plaza, value = if (fresh > 0) Tx.p(R.plurals.plaza_start_new, fresh, fresh) else null, sub = sub) {
         StartMenu.go { PlazaUi.open() }
     }
 }

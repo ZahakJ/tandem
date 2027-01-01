@@ -8,7 +8,8 @@ look at GitHub for a new version of Tandem, which sends nothing about you and ca
 Only when you ask it to look something up online:
 
 - **Scraping** (Settings › Library & art › Scrape library, "Scrape these games" in a system's Y menu, or
-  "Find art" on a game's edit screen).
+  "Find art" on a game's edit screen). **Get the times** in Search is a scrape too, of play times only, from HowLongToBeat
+  and IGDB, whichever are on (`ui/GameTimes.kt`).
 - **Choose from results** on a game's edit screen, which asks every configured source for pictures of that one game.
 - **Test** on a source's setup card, which looks up one well-known game ("Super Mario Odyssey"), never yours.
 - **Fetch system art** (the Scrape library screen, or "From the web" in a system's artwork studio), which fetches photos,
@@ -51,11 +52,13 @@ nothing else: never games, play data, hidden
 games, the PIN, accounts, keys, folder paths or device ids, and its pictures are re-encoded, which drops their metadata.
 
 RetroAchievements is contacted only after you sign in, to show your profile and progress, and when you open
-**Find match** in a game's Edit details (never for a hidden game). Opening Trophies asks about games you have played that
-it was never asked about, up to 40 each time, slowly (`TrophyLookUp`). Coming back from a game asks about that game, and
+**Find match** in a game's Edit details (never for a hidden game). Opening Achievements asks about games you have played that
+it was never asked about, up to 40 each time, slowly (`AchievementLookUp`). Coming back from a game asks about that game, and
 once more a little later if nothing new was there (`RaUnlocks.kt`). A game's whole list (Y › Achievements, `ui/RaUi.kt`)
 is asked for once when it opens, and the in-game page on the bottom screen (`ui/RaCompanion.kt`) asks only when nothing
-was kept; each answer is kept in `ra/progress-<id>.json` and **Sign out** deletes them. An achievement's comments
+was kept; each answer is kept in `ra/progress-<id>.json`. The line RetroAchievements
+gives with your profile about where you were in the game played last is kept per game in `ra/seen.json`, for up to 300 games
+(`RaSeen.kt`). **Sign out** deletes both, and neither is in any backup. An achievement's comments
 (`API_GetComments`, players' hints) are asked for only when A or a tap opens that achievement (`RaList.Hints`), kept
 in memory for the session, never fetched ahead or while a game plays. Disc games are matched by rcheevos' disc hashes
 computed on the device (`RaDisc.kt`), compared with the cached game list; neither files nor hashes are sent.
@@ -99,7 +102,7 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 | thumbnails.libretro.com | On by default, no account | The system's folder listing is downloaded once a week; then picture names derived from your game's file name or title. |
 | Emulators (api.github.com, github.com and its file servers on githubusercontent.com, buildbot.libretro.com, git.eden-emu.dev, stable.eden-emu.dev, dolphin-emu.org, dl.dolphin-emu.org, www.ppsspp.org, downloads.scummvm.org, easyrpg.org) | Only when you ask for one: Get in Get emulators, Download in the first setup, Get it on a system's page, Update when a game doesn't open | Which emulator's newest release is asked for, then the file that fits your handheld; as with any download, your IP address. Nothing about your games. |
 | ScreenScraper (api.screenscraper.fr) | Only if you entered developer credentials | Your ScreenScraper login (if set), the developer ID, and for each game: the file name, file size, system, and CRC32/MD5 of the file (only for files up to 64 MB). If the file isn't recognized, the game's title. |
-| IGDB (id.twitch.tv, api.igdb.com, images.igdb.com) | Only if you entered a Twitch client ID and secret | Your client ID and secret (to Twitch, for an access token kept in memory), then the game's title and system. |
+| IGDB (id.twitch.tv, api.igdb.com, images.igdb.com) | Only if you entered a Twitch client ID and secret | Your client ID and secret (to Twitch, for an access token kept in memory), then the game's title and system. For how long games take: the numbers IGDB itself has for the games it found, many in one request. |
 | SteamGridDB (steamgriddb.com) | Only if you entered an API key | Your API key and the game's title (also for the Discord status's cover lookup, when connected). |
 | HowLongToBeat (howlongtobeat.com) | Off until you turn it on, no account | The game's title. |
 | Wikidata (query.wikidata.org) and Wikimedia Commons (commons.wikimedia.org, upload.wikimedia.org) | When you fetch system art, no account | Wikidata: one SPARQL query naming your systems' Wikidata ids (only well-formed `Q` ids). Commons: the file names Wikidata gave (photo P18, logo P154), for their picture addresses, license and author; then those pictures. Nothing about your games. |
@@ -123,7 +126,7 @@ Pictures you pick from the device stay on the device.
 
 The game companion's **Screenshot** and **Clip** save to `ROMs/screenshots/` and `ROMs/clips/` on the device and
 send nothing. A clip records the game's screen and sound, and your voice from the microphone (Settings › Two screens › While playing › Voice in
-clips, on by default), only for the clip's 15 seconds or until you stop it; Android shows a "Recording a clip"
+clips, on by default), only while the clip records (15, 30 or 60 seconds, as you chose) or until you stop it; Android shows a "Recording a clip"
 notification meanwhile. With device access, Tandem gives itself Android's screen-capture grant and the microphone
 permission so a clip starts without asking. **Share** in the Gallery hands a copy of one picture or clip to the app
 you pick in Android's share sheet, and only that app can read it.
@@ -185,6 +188,34 @@ it, as Android would. In private mode the cards show only the app and the time.
   their place or Tandem is uninstalled. No other app can read them and no backup takes them. They leave only in a bug
   report you share.
 - Game details: Tandem's private `library.json`.
+- Your own statuses, your ratings and how far you are in a game, which can be your own words (`data/OwnStore.kt`): Tandem's
+  private `own.json`. It is in Tandem's backups under game data, so any app with storage access can read it there. Never sent.
+- The last 40 apps opened from Tandem, with when each was last opened (`data/AppsOpened.kt`): Tandem's private
+  `apps-opened.json`, for Lately in All apps. In none of Tandem's backups nor Android's cloud backup; only a direct transfer to
+  your own new device takes it. Never sent.
+- Journal notes (`journal.json`) and play sessions (`sessions.json`): in Tandem's backups under game data. The game started last,
+  and when (`started.json`): in none of them.
+- Play next (`data/PlayNextStore.kt`): your list (games, and notes in your own words) and what you said Not now to, until when:
+  `playnext.json`, in Tandem's backups under game data; copies of the list in `playnext-list.json` and, from an older Tandem,
+  `widgets.before-list.json`, in no backup. Never in a shared look, never sent.
+- Archived games (`data/ArchiveStore.kt`): name, system, each file's path, size and date, and where the PC's copy is:
+  `archive.json`, in Tandem's backups under game data. Those still waiting: `archive-jobs.json` in the no-backup storage.
+- The home and your choices: `icon-grid.json`, `home.json`, `widgets.json`, `extras.json`, `systems.json`, `app-prefs.json`,
+  `controllers.json` and `tools.json`, in Tandem's backups; `setups.json` (saved setups), `icon-grid-undo.json`,
+  `cocoon-undo.json` and `handbook.json` (the place in each page) are in none. They can name games, apps and folders.
+- What was found on the device, in none of Tandem's backups and never sent: `scan-cache.json`, `covers.tsv`, `cover-shapes.tsv`, `cutouts.txt`,
+  `downloaded-media.txt`, `media-sources.tsv`, `scrape-marks/`, `details-tried.tsv`,
+  `app-games/`, `system-storage.json`, `widget-cache.json`, `taken-back.json`
+  (details other apps gave that you turned off) and the LaunchBox database (`launchbox/`).
+- The Monitor: `monitor/` (settings, the last middle-button press, the last error) and `monitor-root-refused`, in no Tandem backup.
+- In the no-backup storage: `saves.json` (saves kept on the PC: on or off, each game's last sync, the emulator's user),
+  `performance.json` and `game-sound` (what to put back after a game), `device-access` (the way you chose),
+  `emulators.json` and `emulators/` (what you asked for), and `iidb-key` (sealed by a key in the Android keystore).
+- Music (`data/MusicStore.kt`, `music/MusicLib.kt`): Tandem's private `music.json` has the folders the user added, favorites and the last song
+  (title, artist, album, file path), and for each game the album and the levels chosen. It is in Tandem's backups under game data,
+  so its titles and paths can be read there by any app with storage access. The song index (`music-index.bin`) is in the
+  no-backup folder and the covers (`music-covers/`) in the cache: in no backup, made again when needed. All files access is
+  also what reads the music folders. Nothing of it is sent anywhere.
 - This week (`data/WeekBoard.kt`, `WeekPicks.kt`): worked out on the device from the library's details, play history,
   statuses, HowLongToBeat times already scraped and achievements already cached; it makes no network call of its own,
   and the taste profile is counted each time, never stored. Hidden games never take part, revealed or not. Its state

@@ -374,7 +374,6 @@
     <string name="home_crumb_genres">Genres</string>
     <string name="home_crumb_settings">Paramètres</string>
     <string name="home_crumb_systems">Systèmes</string>
-    <string name="home_crumb_apps">Applis</string>
     <string name="home_crumb_look">Apparence</string>
     <string name="home_crumb_theme_packs">Packs de thèmes</string>
     <string name="home_crumb_library">Bibliothèque et visuels</string>
@@ -397,25 +396,13 @@
 
     <!-- The All apps drawer. -->
     <string name="home_apps_title">Toutes les applis</string>
-    <string name="home_apps_hint_open">Ouvrir</string>
-    <string name="home_apps_hint_options">Options</string>
     <string name="home_apps_hint_search">Rechercher</string>
     <!-- The search box's keyboard title, and its placeholder while empty. -->
     <string name="home_apps_search">Rechercher une appli</string>
     <string name="home_apps_show_hidden">Afficher les applis masquées</string>
-    <string name="home_apps_gathering">Je rassemble les applis…</string>
-    <string name="home_apps_gathering_detail">Un petit instant.</string>
-    <string name="home_apps_on_dock">Dans le dock</string>
     <!-- The heading over every app, below the dock's apps. -->
-    <string name="home_apps_all">Toutes les applis</string>
-    <string name="home_apps_none">Aucune appli à afficher</string>
     <!-- %1$s is what was typed in the search. -->
     <string name="home_apps_no_match">Aucune appli pour « %1$s »</string>
-    <string name="home_apps_hidden_match">Une appli masquée du tiroir correspond.</string>
-    <string name="home_apps_try_other">Essaie avec moins de lettres, ou un autre nom.</string>
-    <string name="home_apps_clear_search">Effacer la recherche</string>
-    <string name="home_apps_stock_home">Accueil Android (le lanceur du système)</string>
-    <string name="home_apps_stock_home_value">Home revient ici</string>
     <string name="home_apps_stock_home_failed">L’écran d’accueil d’Android refuse de s’ouvrir</string>
 
     <!-- The popup about using Tandem as Android's Home screen. -->

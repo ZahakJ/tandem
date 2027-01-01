@@ -132,6 +132,7 @@
     <string name="play_capture_clip_starting">准备中…</string>
     <string name="play_capture_clip_recording">正在录制片段</string>
     <string name="play_capture_clip_starting_line">%1$d 秒 · 再按“片段”停止</string>
+    <string name="play_capture_clip_starting_line_menu">按你的按键停止</string>
     <string name="play_capture_saved_short">已保存</string>
     <string name="play_player_kicker">● 新的模拟器</string>
     <string name="play_player_title">用 %2$s 启动%1$s？</string>

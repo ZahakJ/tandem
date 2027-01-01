@@ -3,27 +3,13 @@ package io.github.zahakj.tandem.data
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneId
 
 /*
- * Play as a range of mountains, for Stats: which days a week, a month or a year holds and which came before it, a
- * mountain for each day or month with a band for each game, the games ranked against the time before, and what may be
- * said of the sittings. All time is added up by JournalDay, the Journal's own, so the two pages say one number.
+ * A week, a month or a year of play: which days it holds and which came before it, its games ranked against the time
+ * before, and what may be said of the sittings. All time is added up by JournalDay, so every page says one number.
  * Nothing here draws or reads a store.
  */
-
-/** One game's part of a mountain. */
-class Band(val key: String, val seconds: Long)
-
-/** What one mountain stands for. */
-enum class MountOf { Day, Week, Month }
-
-/** A day, a week inside its month, or a month, with play: its games, the most played first. */
-class Mount(val of: MountOf, val from: LocalDate, val to: LocalDate, day: JournalDay) {
-    val seconds: Long = day.seconds
-    val bands: List<Band> = day.games.map { Band(it, day.of(it)) }.filter { it.seconds > 0 }
-}
 
 /** A week, month or year as whole days: [from] and [to] are both in it, today or not. */
 data class StatTime(val span: StatSpan, val from: LocalDate, val to: LocalDate) {
@@ -55,25 +41,6 @@ object StatTimes {
             StatSpan.Month -> (b.year - a.year) * 12 + b.monthValue - a.monthValue
             StatSpan.Year -> b.year - a.year
         }.coerceAtLeast(0)
-    }
-}
-
-/** Every day, week and month with play, for the range to be drawn from whatever part of it is in view. */
-class Mounts(days: Map<LocalDate, JournalDay>, today: LocalDate) {
-    private val played = days.values.filter { it.date <= today && it.seconds > 0 }.sortedBy { it.date }
-    val days: List<Mount> = played.map { Mount(MountOf.Day, it.date, it.date, it) }
-    val months: List<Mount> = played.groupBy { YearMonth.from(it.date) }
-        .map { (m, l) -> Mount(MountOf.Month, m.atDay(1), m.atEndOfMonth(), JournalDay(m.atDay(1), l.flatMap { it.sessions })) }
-
-    /** The weeks of the month [t], each beginning on [first] and none reaching out of the month. */
-    private fun weeks(t: StatTime, first: DayOfWeek): List<Mount> = played.filter { it.date in t }.groupBy { JournalDays.weekStart(it.date, first) }
-        .map { (w, l) -> maxOf(w, t.from).let { a -> Mount(MountOf.Week, a, minOf(w.plusDays(6), t.to), JournalDay(a, l.flatMap { it.sessions })) } }
-
-    /** The mountains [t] shows: a week's are days, a month's its weeks, a year's its months. */
-    fun of(t: StatTime, first: DayOfWeek): List<Mount> = when (t.span) {
-        StatSpan.Week -> days.filter { it.from in t }
-        StatSpan.Month -> weeks(t, first)
-        StatSpan.Year -> months.filter { it.from in t }
     }
 }
 

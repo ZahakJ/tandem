@@ -60,4 +60,54 @@ class BackAfterTest {
         frame(2); assertEquals(1, did)
         frame(); assertEquals(2, did)
     }
+
+    private var lit = true
+    private val order = ArrayList<String>()
+    private val both = BackAfter({ ms }, { lit }) { frames.addLast(it) }
+
+    /** A right after B is for what B goes back to: it waits until that has the highlight, and a B after it for what it opens. */
+    @Test fun aPressAfterBackWaitsForTheHighlight() {
+        both.wentBack(); lit = false
+        both.then(1) { order += "a"; both.opening() }
+        both.back { order += "b"; both.wentBack() }
+        frame(6); assertEquals(emptyList<String>(), order)
+        lit = true
+        frame(); assertEquals(listOf("a"), order)
+        both.then(1) { order += "a2" }
+        frame(2); assertEquals(listOf("a"), order)
+        frame(); assertEquals(listOf("a", "b"), order)
+        frame(); assertEquals("the page is still going", listOf("a", "b"), order)
+        frame(3); assertEquals(listOf("a", "b", "a2"), order)
+        assertFalse(both.behind)
+        both.then(1) { order += "at once" }
+        assertEquals("at once", order.last())
+    }
+
+    /** A page where nothing takes the highlight keeps nobody waiting for long. */
+    @Test fun notForAHighlightThatNeverComes() {
+        lit = false
+        both.wentBack(); both.then(1) { did++ }
+        frame((BackAfter.LAND_MS / 16).toInt() - 1); assertEquals(0, did)
+        frame(2); assertEquals(1, did)
+        assertEquals(0, frames.size)
+    }
+
+    /** A thumb that rolls from A to B: B is down before A is let go. A's release goes with its press, never behind that B. */
+    @Test fun aRollingThumb() {
+        both.down(1); both.opening(); frame(4)
+        both.back { order += "b" }
+        assertFalse("its press went, so its release goes too", both.rest(1) { order += "up" })
+        both.up(1); both.opening()
+        frame(3); assertEquals(listOf("b"), order)
+        order.clear()
+
+        both.wentBack(); lit = false
+        both.then(1) { both.down(1); order += "down"; both.opening() }
+        both.back { order += "b" }
+        assertEquals("behind its press, before the B", true, both.rest(1) { both.up(1); order += "up"; both.opening() })
+        frame(3); assertEquals(emptyList<String>(), order)
+        lit = true
+        frame(); assertEquals(listOf("down", "up"), order)
+        frame(3); assertEquals(listOf("down", "up", "b"), order)
+    }
 }

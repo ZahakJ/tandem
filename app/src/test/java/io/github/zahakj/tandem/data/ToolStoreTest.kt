@@ -120,30 +120,68 @@ class ToolStoreTest {
         assertEquals(ToolPlans.ONE, ToolsStore.of(plan).layout(plan))
     }
 
+    /** Up to 0.17 the achievements were "trophies", with three layouts: each leads to the nearest one here. */
+    @Test fun theTrophiesOfBeforeAreTheAchievements() {
+        val a = ToolPlans.Achievements
+        fun old(what: String) = of("""{"format":"tandem-tools","version":2,"trophies":{$what}}""").state.of(a)
+        assertEquals(ToolLook(values = mapOf(ToolPlans.SORT_BY to "nearest")), old(""""layout":"tandem/closest"""")) // tx-ok: ids
+        val newest = old(""""layout":"tandem/latest","shelvesBy":"earned"""")
+        assertEquals(ToolPlans.LATEST to "earned", newest.layout(a) to newest.value(a, ToolPlans.SORT_BY))
+        assertEquals(ToolLook(), old(""""layout":"tandem/cabinet""""))
+        val kept = old(""""layout":"tandem/cabinet","shelvesBy":"earned","goals":true,"secrets":true,"source":"steam"""")
+        assertEquals(listOf("earned", "on", "steam"), listOf(ToolPlans.SORT_BY, ToolPlans.SECRETS, ToolPlans.SOURCE).map { kept.value(a, it) })
+        val both = of("""{"format":"tandem-tools","trophies":{"shelvesBy":"earned"},"achievements":{"sortBy":"latest"}}""").state
+        assertEquals("what is chosen since wins", "latest", both.of(a).value(a, ToolPlans.SORT_BY))
+        val again = ToolsJson.encode(ToolsState().with(a, kept))
+        assertFalse(again, again.contains("trophies") || again.contains("goals"))
+        assertEquals(kept, of(again).state.of(a))
+    }
+
     @Test fun theJournalKeepsItsWeekToItself() {
         val plan = ToolPlans.Journal
         assertNull(ToolPlans.weekStart(ToolsState()))
-        assertEquals(ToolPlans.MONTH, ToolLook("someone/else").layout(plan))
-        val s = ToolsState().with(plan, ToolLook().withValue(plan, ToolPlans.WEEK, "sunday").withValue(plan, ToolPlans.NOTE_MARKS, ToolChoice.OFF).withLayout(plan, ToolPlans.PLAYED))
+        val s = ToolsState().with(plan, ToolLook().withValue(plan, ToolPlans.WEEK, "sunday").withValue(plan, ToolPlans.NOTE_MARKS, ToolChoice.OFF).withLayout(plan, ToolPlans.HILLS))
         assertEquals(java.time.DayOfWeek.SUNDAY, ToolPlans.weekStart(s))
         for (p in ToolPlans.all) if (p.choice(ToolPlans.WEEK) != null) assertEquals("sunday", s.of(p).value(p, ToolPlans.WEEK))
         assertEquals("written and read back", s, ToolsJson.decode(ToolsJson.encode(s))!!.state)
         assertTrue(ToolsJson.encode(s).contains("\"noteMarks\": false"))
         val shared = ToolsJson.decode(ToolsJson.encode(s, share = true), share = true)!!.state
-        assertEquals(ToolPlans.PLAYED, shared.of(plan).layout(plan))
+        assertEquals(ToolPlans.HILLS, shared.of(plan).layout(plan))
         assertEquals(ToolChoice.OFF, shared.of(plan).value(plan, ToolPlans.NOTE_MARKS))
         assertNull("the week does not travel", ToolPlans.weekStart(shared))
+        assertEquals("nor is mine changed by a look", java.time.DayOfWeek.SUNDAY, ToolPlans.weekStart(s.wear(ToolsJson.decode(ToolsJson.encode(ToolsState(), share = true), share = true)!!.state)))
     }
 
-    @Test fun theWeekIsOneChoiceAndStaysHere() {
-        val plan = ToolPlans.Stats
-        assertNull(ToolPlans.weekStart(ToolsState()))
-        val s = ToolsState().with(plan, ToolLook().withValue(plan, ToolPlans.WEEK, "sunday").withLayout(plan, ToolPlans.HILLS))
-        assertEquals(java.time.DayOfWeek.SUNDAY, ToolPlans.weekStart(s))
-        for (p in ToolPlans.all) if (p.choice(ToolPlans.WEEK) != null) assertEquals("sunday", s.of(p).value(p, ToolPlans.WEEK))
-        val shared = ToolsJson.decode(ToolsJson.encode(s, share = true), share = true)!!.state
-        assertEquals(ToolPlans.HILLS, shared.of(plan).layout(plan))
-        assertNull("the week does not travel", ToolPlans.weekStart(shared))
-        assertEquals("nor is mine changed by a look", java.time.DayOfWeek.SUNDAY, ToolPlans.weekStart(s.wear(ToolsJson.decode(ToolsJson.encode(ToolsState(), share = true), share = true)!!.state)))
+    /** The month for whoever never chose, though the week is first in the menu; the week and the year stay for whoever chose them. */
+    @Test fun theJournalOpensOnTheMonth() {
+        val j = ToolPlans.Journal
+        fun opens(l: ToolLook) = l.value(j, ToolPlans.OPENS)
+        assertEquals(listOf("week", "month", "year"), j.choice(ToolPlans.OPENS)!!.values)
+        assertEquals("month", opens(ToolLook()))
+        for (v in listOf("week", "year")) {
+            val s = ToolsState().with(j, ToolLook().withValue(j, ToolPlans.OPENS, v))
+            assertEquals("kept in the file", v, opens(of(ToolsJson.encode(s)).state.of(j)))
+            assertEquals("and in a shared look", v, opens(ToolsJson.decode(ToolsJson.encode(s, share = true), share = true)!!.state.of(j)))
+        }
+        assertEquals("the month again leaves nothing to keep", ToolLook(), ToolLook().withValue(j, ToolPlans.OPENS, "week").withValue(j, ToolPlans.OPENS, "month"))
+    }
+
+    /** Up to 0.17 Stats was a tool of its own: what was chosen there is the Journal's now, unless the Journal had its own word. */
+    @Test fun theStatsOfBeforeAreInTheJournal() {
+        val j = ToolPlans.Journal
+        fun old(what: String) = of("""{"format":"tandem-tools","version":2,$what}""").state.of(j)
+        val was = old(""""journal":{"layout":"tandem/played","dayShows":"all","noteMarks":false},"stats":{"layout":"tandem/hills","opensOn":"year","before":false,"weekStarts":"sunday"}""")
+        assertEquals(ToolPlans.HILLS, was.layout(j))
+        assertEquals(listOf("year", ToolChoice.OFF, "sunday", ToolPlans.EVERY, ToolChoice.OFF), listOf(ToolPlans.OPENS, ToolPlans.BEFORE, ToolPlans.WEEK, ToolPlans.DAY_SHOWS, ToolPlans.NOTE_MARKS).map { was.value(j, it) })
+        assertEquals(ToolPlans.HOURS, old(""""journal":{"layout":"tandem/day"},"stats":{"layout":"tandem/hours"}""").layout(j))
+        for (gone in listOf(""""stats":{"layout":"tandem/range"}""", """"journal":{"layout":"tandem/day"}""", """"journal":{"layout":"tandem/played"},"stats":{"layout":"tandem/range"}""")) assertEquals(gone, ToolLook(), old(gone))
+        assertEquals("a shared look that names the month opens on it", "month", old(""""journal":{"layout":"tandem/month"}""").value(j, ToolPlans.OPENS))
+        assertEquals("unless Stats said what to open on", "year", old(""""journal":{"layout":"tandem/month"},"stats":{"opensOn":"year"}""").value(j, ToolPlans.OPENS))
+        val shared = ToolsJson.decode("""{"format":"tandem-tools","version":1,"journal":{"layout":"tandem/month","dayShows":"main","noteMarks":true},"stats":{"layout":"tandem/range","opensOn":"week","before":true}}""", share = true)!!.state
+        assertEquals("a look shared by 0.17 says every choice: its week was nobody's", ToolLook(), shared.of(j))
+        assertEquals("and worn it leaves the month", "month", ToolsState().wear(shared).of(j).value(j, ToolPlans.OPENS))
+        assertEquals("one chosen since stands", ToolPlans.HOURS, old(""""journal":{"layout":"tandem/hours"},"stats":{"layout":"tandem/hills"}""").layout(j))
+        assertEquals("the Journal's own week wins", "monday", old(""""journal":{"weekStarts":"monday"},"stats":{"weekStarts":"sunday"}""").value(j, ToolPlans.WEEK))
+        assertEquals("a second time changes nothing", was, of(ToolsJson.encode(ToolsState().with(j, was))).state.of(j))
     }
 }

@@ -77,6 +77,15 @@ object PanelChoices {
         if (source == ShortcutSource.Device) s.copy(shortcut = source.id, middle = (if (choice == PanelChoice.Both) MiddleMode.Split else MiddleMode.Monitor).id)
         else s.copy(shortcut = source.id)
 
+    /** [picked] on a handheld with one screen: the first button ever picked opens the menu; one that opened the Monitor goes on doing so. */
+    fun pickedOnOne(s: MonitorSettings, choice: PanelChoice, key: Int?): MonitorSettings {
+        val had = s.shortcutKey != null || s.shortcut != null && s.shortcut != ShortcutSource.Off.id
+        return picked(s, choice, key).let { if (had || s.oneOpens != null) it else it.copy(oneOpens = MonitorSettings.OPENS_MENU) }
+    }
+
+    /** The panel took the button [key]: the menu over the game, if it was the menu's, has none any more. */
+    fun menuGivesUp(s: MonitorSettings, key: Int?): MonitorSettings = if (key != null && s.menuKey == key) s.copy(menu = false, menuKey = null) else s
+
     /** A button was pressed for [choice]: [key], or the handheld's own when null. */
     fun picked(s: MonitorSettings, choice: PanelChoice, key: Int?): MonitorSettings =
         if (key == null) on(s.copy(ownButton = true), choice, ShortcutSource.Device) else on(s.copy(shortcutKey = key), choice, ShortcutSource.Key)

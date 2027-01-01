@@ -179,7 +179,10 @@ class BottomSetupsShot {
         File(dir, "bottom-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun all(tag: String, filled: Boolean) { for (s in BuiltIn.setups.drop(1)) shoot(s, tag, filled, s.id.substringAfter('/') + if (filled) "-filled" else "-bare") }
+    /** The ones made of squares; the game's own page has its pictures in InGamePageShot. */
+    private val squares = BuiltIn.setups.filter { s -> s.pages!!.none { it.classic || it.fits } }
+
+    private fun all(tag: String, filled: Boolean) { for (s in squares) shoot(s, tag, filled, s.id.substringAfter('/') + if (filled) "-filled" else "-bare") }
 
     @Test fun filled() = all("en", true)
     @Test fun filledArabic() = all("ar", true)
@@ -292,7 +295,7 @@ class BottomSetupsShot {
     @Test fun otherLanguages() { for (tag in listOf("es", "fr", "ja", "pt-BR", "zh-CN")) all(tag, true) }
     /** A 4:3 bottom screen (1280×960), a 16:9 one (1920×1080) and a square one (1080×1080). */
     @Test fun otherScreens() {
-        for (s in BuiltIn.setups.drop(1)) {
+        for (s in squares) {
             val id = s.id.substringAfter('/')
             shoot(s, "en", true, "$id-4x3", 1280, 960, 2f)
             shoot(s, "en", true, "$id-16x9", 1920, 1080, 2.5f)

@@ -252,7 +252,8 @@ internal fun Modifier.rowSlot(glide: RowGlide, s: RowForm, i: Int, owner: Int, w
 }
 
 /** Tile [key]'s size while the rows change ([zoom]), and what it still has of the one-row view it comes from. */
-internal fun Modifier.onTheWay(zoom: TileZoom, glide: RowGlide, key: String): Modifier = graphicsLayer {
+internal fun Modifier.onTheWay(zoom: TileZoom, glide: RowGlide, key: String, aside: (() -> androidx.compose.ui.geometry.Offset)? = null): Modifier = graphicsLayer {
+    if (aside != null) aside().let { translationX = it.x; translationY = it.y }
     val s = zoom.scale * glide.lingering(key)
     scaleX = s; scaleY = s
     alpha = glide.lingeringLight(key)

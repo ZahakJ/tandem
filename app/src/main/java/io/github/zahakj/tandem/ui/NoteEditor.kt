@@ -115,7 +115,7 @@ fun NoteScreen(note: OpenNote) {
     ToolScaffold(app, book?.let { NoteStore.gameOf(it)?.title ?: it.name }, hints = {
         ButtonHint("A", Tx.s(R.string.apps_note_edit), Palette.Mint)
         ButtonHint("X", Tx.s(R.string.apps_note_add), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter)
+        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter, glyph = Glyph.Menu)
         ButtonHint("B", Tx.s(R.string.apps_note_notes), Palette.Lavender)
     }) {
         if (blocks == null) return@ToolScaffold

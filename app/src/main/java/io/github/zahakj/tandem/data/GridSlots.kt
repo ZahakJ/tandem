@@ -310,12 +310,17 @@ object GridSlots {
     /**
      * [slots] arranged for [stored] lanes, shown with [lanes]. Each tile keeps its line and lane when every one of them
      * (widgets whole) still fits; otherwise (or when nothing was placed on purpose, so there are no gaps) they flow in
-     * reading order, gaps included, as the packed grid always did.
+     * reading order, gaps included, as the packed grid always did. The cells a widget covers are no gaps ([flow]).
      */
-    fun relayout(slots: List<String>, stored: Int, lanes: Int, ext: Map<String, Extent> = emptyMap()): List<String> {
+    fun relayout(slots: List<String>, stored: Int, lanes: Int, ext: Map<String, Extent> = emptyMap(), page: Int = 0): List<String> {
         val s = trim(slots)
-        if (stored <= 0 || lanes <= 0 || stored == lanes || !hasGaps(s) && s.none { ext[it]?.single == false }) return s
-        if (s.indices.any { s[it].isNotEmpty() && it % stored + extentOf(ext, s[it], lanes).lanes > lanes }) return s
+        val wide = s.any { ext[it]?.single == false }
+        if (stored <= 0 || lanes <= 0 || stored == lanes || !hasGaps(s) && !wide) return s
+        // Where pages end is another matter here than where it was saved: what a widget covers is asked without them.
+        val owner = owners(s, stored, ext)
+        val byHand = s.indices.any { s[it].isEmpty() && owner[it] < 0 }
+        if (!byHand || s.indices.any { s[it].isNotEmpty() && it % stored + extentOf(ext, s[it], lanes).lanes > lanes })
+            return if (wide) flow(s, owner, lanes, ext, page) else s
         val out = ArrayList<String>()
         for ((i, k) in s.withIndex()) {
             if (k.isEmpty()) continue
@@ -342,7 +347,7 @@ object GridSlots {
                 else -> k
             }
         }.let { if (stored <= 0) it.filter { k -> k.isEmpty() || k in here } else it }
-        val out = relayout(base, stored, lanes, ext).toMutableList()
+        val out = relayout(base, stored, lanes, ext, page).toMutableList()
         // New tiles take the place of keys that no longer show (a game renamed, deleted or hidden), first one first,
         // so a leftover never shows as a gap with the new tile after it; past those, they go at the end.
         val stale = out.indices.filter { i -> out[i].isNotEmpty() && out[i] !in here && (ext[out[i]] == null) }.iterator()
@@ -351,6 +356,27 @@ object GridSlots {
             seen.add(k)
         }
         return settle(out, lanes, ext, page)
+    }
+
+    /**
+     * [slots], each covered by [owner], in reading order in [lanes]: each item in the first place left for it, and a gap somebody
+     * left stays one. What was empty only because a widget covers it is let go: kept, it showed as a hole, or as a whole
+     * empty line, beside the widget's new place, and the widget itself went behind everything else.
+     */
+    private fun flow(slots: List<String>, owner: IntArray, lanes: Int, ext: Map<String, Extent>, page: Int): List<String> {
+        val taken = HashSet<Int>()
+        val out = ArrayList<String>()
+        var next = 0
+        for ((i, k) in slots.withIndex()) {
+            if (k.isEmpty() && owner[i] >= 0) continue
+            while (next in taken) next++
+            if (k.isEmpty()) { taken.add(next); continue }
+            val c = room(next, lanes, extentOf(ext, k, lanes), page) { it in taken }
+            taken.addAll(c)
+            while (out.size <= c[0]) out.add(EMPTY)
+            out[c[0]] = k
+        }
+        return trim(out)
     }
 
     /** True when slot [i] of [slots] shows no tile: empty, past the end, or holding a key not in [present]. */

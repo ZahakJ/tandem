@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music app (ui/MusicScreen.kt). See values/strings_music.xml for where each shows. -->
+<resources>
+    <string name="music_title">الموسيقى</string>
+    <string name="music_blurb">أغانيك وموسيقى Tandem</string>
+    <string name="music_all">كل الأغاني</string>
+    <string name="music_loved">المفضّلة</string>
+    <string name="music_tandems">من Tandem</string>
+    <string name="music_none">لا أغاني بعد. اختر مجلدًا بزر Y.</string>
+    <string name="music_looking">جارٍ البحث عن الأغاني</string>
+    <string name="music_play">تشغيل</string>
+    <string name="music_pause">إيقاف مؤقت</string>
+    <string name="music_next">الأغنية التالية</string>
+    <string name="music_previous">الأغنية السابقة</string>
+    <string name="music_more">خيارات</string>
+    <string name="music_love">أضف إلى المفضّلة</string>
+    <string name="music_unlove">أزل من المفضّلة</string>
+    <string name="music_shuffle">عشوائي</string>
+    <string name="music_again">تكرار</string>
+    <string name="music_again_all">الكل</string>
+    <string name="music_again_one">هذه الأغنية</string>
+    <string name="music_timer">مؤقّت النوم</string>
+    <string name="music_timer_song">بعد هذه الأغنية</string>
+    <string name="music_in_games">تستمر أثناء اللعب</string>
+    <string name="music_screen_off">تستمر والشاشة مطفأة</string>
+    <string name="music_folders">مجلدات الموسيقى</string>
+    <string name="music_folder_add">أضف مجلدًا</string>
+    <string name="music_folder_out">أزل من القائمة</string>
+    <string name="music_folder_not">اختر مجلدًا على هذا الجهاز</string>
+    <string name="music_with_game">تبدأ مع لعبة</string>
+    <string name="music_carry_on">متابعة</string>
+    <plurals name="music_songs">
+        <item quantity="zero">لا أغاني</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <plurals name="music_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <!-- While playing (ui/MusicPiece.kt): nothing is on, goes on with the last album; the albums to choose from; the songs that follow. -->
+    <string name="music_start">شغّل الموسيقى</string>
+    <string name="music_albums">الألبومات</string>
+    <string name="music_coming">التالي</string>
+    <!-- Beside a running game: the game's own level, only the player's music is heard, and a game whose sound can't be set. -->
+    <string name="music_game">اللعبة</string>
+    <string name="music_only">موسيقاي فقط</string>
+    <string name="music_game_not">لا يمكن تغيير صوت هذه اللعبة</string>
+    <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
+    <string name="music_open">افتح الموسيقى</string>
+    <string name="music_stop">أوقف الموسيقى</string>
+    <string name="music_sign">الغلاف على الشاشة الرئيسية</string>
+</resources>

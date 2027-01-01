@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -91,10 +90,8 @@ private fun quad(p: List<Offset>, r: Float) = Path().apply {
     close()
 }
 
-private fun parsed(d: String): Path = PathParser().parsePathString(d).toPath()
+internal fun parsed(d: String): Path = PathParser().parsePathString(d).toPath()
 private val FOLDER_BACK: Path by lazy { parsed("M30 78a24 24 0 0 1 24-24h118a24 24 0 0 1 18 8l24 28h232a24 24 0 0 1 24 24v188a24 24 0 0 1-24 24H54a24 24 0 0 1-24-24z") }
-private val PLANE_A: Path by lazy { parsed("M-44 14L46 -20L8 26L-2 8Z") }
-private val PLANE_B: Path by lazy { parsed("M46 -20L-2 8L2 30Z") }
 
 /** The folder: [o] 0 shut and locked, 1 open with light in it. */
 private fun DrawScope.folder(o: Float) {
@@ -206,9 +203,9 @@ private fun DrawScope.scenery(r: Rect, sky: List<Color>, moon: Color, hills: Lis
 }
 
 private val DUSK = listOf(Color(0xFF2B1B4E), Color(0xFF9A5A78), Color(0xFFFFB98A))
-private val SEA = listOf(Color(0xFF0F3A5A), Color(0xFF2C6C86), Color(0xFF7FC6C4))
-private val WOOD = listOf(Color(0xFF12402F), Color(0xFF2E7455), Color(0xFF9AD9A6))
-private val SEA_HILLS = listOf(Color(0xFF1F5870), Color(0xFF143E55), Color(0xFF0A2438))
+internal val SEA = listOf(Color(0xFF0F3A5A), Color(0xFF2C6C86), Color(0xFF7FC6C4))
+internal val WOOD = listOf(Color(0xFF12402F), Color(0xFF2E7455), Color(0xFF9AD9A6))
+internal val SEA_HILLS = listOf(Color(0xFF1F5870), Color(0xFF143E55), Color(0xFF0A2438))
 
 /** A plate: [draw] clipped to a rounded rectangle, with a lip under it and light on its top edge. */
 private fun DrawScope.slab(x: Float, y: Float, w: Float, h: Float, r: Float, lip: Color, draw: DrawScope.() -> Unit) {
@@ -277,21 +274,6 @@ internal fun SleepersPicture(u: Float, systems: List<Platform>) {
     }
 }
 
-/** The made-up game of [GameAbove] over all of [r]. */
-internal fun DrawScope.gameScenery(r: Rect, wood: Boolean) =
-    if (wood) scenery(r, WOOD, Color(0xFFD9FFE6), listOf(Color(0xFF2C6A4E), Color(0xFF1B4A37), Color(0xFF0B271E)), 0) else scenery(r, SEA, Color(0xFFA9F2E6), SEA_HILLS, 0)
-
-/** The paper plane at [p] of its way over [r], the way it came dotted behind it. */
-internal fun DrawScope.plane(p: Float, r: Rect) {
-    fun at(q: Float) = Offset(r.left + r.width * q, r.top + r.height * (0.74f - 1.9f * q * (1f - q)))
-    val u = r.height / 1080f
-    var q = p - 0.035f
-    while (q > p - 0.45f && q > -0.05f) { drawCircle(Color.White, 5f * u, at(q), alpha = 0.75f * (1f - (p - q) / 0.45f)); q -= 0.022f }
-    val a = at(p); val b = at(p + 0.01f)
-    val turn = kotlin.math.atan2(b.y - a.y, b.x - a.x) * 57.2958f + 20f
-    withTransform({ translate(a.x, a.y); rotate(turn, Offset.Zero); scale(2.6f * u, 2.6f * u, Offset.Zero) }) { drawPath(PLANE_A, Color(0xFFF6F3FF)); drawPath(PLANE_B, Color(0xFFC9C3E6)) }
-}
-
 /** The handheld's Home button, [r] its radius; [down] 1: pressed, lit mint from under it. */
 internal fun DrawScope.homeKey(at: Offset, r: Float, down: Float, a: Float) {
     drawCircle(Brush.radialGradient(listOf(Color(0xFF8EECC8).copy(alpha = 0.25f + 0.55f * down), Color.Transparent), at, r * (1.7f + 0.5f * down)), r * (1.7f + 0.5f * down), at, alpha = a, blendMode = BlendMode.Screen)
@@ -316,15 +298,9 @@ internal fun DrawScope.pauseKey(at: Offset, s: Float, a: Float) {
 /** A game held still under glass, with a pause key. */
 @Composable
 internal fun ResumePicture(u: Float) {
-    val alive = rememberAmbient(!Opening.still)
-    val way = remember { Path().apply { moveTo(90f, 240f); quadraticTo(290f, -20f, 500f, 240f) } }
     OnFloor(u, 320f, 12f, 600f, 290f) {
         slab(20f, 10f, 560f, 270f, 30f, Color(0xFF06201C)) {
-            scenery(Rect(20f, 10f, 580f, 280f), WOOD, Color(0xFFD9FFE6), listOf(Color(0xFF2C6A4E), Color(0xFF1B4A37), Color(0xFF0B271E)), 0)
-            drawPath(way, Color.White.copy(alpha = 0.85f), style = Stroke(5f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 16f))))
-            // The plane stays where it was: a breath of movement, as of something paused.
-            val bob = if (alive) Ambient.pingPong(2400) * 5f else 0f
-            withTransform({ translate(330f, 92f + bob); rotate(4f, Offset.Zero); scale(1.15f, 1.15f, Offset.Zero) }) { drawPath(PLANE_A, Color(0xFFF6F3FF)); drawPath(PLANE_B, Color(0xFFC9C3E6)) }
+            heldGame(GameLook.Wood, Rect(20f, 10f, 580f, 280f), stand = 0.56f, moon = 0.82f)
             drawRect(Color(0x38061412), Offset(20f, 10f), Size(560f, 270f))
         }
         val at = Offset(70f, 76f)
@@ -350,11 +326,11 @@ private fun DrawScope.screen(x: Float, y: Float, w: Float, h: Float, home: Boole
     drawRoundRect(Color(0xFF1A1730), Offset(x - 3f, y - 3f), Size(w + 6f, h + 6f), CornerRadius(11f))
     clipPath(Path().apply { addRoundRect(RoundRect(x, y, x + w, y + h, CornerRadius(8f))) }) {
         drawRect(Brush.radialGradient(listOf(Color(0xFF2E2A52), Color(0xFF13121C)), Offset(x + w * 0.7f, y), w * 0.7f), Offset(x, y), Size(w, h))
-        if (!home) scenery(Rect(x, y, x + w, y + h), SEA, Color(0xFFA9F2E6), SEA_HILLS, 0)
+        if (!home) gamePlace(GameLook.Sea, Rect(x, y, x + w, y + h))
         else {
             val card = Rect(x + w * 0.05f, y + h * 0.14f, x + w * 0.55f, y + h * 0.86f)
             val c = Path().apply { addRoundRect(RoundRect(card, CornerRadius(h * 0.07f))) }
-            clipPath(c) { scenery(card, SEA, Color(0xFFA9F2E6), SEA_HILLS, 0) }
+            clipPath(c) { gamePlace(GameLook.Sea, card) }
             drawPath(c, Color.White, style = Stroke(2.4f))
             ICONS.forEachIndexed { i, k ->
                 val s = w * 0.105f

@@ -159,13 +159,12 @@ private fun RowsList(libs: List<PlatformLibrary>) {
     val state = rememberLazyListState()
     val at = rows.indexOfFirst { it.id == RowPicker.at }
     KeepInView(state, if (at < 0) rows.size else at, room = 60.dp)
-    val meta = io.github.zahakj.tandem.data.Store.meta
     LazyColumn(
         Modifier.fillMaxSize().fadingEdges(state, dpad = false), state = state,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         itemsIndexed(rows, key = { _, r -> r.id }) { i, r ->
-            val games = remember(r, libs, meta) { sample(r, libs) }
+            val games = fromLibrary(r, libs) { sample(r, libs) }
             Row(
                 Modifier.animateItem().fillMaxWidth().height(52.dp).testTag("row-line:${r.id}").deckFocus(i == at).clip(LineShape)
                     .background(Palette.Card.copy(alpha = if (i == at) 1f else 0.82f)).swallowTaps { Studio.tapHomeRow(r.id) }.padding(horizontal = 14.dp),
@@ -199,10 +198,9 @@ private fun RowsList(libs: List<PlatformLibrary>) {
 /** What can be a row. Resting on one puts it on the home to look at; A keeps it. */
 @Composable
 private fun RowPicks() {
-    val meta = io.github.zahakj.tandem.data.Store.meta
     val own = io.github.zahakj.tandem.data.OwnStore.data
     val rows = RowPicker.rows()
-    val picks = remember(RowPicker.page, meta, own, rows) { RowPicker.picks() }
+    val picks = fromLibrary(RowPicker.page, own, rows) { RowPicker.picks() }
     LaunchedEffect(RowPicker.page, RowPicker.pick) { delay(180); RowPicker.tryPick() }
     // In a panel: whole lines, the further ones on pages with their marks, like every list there.
     if (LocalSide.current) {

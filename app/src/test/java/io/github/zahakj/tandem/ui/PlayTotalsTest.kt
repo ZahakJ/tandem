@@ -32,7 +32,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
-/** One made-up history, and the time played that Play next, the Journal, Trophies and every page of Stats say of it. */
+/** One made-up history, and the time played that Play next, the Journal and every page of Stats say of it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class PlayTotalsTest {
@@ -77,20 +77,20 @@ class PlayTotalsTest {
     @Test fun statsIsGatheredWhenItChanges() {
         StatsData.gather()
         val v = StatsData.version
-        val mounts = StatsData.mounts
+        val days = StatsData.days
         StatsData.gather(); StatsData.ready()
         runBlocking { StatsData.refresh() }
         Store.update("gba/not in the library.zip") { it.copy(playCount = 0) }
         runBlocking { StatsData.refresh() }
         assertEquals("nothing new", v, StatsData.version)
-        assertSame(mounts, StatsData.mounts)
+        assertSame(days, StatsData.days)
 
         played(owl, at(23, 9), 30)
         StatsData.ready()
-        assertSame("the page opens on what is known", mounts, StatsData.mounts)
+        assertSame("the page opens on what is known", days, StatsData.days)
         runBlocking { StatsData.refresh() }
         assertEquals("and has the new sitting a moment later", v + 1, StatsData.version)
-        assertEquals(210 * 60L, StatsData.mounts.days.sumOf { it.seconds })
+        assertEquals(210 * 60L, StatsData.days.values.sumOf { it.seconds })
 
         // Hidden since: never on the page, not even as it opens.
         Store.update(coral.key) { it.copy(hidden = true) }
@@ -105,13 +105,12 @@ class PlayTotalsTest {
         assertEquals("the rule", seconds, PlayFacts.total().all)
         assertEquals("Stats, all time", seconds, StatsText.all().hills.sumOf { it.amount })
         assertEquals("Stats, by system", seconds, StatsText.systems().hills.sumOf { it.amount })
-        assertEquals("Trophies", seconds, Trophies.facts().totalSeconds)
         // The Journal is of sittings only: time without one is in Stats, and in no day.
         assertEquals("the Journal, beside its month", inSessions, JournalData.month(YearMonth.from(today)).seconds)
         assertEquals("the Journal, day by day", inSessions, JournalData.days.values.sumOf { it.seconds })
         assertEquals("the Journal, by game", inSessions, JournalData.days.values.sumOf { d -> d.games.sumOf { d.of(it) } })
         for (s in StatSpan.entries) assertEquals("Stats, $s", inSessions, StatsText.time(StatTimes.back(s, 0, today, DayOfWeek.MONDAY)).hills.sumOf { it.amount })
-        assertEquals("Stats, its mountains", inSessions, StatsData.mounts.days.sumOf { it.seconds })
+        assertEquals("the days every span is made of", inSessions, StatsData.days.values.sumOf { it.seconds })
     }
 
     @Test fun twoGamesInADayAndASittingOverMidnight() {

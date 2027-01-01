@@ -75,7 +75,7 @@ enum class Glyph {
     TextSize, Fade,
 
     // Sound & music
-    Cassette, Waveform, Bubble, Headphones, Shuffle, Skip,
+    Cassette, Waveform, Bubble, Headphones, Shuffle, Skip, SkipBack,
 
     // Controls
     Buttons, SwapAB, SwapXY, XButton, Rebind, Vibrate, Plug, Link, Keyboard, HomeButton, Trackpad,
@@ -84,6 +84,8 @@ enum class Glyph {
     Robot, Monitor, Sources, Person, Medal, SignOut, Unlink, Presence, Unplug, Strike, Disc,
 
     // Play & system
+    // "Choose", as a button hint.
+    Tick,
     PlayCircle, Resume, CloseWindow, AskBubble, Fullscreen, Rocket, MoonBolt, Bump, Update, Wrench, Bolt, Fan, Hz,
     Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
     PersonOff, Fingerprint, Handbook,
@@ -510,6 +512,7 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             pl(18f, 4.5f, 20.5f, 7f, 18f, 9.5f); pl(18f, 14.5f, 20.5f, 17f, 18f, 19.5f)
         }
         Glyph.Skip -> { pl(5f, 5f, 15f, 12f, 5f, 19f, close = true); line(18.5f, 5f, 18.5f, 19f) }
+        Glyph.SkipBack -> { pl(19f, 5f, 9f, 12f, 19f, 19f, close = true); line(5.5f, 5f, 5.5f, 19f) }
 
         // Controls
         Glyph.Buttons -> { c(12f, 5.5f, 2.6f); c(5.5f, 12f, 2.6f); c(18.5f, 12f, 2.6f); c(12f, 18.5f, 2.6f, true) }
@@ -563,6 +566,7 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             arc(12f, 12f, 8.5f, -50f, 290f); pl(20.6f, 4.4f, 17.5f, 5.5f, 18.2f, 8.7f)
             pl(10f, 8.5f, 15f, 12f, 10f, 15.5f, close = true)
         }
+        Glyph.Tick -> { line(5f, 12.5f, 10f, 17.5f); line(10f, 17.5f, 19f, 7f) }
         Glyph.CloseWindow -> { r(3f, 4f, 18f, 16f, 2.5f); line(3f, 8.5f, 21f, 8.5f); line(9.5f, 11.5f, 14.5f, 16.5f); line(14.5f, 11.5f, 9.5f, 16.5f) }
         Glyph.AskBubble -> {
             bubble()

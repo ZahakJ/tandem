@@ -91,9 +91,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -198,12 +196,7 @@ internal fun ringFor(color: Color, t: ThemeSpec, lighten: Float = 0f): Color {
 /** The letter on a button badge filled with [badge]: the theme's own ink on an accent where it reads, else black or white. */
 internal fun badgeInk(badge: Color, t: ThemeSpec): Color = Themes.onAccentFor(Contrast.over(badge, t.background.copy(alpha = 1f)), t)
 
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-private fun nunito(weight: Int) = Font(
-    R.font.nunito,
-    weight = FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
+private fun nunito(weight: Int) = Weighted(R.font.nunito, FontWeight(weight))
 
 val Nunito = FontFamily(nunito(400), nunito(600), nunito(700), nunito(800), nunito(900))
 
@@ -284,7 +277,7 @@ fun TandemTheme(bare: Boolean = false, content: @Composable () -> Unit) {
         io.github.zahakj.tandem.Selection.again()
     }
     // The type chosen in the Studio (Type.kt); Tandem's own unless another was picked.
-    val font = Store.settings.look.font
+    val font = Store.settings.look.font ?: t.font
     val typography = remember(locale, direction, font) {
         tandemTypography(androidx.compose.ui.text.intl.LocaleList(locale.toLanguageTag()), direction == androidx.compose.ui.unit.LayoutDirection.Rtl, Fonts.family(font))
     }
@@ -520,6 +513,9 @@ fun FocusCard(
     val drawnLit = LocalDrawnLit.current
     val me = remember { Any() }
     val focused = rememberLit(me, has || drawnLit)
+    // Its look only: the content and the highlight's words go by [focused].
+    val leaves = rememberPageLeaves()
+    val lit = staysLit(focused, leaves)
     val plain = held != null
     val press = remember { mutableStateOf(false) }
     var pressed by held ?: press
@@ -553,13 +549,15 @@ fun FocusCard(
     val density = LocalDensity.current
     val growPx = with(density) { growth.toPx() }
     val focusScale = theme.focusScale
-    // How far the card has grown: 0 at rest, 1 highlighted, -1 pressed. The scale itself depends on the card's width
+    // How far the card has grown: 0 at rest, 1 highlighted, -1 on its way out; [sink]: how far it gives way to a press. The scale itself depends on the card's width
     // (wide cards grow less) and is worked out in the graphics layer from the laid-out size. (Keeping the width in
     // state made every card of a new screen compose twice: once, then again after its first measure.)
     val grow = animateFloatAsState(
-        when { pressed || going -> -1f; focused -> 1f; else -> 0f }, Motion.lit(focused && !pressed, Motion.focus()), label = "card-scale",
+        when { going -> -1f; lit -> 1f; else -> 0f }, Motion.lit(lit && !going, Motion.focus()), label = "card-scale",
     )
-    val lift = animateFloatAsState(if (focused && !going) 1f else 0f, Motion.lit(focused && !going, Motion.soft()), label = "card-lift")
+    val down = pressed && !plain && !Motion.still
+    val sink = animateFloatAsState(if (down) 1f else 0f, Motion.press(down), label = "card-press")
+    val lift = animateFloatAsState(if (lit && !going) 1f else 0f, Motion.lit(lit && !going, Motion.lift()), label = "card-lift")
     val dim = animateFloatAsState(if (going) 1f else 0f, Motion.timed(280), label = "card-leaving")
     // On the home's grid a check from outside may ask what the layer below holds (SizeWatch.kt). Nothing here reads it.
     val asked = LocalSeen.current
@@ -568,16 +566,16 @@ fun FocusCard(
         asked.layers += says
         onDispose { asked.layers -= says }
     }
-    // A soft band of light sweeps across the card once each time it's highlighted.
+    // A soft band of light sweeps across the card once the highlight has come to rest on it: not at every step past it.
     val shine = remember { Animatable(1f) }
     LaunchedEffect(focused) {
-        if (focused && theme.animation != AnimationStyle.Off && !Layers.handedBack) { shine.snapTo(0f); shine.animateTo(1f, tween(650, delayMillis = 60, easing = FastOutSlowInEasing)) }
+        if (focused && theme.animation != AnimationStyle.Off && !Layers.handedBack) { shine.snapTo(0f); shine.animateTo(1f, tween(650, delayMillis = 600, easing = FastOutSlowInEasing)) }
         // Left mid-sweep (a quick pass over a row of keys): the band must not stay frozen on the card.
         else shine.snapTo(1f)
     }
     val style = theme.highlight
     // The Pulse highlight breathes on the shared ambient clock (calmer once idle), read only in the draw lambda.
-    val pulsing = rememberAmbient(focused && style == HighlightStyle.Pulse && theme.animation != AnimationStyle.Off)
+    val pulsing = rememberAmbient(lit && style == HighlightStyle.Pulse && theme.animation != AnimationStyle.Off)
     val pulse: State<Float>? = if (pulsing) PulseState else null
     // Always at least a 2 dp ring (the Lift style too): a shadow alone barely shows on light themes or over art.
     val thickness = with(density) { theme.highlightThickness.coerceAtLeast(2f).dp.toPx() }
@@ -605,14 +603,14 @@ fun FocusCard(
                 hasFocus[0] = it.isFocused
                 if (it.isFocused && onPage) TopBarFocus.noted(requester)
                 if (it.isFocused) {
-                    Selection.by(say)
+                    if (Selection.hears(layer)) Selection.by(say)
                     // A card that says nothing of its own. Content that came late may hand the highlight on at once,
                     // to the item that was asked for: that one speaks for the page.
                     if (onPage && Selection.unsaid && !leaving() && (layer as? KeptLayer)?.dormant != true) {
                         if (PageAlong.leaving) Selection.answered()
                         else scope.launch { kotlinx.coroutines.delay(250); if (hasFocus[0]) Selection.answered() }
                     }
-                    Sounds.move()
+                    Sounds.landed()
                 } else pressed = false
             }
             // Focus, keys and taps sit outside the lift and zoom below, so D-pad focus search measures where the
@@ -630,7 +628,8 @@ fun FocusCard(
                 // somewhere else (a popup that just closed, the previous screen) must not select this card.
                 val wasPressed = pressed
                 pressed = e.type == KeyEventType.KeyDown
-                if (e.type == KeyEventType.KeyUp && wasPressed) { onClick(); Sounds.select() }
+                if (pressed && !wasPressed && e.nativeKeyEvent.repeatCount == 0) Sounds.press()
+                if (e.type == KeyEventType.KeyUp && wasPressed) { PageFrom.pressed(); onClick(); Sounds.select() }
                 true
             }
             .pointerInput(entry, holds) {
@@ -640,7 +639,7 @@ fun FocusCard(
                         val highlighted = hasFocus[0]
                         if (!highlighted) runCatching { tapFocus() }
                         // An entry's first tap only highlights it; a second one opens it.
-                        if (highlighted || !entry) { tap(); Sounds.select() }
+                        if (highlighted || !entry) { tap(); Sounds.select() } else Sounds.move()
                     },
                     // A long press is never also a tap (detectTapGestures drops the tap once it fires).
                     onLongPress = if (!holds) null else { _: Offset ->
@@ -656,14 +655,17 @@ fun FocusCard(
                 // One that draws itself is pressed in its own way.
                 val g = if (plain) 0f else grow.value
                 val maxScale = focusZoom(size.width, growPx, focusScale, this.density)
-                val s = if (g >= 0f) 1f + g * (maxScale - 1f) else 1f + g * 0.05f
+                val up = if (g >= 0f) 1f + g * (maxScale - 1f) else 1f + g * 0.05f
+                val s = up + (0.95f - up) * sink.value
                 scaleX = s; scaleY = s
-                translationY = -l * liftDp * this.density
+                val end = if (focused) RowEnd.lean(this.density) else Offset.Zero
+                translationX = end.x
+                translationY = -l * liftDp * this.density + end.y
                 this.shape = shape
                 clip = false
             }
             // Inside the lift, so the shadow rises and grows with the card; only outside it (issue #56).
-            .then(if (plain) Modifier else Modifier.outerShadow(shape, { (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
+            .then(if (plain) Modifier else Modifier.outerShadow(shape, { (if (lifts || bare) lift.value else if (counted || drawnLit || lit && leaves()) 1f else 0f) * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
             .drawWithCache {
                 // Shapes and brushes are built once per size or colour change, never per frame.
                 val edge = shape.createOutline(size, layoutDirection, this)
@@ -696,7 +698,7 @@ fun FocusCard(
                     if (rim != null) translate(hairline / 2f, hairline / 2f) { drawOutline(hair, rim, alpha = if (bare) lift.value else 1f, style = hairStroke) }
                     // A row of a list (it doesn't lift) hands the ring on in the frame the highlight moves: fading, the
                     // old row's ring rode along with the scroll before the new row's showed.
-                    val f = (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * (pulse?.value ?: 1f)
+                    val f = (if (lifts || bare) lift.value else if (counted || drawnLit || lit && leaves()) 1f else 0f) * (pulse?.value ?: 1f)
                     val sh = shine.value
                     if (sh in 0.001f..0.999f) {
                         val w = size.width; val x = -w * 0.6f + sh * w * 2.2f
@@ -848,7 +850,8 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
                     .padding(horizontal = if (p.glyph.length > 1) 5.dp else 0.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(p.glyph, color = p.onColor ?: badgeInk(badge, Themes.live), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                // In Tandem's own letters whatever font is chosen: Racer's Y reads as a V this small.
+                Text(p.glyph, color = p.onColor ?: badgeInk(badge, Themes.live), style = MaterialTheme.typography.labelMedium.copy(fontFamily = Nunito), maxLines = 1)
             }
         }
         hold.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(start = 5.dp), style = words, color = ink, maxLines = 1) }

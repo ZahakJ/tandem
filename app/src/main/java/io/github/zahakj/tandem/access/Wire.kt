@@ -23,6 +23,13 @@ internal object Wire {
      * package. Answers [OK] and the end of a pipe to read, or [NO]. It outlives the helper and ends with that pipe.
      */
     const val WATCH = 6
+    /**
+     * How loud the game in front is (GameLevel.kt): the caller's binder, the game's package, 0 to 1. 1 gives it back, also
+     * to one no longer in front. Answers [OK] when that is so now, or [NO].
+     */
+    const val LEVEL = 7
+    /** The level a game's package has now: 1 unless it was set. */
+    const val LEVEL_OF = 8
 
     // To a program it started.
     /** Waits so many milliseconds; answers whether it ended, and its code. */

@@ -41,6 +41,14 @@
     <string name="widgets_apps_blurb">把程序坞里的应用放进一个迷你程序坞。</string>
     <string name="widgets_greeting">问候</string>
     <string name="widgets_greeting_blurb">Pip 向你打招呼，附上时间和你上次玩的游戏。按 A 开玩。</string>
+    <string name="widgets_sticker_blurb">你自己的图片，周围没有图块。</string>
+    <string name="widgets_sticker_drawing">图案</string>
+    <string name="widgets_sticker_tilt">倾斜</string>
+    <string name="widgets_sticker_tilt_left">向左</string>
+    <string name="widgets_sticker_tilt_none">无</string>
+    <string name="widgets_sticker_tilt_right">向右</string>
+    <string name="widgets_sticker_choose">选择图片</string>
+    <string name="widgets_sticker_use_drawing">使用图案</string>
     <string name="widgets_android">Android 小组件</string>
     <string name="widgets_android_blurb">来自你某个应用的小组件：天气、日历、音乐等等。</string>
 

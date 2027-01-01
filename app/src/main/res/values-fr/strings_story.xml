@@ -16,7 +16,6 @@
     <string name="story_hint_sort">Ranger</string>
     <string name="story_finished_year">Terminés cette année</string>
     <string name="story_completed_of">%1$d sur %2$d terminés</string>
-    <string name="story_more_help">D’autres façons de voir, et l’image en fichier.</string>
     <string name="story_save">Enregistrer l’image</string>
     <string name="story_saved">Enregistrée dans ROMs/screenshots</string>
     <string name="story_save_failed">Impossible d’enregistrer l’image</string>
@@ -48,13 +47,9 @@
     <string name="story_daypart_night">La nuit</string>
     <string name="story_empty">Rien de joué pour l’instant</string>
     <string name="story_empty_more">Une montagne s’élève pour chaque jour de jeu.</string>
-    <string name="story_empty_list">Tes jeux s’affichent ici, du plus joué au moins joué.</string>
     <string name="story_play_something">Jouer</string>
     <string name="story_none_then">Rien de joué.</string>
     <string name="story_hint_days">Jours</string>
-    <string name="story_hint_trophies">Trophées</string>
-    <string name="story_hint_earlier">Avant</string>
-    <string name="story_hint_later">Après</string>
     <plurals name="story_to_go">
         <item quantity="one">encore %1$d jour</item>
         <item quantity="other">encore %1$d jours</item>
@@ -62,10 +57,6 @@
     <plurals name="story_days_count">
         <item quantity="one">%1$d jour de jeu</item>
         <item quantity="other">%1$d jours de jeu</item>
-    </plurals>
-    <plurals name="story_more_games">
-        <item quantity="one">%1$d autre jeu</item>
-        <item quantity="other">%1$d autres jeux</item>
     </plurals>
     <plurals name="story_systems">
         <item quantity="one">%1$d console</item>

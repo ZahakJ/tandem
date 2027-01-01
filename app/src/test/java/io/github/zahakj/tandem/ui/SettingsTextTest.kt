@@ -16,7 +16,7 @@ class SettingsTextTest {
     private val features = listOf(
         "AchievementsUi", "Appearance", "AynRamSettings", "CocoonSetup", "CompanionAppsSettings", "ControllerSettings", "DeckPanel", "DiscordSettings", "Flair",
         "FineTune", "GameFoldersScreen", "HomeMode", "LanguageSettings", "MonitorSettingsRows", "PassSettings", "Perf", "PerformanceSettings", "ScrapeScreen",
-        "ScreenOffSettings", "Settings", "SettingsCatalog", "SoundSettings", "SteamUi", "SystemsScreen", "WeekBoardUi", "whatsnew/WhatsNew",
+        "ScreenOffSettings", "Settings", "SettingsCatalog", "SoundSettings", "SteamUi", "SystemsScreen", "TakingSettings", "WeekBoardUi", "whatsnew/WhatsNew",
     )
 
     /** The arguments of each call of a row builder in [src] that names its row in English, without its lambda. */
@@ -56,9 +56,9 @@ class SettingsTextTest {
     }
 
     @Test fun everyRowHasHelp() {
-        // The one row whose panel shows it all without a line: the song playing now. (whyNot: a row saying why it is off.)
+        // The one row whose panel shows it all without a line: the song playing now. (whyNot: a row saying why it is off; blurb: the line an app of Tandem has wherever it stands.)
         val without = setOf("Next song")
-        val silent = rows.filter { row -> !Regex("""help|whyNot""", RegexOption.IGNORE_CASE).containsMatchIn(row) }.map(::name).toSet() - without
+        val silent = rows.filter { row -> !Regex("""help|whyNot|_blurb\b""", RegexOption.IGNORE_CASE).containsMatchIn(row) }.map(::name).toSet() - without
         assertTrue("Rows with no help: $silent", silent.isEmpty())
         val emptied = features.filter { f -> Regex("""help = (null|"")\s*[,)]""").containsMatchIn(File(ui, "$f.kt").readText()) }
         assertTrue("Help taken away or left empty in $emptied", emptied.isEmpty())

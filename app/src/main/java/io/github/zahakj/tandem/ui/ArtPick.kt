@@ -10,6 +10,7 @@ import androidx.compose.ui.BiasAbsoluteAlignment
 import io.github.zahakj.tandem.Backdrop
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.data.LongMap
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,73 +52,124 @@ object ArtPick {
 
     private class Size(val w: Int, val h: Int) { val aspect get() = w.toFloat() / h }
 
-    private val sizes = ConcurrentHashMap<String, Size>()
-    private val aligns = ConcurrentHashMap<String, Alignment>()
-    private val choices = ConcurrentHashMap<String, Choice>()
+    /*
+     * What is known of every picture goes by numbers, not by its path: the whole library is worked out ahead
+     * ([warmAll]), and the paths of 16,000 games' pictures, joined into keys for each screen, took a third of all the
+     * memory Android gives an app.
+     */
 
-    private fun fileKey(f: File) = f.path + ":" + f.lastModified()
+    /** The number a picture goes by when it isn't its path's own: it was moved here, or another was saved over it. */
+    private val renamed = LongMap()
+    private val fresh = java.util.concurrent.atomic.AtomicLong()
+
+    private fun id(path: String): Long = LongMap.of(path).let { renamed.get(it, it) }
+
+    /** From now on nothing known of the picture at [path] counts for what is there. */
+    private fun anew(path: String) { val p = LongMap.of(path); renamed[p] = LongMap.mix(p + fresh.incrementAndGet()) }
+
+    /** By [id]: width and height, and when the file was changed, in short. */
+    private val sizes = LongMap()
+    /** By [id] and shape: which way and how far the crop goes, and when the file was changed, in short. */
+    private val aligns = LongMap()
+    private const val NONE = -1L
+
+    private fun changed(f: File): Long = LongMap.mix(f.lastModified() + 1) and 0x7fffffff
+
+    /** The pictures of one game, by [id], in order. */
+    private class Cands(private val ids: LongArray) {
+        private val hash = ids.contentHashCode()
+        operator fun contains(id: Long) = id in ids
+        fun at(id: Long) = ids.indexOf(id)
+        override fun hashCode() = hash
+        override fun equals(other: Any?) = other is Cands && ids.contentEquals(other.ids)
+    }
+
+    /** The answers given for some pictures, the latest first: each for a room ([room]). */
+    private class Answer(val room: Int, val choice: Choice, val picture: Long, val before: Answer?)
+
+    private val answers = ConcurrentHashMap<Cands, Answer>()
+
+    /** So many sizes are kept for a game; the home's zoom goes through more. */
+    private const val ROOMS = 8
+
+    private fun key(cands: List<Backdrop>) = Cands(LongArray(cands.size) { id(cands[it].file.path) })
 
     /** The screen's shape and size, rounded so nearby sizes share their answers. */
-    private fun roomKey(w: Int, h: Int) = "${(w / 32) * 32}x${(h / 32) * 32}"
+    private fun room(w: Int, h: Int, strict: Boolean): Int = ((w / 32) shl 16) or ((h / 32) shl 1) or (if (strict) 1 else 0)
 
-    private fun choiceKey(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean) =
-        roomKey(w, h) + (if (strict) "s" else "") + "|" + cands.joinToString("|") { it.file.path }
+    private fun find(cands: List<Backdrop>, key: Cands, fits: (Int) -> Boolean): Choice? {
+        val a = generateSequence(answers[key]) { it.before }.firstOrNull { fits(it.room) } ?: return null
+        val c = a.choice
+        if (cands.any { it.file == c.file }) return c
+        // Moved since: the same picture where it is now, by the number it had (its old path stands for nothing any more).
+        val at = cands.getOrNull(key.at(a.picture)) ?: return null
+        return Choice(at.file, c.kind, c.align, c.width, c.height)
+    }
+
+    private fun keep(key: Cands, room: Int, choice: Choice) {
+        answers.compute(key) { _, had ->
+            if (had?.room == room && had.choice === choice) had
+            else {
+                val others = generateSequence(had) { it.before }.filter { it.room != room }.take(ROOMS - 1).toList()
+                Answer(room, choice, id(choice.file.path), others.foldRight(null as Answer?) { a, next -> if (a.before === next) a else Answer(a.room, a.choice, a.picture, next) })
+            }
+        }
+    }
 
     /** The answer for these pictures at this size, if it was worked out before (no file access). */
-    fun cached(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? =
-        if (cands.isEmpty()) null else choices[choiceKey(cands, w, h, strict)]
+    fun cached(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? {
+        if (cands.isEmpty()) return null
+        val room = room(w, h, strict)
+        return find(cands, key(cands)) { it == room }
+    }
 
     /** The answer last given for these pictures at any size: what stands in while another size is worked out. */
-    fun recent(cands: List<Backdrop>, strict: Boolean): Choice? = if (cands.isEmpty()) null else latest[latestKey(cands, strict)]
-
-    private val latest = ConcurrentHashMap<String, Choice>()
-
-    private fun latestKey(cands: List<Backdrop>, strict: Boolean) = (if (strict) "s" else "") + "|" + cands.joinToString("|") { it.file.path }
+    fun recent(cands: List<Backdrop>, strict: Boolean): Choice? =
+        if (cands.isEmpty()) null else find(cands, key(cands)) { (it and 1 == 1) == strict }
 
     /** Forgets what was worked out for the picture at [path] (a new one was saved there). */
     fun forget(path: String) {
-        val tail = "|$path"
-        for (kept in listOf(choices, latest)) kept.keys.removeAll { k -> k.endsWith(tail) || k.contains("$tail|") }
-        sizes.keys.removeAll { it.startsWith("$path:") }
-        aligns.keys.removeAll { it.startsWith("$path:") }
-        details.keys.removeAll { it.startsWith("$path:") }
+        val was = id(path)
+        answers.keys.removeAll { was in it }
+        details.remove(was)
+        anew(path)
     }
 
     /** What was worked out for the pictures at the old paths of [to] holds at their new ones: they are the same files. */
     fun moved(to: Map<String, String>) {
-        for (kept in listOf(choices, latest)) for ((k, c) in kept.entries.toList()) {
-            val parts = k.split('|')
-            if (parts.any(to::containsKey)) kept[parts.joinToString("|") { to[it] ?: it }] = to[c.file.path]?.let { Choice(File(it), c.kind, c.align, c.width, c.height) } ?: c
-        }
-        fun <T : Any> again(kept: ConcurrentHashMap<String, T>) {
-            for ((k, v) in kept.entries.toList()) { val path = k.substringBeforeLast(':'); to[path]?.let { kept[it + k.substring(path.length)] = v } }
-        }
-        again(sizes); again(aligns); again(details)
+        val ids = to.keys.associateWith(::id)
+        for (old in to.keys) anew(old)
+        for ((old, new) in to) renamed[LongMap.of(new)] = ids.getValue(old)
     }
 
     /** Works out the best picture for a [w] x [h] px screen. Reads files: call it off the main thread. */
     fun choose(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
-        val key = choiceKey(cands, w, h, strict)
-        choices[key]?.let { latest[latestKey(cands, strict)] = it; return it }
+        val key = key(cands)
+        val room = room(w, h, strict)
+        find(cands, key) { it == room }?.let { keep(key, room, it); return it }
         val read = cands.map { size(it.file) }
         val i = ArtFit.best(cands.indices.map { j -> Triple(cands[j].kind.weight, read[j]?.w ?: 0, read[j]?.h ?: 0) }, w, h, strict)
         if (i < 0) return null
         val pick = cands[i]
         val s = read[i] ?: return null
         val choice = Choice(pick.file, pick.kind, cropAlignment(pick.file, w.toFloat() / h), s.w, s.h)
-        choices[key] = choice
-        latest[latestKey(cands, strict)] = choice
+        keep(key, room, choice)
         return choice
     }
 
     private fun size(f: File): Size? {
-        val k = fileKey(f)
-        sizes[k]?.let { return it }
+        cachedSize(f)?.let { return it }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         runCatching { BitmapFactory.decodeFile(f.path, o) }
         if (o.outWidth <= 0 || o.outHeight <= 0) return null
-        return Size(o.outWidth, o.outHeight).also { sizes[k] = it }
+        if (o.outWidth < 65536 && o.outHeight < 65536) sizes[id(f.path)] = (changed(f) shl 32) or (o.outWidth.toLong() shl 16) or o.outHeight.toLong()
+        return Size(o.outWidth, o.outHeight)
+    }
+
+    private fun cachedSize(f: File): Size? {
+        val v = sizes.get(id(f.path), NONE)
+        return if (v == NONE || v ushr 32 != changed(f)) null else Size((v ushr 16 and 0xffff).toInt(), (v and 0xffff).toInt())
     }
 
     /** Width and height, in px, of the picture at [f] the way it is shown: a phone's photo lying on its side is turned. Reads the file. */
@@ -133,7 +185,7 @@ object ArtPick {
     fun aspect(f: File): Float? = size(f)?.aspect
 
     /** The aspect if it was read before (no file access). */
-    fun cachedAspect(f: File): Float? = sizes[fileKey(f)]?.aspect
+    fun cachedAspect(f: File): Float? = cachedSize(f)?.aspect
 
     /**
      * Where to crop [f] to the shape [aspect] (width over height): on its busiest stretch, gently pulled towards the
@@ -141,14 +193,21 @@ object ArtPick {
      * show mostly the plain part. Reads a thumbnail of about 96 pixels.
      */
     /** [cropAlignment] when it is already known, without reading anything. */
-    fun knownAlignment(f: File, aspect: Float): Alignment? = aligns[fileKey(f) + "@" + (aspect * 20).roundToInt()]
+    fun knownAlignment(f: File, aspect: Float): Alignment? {
+        val v = aligns.get(alignKey(f, aspect), NONE)
+        if (v == NONE || v ushr 33 != changed(f)) return null
+        val bias = Float.fromBits(v.toInt())
+        // Absolute: the busy side is found in the picture itself, which a right-to-left layout must not mirror.
+        return if (bias == 0f) Alignment.Center else if (v ushr 32 and 1 == 1L) BiasAbsoluteAlignment(0f, bias) else BiasAbsoluteAlignment(bias, 0f)
+    }
+
+    private fun alignKey(f: File, aspect: Float) = LongMap.mix(id(f.path) + (aspect * 20).roundToInt())
 
     fun cropAlignment(f: File, aspect: Float): Alignment {
-        val k = fileKey(f) + "@" + (aspect * 20).roundToInt()
-        aligns[k]?.let { return it }
-        val a = runCatching { computeAlignment(f, aspect) }.getOrDefault(Alignment.Center)
-        aligns[k] = a
-        return a
+        knownAlignment(f, aspect)?.let { return it }
+        val (down, bias) = runCatching { crop(f, aspect) }.getOrDefault(false to 0f)
+        aligns[alignKey(f, aspect)] = (changed(f) shl 33) or (if (down) 1L shl 32 else 0L) or (bias.toRawBits().toLong() and 0xffffffffL)
+        return if (bias == 0f) Alignment.Center else if (down) BiasAbsoluteAlignment(0f, bias) else BiasAbsoluteAlignment(bias, 0f)
     }
 
     /**
@@ -170,19 +229,25 @@ object ArtPick {
         a.align(androidx.compose.ui.unit.IntSize.Zero, androidx.compose.ui.unit.IntSize(2000, 0), androidx.compose.ui.unit.LayoutDirection.Ltr).x / 1000f - 1f
 
     /** How much there is to see in each column and row of a picture's thumbnail: enough to crop it to any shape without reading it again. */
-    private class Detail(val cols: FloatArray, val rows: FloatArray)
+    private class Detail(cols: FloatArray, rows: FloatArray, val changed: Long) {
+        val cols = short(cols)
+        val rows = short(rows)
+        /** In 65,535ths of the most there is: only how they compare counts. */
+        private fun short(all: FloatArray): ShortArray { val by = 65535f / (all.max().takeIf { it > 0f } ?: 1f); return ShortArray(all.size) { (all[it] * by).roundToInt().toShort() } }
+    }
 
-    private val details = ConcurrentHashMap<String, Detail>()
+    /** By [id]. */
+    private val details = ConcurrentHashMap<Long, Detail>()
 
-    private fun computeAlignment(f: File, aspect: Float): Alignment {
-        val imageAspect = size(f)?.aspect ?: return Alignment.Center
+    /** Whether the crop of [f] to [aspect] goes up and down (else to the sides), and how far it is from the middle, -1..1. */
+    private fun crop(f: File, aspect: Float): Pair<Boolean, Float> {
+        val middle = false to 0f
+        val imageAspect = size(f)?.aspect ?: return middle
         // Already the screen's shape (give or take): nothing to choose.
-        if (abs(imageAspect / aspect - 1f) < 0.04f) return Alignment.Center
-        val k = fileKey(f)
-        val d = details[k] ?: (detail(f) ?: return Alignment.Center).also { details[k] = it }
-        // Absolute: the busy side is found in the picture itself, which a right-to-left layout must not mirror.
-        return if (imageAspect > aspect) BiasAbsoluteAlignment(busiest(d.cols, aspect / imageAspect), 0f)
-        else BiasAbsoluteAlignment(0f, busiest(d.rows, imageAspect / aspect))
+        if (abs(imageAspect / aspect - 1f) < 0.04f) return middle
+        val k = id(f.path)
+        val d = details[k]?.takeIf { it.changed == changed(f) } ?: (detail(f) ?: return middle).also { details[k] = it }
+        return if (imageAspect > aspect) false to busiest(d.cols, aspect / imageAspect) else true to busiest(d.rows, imageAspect / aspect)
     }
 
     /** Reads the thumbnail of [f]; null when there is nothing to choose by. */
@@ -204,16 +269,16 @@ object ArtPick {
             val d = abs(lum[i] - lum[i + 1]) + abs(lum[i] - lum[i + w])
             cols[x] += d; rows[y] += d
         }
-        return Detail(cols, rows)
+        return Detail(cols, rows, changed(f))
     }
 
     /** The bias (-1..1) of the window [frac] of [energy]'s length long holding the most detail, preferring the middle. */
-    private fun busiest(energy: FloatArray, frac: Float): Float {
+    private fun busiest(energy: ShortArray, frac: Float): Float {
         val n = energy.size
         val k = (n * frac).roundToInt().coerceIn(1, n)
         if (k >= n) return 0f
         val prefix = FloatArray(n + 1)
-        for (i in 0 until n) prefix[i + 1] = prefix[i] + energy[i]
+        for (i in 0 until n) prefix[i + 1] = prefix[i] + (energy[i].toInt() and 0xffff)
         var best = 0f
         var bestScore = -1f
         for (start in 0..n - k) {
@@ -231,11 +296,11 @@ object ArtPick {
         }.asCoroutineDispatcher())
     }
 
-    private class Pass(val room: String, val job: Job)
+    private class Pass(val room: Int, val job: Job)
 
     /** The pass under way for the top screen and for the bottom one ([strict]); and the sizes that are through. */
     private val underWay = arrayOfNulls<Pass>(2)
-    private val warmed = HashSet<String>()
+    private val warmed = HashSet<Int>()
 
     /** A size that is still changing (the icons being zoomed) gets no pass until it has stood this long. */
     private const val STANDS_MS = 500L
@@ -246,7 +311,7 @@ object ArtPick {
      * the place of the one under way: with a large library, passes left to run side by side took every core for a minute.
      */
     fun warmAll(w: Int, h: Int, strict: Boolean = false): Job? = synchronized(warmed) {
-        val room = roomKey(w, h) + if (strict) "s" else ""
+        val room = room(w, h, strict)
         val at = if (strict) 1 else 0
         val now = underWay[at]
         if (now != null && now.room == room && now.job.isActive) return now.job
@@ -346,8 +411,7 @@ object ArtFit {
  */
 @Composable
 fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
-    val meta = Store.meta
-    return remember(game.key, meta, Libraries.all, bottom) { Libraries.of(game)?.screenBackdrops(game, bottom).orEmpty() }
+    return remember(game.key, game.meta, Libraries.all, bottom) { Libraries.of(game)?.screenBackdrops(game, bottom).orEmpty() }
 }
 
 /**

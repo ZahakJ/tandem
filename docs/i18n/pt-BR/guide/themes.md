@@ -335,10 +335,12 @@ O que a tela de baixo mostra enquanto você joga é você quem monta. **Configur
 ![No jogo na tela de cima: cinco abas (Meus setups, Peças, Visuais, Movimento e Minhas coisas), o setup Race night grande com uma imagem, o tempo de jogo, um relógio e o jogo, e outros ao lado.](../../../../site/assets/screenshots/guide/ingame-setups.webp "No jogo: seus setups")
 
 - **Meus setups**: telas de baixo inteiras, prontas para usar. <kbd>A</kbd> coloca uma.
-- **Peças**: mova, mude o tamanho e adicione o que está na página: um relógio, suas notas, troféus, os quadros por segundo ou uma peça feita por você.
+- **Peças**: mova, mude o tamanho e adicione o que está na página: um relógio, suas notas, conquistas, os quadros por segundo ou uma peça feita por você.
 - **Visuais**: cores, bordas, letras e o fundo.
 - **Movimento**: como as páginas chegam e saem, com movimentos que você pode criar.
 - **Minhas coisas**: o que você fez ou pegou de outras pessoas.
+- **A página do jogo** e **o Monitor** também são feitos de peças: coloque **Página do jogo e Monitor** nas configurações prontas e mude o que quiser.
+- **Voltar ao original**, em <kbd>Y</kbd> sobre uma página ou peça que você mudou, a deixa como veio.
 
 Cada mudança aparece na hora. Ela fica quando você aperta <kbd>X</kbd>, **Salvar**.
 
@@ -415,6 +417,22 @@ um tema comum. O formato está em [o formato de tema](../../../THEMES.md#shared-
 
 </details>
 
+## Fontes
+
+**Do seu jeito › Fonte** mostra cada fonte com as próprias letras, e as duas telas mudam enquanto você passa por elas.
+
+| Fonte | As letras |
+|---|---|
+| **Tandem** | As do Tandem, claras e redondas |
+| **Bolha** | Grossas e macias |
+| **Conto** | Letra de livro, acolhedora |
+| **Bólido** | Quadradas e velozes |
+| **Pixel** | Feitas de quadradinhos |
+| **Leitura fácil** | Letras simples, bem espaçadas |
+| **Limpa**, **Livro**, **Terminal**, **Estreita**, **À mão** | As que vêm no seu console |
+
+As letras que uma fonte não tem, como as árabes ou japonesas, vêm do Android.
+
 ## Papéis de parede
 
 Cada tela pode ter um papel de parede seu: uma imagem, um GIF ou um vídeo. Em **Configurações › Do seu jeito › Papel de parede e telas**, abra o papel de parede da tela de cima ou de baixo e escolha **Sua própria imagem ou vídeo…**. O navegador do Tandem mostra o que ele consegue tocar (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP), copia o que você escolher para `ROMs/tandem/wallpapers/` e coloca nessa tela. Pelo mesmo navegador você chega ao app Arquivos e ao Fotos para o que estiver em outro lugar.
@@ -435,11 +453,10 @@ Os vídeos e os GIFs tocam sem som e em repetição. Ficam parados sob um menu, 
   - **Cloud** (a de um Tandem novo): camadas suaves que se fundem umas nas outras, um baixo profundo e uma nota de cristal de vez em quando, em ré, um acorde a cada oito segundos e nenhuma batida.
   - **Lamp**: um piano elétrico suave, um acorde grave que fica soando e duas notas que respondem, sobre um baixo redondo, em lá bemol a 63 BPM.
   - **Shore**: notas longas de cristal que crescem e somem como uma respiração, uma camada grave e uma onda distante que vem de um lado e depois do outro, em mi, em três tempos a 66 BPM.
-  - **Lagoon**: uma kalimba tocando os acordes em uma figura de bossa lenta e sonhadora, um baixo dedilhado, um aro marcando a clave e um chocalho, em mi bemol a 96 BPM.
   - **Plaza**: acordes suaves de marimba em uma figura balançada de dois compassos, um “tuc tuc”, um baixo dedilhado e vassourinhas, em si bemol a 104 BPM.
   - **Terrace**: um violão de náilon dedilhado deixando cada acorde soar, um baixo redondo, um chocalho e um aro suave, em sol a 100 BPM.
 
-  Cloud, Lamp e Shore são calmas e espaçosas: acordes lentos e abertos em uma sala grande, quase sem ritmo e sem melodia. Lagoon, Plaza e Terrace são bases rítmicas, como a música de espera do menu de um console: o mesmo ritmo curto em todo compasso sobre poucos acordes que mudam devagar, sem melodia, sem ornamentos e sem viradas. As seis repetem sem emenda. Um Tandem configurado antes da Cloud continua com Plaza até você escolher outra. A que você escolher toca em todo lugar: na tela inicial, nas Configurações e no protetor de tela (mais baixa ali). **Passby**, um jingle curto, entra nas boas notícias (novos jogos encontrados, um novo troféu ou conquista) no máximo uma vez por minuto, seja qual for a sua escolha.
+  Cloud, Lamp e Shore são calmas e espaçosas: acordes lentos e abertos em uma sala grande, quase sem ritmo e sem melodia. Plaza e Terrace são bases rítmicas, como a música de espera do menu de um console: o mesmo ritmo curto em todo compasso sobre poucos acordes que mudam devagar, sem melodia, sem ornamentos e sem viradas. As cinco repetem sem emenda. Um Tandem configurado antes da Cloud continua com Plaza até você escolher outra. A que você escolher toca em todo lugar: na tela inicial, nas Configurações e no protetor de tela (mais baixa ali). **Passby**, uma melodia curta e suave, toca nas boas notícias (novos jogos encontrados, uma nova conquista, alguém em quem você esbarra), no máximo uma vez por minuto. Ela soa por cima da trilha, no mesmo tom e com os mesmos timbres; a música só abaixa um pouco e continua.
 
   **Volume da música** e **Próxima música** ficam logo abaixo. **Próxima música** passa para a próxima faixa por um tempo; escolher uma trilha de novo volta a ela. **Embaralhar minhas músicas** mistura as suas. A música some aos poucos quando um jogo começa e volta quando você retorna.
 

@@ -2,8 +2,8 @@ package io.github.zahakj.tandem.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -643,6 +643,7 @@ object ThemePacks {
             animation = AnimationStyle.of(o.optString("motion")) ?: b.animation,
             backdrop = BackdropStyle.of(o.optString("backdrop")) ?: b.backdrop,
             iconStyle = IconStyle.of(o.optString("icon_style")) ?: b.iconStyle,
+            font = o.optString("font").takeIf { it in io.github.zahakj.tandem.data.Ids.font } ?: b.font,
             overlay = when (o.optString("overlay").lowercase()) {
                 "scanlines" -> ScreenOverlay.Scanlines
                 "dot_matrix", "dotmatrix" -> ScreenOverlay.DotMatrix

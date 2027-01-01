@@ -48,7 +48,7 @@ import io.github.zahakj.tandem.Tx
 /*
  * Tandem's built-in apps: each is a tile on the icon grid (key "tandem:<id>") that
  * can be moved, put in folders and removed like any app, with its own drawn icon (TandemIcons.kt) and a full screen
- * (Route.Tool). Gallery, Journal, Notes, Files and Controller test live in their own files.
+ * (Route.Tool). Where each stands (the top bar, the home, the dock, or only in Start) is OwnApps.kt's. Gallery, Journal, Notes, Files and Controller test live in their own files.
  */
 
 class BuiltInApp(
@@ -57,12 +57,11 @@ class BuiltInApp(
     /** One line about it, shown under its name on the other screen. */
     @StringRes private val blurbRes: Int,
     val icon: TIcon,
-    val color: Color,
-    /** On the home grid by default (Settings is only there when put there, for example by the Cocoon import). */
-    val onHome: Boolean = true,
     val open: (Context) -> Unit,
 ) {
     val key: String get() = "tandem:$id"
+    /** Its colour, the same everywhere (SystemBar.kt). */
+    val color: Color get() = SystemBar.tile(id)
     val title: String get() = Tx.s(titleRes)
     /** Its English name, which search also finds it by (the search keyboard types Latin letters). */
     val titleEn: String get() = Tx.en(titleRes)
@@ -72,31 +71,33 @@ class BuiltInApp(
 
 object BuiltInApps {
     val all: List<BuiltInApp> = listOf(
-        BuiltInApp("gallery", R.string.apps_gallery_title, R.string.apps_gallery_blurb, TIcon.Gallery, Color(0xFFF07F62)) { Nav.go(Route.Tool("gallery")) },
-        BuiltInApp("journal", R.string.apps_journal_title, R.string.apps_journal_blurb, TIcon.Journal, Color(0xFFD9A03C)) { JournalUi.show() },
-        BuiltInApp("notes", R.string.apps_notes_title, R.string.apps_notes_blurb, TIcon.Notes, Color(0xFF5FB58C)) {
+        BuiltInApp("gallery", R.string.apps_gallery_title, R.string.apps_gallery_blurb, TIcon.Gallery) { Nav.go(Route.Tool("gallery")) },
+        BuiltInApp("journal", R.string.apps_journal_title, R.string.apps_journal_blurb, TIcon.Journal) { JournalUi.show() },
+        BuiltInApp("notes", R.string.apps_notes_title, R.string.apps_notes_blurb, TIcon.Notes) {
             NotesUi.reset(); Nav.go(Route.Tool("notes"))
         },
-        BuiltInApp("themes", R.string.apps_themes_title, R.string.apps_themes_blurb, TIcon.Themes, Color(0xFF9A6CF0)) { Studio.show(tab = Studio.Tab.Discover) },
-        BuiltInApp("stats", R.string.apps_stats_title, R.string.apps_stats_blurb, TIcon.Stats, Color(0xFF2EB5A6)) { StatsUi.show() },
-        BuiltInApp("achievements", R.string.apps_achievements_title, R.string.apps_achievements_blurb, TIcon.Trophy, Color(0xFFE6B92E)) {
-            TrophiesUi.show()
+        BuiltInApp("themes", R.string.apps_themes_title, R.string.apps_themes_blurb, TIcon.Themes) { Studio.show(tab = Studio.Tab.Discover) },
+        BuiltInApp("achievements", R.string.apps_achievements_title, R.string.apps_achievements_blurb, TIcon.Trophy) {
+            AchievementsUi.show()
         },
-        BuiltInApp("upnext", R.string.apps_upnext_title, R.string.apps_upnext_blurb, TIcon.UpNext, Color(0xFF4F8CF2)) { PlayNextUi.show() },
-        BuiltInApp("files", R.string.apps_files_title, R.string.apps_files_blurb, TIcon.Files, Color(0xFF7C8AA8)) { Nav.go(Route.Tool("files")) },
-        BuiltInApp("pad", R.string.apps_pad_title, R.string.apps_pad_blurb, TIcon.Controller, Color(0xFF4FBF6A)) { Nav.go(Route.Tool("pad")) },
-        // Memory and storage: what runs and what fills the handheld (SystemApp.kt). Off the home grid until put there.
-        BuiltInApp(SystemUi.ID, R.string.system_app_title, R.string.system_app_blurb, TIcon.System, Color(0xFF3FA7C9), onHome = false) { SystemUi.open(SystemUi.tab) },
+        BuiltInApp("upnext", R.string.apps_upnext_title, R.string.apps_upnext_blurb, TIcon.UpNext) { PlayNextUi.show() },
+        // The player's songs and Tandem's soundtracks (MusicScreen.kt).
+        BuiltInApp(MusicUi.ID, R.string.music_title, R.string.music_blurb, TIcon.Music) { MusicUi.open(it) },
+        BuiltInApp("files", R.string.apps_files_title, R.string.apps_files_blurb, TIcon.Files) { Nav.go(Route.Tool("files")) },
+        BuiltInApp("pad", R.string.apps_pad_title, R.string.apps_pad_blurb, TIcon.Controller) { Nav.go(Route.Tool("pad")) },
+        // Memory and storage: what runs and what fills the handheld (SystemApp.kt).
+        BuiltInApp(SystemUi.ID, R.string.system_app_title, R.string.system_app_blurb, TIcon.System) { SystemUi.open(SystemUi.tab) },
         // Tandem Pass's Plaza (PlazaScreen.kt): everyone you passed; Me first while there is no Me.
-        BuiltInApp(PlazaUi.ID, R.string.plaza_app_title, R.string.plaza_app_blurb, TIcon.Plaza, Color(0xFFEF7F7A)) { PlazaUi.open() },
-        // The Handbook: the guide, read here (HandbookScreen.kt). Off the home grid until put there; in the dock of a new Tandem.
-        BuiltInApp(HandbookUi.ID, R.string.handbook_title, R.string.handbook_blurb, TIcon.Handbook, Color(0xFFE0789F), onHome = false) { HandbookUi.open() },
-        // The Shop: the games on your PC (ShopScreen.kt). In the system bar once a PC is connected.
-        BuiltInApp(ShopUi.ID, R.string.shop_title, R.string.shop_blurb, TIcon.Shop, Color(0xFF2FA8A0), onHome = false) { ShopUi.open() },
-        BuiltInApp("settings", R.string.apps_settings_title, R.string.apps_settings_blurb, TIcon.Gear, Color(0xFF8A94B8), onHome = false) { Nav.go(Route.Settings) },
+        BuiltInApp(PlazaUi.ID, R.string.plaza_app_title, R.string.plaza_app_blurb, TIcon.Plaza) { PlazaUi.open() },
+        // The Handbook: the guide, read here (HandbookScreen.kt). In the dock of a new Tandem.
+        BuiltInApp(HandbookUi.ID, R.string.handbook_title, R.string.handbook_blurb, TIcon.Handbook) { HandbookUi.open() },
+        // The Shop: the games on your PC (ShopScreen.kt). On the home once a PC is connected.
+        BuiltInApp(ShopUi.ID, R.string.shop_title, R.string.shop_blurb, TIcon.Shop) { ShopUi.open() },
+        BuiltInApp("settings", R.string.apps_settings_title, R.string.apps_settings_blurb, TIcon.Gear) { Nav.go(Route.Settings) },
     )
 
-    fun byId(id: String): BuiltInApp? = all.firstOrNull { it.id == id }
+    /** An app by its id, or by one it had before. */
+    fun byId(id: String): BuiltInApp? { val now = io.github.zahakj.tandem.data.OwnIds.now(id); return all.firstOrNull { it.id == now } }
 }
 
 /** The screen for a built-in app. */
@@ -108,6 +109,7 @@ fun ToolScreen(route: Route.Tool) {
         // Up next was a screen of its own; it is your list, on Play next.
         "upnext" -> LaunchedEffect(Unit) { Nav.back(); PlayNextUi.showList() }
         "files" -> FilesScreen()
+        MusicUi.ID -> MusicScreen()
         "pad" -> ControllerTestScreen()
         SystemUi.ID -> SystemScreen()
         PlazaUi.ID -> PlazaScreen()

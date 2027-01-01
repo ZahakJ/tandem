@@ -33,7 +33,7 @@ import kotlin.math.sin
 
 enum class TIcon {
     // Built-in apps
-    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza, System, Handbook, Shop,
+    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza, System, Handbook, Shop, Music,
     // Collections
     Heart, Flame, NewBox, Rewind, Sprout, Genres, AllApps, Week,
     // Genres
@@ -222,6 +222,12 @@ fun DrawScope.drawTIcon(icon: TIcon, s: Float, ink: Color, cut: Color) {
             drawArc(ink, 180f, 180f, false, p(8f, 2.6f), Size(8f * u, 9f * u), style = stroke)
             poly(4.6f, 7.6f, 19.4f, 7.6f, 20.8f, 21.4f, 3.2f, 21.4f)
             punch { line(12f, 10.8f, 12f, 17f, hole, 2f * u); line(9.2f, 14.6f, 12f, 17.6f, hole, 2f * u); line(14.8f, 14.6f, 12f, 17.6f, hole, 2f * u) }
+        }
+        TIcon.Music -> {
+            // One big note, its head tipped as it is written, its flag blown back.
+            line(12.6f, 16.6f, 12.6f, 4.2f, w = 2.6f * u)
+            curve("M11.3 3.4C11.3 2.5 12.4 2.1 13.1 2.7C14.6 5.4 19.6 6 19.4 11.6C19.35 12.7 18.1 13 17.6 12C16.6 9.8 14.6 9.2 11.3 8.9Z")
+            rotate(-18f, p(8.9f, 17.4f)) { drawOval(ink, p(4.1f, 13.7f), Size(9.6f * u, 7.4f * u)) }
         }
         TIcon.Files -> {
             poly(2.5f, 6f, 2.5f, 20f, 21.5f, 20f, 21.5f, 8f, 11.5f, 8f, 9.5f, 5f, 2.5f, 5f)

@@ -234,6 +234,8 @@ internal fun SetupShelf(seam: Boolean, band: Boolean, consoles: Boolean, modifie
     val now = if (consoles) consoles() else rememberShelf()
     val lift = animateFloatAsState(if (now?.reading == true) 0.42f else 0.14f, tween(if (Opening.still) 0 else 300, easing = Travel), label = "hinge")
     val painter = remember { LightPainter.make() }
+    val moves = !Opening.still
+    if (moves) LaunchedEffect(Unit) { Opening.driftOn() }
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val density = LocalDensity.current
         val w = with(density) { maxWidth.toPx() }
@@ -243,7 +245,11 @@ internal fun SetupShelf(seam: Boolean, band: Boolean, consoles: Boolean, modifie
         // The night of the opening, as it settled; beside a question its hinge is the seam, drawn by the panel.
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             drawRect(Color(0xFF05040B))
-            with(painter) { light(Spark.END, LightPlace(if (seam) size.height * 1.12f else size.height, 1f, 1f), lift.value) }
+            with(painter) { light(Spark.END, LightPlace(if (seam) size.height * 1.12f else size.height, 1f, 1f), stars = !moves, lift = lift.value) }
+        }
+        // Its stars go on from where they were in the opening.
+        if (moves) Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            with(painter) { stars(LightPlace(if (seam) size.height * 1.12f else size.height, 1f, 1f), Opening.sky.doubleValue, lift.value) }
         }
         val top = if (band) 70f * u else 130f * u
         val foot = if (band) 0f else 110f * u

@@ -2,7 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -11,6 +11,7 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import java.io.File
 import kotlin.math.PI
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -21,8 +22,8 @@ enum class Saver(val id: String, val fps: Int = 20) {
     Covers("covers"),
     /** One game's art at a time, filling the screen, with its name. */
     Art("art"),
-    /** A lake under the sky of the hour, covers floating up as lanterns. */
-    Lake("lake"),
+    /** A lake under the sky of the hour, covers going up from it on paper lanterns. */
+    Lake("lake", 14),
     /** Columns of covers gliding from one screen to the other, a light wandering over them. */
     Wall("wall", 30),
     /** Large digits on black. */
@@ -60,6 +61,10 @@ class SaverGame(val title: String, val line: String, val cover: File?, val art: 
 class SaverRun(val saver: Saver, val games: List<SaverGame>, private val since: Long = SystemClock.elapsedRealtime(), private val head: Long = 0L) {
     val covers = games.filter { it.cover != null }
     val arts = games.filter { it.art != null }
+
+    private var ways: Pair<String, LakeWays>? = null
+    /** The lake's lanterns, one plan for both screens. */
+    internal fun lake(key: String, make: () -> LakeWays): LakeWays = ways?.takeIf { it.first == key }?.second ?: make().also { ways = key to it }
 
     /** Milliseconds it has been showing. */
     fun ms(): Long = SystemClock.elapsedRealtime() - since + head
@@ -100,22 +105,22 @@ class SaverRun(val saver: Saver, val games: List<SaverGame>, private val since: 
     }
 }
 
-/** The sky at an hour of the day: three colors from the top down, how much of a night it is, and where the sun or moon stands. */
-class SkyAt(val top: Color, val middle: Color, val low: Color, val night: Float, val sun: Float, val moon: Float) {
+/** The sky at an hour of the day: its five [colors] from the top down to the hills, how much of a night it is, and where the sun or moon stands. */
+class SkyAt(val colors: List<Color>, val night: Float, val sun: Float, val moon: Float) {
     companion object {
-        private class Key(val hour: Float, val top: Long, val middle: Long, val low: Long, val night: Float)
+        private class Key(val hour: Float, val night: Float, vararg val colors: Long)
 
         private val keys = listOf(
-            Key(0f, 0xFF05060F, 0xFF0B1030, 0xFF1B2250, 1f),
-            Key(4.5f, 0xFF070A1C, 0xFF141A44, 0xFF33305F, 1f),
-            Key(6f, 0xFF23285E, 0xFF8A5A8C, 0xFFF0A27C, 0.45f),
-            Key(7.5f, 0xFF3F6FB0, 0xFF8DB2D6, 0xFFF6D2A8, 0.05f),
-            Key(12f, 0xFF2C6CB4, 0xFF69A6DC, 0xFFBFE0F0, 0f),
-            Key(16.5f, 0xFF3167A8, 0xFF82A6CC, 0xFFF0D8AE, 0f),
-            Key(18.5f, 0xFF2A2F6A, 0xFFB0587C, 0xFFF89A5E, 0.3f),
-            Key(20f, 0xFF10143A, 0xFF3B2B66, 0xFF9A4C70, 0.8f),
-            Key(21.5f, 0xFF070918, 0xFF10163E, 0xFF2B2A5C, 1f),
-            Key(24f, 0xFF05060F, 0xFF0B1030, 0xFF1B2250, 1f),
+            Key(0f, 1f, 0xFF04060F, 0xFF081029, 0xFF0E1B40, 0xFF1B2F5C, 0xFF3A5580),
+            Key(4.5f, 1f, 0xFF060A1C, 0xFF101A44, 0xFF22305F, 0xFF46477E, 0xFF7A6690),
+            Key(6f, 0.4f, 0xFF1E2C62, 0xFF4A4E8E, 0xFF9A6FA0, 0xFFE79A96, 0xFFFFD0A0),
+            Key(7.5f, 0.05f, 0xFF3E72B4, 0xFF6C9CCF, 0xFFA5C3DC, 0xFFE3D3C4, 0xFFFFE3B8),
+            Key(12f, 0f, 0xFF2A6ABF, 0xFF4E8FD6, 0xFF7FB6E6, 0xFFB2D8F0, 0xFFDDF0F5),
+            Key(16.5f, 0f, 0xFF2F68B0, 0xFF5C92C8, 0xFF96B8D2, 0xFFDCCFB6, 0xFFFFDDA0),
+            Key(18.5f, 0.3f, 0xFF1F2560, 0xFF5A3A80, 0xFFB04F80, 0xFFF0785E, 0xFFFFC070),
+            Key(20f, 0.75f, 0xFF0C1238, 0xFF23235E, 0xFF53357A, 0xFF9C4C78, 0xFFE08060),
+            Key(21.5f, 1f, 0xFF060919, 0xFF0C1538, 0xFF182450, 0xFF2E3A6C, 0xFF55608C),
+            Key(24f, 1f, 0xFF04060F, 0xFF081029, 0xFF0E1B40, 0xFF1B2F5C, 0xFF3A5580),
         )
 
         /** [hour] 0..24. The sun crosses from 6 to 19 and the moon from 18 to 7 (0..1 of their way; -1 while down). */
@@ -125,12 +130,26 @@ class SkyAt(val top: Color, val middle: Color, val low: Color, val night: Float,
             val a = keys[i]; val b = keys[i + 1]
             val p = (h - a.hour) / (b.hour - a.hour)
             fun mix(x: Long, y: Long) = lerp(Color(x), Color(y), p)
-            val moonFor = if (h >= 18f) h - 18f else h + 6f
             return SkyAt(
-                mix(a.top, b.top), mix(a.middle, b.middle), mix(a.low, b.low), a.night + (b.night - a.night) * p,
-                if (h in 6f..19f) (h - 6f) / 13f else -1f, if (moonFor <= 13f) moonFor / 13f else -1f,
+                a.colors.indices.map { mix(a.colors[it], b.colors[it]) }, a.night + (b.night - a.night) * p,
+                sun(h), moon(h),
             )
         }
+
+        private fun sun(h: Float): Float = if (h in 6f..19f) (h - 6f) / 13f else -1f
+        private fun moon(h: Float): Float = (if (h >= 18f) h - 18f else h + 6f).let { if (it <= 13f) it / 13f else -1f }
+
+        /** How far the one that shows at [hour] is on its way, the sun before the moon; -1 while neither does. */
+        fun light(hour: Float): Float {
+            val h = ((hour % 24f) + 24f) % 24f
+            if (sun(h) >= 0) return sun(h)
+            val i = keys.indexOfLast { it.hour <= h }.coerceIn(0, keys.size - 2)
+            val a = keys[i]; val b = keys[i + 1]
+            return if (a.night + (b.night - a.night) * (h - a.hour) / (b.hour - a.hour) > DARK) moon(h) else -1f
+        }
+
+        /** The night has to be darker than this for the moon to show. */
+        const val DARK = 0.4f
     }
 }
 
@@ -154,7 +173,7 @@ object SaverCare {
     /** Where the sun or the moon stands on its way [p] over the sky, in parts of the sky's width and height. It wanders
      * away from the clock only, so it never comes nearer to it than its way does. */
     fun lightX(p: Float, ms: Long): Float = 0.1f + 0.8f * p + 0.08f * part(ms, 540_000)
-    fun lightY(p: Float, ms: Long): Float = 0.62f - 0.46f * sin(p * PI.toFloat()) + 0.11f * part(ms, 350_000, 0.25f)
+    fun lightY(p: Float, ms: Long): Float = 0.8f - 0.66f * sin(p * PI.toFloat()).coerceAtLeast(0f).pow(0.8f) + 0.08f * part(ms, 350_000, 0.25f)
 
     /** The wall's columns to the side, in dp: the gaps between them would stay dark lines otherwise. */
     fun wallX(ms: Long): Float = WALL_X * sway(ms, 480_000)

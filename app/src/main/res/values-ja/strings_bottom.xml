@@ -11,8 +11,15 @@
     <string name="bottom_ingame_setup_desk">こうりゃくデスク</string>
     <string name="bottom_ingame_setup_night">ナイトスタンド</string>
     <string name="bottom_ingame_setup_frame">フォトフレーム</string>
-    <string name="bottom_ingame_setup_trophies">トロフィールーム</string>
+    <string name="bottom_ingame_setup_trophies">実績ルーム</string>
     <string name="bottom_ingame_setup_cosy">ほっこりミックス</string>
+    <string name="bottom_ingame_setup_play">ゲームのページ</string>
+    <string name="bottom_ingame_setup_native">ゲームのページとモニター</string>
+    <string name="bottom_ingame_blurb_native">ゲームと操作ボタン、動作のようす</string>
+    <string name="bottom_piece_captures">キャプチャ</string>
+    <string name="bottom_piece_latest">最近の画像</string>
+    <string name="bottom_ingame_original">最初のデザインに戻す</string>
+    <string name="bottom_ingame_original_done">%1$s を最初のデザインに戻しました。</string>
     <string name="bottom_ingame_setup_mine">じぶんのセット</string>
     <string name="bottom_ingame_by_tandem">Tandemのセット</string>
     <string name="bottom_ingame_by_you">じぶんのセット</string>
@@ -41,6 +48,7 @@
     <string name="bottom_ingame_size">%1$d × %2$d</string>
     <string name="bottom_ingame_to_add">ピースを追加</string>
     <string name="bottom_ingame_blurb_classic">いまのコンパニオン</string>
+    <string name="bottom_ingame_blurb_play">ゲームと操作ボタン、撮った画像</string>
     <string name="bottom_ingame_use">つかう</string>
     <string name="bottom_ingame_on">使用中：%1$s</string>
     <string name="bottom_ingame_trying">%1$sをおためし中。まだ保存されていません。</string>
@@ -146,7 +154,7 @@
     <string name="bottom_value_battery">バッテリー</string>
     <string name="bottom_value_playtime">プレイ時間</string>
     <string name="bottom_value_run">今回のプレイ</string>
-    <string name="bottom_value_trophies">トロフィー</string>
+    <string name="bottom_value_trophies">実績</string>
     <string name="bottom_value_game">ゲーム</string>
     <string name="bottom_value_heat">温度</string>
     <string name="bottom_value_fan">ファン</string>

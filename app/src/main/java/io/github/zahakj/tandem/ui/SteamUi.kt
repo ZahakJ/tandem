@@ -1,47 +1,11 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
@@ -49,9 +13,6 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.NetGate
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
-import io.github.zahakj.tandem.Selected
-import io.github.zahakj.tandem.Selection
-import io.github.zahakj.tandem.SteamAchievement
 import io.github.zahakj.tandem.SteamAchievements
 import io.github.zahakj.tandem.SteamApi
 import io.github.zahakj.tandem.SteamGameAchievements
@@ -77,7 +38,6 @@ var steamVersion by mutableIntStateOf(0)
 /** Steam's blue, for the Steam pill and everything Steam here. */
 private val SteamColor get() = Palette.Sky
 
-private val greyscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 /** "3 Nov 2026", in Tandem's language and calendar. */
 private fun dateOf(ms: Long): String = Dates.text(ms, DateKind.Date)
 
@@ -228,131 +188,11 @@ internal fun steamTrophies(game: Game): TrophyCount? {
     return record?.takeIf { it.total > 0 }?.let { TrophyCount(it.unlocked, it.total, SteamColor) }
 }
 
-/** An achievement's icon: coloured when unlocked, Steam's grey one faded while locked. */
-@Composable
-private fun SteamIcon(a: SteamAchievement, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
-    AsyncImage(
-        a.shownIcon, a.name,
-        modifier.size(size).clip(rounded(size * 0.22f)).background(Palette.CardHigh).alpha(if (a.unlocked) 1f else 0.5f),
-        colorFilter = if (a.unlocked) null else greyscale,
-    )
-}
-
 // --- A game's achievements -----------------------------------------------------------------------------------------
 
-/** The popup with every achievement of one Steam game (Y › Achievements, A on a game in Stats). */
 object SteamUi {
-    const val ROUTE = "steamach"
-    var popupFor by mutableStateOf<Game?>(null)
-        private set
-
-    fun openFor(game: Game) {
-        FocusMemory.forget(ROUTE)
-        popupFor = game
-    }
-
-    fun close() {
-        popupFor = null
-        Nav.focusTick++
-    }
-
-    /** True for a game the popup and the Y menu row apply to: a Steam game, with the account set, not hidden. */
+    /** True for a game with Steam's achievements: a Steam game, with the account set, not hidden. */
     fun applies(game: Game): Boolean = SteamAchievements.enabled && !Privacy.isHidden(game) && SteamAchievements.appIdOf(game) != null
-}
-
-/** Placed in HomeHost, so it opens over any screen. */
-@Composable
-fun SteamAchievementsPopup() {
-    val g = SteamUi.popupFor
-    val shown = rememberLatest(g)
-    PanelGuard(g != null)
-    InterceptButtons(g != null && TextEntry.request == null) { b ->
-        if (b == Button.X) shown?.let { game ->
-            Toasts.show(Tx.s(R.string.accounts_steam_asking_again))
-            SteamAchievements.lookUp(game) { r ->
-                Toasts.show(if (r == null) (SteamAchievements.problem ?: Tx.s(R.string.accounts_steam_unreachable)) else Tx.s(R.string.accounts_steam_up_to_date, r.unlocked, r.total))
-            }
-        }
-        true
-    }
-    OverlayPanel(g != null, onClose = { SteamUi.close() }) {
-        val game = shown ?: return@OverlayPanel
-        val record = SteamAchievements.cached(game)
-        LaunchedEffect(game.key) { if (record == null) runCatching { SteamAchievements.progress(game) } }
-        val list = remember(record) { SteamApi.displayOrder(record?.achievements.orEmpty()) }
-        val target = rememberFocusTarget(SteamUi.ROUTE, list.map { it.id })
-        val state = rememberLazyListState()
-        KeepInView(state, list.indexOfFirst { it.id == target })
-        PanelSurface(Modifier.width(620.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(record?.gameName?.ifBlank { null } ?: game.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        when {
-                            record == null -> Tx.s(R.string.accounts_steam_asking)
-                            record.none -> Tx.s(R.string.accounts_steam_none_listed)
-                            else -> Tx.s(R.string.accounts_steam_unlocked_looked, record.unlocked, record.total, dateOf(record.fetchedAt))
-                        },
-                        style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Pill("Steam", SteamColor) // tx-ok: a name
-            }
-            Spacer(Modifier.height(10.dp))
-            if (list.isEmpty()) {
-                if (record == null) PipNote(Tx.s(R.string.accounts_steam_fetching), Tx.s(R.string.accounts_achievements_loading_text))
-                else PipNote(Tx.s(R.string.accounts_steam_nothing), Tx.s(R.string.accounts_steam_nothing_text), mood = 2)
-            } else {
-                LazyColumn(
-                    Modifier.weight(1f, fill = false).fadingEdges(state),
-                    state = state,
-                    contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(list, key = { it.id }) { a -> SteamAchievementRow(a, Modifier.takesFocus(SteamUi.ROUTE, a.id, a.id == target)) }
-                }
-            }
-            HintRow(0.dp, Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ButtonHint("A", Tx.s(R.string.accounts_steam_details), Palette.Mint)
-                ButtonHint("X", Tx.s(R.string.accounts_steam_look_again), SteamColor)
-                ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
-            }
-        }
-    }
-}
-
-/** One achievement: its icon (grey while locked), name, description and how rare it is; A says the description. */
-@Composable
-private fun SteamAchievementRow(a: SteamAchievement, modifier: Modifier) {
-    val description = when {
-        a.description.isNotBlank() -> a.description
-        a.hidden && !a.unlocked -> Tx.s(R.string.accounts_steam_hidden)
-        else -> ""
-    }
-    val rarity = SteamApi.percentLabel(a.percent)
-    FocusCard(
-        modifier.fillMaxWidth().height(66.dp), glow = SteamColor, shape = RoundedCornerShape(16.dp),
-        onFocus = { FocusMemory.remember(SteamUi.ROUTE, a.id) },
-        onClick = { Toasts.show(listOfNotNull(a.name, description.ifBlank { null }, rarity?.let { Tx.s(R.string.accounts_steam_players_have_it, it) }).joinToString(". "), 4500) },
-    ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            SteamIcon(a, 48.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(a.name, style = MaterialTheme.typography.titleSmall, color = if (a.unlocked) Palette.Text else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (description.isNotBlank()) Text(description, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    when {
-                        !a.unlocked -> Tx.s(R.string.accounts_steam_locked)
-                        a.unlockedAt > 0 -> Tx.s(R.string.accounts_steam_unlocked_on, dateOf(a.unlockedAt))
-                        else -> Tx.s(R.string.accounts_steam_unlocked)
-                    },
-                    style = MaterialTheme.typography.labelSmall, color = if (a.unlocked) SteamColor else Palette.Muted, maxLines = 1,
-                )
-            }
-            if (rarity != null) Pill(rarity, if (SteamApi.rare(a.percent)) Palette.Butter else Palette.Lavender)
-        }
-    }
 }
 
 // --- Stats › Achievements --------------------------------------------------------------------------------------------
@@ -393,7 +233,7 @@ fun steamRecentUnlocks(entries: List<SteamGameEntry>, days: Int = 30, now: Long 
                 at = a.unlockedAt,
                 steam = true,
                 detail = a.description.ifBlank { a.name },
-                open = e.game?.let { g -> { SteamUi.openFor(g) } },
+                open = e.game?.let { g -> { AchievementsUi.showGame(g) } },
             )
         }
     }.sortedByDescending { it.at }

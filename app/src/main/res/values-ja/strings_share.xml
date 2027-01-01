@@ -40,6 +40,7 @@
     <string name="share_part_layout">「%1$s」レイアウト</string>
     <string name="share_part_sounds">「%1$s」サウンド</string>
     <string name="share_part_motion">動きとハイライト</string>
+    <string name="share_part_font">フォント：%1$s</string>
 
     <string name="share_qr_no_link">リンクがまだありません</string>
     <string name="share_qr_no_link_body">先にギャラリーにシェアしてください。QRコードはそのページを開きます。</string>

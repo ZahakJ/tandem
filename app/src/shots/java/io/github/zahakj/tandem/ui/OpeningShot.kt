@@ -87,4 +87,12 @@ class OpeningShot {
         rule.runOnUiThread { rule.activity.setContent { Canvas(Modifier.fillMaxSize()) { with(BrushLight()) { light(t.floatValue, LightPlace(size.height * 0.62f, 0.7f, 1.25f)) } } } }
         for (at in listOf(350, 900, 1200, 2000)) { t.floatValue = at.toFloat(); rule.waitForIdle(); save("plain-${at.toString().padStart(4, '0')}") }
     }
+
+    /** The settled light with its stars after some seconds, as Android 11 and 12 draw it (nothing here draws the shader). */
+    @Test fun plainStars() {
+        val sky = mutableFloatStateOf(0f)
+        SettingsClarityShot.start(rule.activity)
+        rule.runOnUiThread { rule.activity.setContent { Canvas(Modifier.fillMaxSize()) { with(BrushLight()) { LightPlace(size.height * 0.62f, 0.7f, 1.25f).let { light(2000f, it, stars = false); stars(it, sky.floatValue.toDouble()) } } } } }
+        for (at in listOf(0, 10, 20)) { sky.floatValue = at.toFloat(); rule.waitForIdle(); save("plain-stars-${at.toString().padStart(2, '0')}") }
+    }
 }

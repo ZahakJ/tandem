@@ -26,6 +26,7 @@ class ClipService : Service() {
         val screen = intent.getIntExtra(X_SCREEN, android.view.Display.DEFAULT_DISPLAY)
         val voice = intent.getBooleanExtra(X_VOICE, false) &&
             checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val after = intent.getLongExtra(X_AFTER, 0L)
         val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or (if (voice) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
         startForeground(NOTE, note(), type)
         val projection = runCatching {
@@ -33,6 +34,7 @@ class ClipService : Service() {
         }.getOrNull()
         Thread({
             val r = try {
+                GameClip.waitUntil(after)
                 GameClip.record(applicationContext, title, gameOnTop, projection, voice)
             } finally {
                 projection?.stop()
@@ -60,12 +62,16 @@ class ClipService : Service() {
         private const val X_ON_TOP = "onTop"
         private const val X_VOICE = "voice"
         private const val X_SCREEN = "screen"
+        private const val X_AFTER = "after"
 
-        /** [screen]: the companion's display, where the result shows (never over the game). */
-        fun start(ctx: Context, code: Int, grant: Intent, title: String, gameOnTop: Boolean, voice: Boolean, screen: Int) {
+        /**
+         * [screen]: the companion's display, where the result shows (never over the game; on one screen, the game's own).
+         * It begins no sooner than [after] (elapsedRealtime).
+         */
+        fun start(ctx: Context, code: Int, grant: Intent, title: String, gameOnTop: Boolean, voice: Boolean, screen: Int, after: Long = 0L) {
             ctx.startForegroundService(
                 Intent(ctx, ClipService::class.java).putExtra(X_GRANT, grant).putExtra(X_CODE, code)
-                    .putExtra(X_TITLE, title).putExtra(X_ON_TOP, gameOnTop).putExtra(X_VOICE, voice).putExtra(X_SCREEN, screen),
+                    .putExtra(X_TITLE, title).putExtra(X_ON_TOP, gameOnTop).putExtra(X_VOICE, voice).putExtra(X_SCREEN, screen).putExtra(X_AFTER, after),
             )
         }
     }

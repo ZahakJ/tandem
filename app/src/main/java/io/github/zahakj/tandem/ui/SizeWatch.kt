@@ -9,7 +9,7 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -229,7 +229,7 @@ internal object SizeWatch {
         val l = s.look
         val t = Themes.live
         return "${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date())}, Tandem ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${Build.MANUFACTURER} ${Build.MODEL}\n" +
-            "  layout ${l.homeLayout}, rows ${l.gridRows}, ${l.gridRowsBelow} below, one row ${l.oneRow != null}, swapped ${l.swapScreens}, one screen ${ScreenRoles.oneScreen}\n" +
+            "  layout ${l.homeLayout}, rows ${l.gridRows}, ${l.gridRowsBelow} below, one row ${l.oneRow != null}, swapped ${ScreenRoles.swapped}, one screen ${ScreenRoles.oneScreen}\n" +
             "  growth ${n(t.focusScale)}, highlight ${t.highlight.name}, travelling ${l.highlightTravel}, animation ${t.animation.name}, reduce motion ${s.reduceMotion}\n" +
             "  last highlighted: $lastLit${if (lastLitAt > 0) ", ${ago(lastLitAt)}" else ""}\n" +
             "  before it: ${steps.text()}"

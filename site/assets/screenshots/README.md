@@ -11,6 +11,7 @@ screen) or 1000 px wide (bottom screen).
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `icon-grid.webp` | Top | The Icon grid home with the made-up library, Super Nintendo highlighted (same picture as `home-top.webp`) |
 | `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
+| `system-grid.webp` | Top | Super Nintendo with a folder for each kind of game, made up, drawn |
 | `case.webp` | Top | The DS folder in Case view |
 | `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards (the site now shows `guide/carousel.webp`) |
 | `companion.webp` | Bottom | The Cosy setup while a made-up game runs, on a 16:9 card (README, landing page) |
@@ -49,6 +50,11 @@ screen) or 1000 px wide (bottom screen).
 | `guide/settings-home.webp` | Top | Settings, its eight tiles |
 | `guide/settings-library-art.webp` | Top | Library & art with Set up sources highlighted |
 | `guide/set-up-sources.webp` | Top | Set up sources on All art (ArtChoiceShot render) |
+| `guide/launchbox-card.webp` | Top | LaunchBox's source card, not downloaded yet, drawn |
+| `guide/scrape-library.webp` | Top | The scrape page, made-up games, drawn |
+| `guide/scrape-running.webp`, `guide/scrape-done.webp` | Bottom | The scrape card half way and done: made-up figures, nothing is asked of anybody, drawn |
+| `guide/ingame-menu.webp` | Top | The menu over a made-up game on one screen (InGameMenuShot render; guide, landing page) |
+| `guide/music.webp` | Top | Music with a made-up album: the top screen of MusicPageShot's two screens, cut out (guide, landing page) |
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
 | `guide/game-menu.webp` | Top | Y on a game (Coral Quest, made up) |
 | `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
@@ -57,8 +63,8 @@ screen) or 1000 px wide (bottom screen).
 | `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot; captioned as an illustration) |
 | `guide/game-edit-art.webp` | Top | Coral Quest's edit screen on Art: On the screens, Its art below |
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
-| `guide/system-memory.webp` | Top | System, the Memory tab |
-| `guide/system-storage.webp` | Top | System, the Storage tab |
+| `guide/system-memory.webp` | Top | System, the Memory tab: made-up apps and figures (drawn only: a handheld shows its own) |
+| `guide/system-storage.webp` | Top | System, the Storage tab: made-up figures (drawn only) |
 | `guide/system-monitor.webp` | Top | System, the Monitor tab: a made-up reading, no monitor crash (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/monitor-bottom.webp` | Bottom | Tandem Monitor on a made-up game, drawn (MonitorHubShot) |
 | `guide/monitor-controls.webp` | Bottom | The Monitor's Controls page, drawn (MonitorHubShot) |
@@ -96,13 +102,13 @@ screen) or 1000 px wide (bottom screen).
 | `guide/this-week.webp` | Top | The This week board, made-up games |
 | `guide/this-week-bottom.webp` | Bottom | A pick on it (Drift Island) |
 | `guide/play-next.webp`, `guide/play-next-bottom.webp` | Top, bottom | Play next: one idea in full art, and the choices of time and kind |
-| `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal: the month wearing its games, and the day with its sessions |
-| `guide/trophies.webp`, `guide/trophies-bottom.webp` | Top, bottom | Trophies: the cabinet with a shelf for each game, and the list of the game in view |
-| `guide/stats-hills.webp`, `guide/stats-hills-bottom.webp` | Top, bottom | Stats: the week as a range of hills, and its games (also FEATURES) |
+| `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal: the week in its games' art, and the day with its sessions (also FEATURES) |
+| `guide/journal-month.webp` | Top | The Journal's month as a calendar of covers |
+| `guide/achievements.webp`, `guide/achievements-bottom.webp` | Top, bottom | Achievements: the game in view over its art, and the list of games |
 | `guide/screensaver-lake.webp` | Top | The Lake screensaver: covers as lanterns over the water |
 
-The eight pictures of Play next, the Journal, Trophies and Stats are not captures: the picture tests draw them at the
-Thor's own size with a made-up library (`StatsShot.guidePictures`, run with `-Ptandem.shots`), and they are only
+The seven pictures of Play next, the Journal and Achievements are not captures: the picture tests draw them at the
+Thor's own size with a made-up library (`JournalShot.guidePictures` and `AchievementsShot.english`, run with `-Ptandem.shots`), and they are only
 resized, to 1600 and 1000 px wide like the rest.
 | `guide/me-editor.webp` | Top | Me on the Top tab, for a made-up "Sam" (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/plaza.webp` | Top | The Plaza (the Dock) with made-up visitors |
@@ -187,8 +193,7 @@ A picture retaken with Tandem in another language goes in a folder named after t
 English picture everywhere else, so the pages keep the English paths. Take it the same way, at the same size as the
 English one (`HandbookDocTest` checks), with Tandem's language set in Settings › Tandem › Language.
 
-`ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: the layouts (`guide/console`,
-`guide/console-world`, `guide/carousel`, `guide/carousel-back`, `guide/library`, `guide/spotlight-layout`, `guide/stage`),
+`ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: `guide/console`, `guide/console-world`, `guide/library`, `guide/stage`, `guide/carousel-back`,
 `guide/game-details-bottom`, `guide/this-week`, `guide/this-week-bottom`, an update on offer (`guide/update-start-row`), Quick settings (`guide/quick-settings`) and the
 three that already show Arabic.
 

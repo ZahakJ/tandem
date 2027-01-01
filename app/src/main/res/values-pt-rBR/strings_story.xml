@@ -16,7 +16,6 @@
     <string name="story_hint_sort">Organizar</string>
     <string name="story_finished_year">Zerados este ano</string>
     <string name="story_completed_of">%1$d de %2$d zerados</string>
-    <string name="story_more_help">Mais jeitos de ver, e a imagem como arquivo.</string>
     <string name="story_save">Salvar imagem</string>
     <string name="story_saved">Salva em ROMs/screenshots</string>
     <string name="story_save_failed">Não foi possível salvar a imagem</string>
@@ -48,13 +47,9 @@
     <string name="story_daypart_night">De madrugada</string>
     <string name="story_empty">Nada jogado ainda</string>
     <string name="story_empty_more">Uma montanha surge a cada dia em que você joga.</string>
-    <string name="story_empty_list">Seus jogos aparecem aqui, do mais jogado ao menos jogado.</string>
     <string name="story_play_something">Jogar algo</string>
     <string name="story_none_then">Nada jogado.</string>
     <string name="story_hint_days">Dias</string>
-    <string name="story_hint_trophies">Troféus</string>
-    <string name="story_hint_earlier">Antes</string>
-    <string name="story_hint_later">Depois</string>
     <plurals name="story_to_go">
         <item quantity="one">falta %1$d dia</item>
         <item quantity="other">faltam %1$d dias</item>
@@ -62,10 +57,6 @@
     <plurals name="story_days_count">
         <item quantity="one">%1$d dia jogado</item>
         <item quantity="other">%1$d dias jogados</item>
-    </plurals>
-    <plurals name="story_more_games">
-        <item quantity="one">mais %1$d jogo</item>
-        <item quantity="other">mais %1$d jogos</item>
     </plurals>
     <plurals name="story_systems">
         <item quantity="one">%1$d sistema</item>

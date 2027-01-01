@@ -101,7 +101,7 @@ Si tienes tus propias listas en ES-DE, o usas unas que otra persona mantiene al 
 - **Los sistemas nuevos** de las listas salen en **Más sistemas**, con su carpeta y sus tipos de archivo.
 - **Omitidos:** un comando que Tandem no entiende no da ningún emulador. La página del sistema dice cuál y por qué.
 - **Si el emulador que elegiste desaparece** de las listas, se usa el predeterminado y Tandem te avisa. Vuelve a ser el tuyo cuando regrese.
-- **Ajustes › Biblioteca y arte › ES-DE › Emuladores de ES-DE** lo desactiva, y **Volver a leer ES-DE** mira al momento.
+- **Ajustes › Biblioteca y arte › ES-DE y Cocoon › Emuladores de ES-DE** lo desactiva, y **Volver a leer ES-DE** mira al momento.
 
 La primera vez que un emulador de las listas inicia un juego, Tandem te pregunta una sola vez si quieres.
 

@@ -16,7 +16,7 @@ import android.util.Log
 /**
  * A clip's sound (GameClip.kt): what the game plays, caught through a screen-capture grant ([projection]; Android's
  * playback capture, which an app may refuse), mixed with the microphone when [voice], encoded to AAC as it comes.
- * Kept in memory: 15 seconds is a few hundred KB. Either source may be missing; with neither, [ok] is false.
+ * Kept in memory: a minute, the longest, is about a MB. Either source may be missing; with neither, [ok] is false.
  */
 @SuppressLint("MissingPermission")
 class ClipAudio(projection: MediaProjection?, voice: Boolean) {
@@ -24,7 +24,8 @@ class ClipAudio(projection: MediaProjection?, voice: Boolean) {
 
     private val game: AudioRecord? = projection?.let { p ->
         runCatching {
-            val capture = AudioPlaybackCaptureConfiguration.Builder(p)
+            // The game alone: what Tandem itself plays (its menu sounds and music) stays out.
+            val capture = AudioPlaybackCaptureConfiguration.Builder(p).excludeUid(android.os.Process.myUid())
                 .addMatchingUsage(AudioAttributes.USAGE_GAME).addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                 .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN).build()
             AudioRecord.Builder().setAudioPlaybackCaptureConfig(capture).setAudioFormat(pcm(AudioFormat.CHANNEL_IN_STEREO))

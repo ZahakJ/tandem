@@ -75,7 +75,8 @@ class PictureStageShot {
         // An icon of its own making: a plain tile, no app's real one.
         val icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
         android.graphics.Canvas(icon).drawRoundRect(android.graphics.RectF(6f, 6f, 90f, 90f), 22f, 22f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (pkg.startsWith("com.retro")) 0xFF6C7BD9.toInt() else 0xFF5BBF9A.toInt() })
-        pm.setApplicationIcon(pkg, android.graphics.drawable.BitmapDrawable(ApplicationProvider.getApplicationContext<android.content.Context>().resources, icon))
+        val own = ApplicationProvider.getApplicationContext<android.content.Context>()
+        pm.setApplicationIcon(pkg, if (pkg.endsWith(".tandem")) own.getDrawable(io.github.zahakj.tandem.R.mipmap.ic_launcher) else android.graphics.drawable.BitmapDrawable(ApplicationProvider.getApplicationContext<android.content.Context>().resources, icon))
         pm.addActivityIfNotPresent(main)
         pm.addIntentFilterForActivity(main, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER) })
     }
@@ -116,10 +117,18 @@ class PictureStageShot {
         if (only == null) assertEquals("pages nobody asks for", emptySet<String>(), PictureStage.names - pages.map { it.first }.toSet())
         for ((page, tag) in pages) {
             // A system's page shows emulators that are there: two made-up installs, for that page alone.
-            val there = if (page == "system-page" || page == "systems") listOf("me.magnum.melondualds", "com.retroarch.aarch64") else emptyList()
+            val there = if (page == "system-page" || page == "systems") listOf("me.magnum.melondualds", "com.retroarch.aarch64") else if (page == "system-memory") listOf("app.tidepool", "app.driftwood", "io.github.zahakj.tandem") else emptyList()
             there.forEach(::install)
             known(there.toSet())
+            // System shows the handheld it is on: made-up figures instead.
+            if (page.startsWith("system-m") || page.startsWith("system-s")) Libraries.games.first { it.title == "Coral Quest" }.let { g -> SystemShot().run { if (page == "system-memory") fakeMemory(g) else fakeStorage(g) } }
             rule.runOnUiThread { PictureStage.show(rule.activity, page, tag) }
+            // Covers a home has not shown before stay away until it is put up again.
+            // Covers this page has not shown before are there when it is put up again.
+            if (page == "system-memory" || page == "folders" || page == "home-carousel" || page == "home-spotlight") {
+                settle(4000); repeat(10) { Thread.sleep(100); settle(100) }
+                rule.runOnUiThread { PictureStage.show(rule.activity, page, tag) }
+            }
             settle(if (page == "art-set-system") 20000 else 6000)
             // Covers are read off the main thread, in their own time: two real seconds for the last of them.
             repeat(if (only != null) 150 else 20) { Thread.sleep(100); settle(100) }
@@ -134,7 +143,7 @@ class PictureStageShot {
             }
             b.recycle()
             assertNull("$page $tag", PictureStage.wrongGames())
-            there.forEach { org.robolectric.Shadows.shadowOf(ctx.packageManager).deletePackage(it) }
+            there.filter { it != ctx.packageName }.forEach { org.robolectric.Shadows.shadowOf(ctx.packageManager).deletePackage(it) }
             if (there.isNotEmpty()) known(emptySet())
         }
         Store.updateSettings { io.github.zahakj.tandem.data.Settings() }

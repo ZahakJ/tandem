@@ -4,12 +4,11 @@ import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.R
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * A folder the user made on the icon grid. [items] are tile keys ("s:n3ds", "app:<package>", "game:<key>",
@@ -78,7 +77,7 @@ data class IconGridConfig(
     val version: Int = 0,
     /** Systems the user turned back into a plain list (Show as a plain list); every other opens like a folder. */
     val plainSystems: List<String> = emptyList(),
-    /** 1: the twins an import left of Tandem's own tiles are gone ([BarTiles.withoutTwins]). */
+    /** Each of Tandem's own apps was brought to one place ([OwnPlaces.tidy]); 0: not yet. */
     val own: Int = 0,
 )
 
@@ -119,7 +118,7 @@ data class GridUndo(
 
 /** The icon grid's arrangement, as `icon-grid.json` in the app's files folder, kept like [WidgetStore]. */
 object IconGridStore {
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var config by mutableStateOf(IconGridConfig(version = GridTree.SHORTCUTS))
@@ -147,11 +146,7 @@ object IconGridStore {
         if (Draft.on) return
         val d = dir ?: return
         val text = GridJson.encode(snapshot)
-        writer.execute {
-            val tmp = File(d, "icon-grid.json.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(File(d, "icon-grid.json"))
-        }
+        writer.execute { SafeSave.text(File(d, "icon-grid.json"), writer) { text } }
     }
 
     /**
@@ -450,7 +445,7 @@ object IconGridStore {
     val canUndo: Boolean get() = undoLabel != null
 
     /** When the last undoable change was made in this run (wall clock ms), 0 for steps read back from the file. */
-    var undoAt by androidx.compose.runtime.mutableLongStateOf(0L)
+    var undoAt by io.github.zahakj.tandem.data.mutableLongStateOf(0L)
         private set
 
     private fun gridWidgets(): List<Widget> = WidgetStore.widgets.filter { it.place == WidgetPlace.Grid }
@@ -538,9 +533,7 @@ object IconGridStore {
             runCatching {
                 val f = File(d, UNDO_FILE)
                 if (list.isEmpty()) { f.delete(); return@runCatching }
-                val tmp = File(d, "$UNDO_FILE.tmp")
-                tmp.writeText(GridJson.json.encodeToString(ListSerializer(GridUndo.serializer()), list))
-                tmp.renameTo(f)
+                SafeSave.whole(f) { it.writeText(GridJson.json.encodeToString(ListSerializer(GridUndo.serializer()), list)) }
             }
         }
     }

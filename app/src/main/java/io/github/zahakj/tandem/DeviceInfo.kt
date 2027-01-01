@@ -12,7 +12,7 @@ import android.os.Process
 import android.os.StatFs
 import android.os.storage.StorageManager
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

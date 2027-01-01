@@ -62,11 +62,12 @@ internal fun lazyScrollFor(down: Boolean, from: LaidItem, laid: List<LaidItem>, 
  *
  * In a list under [ListScrolling] the highlight is brought into view by one scroll that retargets as the D-pad steps
  * on, keeping its speed. Scrolling here as well cancelled it each step: a held D-pad moved the list in stops and
- * starts. There this only scrolls onto a line not laid out yet while the list is at rest.
+ * starts. There this only scrolls onto a line not laid out yet while the list is at rest. The same for a list that
+ * [snaps] each line it is given to its top by itself (the home's rows): the highlight moves at once and the rows follow.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Modifier.lazyDpad(state: ScrollableState): Modifier {
+fun Modifier.lazyDpad(state: ScrollableState, snaps: Boolean = false): Modifier {
     if (state !is LazyListState && state !is LazyGridState) return this
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -75,7 +76,7 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
     val busy = remember { booleanArrayOf(false) }
     // Presses (a held key's repeats) that came during a step, made one after another once it is done: [0] Down, [1] Up.
     val queued = remember { IntArray(2) }
-    val follows = LocalBringIntoViewSpec.current.let { it is ListBringIntoView && it.state === state }
+    val follows = snaps || LocalBringIntoViewSpec.current.let { it is ListBringIntoView && it.state === state }
     return this
         .onGloballyPositioned { box[0] = it }
         .onFocusedBoundsChanged { focused[0] = it }
@@ -90,7 +91,10 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
                 return@onPreviewKeyEvent true
             }
             // Its own scroll is still bringing the highlight along: step on and let it retarget (see above).
-            if (follows && state.isScrollInProgress) return@onPreviewKeyEvent false
+            if (follows && state.isScrollInProgress) {
+                if (if (down) state.canScrollForward else state.canScrollBackward) RowEnd.onItsWay()
+                return@onPreviewKeyEvent false
+            }
             val first = scrollNeeded(state, down, box[0], focused[0], follows) ?: return@onPreviewKeyEvent false
             busy[0] = true
             scope.launch {
@@ -157,4 +161,12 @@ private fun laidOut(state: ScrollableState): Laid? = when (state) {
         )
     }
     else -> null
+}
+
+/** Brings item [index] to the top the way the highlight moves: quick, with no swing, begun in its first frame. */
+internal suspend fun LazyListState.glideTo(index: Int) {
+    val at = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+    if (Motion.still) { scrollToItem(index); return }
+    if (at == null) { animateScrollToItem(index); return }
+    animateScrollBy(at.offset.toFloat(), Motion.lift())
 }

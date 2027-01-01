@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.data
 
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.structuralEqualityPolicy
 
@@ -102,6 +101,8 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val systemBar: Boolean by field { look().systemBar }
     val barButtons: String by field { look().barButtons }
     val barHidden: List<String> by field { look().barHidden }
+    val barIcons: List<String>? by field { look().barIcons }
+    val barLine: List<String> by field { look().barLine }
     val zoomHint: Boolean by field { look().zoomHint }
     val zoomHintAt: String? by field { look().zoomHintAt }
     val hintsAt: String? by field { look().hintsAt }
@@ -122,6 +123,8 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val heroSplit: Float by field { look().heroSplit }
     val heroLogoScale: Float by field { look().heroLogoScale }
     val heroFolderLogoScale: Float by field { look().heroFolderLogoScale }
+    val capturePile: Boolean by field { look().capturePile }
+    val wrapNew: Boolean by field { look().wrapNew }
     val nameCard: Boolean by field { look().nameCard }
     val heroGradient: String by field { look().heroGradient }
     val videoSnaps: Boolean by field { look().videoSnaps }
@@ -149,6 +152,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val soundtrack: String? by field { look().soundtrack }
     val soundtrackPicked: Boolean by field { look().soundtrackPicked }
     val musicShuffle: Boolean by field { look().musicShuffle }
+    val placeMusic: Boolean by field { look().placeMusic }
     val pipVoice: Boolean by field { look().pipVoice }
     val splash: Boolean by field { look().splash }
     val packParts: Map<String, PackParts> by field { look().packParts }

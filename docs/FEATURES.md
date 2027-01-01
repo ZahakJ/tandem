@@ -88,7 +88,7 @@ The bottom screen follows the highlight above. When nothing is highlighted, it s
 - **Or build your own:** see [Your own bottom screen](#your-own-bottom-screen).
 - **Manuals on the bottom screen,** or turn it off while you play.
 - **Button hints where you want them:** on the top screen, on the bottom one or off, as little pictures or in words.
-- **15 widgets:** storage, battery, play stats, your list, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews.
+- **16 widgets:** storage, battery, play stats, your list, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews.
 
 ![The Game art style while a game runs: its art and name, the Switch and Playing chips with this session's time and the frame rate, the total play time, and the Game and Companion tabs at the top.](../site/assets/screenshots/guide/fps-pill.webp "Game art, the default while you play")
 
@@ -98,11 +98,12 @@ More: [Setting up the AYN Thor](guide/ayn-thor.md).
 
 What the bottom screen shows while you play is yours to build, on a handheld with two screens.
 
-- **Six ready setups** beside the classic companion: Tuner, Guide desk, Night stand, Picture frame, Trophy room and Cozy mix.
-- **Pieces** to move, size and add, on up to five pages: a clock, the frame rate, your notes, trophies, play time, a picture, music and more.
+- **Six ready setups** beside the classic companion: Tuner, Guide desk, Night stand, Picture frame, Achievement room and Cozy mix.
+- **Pieces** to move, size and add, on up to five pages: a clock, the frame rate, your notes, achievements, play time, a picture, music and more.
 - **Pieces of your own:** words and values, dials, bars, pictures and stickers, alone or as a group.
 - **Looks:** colors, card shape, edge, type, dials, graphs and the background, with your own picture or GIF if you like.
 - **Motion:** six moves between pages, or one you make yourself.
+- **The Game page and the Monitor** as pieces: change them, and **Back to the original** brings back how they came.
 - **For every game, a system or one game.**
 - **Share** a setup, a look, a piece or a move as a file. Tandem shows what goes in before you send it, and what is inside before you use one.
 
@@ -225,12 +226,13 @@ More: [Controller reference](guide/controls.md).
 
 ## Everything else
 
-- **Play stats and a journal.** Your week, month or year as a range of mountains, streaks and all-time totals, a journal that shows the month as a calendar of covers, with a note for each session, and CSV export.
-- **Trophies.** A cabinet with a shelf for each game: RetroAchievements, Steam achievements, and 25 of Tandem's own that need no account. See what is closest, or what you earned last.
+- **The Journal.** Every time you played: a week in your games' art, a month as a calendar of covers, a year in twelve pictures. With notes, all-time totals and CSV export.
+- **Achievements.** Every game in one list, from RetroAchievements and Steam: how far you are, what to go for next, what can be missed, and what other players say about it.
 - **Play next.** A game for the time you have, 20 minutes, an hour or two, or all evening, each with its reason. Your own list is there too, in your order.
-- **Layouts for all four.** Y in Trophies, Journal, Stats or Play next has **Change layout**.
+- **How far you are.** One page per game with when you played and how far you got, and a mark of your own. Find games by length or by how much is left.
+- **Looks for the tools.** Y in Play next has **Change layout**, as have Achievements (a list, a wall of badges, or what you earned day by day) and the Journal (art, hills, or the hours you play at).
 - **RetroAchievements.** Sign in for each game's full list, with filters and players' hints. Games, discs too, are matched by a hash made on the device.
-- **Music and sounds.** Six original soundtracks, three calm and airy (Cloud, Lamp and Shore) and three rhythm beds (Lagoon, Plaza and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.
+- **Music and sounds.** Five original soundtracks, three calm and airy (Cloud, Lamp and Shore) and two rhythm beds (Plaza and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.
 - **Settings you can find.** Eight tiles, each with a sketch of what is set inside, a small glyph on every row, and a search that finds any setting by what it does.
 - **The Handbook, built in.** These docs ship inside Tandem and read natively with the pad: search, contents on the bottom screen, real button glyphs, and **Y › Learn more** on any setting. [How it works](guide/handbook.md).
 - **Switch games, one save.** Games Peanuts Native has built play natively; one built in both Peanuts apps plays in the official one. On a rooted handheld the newer save follows the game between Eden Duo and Peanuts. Unpacked game folders and games kept only as a Peanuts `.nup` package count as games, and a game you have both ways shows once.
@@ -238,14 +240,16 @@ More: [Controller reference](guide/controls.md).
 - **Long stories, whole.** A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.
 - **Screensavers, if you want one.** Five of them, all from your own games: covers that drift by and give way to others while Pip naps, big art, a lake with your covers as lanterns, a wall of covers and a plain clock. Choose one, shuffle them, or have a dark screen. Also available as Android's own screensaver.
 - **Open data.** Systems and emulators live in an editable `platforms.json`. Your library and settings are plain JSON, with backup and restore.
-- **The system bar.** The Plaza, Stats, Trophies, Journal, Gallery and Play next as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Files, Notes and the other tools are in Start › Tools.
+- **The system bar.** The Plaza, Achievements, Journal, Gallery and Settings as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Every app of Tandem's has one place, the top bar, the home, the dock or only Start, and Y moves it. **Bar icons** in Make it yours is the bar itself: pick an icon up, carry it, put it down.
 - **Any app can play.** Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - **Memory and storage.** System shows what's running and what fills your storage. Close the apps you left open, find the biggest files and old shader caches, and delete them from the pad. [How it works](guide/system.md).
 - **Stream from your PC.** PC games streamed with Moonlight sit in your library like any other game, with their art and play time.
 - **Performance profiles.** Pick the performance and fan mode for each game on AYN handhelds, set while it plays and put back afterwards.
+- **All apps.** Your Android apps in a place of their own: pinned and lately used first, then in groups.
+- **Music.** Your own albums and Tandem's soundtracks: the cover hangs as a window, and its light crosses the room as the song plays. Give a game its own album, or let the music go on in every game. [How it works](guide/music.md).
 - **Folders that watch.** Add game folders anywhere on the device. New games show up on their own when you copy them in.
 - **Quiet while you play.** Do Not Disturb holds notifications while a game plays, then goes back as it was when you return.
-- **Steam achievements.** Your unlocks for Steam games, next to Tandem's own trophies and RetroAchievements.
+- **Steam achievements.** Your unlocks for Steam games, next to RetroAchievements.
 - **Manuals and guides.** Read a game's manual page by page, on the bottom screen while it plays. Tandem remembers your page for each game.
 - **Light on the handheld.** Starts fast, and background work like scraping pauses the moment a game starts. Left alone for half a minute, it stops animating and uses almost no CPU.
 - **Seven languages.** English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil), with Gregorian, Hijri or Chinese dates.
@@ -254,8 +258,8 @@ More: [Controller reference](guide/controls.md).
 
 The top screen is 1920×1080, the bottom one 1240×1080.
 
-![Spotlight with the system bar: round buttons in the middle of the top bar, Stats highlighted.](../site/assets/screenshots/guide/system-bar.webp "The system bar, Tandem's own apps one press up.")
-![The bottom screen at the same moment: a preview of Stats, with this week's play time.](../site/assets/screenshots/guide/system-bar-bottom.webp "Its preview on the other screen.")
+![Spotlight with the system bar: round buttons in the middle of the top bar, the Journal highlighted.](../site/assets/screenshots/guide/system-bar.webp "The system bar, Tandem's own apps one press up.")
+![The bottom screen at the same moment: a preview of the Journal, with this week's play time.](../site/assets/screenshots/guide/system-bar-bottom.webp "Its preview on the other screen.")
 
 ![The Handbook's home: the search bar, Pick up where you left off, and the Start section's cards: Getting started, Every setting, FAQ and troubleshooting, The Handbook.](../site/assets/screenshots/guide/handbook-home.webp)
 ![Carousel with Comet Courier's box turned round: its name, facts, story and play time on the back.](../site/assets/screenshots/guide/carousel-back.webp "Carousel, X turns the box round.")
@@ -275,7 +279,7 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![Carousel on the Recent reel: Lantern Bay's box in front, the boxes either side turning away, its art filling the screen behind.](../site/assets/screenshots/tour-carousel.webp "The Carousel view, one cover at a time.")
 ![The icon grid home: a Last played card for Coral Quest beside big system tiles, Super Nintendo highlighted, the system bar across the top and a dock of Tandem's apps below.](../site/assets/screenshots/icon-grid.webp "The Icon grid, with widgets beside your systems.")
 
-![Stats on the top screen: This week, 6 h 20 min, 2 h 10 min more than last week, the four games with their times, and a mountain for each day played, banded by game.](../site/assets/screenshots/guide/stats-hills.webp "Stats: your week as a range of hills.")
+![The Journal on the top screen: This week, 6 h 20 min, 2 h 10 min more than last week, its four games with their times, and the days as a strip of the games' art.](../site/assets/screenshots/guide/journal.webp "The Journal: your week in your games' art.")
 ![The bottom screen with nothing highlighted: a big clock, the date and the last game played, here in the Coral theme.](../site/assets/screenshots/guide/coral-bottom.webp "Nothing highlighted: the clock")
 
 ![The Companion tab in its Classic setup while a made-up game runs: Pip, the game's name, its time and Close game; under This game, Monitor, Screenshot, Clip and Notes; under Apps, two apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../site/assets/screenshots/guide/companion-panel-game.webp)

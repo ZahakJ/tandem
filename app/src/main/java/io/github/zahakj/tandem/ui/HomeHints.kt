@@ -57,6 +57,9 @@ internal object HomeHints {
     /** The row of the details, or the one screen's foot, says L1 and R1. */
     val zoomInRow: Boolean get() = zoomAt != HintsAt.OFF && (ScreenRoles.alone || !zoomWithHome)
 
+    /** The highlight is on the dock, under a game that keeps its place: the home's own buttons are those of the dock's tile then. */
+    val onDock: Boolean get() = Nav.route == Route.Home && Selection.current.let { it !is Selected.GameItem && it != Selected.Home }
+
     private var saying by mutableIntStateOf(0)
 
     /** The home says what A does for the highlighted item, for as long as this is there. */
@@ -66,12 +69,12 @@ internal object HomeHints {
     /** The layouts with no place of their own for X and Y: a small strip in the home's lower corner has them. */
     val corner: Boolean get() = !ScreenRoles.alone && withHome && Store.settings.look.homeLayout in setOf("console", "shelves", "list", "orbit", "prism")
 
-    /** The buttons the details leave out of their row on the home: what the home says already, or all of them. */
-    fun saidElsewhere(): Set<String> = when {
+    /** The buttons the details of [item] leave out of their row on the home: what the home says already, or all of them. */
+    fun saidElsewhere(item: Selected = Selection.current): Set<String> = when {
         off -> All
         !withHome -> emptySet()
         else -> {
-            val a = saying > 0 && Selection.current !is Selected.App
+            val a = saying > 0 && item !is Selected.App
             // The Resume card too low for its own row: X goes on to the next running game, and only the details say so.
             setOfNotNull("Y", "X".takeUnless { HomeExtras.xSwitches && !a }, "A".takeIf { a })
         }
@@ -79,6 +82,9 @@ internal object HomeHints {
 
     private val All = setOf("A", "B", "X", "Y", "Search", "L2", "L1 R1")
 }
+
+/** What the details around this are about. They still show it for a moment after the highlight has moved on, and as they fade. */
+internal val LocalDetailsOf = compositionLocalOf<Selected?> { null }
 
 /** The buttons a row of hints leaves out ([HomeHints.saidElsewhere]). */
 internal val LocalHintsAway = compositionLocalOf { emptySet<String>() }
@@ -95,7 +101,9 @@ internal fun HomeCornerHints() {
     val show = HomeHints.corner && Nav.route == Route.Home && FolderPopup.route == null && !detailsCovered() && !Nav.search && !LayoutSwitch.open
     val a by animateFloatAsState(if (show) 1f else 0f, Motion.fade(if (show) 220 else 90), label = "home-corner-hints")
     if (a == 0f) return
-    val s = Selection.current
+    // On their way out they say what they said.
+    val s = PageAlong.atHome(Selection.current)
+    val swaps = PageAlong.atHome(ScreenRoles.xSwaps())
     val running = RunningClose.byY((s as? Selected.GameItem)?.game)
     val menu = when (s) {
         is Selected.GameItem, is Selected.System -> true
@@ -105,7 +113,7 @@ internal fun HomeCornerHints() {
     }
     Box(Modifier.fillMaxSize().padding(14.dp).graphicsLayer { alpha = a }, contentAlignment = Alignment.BottomEnd) {
         HintPill {
-            if (ScreenRoles.xSwaps()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, tappable = show, glyph = Glyph.SwapScreens)
+            if (swaps) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, tappable = show, glyph = Glyph.SwapScreens)
             else ButtonHint("X", Tx.s(R.string.screens_hint_search), Palette.Sky, tappable = show, glyph = Glyph.Search)
             // A running game's Close stands with the game where the layout has room for it (Orbit's caption, the hero).
             if (running == null && menu) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, tappable = show, glyph = Glyph.Menu)

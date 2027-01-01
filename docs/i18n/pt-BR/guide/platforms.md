@@ -101,7 +101,7 @@ Se você tem as suas próprias listas no ES-DE, ou usa listas que outra pessoa m
 - **Os sistemas novos** das listas aparecem em **Mais sistemas**, com a pasta e os tipos de arquivo deles.
 - **De fora:** um comando que o Tandem não entende não gera emulador. A página do sistema diz qual foi e por quê.
 - **Se o emulador que você escolheu sumir** das listas, o padrão entra no lugar e o Tandem avisa. Ele volta a ser o seu quando reaparecer.
-- **Configurações › Biblioteca e arte › ES-DE › Emuladores do ES-DE** desliga isso, e **Ler o ES-DE de novo** procura na hora.
+- **Configurações › Biblioteca e arte › ES-DE e Cocoon › Emuladores do ES-DE** desliga isso, e **Ler o ES-DE de novo** procura na hora.
 
 Na primeira vez que um emulador das listas abre um jogo, o Tandem pergunta uma única vez se você quer.
 

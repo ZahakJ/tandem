@@ -63,6 +63,12 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     /** What the root part has paused: never left so by its going. */
     private val paused = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
     private lateinit var tandem: Tandem
+    /** How loud the game in front is: never left so by the helper's going. Only the shell's helper has it. */
+    private val level by lazy { GameLevel(GameLevel.Android { tandem.alone(it) }).also { it.news = ::levelNews } }
+    private var levelTick: ScheduledFuture<*>? = null
+    private val levelTold = java.util.concurrent.atomic.AtomicBoolean()
+    /** Set with the first level asked for, so that looking whether one is held makes nothing. */
+    @Volatile private var levels = false
 
     fun run() {
         tandem = Tandem(Tandem.android(user), Tandem.sharing())
@@ -87,6 +93,7 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
         Log.i(Go.TAG, "Access helper ends: $why")
         System.err.println("ends: $why")
         synchronized(callers) { over = true; callers.values.flatten() }.forEach { it.kill() }
+        if (levels) runCatching { level.now() }
         if (paused.isNotEmpty()) runCatching { Signals({ tandem.ordinary(it) }).send(false, paused.toList()) }
         Runtime.getRuntime().halt(0)
     }
@@ -102,7 +109,7 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     }
 
     /** Something runs, is being answered or is paused. Under the lock of [callers]. */
-    private fun busy() = answering > 0 || paused.isNotEmpty() || callers.values.any { it.isNotEmpty() }
+    private fun busy() = answering > 0 || paused.isNotEmpty() || levels && level.holds || callers.values.any { it.isNotEmpty() }
 
     /** Ends after a while, now that nothing needs it. Under the lock of [callers]. */
     private fun rest() { if (callers.isNotEmpty()) { if (busy()) { ending?.cancel(false); ending = null } else endSoon(if (shell) REST_MS else ROOT_IDLE_MS) } }
@@ -156,7 +163,7 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             // Before anything else, whatever the call is.
             tandem.check(getCallingUid())
-            if (code !in Wire.HELLO..Wire.WATCH) return false
+            if (code !in Wire.HELLO..Wire.LEVEL_OF) return false
             data.enforceInterface(Wire.HELPER)
             answer { asked(code, data, reply) }
             return true
@@ -178,6 +185,18 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
                 }
                 Wire.CALL -> call(data, reply)
                 Wire.WATCH -> watch(data.readString().orEmpty(), reply)
+                Wire.LEVEL -> {
+                    val by = data.readStrongBinder(); val game = data.readString().orEmpty(); val to = data.readFloat()
+                    if (!shell || by == null) return refuse(reply, "level")
+                    hello(by)
+                    levels = true
+                    val done = level.ask(by, game, to)
+                    // Gone while it was done: nobody else would give it back.
+                    if (synchronized(callers) { by !in callers }) level.gone(by)
+                    if (level.holds) levelStart()
+                    if (!done) refuse(reply, "level") else { reply?.writeNoException(); reply?.writeInt(Wire.OK) }
+                }
+                Wire.LEVEL_OF -> { val game = data.readString().orEmpty(); reply?.writeNoException(); reply?.writeFloat(if (levels) level.of(game) else 1f) }
                 Wire.END -> { reply?.writeNoException(); clock.schedule({ end("turned off") }, 50, TimeUnit.MILLISECONDS) }
             }
         }
@@ -203,7 +222,23 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     private fun gone(by: IBinder) {
         val left = synchronized(callers) { callers.remove(by).also { if (callers.isEmpty()) endSoon(if (shell) GONE_MS else 0) } }
         left?.forEach { it.kill() }
+        if (levels) level.gone(by)
     }
+
+    /** Looks after the game's level every second, for as long as it has one. */
+    @Synchronized private fun levelStart() {
+        if (levelTick != null) return
+        levelTick = clock.scheduleWithFixedDelay({ runCatching { level.look(second = true) }; levelStop() }, 1, 1, TimeUnit.SECONDS)
+    }
+
+    @Synchronized private fun levelStop() {
+        if (level.holds) return
+        levelTick?.cancel(false); levelTick = null
+        synchronized(callers) { rest() }
+    }
+
+    /** Many at once are one look. */
+    private fun levelNews() { if (levelTold.compareAndSet(false, true)) clock.execute { levelTold.set(false); runCatching { level.look(second = false) } } }
 
     /**
      * Starts the watch over [game], which leaves this program at once: it is none of those that end with it, so the
@@ -398,6 +433,9 @@ internal class Tandem(private val look: (String) -> Installed?, private val unde
 
     /** [pkg] is an app somebody installed: not Android's or the maker's own, not Tandem. No when it can't be told. */
     fun ordinary(pkg: String): Boolean = pkg != NAME && look(pkg)?.let { isApp(it.uid) && it.uid != uid && !it.system } == true
+
+    /** The number of [pkg], an [ordinary] app that shares it with nobody; null for any other. */
+    fun alone(pkg: String): Int? = if (!ordinary(pkg)) null else look(pkg)?.uid?.takeIf { it / PER_USER == uid / PER_USER && under(it) == listOf(pkg) }
 
     /** Everything that runs as [number] is an [ordinary] app of this player's. */
     fun ordinary(number: Int): Boolean = isApp(number) && number / PER_USER == uid / PER_USER && number != uid &&

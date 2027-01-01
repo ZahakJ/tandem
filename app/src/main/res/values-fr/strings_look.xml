@@ -575,8 +575,13 @@
     <string name="look_bar_buttons_colourful">Colorés</string>
     <string name="look_bar_buttons_muted">Discrets</string>
     <string name="look_bar_icons">Icônes de la barre</string>
-    <string name="look_bar_icons_help">Les icônes masquées restent dans Start.</string>
+    <string name="look_bar_icons_help">Prends une icône et pose-la où tu veux.</string>
     <string name="look_bar_icons_count">%1$d sur %2$d</string>
+    <string name="look_place_title">Emplacement</string>
+    <string name="look_place_home">Accueil</string>
+    <string name="look_place_start">Start</string>
+    <string name="look_place_help">L’app reste toujours dans Start.</string>
+    <string name="look_place_full">La barre du haut est pleine.</string>
     <string name="look_game_counts">Nombre de jeux</string>
     <string name="look_game_counts_help">Affiche le nombre de jeux sur les dossiers.</string>
     <string name="look_game_counts_smart">Dossiers intelligents</string>

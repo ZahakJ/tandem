@@ -46,9 +46,9 @@ Las tablas de abajo listan cada ajuste según la parte que lo tiene.
 | Reloj | Sistema | 12 horas, 24 horas, como el sistema (Sistema) u Oculto. |
 | Batería | Porcentaje | La batería junto al reloj: Desactivado, Icono, Porcentaje o Icono y porcentaje. Es igual en todas partes: el inicio, el panel Start, el reloj de la pantalla inferior y el compañero mientras juegas. Un rayo indica que se está cargando. |
 | Botones Estadísticas y Rápido | Desactivado | Las etiquetas **★ Estadísticas** y **◐ Rápido** en la barra superior. <kbd>Start</kbd> y mantener <kbd>Start</kbd> los abren de todos modos. |
-| Barra del sistema | Activado | Plaza, Estadísticas, Trofeos, Diario, Galería y Siguiente partida (y Ajustes, si no está en el dock) como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Sus íconos salen de la cuadrícula; Start › Herramientas los tiene todos, y además Archivos, Notas, Prueba del mando, Temas y la Guía. Apagada, los íconos vuelven. |
+| Barra del sistema | Activado | Plaza, Logros, Diario, Galería y Ajustes como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Start también los tiene todos. Apagada, son íconos en el inicio. |
 | Botones de la barra | De colores | Los botones redondos de la barra del sistema: **De colores** da a cada uno su color, **Discretos** los pone todos en un gris tranquilo con dibujos claros. |
-| Íconos de la barra | Todos | Qué botones de la barra del sistema se ven. <kbd>◀</kbd> / <kbd>▶</kbd> los recorren, <kbd>A</kbd> oculta uno o lo trae de vuelta y <kbd>B</kbd> termina. Los ocultos siguen en Start › Herramientas, y Ajustes sigue en Start. |
+| Íconos de la barra | Los cinco de Tandem | Qué lleva la barra y dónde están las demás apps de Tandem: en el inicio, en el dock o solo en Start. <kbd>A</kbd> toma un ícono, <kbd>◀</kbd> / <kbd>▶</kbd> lo llevan, <kbd>▼</kbd> lo saca de la barra, <kbd>▲</kbd> lo sube y <kbd>A</kbd> lo suelta. <kbd>B</kbd> lo deja como estaba, o termina. <kbd>L1</kbd> / <kbd>R1</kbd> mueven el resaltado de una vez. También puedes arrastrarlos con el dedo. En la barra caben ocho. |
 
 **Hazlo tuyo › Diseño e íconos**
 
@@ -154,6 +154,8 @@ Puedes tener hasta 12 filas, y un juego puede estar en varias. Una fila vacía n
 | Spotlight | Fondo de Spotlight | Arte | Lo que hay detrás del juego: su Arte, su Portada desenfocada u Oscuro (el color del tema). |
 | Escenario | Fondo del escenario | Arte | Lo que hay detrás del juego: su Arte, su Portada desenfocada u Oscuro (el color del tema). |
 | Todos | Tamaño del logo de carpeta | El de Tandem | Qué tan ancho es el logo de un sistema o carpeta sobre su arte en la otra pantalla: el de Tandem, Pequeño, Mediano, Grande o Enorme. |
+| Todos | Envolver los juegos nuevos | Desactivado; Activado en una instalación nueva | Un juego nuevo en tu biblioteca lleva papel y un lazo sobre su carátula hasta que lo resaltas por primera vez. Si llegan más de 24 a la vez, o vuelves a poner una tarjeta, quedan como están. |
+| Todos | Tus capturas | Desactivado; Activado en una instalación nueva | Un montoncito de tus imágenes del juego en su ficha. Tócalo para abrirlas en la Galería. No aparece con el estilo **Arte animado**. |
 
 **Hazlo tuyo › Texto, movimiento y sonido**
 
@@ -206,7 +208,8 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | --- | --- | --- |
 | En el juego | Clásico | La pantalla inferior mientras juegas: elige un diseño listo o arma el tuyo con piezas, con su propio aspecto y sus movimientos. Un sistema o un juego puede tener el suyo. |
 | Apps del compañero | Tu navegador y Discord | Las pocas apps (hasta tres) de la fila del compañero, que se abren en la pantalla de abajo junto al juego; A sobre una app la agrega o la quita. **Elegir apps** en el compañero (Y en su fila) hace lo mismo. |
-| Voz en los clips | Activado | Los clips de 15 segundos del compañero graban tu micrófono además del sonido del juego. |
+| Duración de los clips | 15 segundos | Cuánto graba un clip si no lo paras: 15, 30 o 60 segundos. Un minuto ocupa unos 90 MB. |
+| Voz en los clips | Activado | Los clips del compañero graban tu micrófono además del sonido del juego. |
 | Aviso de captura | Activado | Una pequeña tarjeta con miniatura arriba en la pantalla de abajo cuando se guarda una captura o un clip, nunca encima del juego. Si lo desactivas, las capturas se guardan en silencio; si una falla, igual te dice por qué. |
 
 **Dos pantallas › Tandem Monitor**
@@ -214,6 +217,8 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Panel del Monitor › <!-- row: Monitor panel settings --> | | Abre **Panel del Monitor** (en Al jugar): qué panel se abre, con qué botón y dónde. |
+| Brillo de pantalla <!-- row: Screen brightness --> | Cada pantalla | Cada pantalla, o Las dos a la vez: un solo nivel para la de arriba y la de abajo, en los controles del Monitor y en Ajustes rápidos. Necesita acceso al dispositivo. |
+| Paso del brillo <!-- row: Brightness step --> | 5 % | Cuánto cambia el brillo con cada pulsación: 5 % o 10 %. |
 | Frames por segundo <!-- row: Frame rate while playing --> | Desactivado | Los frames por segundo como una pequeña etiqueta en el compañero de la pantalla de abajo, junto al tiempo de juego; tócala para ver el monitor completo. |
 | Gráfico de tiempos de frame, Tarjeta de GPU, Tarjeta de CPU, Tarjeta de temperatura, Tarjeta de energía, Tarjeta de memoria | Activado | Qué partes del monitor se muestran. |
 
@@ -237,9 +242,10 @@ Clics, campanitas, la voz de Pip y la música mientras navegas.
 | Sonidos | Sonidos personalizados | | Aparece con Personalizado si tienes más de uno: qué paquete grabado suena (los de Cocoon desde `ROMs/assets/sounds`, o los del propio paquete de tema). |
 | Sonidos | Volumen de sonidos | 50% | Qué tan fuerte suenan los sonidos de interfaz, en relación con el volumen del sistema. |
 | Sonidos | Voz de Pip | Activado | Pip tararea unas notas suaves cuando tiene algo que contarte. |
-| Música | Música | Mi música | Música mientras navegas, y de dónde sale: **Desactivado**, **Mi música** (tus canciones de `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV) o una banda sonora integrada: **Cloud** (acordes lentos y suaves, sin ritmo), **Lamp** (un piano eléctrico suave al caer la noche), **Shore** (notas de cristal sobre un mar tranquilo de noche), **Lagoon** (una bossa de kalimba junto al agua al atardecer), **Plaza** (marimba y escobillas en una plaza soleada) o **Terrace** (guitarra punteada en una mañana de sol). Una carpeta vacía reproduce la banda sonora integrada: Cloud en un Tandem nuevo y Plaza, como antes, en uno configurado antes de Cloud, salvo que elijas otra (la que elegiste se queda). Se desvanece mientras corre un juego y se calla mientras otra app reproduce algo. |
+| Música | Música | Mi música | Música mientras navegas, y de dónde sale: **Desactivado**, **Mi música** (tus canciones de `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV) o una banda sonora integrada: **Cloud** (acordes lentos y suaves, sin ritmo), **Lamp** (un piano eléctrico suave al caer la noche), **Shore** (notas de cristal sobre un mar tranquilo de noche), **Plaza** (marimba y escobillas en una plaza soleada) o **Terrace** (guitarra punteada en una mañana de sol). Una carpeta vacía reproduce la banda sonora integrada: Cloud en un Tandem nuevo y Plaza, como antes, en uno configurado antes de Cloud, salvo que elijas otra (la que elegiste se queda). Se desvanece mientras corre un juego y se calla mientras otra app reproduce algo. |
 | Música | Volumen de música | 40% | Qué tan fuerte suena la música. En cero, o con el sonido de la consola bajado del todo, la música descansa, y sigue desde ahí cuando lo subes. |
 | Música | Mi música en aleatorio | Activado | Reproduce tu carpeta de música en orden aleatorio. |
+| Música | Música para cada lugar | Desactivado | Ajustes toca Lamp, la tienda Shore, la Plaza Plaza, las estadísticas Cloud, y la Galería Terrace; en el resto suena la banda sonora que elegiste. **Siguiente canción** mantiene su canción en todas partes hasta que vuelvas a elegir una banda sonora. Solo con la música de Tandem. |
 | Música | Siguiente canción | | Salta a otra canción. |
 | Música | Fragmentos de sonido <!-- row: Game soundbites --> | Desactivado | Quédate en un juego y sonará un fragmento suyo de iiDB. Necesita iiDB con tu clave (Biblioteca y arte › Configurar fuentes): actívalo y escrapea para bajar los clips. La música baja un poco mientras suena uno. Elige cuánto tarda en sonar: Desactivado, Rápido, Normal o Lento. |
 | Música | Volumen de los fragmentos <!-- row: Soundbite volume --> | 35% | Qué tan fuerte suenan los fragmentos. Aparece con Fragmentos de sonido activado. |
@@ -300,7 +306,7 @@ Dónde están tus juegos, cómo se ordenan y de dónde salen su arte y sus logro
 | Juegos y sistemas | Obtener emuladores | | Un emulador para cada sistema que no tiene ninguno, directo de sus creadores. Mira [Obtener emuladores](platforms.md#get-emulators). |
 | Juegos y sistemas | Apps de Android | | Todas las apps del dispositivo, con buscador y pestañas Todas las apps / Juegos; marca cuáles son juegos (<kbd>Y</kbd> › **Tratar como juego**) para el sistema Juegos Android. Mira [Apps de Android](apps.md). |
 | Juegos y sistemas | DroidDeck ›, GameNative › | | Abren **DroidDeck** y **GameNative** (abajo). |
-| Juegos y sistemas | ES-DE › | | Abre **ES-DE** (abajo). |
+| Juegos y sistemas | ES-DE y Cocoon › | | Abre **ES-DE y Cocoon** (abajo). |
 | Arte y cuentas | Escrapear biblioteca | | La pantalla de escrapeo: qué descargar (qué imágenes, qué detalles), para qué juegos, la región y el idioma, la forma de la portada y las fuentes. Mira [Arte y escrapeo](scraping.md). |
 | Arte y cuentas | Configurar fuentes | | Las fuentes de arte como íconos, en el orden en que se consultan (<kbd>L1</kbd> / <kbd>R1</kbd> lo cambian), cada una con su tarjeta: **Conseguir una clave** abre la página de la clave en el navegador, una clave copiada se pega con una pulsación, y se prueba al instante. Mira [Configurar fuentes](scraping.md#setting-up-sources). |
 | Arte y cuentas | Imágenes de los juegos | Activado | Los juegos sin arte muestran la imagen de su propio archivo. Mira [Tu biblioteca](library.md#artwork). |
@@ -341,10 +347,15 @@ Mira [Tus juegos en tu PC](pc-games.md). La primera fila se ve hasta conectar un
 | Biblioteca de DroidDeck, Biblioteca de GameNative | | Cuántos juegos encontró Tandem en esa app (contando todas las tiendas), o por qué ninguno (“no está instalado”, **Requiere root**). <kbd>A</kbd> vuelve a buscar. Mira [Juegos instalados en DroidDeck y GameNative](library.md#games-installed-in-droiddeck-and-gamenative). |
 | Mostrar juegos de DroidDeck, Mostrar juegos de GameNative | Activado | Los juegos instalados en esa app se suman a tus juegos de PC y se inician directo en ella. Si lo desactivas, quedan fuera; su tiempo de juego se conserva. |
 
-**Biblioteca y arte › ES-DE**
+**Biblioteca y arte › ES-DE y Cocoon**
 
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
+| Imágenes de ES-DE | Sí | Muestra las imágenes y los manuales de ES-DE. Lo desactivado deja de leerse y mostrarse al momento. Los archivos no se tocan, el arte que elegiste en Tandem se queda, y al activarlo vuelve todo. |
+| Vídeos de ES-DE | Sí | Reproduce los vídeos de juegos de ES-DE. |
+| Detalles de ES-DE | Sí | Usa los nombres y las descripciones de ES-DE. |
+| Arte de Cocoon | Sí | Muestra las imágenes y los vídeos de tu carpeta ROMs que Tandem no guardó. |
+| Detalles de Cocoon | Sí | Usa los nombres y las descripciones de tu copia de Cocoon. |
 | Emuladores de ES-DE | Sí | Ofrece también los emuladores instalados de las listas de ES-DE. Mira [Emuladores de ES-DE](platforms.md#emulators-from-es-de). |
 | Volver a leer ES-DE | | Vuelve a leer esas listas ahora. |
 
@@ -387,7 +398,10 @@ Lo que pasa al iniciar un juego, y lo que Tandem hace entre un juego y otro.
 | Tu botón <!-- row: Monitor button --> | | Con un botón elegido: cuál es. A y luego el botón nuevo lo cambia. Mientras el servicio de accesibilidad de Tandem esté desactivado, lo avisa en color durazno, y A abre los ajustes de Accesibilidad de Android (el botón lo necesita para funcionar en los juegos). |
 | Gesto <!-- row: Monitor gesture --> | Doble pulsación | Con un botón elegido: Pulsar (el botón es solo del Monitor), Doble pulsación (la primera pulsación igual llega al juego) o Mantener. |
 | Se abre en <!-- row: Monitor screen --> | Pantalla de abajo | La pantalla donde se abre el panel de Tandem: la de abajo, o la de arriba sobre el juego. |
-| Mostrar primero al jugar <!-- row: Middle button opens --> | Compañero | En un juego, lo que el botón central (o tu botón del Monitor) despliega en la pantalla de abajo: el **Compañero**, con el Monitor a un paso, o directamente el **Monitor**. Fuera de un juego siempre es el Monitor. Mira [El botón central](monitor.md#the-middle-button). |
+| Mostrar primero al jugar <!-- row: Middle button opens --> | Compañero | En un juego, lo que el botón central (o tu botón del Monitor) despliega en la pantalla de abajo: el **Compañero**, con el Monitor a un paso, o directamente el **Monitor**. Fuera de un juego siempre es el Monitor. Mira [El botón central](monitor.md#the-middle-button). En una consola de una sola pantalla: el **Menú** sobre el juego o el **Monitor**. |
+| Menú sobre el juego | Desactivado | En una consola de dos pantallas: también un pequeño menú en la pantalla del juego, con el botón que elijas. El botón central sigue igual. Mira [El menú en una sola pantalla](monitor.md#the-menu-on-one-screen). |
+| Botón del menú | | El botón que abre el menú. A y luego el botón nuevo lo cambia; no puede ser el que abre el panel. Necesita el servicio de accesibilidad de Tandem. |
+| Gesto del menú | Doble pulsación | Cómo lo pulsas: Pulsar, Doble pulsación o Mantener. |
 | Usar con otra app de inicio <!-- row: Also when Tandem isn't Home --> | Desactivado | En una AYN Thor: si el botón central sigue siendo de Tandem mientras otra app es tu pantalla de inicio. Desactivado, lo atiende el panel propio de AYN, como si Tandem no estuviera instalado; vuelve a Tandem en cuanto Tandem sea la pantalla de inicio. |
 | Ocultar panel de AYN <!-- row: Switch off AYN's panel --> | Desactivado | En una AYN Thor, con el acceso propio de la consola, o Shizuku en una consola con root: mientras Tandem sea la pantalla de inicio y su panel tenga el botón central, el panel propio de AYN se desactiva y nunca aparece de golpe con el de Tandem. Vuelve en cuanto apagas esto, devuelves el botón o eliges otra pantalla de inicio. Android guarda el cambio aunque Tandem ya no esté: apágalo antes de desinstalar Tandem o borrar sus datos. Mira [El panel de AYN](monitor.md#ayns-panel). |
 | Recuperar el panel de AYN | (solo cuando hace falta) | Aparece si el panel de AYN está desactivado cuando no debería (las versiones anteriores de Tandem lo hacían a todo el mundo): lo vuelve a activar al momento. |
@@ -397,7 +411,7 @@ Lo que pasa al iniciar un juego, y lo que Tandem hace entre un juego y otro.
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Salvapantallas | Desactivado | Cuando nadie toca nada durante un rato, tus pantallas muestran un salvapantallas hecho con tus propios juegos. Tandem mantiene la pantalla encendida para ello, también con batería, y después deja que se apague. Nunca aparece sobre un juego ni sobre una pregunta, y con un 15 % de batería o menos la pantalla se apaga directamente. Cualquier botón o toque lo despierta, y esa pulsación no hace nada más. **Salvapantallas** en Ajustes rápidos (mantén <kbd>Start</kbd>) lo inicia al instante. Mientras se muestra gasta un poco más de batería que la pantalla de inicio en reposo. |
-| Estilo <!-- row: Screensaver style --> | Portadas a la deriva | **Portadas a la deriva** que van y vienen, cada una por su camino, mientras Pip duerme la siesta, **Arte en grande** de un juego tras otro, **Lago de farolillos** con tus portadas como farolillos de noche y bajo globos de día, el **Muro de portadas**, un simple **Reloj**, **Aleatorio** para ver otro cada vez, o una **Pantalla negra**. Las tarjetas se mueven como los de verdad; <kbd>A</kbd> sobre una la pone en marcha al momento. Los juegos ocultos nunca aparecen. |
+| Estilo <!-- row: Screensaver style --> | Portadas a la deriva | **Portadas a la deriva** que van y vienen, cada una por su camino, mientras Pip duerme la siesta, **Arte en grande** de un juego tras otro, **Lago de farolillos** a la hora que sea, con tus portadas en farolillos de papel, el **Muro de portadas**, un simple **Reloj**, **Aleatorio** para ver otro cada vez, o una **Pantalla negra**. Las tarjetas se mueven como los de verdad; <kbd>A</kbd> sobre una la pone en marcha al momento. Los juegos ocultos nunca aparecen. |
 | Empieza <!-- row: Screensaver starts --> | Después de 2 min | Cuánto tiempo sin tocar nada hasta que aparece: 2, 5, 10, 15 o 30 minutos. |
 | Se apaga <!-- row: Screensaver goes dark --> | Después de 10 min | Cuánto dura antes de que se apague la pantalla: 5, 10, 30 o 60 minutos. |
 
@@ -423,7 +437,7 @@ Tandem en sí: Bump, la privacidad, tus datos, la pantalla de inicio, las actual
 | Tandem | Privacidad y ocultos › | | Abre **Privacidad y ocultos** (abajo). |
 | Tandem | Tus datos › | | Abre **Tus datos** (abajo). |
 | Idioma | Idioma | Idioma del sistema | El idioma en que habla Tandem: Idioma del sistema (el de Android), English, العربية, 日本語, 简体中文, Français, Español o Português (Brasil), cada uno escrito en su propio idioma. Las dos pantallas cambian a la vez. En العربية todas las pantallas se reflejan y se leen desde la derecha: Start entra por la derecha, el panel lateral (R2) por la izquierda, e Izquierda en la cruceta avanza a la siguiente opción, portada o página (hacia donde apunta la flecha en pantalla). Lo que aún no está traducido aparece en inglés. En Android 13 y posteriores es el mismo ajuste que Ajustes › Apps › Tandem › Idioma de Android. |
-| Idioma | Calendario | Gregoriano | El calendario en que se muestran las fechas: Gregoriano, Hégira (Umm al-Qura), Chino (el calendario lunar), Gregoriano + hégira o Gregoriano + chino. Cada tarjeta muestra el mismo día en ese calendario. Todas las fechas lo siguen, en las dos pantallas a la vez: los relojes y el widget de reloj, el panel lateral (R2), la pantalla de abajo, el salvapantallas, Estadísticas, trofeos, sesiones de juego, el diario, los respaldos y las fechas de desbloqueo de Steam. Con dos calendarios, la segunda fecha va junto a la gregoriana, o en una línea más pequeña debajo donde falta espacio (el widget de reloj, el panel lateral, la pantalla de abajo); la tarjeta de un trofeo y las placas de la vitrina solo tienen espacio para el calendario principal. “Hace 5 minutos” queda tal cual. Las fechas solo se muestran así: lo que Tandem guarda, los nombres de archivo y las estadísticas de juego exportadas siguen en gregoriano. La búsqueda lo encuentra como calendar, hijri, islamic, lunar o chinese. |
+| Idioma | Calendario | Gregoriano | El calendario en que se muestran las fechas: Gregoriano, Hégira (Umm al-Qura), Chino (el calendario lunar), Gregoriano + hégira o Gregoriano + chino. Cada tarjeta muestra el mismo día en ese calendario. Todas las fechas lo siguen, en las dos pantallas a la vez: los relojes y el widget de reloj, el panel lateral (R2), la pantalla de abajo, el salvapantallas, logros, sesiones de juego, el diario, los respaldos y las fechas de desbloqueo de Steam. Con dos calendarios, la segunda fecha va junto a la gregoriana, o en una línea más pequeña debajo donde falta espacio (el widget de reloj, el panel lateral, la pantalla de abajo); la tarjeta de un logro y las placas de la vitrina solo tienen espacio para el calendario principal. “Hace 5 minutos” queda tal cual. Las fechas solo se muestran así: lo que Tandem guarda, los nombres de archivo y las estadísticas de juego exportadas siguen en gregoriano. La búsqueda lo encuentra como calendar, hijri, islamic, lunar o chinese. |
 | Más | Guía | | Esta guía, en la consola (mira [La Guía](handbook.md)). <kbd>Y</kbd> sobre cualquier fila de los Ajustes abre esa fila en ella. |
 | Más | Bump › | | Abre **Bump** (abajo). |
 | Más | App de inicio <!-- row: Use Tandem as the Home screen --> | Desactivado | Le pide a Android que Tandem sea tu app de inicio. |
@@ -463,7 +477,7 @@ Tandem en sí: Bump, la privacidad, tus datos, la pantalla de inicio, las actual
 | Importar de Cocoon <!-- row: Import my Cocoon setup --> | | Trae tu cuadrícula de inicio, carpetas, paquete de tema y aspecto de Cocoon desde tu respaldo de Cocoon más reciente. Mira [Importar](importing.md). |
 | Deshacer importación de Cocoon | | Devuelve la cuadrícula, el aspecto y el dock que tenías antes de importar. Aparece después de una importación. |
 | Importar detalles de juegos <!-- row: Import details --> | | Completa nombres, descripciones y enlaces de arte desde archivos `gamelist.xml` (ES-DE, respaldos de Cocoon). Solo rellena lo que está vacío. |
-| Exportar estadísticas | | Escribe `ROMs/tandem/play-stats.csv`. Tus estadísticas en sí están en <kbd>Start</kbd> › **Herramientas** › **Estadísticas**. |
+| Exportar estadísticas | | Escribe `ROMs/tandem/play-stats.csv`. Tus estadísticas en sí están en <kbd>Start</kbd> › **Herramientas** › **Diario**. |
 
 **Tandem › Actualizaciones**
 
@@ -488,7 +502,7 @@ Algunos ajustes viven en la pantalla a la que pertenecen, y la búsqueda de los 
 - Qué descarga un escrapeo (qué imágenes y detalles), Región e Idioma: **Ajustes › Biblioteca y arte › Escrapear biblioteca**.
 - Cada fuente de arte y el orden en que se consultan: **Ajustes › Biblioteca y arte › Configurar fuentes**.
 - Tus carpetas y juegos ocultos, cada uno con Mostrar: <kbd>Start</kbd> › **Ocultos**.
-- Estadísticas de juego: <kbd>Start</kbd> › **Herramientas** › **Estadísticas** (o la etiqueta **★ Estadísticas** en la barra superior, con **Botones Estadísticas y Rápido** activado).
+- Estadísticas de juego: <kbd>Start</kbd> › **Herramientas** › **Diario** (o la etiqueta **★ Estadísticas** en la barra superior, con **Botones Estadísticas y Rápido** activado).
 
 ## Ajustes rápidos
 

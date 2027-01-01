@@ -47,9 +47,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -237,7 +237,8 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
     val press = remember { TilePress() }
     val me = remember { Any() }
     val raised = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
-    val liftState = animateFloatAsState(if (rememberLit(me, focused)) 1f else 0f, Motion.soft(), label = "cart-lift")
+    val liftState = animateFloatAsState(if (staysLit(rememberLit(me, focused))) 1f else 0f, Motion.lift(), label = "cart-lift")
+    val sink = press.sink()
     // A glint that sweeps across the label once each time it is picked up.
     val glint = remember { Animatable(0f) }
     LaunchedEffect(focused) { if (focused) { glint.snapTo(0f); glint.animateTo(1f, tween(650)) } else glint.snapTo(1f) }
@@ -248,7 +249,7 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
             .takesFocus(route, item.key, wanted)
             .liftOrigin(0.1f, lit = me, seen = { it.translate(0f, -raised) })
             .touchEntry()
-            .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.move() } else press.pressed = false }
+            .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.landed() } else press.pressed = false }
             .focusable(interactionSource = interaction)
             .onKeyEvent { e -> tileKey(e, press, { onOpen(item) }, { onLong(item) }) }
             .pointerInput(item.key) { detectTapGestures(onTap = { onOpen(item); Sounds.select() }) },
@@ -259,8 +260,8 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
             Box(Modifier.aspectRatio(look?.kind?.aspect ?: 1f)) {
                 val sit = Modifier.matchParentSize().graphicsLayer {
                     val lift = liftState.value
-                    translationY = -16.dp.toPx() * lift
-                    scaleX = 1f + 0.14f * lift; scaleY = scaleX
+                    translationY = -16.dp.toPx() * lift * (1f - 0.35f * sink.value)
+                    scaleX = (1f + 0.14f * lift) * dip(sink.value); scaleY = scaleX
                     rotationX = 8f * lift
                 }
                 if (game == null || look == null) {
@@ -300,7 +301,7 @@ private fun Cart(game: Game, look: CartLook, glint: () -> Float, lift: () -> Flo
         val l = kind.label
         Box(Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3]).clip(LabelShapes.of(kind)).background(if (kind.head > 0f) Color(kind.strip) else tint ?: Palette.CardHigh)) {
             Box(Modifier.fillMaxSize().insetBy(0f, kind.head, 0f, 0f).background(tint ?: Palette.CardHigh)) {
-                if (box != null) Box(Modifier.wideCrop(wideCover(game, kind))) { GameCover(game, 60.dp) }
+                if (box != null) Box(Modifier.wideCrop(wideCover(game, kind))) { GameCover(game, 60.dp, wraps = true) }
                 else LabelName(game, tint ?: Palette.CardHigh)
             }
             Canvas(Modifier.fillMaxSize()) {
@@ -365,7 +366,7 @@ private val HoleGap = 3.dp
 
 /**
  * One layer of [look]'s drawing, from its picture ([CartPictures]); until that is ready, the first time a kind shows at
- * a size, drawn straight to the screen (the shadow waits).
+ * a size, drawn straight to the screen.
  */
 private fun Modifier.cartLayer(look: CartLook, layer: CartLayer): Modifier = drawWithCache {
     val w = size.width.toInt()
@@ -384,9 +385,18 @@ private fun Modifier.cartLayer(look: CartLook, layer: CartLayer): Modifier = dra
             CartLayer.Hole -> cartHole(look.kind, gap)
             CartLayer.Body -> cartBody(look)
             CartLayer.Over -> cartOver(look)
-            CartLayer.Shadow -> Unit
+            CartLayer.Shadow -> cartShadow(look.kind, gap)
         }
     }
+}
+
+/** What a lifted cartridge throws on the foam: its own outline, softened. */
+private fun DrawScope.cartShadow(kind: CartKind, gap: Float) {
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.argb(190, 0, 0, 0)
+        maskFilter = android.graphics.BlurMaskFilter(gap * 1.6f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+    }
+    drawContext.canvas.nativeCanvas.drawPath(cartOutline(kind, size).asAndroidPath(), paint)
 }
 
 /**
@@ -435,14 +445,10 @@ private object CartPictures {
         }
         // Soft, so a quarter of the size is plenty.
         val shadow = ImageBitmap((w + pad * 2) / 4 + 1, (h + pad * 2) / 4 + 1).also { b ->
-            val c = android.graphics.Canvas(b.asAndroidBitmap())
+            val c = androidx.compose.ui.graphics.Canvas(b)
             c.scale(b.width / (w + pad * 2f), b.height / (h + pad * 2f))
             c.translate(pad.toFloat(), pad.toFloat())
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.argb(190, 0, 0, 0)
-                maskFilter = android.graphics.BlurMaskFilter(gap * 1.6f, android.graphics.BlurMaskFilter.Blur.NORMAL)
-            }
-            c.drawPath(cartOutline(look.kind, Size(w.toFloat(), h.toFloat())).asAndroidPath(), paint)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, c, Size(w.toFloat(), h.toFloat())) { cartShadow(look.kind, gap) }
         }
         return Set(pad, draw { cartHole(look.kind, gap) }, shadow, draw { cartBody(look) }, if (hasOver(look.kind)) draw { cartOver(look) } else null)
     }

@@ -38,6 +38,7 @@ import io.github.zahakj.tandem.monitor.Maker
 import io.github.zahakj.tandem.monitor.MiddleMode
 import io.github.zahakj.tandem.monitor.MonitorDevice
 import io.github.zahakj.tandem.monitor.MonitorLink
+import io.github.zahakj.tandem.monitor.MonitorPrefs
 import io.github.zahakj.tandem.monitor.MonitorSettings
 import io.github.zahakj.tandem.monitor.PanelChoice
 import io.github.zahakj.tandem.monitor.PanelChoices
@@ -77,7 +78,13 @@ fun monitorSettings(): SettingSection {
     val shell = kind == DeviceKind.Thor || MonitorKeyPick.access != null || remember(resumes) { Shell.ready() }
     val own = Shortcuts.ownButton(s, kind) && shell
     /** The next button pressed gets [to]: any button, or the handheld's own monitor button. */
-    fun pick(to: PanelChoice) = MonitorKeyPick.open { key -> set { PanelChoices.picked(it, to, key) } }
+    fun pick(to: PanelChoice) {
+        val one = kind != DeviceKind.Thor && !ScreenRoles.gamesHaveSecond
+        val menu = one && to == PanelChoice.Tandem && PanelChoices.pickedOnOne(MonitorLink.settings, to, null).oneMenu
+        MonitorKeyPick.open(menu) { key ->
+            set { PanelChoices.menuGivesUp(if (one) PanelChoices.pickedOnOne(it, to, key) else PanelChoices.picked(it, to, key), key) }
+        }
+    }
     fun choose(to: PanelChoice) { PanelChoices.choose(s, to, kind, own)?.let { new -> set { PanelChoices.choose(it, to, kind, own) ?: new } } ?: pick(to) }
 
     val shortcutRows = buildList {
@@ -152,7 +159,17 @@ fun monitorSettings(): SettingSection {
         }
         // What it opens during a game with a companion: the companion (the Monitor one step inside it) or the Monitor.
         // The companion lives on the bottom screen only.
-        if (tandem && !s.onTop) {
+        // On one screen the first is the menu over the game (InGameMenu.kt).
+        val menu = kind != DeviceKind.Thor && !ScreenRoles.gamesHaveSecond
+        if (tandem && menu) {
+            add(
+                choice(
+                    Tx.s(R.string.monitor_opens_first), Glyph.Menu, Palette.Sky, Tx.s(R.string.monitor_opens_help),
+                    listOf(MonitorSettings.OPENS_MENU to Tx.s(R.string.screens_menu), MonitorSettings.OPENS_MONITOR to Tx.s(R.string.screens_panel_monitor)),
+                    if (s.oneMenu) MonitorSettings.OPENS_MENU else MonitorSettings.OPENS_MONITOR, en = "Middle button opens",
+                ) { id -> set { it.copy(oneOpens = id) } }.copy(keywords = "button opens in game menu monitor first default ${Tx.s(R.string.monitor_opens_words)}"),
+            )
+        } else if (tandem && !s.onTop) {
             add(
                 choice(
                     Tx.s(R.string.monitor_opens_first), Glyph.Pip, Palette.Sky,
@@ -161,6 +178,39 @@ fun monitorSettings(): SettingSection {
                     if (s.opensMonitor) MonitorSettings.OPENS_MONITOR else MonitorSettings.OPENS_COMPANION, en = "Middle button opens",
                 ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home ${Tx.s(R.string.monitor_opens_words)}"),
             )
+        }
+        // With two screens: the menu over the game too, on a button of its own (InGameMenu.kt).
+        if (!menu && ScreenRoles.gamesHaveSecond) {
+            fun pickMenu() = MonitorKeyPick.open(menu = true, taken = { Shortcuts.panelHas(MonitorLink.settings, kind, it, MonitorPrefs.learnedKey(ctx)) }) { key -> if (key != null) set { it.copy(menu = true, menuKey = key) } }
+            add(
+                toggle(Tx.s(R.string.monitor_menu), Glyph.Menu, Palette.Sky, Tx.s(R.string.monitor_menu_help), s.menu, en = "Menu over the game") { v ->
+                    if (v && s.menuKey == null) pickMenu() else set { it.copy(menu = v) }
+                }.copy(keywords = "in game menu overlay top screen pause screenshot clip achievements resume home"),
+            )
+            if (s.menu) {
+                val name = s.menuKey?.let(::keyLabel) ?: Tx.s(R.string.monitor_key_none)
+                val overlay = MonitorKeyPick.access != null || android.provider.Settings.canDrawOverlays(ctx)
+                add(
+                    if (!access) SettingRow(
+                        Tx.s(R.string.monitor_menu_key), Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_access_help),
+                        opens = true, keywords = "menu button accessibility", en = "Menu button",
+                    ) { openAccessibility(ctx) }
+                    else if (!overlay) SettingRow(
+                        Tx.s(R.string.monitor_menu_key), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_overlay_help),
+                        opens = true, keywords = "menu button overlay draw over apps", en = "Menu button",
+                    ) { openOverlaySettings(ctx) }
+                    else SettingRow(
+                        Tx.s(R.string.monitor_menu_key), name, Palette.Sky, Glyph.Buttons, Tx.s(R.string.monitor_menu_key_help), action = Tx.s(R.string.monitor_key_pick),
+                        keywords = "pick choose menu button key shortcut", en = "Menu button",
+                    ) { pickMenu() },
+                )
+                add(
+                    choice(
+                        Tx.s(R.string.monitor_menu_gesture), Glyph.HoldButton, Palette.Sky, Tx.s(R.string.monitor_menu_gesture_help),
+                        Gesture.entries.map { it.id to gestureLabel(it) }, Shortcuts.menu(s).gesture.id, en = "Menu gesture",
+                    ) { id -> set { it.copy(menuGesture = id) } }.copy(keywords = "press double tap hold gesture menu button"),
+                )
+            }
         }
         if (kind == DeviceKind.Thor && sc.source == ShortcutSource.Device) {
             // Away from Home the button stays AYN's unless the player keeps it for Tandem (issue #73).
@@ -198,7 +248,7 @@ fun monitorSettings(): SettingSection {
         SettingsCategories.title("controls/middle"), panelName(choice, maker), Palette.Sky, Glyph.HomeButton,
         SettingsCategories.help("controls/middle"), opens = true, en = "Monitor panel settings",
     ) { Nav.go(SettingsCategories.route("controls/middle")) }
-    return SettingSection(Tx.s(R.string.monitor_title), en = "Tandem Monitor", rows = shortcutRows + listOf(
+    return SettingSection(Tx.s(R.string.monitor_title), en = "Tandem Monitor", rows = shortcutRows + brightnessRows() + listOf(
         buttonPage,
         toggle(Tx.s(R.string.monitor_size), Glyph.Gauge, Palette.Sky, Tx.s(R.string.monitor_size_help), s.fpsPill, en = "Frame rate while playing") { v -> set { it.copy(fpsPill = v) } }
             .copy(keywords = "monitor overlay mini small pill corner readout fps frame rate"),
@@ -312,22 +362,33 @@ object MonitorKeyPick {
     var own by mutableStateOf(false)
         private set
 
-    /** [picked] gets the key's code, or null for the handheld's own monitor button. */
-    fun open(picked: (Int?) -> Unit) {
-        own = maker == Maker.Retroid || MonitorDevice.maker(Tx.context) == Maker.Retroid && Shell.ready()
+    /** The button will open the menu over the game, not the Monitor. */
+    var menu by mutableStateOf(false)
+        private set
+
+    /**
+     * [picked] gets the key's code, or null for the handheld's own monitor button. [menu]: it is for the menu over the
+     * game. [taken]: a button that can't be had, as it opens the panel; the handheld's own isn't offered then.
+     */
+    fun open(menu: Boolean = false, taken: ((Int) -> Boolean)? = null, picked: (Int?) -> Unit) {
+        this.menu = menu
+        own = taken == null && (maker == Maker.Retroid || MonitorDevice.maker(Tx.context) == Maker.Retroid && Shell.ready())
         showing = true
         fun done(code: Int?) {
             if (!showing) return
             KeyCapture.stop()
             MonitorLink.ownPressed = null
             showing = false
+            if (code != null && taken?.invoke(code) == true) { Sounds.error(); Toasts.show(Tx.s(R.string.monitor_menu_pick_taken, keyLabel(code))); return }
             picked(code)
             Sounds.select()
-            Toasts.show(Tx.s(R.string.monitor_pick_done, code?.let(::keyLabel) ?: ownButtonName(DeviceKind.Retroid)))
+            Toasts.show(Tx.s(if (menu) R.string.monitor_menu_pick_done else R.string.monitor_pick_done, code?.let(::keyLabel) ?: ownButtonName(DeviceKind.Retroid)))
         }
         KeyCapture.start { code ->
             val at = android.os.SystemClock.uptimeMillis()
-            if (!own) main.post { done(code) }
+            // The middle button is learned from its first press: a moment for that.
+            if (taken != null) main.postDelayed({ done(code) }, OWN_MS)
+            else if (!own) main.post { done(code) }
             // Should the monitor button send a key as well, it is still the monitor button: its broadcast comes with the key.
             else main.postDelayed({ if (MonitorLink.ownAt < at - OWN_MS) done(code) }, OWN_MS)
         }
@@ -360,7 +421,7 @@ fun MonitorKeyPickOverlay() {
                 Pip(60.dp, mood = 1)
                 Text(Tx.s(R.string.monitor_pick_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    Tx.s(if (MonitorKeyPick.own) R.string.monitor_pick_detail_own else R.string.monitor_pick_detail), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
+                    Tx.s(if (MonitorKeyPick.own) R.string.monitor_pick_detail_own else if (MonitorKeyPick.menu) R.string.monitor_menu_pick_detail else R.string.monitor_pick_detail), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
                     textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
                 )
                 Row(Modifier.padding(top = 8.dp)) {

@@ -77,6 +77,12 @@ class Player(val song: Song, val rate: Int, seed: Int = 1) {
     val seconds: Double get() = secondsAt(pos)
     val lengthSeconds: Double = secondsAt(timeline.end)
 
+    /** Frames from now until the music's next beat ([steps] sixteenths apart) that is at least [least] frames away. */
+    fun toBeat(least: Int, steps: Double): Int {
+        val at = pos + least / samplesPerStep
+        return ((kotlin.math.ceil(at / steps) * steps - pos) * samplesPerStep).toInt().coerceAtLeast(least)
+    }
+
     private fun secondsAt(step: Double): Double {
         var s = 0.0
         val whole = step.toInt().coerceAtMost(tempoMap.size - 1)

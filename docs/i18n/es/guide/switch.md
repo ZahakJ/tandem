@@ -55,7 +55,7 @@ Algunos juegos de Switch tienen su propia segunda pantalla en la pantalla de aba
 
 Con Eden Duo, un juego se abre como siempre en la pantalla de arriba, con Tandem abajo. Cuando Eden Duo tiene un compañero para esa versión exacta del juego, un botón **Pantalla del juego** en la pantalla de abajo pone ahí la segunda pantalla del propio juego (un mapa, un inventario). **Hide**, arriba a la derecha, le devuelve la pantalla a Tandem.
 
-La primera vez, Tandem se da a sí mismo el permiso de control de Eden Duo a través de Shizuku. Mira [Mientras juegas](ayn-thor.md#while-you-play).
+La primera vez, Tandem se da a sí mismo el permiso de control de Eden Duo a través del acceso al dispositivo. Mira [Mientras juegas](ayn-thor.md#while-you-play).
 
 ## Peanuts Native
 

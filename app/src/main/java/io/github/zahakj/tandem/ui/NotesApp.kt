@@ -215,9 +215,9 @@ private fun NotebooksScreen() {
     ToolScaffold(app, books?.let { Tx.p(R.plurals.apps_notes_count, total) }, hints = {
         ButtonHint("A", Tx.s(R.string.apps_notes_open), Palette.Mint)
         ButtonHint("X", Tx.s(R.string.apps_notes_new), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter)
+        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter, glyph = Glyph.Menu)
         ButtonHint("Select", Tx.s(R.string.apps_notes_search_hint), Palette.Lavender)
-        if (ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        if (ScreenRoles.alone || !hintsHere()) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }) {
         if (books == null) {
             PipNote(Tx.s(R.string.apps_notes_opening), "ROMs/⁠notes", mood = 1, modifier = Modifier.align(Alignment.Center))
@@ -356,7 +356,7 @@ private fun NotebookScreen(book: Notebook) {
     ToolScaffold(app, bookTitle(book), hints = {
         ButtonHint("A", Tx.s(R.string.apps_notes_open), Palette.Mint)
         ButtonHint("X", Tx.s(R.string.apps_notes_new), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter)
+        ButtonHint("Y", Tx.s(R.string.apps_notes_options), Palette.Butter, glyph = Glyph.Menu)
         ButtonHint("B", Tx.s(R.string.apps_notes_notebooks), Palette.Lavender)
     }) {
         Column(Modifier.fillMaxSize()) {

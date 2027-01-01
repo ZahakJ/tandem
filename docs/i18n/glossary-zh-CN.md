@@ -32,7 +32,7 @@ reviewing any `values-zh-rCN/strings_*.xml`. When a choice changes, change it he
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Twitch, Eden Duo, Peanuts Native, GameNative, Winlator, DroidDeck, the
-emulators, system names (from `platforms.json`), game titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon,
+emulators, system names (from `platforms.json`), game titles, song titles and soundtrack names (Cloud, Lamp, Shore,
 Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV, APK), button letters (A, B, X, Y, L1, R1, L2,
 R2, Start, Select, Home; the D-pad is 十字键), Xbox, PlayStation, "Wi-Fi", "USB", "MTP", "PIN", "API", "ID", "GPL-3.0", "OLED", "LCD", "HOME 菜单" (Nintendo China's own words for
 the 3DS menu). **Deck** stays Deck: it is Tandem's name for the keyboard and trackpad, and Chinese players know
@@ -180,10 +180,8 @@ the word from Steam Deck.
 | Players (game facts) | 单人 / %1$s 人 | As Nintendo China prints it on the box (「1-4 人」) |
 | Credits (the end of a game) | 片尾字幕 | 「看到片尾字幕了」: what players say, not the literal 制作人员名单 |
 | Home rows (Shelves layout) | 主页栏目 | |
-| Trophy | 奖杯 | PlayStation China |
+| Achievement | 成就 | One word everywhere; never "trophy" |
 | Bronze / Silver / Gold / Platinum | 铜 / 银 / 金 / 白金 | PlayStation China |
-| Achievement | 成就 | Steam and Xbox China |
-| Stats & trophies | 统计与奖杯 | |
 | Play stats | 游玩统计 | |
 | Play sessions / play history | 游玩记录 | |
 | Session (the count) | 次游玩 / 游玩次数 | |
@@ -230,7 +228,6 @@ exact words.
 | Start › New | Start › 新建 | `panels_start_new` |
 | Start › Edit grid | Start › 编辑网格 | `panels_start_edit_grid` |
 | Start › Hidden | Start › 已隐藏 | `panels_start_hidden` |
-| Start › Stats & trophies | Start › 统计与奖杯 | `panels_start_stats` |
 | Y › Move to folder | Y › 移到文件夹 | `grid_sel_move_to_folder` |
 | Y › Favorite ("Add to favorites" in English text) | Y › 收藏 | `menus_game_favorite` |
 | Y › Status › Backlog / Finished | Y › 状态 › 待玩 / 已通关 | `screens_status`, `data_status_*` |

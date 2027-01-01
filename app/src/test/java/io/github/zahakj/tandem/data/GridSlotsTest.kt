@@ -110,6 +110,45 @@ class GridSlotsTest {
         assertEquals(packed, GridSlots.relayout(packed, 3, 1))
     }
 
+    /** Lines of [slots] no item covers any cell of, before the last one used. */
+    private fun emptyLines(slots: List<String>, lanes: Int, ext: Map<String, GridSlots.Extent>): List<Int> {
+        val own = GridSlots.owners(slots, lanes, ext)
+        return (0..own.indexOfLast { it >= 0 } / lanes).filter { l -> (l * lanes until (l + 1) * lanes).all { own.getOrElse(it) { -1 } < 0 } }
+    }
+
+    @Test fun aSmallerScreenHasNoEmptyLineBesideWidgets() {
+        // A home saved on three rows: three widgets two columns wide one above the other, tiles after them.
+        val tiles = List(14) { "t$it" }
+        val widgets = listOf("clock", "storage", "memory")
+        val ext = widgets.associateWith { GridSlots.Extent(2, 1) }
+        val saved = widgets + List(3) { "" } + tiles
+        assertEquals("as it was saved on its own screen", saved, GridSlots.shown(saved, 3, 3, widgets + tiles, ext))
+        for (lanes in 1..8) for (page in listOf(0, 4)) {
+            val now = GridSlots.shown(saved, 3, lanes, widgets + tiles, ext, page)
+            assertEquals("nothing lost on $lanes", (widgets + tiles).toSet(), now.filter { it.isNotEmpty() }.toSet())
+            assertEquals("no empty line on $lanes, page $page: $now", emptyList<Int>(), emptyLines(now, lanes, ext))
+            // Four rows of a home saved on three: the fourth had nothing in it at all.
+            val own = GridSlots.owners(now, lanes, ext, page)
+            assertEquals("no empty row on $lanes, page $page: $now", emptyList<Int>(), (0 until lanes).filter { lane -> own.indices.none { it % lanes == lane && own[it] >= 0 } })
+            assertEquals("the widgets first on $lanes: $now", widgets, now.filter { it in ext })
+            assertEquals("the tiles in their order on $lanes: $now", tiles, now.filter { it in tiles })
+        }
+    }
+
+    @Test fun anArrangementMadeByHandStaysOnMoreRows() {
+        // The gap after a was left by hand: every item keeps its line and row on four rows, as without widgets.
+        val ext = mapOf("w" to GridSlots.Extent(2, 1))
+        val saved = listOf("w", "a", "", "", "b", "c")
+        assertEquals(listOf("w", "a", "", "", "", "b", "c"), GridSlots.shown(saved, 3, 4, listOf("w", "a", "b", "c"), ext))
+    }
+
+    @Test fun aGapLeftByHandStaysBesideWidgets() {
+        val ext = mapOf("w" to GridSlots.Extent(2, 1))
+        // w covers slot 3 as well; the gap after b was left by hand.
+        val saved = listOf("w", "a", "b", "", "", "c", "d")
+        assertEquals(listOf("w", "a", "", "b", "", "c", "d"), GridSlots.shown(saved, 3, 2, listOf("w", "a", "b", "c", "d"), ext))
+    }
+
     @Test
     fun shownAtNewRowsKeepsPlacesAndAddsNewTilesAfter() {
         val stored = listOf("a", e, e, e, "b")

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="playstory_since">
+        <item quantity="one">%1$d vez desde %2$s</item>
+        <item quantity="many">%1$d vezes desde %2$s</item>
+        <item quantity="other">%1$d vezes desde %2$s</item>
+    </plurals>
+    <plurals name="playstory_times">
+        <item quantity="one">Jogado uma vez</item>
+        <item quantity="many">Jogado %1$d vezes</item>
+        <item quantity="other">Jogado %1$d vezes</item>
+    </plurals>
+    <string name="playstory_once">Jogado uma vez, em %1$s</string>
+    <string name="playstory_average">em média</string>
+    <string name="playstory_longest">a mais longa</string>
+    <string name="playstory_row">maior sequência</string>
+    <string name="playstory_last">última vez</string>
+    <plurals name="playstory_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <string name="playstory_today">Hoje</string>
+    <string name="playstory_achievements">Conquistas</string>
+    <plurals name="playstory_to_earn">
+        <item quantity="one">%1$d conquista a obter</item>
+        <item quantity="many">%1$d conquistas a obter</item>
+        <item quantity="other">%1$d conquistas a obter</item>
+    </plurals>
+    <string name="playstory_all_earned">Todas as conquistas obtidas</string>
+    <string name="playstory_closest">O mais próximo</string>
+    <string name="playstory_note">Nota, %1$s</string>
+    <string name="playstory_note_first">Escreva a primeira nota</string>
+    <string name="playstory_note_first_sub">Ela fica com o jogo.</string>
+    <string name="playstory_none">O terreno sobe conforme você joga.</string>
+    <string name="playstory_open">Tempo de jogo</string>
+    <string name="playstory_edit">Editar tempos</string>
+</resources>

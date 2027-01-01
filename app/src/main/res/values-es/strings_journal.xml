@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="journal_day_none">Nada jugado.</string>
-    <string name="journal_day_longest">Tu día más largo de la semana.</string>
     <string name="journal_empty">Aquí aparece lo que juegas.</string>
-    <string name="journal_most_played">Lo más jugado</string>
     <string name="journal_note_add">Añadir una nota</string>
     <string name="journal_picture">Imagen</string>
-    <string name="journal_trail_more">+%1$d</string>
     <string name="journal_game_gone">Este juego ya no está en tu biblioteca.</string>
-    <string name="journal_hint_day">Día</string>
-    <string name="journal_hint_month">Mes</string>
     <string name="journal_hint_open">Abrir</string>
     <string name="journal_more_edit">Editar esta sesión</string>
     <string name="journal_more_only">Solo este juego</string>
@@ -24,9 +19,5 @@
         <item quantity="many">%1$d días jugados</item>
         <item quantity="other">%1$d días jugados</item>
     </plurals>
-    <plurals name="journal_games">
-        <item quantity="one">%1$d juego</item>
-        <item quantity="many">%1$d juegos</item>
-        <item quantity="other">%1$d juegos</item>
-    </plurals>
+    <!-- How the week is drawn: with the games' own art, or as hills. -->
 </resources>

@@ -151,13 +151,12 @@
     <!-- %1$s a date. -->
     <string name="accounts_ra_member_since">Member since %1$s</string>
     <string name="accounts_achievements_recent">Earned in the last 30 days</string>
-    <string name="accounts_achievements_failed">Couldn\'t fetch your trophies</string>
-    <string name="accounts_achievements_loading">Fetching your trophies…</string>
+    <string name="accounts_achievements_failed">Couldn\'t fetch your achievements</string>
+    <string name="accounts_achievements_loading">Fetching your achievements…</string>
     <string name="accounts_achievements_loading_text">One moment.</string>
     <string name="accounts_achievements_none">Nothing new this month</string>
     <string name="accounts_steam_games">Steam games</string>
     <!-- A game's achievements: all earned. Short. -->
-    <string name="accounts_achievements_mastered">Mastered ✨</string>
     <!-- Steam achievements (Steam is a name, never translated). Settings › Library & art › Accounts › Steam. -->
     <string name="accounts_steam_key">Steam API key</string>
     <!-- The key's value. Short. -->
@@ -215,22 +214,13 @@
     <!-- A game's progress: all unlocked. Short. -->
     <string name="accounts_steam_all_done">All done ✨</string>
     <!-- A game's achievements popup. -->
-    <string name="accounts_steam_asking_again">Asking Steam again…</string>
-    <string name="accounts_steam_unreachable">Couldn\'t reach Steam</string>
     <!-- %1$d unlocked, %2$d in all. -->
-    <string name="accounts_steam_up_to_date">Up to date: %1$d of %2$d unlocked</string>
-    <string name="accounts_steam_none_listed">Steam lists no achievements for this game</string>
     <!-- %3$s a date. -->
-    <string name="accounts_steam_unlocked_looked">%1$d of %2$d unlocked · last looked %3$s</string>
     <string name="accounts_steam_fetching">Fetching achievements…</string>
     <string name="accounts_steam_nothing">Nothing to unlock here</string>
-    <string name="accounts_steam_nothing_text">Steam lists no achievements for this game.</string>
     <!-- Button hints. Short. -->
-    <string name="accounts_steam_details">Details</string>
     <string name="accounts_steam_look_again">Look up again</string>
-    <string name="accounts_steam_hidden">Hidden until you unlock it</string>
     <!-- %1$s a share of players, like "2.3 %". -->
-    <string name="accounts_steam_players_have_it">%1$s of players have it</string>
     <string name="accounts_steam_of_players">%1$s of players</string>
     <!-- An achievement. %1$s a date. -->
     <string name="accounts_steam_unlocked">Unlocked</string>
@@ -263,7 +253,6 @@
     <!-- A RetroAchievements game's achievements (Y › Achievements, RaUi.kt). Filter chips: -->
     <string name="accounts_ra_list_all">All</string>
     <string name="accounts_ra_list_locked">Locked</string>
-    <string name="accounts_ra_list_unlocked">Unlocked</string>
     <!-- RetroAchievements' "missable" type: can be missed for good in a playthrough. Also a tag on such an achievement. -->
     <string name="accounts_ra_list_missable">Missable</string>
     <!-- Button hint for L1 / R1. -->
@@ -276,19 +265,13 @@
     <string name="accounts_ra_list_hints">Hints</string>
     <string name="accounts_ra_list_asking">Asking RetroAchievements…</string>
     <string name="accounts_ra_list_failed">Couldn\'t reach RetroAchievements</string>
-    <string name="accounts_ra_list_failed_text">Nothing was kept from an earlier look either. X tries again.</string>
+    <string name="accounts_ra_list_failed_text">Nothing was kept from an earlier look either.</string>
     <string name="accounts_ra_list_private">Private mode keeps Tandem offline: this is what was kept</string>
     <string name="accounts_ra_list_none_text">RetroAchievements lists no achievements for this game.</string>
-    <string name="accounts_ra_list_empty">Nothing here</string>
-    <string name="accounts_ra_list_empty_text">No achievement fits this filter. L1 and R1 pick another.</string>
     <!-- %1$s a date. -->
     <string name="accounts_ra_list_hardcore_on">Hardcore · %1$s</string>
     <string name="accounts_ra_list_hardcore_unlocked">Unlocked in hardcore</string>
     <!-- Points earned of the set's points: %1$d earned, %2$d in all (the count). -->
-    <plurals name="accounts_ra_list_points">
-        <item quantity="one">%1$d / %2$d point</item>
-        <item quantity="other">%1$d / %2$d points</item>
-    </plurals>
     <!-- How many achievements were earned in hardcore / softcore. -->
     <plurals name="accounts_ra_list_hardcore">
         <item quantity="one">%1$d in hardcore</item>

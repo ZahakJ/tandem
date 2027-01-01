@@ -97,8 +97,11 @@ object HomeExtras {
      */
     var cardFocused by mutableStateOf(false)
 
+    /** The home comes back and the card had the highlight, which is on its way to it: what the hints say goes by that already. */
+    var cardWaits by mutableStateOf(false)
+
     /** X there goes to another running game. */
-    val xSwitches: Boolean get() = cardFocused && Nav.route == Route.Home && RunningGames.list.size > 1 && RunningGames.list.any { it.game?.key == (Selection.current as? Selected.GameItem)?.game?.key }
+    val xSwitches: Boolean get() = (cardFocused || cardWaits) && Nav.route == Route.Home && RunningGames.list.size > 1 && RunningGames.list.any { it.game?.key == (Selection.current as? Selected.GameItem)?.game?.key }
 
     /** The strip came with L2, which puts it away again. */
     val recentUp: Boolean get() = recentOpen && ExtrasStore.settings.recentStrip == "button" && IconGrid.enabled
@@ -170,7 +173,7 @@ fun ResumeLanding(running: RunningGame?) {
 @Composable
 fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: String, target: String?, modifier: Modifier) {
     val ctx = LocalContext.current
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { HomeExtras.cardFocused = false } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { HomeExtras.cardFocused = false; HomeExtras.cardWaits = false } }
     FocusCard(
         modifier.onFocusChanged { HomeExtras.cardFocused = it.hasFocus }.takesFocus(routeKey, HomeExtras.RESUME, target == HomeExtras.RESUME), glow = SystemColors.of(game.platform.id), shape = RoundedCornerShape(28.dp),
         onFocus = { Panels.focusedApp = null; Selection.followNext { Selection.current = Selected.GameItem(game); IconGrid.spot = null } },
@@ -181,8 +184,12 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
     ) { focused ->
         // The card can keep the highlight while the game in it changes (one closed, another started, L2 / R2), and
         // onFocus only runs when the highlight arrives: say the new game, or the name above and the bottom screen
-        // show the old one.
-        LaunchedEffect(focused, game.key) { if (focused) Selection.current = Selected.GameItem(game) }
+        // show the old one. Only a change: said as the highlight arrives too, it took the place of onFocus's own words,
+        // which wait for the next frame, and the tile the highlight came from stayed the one told about.
+        val said = remember { arrayOf(game.key) }
+        LaunchedEffect(game.key) { if (said[0] != game.key) { said[0] = game.key; if (focused) { Selection.current = Selected.GameItem(game); IconGrid.spot = null } } }
+        val lit = litWithPage(focused)
+        androidx.compose.runtime.SideEffect { HomeExtras.cardWaits = lit && !focused }
         // While the Resume page has the highlight, A or Y is likely next: the audio output is kept awake, so their
         // sound starts at once instead of late or clipped while the output wakes (Sounds.prime).
         val live = running != null
@@ -200,7 +207,7 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
                 else (slideInHorizontally(Motion.move()) { it / 3 * dir } + fadeIn(Motion.fade(200))) togetherWith
                     (slideOutHorizontally(Motion.move()) { -it / 3 * dir } + fadeOut(Motion.fade(120)))
             },
-        ) { (g, r) -> CardFace(g, r, focused, deck) }
+        ) { (g, r) -> CardFace(g, r, lit, deck) }
     }
 }
 
@@ -211,7 +218,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
     val others = if (running == null) 0 else RunningGames.list.count { it.pkg != running.pkg }
     // Only a cut-out logo floats over the art (Library.logo skips opaque title cards); without one the name below
     // says it, rather than the name twice.
-    val logo = remember(game.key, Store.meta) { Libraries.of(game)?.logo(game) }
+    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }
     BoxWithConstraints(Modifier.fillMaxSize().background(lerp(color, Palette.Night, 0.55f))) {
         // Short cards (a hero banner above the grid, say) drop the button hints before anything gets cut.
         val roomy = maxHeight >= 168.dp
@@ -219,7 +226,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
         // in from the left, so any hard edge in the picture (scraped art is often a composite of box, device
         // and logo) or around it melts into the blur instead of showing as a seam.
         val slot = LocalScreenSlot.current
-        val still = remember(game.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.let { it.keyArt(game, slot == ScreenSlot.Bottom) ?: it.box(game) } }
+        val still = remember(game.key, slot, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.let { it.keyArt(game, slot == ScreenSlot.Bottom) ?: it.box(game) } }
         if (still != null) {
             AsyncImage(
                 Images.fresh(still), null, Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = 0.5f },
@@ -317,11 +324,10 @@ private fun DeckDots(deck: List<Game>, shown: String, focused: Boolean, buttons:
 @Composable
 fun rememberContinueDeck(enabled: Boolean): List<Game> {
     val running = RunningGames.list
-    val meta = Store.meta
     val hidden = Privacy.view
     val look = Store.settings.look
     val extras = ExtrasStore.settings
-    return remember(enabled, running, meta, hidden, Libraries.all, look.nowPlaying, extras.continueCard, extras.continueFlip) {
+    return fromLibrary(enabled, running, hidden, Libraries.all, look.nowPlaying, extras.continueCard, extras.continueFlip) {
         if (!enabled) emptyList()
         else ContinueDeck.pick(
             if (look.nowPlaying) running.mapNotNull { it.game } else emptyList(),
@@ -399,9 +405,8 @@ fun RecentStrip(routeKey: String, target: String?, games: List<Game>, overlay: B
 /** The games the strip shows (hidden ones only while revealed). */
 @Composable
 fun rememberRecentGames(): List<Game> {
-    val meta = Store.meta
     val hidden = Privacy.view
-    return remember(meta, hidden, io.github.zahakj.tandem.Libraries.all) { Collections.continuePlaying().take(10) }
+    return fromLibrary(hidden, io.github.zahakj.tandem.Libraries.all) { Collections.continuePlaying().take(10) }
 }
 
 /**
@@ -412,7 +417,9 @@ fun rememberRecentGames(): List<Game> {
 @Composable
 internal fun HomeFoot(own: () -> Boolean, hints: @Composable RowScope.() -> Unit) {
     if (!ScreenRoles.alone || LayoutSwitch.open || HomeHints.off) return
-    if (own()) OwnFoot(hints = hints) else OneFootRow(Nav.route == Route.Home, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels())
+    // Leaving, and coming back until the highlight is here again, they are the home's own still.
+    // Asked only while the home is the page open: another one that opens has nothing highlighted yet, which read as the home's own.
+    if (litWithPage(PageAlong.atHome(own()))) OwnFoot(hints = hints) else OneFootRow(Nav.route == Route.Home, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels())
 }
 
 /** In what is left of a column it stands whole or not at all, never cut through. */

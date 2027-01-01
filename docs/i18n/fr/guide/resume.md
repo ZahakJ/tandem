@@ -47,6 +47,8 @@ Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou d
 
 Tandem lance un petit assistant à lui, qui ne fait qu’une liste fixe de choses et ne répond à aucune autre appli. Choisis **Désactivé** et il s’arrête aussitôt.
 
+Avec **Intégré**, le jeu a aussi son propre volume : baisse-le, ou coupe-le pour n’entendre que ta musique. Cela vaut pour le jeu à l’écran, et tout redevient normal quand le jeu se ferme, quand Tandem s’arrête ou quand tu choisis **Désactivé**. Dans quelques jeux Android, les effets courts ne peuvent pas être baissés ainsi.
+
 - **Redémarre la console** : le service du fabricant n’a pas répondu. Redémarre pour réessayer ; en attendant, Shizuku fonctionne.
 - **Indisponible** : le système de la console ne le permet pas, par exemple après une mise à jour. Utilise Shizuku.
 
@@ -67,7 +69,7 @@ La reprise est la raison principale, mais une fois Shizuku lancé ou l’accès 
 | Wi-Fi, Bluetooth et Mode Avion qui s’activent sur place dans les réglages rapides | Les raccourcis ouvrent la page des paramètres d’Android |
 | S’autoriser soi-même l’accès aux notifications et à Ne pas déranger | C’est toi qui les autorises dans les paramètres d’Android |
 | Installer une mise à jour de Tandem sans poser de question | Android te demande de confirmer |
-| Se donner l’autorisation de contrôle d’Eden Duo pour le bouton **Écran du jeu** (il faut Shizuku) | Tandem ne peut pas se l’accorder |
+| Se donner l’autorisation de contrôle d’Eden Duo pour le bouton **Écran du jeu** | Tandem ne peut pas se l’accorder |
 | [Peanuts Native](switch.md#peanuts-native) : les jeux Switch natifs et **Créer la version native** | Les jeux Switch tournent dans Eden Duo ou Eden |
 | **La fermer avec le jeu**, pour l’appli acolyte d’un jeu | L’appli reste ouverte |
 | **Jeux masqués hors ligne** ([mode privé](privacy.md#private-mode)) | Indisponible |

@@ -490,8 +490,8 @@ private fun elsewhereHits(): List<Hit> {
         Hit(
             "stats", stats, Tx.s(R.string.settings_search_where_stats), "", Palette.Butter, Glyph.Chart,
             Tx.s(R.string.settings_search_stats_help),
-            stats, "statistics time history sessions trophies $statsEn", "",
-        ) { StatsUi.show() },
+            stats, "statistics time history sessions journal month year $statsEn", "",
+        ) { JournalUi.show(io.github.zahakj.tandem.data.StatSpan.Year) },
         Hit(
             "quick:brightness", bright, Tx.s(R.string.panels_quick_title), "", Palette.Butter, Glyph.Screens, null,
             bright, "dim dark light screen bright $brightEn", "",

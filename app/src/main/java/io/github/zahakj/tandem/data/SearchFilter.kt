@@ -22,12 +22,17 @@ data class SearchFilter(
     /** [SmartRule.PLAYED_ANY], [SmartRule.PLAYED_YES] or [SmartRule.PLAYED_NO]. */
     val played: String = SmartRule.PLAYED_ANY,
     val favorites: Boolean = false,
+    /** How long it takes, and how much is left of one under way ([GameLength]); null: any. */
+    val length: String? = null,
+    val left: String? = null,
 ) {
-    /** The filters, in the order their chips show. */
-    enum class Chip { System, Genre, Year, Rating, MyRating, Status, Played, Favorites }
+    /** The filters, in the order their chips show ([chips]). */
+    enum class Chip { System, Length, Left, Genre, Year, Rating, MyRating, Status, Played, Favorites }
 
     fun isSet(c: Chip): Boolean = when (c) {
         Chip.System -> system != null
+        Chip.Length -> length != null
+        Chip.Left -> left != null
         Chip.Genre -> genre != null
         Chip.Year -> yearFrom != null || yearTo != null
         Chip.Rating -> rating != null
@@ -37,6 +42,9 @@ data class SearchFilter(
         Chip.Favorites -> favorites
     }
 
+    /** The chips to show: those in use first, so they stay in sight. Time left only where it can find something ([leftKnown]), or while it is set. */
+    fun chips(leftKnown: Boolean): List<Chip> = Chip.entries.filter { it != Chip.Left || leftKnown || isSet(it) }.sortedBy { !isSet(it) }
+
     /** How many filters are set. */
     val count: Int get() = Chip.entries.count(::isSet)
     val active: Boolean get() = count > 0
@@ -44,6 +52,8 @@ data class SearchFilter(
     /** This with [c] back at its default. */
     fun cleared(c: Chip): SearchFilter = when (c) {
         Chip.System -> copy(system = null)
+        Chip.Length -> copy(length = null)
+        Chip.Left -> copy(left = null)
         Chip.Genre -> copy(genre = null)
         Chip.Year -> copy(yearFrom = null, yearTo = null)
         Chip.Rating -> copy(rating = null)
@@ -65,6 +75,8 @@ data class SearchFilter(
         played = played,
         favorites = favorites,
         match = SmartRule.MATCH_ALL,
+        length = length.orEmpty(),
+        left = left.orEmpty(),
     )
 
     companion object {
@@ -77,21 +89,25 @@ data class SearchFilter(
         /**
          * The games of [all] that hold [text] (already normalized, as search does; empty: any) and pass [filter], in
          * [all]'s order: the first [limit] of them, and how many there are. With no text and no filter, nothing
-         * (search shows its prompt instead). [title] gives a game's normalized title, [view] what the rule looks at.
+         * (search shows its prompt instead). Where [text] asks for a length ([GameLength.typed]), the games that hold it
+         * in their name come first and those of that length after them. [title] gives a game's normalized title, [view] what the rule looks at.
          */
         fun <T> results(all: List<T>, text: String, filter: SearchFilter, limit: Int, title: (T) -> String, view: (T) -> SmartGame): Pair<List<T>, Int> {
             if (text.isEmpty() && !filter.active) return emptyList<T>() to 0
             val rule = filter.rule()
             val now = System.currentTimeMillis()
+            val asked = GameLength.typed(text)
             val out = ArrayList<T>()
-            var total = 0
+            val long = ArrayList<T>()
             for (g in all) {
-                if (text.isNotEmpty() && !title(g).contains(text)) continue
-                if (filter.active && !rule.matches(view(g), now)) continue
-                total++
-                if (out.size < limit) out += g
+                val named = text.isEmpty() || title(g).contains(text)
+                if (!named && asked == null) continue
+                val v = view(g)
+                if (!named && !GameLength.fits(asked!!, v.length)) continue
+                if (filter.active && !rule.matches(v, now)) continue
+                (if (named) out else long) += g
             }
-            return out to total
+            return (out + long).let { it.take(limit) to it.size }
         }
     }
 }

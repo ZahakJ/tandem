@@ -76,13 +76,14 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 | Now playing | The game waiting in the background (needs [device access](resume.md)) | Resumes it |
 | Continue playing, Favorites, Recently added | Your games in a strip; <kbd>◀</kbd> / <kbd>▶</kbd> pick one | Plays it |
 | Surprise me | A random game (never played, everything or favorites) | Plays it; the 🎲 picks another |
-| Play stats | Today, the last 7 days, your streak and a little chart | Opens play stats |
-| Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens Trophies |
+| Play stats | Today, the last 7 days, your streak and a little chart | Opens the Journal |
+| Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens Achievements |
 | Pip | Pip, reacting to the time of day and your streak | Pip says something else |
 | Your list | Your list of games to play next | Plays the game (or edits a note) |
 | System monitor | Free memory, CPU temperature when Android shares it, uptime | Opens [System](system.md) on Memory |
 | App shortcuts | Your dock apps | Opens the app |
 | Greeting | Pip, the time and your last game (the bottom screen's default) | Plays your last game |
+| Sticker | Your own cut-out picture (a PNG with a see-through background, or a GIF) or one of Tandem's drawings, with no tile around it. **Choose a picture** and **Tilt** are in its options | It hops |
 | Android widget | A widget from one of your other apps, see [below](#android-widgets) | Presses the widget's main action |
 
 **Your list.** To put a game on it, press <kbd>Y</kbd> on the game and choose **Add to your list**, or press <kbd>A</kbd> on the **+** at the end of the widget and type a name. A name that matches one game adds that game; anything else is kept as a note. The widget's <kbd>Y</kbd> menu removes entries and clears played games.
@@ -116,5 +117,5 @@ Android widgets update only while Tandem is in front; while a game plays they re
 Widgets cost you nothing while you play: they only update while Tandem is on screen.
 
 - **Storage sizes** are measured in the background when you come back to Tandem, at most every 15 minutes, and the measuring stops the moment you start a game.
-- **No network:** Tandem's widgets never use it, except Achievements, which uses your RetroAchievements account the same way the stats screen does.
+- **No network:** Tandem's widgets never use it, except Achievements, which uses your RetroAchievements account the same way the Achievements page does.
 - **Android widgets** belong to their apps, which fetch whatever they show under their own permissions.

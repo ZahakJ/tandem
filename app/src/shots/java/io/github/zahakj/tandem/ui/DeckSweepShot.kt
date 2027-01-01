@@ -198,8 +198,6 @@ class DeckSweepShot {
                 Studio.tapKnob(r.en)
                 settle()
                 if (Studio.level != Studio.Level.Adjust) continue
-                // On the one that may stand in the dock: it is the last, off the edge otherwise.
-                if (r.en == BarPicker.ROW) { BarPicker.go("settings"); settle() }
                 see("$label › ${r.en}", lazy = true)
                 Studio.tapB()
                 settle()
@@ -227,7 +225,7 @@ class DeckSweepShot {
 
     private fun start() {
         Store.init(ApplicationProvider.getApplicationContext())
-        Studio.ctx = ApplicationProvider.getApplicationContext()
+        Studio.hosts.add(ApplicationProvider.getApplicationContext())
         io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(dock = BuiltInApps.all.take(4).map { a -> a.key }) }
         Lang.choose("en")
         library()

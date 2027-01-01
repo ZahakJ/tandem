@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="howfar_hours">
+        <item quantity="other">约 %1$d 小时</item>
+    </plurals>
+    <plurals name="howfar_minutes">
+        <item quantity="other">约 %1$d 分钟</item>
+    </plurals>
+    <plurals name="howfar_hours_left">
+        <item quantity="other">还剩约 %1$d 小时</item>
+    </plurals>
+    <plurals name="howfar_minutes_left">
+        <item quantity="other">还剩约 %1$d 分钟</item>
+    </plurals>
+    <plurals name="howfar_hours_pace">
+        <item quantity="other">按你的速度还剩约%1$d小时</item>
+    </plurals>
+    <plurals name="howfar_minutes_pace">
+        <item quantity="other">按你的速度还剩约%1$d分钟</item>
+    </plurals>
+    <plurals name="howfar_hours_usual">
+        <item quantity="other">通常约%1$d小时</item>
+    </plurals>
+    <plurals name="howfar_minutes_usual">
+        <item quantity="other">通常约%1$d分钟</item>
+    </plurals>
+    <plurals name="howfar_hours_most">
+        <item quantity="other">多数人约%1$d小时通关</item>
+    </plurals>
+    <plurals name="howfar_minutes_most">
+        <item quantity="other">多数人约%1$d分钟通关</item>
+    </plurals>
+    <string name="howfar_about">约%1$d%%</string>
+    <string name="howfar_story">剧情的%1$d%%</string>
+    <string name="howfar_played">已玩%1$s</string>
+    <string name="howfar_story_done">剧情已通关</string>
+    <string name="howfar_finished">已通关</string>
+    <string name="howfar_finished_on">%1$s通关</string>
+    <string name="howfar_your_mark">你的标记：%1$s</string>
+    <string name="howfar_row">进度</string>
+    <string name="howfar_mark_first">第1章</string>
+    <string name="howfar_mark_write">自己写</string>
+    <string name="howfar_mark_place">放到路上</string>
+    <string name="howfar_mark_none">不标记</string>
+    <string name="howfar_mark_about">《%1$s》玩到哪儿了？</string>
+    <string name="howfar_main">主线</string>
+    <string name="howfar_extra">含支线</string>
+    <string name="howfar_everything">全部</string>
+    <string name="howfar_seen">上次在，%1$s</string>
+    <string name="howfar_seen_some_time">上次在</string>
+</resources>

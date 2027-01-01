@@ -224,7 +224,7 @@
     <string name="settings_search_where_layouts">主页与布局 › 布局</string>
     <string name="settings_search_where_scrape">游戏库与图片 › 刮削游戏库</string>
     <string name="settings_search_where_sources">游戏库与图片 › 配置来源</string>
-    <string name="settings_search_where_stats">工具 › 统计</string>
+    <string name="settings_search_where_stats">工具 › 日记</string>
     <string name="settings_search_theme">主题</string>
     <string name="settings_search_layout">布局</string>
     <string name="settings_search_kinds">要下载的图片</string>
@@ -242,8 +242,12 @@
     <string name="settings_updates_auto_help">每天向 GitHub 查询一次新版本。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">从 Tandem 启动 DroidDeck 的游戏。</string>
-    <string name="settings_sub_esde">ES-DE</string>
-    <string name="settings_sub_esde_help">使用你的 ES-DE 清单里的模拟器。</string>
+    <string name="settings_sub_esde">ES-DE 和 Cocoon</string>
+    <!-- How many of the page's switches are on: "4 of 6 on". -->
+    <string name="settings_sub_esde_on">已开启 %1$d/%2$d</string>
+    <string name="settings_group_esde">ES-DE</string>
+    <string name="settings_group_cocoon">Cocoon</string>
+    <string name="settings_sub_esde_help">选择 Tandem 使用这些应用的哪些内容。</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">从 Tandem 启动 GameNative 的游戏。</string>
     <string name="settings_continue_card">“继续游玩”卡片</string>
@@ -293,7 +297,7 @@
     <string name="settings_access_shizuku_ask">允许 Tandem 使用 Shizuku？</string>
     <string name="settings_access_ask_off">你可以随时在设置里关闭。</string>
     <string name="settings_access_apps">游戏和应用</string>
-    <string name="settings_access_apps_detail">查看、关闭、移动和暂停</string>
+    <string name="settings_access_apps_detail">查看、关闭、移动和暂停，调低游戏声音</string>
     <string name="settings_access_screen">屏幕和按键</string>
     <string name="settings_access_screen_detail">截图和录制片段，发送按键和触摸</string>
     <string name="settings_access_wireless">无线</string>

@@ -46,7 +46,7 @@ class OneHighlightTest {
         forgetScan()
     }
 
-    private fun frames(n: Int) = repeat(n) {
+    internal fun frames(n: Int) = repeat(n) {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
         if (it % 6 == 0) Thread.sleep(4)
     }
@@ -103,7 +103,7 @@ class OneHighlightTest {
         frames(12)
     }
 
-    private fun press(a: MainActivity, code: Int) {
+    internal fun press(a: MainActivity, code: Int) {
         for (act in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) a.dispatchKeyEvent(KeyEvent(android.os.SystemClock.uptimeMillis(), android.os.SystemClock.uptimeMillis(), act, code, 0))
         frames(12)
     }
@@ -121,10 +121,10 @@ class OneHighlightTest {
     }
 
     /** Tandem open on its home with games, on two screens. */
-    private lateinit var c: ActivityController<MainActivity>
+    internal lateinit var c: ActivityController<MainActivity>
     private var display = 0
 
-    private fun open(): MainActivity {
+    internal fun open(): MainActivity {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         val roms = File(android.os.Environment.getExternalStorageDirectory(), "ROMs")
         for ((sys, ext) in listOf("gba" to "gba", "snes" to "sfc")) for (i in 1..3) File(roms, "$sys/Game $i.$ext").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(64)) }
@@ -153,7 +153,7 @@ class OneHighlightTest {
         return a
     }
 
-    private fun swap(on: Boolean) { Store.updateSettings { it.copy(look = it.look.copy(swapScreens = on)) }; frames(300) }
+    internal fun swap(on: Boolean) { Store.updateSettings { it.copy(look = it.look.copy(swapScreens = on)) }; frames(300) }
 
     /** The Compose view of [root]'s window. */
     private fun composed(root: View): View? = when {

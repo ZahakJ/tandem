@@ -1,6 +1,6 @@
 # Android apps
 
-Your other apps live in the dock, the **All apps** drawer (the last dock tile), search results, widgets and, on the icon grid, as tiles of their own. They behave the same everywhere: they open on the screen you chose, and <kbd>Y</kbd> on any of them opens the same menu.
+Your other apps live in the dock, **All apps** (the last dock tile), search results, widgets and, on the icon grid, as tiles of their own. They behave the same everywhere: they open on the screen you chose, and <kbd>Y</kbd> on any of them opens the same menu.
 
 ## The app menu
 
@@ -21,12 +21,12 @@ Press <kbd>Y</kbd> on any app to open it, move it, rename it or hide it.
 
 The dock's menu can also move the app left or right. Names and icons you choose show everywhere the app shows, Android Games included.
 
-## The All apps drawer
+## All apps
 
-The drawer lists every app you have, the last tile on the dock.
+Every app you have, in one place of its own: the last tile on the dock. The app you are on stands large on the other screen.
 
 - **Search** at the top (or <kbd>X</kbd>) opens the on-screen keyboard; the list narrows as you type.
-- **On the dock** comes first, then every app by name.
+- **Pinned** and **Lately** come first, then the rest in groups: video and music, web and social, emulators and more.
 - **Show hidden apps** appears once you have hidden one; hidden apps show faded until you switch it off again.
 - When a search finds nothing, one button clears it (or shows hidden apps, when a hidden one matches).
 

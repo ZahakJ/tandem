@@ -8,7 +8,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * A whole home saved under a name, to come back to with one press (Look & feel › Setups): the layout and the theme
@@ -57,7 +56,7 @@ object SetupRules {
             singleScreen = now.singleScreen, swapScreens = now.swapScreens,
             sounds = now.sounds, soundVolume = now.soundVolume, soundPack = now.soundPack, soundFiles = now.soundFiles,
             music = now.music, musicVolume = now.musicVolume, myMusic = now.myMusic, soundtrack = now.soundtrack,
-            soundtrackPicked = now.soundtrackPicked, musicShuffle = now.musicShuffle, pipVoice = now.pipVoice,
+            soundtrackPicked = now.soundtrackPicked, musicShuffle = now.musicShuffle, placeMusic = now.placeMusic, pipVoice = now.pipVoice,
             gameSoundbites = now.gameSoundbites, gameSoundbiteVolume = now.gameSoundbiteVolume, gameSoundbiteDelayMs = now.gameSoundbiteDelayMs,
         )
         return Triple(
@@ -90,7 +89,7 @@ object SetupRules {
 /** The saved setups, as `setups.json` in the app's files folder, kept the way [WidgetStore] keeps its own. */
 object SetupStore {
     const val FILE = "setups.json"
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var setups by mutableStateOf<List<SavedSetup>>(emptyList())
@@ -114,11 +113,7 @@ object SetupStore {
         val snapshot = synchronized(this) { change(setups).also { setups = it } }
         val d = dir ?: return
         val text = SetupRules.encode(snapshot)
-        writer.execute {
-            val tmp = File(d, "$FILE.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(File(d, FILE))
-        }
+        writer.execute { SafeSave.text(File(d, FILE), writer) { text } }
     }
 
     fun newId(): String = "setup-" + java.lang.Long.toString(System.currentTimeMillis(), 36)

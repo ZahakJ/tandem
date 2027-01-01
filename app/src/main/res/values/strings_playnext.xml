@@ -37,8 +37,8 @@
         <item quantity="other">Last played %1$d weeks ago.</item>
     </plurals>
     <plurals name="playnext_say_trophies">
-        <item quantity="one">%1$d trophy left.</item>
-        <item quantity="other">%1$d trophies left.</item>
+        <item quantity="one">%1$d achievement left.</item>
+        <item quantity="other">%1$d achievements left.</item>
     </plurals>
     <plurals name="playnext_say_added">
         <item quantity="one">Added %1$d day ago.</item>

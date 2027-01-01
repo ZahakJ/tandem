@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appsplace_shelf_pinned">已固定</string>
+    <string name="appsplace_shelf_lately">最近</string>
+    <string name="appsplace_shelf_media">视频和音乐</string>
+    <string name="appsplace_shelf_web">网页和社交</string>
+    <string name="appsplace_shelf_more">更多应用</string>
+    <string name="appsplace_shelf_emulators">模拟器</string>
+    <string name="appsplace_shelf_system">系统</string>
+    <string name="appsplace_hide_hidden">收起隐藏的应用</string>
+    <string name="appsplace_android_home">Android 主屏幕</string>
+    <string name="appsplace_opened_today">今天打开过</string>
+    <string name="appsplace_opened_yesterday">昨天打开过</string>
+    <string name="appsplace_opened_on">上次打开：%1$s</string>
+    <plurals name="appsplace_opened_days">
+        <item quantity="other">%1$d 天前打开过</item>
+    </plurals>
+</resources>

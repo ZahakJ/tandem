@@ -33,7 +33,7 @@
         <item quantity="other">%1$d 周前玩过。</item>
     </plurals>
     <plurals name="playnext_say_trophies">
-        <item quantity="other">还差 %1$d 个奖杯。</item>
+        <item quantity="other">还差 %1$d 个成就。</item>
     </plurals>
     <plurals name="playnext_say_added">
         <item quantity="other">%1$d 天前添加。</item>

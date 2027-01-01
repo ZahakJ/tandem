@@ -76,7 +76,7 @@
     <string name="controls_command_screenshot">لقطة شاشة</string>
     <string name="controls_command_screenshot_help">يلتقط صورة للعبة التي على الشاشة الأخرى.</string>
     <string name="controls_command_clip">مقطع</string>
-    <string name="controls_command_clip_help">يسجّل 15 ثانية من اللعبة التي على الشاشة الأخرى. اضغط مجددًا للإيقاف.</string>
+    <string name="controls_command_clip_help">يسجّل مقطعًا من اللعبة التي على الشاشة الأخرى. اضغط مجددًا للإيقاف.</string>
     <string name="controls_command_story">اقرأ الحكاية</string>
     <string name="controls_command_story_help">يفتح حكاية اللعبة المحدّدة كاملةً.</string>
     <string name="controls_command_search">بحث</string>

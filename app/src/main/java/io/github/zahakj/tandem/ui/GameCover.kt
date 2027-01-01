@@ -39,6 +39,8 @@ import coil.request.ImageRequest
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.CoverCache
+import io.github.zahakj.tandem.data.GameMeta
+import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.CoverCandidate
 import io.github.zahakj.tandem.data.CoverRule
 import io.github.zahakj.tandem.data.CoverShape
@@ -57,10 +59,11 @@ import java.util.concurrent.ConcurrentHashMap
  * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [least]: how much of a box a
  * crop must keep, else it is shown whole ([CoverRule.choose]). [onShown] runs once the
  * picture is drawn (or there is none). [still]: read before it is in view, so it stands there whole at once: a fade
- * starts with the first drawing of the picture, however long it has been in.
+ * starts with the first drawing of the picture, however long it has been in. [wraps]: a new game is wrapped here (NewWrap.kt);
+ * only where the highlight can rest on the game and open it, never in a widget, a reel or a picture of a page.
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val held = remember(game.key) { HeldCover() }
@@ -130,6 +133,8 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
             }
             CoverPicture(d, w, h, bw, bh, game, held, still) { loaded = true; if (current) onShown?.invoke() }
         }
+        // New in the library: wrapped until it is first highlighted. Never on a thumbnail in a list.
+        if (wraps && minOf(maxWidth, maxHeight) >= 56.dp) WrapOver(game)
     }
 }
 
@@ -379,32 +384,43 @@ object CoverArts {
     private const val MIN_RATIO = 0.5f
     private const val MAX_RATIO = 1.8f
 
-    private class Size(val modified: Long, val length: Long, val dims: IntArray)
+    private class Size(val modified: Long, val length: Long, val width: Int, val height: Int)
 
-    // Touched on the main thread only.
-    private val known = HashMap<String, MutableState<List<Art>?>>()
+    /**
+     * What a game's list was read for: the pictures its details name and the library it was found in. One a game: they
+     * were kept by all of this as one text, and as every scan made new ones for the whole library beside the old, a
+     * large library ran out of memory after a few pictures of a scrape.
+     */
+    private class Known(m: GameMeta, val library: Int, val state: MutableState<List<Art>?>) {
+        val box = m.box; val hero = m.hero; val title = m.titleScreen; val shot = m.screenshot
+        val chosen = io.github.zahakj.tandem.data.MediaKind.Box.field in m.lockedFields
+        fun fits(m: GameMeta, library: Int): Boolean = library == this.library && box == m.box && hero == m.hero && title == m.titleScreen && shot == m.screenshot &&
+            chosen == io.github.zahakj.tandem.data.MediaKind.Box.field in m.lockedFields
+    }
+
+    // By game key. Touched on the main thread only.
+    private val known = HashMap<String, Known>()
     /**
      * Each game's list as last read, by game key: shown while it is read again. A fresh scan replacing the libraries
-     * (a moment after a cold start, over the scan cache) changes every [id]; with nothing to show meanwhile, a card fell
+     * (a moment after a cold start, over the scan cache) has them read again; with nothing to show meanwhile, a card fell
      * back to its plain box picture for a frame or two and then back to its chosen cover, a flash.
      *
      * Kept on disk ([CoverCache]): after a start there was nothing either, so a folder's covers came up as box art and
      * turned into the chosen ones when the pictures had been read, a third of a second later. [load] fills it.
      */
     private val last = ConcurrentHashMap<String, List<Art>>()
-    /** Games a cover is waiting for: read before the rest of the batch. By [id]. */
-    private val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
     private val sizes = ConcurrentHashMap<String, Size>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var warmedFor: Any? = null
-    private class Todo(val id: String, val game: Game, val state: MutableState<List<Art>?>)
+    private class Todo(val game: Game, val state: MutableState<List<Art>?>)
 
-    private val queue = ReadQueue<String, Todo> { batch, done ->
+    /** Read at a time: a cover somebody waits for is never behind more than these. */
+    private const val BATCH = 48
+
+    private val queue = ReadQueue<String, Todo>(BATCH) { batch, done ->
         inBackground({
-            val left = batch.associateByTo(LinkedHashMap()) { it.id }
             var news = false
-            while (left.isNotEmpty()) {
-                val t = generateSequence { asked.poll() }.firstNotNullOfOrNull { left.remove(it) } ?: left.remove(left.keys.first())!!
+            for (t in batch) {
                 val list = runCatching { look(t.game) }.getOrNull()
                 val had = last[t.game.key]
                 // The same pictures as before stay the same list: nothing that shows them is composed again.
@@ -412,11 +428,18 @@ object CoverArts {
                 if (now != had) news = true
                 main.post { last[t.game.key] = now; t.state.value = now }
             }
-            if (news) main.post { saveLater() }
+            main.post {
+                unsaved = unsaved || news
+                // Once, when the whole library is through.
+                if (unsaved && queueSize() == 0) { unsaved = false; saveLater() }
+            }
         }, done)
     }
 
+    private fun queueSize(): Int = queue.size
+
     @Volatile private var file: File? = null
+    private var unsaved = false
     private var saveDue = false
 
     /**
@@ -428,11 +451,15 @@ object CoverArts {
             if (file != null) return
             val f = File(ctx.applicationContext.filesDir, "covers.tsv")
             runCatching {
-                if (f.isFile) for ((key, list) in CoverCache.read(f.readText())) {
-                    last.putIfAbsent(key, list.map { Art(File(it.path), it.source, it.width, it.height) })
+                if (f.isFile) f.bufferedReader().use { r -> CoverCache.read(r) { key, list ->
+                    // The path as the game's details have it: the same text once, not twice.
+                    val m = Store.get(key)
+                    val theirs = listOf(m.box, m.hero, m.titleScreen, m.screenshot)
+                    val files = list.map { e -> File(theirs.firstOrNull { it == e.path } ?: e.path) }
+                    last.putIfAbsent(key, list.mapIndexed { i, e -> Art(files[i], e.source, e.width, e.height) })
                     // A picture whose file is as it was isn't opened again either.
-                    for (e in list) sizes.putIfAbsent(e.path, Size(e.modified, e.size, intArrayOf(e.width, e.height)))
-                }
+                    list.forEachIndexed { i, e -> sizes.putIfAbsent(files[i].path, Size(e.modified, e.size, e.width, e.height)) }
+                } }
             }
             file = f
         }
@@ -449,21 +476,16 @@ object CoverArts {
             inBackground({
                 runCatching {
                     val games = last.filter { (key, list) -> key in here || list.firstOrNull()?.file?.isFile == true }
-                    val text = CoverCache.text(games.toSortedMap().mapValues { (_, list) ->
-                        list.mapNotNull { a -> sizes[a.file.path]?.let { CoverCache.Entry(a.file.path, a.source, a.width, a.height, it.length, it.modified) } }
-                    })
                     val tmp = File(f.path + ".tmp")
-                    tmp.writeText(text)
+                    tmp.bufferedWriter().use { w ->
+                        CoverCache.write(w, games.keys.sorted().asSequence().map { key ->
+                            key to games.getValue(key).mapNotNull { a -> sizes[a.file.path]?.let { CoverCache.Entry(a.file.path, a.source, a.width, a.height, it.length, it.modified) } }
+                        })
+                    }
                     tmp.renameTo(f)
                 }
             })
         }, 3_000)
-    }
-
-    private fun id(g: Game): String {
-        val m = g.meta
-        return g.key + "\u0000" + m.box + "\u0000" + m.hero + "\u0000" + m.titleScreen + "\u0000" + m.screenshot + "\u0000" + (io.github.zahakj.tandem.data.MediaKind.Box.field in m.lockedFields) + "\u0000" +
-            System.identityHashCode(Libraries.of(g))
     }
 
     /**
@@ -485,16 +507,20 @@ object CoverArts {
 
     /** [g]'s pictures; while they are read again, the ones read last time ([last]); null only before the first read. */
     fun of(ctx: Context, g: Game): List<Art>? {
-        val id = id(g)
-        known[id]?.let { state ->
-            state.value?.let { return it }
+        val had = known[g.key]
+        if (had != null && had.fits(g.meta, Libraries.of(g)?.serial ?: 0)) {
+            had.state.value?.let { return it }
             // Waiting for its turn in the whole library's pass: it goes first.
-            return last[g.key] ?: run { asked.add(id); null }
+            queue.sooner(g.key)
+            return last[g.key]
         }
+        val now = read(g, soon = true)
         val libs = Libraries.all
-        val todo = if (warmedFor !== libs) { warmedFor = libs; listOf(g) + Libraries.games.filter { it.remote == null } } else listOf(g)
-        read(todo)
-        return known[id]?.value ?: last[g.key]
+        if (warmedFor !== libs) {
+            warmedFor = libs
+            for (l in libs.orEmpty()) for (o in l.games) if (o.remote == null && known[o.key]?.fits(o.meta, l.serial) != true) read(o, soon = false)
+        }
+        return now.value ?: last[g.key]
     }
 
     /**
@@ -502,18 +528,14 @@ object CoverArts {
      * changed), and of any other game showing that file (two copies of a game share their pictures' names).
      */
     fun forget(gameKey: String, path: String) {
-        val prefix = gameKey + "\u0000"
-        main.post { known.entries.removeAll { (id, list) -> id.startsWith(prefix) || list.value?.any { it.file.path == path } == true } }
+        main.post { known.entries.removeAll { (key, k) -> key == gameKey || k.state.value?.any { it.file.path == path } == true } }
     }
 
-    private fun read(games: List<Game>) {
-        for (g in games) {
-            val id = id(g)
-            if (id in known) continue
-            val state = mutableStateOf<List<Art>?>(null)
-            known[id] = state
-            queue.add(id, Todo(id, g, state))
-        }
+    private fun read(g: Game, soon: Boolean): MutableState<List<Art>?> {
+        val state = mutableStateOf<List<Art>?>(null)
+        known[g.key] = Known(g.meta, Libraries.of(g)?.serial ?: 0, state)
+        queue.add(g.key, Todo(g, state), soon)
+        return state
     }
 
     /** The game a picture was last read for, by its key. */
@@ -522,23 +544,26 @@ object CoverArts {
     internal fun look(g: Game): List<Art> {
         val lib = Libraries.of(g) ?: return emptyList()
         val spec = Cases.spec(g)
-        return lib.coverPictures(g).mapNotNull { (f, source) ->
+        // The path as the game's details have it: the same text once, not twice ([load]).
+        val theirs = g.meta.let { m -> listOf(m.box, m.hero, m.titleScreen, m.screenshot) }
+        return lib.coverPictures(g).mapNotNull { (found, source) ->
+            val f = theirs.firstOrNull { it != null && it !== found.path && it == found.path }?.let(::File) ?: found
             val s = size(f) ?: return@mapNotNull null
             // A picture in a box-front folder shaped nothing like the system's box (a square store icon saved as a
             // Switch box front) is box art, not a scan.
-            val real = if (source == CoverSource.Scan && !Packaging.isScan(s[0].toFloat() / s[1], spec, fromScans = true)) CoverSource.Box else source
-            Art(f, real, s[0], s[1])
+            val real = if (source == CoverSource.Scan && !Packaging.isScan(s.width.toFloat() / s.height, spec, fromScans = true)) CoverSource.Box else source
+            Art(f, real, s.width, s.height)
         }
     }
 
-    private fun size(f: File): IntArray? {
+    private fun size(f: File): Size? {
         // One entry per path, checked against the file: a scrape saving over a picture replaces its entry, never adds one.
         val modified = f.lastModified()
         val length = f.length()
-        sizes[f.path]?.takeIf { it.modified == modified && it.length == length }?.let { return it.dims }
+        sizes[f.path]?.takeIf { it.modified == modified && it.length == length }?.let { return it }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         runCatching { BitmapFactory.decodeFile(f.path, o) }
         if (o.outWidth <= 0 || o.outHeight <= 0) return null
-        return intArrayOf(o.outWidth, o.outHeight).also { sizes[f.path] = Size(modified, length, it) }
+        return Size(modified, length, o.outWidth, o.outHeight).also { sizes[f.path] = it }
     }
 }

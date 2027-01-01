@@ -11,6 +11,8 @@ import io.github.zahakj.tandem.CompanionActivity
 import io.github.zahakj.tandem.CompanionInfo
 import io.github.zahakj.tandem.GameCompanion
 import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.bottom.BottomIds
+import io.github.zahakj.tandem.bottom.BottomStore
 import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.monitor.MonitorLink
 import org.junit.After
@@ -38,13 +40,52 @@ class CompanionRestsTest {
     private fun intent(): Intent {
         Lang.choose("en")
         CompanionStage.set()
+        CompanionStage.startStill(ApplicationProvider.getApplicationContext())
         return info.putInto(Intent(ApplicationProvider.getApplicationContext<Context>(), CompanionActivity::class.java))
     }
 
-    @get:Rule val rule = AndroidComposeTestRule(ActivityScenarioRule<CompanionActivity>(intent())) { r ->
+    private val rule = AndroidComposeTestRule(ActivityScenarioRule<CompanionActivity>(intent())) { r ->
         var a: CompanionActivity? = null
         r.scenario.onActivity { a = it }
         a!!
+    }
+    @get:Rule val rules: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(io.github.zahakj.tandem.MainAwake()).around(rule)
+
+    /**
+     * The game's page: once it has opened nothing on it changes and nothing is drawn, not even with everything that could
+     * move switched on, so an open page costs the battery nothing. Without art and with it, where the fade and the header are measured.
+     */
+    @Test fun theGamesPageStandsStill() {
+        val dir = java.io.File(rule.activity.cacheDir, "rests" + System.nanoTime()).apply { mkdirs() }
+        BottomStore.init(dir)
+        BottomStore.choose("tandem/play")
+        val seen = ArrayList<String>()
+        var drawn = 0
+        val watch = Snapshot.registerApplyObserver { changed, _ -> changed.mapTo(seen) { it.toString() } }
+        val draws = android.view.ViewTreeObserver.OnPreDrawListener { drawn++; true }
+        val tree = rule.activity.window.decorView.viewTreeObserver
+        fun still(i: CompanionInfo): Pair<Int, List<String>> {
+            CompanionStage.onTestClock(rule, i)
+            rule.runOnUiThread { rule.activity.showCompanion(); rule.activity.wake() }
+            // Its pictures come from files, on threads of their own.
+            CompanionStage.settle(rule, 60)
+            seen.clear(); drawn = 0
+            CompanionStage.settle(rule, 16)
+            return drawn to seen.toList()
+        }
+        try {
+            floating(true)
+            rule.runOnUiThread { tree.addOnPreDrawListener(draws) }
+            for (i in listOf(info, info.copy(key = "switch:puddle-hop-art", hero = CompanionStage.hero(dir)))) {
+                val (d, changed) = still(i)
+                assertEquals("changes in four seconds, art ${i.hero != null}", emptyList<String>(), changed)
+                assertEquals("drawn in four seconds, art ${i.hero != null}", 0, d)
+            }
+            // And drawing is seen here where there is some: today's companion moves.
+            BottomStore.choose(BottomIds.SETUP_CLASSIC)
+            val (d, changed) = still(info)
+            assertTrue("today's companion drawn $d times, ${changed.size} changes", d > 5 && changed.size > 5)
+        } finally { watch.dispose(); rule.runOnUiThread { if (tree.isAlive) tree.removeOnPreDrawListener(draws) }; BottomStore.choose(BottomIds.SETUP_CLASSIC) }
     }
 
     private fun floating(on: Boolean) = ExtrasStore.update { it.copy(floating = on) }

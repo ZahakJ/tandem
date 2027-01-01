@@ -121,7 +121,7 @@ fun soundSettings(trackCount: Int): SettingSection {
         when (v) {
             "off" -> updateLook { it.copy(music = false) }
             "folder" -> updateLook { it.copy(music = true, myMusic = true) }
-            else -> { updateLook { it.copy(music = true, myMusic = false, soundtrack = v, soundtrackPicked = true) }; Music.backToChosen() }
+            else -> { updateLook { it.copy(music = true, myMusic = false, soundtrack = v, soundtrackPicked = true) }; Music.playsAgain(); Music.backToChosen() }
         }
         if (v == "folder" && trackCount == 0) Toasts.show(Tx.s(R.string.sound_music_folder_empty))
     }
@@ -177,7 +177,7 @@ fun soundSettings(trackCount: Int): SettingSection {
             ) { v -> setMusic(v) }.copy(
                 // Off, there is no song to show: a flat line, as on its card.
                 preview = if (look.music) nowCard else ({ Box(Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(18.dp))) { MusicChoiceArt("off") } }), onLeft = { stepMusic(-1) }, onRight = { stepMusic(1) },
-                keywords = "music from soundtrack bgm background folder songs built-in cloud lamp shore lagoon plaza terrace calm ambient grooves mute quiet"),
+                keywords = "music from soundtrack bgm background folder songs built-in cloud lamp shore plaza terrace calm ambient grooves mute quiet"),
         ) + listOfNotNull(
             number(
                 Tx.s(R.string.sound_music_volume), Glyph.Volume, Palette.Peach, Tx.s(R.string.sound_music_volume_help),
@@ -187,6 +187,12 @@ fun soundSettings(trackCount: Int): SettingSection {
             toggle(Tx.s(R.string.sound_shuffle), Glyph.Refresh, Palette.Peach, Tx.s(R.string.sound_shuffle_help), look.musicShuffle, en = "Shuffle my music") { on ->
                 updateLook { it.copy(musicShuffle = on) }
             }.takeIf { musicNow == "folder" && !themeMusic },
+            // Only the built-in soundtracks: a theme's songs and the player's own play on everywhere.
+            toggle(Tx.s(R.string.sound_places), Glyph.Music, Palette.Peach, Tx.s(R.string.sound_places_help), look.placeMusic, en = "Music for each place") { on ->
+                updateLook { it.copy(placeMusic = on) }
+                // Next song pressed before would keep its song everywhere.
+                if (on) Music.backToChosen()
+            }.copy(keywords = "tune soundtrack settings shop plaza gallery room").takeIf { musicNow != "folder" && !themeMusic },
             SettingRow(
                 Tx.s(R.string.sound_next), Music.now?.title ?: Tx.s(R.string.sound_next_none), Palette.Peach, Glyph.Music,
                 preview = nowCard, en = "Next song",
@@ -243,6 +249,7 @@ private fun bottomScreenMuted(ctx: android.content.Context): Boolean =
 @Composable
 fun SoundCues() {
     val look = Store.settings.look
+    PlaceMusic.Follow()
     LaunchedEffect(look.music, look.sounds, look.musicVolume, look.myMusic, look.soundtrack, look.theme, look.packParts) { Music.refresh() }
     LaunchedEffect(look.soundPack) { Sounds.ensurePack(SoundPack.of(look.soundPack)) }
     LaunchedEffect(look.soundFiles, look.theme, look.packParts) { Sounds.refreshFiles() }
@@ -466,7 +473,6 @@ fun MoodArt(id: String, modifier: Modifier = Modifier) {
             "lamp" -> drawLamp(time)
             "shore" -> drawShore(time)
             "plaza" -> drawPlaza(time)
-            "lagoon" -> drawLagoon(time)
             "terrace" -> drawTerrace(time)
             "file" -> drawVinyl(time)
             else -> drawPastelNight(time)
@@ -584,30 +590,6 @@ private fun DrawScope.drawPlaza(t: Float) {
         val flag = Path().apply { moveTo(x - w * 0.03f, y); lineTo(x + w * 0.03f, y); lineTo(x, y + h * 0.08f); close() }
         drawPath(flag, listOf(c(0xFF8A5B), c(0xFFC75F), c(0x8EECC8), c(0xB8A8FF))[i % 4])
     }
-}
-
-/** Dusk over still water: a violet-to-peach sky, the low sun's reflection, ripples glinting as they drift. */
-private fun DrawScope.drawLagoon(t: Float) {
-    val w = size.width; val h = size.height
-    val horizon = h * 0.58f
-    drawRect(Brush.verticalGradient(listOf(c(0x5B5A9E), c(0xC98BB0), c(0xFFC9A0)), 0f, horizon), size = Size(w, horizon))
-    drawRect(Brush.verticalGradient(listOf(c(0x4B4F8C), c(0x23264D)), horizon, h), Offset(0f, horizon), Size(w, h - horizon))
-    val sun = Offset(w * 0.36f, horizon - h * 0.02f)
-    drawCircle(c(0xFFE3B0), h * 0.11f, sun)
-    // The sun's path on the water, broken into ripples.
-    for (k in 0 until 7) {
-        val y = horizon + h * (0.04f + 0.055f * k)
-        val half = w * (0.1f - 0.008f * k) * (0.8f + 0.2f * sin((t * 6 + k * 0.4f) * 2 * PI).toFloat())
-        drawLine(c(0xFFD9A8).copy(alpha = 0.75f - 0.08f * k), Offset(sun.x - half, y), Offset(sun.x + half, y), strokeWidth = 2.5f, cap = StrokeCap.Round)
-    }
-    for (i in 0 until 14) {
-        val tw = (sin((t * 5 + hash(i, 71)) * 2 * PI).toFloat() + 1) / 2
-        val x = ((hash(i, 72) + t * 0.2f) % 1f) * w
-        val y = horizon + h * (0.06f + 0.34f * hash(i, 73))
-        drawLine(Color.White.copy(alpha = 0.35f * tw), Offset(x, y), Offset(x + h * 0.06f, y), strokeWidth = 1.5f, cap = StrokeCap.Round)
-    }
-    // A first star.
-    drawCircle(Color.White.copy(alpha = 0.6f + 0.4f * sin(t * 6 * PI).toFloat().coerceAtLeast(0f)), 1.8f, Offset(w * 0.8f, h * 0.14f))
 }
 
 /** A sunny morning: rolling hills under drifting clouds, grass swaying in the breeze. */

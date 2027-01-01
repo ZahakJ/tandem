@@ -73,8 +73,10 @@ fun raSignIn() {
                 if (p == null) {
                     Toasts.show(Tx.s(R.string.accounts_ra_sign_in_failed))
                 } else {
+                    val other = !HomeStore.ra.user.equals(p.user, ignoreCase = true)
                     HomeStore.updateRa { it.copy(user = p.user, key = key, enabled = true, matches = emptyMap()) }
-                    RetroAchievements.invalidate()
+                    // Somebody else's progress and last places are not this player's.
+                    if (other) RetroAchievements.forgetProgress() else RetroAchievements.invalidate()
                     raVersion++
                     Toasts.show(Tx.s(R.string.accounts_ra_signed_in, p.user))
                     Sounds.achievement()

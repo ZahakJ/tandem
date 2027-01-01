@@ -144,6 +144,7 @@ fun Modifier.touchEntry(onLongPress: (() -> Unit)? = null): Modifier {
                     // The first tap only highlights.
                     outcome.consume()
                     runCatching { requester.requestFocus() }
+                    Sounds.move()
                 }
                 else -> Unit
             }

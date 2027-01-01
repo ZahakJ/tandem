@@ -2,7 +2,8 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableIntStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.PerfProfile
 import io.github.zahakj.tandem.R
@@ -48,7 +49,7 @@ data class GameMeta(
     val titleScreen: String? = null,
     /** Short video clip (downloaded_media/<system>/videos), for the bottom screen. */
     val video: String? = null,
-    /** How long the game takes, from HowLongToBeat. */
+    /** How long the game takes, from HowLongToBeat or IGDB. */
     val timeToBeat: TimeToBeat? = null,
     /** Fields the user set by hand (see [MetaField]); scraping never overwrites these. */
     val lockedFields: Set<String> = emptySet(),
@@ -93,9 +94,10 @@ data class GameMeta(
     val bottomFrames: Map<String, ArtFrame>? = null,
 )
 
-/** HowLongToBeat's averages, in seconds; 0 when nobody has logged that one yet. */
+/** The averages of [source], in seconds; 0 when nobody has logged that one yet. [by]: a [ScrapeSource]'s name; "" is HowLongToBeat, which alone gave times once. */
 @Serializable
-data class TimeToBeat(val main: Int = 0, val extra: Int = 0, val complete: Int = 0) {
+data class TimeToBeat(val main: Int = 0, val extra: Int = 0, val complete: Int = 0, val by: String = "") {
+    val source: String get() = (ScrapeSource.entries.firstOrNull { it.name == by } ?: ScrapeSource.Hltb).label
     val any: Boolean get() = main > 0 || extra > 0 || complete > 0
 
     companion object {
@@ -114,7 +116,9 @@ enum class SortOrder(@androidx.annotation.StringRes private val labelRes: Int) {
     /** By system, then by name: for lists that mix systems (collections); one system's list reads as by name. */
     System(R.string.data_sort_system),
     /** The player's own rating (OwnStore), the best first; [Rating] is the downloaded one. */
-    MyRating(R.string.data_sort_my_rating);
+    MyRating(R.string.data_sort_my_rating),
+    /** The shortest first; by how near its end a game is. A game nothing is known of comes last. */
+    Length(R.string.length_sort), Progress(R.string.length_sort_progress);
 
     val label: String get() = Tx.s(labelRes)
 }
@@ -202,9 +206,9 @@ data class HiddenFolder(
 object Store {
     internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     // Below the UI threads: encoding a big library is never worth a dropped frame.
-    private val writer = Executors.newSingleThreadExecutor { r ->
+    private val writer = SafeSave.writer(Executors.newSingleThreadExecutor { r ->
         Thread({ runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }; r.run() }, "tandem-store")
-    }
+    })
     /** Where it is kept; null until it has been read, and then nothing is written. */
     @Volatile private var metaFile: File? = null
     @Volatile private var settingsFile: File? = null
@@ -212,8 +216,31 @@ object Store {
     private val early = ArrayList<() -> Unit>()
 
     // Compose state, so any screen showing a game's details updates as soon as they change.
+    // Whoever reads the whole of it is told of any change to any game: one game's details are read through [get].
     var meta by mutableStateOf<Map<String, GameMeta>>(emptyMap())
         private set
+
+    /**
+     * A count for each game's own details ([get]), so a card is told when its game changes and not when any does. Games
+     * share them by the hash of their key: with two on the same one, a card is redrawn once for nothing, that is all.
+     */
+    private val heard = Array(2048) { mutableIntStateOf(0) }
+    private val stamps = java.util.concurrent.atomic.AtomicInteger()
+    /** [meta] for [get], which is told by [heard] and must not listen to the whole. Set before either says anything. */
+    @Volatile private var known: Map<String, GameMeta> = emptyMap()
+
+    /** Puts [m] in the place of [meta], and tells those who read one of [keys] (null: whatever is different). */
+    private fun put(m: Map<String, GameMeta>, keys: Collection<String>?) {
+        val was = known
+        known = m
+        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            for (k in keys ?: (was.keys + m.keys)) if (was[k] != m[k]) heard[slot(k)].intValue = stamps.incrementAndGet()
+            meta = m
+        }
+    }
+
+    private fun slot(key: String): Int { val h = key.hashCode(); return (h xor (h ushr 16)) and (heard.size - 1) }
+
     /**
      * The settings as one value. Reading it (or its look) in a composable redraws that composable for any change to
      * any setting: read fields through [settings] instead, and use this to copy or keep the whole of them.
@@ -256,8 +283,8 @@ object Store {
         owed = !loaded.kept; held = false
         val m = loaded.value ?: emptyMap()
         val (s, back) = readSettings(settingsFile)
-        synchronized(this) { meta = m; allSettings = s }
-        if (back) writer.execute { atomicWrite(settingsFile) { write(it, s) } }
+        synchronized(this) { put(m, null); allSettings = s }
+        if (back) writer.execute { save(settingsFile) { write(it, s) } }
     }
 
     /**
@@ -285,22 +312,25 @@ object Store {
         val ranBefore = outcome == SafeJson.Outcome.Broken || dir != null && dataFiles.any { File(dir, it).isFile }
         // A first start gets the one-row view Showcase; a Tandem from before it keeps its row as it was (null, Classic).
         // A first start also begins with Cloud; a Tandem from before it is given its old music in keepSoundtrack.
-        return if (!ranBefore) Settings(look = Look(oneRow = OneRow.SHOWCASE, tileArt = "named"), calmDefault = true)
+        return if (!ranBefore) Settings(look = Look(oneRow = OneRow.SHOWCASE, tileArt = "named", capturePile = true, wrapNew = true), calmDefault = true)
         else Settings(autoImportDone = true, welcomeDone = true, cocoonSetupDone = true)
     }
 
     /**
      * Whoever had Tandem before Cloud became the default goes on hearing what they heard. Settings written by such a
-     * Tandem ([Settings.calmDefault] is not in them) that name Plaza, Lagoon or Terrace keep it; ones that never chose,
+     * Tandem ([Settings.calmDefault] is not in them) that name Plaza or Terrace keep it; ones that never chose,
      * or name a soundtrack gone longer ago (Calm, Meadow Tales), played Plaza, and now say so. This happens once.
+     *
+     * One that was taken out later is given the one in its place, still as picked (Tracks.now), whenever it is read.
      *
      * After that, and in a new setup, no soundtrack means the default, Cloud, and an id Tandem doesn't know is
      * forgotten (with that it was picked).
      */
     internal fun keepSoundtrack(s: Settings): Settings {
         val tracks = io.github.zahakj.tandem.audio.Tracks
-        val id = s.look.soundtrack
+        val id = tracks.now(s.look.soundtrack)
         return when {
+            id != s.look.soundtrack -> s.copy(calmDefault = true, look = s.look.copy(soundtrack = id))
             !s.calmDefault -> s.copy(calmDefault = true, look = if (id in tracks.ids) s.look else s.look.copy(soundtrack = tracks.BEFORE_AIR, soundtrackPicked = false))
             id == null || id in tracks.ids -> s
             else -> s.copy(look = s.look.copy(soundtrack = null, soundtrackPicked = false))
@@ -310,23 +340,24 @@ object Store {
     /** Shared "nothing known" value, so looking up a game without details doesn't allocate. */
     private val NoMeta = GameMeta()
 
-    fun get(key: String): GameMeta = meta[key] ?: NoMeta
+    /** What is known of one game. A composable that reads it is redrawn when this game changes, and for no other. */
+    fun get(key: String): GameMeta { heard[slot(key)].intValue; return known[key] ?: NoMeta }
 
     fun update(key: String, change: (GameMeta) -> GameMeta) {
-        val may = made({ update(key, change) }) { meta = meta + (key to change(meta[key] ?: GameMeta())) }
+        val may = made({ update(key, change) }) { put(known + (key to change(known[key] ?: GameMeta())), listOf(key)) }
         if (may) saveMeta()
     }
 
     /** Forgets everything about one game (it was deleted). */
     fun remove(key: String) {
         var had = false
-        val may = made({ remove(key) }) { had = key in meta; if (had) meta = meta - key }
+        val may = made({ remove(key) }) { had = key in known; if (had) put(known - key, listOf(key)) }
         if (may && had) saveMeta()
     }
 
     fun updateAll(changes: Map<String, (GameMeta) -> GameMeta>) {
         if (changes.isEmpty()) return
-        val may = made({ updateAll(changes) }) { meta = meta.toMutableMap().also { m -> changes.forEach { (k, f) -> m[k] = f(m[k] ?: GameMeta()) } } }
+        val may = made({ updateAll(changes) }) { put(known.toMutableMap().also { m -> changes.forEach { (k, f) -> m[k] = f(m[k] ?: GameMeta()) } }, changes.keys) }
         if (may) saveMeta()
     }
 
@@ -336,7 +367,7 @@ object Store {
         if (Draft.on || !may) return
         val snapshot = allSettings
         val file = settingsFile ?: return
-        writer.execute { atomicWrite(file) { write(it, snapshot) } }
+        writer.execute { save(file) { write(it, snapshot) } }
     }
 
     /**
@@ -367,7 +398,7 @@ object Store {
         writer.execute {
             metaQueued.set(false)
             val gone = forget.getAndSet(false)
-            metaFile?.let { file -> atomicWrite(file, keep = !gone) { write(it, meta) } }
+            metaFile?.let { file -> save(file, keep = !gone) { write(it, meta) } }
         }
     }
 
@@ -378,7 +409,7 @@ object Store {
     var held by mutableStateOf(false)
         private set
 
-    /** Said by whoever filled a file ([write]): [atomicWrite] takes nothing else, so text made and never written doesn't compile. */
+    /** Said by whoever filled a file ([write]): [save] takes nothing else, so text made and never written doesn't compile. */
     internal class Filled(val file: File)
 
     private fun write(file: File, settings: Settings): Filled { file.writeText(json.encodeToString(settings)); return Filled(file) }
@@ -406,21 +437,21 @@ object Store {
 
     /**
      * Has [write] fill [file] through a temporary file, so a half-written file never replaces a good one. A write that
-     * fails (a full card: a scrape fills it with pictures) keeps the old file and the details in memory, and the next
-     * change tries again: on the writer thread an exception would take the whole app down.
+     * fails (a full card: a scrape fills it with pictures) keeps the old file and the details in memory, and is tried
+     * again ([SafeSave]).
      */
-    private fun atomicWrite(file: File, keep: Boolean = true, write: (File) -> Filled) {
-        val tmp = File(file.path + ".tmp")
-        try {
-            check(write(tmp).file == tmp)
-            if (file == metaFile) keepFuller(file, tmp.length(), keep)
-            // Moved, not copied: that needs no room, and works on a file that can't be read at all.
-            if (file == metaFile && owed) { if (!SafeJson.setAside(file)) { tmp.delete(); held = true; return }; owed = false; held = false }
-            if (!tmp.renameTo(file)) tmp.delete()
-        } catch (e: Throwable) {
-            runCatching { tmp.delete() }
-            if (file == metaFile && owed) held = true
-            runCatching { android.util.Log.w("Tandem", "Could not save ${file.name}", e) }
+    private fun save(file: File, keep: Boolean = true, write: (File) -> Filled) {
+        val library = file == metaFile
+        val saved = SafeSave.keep(file, writer) {
+            try {
+                SafeSave.whole(file, ready = { tmp ->
+                    if (library) keepFuller(file, tmp.length(), keep)
+                    // Moved, not copied: that needs no room, and works on a file that can't be read at all.
+                    if (library && owed) { check(SafeJson.setAside(file)) { "${file.name} can't be set aside" }; owed = false; held = false }
+                }) { tmp -> check(write(tmp).file == tmp) }
+            } catch (e: Throwable) { if (library && owed) held = true; throw e }
         }
+        // A newer save may take this one's place before it went through: the copy still has to go.
+        if (!saved && !keep) forget.set(true)
     }
 }

@@ -133,6 +133,7 @@
     <string name="play_capture_clip_starting">Começando…</string>
     <string name="play_capture_clip_recording">Gravando um clipe</string>
     <string name="play_capture_clip_starting_line">%1$d segundos · Clipe de novo para parar</string>
+    <string name="play_capture_clip_starting_line_menu">Seu botão para</string>
     <string name="play_capture_saved_short">Salvo</string>
     <string name="play_player_kicker">● EMULADOR NOVO</string>
     <string name="play_player_title">Abrir %1$s com %2$s?</string>

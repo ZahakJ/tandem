@@ -300,7 +300,7 @@ private fun ScreensHint() {
     val look = Store.settings.look
     val single = SystemPrefs.data.singleScreen
     val one = !ScreenRoles.hasBottom
-    val swapped = look.swapScreens && !single && !one
+    val swapped = ScreenRoles.swapped && !single && !one
     Canvas(Modifier.fillMaxHeight().aspectRatio(1.15f)) {
         val h = size.height
         val w = size.width

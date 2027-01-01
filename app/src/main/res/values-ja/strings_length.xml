@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="length_name">長さ</string>
+    <string name="length_left">残り時間</string>
+    <string name="length_evening">ひと晩</string>
+    <string name="length_weekend">週末</string>
+    <string name="length_weeks">数週間</string>
+    <string name="length_long">長い</string>
+    <string name="length_unknown">不明</string>
+    <string name="length_unknown_detail">時間の情報なし</string>
+    <string name="length_sort">長さ</string>
+    <string name="length_sort_progress">進み具合</string>
+    <string name="length_none">時間のわかるゲームがまだありません</string>
+    <string name="length_from">時間の提供元：%1$s</string>
+    <string name="length_get">時間を取得</string>
+    <string name="length_getting">時間を取得中：%1$d / %2$d</string>
+    <string name="length_getting_run">時間を取得中…</string>
+    <string name="length_wait">ゲームが多いと時間がかかることがあります。</string>
+    <string name="length_by">時間：%1$s</string>
+    <string name="length_help">クリアまでにふつうかかる時間です。</string>
+    <string name="length_left_help">始めたゲームの残り時間です。</string>
+    <plurals name="length_up_to">
+        <item quantity="other">%1$d時間まで</item>
+    </plurals>
+    <plurals name="length_over">
+        <item quantity="other">%1$d時間超</item>
+    </plurals>
+</resources>

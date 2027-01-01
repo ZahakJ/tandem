@@ -184,7 +184,7 @@ class AirTest {
      * variations are in it.
      */
     @Test fun theShortcutsChangeNothing() {
-        for (s in Tracks.all) {
+        for (s in Tracks.songs + Tracks.songs.map(Tracks::jingle)) {
             fun render(): FloatArray {
                 val p = Player(s, rate, seed = 7)
                 val frames = ((if (s.oneShot) p.lengthSeconds + 2 else p.lengthSeconds * 1.25) * rate).toInt() / 64 * 64

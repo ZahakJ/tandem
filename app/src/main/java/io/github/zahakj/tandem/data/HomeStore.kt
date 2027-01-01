@@ -2,14 +2,13 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.PerfProfile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.util.concurrent.Executors
 
 /** Settings for running games, Home-screen mode, the screensaver and privacy. Kept apart from the library settings. */
 @Serializable
@@ -93,7 +92,7 @@ object HomeStore {
     private const val MERGE_GAP_MS = 5 * 60 * 1000L
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val writer = Executors.newSingleThreadExecutor()
+    private val writer = SafeSave.writer()
     private var dir: File? = null
 
     var settings by mutableStateOf(HomeSettings())
@@ -220,11 +219,6 @@ object HomeStore {
     /** [text] is worked out on the writer thread (sealing a key is not for the main thread). */
     private fun write(name: String, text: () -> String) {
         val d = dir ?: return
-        writer.execute {
-            val file = File(d, name)
-            val tmp = File(d, "$name.tmp")
-            tmp.writeText(text())
-            tmp.renameTo(file)
-        }
+        writer.execute { SafeSave.text(File(d, name), writer, text) }
     }
 }

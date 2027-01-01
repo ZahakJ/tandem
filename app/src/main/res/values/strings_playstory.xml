@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One game's play on a page of its own: its time as rising land under its picture. -->
+    <!-- Under the name. %2$s is a date, "4 October" or "4 Oct 2024". -->
+    <plurals name="playstory_since">
+        <item quantity="one">%1$d time since %2$s</item>
+        <item quantity="other">%1$d times since %2$s</item>
+    </plurals>
+    <!-- The same when the first day isn't known. -->
+    <plurals name="playstory_times">
+        <item quantity="one">Played once</item>
+        <item quantity="other">Played %1$d times</item>
+    </plurals>
+    <!-- %1$s is a date. -->
+    <string name="playstory_once">Played once, on %1$s</string>
+    <!-- Small words under a figure: "55 min" on average, "2 h 50 min" longest, "6 days" in a row at best, "Today" last played. -->
+    <string name="playstory_average">on average</string>
+    <string name="playstory_longest">longest</string>
+    <string name="playstory_row">in a row, at best</string>
+    <string name="playstory_last">last played</string>
+    <plurals name="playstory_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="playstory_today">Today</string>
+    <string name="playstory_achievements">Achievements</string>
+    <plurals name="playstory_to_earn">
+        <item quantity="one">%1$d achievement to earn</item>
+        <item quantity="other">%1$d achievements to earn</item>
+    </plurals>
+    <string name="playstory_all_earned">All achievements earned</string>
+    <!-- Before the name of the achievement that is nearest. -->
+    <string name="playstory_closest">Closest</string>
+    <!-- Over a note's text. %1$s is its date. -->
+    <string name="playstory_note">Note, %1$s</string>
+    <string name="playstory_note_first">Write a first note</string>
+    <string name="playstory_note_first_sub">It stays with the game.</string>
+    <!-- Before the first time. -->
+    <string name="playstory_none">The land rises as you play.</string>
+    <!-- In a game's menu: opens the page. -->
+    <string name="playstory_open">Play time</string>
+    <!-- In the page's menu: the length and the day of each time. -->
+    <string name="playstory_edit">Edit times</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="playstory_since">
+        <item quantity="zero">%1$d مرة منذ %2$s</item>
+        <item quantity="one">مرة واحدة منذ %2$s</item>
+        <item quantity="two">مرتان منذ %2$s</item>
+        <item quantity="few">%1$d مرات منذ %2$s</item>
+        <item quantity="many">%1$d مرة منذ %2$s</item>
+        <item quantity="other">%1$d مرة منذ %2$s</item>
+    </plurals>
+    <plurals name="playstory_times">
+        <item quantity="zero">لُعبت %1$d مرة</item>
+        <item quantity="one">لُعبت مرة واحدة</item>
+        <item quantity="two">لُعبت مرتين</item>
+        <item quantity="few">لُعبت %1$d مرات</item>
+        <item quantity="many">لُعبت %1$d مرة</item>
+        <item quantity="other">لُعبت %1$d مرة</item>
+    </plurals>
+    <string name="playstory_once">لُعبت مرة واحدة، في %1$s</string>
+    <string name="playstory_average">في المتوسط</string>
+    <string name="playstory_longest">أطول جلسة</string>
+    <string name="playstory_row">أطول تتابع</string>
+    <string name="playstory_last">آخر لعب</string>
+    <plurals name="playstory_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <string name="playstory_today">اليوم</string>
+    <string name="playstory_achievements">الإنجازات</string>
+    <plurals name="playstory_to_earn">
+        <item quantity="zero">%1$d إنجاز بانتظارك</item>
+        <item quantity="one">إنجاز واحد بانتظارك</item>
+        <item quantity="two">إنجازان بانتظارك</item>
+        <item quantity="few">%1$d إنجازات بانتظارك</item>
+        <item quantity="many">%1$d إنجازًا بانتظارك</item>
+        <item quantity="other">%1$d إنجاز بانتظارك</item>
+    </plurals>
+    <string name="playstory_all_earned">جمعت كل الإنجازات</string>
+    <string name="playstory_closest">الأقرب</string>
+    <string name="playstory_note">ملاحظة، %1$s</string>
+    <string name="playstory_note_first">اكتب أول ملاحظة</string>
+    <string name="playstory_note_first_sub">تبقى مع اللعبة.</string>
+    <string name="playstory_none">ترتفع الأرض كلما لعبت.</string>
+    <string name="playstory_open">وقت اللعب</string>
+    <string name="playstory_edit">تعديل الأوقات</string>
+</resources>

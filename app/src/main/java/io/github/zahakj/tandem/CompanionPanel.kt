@@ -68,7 +68,7 @@ object PanelKeys {
  *   stays, watching); the screen going off, the activity going or the window lost close it; and if Tandem's main
  *   thread stops answering for [WEDGED_MS] while it is up, the process ends, which takes the window with it.
  *
- * While it is held up, the activity underneath draws nothing (one companion composed at a time), and nothing samples
+ * While it is held up, the activity underneath draws nothing (but for the moment one fades over the other), and nothing samples
  * unless the Monitor view shows.
  */
 class CompanionPanel(private val a: CompanionActivity) {
@@ -84,8 +84,17 @@ class CompanionPanel(private val a: CompanionActivity) {
     var overGame by mutableStateOf(false)
         internal set
 
-    /** For the screenshots (no window there): drawn as if it had the controller, over a game's own screen or not. */
-    internal fun preview(over: Boolean) { keys = true; overGame = over }
+    /** For the screenshots (no window there): drawn as if it had the controller (or by touch alone), over a game's own screen or not. */
+    internal fun preview(over: Boolean, controller: Boolean = true) { keys = controller; overGame = over }
+
+    /**
+     * The companion itself is under this window, not a game's own screen: seen through it while it fades, or the screen
+     * went black for a moment in between. Over a game it is opaque, so nothing under it is drawn for nothing.
+     */
+    private var through = false
+    /** This window hides the companion under it: that one draws nothing then. Not while this one fades in or out over it. */
+    var covers by mutableStateOf(false)
+        private set
 
     private var frame: KeyFrame? = null
     private var owner: OverlayOwner? = null
@@ -111,13 +120,16 @@ class CompanionPanel(private val a: CompanionActivity) {
             // context is a WindowContext, which once crashed Tandem here.
             setContent { CompositionLocalProvider(LocalContext provides a) { TandemTheme { a.info.value?.let { CompanionScreen(it, a, held = true) } } } }
         }
+        val frames = io.github.zahakj.tandem.ui.FrameGate()
+        io.github.zahakj.tandem.ui.gated(compose, o, frames)
         // Compose looks its owners up from the window's root view, which is this frame, not the ComposeView.
-        val f = KeyFrame(ctx).apply {
+        val f = KeyFrame(ctx, frames).apply {
             setViewTreeLifecycleOwner(o)
             setViewTreeSavedStateRegistryOwner(o)
             addView(compose)
         }
         keys = true
+        through = !a.forPanel && !overGame
         routed = ControllerHomeService.instance != null
         o.start()
         val ok = runCatching { wm.addView(f, params()) }.onFailure { Log.w(TAG, "Companion panel window refused", it) }.isSuccess
@@ -125,11 +137,14 @@ class CompanionPanel(private val a: CompanionActivity) {
         frame = f
         owner = o
         up = true
-        // A short way in: it rises a little as it fades up.
-        if (moving()) {
+        // A short way in: Android fades the whole window up once it has drawn (Tandem.Panel). Over the companion itself it
+        // fades here, once its pictures are there.
+        val fade = moving() && through
+        covers = !fade
+        if (fade) {
             f.alpha = 0f
-            f.translationY = 16f * f.resources.displayMetrics.density
-            f.animate().alpha(1f).translationY(0f).setDuration(200).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            f.animate().alpha(1f).setDuration(200).setStartDelay(SETTLE_MS)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).withEndAction { if (frame === f) covers = true }.start()
         }
         active = this
         touched()
@@ -140,22 +155,33 @@ class CompanionPanel(private val a: CompanionActivity) {
         return true
     }
 
-    /** The window goes and the controller goes back to the game. */
-    fun close() {
+    /**
+     * The window goes and the controller goes back to the game. [leaving]: its companion closes with it, so that one
+     * isn't drawn again. The picture stands still from here: what else changes with it (the page under it, the button
+     * hints) is not seen changing in a window on its way out.
+     */
+    fun close(leaving: Boolean = false) {
         val f = frame ?: return
+        f.frames.isOpen = false
         frame = null
         keys = false
         up = false
+        // The one under it comes back whole, without its entrance, this once.
+        a.backFor = a.info.value?.key
+        a.pressedOn.value = null
+        covers = leaving
         if (active === this) active = null
         typing = false
         val o = owner
         owner = null
-        val gone = { runCatching { wm.removeViewImmediate(f) }; o?.stop() }
-        // A short way out (it sinks a little as it fades); still with Reduce motion, at once.
-        if (moving() && f.isAttachedToWindow) {
-            f.animate().alpha(0f).translationY(12f * f.resources.displayMetrics.density).setDuration(150)
-                .withEndAction { gone() }.start()
-        } else gone()
+        val gone = { runCatching { wm.removeViewImmediate(f) }; o?.stop(); if (frame == null) a.backFor = null }
+        // A short way out, a fade; with Reduce motion, at once. Off the companion itself only once that one is drawn again.
+        // Off anything else (Tandem's own screen, a game's) it is taken away now, and Android fades its last picture.
+        when {
+            !through -> gone()
+            moving() && f.isAttachedToWindow -> f.animate().alpha(0f).setDuration(150).setStartDelay(SETTLE_MS).withEndAction { gone() }.start()
+            else -> main.postDelayed({ gone() }, SETTLE_MS)
+        }
         handBack()
     }
 
@@ -255,9 +281,12 @@ class CompanionPanel(private val a: CompanionActivity) {
         if (!typing && !keys) flags = flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.OPAQUE,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, if (through) PixelFormat.TRANSLUCENT else PixelFormat.OPAQUE,
         ).apply {
             title = "Tandem companion"
+            // An opaque window is not cleared before it is drawn: faded in its own drawing, it showed its earlier pictures
+            // through itself, jumping, and then what is under it at once. So the window itself is faded.
+            windowAnimations = if (!through && moving()) R.style.Tandem_Panel else 0
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
@@ -292,17 +321,21 @@ class CompanionPanel(private val a: CompanionActivity) {
     private fun openedAt(f: KeyFrame) = f.createdAt
 
     /** The window's root: the controller's buttons for the panel, the rest to Compose. */
-    private inner class KeyFrame(ctx: android.content.Context) : FrameLayout(ctx) {
+    private inner class KeyFrame(ctx: android.content.Context, val frames: io.github.zahakj.tandem.ui.FrameGate) : FrameLayout(ctx) {
         val createdAt = SystemClock.uptimeMillis()
         @Volatile var swallowUntil = 0L
 
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            // On its way out: a second press does nothing more.
+            if (frame !== this) return true
             touched()
+            if (event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.Sounds.pressed(event.keyCode)
             if (a.panelKey(event)) return true
             return passOn(event)
         }
 
         override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            if (frame !== this) return true
             // The shell's tap that brought the keys here, not the player's.
             if (SystemClock.uptimeMillis() < swallowUntil && ev.x < 12f && ev.y < 12f) {
                 if (ev.actionMasked == MotionEvent.ACTION_UP) swallowUntil = 0L
@@ -405,6 +438,8 @@ class CompanionPanel(private val a: CompanionActivity) {
         /** The main thread silent this long while the panel is up: wedged. */
         const val WEDGED_MS = 8_000L
         private const val BEAT_MS = 1_000L
+        /** A companion just composed has drawn itself, its pictures with it. */
+        private const val SETTLE_MS = 80L
         /** The top lost: looked at again this much later, so a passing activity of Tandem's is not taken for a touch. */
         private const val LOST_CHECK_MS = 300L
         private val main by lazy { Handler(Looper.getMainLooper()) }

@@ -1,5 +1,10 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.rememberUpdatedState
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
@@ -7,26 +12,28 @@ import android.graphics.Canvas
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.util.LruCache
-import androidx.compose.foundation.Image
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,74 +43,97 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.AndroidApps
 import io.github.zahakj.tandem.Collections
+import io.github.zahakj.tandem.DateKind
+import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RunningGames
+import io.github.zahakj.tandem.Selected
+import io.github.zahakj.tandem.Selection
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.everPlayed
-import io.github.zahakj.tandem.Dates
-import io.github.zahakj.tandem.DateKind
-import io.github.zahakj.tandem.R
-import io.github.zahakj.tandem.Tx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /*
- * The other screen for an app highlighted in the dock: the app's own icon, big, over a soft blur of its colours that
- * fills the screen edge to edge, and what Tandem knows about it laid out from the top down (so nothing is pushed off
- * the bottom): what it is, its version, and for an emulator the games played with it. Built once per app off the
- * main thread and kept, so moving along the dock only cross-fades between ready pictures.
+ * The other screen for a highlighted app, as a game has it: its tile stands large in its own light, on a ground of its
+ * own colour, with its name and when it was last opened. For an emulator the games played with it too. Built once per
+ * app off the main thread and kept, so moving along only cross-fades ready pictures.
  */
+
+/** The ground an app stands on: its icon's colour, never glaring and never muddy, and one calm blue for white icons. */
+internal object AppStageTone {
+    val Calm = Color(0xFF55617F)
+
+    fun of(c: Color?): Color {
+        if (c == null) return Calm
+        val hi = maxOf(c.red, c.green, c.blue); val lo = minOf(c.red, c.green, c.blue)
+        if (hi <= 0.02f || (hi - lo) / hi < 0.12f) return Calm
+        val d = hi - lo
+        var h = 60f * when (hi) { c.red -> ((c.green - c.blue) / d + 6f) % 6f; c.green -> (c.blue - c.red) / d + 2f; else -> (c.red - c.green) / d + 4f }
+        h %= 360f
+        // A dark yellow is mud: it goes to amber or to leaf green, whichever is nearer, and stays rich.
+        val yellow = (1f - maxOf(36f - h, h - 72f, 0f) / 16f).coerceIn(0f, 1f)
+        if (h in 34f..72f) h += (if (h < 56f) 32f - h else 84f - h) * 0.55f
+        val s = (d / hi).coerceIn(0.42f + 0.28f * yellow, 0.74f)
+        var v = hi.coerceIn(0.42f, 0.72f)
+        // Yellow and green look brighter than blue at the same value: as light as reads under white words, no more.
+        while (v > 0.3f && Color.hsv(h, s, v).luminance() > 0.24f) v -= 0.02f
+        return Color.hsv(h, s, v)
+    }
+}
 
 /** What the details show for one app, read from the package manager. */
 class AppLook(
     val label: String,
-    /** The icon as the launcher draws it. */
-    val icon: ImageBitmap?,
-    /** A tiny copy of the icon's artwork (an adaptive icon's layers, unmasked), stretched and blurred for the backdrop. */
-    val wash: ImageBitmap?,
+    /** Its tile as the home draws it, large ([AppLooks.FACE] px). */
+    val face: ImageBitmap?,
     /** The icon's main colour, or null for a grey icon. */
     val color: Color?,
     val category: String?,
-    val version: String?,
-    val installed: Long,
-    val updated: Long,
-    val system: Boolean,
 )
 
 object AppLooks {
-    private val cache = LruCache<String, AppLook>(32)
+    private val cache = LruCache<String, AppLook>(10)
+
+    const val FACE = 512
 
     fun cached(pkg: String): AppLook? = cache.get("$pkg#${AppIconPacks.stamp}")
 
-    /** Every app and how many are in the dock, as last read (for All apps). */
-    @Volatile var allApps: Pair<List<AppEntry>, Int>? = null
+    /** The apps All apps begins with, as last read. */
+    @Volatile var allApps: List<AppEntry>? = null
         private set
 
     /** Blocking; call off the main thread. */
-    fun loadAllApps(ctx: Context): Pair<List<AppEntry>, Int> =
-        (Dock.allApps(ctx) to Dock.pinned(ctx).size).also { allApps = it }
+    fun loadAllApps(ctx: Context): List<AppEntry> {
+        io.github.zahakj.tandem.data.AppsOpened.init(ctx)
+        val at = io.github.zahakj.tandem.data.AppsOpened.at
+        val hidden = io.github.zahakj.tandem.data.AppPrefs.data.apps.filterValues { it.hidden }.keys
+        val shelves = io.github.zahakj.tandem.data.AppShelves.of(AppsRead.load(ctx).map { it.copy(opened = at[it.pkg] ?: 0) }, Dock.pinned(ctx), hidden)
+        return shelves.flatMap { s -> s.apps.map { AppEntry(it.pkg, it.label) } }.also { allApps = it }
+    }
 
     /** Blocking; call off the main thread. Null for Tandem's own apps and for apps that are gone. */
     fun load(ctx: Context, pkg: String): AppLook? {
@@ -114,22 +144,17 @@ object AppLooks {
         val info = runCatching { pm.getPackageInfo(pkg, 0) }.getOrNull() ?: return null
         val app = info.applicationInfo
         val drawable = AppIconPacks.icon(ctx, pkg)
-        val icon = drawable?.let { render(it, 288) }
+        // A tiny copy of the artwork, an adaptive icon's layers unmasked: enough for its colour.
         val wash = drawable?.let { d ->
             if (d is AdaptiveIconDrawable) layers(d, 40) else render(d, 40)
         }
         val look = AppLook(
             label = RunningGames.appLabel(ctx, pkg),
-            icon = icon?.asImageBitmap(),
-            wash = wash?.asImageBitmap(),
-            color = (wash ?: icon)?.let { keyColor(it) },
+            face = AppTileIcons.draw(ctx, pkg, FACE),
+            color = wash?.let { keyColor(it) },
             category = app?.let { a ->
                 ApplicationInfo.getCategoryTitle(ctx, a.category)?.toString()?.takeIf { a.category != ApplicationInfo.CATEGORY_UNDEFINED }
             },
-            version = info.versionName?.takeIf { it.isNotBlank() }?.let { v -> if (v.length > 18) v.take(18) + "…" else v },
-            installed = info.firstInstallTime,
-            updated = info.lastUpdateTime,
-            system = app != null && app.flags and ApplicationInfo.FLAG_SYSTEM != 0,
         )
         cache.put(key, look)
         return look
@@ -158,7 +183,7 @@ object AppLooks {
      * within that band (so a two-colour icon gives one of its colours, not the mud between them). Null when the
      * icon is mostly grey.
      */
-    private fun keyColor(b: Bitmap): Color? {
+    internal fun keyColor(b: Bitmap): Color? {
         val small = if (b.width > 48) Bitmap.createScaledBitmap(b, 40, 40, true) else b
         val weight = DoubleArray(12)
         val sums = Array(12) { DoubleArray(3) }
@@ -196,23 +221,28 @@ fun PrefetchAppLooks(pkgs: List<String>) {
 /** The colour an app's details take: its icon's, or (grey icon, still loading) the theme's sky. */
 fun appTint(pkg: String): Color = Dock.builtIn(pkg)?.color ?: AppLooks.cached(pkg)?.color ?: Palette.Sky
 
-/** "3 minutes ago", "Yesterday", or "just now". */
-private fun ago(time: Long): String {
-    val now = System.currentTimeMillis()
-    return if (now - time < 60_000) Tx.s(R.string.library_app_just_now) else Dates.relative(time, now)
+/** "Last opened today", by the calendar; "" for never. */
+internal fun lastOpened(at: Long, now: Long = System.currentTimeMillis()): String {
+    if (at <= 0) return ""
+    val days = java.time.temporal.ChronoUnit.DAYS.between(Dates.at(at).toLocalDate(), Dates.at(now).toLocalDate()).toInt()
+    return when {
+        days <= 0 -> Tx.s(R.string.appsplace_opened_today)
+        days == 1 -> Tx.s(R.string.appsplace_opened_yesterday)
+        days < 14 -> Tx.p(R.plurals.appsplace_opened_days, days, days)
+        else -> Tx.s(R.string.appsplace_opened_on, Dates.text(at, DateKind.Installed))
+    }
 }
 
 /** The height of the button hints, so the content stays clear of them. */
 private val AppHintsHeight = 36.dp
 
 /**
- * Details for the app [pkg]. With [chrome] it draws its own button hints (the classic details screen); without, the
- * spotlight around it does, and [topClear] keeps the content below its status pill. [shift] (-1..1) slides the
- * backdrop while it cross-fades, as the spotlight's own do.
+ * The highlighted app [pkg] on its own screen. With [chrome] it draws its button hints (the classic details screen);
+ * without, the spotlight around it does, and [topClear] keeps the content below its status pill. [shift] (-1..1) moves
+ * the large sign while one app takes over from another, as a game's art drifts. [band]: a low strip of a shared screen.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topClear: Dp = 0.dp, front: () -> Float = { 1f }) {
+fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topClear: Dp = 0.dp, front: () -> Float = { 1f }, band: Boolean = false, foot: Boolean = true) {
     val ctx = LocalContext.current
     val builtIn = Dock.builtIn(pkg)
     val drawer = pkg == Dock.ALL_APPS
@@ -220,111 +250,78 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
     val look by produceState(AppLooks.cached(pkg), pkg, stamp) {
         if ((value == null || AppLooks.cached(pkg) == null) && builtIn == null && !drawer) value = withContext(Dispatchers.IO) { AppLooks.load(ctx, pkg) }
     }
-    // All apps: every app and how many are in the dock, refreshed in the background each time it is highlighted.
-    val apps by produceState(AppLooks.allApps, drawer) {
-        if (drawer) value = withContext(Dispatchers.IO) { AppLooks.loadAllApps(ctx) }
-    }
     val l = look
     val label = when {
         drawer -> Tx.s(R.string.library_app_all_apps)
         else -> builtIn?.title ?: l?.label ?: remember(pkg) { RunningGames.appLabel(ctx, pkg) }
     }
-    val tint = builtIn?.color ?: l?.color ?: Palette.Sky
-    val dark = Themes.live.dark
-    val running = builtIn == null && RunningGames.list.any { it.pkg == pkg }
-    val meta = Store.meta
+    val tone = if (drawer) AppStageTone.Calm else AppStageTone.of(builtIn?.color ?: l?.color)
     val libs = Libraries.all
-    // As an Android game in the library: its own play history. As an emulator: the systems it plays and the
-    // (visible) games last played with it.
-    val asGame = remember(pkg, libs, meta) {
+    // As an Android game in the library: its own play history. As an emulator: the games last played with it.
+    val asGame = fromLibrary(pkg, libs) {
         Libraries.byId(AndroidApps.PLATFORM_ID)?.games?.firstOrNull { AndroidApps.packageOf(it) == pkg }
     }
     val systems = remember(pkg, libs) {
         libs.orEmpty().filter { lib -> !lib.platform.isApps && lib.platform.allPlayers.any { it.packageName == pkg } }.map { it.platform }
     }
-    val played = remember(pkg, libs, meta, systems) {
+    val played = fromLibrary(pkg, libs, systems) {
         val ids = systems.map { it.id }.toSet()
         if (ids.isEmpty()) emptyList()
         else Collections.visibleGames().filter { g -> g.meta.everPlayed && g.platform.id in ids && g.platform.playerFor(g)?.packageName == pkg }
             .sortedByDescending { it.meta.lastPlayed }
     }
-    val kind = when {
-        builtIn != null -> Tx.s(R.string.library_app_kind_tandem)
-        drawer -> Tx.s(R.string.library_app_kind_drawer)
-        systems.isNotEmpty() || AndroidApps.isEmulator(pkg) -> Tx.s(R.string.library_app_kind_emulator)
-        asGame != null -> Tx.s(R.string.library_app_kind_game)
-        l?.system == true -> Tx.s(R.string.library_app_kind_system)
-        else -> Tx.s(R.string.library_app_kind_app)
+    val at = maxOf(io.github.zahakj.tandem.data.AppsOpened.at[pkg] ?: 0L, asGame?.meta?.lastPlayed ?: 0L, played.firstOrNull()?.meta?.lastPlayed ?: 0L)
+    val line = when {
+        builtIn != null -> builtIn.blurb
+        drawer -> ""
+        else -> lastOpened(at).ifEmpty { if (systems.isNotEmpty() || AndroidApps.isEmulator(pkg)) Tx.s(R.string.library_app_kind_emulator) else l?.category.orEmpty() }
+    }
+    val apps by produceState(AppLooks.allApps, drawer) {
+        if (drawer) value = withContext(Dispatchers.IO) { AppLooks.loadAllApps(ctx) }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        AppBackdrop(l?.wash, l?.icon, builtIn, tint, dark, shift)
-        // Clear of the now-playing banner (top centre) when a game is running, and of the button hints below. The
-        // content scrolls between the two if it ever runs long, but is sized from the room left to fit without.
-        val topPad = 22.dp + maxOf(topClear, if (nowPlaying() != null) 56.dp else 0.dp)
-        val bottomPad = 14.dp + AppHintsHeight + 12.dp
-        val room = maxHeight - topPad - bottomPad
-        val iconSize = (room * 0.26f).coerceIn(72.dp, 140.dp)
-        val cover = if (room < 360.dp) 64.dp else 76.dp
-        val scroll = rememberScrollState()
-        Column(
-            Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad).fadingEdges(scroll).verticalScroll(scroll)
-                .padding(horizontal = 28.dp)
-                .graphicsLayer { translationX = shift() * size.width * 0.04f; alpha = front() },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                AppBigIcon(pkg, l?.icon, tint, iconSize)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // A quiet kicker in sentence case, not shouted capitals.
-                    Text(kind, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
-                    Text(label, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    val sub = when {
-                        builtIn != null -> builtIn.blurb
-                        drawer -> Tx.s(R.string.library_app_drawer_blurb)
-                        else -> listOfNotNull(l?.version?.let { Tx.s(R.string.library_app_version, it) }, l?.updated?.takeIf { it > 0 }?.let { Tx.s(R.string.library_app_updated, ago(it)) }).joinParts()
-                    }
-                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyLarge, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val larger = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+        val bandFace = (maxHeight * 0.56f).coerceIn(44.dp, 104.dp)
+        val fade = Modifier.graphicsLayer { translationX = shift() * size.width * 0.04f; alpha = front() }
+        // The tile goes a longer way than its words, and its light with it; never further than its stage has room.
+        fun drift(room: Dp) = Modifier.graphicsLayer { translationX = shift() * minOf(room, 90.dp).toPx(); alpha = front() }
+        if (band) {
+            AppBackdrop(tone, { Offset(24.dp.toPx() + bandFace.toPx() / 2f, size.height - 12.dp.toPx() - bandFace.toPx() / 2f) }, bandFace * 2.4f, shift)
+            Row(Modifier.align(Alignment.BottomStart).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppFace(pkg, l, builtIn, bandFace, drift(24.dp))
+                Column(Modifier.padding(start = 18.dp).then(fade)) {
+                    ShrinkText(label, MaterialTheme.typography.headlineSmall, maxLines = 1, minScale = 0.6f)
+                    Text(line, style = MaterialTheme.typography.bodyMedium, color = StageInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            val pills = buildList {
-                if (running) add(Tx.s(R.string.library_app_running) to Palette.Mint)
-                l?.category?.let { add(it to Palette.Lavender) }
-                if (asGame != null) add(Tx.s(R.string.library_app_in_android_games) to Palette.Peach)
-                systems.take(8).forEach { add(it.shortName to SystemColors.of(it.id)) }
-                if (systems.size > 8) add(Tx.s(R.string.library_app_more, systems.size - 8) to Palette.Muted)
-            }
-            if (pills.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    pills.forEach { (text, color) -> Pill(text, lerp(color, Palette.Text, if (dark) 0.15f else 0.35f), Modifier.background(Palette.NightDeep.copy(alpha = 0.35f), MarkShape)) }
+        } else {
+            val narrow = maxWidth < 400.dp
+            val side = if (narrow) 20.dp else 32.dp
+            val topPad = 22.dp + maxOf(topClear, if (nowPlaying() != null) 56.dp else 0.dp)
+            val foot2 = if (foot) 14.dp + AppHintsHeight * larger + 16.dp else 24.dp
+            val room = maxHeight - topPad - foot2
+            // What stands under the tile: its name, a line, and an emulator's games.
+            val under = 92.dp * larger + (if (played.isNotEmpty() && !narrow) 80.dp else 0.dp)
+            val face = minOf(room - under - 24.dp, (maxWidth - side * 2) * 0.72f, 232.dp).coerceAtLeast(64.dp)
+            val beside = (maxWidth - face) / 2
+            // Always there, so the tile and the name stand still from app to app.
+            val top = topPad + ((room - under - face) * 0.45f).coerceAtLeast(0.dp)
+            // The peek has as many rows as fit under the name, and stands in the middle of its room.
+            val peek = if (drawer) ((room - 84.dp * larger + PeekGap) / (PeekIcon + PeekGap)).toInt().coerceIn(1, 4) else 0
+            AppBackdrop(tone, { Offset(size.width / 2f, (if (drawer) maxHeight * 0.4f else top + face * 0.5f).toPx()) }, if (drawer) maxHeight * 0.6f else face * 1.7f, shift)
+            Column(
+                (if (drawer) Modifier.fillMaxWidth().padding(top = topPad).height(room.coerceAtLeast(0.dp)) else Modifier.fillMaxWidth().padding(top = top)).padding(horizontal = side),
+                verticalArrangement = if (drawer) Arrangement.Center else Arrangement.Top, horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (!drawer) AppFace(pkg, l, builtIn, face, drift(beside))
+                Column(Modifier.padding(top = if (drawer) 0.dp else 24.dp).then(fade), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ShrinkText(label, if (narrow) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall, maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
+                    if (!drawer) Text(line, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.titleMedium, color = StageInk, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    if (played.isNotEmpty() && !narrow) Box(Modifier.padding(top = 16.dp)) { PlayedWith(played, if (room < 360.dp) 52.dp else 64.dp) }
+                    if (drawer) apps?.takeIf { it.isNotEmpty() }?.let { Box(Modifier.padding(top = 20.dp)) { AppPeek(it, peek) } }
                 }
             }
-            val facts = buildList {
-                if (drawer) apps?.let { (all, docked) ->
-                    add(Tx.s(R.string.library_app_apps) to "${all.size}")
-                    add(Tx.s(R.string.library_app_in_dock) to "$docked")
-                }
-                asGame?.meta?.let { m ->
-                    add(Tx.s(R.string.library_app_played) to if (m.playSeconds >= 60) formatPlayLong(m.playSeconds) else if (m.playCount > 0) Tx.p(R.plurals.library_app_times, m.playCount) else Tx.s(R.string.library_app_not_yet))
-                    if (m.lastPlayed > 0) add(Tx.s(R.string.library_app_last_played) to ago(m.lastPlayed))
-                }
-                if (systems.isNotEmpty()) {
-                    add(Tx.s(R.string.library_app_games_played) to if (played.isEmpty()) Tx.s(R.string.library_app_none_yet) else "${played.size}")
-                    played.sumOf { it.meta.playSeconds }.takeIf { it >= 60 }?.let { add(Tx.s(R.string.library_app_time_played) to formatPlayLong(it)) }
-                    played.firstOrNull()?.meta?.lastPlayed?.takeIf { it > 0 }?.let { add(Tx.s(R.string.library_app_last_used) to ago(it)) }
-                }
-                // A system app's install date is just when the system was built: not worth a line.
-                l?.installed?.takeIf { it > 0 && !l.system }?.let {
-                    add(Tx.s(R.string.library_app_installed) to Dates.text(it, DateKind.Installed))
-                }
-            }
-            if (facts.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    facts.forEach { (name, value) -> Fact(name, value) }
-                }
-            }
-            if (played.isNotEmpty()) PlayedWith(played, label, cover)
-            if (drawer) apps?.first?.takeIf { it.isNotEmpty() }?.let { AppPeek(it) }
         }
         if (chrome) {
             HintBar(Modifier.align(Alignment.BottomCenter).padding(16.dp).awayUnderMenus()) { AppHints(pkg) }
@@ -332,17 +329,68 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
     }
 }
 
+/** The highlighted app on a part of the one screen there is: what the other screen would show. */
+@Composable
+internal fun AppStage(modifier: Modifier, small: Boolean) {
+    val s = Selection.current
+    Box(modifier.clipToBounds()) {
+        KeyedContent(
+            s, Modifier.fillMaxSize(), contentKey = { (it as? Selected.App)?.pkg ?: (it as? Selected.Group)?.title },
+            transitionSpec = { if (Motion.style == AnimationStyle.Off || Selection.caught) fadeIn(snap()) togetherWith fadeOut(snap()) else Motion.over() }, label = "app-stage",
+        ) { now ->
+            val sign = startSign
+            val still = Motion.style == AnimationStyle.Off
+            val shift = transition.animateFloat({ if (still) snap() else tween(300) }, label = "app-stage-drift") { st ->
+                if (still) 0f else when (st) { EnterExitState.PreEnter -> sign; EnterExitState.Visible -> 0f; EnterExitState.PostExit -> -sign }
+            }
+            // As on a screen of its own (Spotlight.kt): the leaving app's tile and name have gone before the next one's come.
+            val quick = still || Selection.caught
+            val front = transition.animateFloat({
+                if (quick) snap() else if (targetState == EnterExitState.Visible) tween(FrontInMs, FrontGapMs, LinearOutSlowInEasing) else tween(FrontOutMs, easing = LinearEasing)
+            }, label = "app-stage-front") { if (it == EnterExitState.Visible) 1f else 0f }
+            when (now) {
+                is Selected.App -> AppDetails(now.pkg, chrome = false, shift = shift::value, front = front::value, band = small, foot = false)
+                is Selected.Group -> Box(Modifier.fillMaxSize()) {
+                    AppBackdrop(AppStageTone.Calm, { Offset(size.width / 2f, size.height / 2f) }, 260.dp, shift::value)
+                    Text(now.title, Modifier.align(Alignment.BottomStart).padding(horizontal = 24.dp, vertical = 16.dp).graphicsLayer { alpha = front.value }, style = MaterialTheme.typography.headlineSmall, maxLines = 2)
+                }
+                else -> AppBackdrop(AppStageTone.Calm, { Offset(size.width / 2f, size.height / 2f) }, 260.dp, shift::value)
+            }
+        }
+    }
+}
+
+/** The app as its tile, large, with the shadow it throws in its own light. */
+@Composable
+private fun AppFace(pkg: String, look: AppLook?, builtIn: BuiltInApp?, size: Dp, moves: Modifier) {
+    val shape = rounded(size * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f))
+    val dark = Themes.live.dark
+    Box(
+        moves.size(size).drawWithCache {
+            // Under it and wide, as from a lamp above: it stands somewhere, it doesn't float on a colour.
+            val r = this.size.width * 0.62f
+            val shade = Brush.radialGradient(listOf(Color.Black.copy(alpha = if (dark) 0.42f else 0.22f), Color.Transparent), Offset(this.size.width / 2f, 0f), r)
+            onDrawBehind { withTransform({ translate(0f, this@onDrawBehind.size.height * 1.02f); scale(1f, 0.16f, Offset(this@onDrawBehind.size.width / 2f, 0f)) }) { drawCircle(shade, r, Offset(this@onDrawBehind.size.width / 2f, 0f)) } }
+        }.clip(shape),
+    ) { if (builtIn != null) TandemIconTile(builtIn.icon, builtIn.color) else LargeAppIcon(pkg, look?.face) }
+}
+
+/** The quiet line on the stage: read on any app's colour. */
+private val StageInk: Color
+    @Composable get() = Palette.Text.copy(alpha = 0.72f)
+
 /** What the buttons do on a dock app. */
 @Composable
 fun AppHints(pkg: String) {
     ButtonHint("A", Tx.s(R.string.library_app_hint_open), Palette.Mint)
-    // Tandem's own apps (and the All apps button) have no Android app menu; in the All apps drawer Y pins to the dock.
-    if (Panels.apps) ButtonHint("Y", Tx.s(R.string.library_app_hint_pin), Palette.Butter)
-    else if (Dock.builtIn(pkg) == null && pkg != Dock.ALL_APPS) ButtonHint("Y", Tx.s(R.string.library_app_hint_options), Palette.Butter, glyph = Glyph.Menu)
+    // The All apps button has no menu.
+    if (pkg != Dock.ALL_APPS) ButtonHint("Y", Tx.s(R.string.library_app_hint_options), Palette.Butter, glyph = Glyph.Menu)
     // In the All apps drawer X searches its apps.
-    if (Panels.apps) ButtonHint("X", Tx.s(R.string.home_apps_hint_search), Palette.Sky, glyph = Glyph.Search)
-    else if (xSwapHint()) ButtonHint("X", Tx.s(R.string.library_app_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
-    if (!Panels.apps && ScreenRoles.xSwaps()) StickSearchHint()
+    // Under the button that opened it nothing changes before the page's own row stands there.
+    val inside = Panels.apps && pkg != Dock.ALL_APPS
+    if (inside) ButtonHint("X", Tx.s(R.string.home_apps_hint_search), Palette.Sky, glyph = Glyph.Search)
+    else if (PageAlong.kept(xSwapHint())) ButtonHint("X", Tx.s(R.string.library_app_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
+    if (PageAlong.kept(!inside && ScreenRoles.xSwaps())) StickSearchHint()
 }
 
 /**
@@ -360,161 +408,56 @@ fun StickSearchHint() {
  * Whether the other screen's hints say X swaps the screens: when it does, except on the icon grid's home, whose
  * corner already shows it (once is enough; as one row it leaves that to these hints).
  */
-fun xSwapHint(): Boolean = ScreenRoles.xSwaps() && !(IconGrid.enabled && Nav.route == Route.Home && FolderPopup.route == null && !rowHintsBelow())
+fun xSwapHint(): Boolean = ScreenRoles.xSwaps() && !(IconGrid.enabled && Nav.route == Route.Home && FolderPopup.said == null && !rowHintsBelow())
 
-/**
- * The backdrop: the icon's artwork stretched over the whole screen and blurred into soft colour, on the theme's
- * background, with a wash of the theme towards the bottom so the text reads. Every layer fills the screen; the
- * blur clamps at the edges instead of fading to a dark rim.
- */
+/** The ground: the app's colour as a pool of light behind its tile ([at], [reach] wide), falling off to the room's own dark. */
 @Composable
-private fun AppBackdrop(wash: ImageBitmap?, icon: ImageBitmap?, builtIn: BuiltInApp?, tint: Color, dark: Boolean, shift: () -> Float) {
-    val base = Palette.Night
+private fun AppBackdrop(tone: Color, at: DrawScope.() -> Offset, reach: Dp, shift: () -> Float) {
     val deep = Palette.NightDeep
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(lerp(base, tint, if (dark) 0.3f else 0.14f))
-            .graphicsLayer {
-                // Zoomed just enough while it slides that its edges never come into view.
-                val v = shift()
-                translationX = v * size.width * 0.1f
-                val s = 1f + 0.2f * kotlin.math.abs(v)
-                scaleX = s; scaleY = s
-            },
-    ) {
-        if (wash != null) {
-            Image(
-                wash, null,
-                Modifier.fillMaxSize().graphicsLayer { scaleX = 1.25f; scaleY = 1.25f; alpha = if (dark) 0.45f else 0.35f }
-                    .blur(56.dp, BlurredEdgeTreatment.Rectangle),
-                contentScale = ContentScale.Crop, filterQuality = FilterQuality.Low,
-            )
-        }
-        Box(
-            Modifier.fillMaxSize().drawWithCache {
-                val fall = Brush.verticalGradient(
-                    0f to tint.copy(alpha = if (dark) 0.10f else 0.06f),
-                    0.45f to base.copy(alpha = if (dark) 0.3f else 0.4f),
-                    1f to deep.copy(alpha = if (dark) 0.78f else 0.72f),
-                )
-                val glow = Brush.radialGradient(
-                    listOf(tint.copy(alpha = if (dark) 0.32f else 0.22f), Color.Transparent),
-                    center = Offset(size.width * 0.16f, size.height * 0.2f), radius = size.maxDimension * 0.45f,
-                )
-                onDrawBehind {
-                    drawRect(fall)
-                    drawRect(glow)
-                }
-            },
-        )
-        // The icon again, huge and faint, tilted off the bottom right corner: the lower half carries its colour and
-        // shape instead of an empty band.
-        val mark = maxHeight * 0.78f
-        Box(
-            Modifier.align(Alignment.BottomEnd).size(mark).graphicsLayer {
-                translationX = size.width * 0.22f; translationY = size.height * 0.2f
-                rotationZ = -14f; alpha = if (dark) 0.08f else 0.1f
-                shape = rounded(mark * 0.24f); clip = true
-            },
-        ) {
-            when {
-                builtIn != null -> TandemIconTile(builtIn.icon, builtIn.color)
-                icon != null -> Image(icon, null, Modifier.fillMaxSize(), filterQuality = FilterQuality.Low)
-            }
-        }
-    }
-}
-
-/** The app's icon, big, with a soft shadow in its own colour; Tandem's apps get their drawn icon. */
-@Composable
-private fun AppBigIcon(pkg: String, icon: ImageBitmap?, tint: Color, size: Dp) {
-    val builtIn = Dock.builtIn(pkg)
-    val shape = rounded(size * 0.24f)
+    val dark = Themes.live.dark
+    val ground = if (dark) tone else lerp(tone, Color.White, 0.45f)
+    val spot by rememberUpdatedState(at)
     Box(
-        Modifier.size(size).graphicsLayer {
-            // An adaptive icon is masked already (its circle sits inside this shape); a legacy one can bring square corners.
-            this.shape = shape; clip = true
-            shadowElevation = if (builtIn != null) 18f * density else 0f
-            spotShadowColor = Color.Black; ambientShadowColor = tint
+        Modifier.fillMaxSize().drawBehind {
+            val c = spot(this)
+            val far = maxOf(size.width, size.height)
+            drawRect(lerp(ground, deep, 0.42f))
+            // Wide and even, so a hard drop never shows; the light itself goes along with the tile.
+            drawRect(Brush.radialGradient(0f to ground, 0.45f to lerp(ground, deep, 0.24f), 1f to lerp(ground, deep, 0.72f), center = c, radius = far * 0.85f))
+            val lamp = c.copy(x = c.x + shift() * 60.dp.toPx())
+            drawRect(Brush.radialGradient(0f to lerp(ground, Color.White, if (dark) 0.3f else 0.55f).copy(alpha = 0.75f), 0.5f to lerp(ground, Color.White, if (dark) 0.16f else 0.4f).copy(alpha = 0.3f), 1f to Color.Transparent, center = lamp, radius = reach.toPx()))
+            drawRect(Brush.verticalGradient(0.5f to Color.Transparent, 1f to deep.copy(alpha = 0.7f)))
         },
-    ) {
-        when {
-            builtIn != null -> TandemIconTile(builtIn.icon, builtIn.color)
-            pkg == Dock.ALL_APPS -> Box(Modifier.fillMaxSize().background(lerp(Palette.Card, Palette.Sky, 0.28f)), contentAlignment = Alignment.Center) {
-                GlyphIcon(Glyph.Grid, Palette.Sky, Modifier.fillMaxSize(0.52f))
-            }
-            icon != null -> Image(icon, null, Modifier.fillMaxSize(), filterQuality = FilterQuality.High)
-            // Still loading (only ever for a moment): the small dock icon, so the slot never sits empty.
-            else -> AppIcon(pkg, Modifier.fillMaxSize())
-        }
-    }
+    )
 }
 
-@Composable
-private fun Fact(name: String, value: String) {
-    Column(
-        Modifier.widthIn(min = 104.dp).background(Palette.Card.copy(alpha = 0.62f), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
-    ) {
-        FitText(name, MaterialTheme.typography.labelMedium, color = Palette.Muted)
-        FitText(value, MaterialTheme.typography.titleSmall)
-    }
-}
+private val PeekIcon = 60.dp
+private val PeekGap = 12.dp
 
-/** A peek into All apps: two rows of icons, as many as fit across, and a count of the rest. */
+/** A peek into All apps: [rows] of its tiles, as many as fit across. */
 @Composable
-private fun AppPeek(apps: List<AppEntry>) {
+private fun AppPeek(apps: List<AppEntry>, rows: Int) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val icon = 52.dp
-        val gap = 14.dp
+        val icon = PeekIcon
+        val gap = PeekGap
         val across = ((maxWidth + gap) / (icon + gap)).toInt().coerceAtLeast(1)
-        val room = across * 2
-        val more = apps.size - room
-        val shown = apps.take(if (more > 0) room - 1 else room)
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            for (row in shown.chunked(across).take(2)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    row.forEach { a -> AppIcon(a.pkg, Modifier.size(icon).clip(rounded(icon * 0.24f))) }
-                    if (more > 0 && row.size < across) {
-                        Box(
-                            Modifier.size(icon).background(Palette.Card.copy(alpha = 0.62f), rounded(icon * 0.3f)),
-                            contentAlignment = Alignment.Center,
-                        ) { Text("+${more + 1}", style = MaterialTheme.typography.titleSmall, color = Palette.Text) }
-                    }
-                }
-            }
+            for (row in apps.take(across * rows).chunked(across)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) { row.forEach { a -> Box(Modifier.size(icon).clip(rounded(icon * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)))) { AppTileIcon(a.pkg, icon) } } }
         }
     }
 }
 
-/** The games last played with an emulator: as many covers as fit across, and a count of the rest. */
+/** The games last played with an emulator: as many covers as fit across. */
 @Composable
-private fun PlayedWith(games: List<Game>, app: String, cover: Dp) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(Tx.s(R.string.library_app_recently_in, app), style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gap = 10.dp
-            val fit = ((maxWidth + gap) / (cover + gap)).toInt().coerceAtLeast(1)
-            val more = games.size - fit
-            val shown = games.take(if (more > 0) fit - 1 else fit)
-            val px = tilePx(cover)
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                for (g in shown) {
-                    Column(Modifier.width(cover)) {
-                        Box(Modifier.size(cover).graphicsLayer { shape = RoundedCornerShape(12.dp); clip = true }) {
-                            val box = remember(g.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(g)?.box(g) }
-                            if (box != null) AsyncImage(rememberSizedRequest(box, px), g.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else GameArt(g)
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(g.title, style = MaterialTheme.typography.labelSmall.forNames(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                if (more > 0) {
-                    Box(
-                        Modifier.size(cover).background(Palette.Card.copy(alpha = 0.62f), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("+${more + 1}", style = MaterialTheme.typography.titleMedium, color = Palette.Text) }
-                }
-            }
+private fun PlayedWith(games: List<Game>, cover: Dp) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val gap = 10.dp
+    val fit = ((maxWidth + gap) / (cover + gap)).toInt().coerceIn(1, 6)
+    val px = tilePx(cover)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
+        for (g in games.take(fit)) Box(Modifier.size(cover).graphicsLayer { shape = RoundedCornerShape(10.dp); clip = true }) {
+            val box = remember(g.key, g.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(g)?.box(g) }
+            if (box != null) AsyncImage(rememberSizedRequest(box, px), g.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else GameArt(g)
         }
     }
 }

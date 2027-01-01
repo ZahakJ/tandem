@@ -76,13 +76,14 @@ Voici tous les widgets de Tandem, et ce que fait <kbd>A</kbd> sur chacun.
 | En jeu | Le jeu qui t’attend en arrière-plan (il faut [l’accès à l’appareil](resume.md)) | Le reprend |
 | Continuer à jouer, Favoris, Ajoutés récemment | Tes jeux sur une bande ; <kbd>◀</kbd> / <kbd>▶</kbd> en choisissent un | Le lance |
 | Surprends-moi | Un jeu au hasard (jamais lancé, n’importe lequel ou parmi les favoris) | Le lance ; le 🎲 en tire un autre |
-| Stats de jeu | Aujourd’hui, les 7 derniers jours, ta série et un petit graphique | Ouvre les stats de jeu |
-| Succès | Tes derniers succès RetroAchievements et Steam débloqués (seulement une fois connecté ; pour Steam, d’après la dernière vérification de Tandem) | Ouvre Trophées |
+| Stats de jeu | Aujourd’hui, les 7 derniers jours, ta série et un petit graphique | Ouvre le Journal |
+| Succès | Tes derniers succès RetroAchievements et Steam débloqués (seulement une fois connecté ; pour Steam, d’après la dernière vérification de Tandem) | Ouvre Succès |
 | Pip | Pip, qui réagit à l’heure qu’il est et à ta série | Pip dit autre chose |
 | Ta liste | Ta liste des jeux à lancer bientôt | Lance le jeu (ou modifie une note) |
 | Moniteur système | Mémoire libre, température du CPU quand Android la donne, temps d’activité | Ouvre [Système](system.md) sur Mémoire |
 | Raccourcis d’applis | Les applis de ton dock | Ouvre l’appli |
 | Salut de Pip | Pip, l’heure et ton dernier jeu (par défaut sur l’écran du bas) | Lance ton dernier jeu |
+| Autocollant | Ta propre image détourée (un PNG à fond transparent, ou un GIF) ou un dessin de Tandem, sans tuile autour. **Choisir une image** et **Inclinaison** sont dans ses options | Il saute |
 | Widget Android | Un widget d’une de tes autres applis, voir [plus bas](#android-widgets) | Appuie sur l’action principale du widget |
 
 **Ta liste.** Pour y mettre un jeu, appuie sur <kbd>Y</kbd> sur le jeu et choisis **Ajouter à ta liste**, ou appuie sur <kbd>A</kbd> sur le **+** au bout du widget et tape un nom. Un nom qui correspond à un seul jeu ajoute ce jeu ; tout le reste est gardé comme note. Le menu <kbd>Y</kbd> du widget retire des entrées et enlève les jeux déjà joués.
@@ -116,5 +117,5 @@ Les widgets Android ne se mettent à jour que quand Tandem est au premier plan 
 Les widgets ne te coûtent rien pendant que tu joues : ils ne se mettent à jour que quand Tandem est à l’écran.
 
 - **La place occupée** est mesurée en arrière-plan quand tu reviens dans Tandem, au plus une fois tous les quarts d’heure, et la mesure s’arrête dès que tu lances un jeu.
-- **Pas de réseau :** les widgets de Tandem ne s’en servent jamais, sauf Succès, qui utilise ton compte RetroAchievements comme le fait l’écran des stats.
+- **Pas de réseau :** les widgets de Tandem ne s’en servent jamais, sauf Succès, qui utilise ton compte RetroAchievements comme le fait la page Succès.
 - **Les widgets Android** appartiennent à leurs applis, qui vont chercher ce qu’elles affichent avec leurs propres autorisations.

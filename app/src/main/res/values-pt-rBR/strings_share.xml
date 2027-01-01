@@ -38,6 +38,7 @@
     <string name="share_part_layout">o layout %1$s</string>
     <string name="share_part_sounds">sons %1$s</string>
     <string name="share_part_motion">animações e cursor</string>
+    <string name="share_part_font">fonte: %1$s</string>
     <string name="share_qr_no_link">Ainda sem link</string>
     <string name="share_qr_no_link_body">Compartilhe na galeria primeiro: o QR code abre a página de lá.</string>
     <string name="share_qr_scan">Escaneie com a câmera do celular para abrir este visual</string>

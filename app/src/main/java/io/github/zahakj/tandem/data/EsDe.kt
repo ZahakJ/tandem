@@ -135,7 +135,7 @@ object EsDe {
 
     /** What there is for the system [p], whose games are in [folders]; null without ES-DE. [roots]: Tandem's game folders. */
     fun of(p: Platform, folders: List<File>, roots: List<File>, quick: Boolean): EsDeArt? =
-        if (media.isEmpty()) null else EsDeArt(media, names(p, folders), folders, roots, quick).takeIf { !it.isEmpty }
+        if (media.isEmpty() || EsDeKind.entries.none(Taking::esDe)) null else EsDeArt(media, names(p, folders), folders, roots, quick).takeIf { !it.isEmpty }
 }
 
 /** ES-DE's kinds of media and the folder each is in. */
@@ -173,6 +173,7 @@ class EsDeArt(media: List<File>, names: Set<String>, folders: List<File>, roots:
                 val home = File(base, system)
                 for (name in ScanCache.list(home, quick).dirs.sorted()) {
                     val kind = EsDeKind.entries.firstOrNull { it.dir.equals(name, ignoreCase = true) } ?: continue
+                    if (!Taking.esDe(kind)) continue
                     val read = shared && kind in SHARED
                     walk(File(home, name), system, "", 0, quick, trust = quick || read) { file, place ->
                         if (!(read && place.at.isEmpty()) && file.substringAfterLast('.', "").lowercase() in kind.exts) found.getOrPut(kind) { ArrayList() } += file to place
@@ -203,6 +204,8 @@ class EsDeArt(media: List<File>, names: Set<String>, folders: List<File>, roots:
 
     /** [game]'s file of [kind] under the first of [stems] that has one, or null. */
     fun find(kind: EsDeKind, game: Game, stems: List<String>): File? {
+        // Off since the scan: not shown from now on, though the next scan is what lets go of the names.
+        if (!Taking.esDe(kind)) return null
         val all = files[kind] ?: return null
         val file = game.file
         val parent = file.parentFile
@@ -214,7 +217,7 @@ class EsDeArt(media: List<File>, names: Set<String>, folders: List<File>, roots:
     /** Every picture of [game], covers first. */
     fun pictures(game: Game, stems: List<String>): List<File> = EsDeKind.entries.filter { it.picture }.mapNotNull { find(it, game, stems) }
 
-    fun count(kind: EsDeKind): Int = files[kind]?.names?.size ?: 0
+    fun count(kind: EsDeKind): Int = if (Taking.esDe(kind)) files[kind]?.names?.size ?: 0 else 0
 
     private fun look(all: Files, kind: EsDeKind, stem: String, parent: File?): File? {
         val start = nfc(stem) + "."

@@ -72,6 +72,8 @@ Tandem looks through every game folder and `ROMs` once each, when it starts and 
 
 </details>
 
+![Super Nintendo with a folder for each kind of game: Platform, Role-playing, Simulation, Racing and Action, each with its own color and a cover.](../../site/assets/screenshots/system-grid.webp "A system with its folders first")
+
 ### Multi-disc games
 
 A game on several discs is **one tile**, and the bottom screen says **3 discs** in its line of facts.
@@ -316,13 +318,13 @@ A row shows only when something fits it. The bottom screen says why the highligh
 ![Play next on the top screen: three windows side by side, 20 min, 1 to 2 h and All evening, each with a game, its art and the reasons for it.](../../site/assets/screenshots/guide/play-next.webp "Play next")
 ![The bottom screen of Play next: Your list with three games in order, and Ideas below it with a button to add each one.](../../site/assets/screenshots/guide/play-next-bottom.webp "Your list and Ideas")
 
-<kbd>Select</kbd> opens **Play next**: a game for the time you have. It is also on the system bar and in <kbd>Start</kbd> › **Tools**.
+<kbd>Select</kbd> opens **Play next**: a game for the time you have. It is also on the home and in <kbd>Start</kbd> › **Tools**.
 
 - There are three windows, one for each length: 20 min, 1 to 2 h and all evening. Each has a game of its own. **Left** and **Right** go between them, <kbd>A</kbd> plays, <kbd>X</kbd> sets a game aside for a few days (**Not now**), and <kbd>Select</kbd> again is Surprise me.
 - **Down** goes to **Your list** and **Ideas** on the other screen. Your list is yours, in your order: <kbd>Y</kbd> › **Move in your list**, or hold a row and drag it. <kbd>Y</kbd> also adds a game or a note, edits a note and clears what you have played. A game on your list is never under Ideas too.
 - Every reason is one Tandem can prove on the handheld: no time left without a known length, no "fits 20 minutes" before a game has had three sittings. Hidden games never appear.
 - <kbd>Y</kbd> › **Change layout**, also in <kbd>Start</kbd>, has **Three windows**, **One at a time** and **Your list**, and the lengths, the reasons and where ideas come from. The page changes as you choose. <kbd>X</kbd> saves, <kbd>Y</kbd> puts it back as it was. The same is in **Make it yours** › **Tools**.
-- <kbd>L1</kbd> and <kbd>R1</kbd> go on to the Journal or Stats, and <kbd>B</kbd> in any of them goes back to where you opened them.
+- <kbd>L1</kbd> and <kbd>R1</kbd> go on to the Journal or Play next, and <kbd>B</kbd> in any of them goes back to where you opened them.
 
 ## Home folders
 
@@ -523,24 +525,23 @@ The status shows on the other screen with the game, beside its play time against
 
 **New status**, at the end of the list, makes one of your own: a name (up to 24 characters), an icon and a color. <kbd>Start</kbd> saves it and gives it to the game. You can have twelve. **Edit statuses** changes or deletes them; Tandem asks once and says how many games will be left without a status.
 
-They show up everywhere the others do: on the game, in search, in smart folders, as collections and in Stats. They count as neither finished nor backlog, and Tandem never changes one by itself.
+They show up everywhere the others do: on the game, in search, in smart folders, as collections and in the Journal. They count as neither finished nor backlog, and Tandem never changes one by itself.
 
-### Trophies
+### Achievements
 
-![The Trophies page: Coral Quest on the tall shelf with 12 of 30 earned, its badges in color and the rest in gray, the picked one large beside them, and the shelves of two more games below.](../../site/assets/screenshots/guide/trophies.webp "Trophies")
-![The bottom screen of Trophies: Coral Quest, the tabs Closest, All, Can be missed and Earned, and its list with First light open: what to do, how many players have it and its points.](../../site/assets/screenshots/guide/trophies-bottom.webp "The list on the bottom screen")
+![The Achievements page: the art of Coral Quest over the whole screen with its name, 12 of 30 earned and the next one to get.](../../site/assets/screenshots/guide/achievements.webp "Achievements")
+![The bottom screen of Achievements: the games in one list, Coral Quest highlighted, each with how many are earned and a thin line of progress.](../../site/assets/screenshots/guide/achievements-bottom.webp "The games on the bottom screen")
 
-**Trophies** has the achievements of your games from RetroAchievements and Steam, with their own badges, on a shelf for each game. The earned ones stand first in color; the rest follow in gray, the ones most players have first. The game in view has the tall shelf, and the row on top, **Within reach**, has what is nearest in your other games: one of the last three left, or one that at least half of a game's players have.
+**Achievements** has what your games have to earn on RetroAchievements and Steam. The bottom screen lists the games, the top one shows the game you are on: how many you have, and which one to go for next. On a handheld with one screen the two stand side by side.
 
-- <kbd>▲</kbd> <kbd>▼</kbd> go from game to game, <kbd>◀</kbd> <kbd>▶</kbd> along its trophies. **+12** at the end of a row is how many more there are.
-- The other screen (the side, on a handheld with one) lists the game's trophies: **Closest**, **All**, **Can be missed** and **Earned**, changed with <kbd>L1</kbd> and <kbd>R1</kbd>. The one in view is open, with what to do for it, how many players have it and what it is worth. **Can be missed** is what RetroAchievements marks so, nothing else.
-- <kbd>A</kbd> goes into the list, <kbd>X</kbd> plays the game.
-- <kbd>Y</kbd> › **Change layout**, also in <kbd>Start</kbd>, has **The cabinet**, **Closest** (the one nearest to earned, large before its game's art, with the next closest on the other screen) and **Latest** (what you earned, the newest first). **Shelves by** puts the games in order by the last played, the most earned or the nearest to done, and **Secret trophies** shows the names of trophies a game hides.
-- <kbd>Y</kbd> has **Days**, which opens the Journal on the day it was earned, and **Accounts**: your RetroAchievements and Steam accounts (<kbd>A</kbd> signs in or looks again) and everything earned in the last 30 days. **Source** keeps the page to RetroAchievements, Steam or Tandem’s goals, when you have more than one of them, and **Finished games** opens those in Stats.
+- <kbd>A</kbd> opens a game. Its list has **Closest** (what is left, the ones most players have first), **All**, **Can be missed** and **Earned**; <kbd>L1</kbd> and <kbd>R1</kbd> go from one to the next. The top screen shows the one you are on: how to earn it, how many players have it, and its points. **Can be missed** is what RetroAchievements marks so, nothing else.
+- <kbd>A</kbd> on a RetroAchievements one shows what other players say about it. <kbd>X</kbd> plays the game.
+- <kbd>Y</kbd> over the games has **Sort by** (last played, most earned, nearest to done or latest earned) and **Finished games**, which opens those in the Journal. **Source** keeps the page to RetroAchievements or Steam when you have both.
+- <kbd>Y</kbd> › **Change layout** has three. **List** is the one above. **Wall** shows every badge of the game on the top screen, those you earned first and in color. On a small screen the badges are the page, and <kbd>L1</kbd> <kbd>R1</kbd> go from game to game. **Latest** lists what you earned day by day, across your games.
+- <kbd>Y</kbd> in a game has another order for its list, your points, **Look again** and **Days**, which opens the Journal on the day you earned it.
+- <kbd>Y</kbd> › **Accounts** has your RetroAchievements and Steam accounts (<kbd>A</kbd> signs in or looks again) and everything earned in the last 30 days.
 
-Badges are kept on the device once seen (48 MB at most), so the cabinet is whole without a network. A trophy its game hides says **Secret trophy** until you earn it. When you come back from a game with RetroAchievements or Steam, Tandem says what you earned.
-
-**Tandem's goals** are 25 trophies of Tandem's own for playing, on every system (play an hour, finish five games, play seven days in a row…), and a platinum for all of them, on a shelf of their own at the end. They are on at first; turn them off under <kbd>Y</kbd> › **Change layout** › **Tandem's goals**. They're worked out from your play history each time, and the day each was first earned is kept whether they are on or off, so turning them off and on loses nothing.
+Badges are kept on the device once seen (48 MB at most), so the page is whole without a network. One its game hides says **Secret achievement** until you earn it; <kbd>Y</kbd> › **Secrets** shows their names. When you come back from a game, Tandem says what you earned. The same list opens from <kbd>Y</kbd> › **Achievements** on a game.
 
 ### RetroAchievements
 
@@ -582,7 +583,7 @@ Then:
 
 - **The bottom screen** shows a **Steam** pill, how many you have unlocked, and the latest unlocks with the next few to get in gray, under the game's play time.
 - **<kbd>Y</kbd> › Achievements** on the game lists every one: its icon (gray while locked), name, description (a hidden one says so until you unlock it), when you unlocked it, and how rare it is as the share of players who have it. <kbd>A</kbd> says the description; <kbd>X</kbd> asks Steam again.
-- **Trophies** has a shelf for each of your Steam games with achievements, beside the RetroAchievements ones, and <kbd>Y</kbd> › **Accounts** has your Steam account.
+- **Achievements** has your Steam games beside the RetroAchievements ones, and <kbd>Y</kbd> › **Accounts** has your Steam account.
 - **When you come back** from a Steam game, Tandem looks it up in the background and Pip tells you what you unlocked: one message per achievement, with its icon and how rare it is, for the first three, then one for the rest. Nothing is said the first time a game is looked up, so signing in with a hundred achievements already earned stays quiet.
 
 A streamed Steam game ([a `.moonlight` file](streaming.md#a-tile-for-each-streamed-game)) joins in once its file has a `[steam] <app id>` line. Hidden games are never looked up, and nothing is sent in private mode. What Steam receives is in [Privacy](privacy.md#what-is-sent-and-to-whom).
@@ -591,7 +592,7 @@ A streamed Steam game ([a `.moonlight` file](streaming.md#a-tile-for-each-stream
 
 <kbd>Y</kbd> › **Your rating** gives a game half a star to five. <kbd>◀</kbd> <kbd>▶</kbd> move by half a star, or slide a finger over the stars. <kbd>A</kbd> saves, <kbd>X</kbd> clears it, <kbd>B</kbd> leaves it as it was. In the Journal, <kbd>Y</kbd> › **Rate** rates the highlighted game.
 
-It is yours alone: scraping never touches it, and the downloaded rating keeps its own place. Sort and filter by it, use it in smart folders, and find your best under **Top rated** in Stats.
+It is yours alone: scraping never touches it, and the downloaded rating keeps its own place. Sort and filter by it, use it in smart folders, and find your best under **Top rated** in the Journal.
 
 Your statuses and ratings stay on the handheld and in your [backups](#back-up-and-restore). They are never on your Bump card or on Discord.
 
@@ -604,31 +605,36 @@ For each game you get the total time played, the number of times you started it,
 > [!NOTE]
 > A session shorter than ten seconds is treated as a false start and not counted (the game still becomes your last played, so Continue shows it), and a single session counts for at most six hours, in case the device went to sleep with a game open.
 
-### Stats
+### How far you are
 
-![Stats on the top screen: This week, 6 h 20 min, 2 h 10 min more than last week, the four games with their times, and a mountain for each day played, banded by game.](../../site/assets/screenshots/guide/stats-hills.webp "Stats")
-![The bottom screen of Stats: Week, Month and Year, Dec 21 to 27, the four games with a bar, their time and how it changed, and the cards Longest sitting and You play most.](../../site/assets/screenshots/guide/stats-hills-bottom.webp "The games on the bottom screen")
+**Play time**, in a game’s <kbd>Y</kbd> menu, is one page for one game: when you played, for how long, and how far you are. RetroAchievements and the usual length of the game say how far where they can. **Progress** there is your own mark, a chapter or your own words.
 
-The **Stats** screen opens from the **Stats** button in the system bar, <kbd>Start</kbd> › **Tools** › **Stats**, the **Stats** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. Each day you played is a mountain as high as its time, banded by game: twice the time is twice the height. The time before stands dashed behind it, and the total says how much more or less you played.
+**Length** and **Time left** find games in Search, by how long they take or how much is left: **An evening**, **A weekend**, **A few weeks** or **Long**. **Get the times** asks for the missing ones.
 
-- <kbd>L1</kbd> and <kbd>R1</kbd> change between **Week**, **Month** and **Year**. In the month each week is a mountain, in the year each month, in the color of the game you played most.
-- <kbd>◀</kbd> and <kbd>▶</kbd> go to the week, month or year before and back.
-- <kbd>▲</kbd> and <kbd>▼</kbd> go through your games, the most played first. The game you are on stays lit in the picture. **New** marks a game you had never played before.
-- <kbd>A</kbd> shows the game's days in the Journal, and <kbd>X</kbd> its trophies.
-- Tap a day to open it in the Journal, or a month to see it by day.
+### The Journal
 
-<kbd>Y</kbd> (**More**) has **Save picture**, which saves the week, month or year as a picture of its own in `ROMs/screenshots` for the Gallery, **Change layout**, **All time** (imported play time too), **By system**, **By status** and **Export play stats**.
+![The Journal on the top screen: This week, 6 h 20 min, 2 h 10 min more than last week, its four games with their times, and the days as a strip of the games' art.](../../site/assets/screenshots/guide/journal.webp "The Journal")
+![The bottom screen of the Journal: Thursday, December 24, 1 h 20 min, its three sessions with their times, and Add a note.](../../site/assets/screenshots/guide/journal-bottom.webp "The highlighted day")
 
-**Change layout** has three: **The range** as above, **The hills** (a hill for each game, the most played tallest) and **The hours** (each time you played, at its hour). There you also choose what Stats opens on, whether the time before shows, and the day a week starts, which the Journal follows too.
+The **Journal** has every time you played, and how much it adds up to. It opens from the system bar or <kbd>Start</kbd> › **Tools** › **Journal**, and the **★ Stats** chip in the top bar, when it is turned on, opens it on the year. The top screen has a week, a month or a year; the other screen has the day you are on. With one screen they share it.
+
+- <kbd>L1</kbd> and <kbd>R1</kbd> change between **Week**, **Month** and **Year**.
+- The D-pad goes from day to day, and in the year from month to month. Past the edge comes the week, month or year before.
+- In the week each session is as wide as it was long. In the month a day has the cover of the game you played most, in the year a month has its art.
+- <kbd>A</kbd> steps into the day: its sessions, your notes, what you earned and the pictures you took. There <kbd>A</kbd> opens the game or writes the note, and <kbd>X</kbd> opens the game's achievements.
+- Tap a game beside the total to keep to it alone. <kbd>B</kbd> brings the others back.
+
+<kbd>Y</kbd> (**More**) has **Note**, **Game note**, **Rate** and **Only this game**, the lists **All time** (imported play time too), **By system** and **By status**, then **Change layout**, **Save picture**, **Export play stats** and **Clear all sessions**. **Change layout** draws the week, month or year in one of three ways. **Art** shows what you played as its art. **Hills** has a hill for each game, the most played tallest. **Hours** shows at what time of day you played. **Save picture** puts the week, month or year in `ROMs/screenshots` for the Gallery.
+
+**Change layout** also has what the Journal opens on (the month at first), whether the time before is compared, the day a week starts, whether a day in the month shows its main game or all of them, and a pencil on days with a note.
+
+![December in the Journal as a calendar whose played days have their games' covers.](../../site/assets/screenshots/guide/journal-month.webp "The month")
 
 **By status** lists your games: Playing, Backlog, Finished (completed ones too), Shelved, Endless and your own statuses, and **Top rated** once you have rated a game. <kbd>A</kbd> on one lists its games, and <kbd>A</kbd> there plays. **Played, no status** goes through the played games without a status one at a time, most played first.
 
 **Export play stats** (**Settings › Tandem › Your data**) writes each game's play time, play count and last played to `ROMs/tandem/play-stats.csv`.
 
 ### Editing sessions
-
-![The Journal on the top screen: December as a calendar whose played days wear their games' covers, the 24th highlighted, and beside it 22 h, 17 days played and the most played game.](../../site/assets/screenshots/guide/journal.webp "The Journal")
-![The bottom screen of the Journal: the week on top, then Thursday, December 24, 1 h 20 min in 3 games, its three sessions with their times, and Add a note.](../../site/assets/screenshots/guide/journal-bottom.webp "The day on the bottom screen")
 
 Fix a session that ran long or merge two halves of one evening. Sessions are in the **Journal**, on the day they began. <kbd>Y</kbd> there › **Only this game** leaves only the days of one game. <kbd>Y</kbd> on a game › **Edit** › **Organize** › **Play sessions…** opens the Journal on that game.
 
@@ -646,12 +652,12 @@ Fix a session that ran long or merge two halves of one evening. Sessions are in 
 > [!WARNING]
 > Deleting and clearing sessions can't be undone.
 
-After any change, the game's play time, play count and last played are worked out again from its sessions, and Stats follows.
+After any change, the game's play time, play count and last played are worked out again from its sessions, and the Journal follows.
 
 <details>
 <summary>Imported play time, Journal notes, deleted and hidden games</summary>
 
-- Play time imported from another frontend has no sessions, so it can't be edited here and stays as it was; **Reset play history** clears it. The Journal counts sessions only; Stats › **All time** counts imported time too.
+- Play time imported from another frontend has no sessions, so it can't be edited here and stays as it was; **Reset play history** clears it. A week, month or year counts sessions only; **All time** counts imported time too.
 - Journal notes move with their session, are joined when two sessions merge, and go when a session is deleted. A note whose session is missing all the same stays on its day.
 - Sessions of a game you deleted with **Keep stats, status and rating** stay in the list under its old title, with its stored cover when there is one.
 - Sessions of hidden games show only while hidden games are shown, and in private mode only while they are revealed.
@@ -664,7 +670,7 @@ Free up space from the couch: <kbd>Y</kbd> on a game › **Edit** › **Reset & 
 
 - **The game's files,** with all their parts (below).
 - **Its downloaded art** (on by default): every picture and clip named after the game in `ROMs/downloaded_media/<system>/<kind>/`. If another game of the same system has the same file name, it shows the same art, so the art stays.
-- **Tandem's own record**: its details, favorite, place on your list, home grid tile, collections and hidden-folder memory. **Keep stats, status and rating** (on for games the Shop has, off for the others) keeps its play time, sessions, Journal notes, status and your rating for the Stats app.
+- **Tandem's own record**: its details, favorite, place on your list, home grid tile, collections and hidden-folder memory. **Keep stats, status and rating** (on for games the Shop has, off for the others) keeps its play time, sessions, Journal notes, status and your rating for the Journal.
 - **Saves stay in the emulator.** Tandem doesn't know where each emulator keeps them, so it never touches them.
 
 Hold **Delete** (<kbd>A</kbd>, or a finger) until its ring fills; letting go sooner cancels. A toast says how much space was freed.
@@ -712,7 +718,7 @@ Tandem keeps everything it knows as plain JSON files in its private app storage.
 
 - `library.json`: what it knows about each game: title, description, genres, developer, publisher, year, players, rating, favorite, hidden, chosen emulator, artwork paths and play history.
 - `settings.json`: your settings, including the look, hidden folders and folder watching.
-- `icon-grid.json` (home grid and folders), `home.json` (dock and home settings), `widgets.json`, `tools.json` (the layouts of the tools), `playnext.json` (your list on Play next), `sessions.json` (play sessions), `journal.json`, `own.json` (your statuses and ratings), `extras.json`, `trophies.json` (the day each trophy was earned; not in backups, since trophies are worked out again from your play), `systems.json` (emulator choices, system folders and the game folders you added), `app-prefs.json` (your choices for Android apps, see [Android apps](apps.md)), `controllers.json`, `scraping.json` and `manual-pages.json` (the page each manual was left at).
+- `icon-grid.json` (home grid and folders), `home.json` (dock and home settings), `widgets.json`, `tools.json` (the layouts of the tools), `playnext.json` (your list on Play next), `sessions.json` (play sessions), `journal.json`, `own.json` (your statuses and ratings), `extras.json`, `systems.json` (emulator choices, system folders and the game folders you added), `app-prefs.json` (your choices for Android apps, see [Android apps](apps.md)), `controllers.json`, `scraping.json` and `manual-pages.json` (the page each manual was left at).
 
 </details>
 
