@@ -360,7 +360,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
@@ -380,7 +380,7 @@ dependencies {
     // paths (Compose, the main screens) ahead of time instead of interpreting them on the first transitions.
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Frame timing overlay (Settings › Data & about › Developer): logs janky frames with the current screen.
-    implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
+    implementation("androidx.metrics:metrics-performance:1.0.0")
     // QR codes for Share my look's Show QR (LookScreens.kt): ZXing's encoder only, Apache-2.0 (GPL-3.0 compatible).
     implementation("com.google.zxing:core:3.5.3")
     // Tandem Pass's Ed25519 signatures (pass/Ed25519.kt): Tink's constant-time implementation, Apache-2.0. Only its
@@ -390,7 +390,7 @@ dependencies {
     if (withDiscord) {
         implementation(files(discordAar!!))
         // The SDK's sign-in opens a Custom Tab when the Discord app isn't installed.
-        implementation("androidx.browser:browser:1.8.0")
+        implementation("androidx.browser:browser:1.10.0")
     }
 
     // JVM unit tests (./gradlew testDebugUnitTest). kxml2 is the XML pull parser Android itself uses.
