@@ -488,9 +488,11 @@ val packHandbook = tasks.register<PackHandbook>("packHandbook") {
 }
 androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(packHandbook, PackHandbook::output) }
 
-// Test classes run side by side, each in a process of its own: a quarter of the computer's threads, or -Ptandem.forks.
+// Test classes run side by side, each in a process of its own (Tandem's state lives in objects, and a save one class left
+// unfinished would fail in the next): a quarter of the computer's threads, or -Ptandem.forks.
 tasks.withType<Test>().configureEach {
     maxParallelForks = providers.gradleProperty("tandem.forks").orNull?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
+    setForkEvery(1)
     // Pictures are packed on every core at once, and packing holds the garbage collector off. Java 17 gives up after two tries
     // and says the memory is full, with most of it free (JDK-8192647): it goes on trying instead.
     jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:GCLockerRetryAllocationCount=1000")
@@ -499,7 +501,5 @@ tasks.withType<Test>().configureEach {
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).
 if (shots) tasks.withType<Test>().configureEach {
     val out = providers.gradleProperty("tandem.shots").get().takeIf { it.isNotBlank() && it != "true" }
-    // Tandem's state lives in objects: each class starts with its own, whatever the one before left open.
-    setForkEvery(1)
     systemProperty("tandem.shots", out ?: layout.buildDirectory.dir("shots").get().asFile.path)
 }

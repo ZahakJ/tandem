@@ -26,7 +26,7 @@ jobs:
   apk:
     name: Debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -65,7 +65,7 @@ jobs:
       # Every unit test, so a pull request shows whether it keeps Tandem working without anyone
       # having to try it on a handheld first.
       - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest -Ptandem.forks=2
 
       # These two live beside the picture tests (app/src/shots), which the run above leaves out: a screen
       # with nothing moving on it must ask for no frames.
