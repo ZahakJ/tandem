@@ -56,6 +56,8 @@ class SettingsSpacingShot {
     @Test fun roomEverywhere() {
         SettingsClarityShot.start(rule.activity)
         dir.listFiles()?.forEach { it.delete() }
+        // With the menu over a game on: its rows are only there then.
+        io.github.zahakj.tandem.monitor.MonitorLink.settings = io.github.zahakj.tandem.monitor.MonitorLink.settings.copy(menu = true)
         var scale by mutableStateOf(1f)
         var page by mutableStateOf("screens")
         var kind by mutableStateOf("rows")

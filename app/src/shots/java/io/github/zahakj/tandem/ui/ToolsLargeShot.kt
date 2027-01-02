@@ -13,7 +13,7 @@ class ToolsLargeShot : OneScreenPages() {
     private fun tools(s: Size, second: Size?, sheet: String) {
         size = s; other = second
         open()
-        val shown = pages().filter { it.first in listOf("achievements played", "journal played", "journal year played", "play next") }
+        val shown = pages().filter { it.first in listOf("achievements played", "journal Month evening", "journal Year evening", "play next") }
         check(shown.size == 4) { shown.map { it.first } }
         for ((name, layout, what) in shown) {
             go(layout, "en", then = { ScreenRoles.bottomShowing = second != null; Store.updateSettings { it.copy(look = it.look.copy(theme = "paper", homeLayout = layout)) } }, open = what)

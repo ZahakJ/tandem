@@ -117,8 +117,11 @@ class TwoScreenHintsShot : OneScreenPages() {
         val wrong = ArrayList<String>()
         val some = setOf(
             "system page", "collection page", "genres", "folder popup", "system folder", "system folder menu", "system folder marking", "week popup", "week page", "genres popup", "grid add", "game menu", "search empty",
-            "search results", "start", "settings", "game edit", "emulator picker", "confirm", "apps", "systems", "systems open", "widgets", "play next", "journal played", "trophies played", "stats played", "gallery pictures", "downloads", "in game mine",
+            "search results", "start", "settings", "game edit", "emulator picker", "confirm", "apps", "systems", "systems open", "widgets", "play next", "journal Month evening", "achievements played", "gallery pictures", "downloads", "in game mine",
         )
+        // A page under another name now would pass unseen.
+        val gone = some - pages().map { it.first }.toSet() - "in game mine"
+        assertTrue("no such page: $gone", gone.isEmpty())
         val moving = Triple("moving", "grid") { val at = homeShown().slots; startMove(at.first { it.startsWith("s:") }, null, at) }
         val inGame = Triple("in game mine", "carousel") { InGameStudio.backAt = 4; Nav.goNow(Route.InGame) }
         val editTile = Triple("tile edit", "grid") { TileEditor.open("s:snes", null) }

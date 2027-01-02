@@ -222,8 +222,11 @@ internal fun MenuPipVisual() {
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)).background(Brush.verticalGradient(listOf(ground, lerp(ground, Shell, 0.75f))))) {
                 Image(game, null, Modifier.fillMaxWidth().height(high), contentScale = ContentScale.Crop)
             }
-            Pip019(rows[at], at.toFloat() / (rows.size - 1), still, sign, Modifier.align(Alignment.TopEnd).offset((-12).dp, 8.dp)) {
-                ease(t.value, 0.1f, 0.15f) * (1f - ease(t.value, 0.9f, 0.93f))
+            // Cut off inside the hill, so nothing of Pip shows below it while it climbs.
+            Box(Modifier.fillMaxWidth().height(high + 6.dp).clipToBounds()) {
+                Pip019(rows[at], at.toFloat() / (rows.size - 1), still, sign, Modifier.align(Alignment.TopEnd).offset((-12).dp, 8.dp)) {
+                    ease(t.value, 0.1f, 0.15f) * (1f - ease(t.value, 0.9f, 0.93f))
+                }
             }
             // The edge the picture ends in, over Pip's feet.
             Canvas(Modifier.padding(top = high - 9.dp).fillMaxWidth().height(20.dp).mirroredInRtl()) {

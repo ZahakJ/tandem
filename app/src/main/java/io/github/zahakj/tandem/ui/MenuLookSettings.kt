@@ -88,7 +88,7 @@ fun menuLookSettings(): SettingSection {
         ) { on -> put { it.copy(pip = on) } }.copy(keywords = "in game menu overlay mascot robot").takeIf { o.worn != OverGame.PLAIN },
         SettingRow(
             Tx.s(R.string.monitor_menu_rows), Tx.s(R.string.monitor_menu_rows_count, MenuItem.entries.count(o::shows), MenuItem.entries.size), Palette.Sky, Glyph.Checklist, Tx.s(R.string.monitor_menu_rows_help),
-            opens = true, preview = { OverGameScene(o) }, keywords = "in game menu overlay order hide move screenshot clip achievements music monitor home close", en = "Menu rows",
+            opens = true, preview = { Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(16.dp))) { OverGameScene(o) } }, keywords = "in game menu overlay order hide move screenshot clip achievements music monitor home close", en = "Menu rows",
         ) { MenuRowsPick.open() },
     ))
 }

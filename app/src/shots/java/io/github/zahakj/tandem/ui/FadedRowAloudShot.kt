@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 /** What a screen reader finds while one of the four tools fills both screens (Stats is the Journal over a year): its own buttons, and none of the page's behind it, which isn't drawn. */
 @Config(qualifiers = "w2740dp-h1000dp-land-mdpi")
 class FadedRowAloudShot : OneScreenPages() {
-    private val tools = listOf("play next", "journal played", "achievements played", "journal year played")
+    private val tools = listOf("play next", "journal Month evening", "achievements played", "journal Year evening")
 
     private fun composed(v: View): View? = if (v is RootForTest) v else (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { composed(g.getChildAt(it)) } }
 
