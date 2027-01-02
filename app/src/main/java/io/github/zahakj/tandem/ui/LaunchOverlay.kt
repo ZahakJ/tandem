@@ -360,7 +360,7 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
                 }
                 .shadow(28.dp, RoundedCornerShape(18.dp), ambientColor = Palette.forName(game.platform.id), spotColor = Palette.forName(game.platform.id))
                 .clip(RoundedCornerShape(18.dp)),
-        ) { GameArt(game) }
+        ) { GameArt(game, told = true) }
         Column(
             Modifier
                 .layout { m, c ->

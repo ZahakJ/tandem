@@ -102,7 +102,9 @@ internal fun MenuPip(
     val y = remember { Animatable(toY) }
     var does by remember { mutableStateOf(PipDoes.at(item)) }
     val way = remember { intArrayOf(0) }
-    val come = remember { if (still) 0 else PipTurns.next(PipTurns.COMES) }
+    // In the bar its head is what is seen first of it, and comes at once.
+    val come = remember { if (still || below) 0 else PipTurns.next(PipTurns.COMES) }
+    val lean = remember { Animatable(0f) }
 
     LaunchedEffect(leaving) {
         if (still) return@LaunchedEffect
@@ -128,6 +130,11 @@ internal fun MenuPip(
         way[0] = PipTurns.next(next.ordinal)
         turn.snapTo(0f)
         turn.animateTo(1f, tween(if (sleepy) 1100 else 760, easing = LinearEasing))
+    }
+    // At Monitor it leans over for as long as it is there, and straightens up again as it leaves.
+    LaunchedEffect(does, still) {
+        val to = if (does == PipDoes.Peer) (if (way[0] == 0) -11f else -7f) else 0f
+        if (still) lean.snapTo(to) else if (to != 0f) lean.animateTo(to, tween(760, easing = { sin(it * PI.toFloat() / 2) })) else lean.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
     }
     // Alive for as long as somebody is likely to look: half a minute after the last move it sits still.
     LaunchedEffect(item, still, playing, sleepy) {
@@ -163,12 +170,11 @@ internal fun MenuPip(
             transformOrigin = TransformOrigin(0.5f, 1f)
             rotationZ = when (does) {
                 PipDoes.Hop -> sway(t, 1f) * 5f
-                PipDoes.Peer -> -up(t * 0.5f + 0.001f) * (if (way[0] == 0) 11f else 7f) * mirror
                 PipDoes.Cheer -> sway(t, 1.5f) * (if (way[0] == 2) 8f else 3f)
                 PipDoes.Wave, PipDoes.Film, PipDoes.Nod -> sway(t, 1f) * 4f
                 PipDoes.Worry -> sway(t, 3f) * 2.5f
                 else -> 0f
-            } + nod.value * (if (way[0] == 1) -4f else 4f) + (1f - rise.value) * (if (come == 2) -16f else 0f) * mirror
+            } + lean.value * mirror + nod.value * (if (way[0] == 1) -4f else 4f) + (1f - rise.value) * (if (come == 2) -16f else 0f) * mirror
         },
     ) { drawMenuPip(does, turn.value, x.value, y.value, shut.value, sleepy, spec) }
 }

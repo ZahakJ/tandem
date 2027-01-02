@@ -322,4 +322,24 @@
     <string name="whatsnew_0190_read_title">更容易看清</string>
     <string name="whatsnew_0190_read_body">名字在任何图片上都清清楚楚。日记里，“游玩记录”取代了“时段”。</string>
     <string name="whatsnew_0190_read_short">清晰的名字</string>
+
+    <string name="whatsnew_0200_tagline">全新的主页</string>
+    <string name="whatsnew_0200_home_title">上面一张大图，下面是你的游戏</string>
+    <string name="whatsnew_0200_home_body">在图标网格里，到“装扮成你的”把“另一屏”设为“大图”。按 X 可以交换两块屏幕。</string>
+    <string name="whatsnew_0200_home_short">大图</string>
+    <string name="whatsnew_0200_edge_title">嵌在屏幕边缘的栏</string>
+    <string name="whatsnew_0200_edge_body">在图标网格里，顶栏和程序坞可以成为屏幕边缘的一部分。样式选“屏幕边缘”。</string>
+    <string name="whatsnew_0200_edge_short">屏幕边缘</string>
+    <string name="whatsnew_0200_frames_title">边框与自由形状</string>
+    <string name="whatsnew_0200_frames_body">“图标边框”给每个图标加上它自己颜色的边。选“无底板”，图片就单独立着。</string>
+    <string name="whatsnew_0200_frames_short">边框</string>
+    <string name="whatsnew_0200_pocket_title">一按就换好整个主页</string>
+    <string name="whatsnew_0200_pocket_body">“口袋”带来边框、一条栏和大图。它在 装扮成你的 › 我的方案 里，按 Y 撤销。</string>
+    <string name="whatsnew_0200_pocket_short">口袋</string>
+    <string name="whatsnew_0200_styles_title">小组件有了样式</string>
+    <string name="whatsnew_0200_styles_body">大时钟、翻页卡片、像素等等。在小组件上按 Y，选“小组件选项…”。</string>
+    <string name="whatsnew_0200_styles_short">样式</string>
+    <string name="whatsnew_0200_secret_title">礼物保持惊喜</string>
+    <string name="whatsnew_0200_secret_body">包装好的游戏，在拆开之前，名字和封面不会出现在文件夹、小组件和列表里。</string>
+    <string name="whatsnew_0200_secret_short">礼物</string>
 </resources>

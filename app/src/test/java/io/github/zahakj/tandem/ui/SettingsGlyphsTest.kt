@@ -50,6 +50,18 @@ class SettingsGlyphsTest {
         assertTrue("Rows sharing a glyph on one page:\n" + clashes.joinToString("\n"), clashes.isEmpty())
     }
 
+    /** The menu's own rows are on the middle button's page in every look but the plain one: Pip's row is counted there too. */
+    @Test fun theMenusRowsWithPipHaveGlyphsOfTheirOwn() {
+        for (home in layouts) {
+            val page = rows("controls/middle", home).toMap()
+            assertTrue("Pip in the menu and Middle button opens are on the page", "Pip in the menu" in page && "Middle button opens" in page)
+            assertTrue("one glyph each", page["Pip in the menu"] != page["Middle button opens"])
+        }
+        val menu = StudioPlan.spots.flatMap { it.picks }.filter { it.section == "Menu look" }
+        assertTrue("four rows in Make it yours", menu.size == 4)
+        assertTrue("each its own", menu.map { SettingsPlan.glyph(it.section, it.label) }.toSet().size == 4)
+    }
+
     @Test fun everyGlyphInThePlanIsUsedByARow() {
         val labels = SettingsPlan.pages.values.flatten().flatMap { it.main }.map { it.label }.toSet() + whole.values.flatten() +
             StudioPlan.spots.flatMap { it.picks }.map { it.label } + StudioPlan.share.map { it.label }

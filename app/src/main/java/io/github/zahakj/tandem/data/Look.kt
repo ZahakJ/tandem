@@ -87,6 +87,8 @@ data class Look(
     val gridScroll: String = "horizontal",
     /** Icon corner roundness, as a share of the icon size (0 = square, 0.5 = circle). */
     val gridRoundness: Float = 0.2f,
+    /** The frame round every icon, in its own colour: "none", "thin" or "thick" ([TileFrame]). */
+    val tileFrame: String = TileFrame.NONE,
     /** Space between icons, as a share of the icon size. */
     val gridGap: Float = 0.26f,
     /** Names under the icons. */
@@ -130,7 +132,9 @@ data class Look(
      * places its own way (ui/SystemBar.kt), instead of as tiles on the icon grid. Off: the tiles, as before.
      */
     val systemBar: Boolean = true,
-    /** The system bar's round buttons: "colourful" (each its own colour) or "muted" (one quiet tone). */
+    /** On the icon grid: "floating" over the wallpaper, or "edge", part of the screen's edge (ui/EdgeBar.kt). */
+    val barStyle: String = "floating",
+    /** The system bar's buttons: "colourful" (each its own colour), "muted" (one quiet tone) or "line" (the mark alone). */
     val barButtons: String = "colourful",
     /** The colours the player gave Tandem's own apps, by built-in app id ([BarColors]); none: their original ones. */
     val barColors: Map<String, String> = emptyMap(),
@@ -151,7 +155,7 @@ data class Look(
     val gameCounts: String = "smart",
 
     // The apps dock.
-    /** "bar" (floating bar), "shelf" (a row like the others) or "minimal" (icons only). */
+    /** "bar" (floating bar), "shelf" (a row like the others), "minimal" (icons only) or "edge" (on the icon grid, part of the screen's edge). */
     val dockStyle: String = "bar",
     val dockTop: Boolean = false,
     val dockAutoHide: Boolean = false,

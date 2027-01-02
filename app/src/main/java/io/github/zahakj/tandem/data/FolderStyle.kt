@@ -39,7 +39,7 @@ data class FolderStyle(
     val textWeight: Int = 800,
     /** For [LOGO_TEXT]: 0 small, 1 medium, 2 large. */
     val textSize: Int = 1,
-    /** [SHAPE_THEME], [SHAPE_ROUNDED] or [SHAPE_CIRCLE]. */
+    /** [SHAPE_THEME], [SHAPE_ROUNDED], [SHAPE_CIRCLE] or [SHAPE_FREE]. */
     val shape: String = SHAPE_THEME,
     /** Game covers in the icon wear the theme's cover frame, when the theme has one. */
     val frame: Boolean = true,
@@ -113,6 +113,8 @@ data class FolderStyle(
         const val SHAPE_THEME = "theme"
         const val SHAPE_ROUNDED = "rounded"
         const val SHAPE_CIRCLE = "circle"
+        /** The picture whole, with its own outline and no tile under it; only for an icon that is a picture. An older Tandem reads it as [SHAPE_THEME]. */
+        const val SHAPE_FREE = "free"
         /** The rounded square's corners, a share of the side. */
         const val ROUNDED_SHARE = 0.24f
         /** The corner steps the edit screen offers, from square to round. */
@@ -155,10 +157,10 @@ fun IconGridConfig.pruneStyles(): IconGridConfig {
 object GridJson {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     /** Older files are moved over to folder shortcuts as they are read (GridTree.migrate). */
-    fun decode(text: String): IconGridConfig = GridTree.migrate(SafeJson.decode<IconGridConfig>(text, json) ?: IconGridConfig())
+    fun decode(text: String): IconGridConfig = PocketTiles.read(GridTree.migrate(SafeJson.decode<IconGridConfig>(text, json) ?: IconGridConfig()))
     /** icon-grid.json, value by value (SafeJson); null when it is missing or nothing in it could be read. */
-    fun read(file: java.io.File): IconGridConfig? = SafeJson.load<IconGridConfig>(file, json).value?.let(GridTree::migrate)
-    fun encode(config: IconGridConfig): String = json.encodeToString(config)
+    fun read(file: java.io.File): IconGridConfig? = SafeJson.load<IconGridConfig>(file, json).value?.let(GridTree::migrate)?.let(PocketTiles::read)
+    fun encode(config: IconGridConfig): String = json.encodeToString(PocketTiles.saved(config))
 }
 
 /**

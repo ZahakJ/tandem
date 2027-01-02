@@ -156,6 +156,7 @@
     <string name="grid_design_custom">Personalizado</string>
     <string name="grid_design_shape_rounded">Cuadrado redondeado</string>
     <string name="grid_design_shape_circle">Círculo</string>
+    <string name="grid_design_shape_free">Sin fondo</string>
     <string name="grid_design_frame_theme">Marco del tema</string>
     <string name="grid_design_frame_none">Sin marco</string>
     <string name="grid_design_frame_note">Los marcos aparecen en un ícono con portada de juego, cuando el tema los tiene</string>

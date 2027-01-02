@@ -198,6 +198,7 @@
     <string name="grid_design_custom">Perso</string>
     <string name="grid_design_shape_rounded">Carré arrondi</string>
     <string name="grid_design_shape_circle">Cercle</string>
+    <string name="grid_design_shape_free">Sans fond</string>
     <string name="grid_design_frame_theme">Cadre du thème</string>
     <string name="grid_design_frame_none">Sans cadre</string>
     <string name="grid_design_frame_note">Les cadres s’affichent sur une icône de jaquette, si le thème en a</string>

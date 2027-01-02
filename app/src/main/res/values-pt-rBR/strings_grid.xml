@@ -156,6 +156,7 @@
     <string name="grid_design_custom">Personalizado</string>
     <string name="grid_design_shape_rounded">Quadrado arredondado</string>
     <string name="grid_design_shape_circle">Círculo</string>
+    <string name="grid_design_shape_free">Sem fundo</string>
     <string name="grid_design_frame_theme">Moldura do tema</string>
     <string name="grid_design_frame_none">Sem moldura</string>
     <string name="grid_design_frame_note">As molduras aparecem no ícone de capa de um jogo, quando o tema as tem</string>

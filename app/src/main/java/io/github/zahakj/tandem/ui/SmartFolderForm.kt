@@ -534,7 +534,7 @@ private fun FormSide(help: String?, modifier: Modifier) {
         Spacer(Modifier.height(10.dp))
         // The first few, for a single screen; the other screen shows more.
         games?.take(5)?.forEach { g ->
-            Text("· ${g.title}", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("· ${nameOf(g)}", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.weight(1f))
         if (help != null) Text(help, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis)

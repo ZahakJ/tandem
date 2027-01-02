@@ -235,10 +235,10 @@ fun AppActionMenu() {
         // In the dock: its place can change too.
         val dock = HomeStore.settings.dock ?: Dock.pinned(ctx)
         val own = Dock.builtIn(pkg)?.id
-        val moves = if (own != null && TopBarFocus.returnTo == own) OwnApps.moveActions(ctx, own, ways) + MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "topbar") }
+        val moves = if (own != null && TopBarFocus.returnTo == own) OwnApps.moveActions(ctx, own, ways) + MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "topbar", here = true) }
         else if (!Panels.apps && pkg in dock) Dock.pinned(ctx).let { on -> ways.actions({ by -> on.indexOf(pkg) + by in on.indices }) { by -> if (Dock.pinned(ctx).indexOf(pkg) + by in on.indices) Dock.move(ctx, pkg, by) else Sounds.error() } } + listOf(
             // The dock itself: its style, its icons, where it sits.
-            MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "dock") },
+            MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "dock", here = true) },
         ) else emptyList()
         val subtitle = if (Dock.builtIn(pkg) != null) Tx.s(R.string.app_name) else Tx.s(if (AppActions.isGame(pkg)) R.string.menus_app_kind_game else R.string.menus_app_kind_app)
         MenuSpec("appmenu:$pkg", RunningGames.appLabel(ctx, pkg), subtitle, Palette.Sky, appMenuActions(ctx, pkg, extra = moves),

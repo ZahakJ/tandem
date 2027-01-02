@@ -72,7 +72,7 @@ object Ambient {
     /**
      * True once nobody has used Tandem for [IdleBudget.SETTLE_AFTER_MS] (never while a screensaver scene runs): the
      * clock stands still, wallpaper videos, video snaps and animated art hold their frame, Pip rests, and motion with a
-     * frame loop of its own waits ([awaitAwake], [rememberIdleLoop]). Clocks on screen still tick once a minute.
+     * frame loop of its own waits ([awaitAwake], [rememberIdleLoop]). Clocks on screen still tick, by the minute or the second.
      */
     var settled by mutableStateOf(false)
         private set

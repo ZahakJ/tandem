@@ -176,7 +176,12 @@ object FolderLooks {
             FolderStyle.ICON_EMOJI -> style.emoji?.takeIf { it.isNotBlank() }?.let { TileArt.Rendered(EmojiArt(it, color, inset)) } ?: auto()
             FolderStyle.ICON_FILE -> style.iconFile?.let { f ->
                 // A GIF or animated WebP plays on the tile; a still picture is drawn once into the cache.
-                if (AnimatedArt.isAnimated(File(f))) TileArt.Animated(File(f), color) else TileArt.Rendered(PictureArt(f, color, inset))
+                when {
+                    AnimatedArt.isAnimated(File(f)) -> TileArt.Animated(File(f), color)
+                    // Free of its tile it is the file itself, with nothing painted behind it.
+                    style.shape == FolderStyle.SHAPE_FREE -> TileArt.Picture(File(f))
+                    else -> TileArt.Rendered(PictureArt(f, color, inset))
+                }
             } ?: auto()
             else -> auto()
         }
@@ -205,15 +210,15 @@ object FolderLooks {
     fun source(plain: GridItem, ref: String?): String? = when {
         ref == null -> null
         ref.startsWith("app:") -> "pkg:" + ref.removePrefix("app:")
-        else -> gameOf(plain, ref)?.let { g -> Libraries.of(g)?.box(g)?.path }
+        else -> gameOf(plain, ref)?.takeUnless(NewWrap::has)?.let { g -> Libraries.of(g)?.box(g)?.path }
     }
 
     /**
      * The folder's games, strongest first: favourites, then the most played, then the latest played. A folder's
-     * "auto" picks (its default hero, a new folder's cover) come from the top of this list.
+     * "auto" picks (its default hero, a new folder's cover) come from the top of this list. Never a present (NewWrap.told).
      */
     fun strongGames(games: List<Game>): List<Game> =
-        games.map { it.meta to it }.sortedWith(compareByDescending<Pair<io.github.zahakj.tandem.data.GameMeta, Game>> { it.first.favorite }.thenByDescending { it.first.playSeconds }.thenByDescending { it.first.lastPlayed }).map { it.second }
+        NewWrap.told(games).map { it.meta to it }.sortedWith(compareByDescending<Pair<io.github.zahakj.tandem.data.GameMeta, Game>> { it.first.favorite }.thenByDescending { it.first.playSeconds }.thenByDescending { it.first.lastPlayed }).map { it.second }
 
     /** Pictures for a mosaic or fan: the strongest games' covers, else what the folder shows inside (app icons too). */
     fun sources(plain: GridItem, n: Int): List<String> {
@@ -223,7 +228,7 @@ object FolderLooks {
             when (it) {
                 is TileArt.App -> "pkg:" + it.pkg
                 is TileArt.Picture -> it.file.path
-                is TileArt.GameBox -> Libraries.of(it.game)?.box(it.game)?.path
+                is TileArt.GameBox -> it.game.takeUnless(NewWrap::has)?.let { g -> Libraries.of(g)?.box(g)?.path }
                 else -> null
             }
         }
@@ -255,8 +260,8 @@ object FolderLooks {
     private fun packHero(item: GridItem): File? =
         item.platformId?.let { ThemePacks.systemHero(it, item.style) } ?: item.collectionId?.let { IconPacks.collectionHero(it) } ?: IconPacks.folderHero(item.packNames)
 
-    /** A game's hero (or a screenshot when it has none). */
-    fun gameHero(g: Game): File? = Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) }
+    /** A game's hero (or a screenshot when it has none); none of a present. */
+    fun gameHero(g: Game): File? = (if (NewWrap.has(g)) null else Libraries.of(g))?.let { it.hero(g) ?: it.screenshot(g) }
 
     /**
      * The hero on the other screen: the user's pick, else the pack's; a home folder of games falls back to its
@@ -280,7 +285,7 @@ object FolderLooks {
         return when (style.logo) {
             FolderStyle.LOGO_TEXT -> null
             FolderStyle.LOGO_FILE -> style.logoFile?.let(::File)?.takeIf { it.isFile }
-            FolderStyle.LOGO_GAME -> gameOf(item, style.logoRef)?.let { g -> Libraries.of(g)?.logo(g) }
+            FolderStyle.LOGO_GAME -> gameOf(item, style.logoRef)?.takeUnless(NewWrap::has)?.let { g -> Libraries.of(g)?.logo(g) }
             else -> item.platformId?.let { ThemePacks.systemLogo(it, item.style) } ?: IconPacks.folderLogo(item.packNames)
         }
     }

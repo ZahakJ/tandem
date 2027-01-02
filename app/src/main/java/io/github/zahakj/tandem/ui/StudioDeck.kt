@@ -128,7 +128,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SlimLeave(left: Studi
     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeavePictures(left, Modifier.weight(1.5f).fillMaxHeight())
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            Text(Tx.s(R.string.studio_unsaved, lines.size.coerceAtLeast(1)), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ShrinkText(Tx.s(R.string.studio_unsaved, lines.size.coerceAtLeast(1)), MaterialTheme.typography.labelMedium, maxLines = 2, color = Palette.Muted)
             val told = if (lines.size > 4) lines.take(3) + Tx.s(R.string.studio_more, lines.size - 3) else lines
             told.forEach { ShrinkText(it, MaterialTheme.typography.labelLarge, maxLines = 1, color = Palette.Text) }
         }
@@ -223,11 +223,21 @@ private fun LeaveDeck(left: Studio.Left? = null) {
     // In a panel the block is narrow and as tall as the screen: the pictures take the height that is left, the
     // answers stand one under the other with their whole words.
     val side = LocalSide.current
-    Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalArrangement = Arrangement.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize()) { val low = !side && maxWidth > maxHeight * 1.5f; Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalArrangement = Arrangement.Center) {
         if (side) ShrinkText(Tx.s(R.string.studio_leave_title), MaterialTheme.typography.titleLarge, maxLines = 1, minScale = 0.7f, color = Palette.Text)
         else Text(Tx.s(R.string.studio_leave_title), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
         Spacer(Modifier.height(if (side) 6.dp else 12.dp))
-        LeavePictures(left, if (side) Modifier.fillMaxWidth().weight(1f, fill = false) else Modifier.fillMaxWidth())
+        // The pictures take what height the words and the answers leave. On a low wide screen what changed stands beside them.
+        if (low) Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            LeavePictures(left, Modifier.weight(1f))
+            Column(Modifier.weight(0.42f).testTag("leave-lines"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ShrinkText(Tx.s(R.string.studio_unsaved, lines.size.coerceAtLeast(1)), MaterialTheme.typography.labelLarge, maxLines = 2, color = Palette.Muted)
+                val told = if (lines.size > 5) lines.take(4) else lines
+                told.forEach { ShrinkText(it, MaterialTheme.typography.bodyMedium, maxLines = 1, color = Palette.Text) }
+                if (told.size < lines.size) ShrinkText(Tx.s(R.string.studio_more, lines.size - told.size), MaterialTheme.typography.bodyMedium, maxLines = 1, color = Palette.Muted)
+            }
+        } else {
+        LeavePictures(left, Modifier.fillMaxWidth().weight(1f, fill = false))
         Spacer(Modifier.height(if (side) 6.dp else 12.dp))
         Text(Tx.s(R.string.studio_unsaved, lines.size.coerceAtLeast(1)), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
         Spacer(Modifier.height(4.dp))
@@ -242,6 +252,7 @@ private fun LeaveDeck(left: Studio.Left? = null) {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        }
         Spacer(Modifier.height(if (side) 8.dp else 16.dp))
         LeaveAnswers(if (side) 36.dp else 52.dp)
         Spacer(Modifier.height(if (side) 8.dp else 16.dp))
@@ -252,7 +263,7 @@ private fun LeaveDeck(left: Studio.Left? = null) {
             ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint, onClick = { Studio.leaveWith(Studio.leaveAt) })
             ButtonHint("B", Tx.s(R.string.studio_leave_stay), Palette.Lavender, onClick = { Studio.leaveWith(2) })
         }
-    }
+    } }
 }
 
 /** The home as it was saved and as it is now, side by side. */
@@ -265,16 +276,22 @@ private fun LeavePictures(left: Studio.Left?, modifier: Modifier) {
     val after = if (left != null) left.after else Studio.afterShot
         // The pictures come once, as they will stay: no sketch stands in for the moment the home's picture takes.
         val seen = androidx.compose.animation.core.animateFloatAsState(if (left != null || Studio.shotTried) 1f else 0f, androidx.compose.animation.core.tween(if (Motion.still) 0 else 120), label = "leave-pictures")
-        Row(modifier.graphicsLayer { alpha = seen.value }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // A sketch for both when either picture is missing, so the two are never drawn in different ways.
+        val both = before != null && after != null
+        fun shapeOf(shot: Studio.Shot?) = if (both && shot != null) shot.image.width.toFloat() / shot.image.height.coerceAtLeast(1) else 16f / 9f
+        BoxWithConstraints(modifier.graphicsLayer { alpha = seen.value }) {
+        // Both as high as each other, whatever screen each is of: as wide as there is room, never higher than it.
+        val titled = with(LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() } + if (slim) 3.dp else 6.dp
+        val high = minOf((maxHeight - titled).coerceAtLeast(24.dp), (maxWidth - 12.dp) / (shapeOf(after) + if (was != null) shapeOf(before) else 0f))
+        Row(Modifier.testTag("leave-pictures"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // The home as it was saved and as it is now: its own picture, taken the same way both times.
             @Composable
             fun Picture(title: String, look: io.github.zahakj.tandem.data.Look, shot: Studio.Shot?) {
                 val spec = remember(look) { Themes.resolve(look) }
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
+                Column(Modifier.width(high * shapeOf(shot))) {
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(if (slim) 3.dp else 6.dp))
-                    val shape = if (shot != null) shot.image.width.toFloat() / shot.image.height.coerceAtLeast(1) else 16f / 9f
-                    Box((if (slim) Modifier.weight(1f, fill = false).aspectRatio(shape, matchHeightConstraintsFirst = true) else Modifier.fillMaxWidth().aspectRatio(shape)).clip(PictureShape).background(spec.background)) {
+                    Box(Modifier.fillMaxWidth().height(high).clip(PictureShape).background(spec.background)) {
                         if (shot != null) {
                             // A video wallpaper isn't in the picture: a still of it lies under the home.
                             if (!shot.whole) SceneWallpaper(look, spec)
@@ -283,11 +300,9 @@ private fun LeavePictures(left: Studio.Left?, modifier: Modifier) {
                     }
                 }
             }
-            // A sketch for both when either picture is missing, so the two are never drawn in different ways.
-            val both = before != null && after != null
             if (was != null) Picture(Tx.s(R.string.studio_compare_before), was, before.takeIf { both })
             Picture(Tx.s(R.string.studio_after), now, after.takeIf { both })
-        }
+        } }
 }
 
 /** The three answers, the highlighted one lit. */

@@ -101,9 +101,9 @@ internal object GameTimes {
         else -> Ask.None
     }
 
-    /** "About 8 hours" beside [g], or "About 3 hours left" where that was asked; null when it isn't known. */
+    /** "About 8 hours" beside [g], or "About 3 hours left" where that was asked; null when it isn't known, or [g] is a present. */
     fun words(g: Game, left: Boolean): String? =
-        if (left) HowFar.left(g.meta, io.github.zahakj.tandem.Collections.pace())?.let(HowFar::aboutLeft) else HowFar.usual(g.meta)?.let(HowFar::about)
+        if (left) HowFar.left(g.said, io.github.zahakj.tandem.Collections.pace())?.let(HowFar::aboutLeft) else HowFar.usual(g.said)?.let(HowFar::about)
 
     /** Who gave the times [games] have: "HowLongToBeat"; "" for none. */
     fun sources(games: List<Game>): String = Tx.list(games.mapNotNull { it.meta.timeToBeat?.source }.distinct())

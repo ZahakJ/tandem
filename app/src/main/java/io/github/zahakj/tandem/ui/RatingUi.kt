@@ -274,7 +274,7 @@ fun RatingBottom() {
         ) {
             if (party != null && !Motion.still) Burst(party, party.game.key.hashCode() + party.halves, big = party.halves >= 8)
             Column(Modifier.padding(24.dp).padding(bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(132.dp).clip(RoundedCornerShape(24.dp))) { GameArt(g) }
+                Box(Modifier.size(132.dp).clip(RoundedCornerShape(24.dp))) { GameArt(g, told = true) }
                 Text(
                     g.title, Modifier.widthIn(max = 520.dp), style = MaterialTheme.typography.titleLarge.forNames(), textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,

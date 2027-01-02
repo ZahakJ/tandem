@@ -74,7 +74,7 @@ object Host {
 
     /** The home screen, with nothing open over it. */
     internal val bare: Boolean get() = Nav.route == Route.Home && !Nav.overlayOpen && Layers.top == null &&
-        !Places.open && FolderPopup.route == null && IconGrid.openFolder == null && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
+        !Places.open && FolderPopup.route == null && !IconGrid.folderStands && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
 
     /**
      * Home pressed while Tandem is the Home app (or Tandem's launcher icon tapped while it runs): back to the home

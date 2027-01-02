@@ -111,6 +111,12 @@ class WhatsNewTest {
         assertTrue(Decks.of("0.19.0")!!.slides.size in 1..6)
     }
 
+    @Test fun anUpdateTo020OpensItsDeck() {
+        for (seen in listOf("0.19.0", "0.18.0", null)) assertEquals(Decision.Show("0.20.0"), WhatsNewRules.decide("0.20.0", seen, true, true, Decks.versions))
+        assertEquals(Decision.Stay, WhatsNewRules.decide("0.20.0", "0.20.0", true, true, Decks.versions))
+        assertEquals(6, Decks.of("0.20.0")!!.slides.size)
+    }
+
     @Test fun skippingVersionsShowsOnlyTheCurrentDeck() {
         assertEquals(Decision.Show("0.9.0"), decide("0.9.1", "0.6.0"))
     }

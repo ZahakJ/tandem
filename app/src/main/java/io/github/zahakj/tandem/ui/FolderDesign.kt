@@ -356,10 +356,12 @@ private fun Rows(key: String, plain: GridItem) {
                 "title" -> DesignRow(FolderDesign.Page.Title.label, titleLabel(plain, s), Palette.Butter, m, glyph = Glyph.Text) { open(FolderDesign.Page.Title, titleId(s)) }
                 "shape" -> DesignRow(
                     Tx.s(R.string.grid_design_shape),
-                    Tx.s(when (s.shape) { FolderStyle.SHAPE_ROUNDED -> R.string.grid_design_shape_rounded; FolderStyle.SHAPE_CIRCLE -> R.string.grid_design_shape_circle; else -> R.string.grid_design_theme }),
+                    Tx.s(when (shapeOf(FolderLooks.restyle(plain, s), s)) { FolderStyle.SHAPE_FREE -> R.string.grid_design_shape_free; FolderStyle.SHAPE_ROUNDED -> R.string.grid_design_shape_rounded; FolderStyle.SHAPE_CIRCLE -> R.string.grid_design_shape_circle; else -> R.string.grid_design_theme }),
                     Palette.Lavender, m, glyph = Glyph.Corners,
                 ) {
-                    val next = when (s.shape) { FolderStyle.SHAPE_THEME -> FolderStyle.SHAPE_ROUNDED; FolderStyle.SHAPE_ROUNDED -> FolderStyle.SHAPE_CIRCLE; else -> FolderStyle.SHAPE_THEME }
+                    val now = FolderLooks.restyle(plain, s)
+                    val shapes = shapesOf(now)
+                    val next = shapes[(shapes.indexOf(shapeOf(now, s)) + 1) % shapes.size]
                     FolderDesign.save(s.copy(shape = next))
                 }
                 "frame" -> DesignRow(Tx.s(R.string.grid_design_frame), Tx.s(if (s.frame) R.string.grid_design_frame_theme else R.string.grid_design_frame_none), Palette.Lavender, m, glyph = Glyph.Highlight) {
@@ -464,7 +466,7 @@ private fun titleId(s: FolderStyle) = when (s.logo) {
 private fun StyledTile(plain: GridItem, style: FolderStyle, size: Dp) {
     val item = remember(plain, style) { FolderLooks.restyle(plain, style) }
     val corner = size * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
-    Box(Modifier.size(size).graphicsLayer { shape = FolderLooks.shape(style, size, corner); clip = true }) { TileArtView(item.art, size) }
+    TileFace(item, size, size, size, FolderLooks.cornerOf(style, size, corner), wraps = false)
 }
 
 @Composable
@@ -814,12 +816,15 @@ private fun PreviewPane(preview: GridItem, modifier: Modifier) {
     Column(modifier.padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         val tile = 124.dp
         val corner = tile * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
-        Box(
-            Modifier.size(tile).graphicsLayer {
-                shape = FolderLooks.shape(preview.style, tile, corner); clip = true
-                shadowElevation = 14f * density; spotShadowColor = preview.color; ambientShadowColor = preview.color
+        val free = TileFaces.isFree(preview)
+        TileFace(
+            preview, tile, tile, tile, FolderLooks.cornerOf(preview.style, tile, corner),
+            Modifier.graphicsLayer {
+                shape = FolderLooks.shape(preview.style, tile, corner)
+                shadowElevation = if (free) 0f else 14f * density; spotShadowColor = preview.color; ambientShadowColor = preview.color
             },
-        ) { TileArtView(preview.art, tile) }
+            wraps = false,
+        )
         Spacer(Modifier.height(14.dp))
         val hero = remember(preview, SetArt.revision, WebArt.revision, io.github.zahakj.tandem.inside.GamePictures.revision) { FolderLooks.hero(preview) }
         Box(

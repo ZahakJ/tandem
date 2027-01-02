@@ -51,7 +51,7 @@ import io.github.zahakj.tandem.data.WidgetStore
  */
 
 object Setups {
-    private class Snapshot(val settings: Settings, val home: HomeSettings, val widgets: WidgetConfig)
+    private class Snapshot(val settings: Settings, val home: HomeSettings, val widgets: WidgetConfig, val grid: io.github.zahakj.tandem.data.IconGridConfig = io.github.zahakj.tandem.data.IconGridStore.config, val extras: io.github.zahakj.tandem.data.ExtrasSettings = io.github.zahakj.tandem.data.ExtrasStore.settings)
 
     /** The saved setup put on last, while A on it can still take it off. */
     var wearing by mutableStateOf<String?>(null)
@@ -79,6 +79,8 @@ object Setups {
         Presets.forgetUndo()
         if (wearing == null) before = Snapshot(Store.allSettings, HomeStore.settings, WidgetStore.config)
         io.github.zahakj.tandem.data.Backups.auto(ctx, "Setup") // tx-ok: the reason is saved with the backup
+        // One saved with Pocket on keeps its tiles; under any other they go with it.
+        if (!Pocket.worn(s.look)) Pocket.off()
         val (settings, home, widgets) = SetupRules.restore(s, Store.allSettings, HomeStore.settings, WidgetStore.config)
         Store.updateSettings { settings }
         HomeStore.updateSettings { home }
@@ -86,7 +88,7 @@ object Setups {
         wearing = s.id
         refresh(ctx)
         Sounds.confirm()
-        Toasts.show(Tx.s(R.string.look_preset_on, s.name))
+        Toasts.show(Tx.s(R.string.look_setup_on, s.name))
     }
 
     private fun undo(ctx: Context) {
@@ -94,6 +96,8 @@ object Setups {
         Store.updateSettings { b.settings }
         HomeStore.updateSettings { b.home }
         WidgetStore.update { b.widgets }
+        io.github.zahakj.tandem.data.IconGridStore.update { b.grid }
+        io.github.zahakj.tandem.data.ExtrasStore.update { b.extras }
         wearing = null
         before = null
         refresh(ctx)
@@ -103,6 +107,23 @@ object Setups {
 
     /** Forgets the undo (a starting point was put on since). */
     fun forgetUndo() { wearing = null; before = null }
+
+    /**
+     * Pocket was saved over [settings], [home] and [widgets]: they stay among the saved setups, each such home as an entry of
+     * its own ("Before Pocket", "Before Pocket 2"), and none takes the place of another. Its id; null when it was there already.
+     */
+    internal fun keepBefore(settings: Settings, home: HomeSettings, widgets: WidgetConfig): String? {
+        // Saved already: it is there to go back to.
+        if (SetupStore.setups.any { SetupRules.matches(it, settings, home, widgets) }) return null
+        val taken = SetupStore.setups.map { it.name }
+        val base = Tx.s(R.string.setups_before, Tx.s(R.string.look_preset_pocket))
+        val s = SetupRules.capture(SetupStore.newId(), SetupRules.freeName(base, taken) { "$base $it" }, System.currentTimeMillis(), settings, home, widgets)
+        SetupStore.update { it + s }
+        return s.id
+    }
+
+    /** That save was taken back: so is the entry [id]. */
+    internal fun dropBefore(id: String) = SetupStore.update { l -> l.filter { it.id != id } }
 
     /** Asks for a name, then saves the home as it is now under it. */
     fun saveNew() {

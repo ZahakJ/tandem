@@ -100,7 +100,7 @@ object RunningClose {
     private val shown = mutableStateMapOf<String, Int>()
     /** Those of them that stand in a page itself, not in the row beside it. */
     private val placed = mutableStateMapOf<String, Int>()
-    /** Those in the home's corner strip ([HomeCornerHints]). */
+    /** Those in the home's corner strip ([HomeCorners]). */
     private val cornered = mutableStateMapOf<String, Int>()
 
     /** True from the first press until the window for the second runs out. */
@@ -117,7 +117,7 @@ object RunningClose {
      * nothing open over it. A tile of the icon grid has its own menu on Y, running or not.
      */
     fun byY(game: Game?): RunningGame? = runningOf(game)?.takeIf {
-        Nav.route == Route.Home && FolderPopup.route == null && IconGrid.openFolder == null && !(IconGrid.enabled && FocusMemory.onGridTile)
+        Nav.route == Route.Home && FolderPopup.route == null && !IconGrid.folderStands && !(IconGrid.enabled && FocusMemory.onGridTile)
     }
 
     /** Forgets a first press (a screenshot starting afresh). */
@@ -208,7 +208,8 @@ internal fun Modifier.closingPill(armed: Boolean): Modifier {
  * isn't highlighted ([lit] false): that only says what Y would do there, and may be scrolled half away.
  */
 @Composable
-fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close), spare: Boolean = false, lit: Boolean = true) {
+fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close), spare: Boolean = LocalSpareClose.current, lit: Boolean = true) {
+    if (LocalCorner.current?.says("Y") == false) return
     val row = "Y" in LocalHintsAway.current
     // The home's own goes as soon as its page is left: the details' row, still there, doesn't take it over then.
     val elsewhere = PageAlong.kept(row && (HomeHints.off || RunningClose.onHome(r.pkg) || RunningClose.inCorner(r.pkg)))
@@ -225,11 +226,15 @@ fun CloseHint(r: RunningGame, label: String = Tx.s(R.string.menus_game_close), s
 @Composable
 internal fun CloseHintPill(armed: Boolean, label: String) {
     LocalHintSink.current?.let { sink -> sink.Say("Y") { CloseHintPill(armed, label) }; return }
+    // In the home's corner strip it stays within the strip, which is as high as the one in the other corner.
+    val spare = LocalSpareClose.current
+    val high = if (spare) 3.dp else 6.dp
     Box(
         // The same height armed or not, and its width eases to the longer words, so nothing around it jumps when it asks.
         // It stays in a row that gives way (FitHints): Y asks here, and nowhere else while this is up.
+        // (The corner strip slides together by itself once the question is over, and picks its size once for that.)
         // A row too low for it keeps its height, and the pill stands over its edges rather than squash the badge.
-        Modifier.layoutId(HintPart.Stays).wrapContentHeight(unbounded = true).closingPill(armed).animateContentSize(Motion.timed(200)).padding(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.layoutId(HintId("Y", HintPart.Stays)).wrapContentHeight(unbounded = true).closingPill(armed).animateContentSize(if (spare && !armed) androidx.compose.animation.core.snap() else Motion.timed(200)).padding(horizontal = 10.dp, vertical = high),
     ) {
         ButtonHint("Y", if (armed) Tx.s(R.string.home_live_close_armed) else label, Palette.Peach)
     }

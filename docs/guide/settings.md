@@ -47,7 +47,8 @@ The tables below list every setting, by the part that holds it.
 | Battery | Percentage | The battery beside the clock: Off, Icon, Percentage, or Icon and percentage. It is the same everywhere: the home, the Start panel, the bottom screen's clock, and the companion while you play. A bolt shows while charging. |
 | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | System bar | On | The Plaza, Achievements, Journal, Gallery and Settings as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Start has all of them too. Off, they are tiles on the home. |
-| Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs. |
+| Bar style | Floating bar | On the icon grid: **Floating bar** lays the system bar over the wallpaper, **Screen edge** makes it part of the edge, a thin rail that widens into a tray under the buttons. Nothing else in the strip moves. |
+| Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs, **Icons only** leaves the circles away. |
 | Bar icons | Tandem's five | What the bar holds, and where Tandem's other apps stand: on the home, in the dock or only in Start. <kbd>A</kbd> picks one up, <kbd>◀</kbd> / <kbd>▶</kbd> carry it along, <kbd>▼</kbd> takes it off the bar and <kbd>▲</kbd> puts it on, <kbd>A</kbd> puts it down. <kbd>B</kbd> puts it back, or is done. <kbd>L1</kbd> / <kbd>R1</kbd> move the highlighted one along at once. A finger drags them too. The bar holds eight. <kbd>Y</kbd> opens the icon's colors: run along them and your home shows each one, <kbd>A</kbd> keeps it, <kbd>B</kbd> puts the old one back. **Original** is the color it came with, **Theme** goes with your theme. The app has that color everywhere: in the bar, as a tile, in the dock and in Start. With Bar buttons on Muted, a color chosen for an icon in the bar sets them back to Colorful. |
 
 ![Bar icons with the colors of the Plaza open: the bar on top with the Plaza in blue, and below it Original, Theme and fourteen colors, blue highlighted.](../../site/assets/screenshots/guide/bar-icon-colors.webp "Bar icons")
@@ -62,6 +63,7 @@ The tables below list every setting, by the part that holds it.
 | Icon grid | Chosen icon, Chosen icon size, Icons beside it, Row spacing | In the middle, Medium, Smaller and dimmer, Normal | Where the chosen icon stays, how big it grows, how the others step back, and the space between them. Not with Classic. |
 | Icon grid | Row name, Name position, Row facts, Above the icons, Below the icons, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row | Large, Below the icons, On, Nothing, What's inside, Medium, On, Bright, Soft, Banner and Continue | What stands above the row, below it and behind it, and what the other screen shows. Above and below each take what's inside, big facts, a **Game banner** or nothing; a part chosen in one place leaves the other. The banner shows one game of the system or folder (tap it for the game), and another when you come back later. On a game its own art fills the screen, with its screenshots below; the other screen then has its story, time played, achievements, status and your rating. On a system or folder it has a banner and the game to go on with. Not with Classic. |
 | Icon grid | Icon roundness, Space between icons | Rounded (20 %), 26 % | Corners from Sharp to Circle, each step named and shown on live tiles; the gap between icons. One tile can keep its own corners (Y › Edit › Look › Corners). |
+| Icon grid | Icon frame | None | A border round every icon in its own color, a game's from its cover: None, Thin or Thick. It lies inside the icon's place, so nothing moves. |
 | Icon grid | Game counts | Smart folders | The number of games in the corner of an icon: Off, on Smart folders only, or on All folders (systems too). An empty folder shows none. |
 | Icon grid | Scrolling | Sideways | Sideways, Pages (a page at a time, like the 3DS) or Up and down. |
 | Icon grid | GIF icons | Always | Uploaded GIFs and animated WebPs on tiles play Always, While highlighted, or Off. They always rest while a game runs and with Reduce motion. The row shows once a tile has a GIF as its icon. |
@@ -127,7 +129,7 @@ You can have up to 12 rows, and one game can be in several. An empty row stays o
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Apps dock | On | Your favorite Android apps along the home screen. |
-| Dock style | Floating bar | Floating bar, Shelf (full width) or Icons only. Every layout but Shelves. |
+| Dock style | Floating bar | Floating bar, Shelf (full width) or Icons only, and on the icon grid Screen edge: the dock and the X and Y corners stand in one piece along the bottom edge. Every layout but Shelves. |
 | Dock icon shape | Rounded | The shape the dock cuts its app icons to: Rounded, Circle or Square. The side panel shows your own dock apps in each. |
 | Dock icons | 8 apps | How many apps sit in the dock, 3 to 8; All apps always comes after them. |
 | Dock background | Bar | A soft bar behind the dock's icons, or the icons floating on their own (the **Icons only** dock style never has one). |
@@ -151,12 +153,12 @@ You can have up to 12 rows, and one game can be in several. An empty row stays o
 
 | Layout | Setting | Default | What it does |
 | --- | --- | --- | --- |
-| All | Top screen, Bottom screen | the theme's | The wallpaper for each screen: Tandem's animated backdrops, **Game art (blurred)**, or your own picture, GIF or video (**Your own picture or video…**, kept in `ROMs/tandem/wallpapers/`). <kbd>R2</kbd> on a picture adjusts which part of it shows. |
+| All | Top screen, Bottom screen | the theme's | The wallpaper for each screen: Tandem's animated backdrops, the still **Weave** and **Dots**, **Game art (blurred)**, or your own picture, GIF or video (**Your own picture or video…**, kept in `ROMs/tandem/wallpapers/`). <kbd>R2</kbd> on a picture adjusts which part of it shows. |
 | All | Picture dimming | 35 % | Darkens picture and video wallpapers so text on them stays readable. |
 | Spotlight | Spotlight backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | Stage | Stage backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | All | Folder logo size | Tandem's | How wide a system's or folder's logo is over its art on the other screen: Tandem's own, Small, Medium, Large or Huge. |
-| All | Wrap new games | Off; On on a new setup | A game that is new in your library has paper and a ribbon over its cover until you open it: <kbd>A</kbd> unwraps it, <kbd>A</kbd> again plays. When two or more wait, **Unwrap all** opens them together: in the <kbd>Y</kbd> menu of a wrapped game, and here in **Make it yours**. More than 24 at once, or a card put back in, stay as they are. |
+| All | Wrap new games | Off; On on a new setup | A game that is new in your library has paper and a ribbon over its cover until you open it. Its name and cover stay hidden in folders, widgets and lists too. <kbd>A</kbd> unwraps it, <kbd>A</kbd> again plays. When two or more wait, **Unwrap all** opens them together: in the <kbd>Y</kbd> menu of a wrapped game, and here in **Make it yours**. More than 24 at once, or a card put back in, stay as they are. |
 | All | Your screenshots | Off; On on a new setup | A small pile of your own pictures of a game on its details. Tap it to open them in the Gallery. Not with the **Animated art** style. |
 
 ![Super Nintendo as a grid of covers. Two new games are presents with a ribbon and a bow, the first one highlighted.](../../site/assets/screenshots/guide/wrapped-games.webp "New games in their paper")
@@ -197,7 +199,7 @@ Which screen shows what, while you browse and while you play.
 | Screens | Apps open on | Auto | Where an Android app opens unless it has its own screen: Auto (the screen you start it from), Top or Bottom. See [Android apps](apps.md#choosing-a-screen-for-apps). |
 | Screens | Hold Back to move | Apps | Hold Back for a moment in an app to move it to the other screen: **Apps**, **Apps + games** (a game in front moves too), or **Off**. Needs device access and the Controller Home button service; the row says which is missing. |
 | Screens | Auto-rotate <!-- row: Auto-rotate --> | Off | Off, Tandem keeps the screens from rotating: the Thor turns auto-rotate on by itself now and then, and Tandem turns it off again whenever you come back. |
-| Other screen (icon grid) | Other screen | Spotlight | What the other screen shows for the highlighted tile: Spotlight (the icon big, a game's art full screen) or Classic (Tandem's details). |
+| Other screen (icon grid) | Other screen | Spotlight | What the other screen shows for the highlighted tile: Spotlight (the icon big, a game's art full screen), **Picture** (its art alone fills the screen, with its logo and one short line; a system, an app or a game with only a cover stands sharp on its own color) or Classic (Tandem's details). |
 | Other screen (every layout but the icon grid and Spotlight) | Style | Details | Details (the art fading into the game's info), Art + info, Animated art, or Clock. |
 | Other screen | Idle screen <!-- row: Bottom screen when idle --> | Greeting | What the bottom screen shows when nothing is highlighted: a big clock and the date on the wallpaper, or widgets you pick. |
 | Other screen | Art & video › | | Opens **Art & video** (below). |
@@ -492,7 +494,7 @@ Tandem itself: Bump, privacy, your data, the Home screen, updates and the langua
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Updates / About Tandem | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater show **About Tandem** (the version and license) instead. |
-| What's new in 0.19 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
+| What's new in 0.20 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
 | Check automatically | On | Look for a new Tandem every few hours while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
 

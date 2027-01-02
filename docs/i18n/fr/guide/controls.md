@@ -70,7 +70,7 @@ Les gâchettes analogiques qui indiquent seulement de combien elles sont enfonc�
 
 ### Aide des boutons
 
-L’accueil dit ce que font ses boutons sur l’écran que tu as devant toi : <kbd>X</kbd> et <kbd>Y</kbd> de chaque côté du dock sur la grille d’icônes, toute la rangée sous le titre sur Carrousel, Scène et Spotlight. Les autres dispositions laissent ça à l’écran du bas, qui ajoute ce qui n’est pas dit en haut. Ouvre une page, un menu ou un outil : son aide est sur l’écran du bas. Toucher une aide appuie sur son bouton.
+L’accueil dit ce que font ses boutons sur l’écran que tu as devant toi : <kbd>X</kbd> et <kbd>Y</kbd> de chaque côté du dock sur la grille d’icônes, et dans les coins du bas sur Carrousel, Scène et Spotlight, avec <kbd>A</kbd> à côté de <kbd>Y</kbd>. Les autres dispositions laissent ça à l’écran du bas, qui ajoute ce qui n’est pas dit en haut. Ouvre une page, un menu ou un outil : son aide est sur l’écran du bas. Toucher une aide appuie sur son bouton.
 
 **Paramètres › Commandes › Aide des boutons** met l’aide de l’accueil sur l’**Écran du haut**, sur l’**Écran du bas** ou sur **Désactivé**, dans toutes les dispositions. **Aide au zoom** fait pareil pour <kbd>L1</kbd> et <kbd>R1</kbd> sur la grille d’icônes ; au départ, ils sont sur l’écran du bas. Avec un seul écran, c’est **Affichées** ou **Désactivé**. Les boutons marchent dans tous les cas.
 
@@ -589,6 +589,12 @@ Un widget sur la grille couvre 1×1, 2×1, 1×2 ou 2×2 cases (colonnes × rang�
 L’arrondi des icônes : **Paramètres › À ta façon › Disposition et icônes › Arrondi des icônes**, de **Net** (coins carrés) à **Cercle**, en passant par Vif, Doux, **Arrondi** (par défaut, 20 %), Rond et Galet. <kbd>◀</kbd> / <kbd>▶</kbd> le font varier et les vignettes du volet latéral prennent chaque forme en douceur. Un look partagé (**Partager mon look**) l’emporte avec lui.
 
 Une vignette peut garder les siens : <kbd>Y</kbd> › **Modifier** › **Allure** › **Coins**. Elle part sur **Grille** (elle suit Arrondi des icônes) ; <kbd>▶</kbd> lui donne les siens, du carré au rond. Une vignette avec ses propres coins affiche **Coins perso** sous son image dans l’écran de modification ; <kbd>◀</kbd> jusqu’à **Grille** la fait de nouveau suivre la grille. **Forme** › carré arrondi ou cercle passe avant les deux. Les coins d’une vignette n’appartiennent qu’à toi : ils restent dans ta grille et ne voyagent jamais dans un look partagé.
+
+### Cadres et images sans fond
+
+**Paramètres › À ta façon › Disposition et icônes › Cadre des icônes** met une bordure autour de chaque icône : **Aucun** (par défaut), **Fin** ou **Épais**. Chacune prend la couleur de son icône, celle d’un jeu étant la couleur principale de sa jaquette, et l’icône en surbrillance la porte plus vive. Le cadre reste dans la place de l’icône, donc rien ne bouge ni n’est caché. Un look partagé l’emporte avec lui.
+
+Une icône qui est une image peut aussi se passer de fond : <kbd>Y</kbd> › **Modifier** › **Allure** › **Forme** › **Sans fond**. L’image s’affiche entière, parties transparentes comprises, avec une ombre douce dessous et sans cadre. Cela va bien à un logo ou à un dessin détouré sur fond transparent.
 
 ### Sentir chaque déplacement
 

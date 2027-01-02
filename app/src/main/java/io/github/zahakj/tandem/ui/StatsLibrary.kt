@@ -54,7 +54,7 @@ import java.time.ZoneId
 
 /** What a game on a status shelf says under it: progress, when it was finished, or how long it has waited. */
 internal fun shelfCaption(g: Game, s: GameStatus): String {
-    val m = g.meta
+    val m = g.said
     return when (s) {
         GameStatus.Playing -> playProgress(m) ?: Tx.s(R.string.stats_library_just_started)
         GameStatus.Finished, GameStatus.Completed ->

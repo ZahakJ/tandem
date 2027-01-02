@@ -226,16 +226,17 @@ internal fun lookRows(item: GridItem): List<MenuAction> {
                 save(style.copy(nameCard = on.takeIf { it != global }))
             })
         }
-        val shapes = listOf(FolderStyle.SHAPE_THEME, FolderStyle.SHAPE_ROUNDED, FolderStyle.SHAPE_CIRCLE)
-        fun shapeName(s: String) = Tx.s(when (s) { FolderStyle.SHAPE_ROUNDED -> R.string.grid_design_shape_rounded; FolderStyle.SHAPE_CIRCLE -> R.string.grid_design_shape_circle; else -> R.string.grid_edit_shape_grid })
+        val shapes = shapesOf(item)
+        val shape = shapeOf(item, style)
+        fun shapeName(s: String) = Tx.s(when (s) { FolderStyle.SHAPE_FREE -> R.string.grid_design_shape_free; FolderStyle.SHAPE_ROUNDED -> R.string.grid_design_shape_rounded; FolderStyle.SHAPE_CIRCLE -> R.string.grid_design_shape_circle; else -> R.string.grid_edit_shape_grid })
         fun stepShape(by: Int) {
-            val i = shapes.indexOf(style.shape).coerceAtLeast(0)
+            val i = shapes.indexOf(shape).coerceAtLeast(0)
             val next = shapes[(i + by).coerceIn(0, shapes.size - 1)]
             if (next != style.shape) save(style.copy(shape = next))
         }
         add(MenuAction(
-            "shape", Tx.s(R.string.grid_design_shape), Glyph.Corners, Palette.Lavender, value = shapeName(style.shape), step = ::stepShape,
-            choices = shapes.map { s -> MenuChoice(shapeName(s), s == style.shape) { save(style.copy(shape = s)) } },
+            "shape", Tx.s(R.string.grid_design_shape), Glyph.Corners, Palette.Lavender, value = shapeName(shape), step = ::stepShape,
+            choices = shapes.map { s -> MenuChoice(shapeName(s), s == shape) { save(style.copy(shape = s)) } },
         ) { stepShape(1) })
         if (style.shape == FolderStyle.SHAPE_THEME) {
             fun stepCorners(by: Int) {
@@ -263,6 +264,15 @@ internal fun lookRows(item: GridItem): List<MenuAction> {
     }
 }
 
+/** The shape [item] is drawn in: the grid's where it was free of its tile and is no picture any more. */
+internal fun shapeOf(item: GridItem, style: FolderStyle): String =
+    if (style.shape == FolderStyle.SHAPE_FREE && !TileFaces.canBeFree(item)) FolderStyle.SHAPE_THEME else style.shape
+
+/** The shapes [item] can have: free of its tile only where it shows a picture. */
+internal fun shapesOf(item: GridItem): List<String> =
+    listOf(FolderStyle.SHAPE_THEME, FolderStyle.SHAPE_ROUNDED, FolderStyle.SHAPE_CIRCLE) +
+        listOfNotNull(FolderStyle.SHAPE_FREE.takeIf { TileFaces.canBeFree(item) })
+
 /** "Follow the grid · 20%" or "35%". */
 internal fun cornersLabel(own: Float?, grid: Float): String =
     if (own == null) Tx.s(R.string.grid_edit_corners_follow, pct(grid)) else pct(own)
@@ -276,7 +286,7 @@ private val ThumbEdge = Palette.Text.copy(alpha = 0.22f)
 private fun ArtThumb(item: GridItem, h: Dp) {
     val grid = Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
     val shape = FolderLooks.shape(item.style, h, h * grid)
-    Box(Modifier.size(h).clip(shape).border(1.dp, ThumbEdge, shape)) { TileArtView(item.art, h) }
+    TileFace(item, h, h, h, FolderLooks.cornerOf(item.style, h, h * grid), if (TileFaces.isFree(item)) Modifier else Modifier.border(1.dp, ThumbEdge, shape), wraps = false)
 }
 
 /** Its colour, as a round swatch. */
@@ -369,14 +379,17 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
             // In a narrow column the tile moves over, so Pip stays inside it and off the rows.
             val lean = ((tile + pip * 0.84f * 2 - this@BoxWithConstraints.maxWidth) / 2).coerceAtLeast(0.dp)
             Box(Modifier.offset(x = -lean).size(tile)) {
-                Box(
-                    Modifier.fillMaxSize().graphicsLayer {
+                val free = TileFaces.isFree(item)
+                TileFace(
+                    item, tile, tile, tile, FolderLooks.cornerOf(item.style, tile, tile * grid),
+                    Modifier.graphicsLayer {
                         val s = bump.value
                         scaleX = s; scaleY = s
-                        this.shape = shape; clip = true
-                        shadowElevation = 18f * density; spotShadowColor = item.color; ambientShadowColor = item.color
+                        this.shape = shape
+                        shadowElevation = if (free) 0f else 18f * density; spotShadowColor = item.color; ambientShadowColor = item.color
                     },
-                ) { TileArtView(item.art, tile) }
+                    wraps = false,
+                )
                 val rtl = isRtl
                 Pip(
                     pip, mood = mood,

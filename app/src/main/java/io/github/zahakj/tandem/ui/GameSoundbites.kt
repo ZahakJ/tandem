@@ -25,7 +25,7 @@ private fun blocked(): Boolean {
     val topLayer = Layers.top
     val inFolder = topLayer != null && topLayer === GameSoundbites.folderLayer
     // HomeFolderPanel uses one PanelGuard while its own game tiles have focus.
-    val folderGuard = if (inFolder && IconGrid.openFolder != null) 1 else 0
+    val folderGuard = if (inFolder && IconGrid.folderStands) 1 else 0
     return Selection.held || Nav.hasOverlay(ignoredPanels = folderGuard) ||
         Screensaver.active || (topLayer != null && !inFolder)
 }

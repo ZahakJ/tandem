@@ -953,7 +953,7 @@ private fun GreetingPicker(open: Boolean, current: Int, close: () -> Unit, pick:
 
 /** Your favourites first, then what you play most and what you added lately: never a hidden game. */
 private fun favoriteChoices(): List<Game> =
-    (Collections.favorites() + Collections.mostPlayed().take(30) + Collections.recentlyAdded())
+    NewWrap.told(Collections.favorites() + Collections.mostPlayed().take(30) + Collections.recentlyAdded())
         .filter { !Privacy.isHidden(it) }.distinctBy { it.key }.take(80)
 
 @Composable

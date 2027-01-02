@@ -268,9 +268,13 @@ object PlayNextUi {
         private set
 
     /** One line of the page: an entry of your list, or an idea ([entry] null). */
-    class Row(val entry: UpNextEntry?, val idea: PlayIdea?, val game: Game?) {
+    class Row(val entry: UpNextEntry?, idea: PlayIdea?, val game: Game?) {
+        val idea: PlayIdea? = idea?.said(game)
         val key: String get() = if (entry != null) entryKey(entry) else "idea:${idea?.key}"
     }
+
+    /** An idea as a page may tell it: of a present neither why nor how long ([Game.said]). */
+    private fun PlayIdea.said(g: Game?): PlayIdea = if (!NewWrap.hides(g)) this else copy(says = emptyList(), fits = emptySet(), misses = emptySet(), known = false, whole = 0, off = emptyMap())
 
     fun entryKey(e: UpNextEntry) = "list:${e.added}:${e.key ?: e.note}"
 
@@ -301,7 +305,7 @@ object PlayNextUi {
     fun line(s: PlaySpan = span): List<PlayIdea> = board.line(s).take(PlayNext.EACH)
     fun index(s: PlaySpan = span): Int = (picked[s] ?: 0).coerceIn(0, (line(s).size - 1).coerceAtLeast(0))
     /** The idea that shows for [s]. */
-    fun shown(s: PlaySpan): PlayIdea? = line(s).getOrNull(index(s))
+    fun shown(s: PlaySpan): PlayIdea? = line(s).getOrNull(index(s))?.let { it.said(game(it)) }
     fun game(i: PlayIdea?): Game? = picks?.game(i)
 
     /** What the highlight is on. */
@@ -537,7 +541,7 @@ object PlayNextUi {
 
     private fun takeOff(r: Row) {
         val e = r.entry ?: return
-        UpNext.removeWithUndo(e, r.game?.let { Tx.s(R.string.apps_upnext_took_off, it.title) } ?: Tx.s(R.string.apps_upnext_took_off_note))
+        UpNext.removeWithUndo(e, r.game?.let { Tx.s(R.string.apps_upnext_took_off, NewWrap.name(it)) } ?: Tx.s(R.string.apps_upnext_took_off_note))
         refresh()
         Sounds.back()
         pressed()
@@ -559,7 +563,7 @@ object PlayNextUi {
         if (onto == null) { Sounds.error(); return }
         area = Area.Lead
         pressed()
-        SlotSpin.roll(onto, Collections.visibleGames())
+        SlotSpin.roll(onto, NewWrap.told(Collections.visibleGames()))
     }
 
     // ------------------------------------------------------------------------------------------- moving in your list
@@ -617,7 +621,7 @@ object PlayNextUi {
                 Toasts.show(Tx.p(R.plurals.apps_upnext_cleared, n)); refresh()
             })
             add(MenuAction("layout", Tx.s(R.string.tools_change), Glyph.Sliders, Palette.Butter) { changeLayout() })
-        }, r?.let { it.game?.title ?: it.entry?.note })
+        }, r?.let { it.game?.let { NewWrap.name(it) } ?: it.entry?.note })
     }
 
     /** Change layout, from the Y menu or from Tandem's own panel. */

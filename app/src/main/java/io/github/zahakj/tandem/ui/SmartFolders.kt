@@ -123,7 +123,7 @@ object SmartFolders {
         (folderOf(FolderPopup.route) ?: folderOf(Nav.route))?.let { f ->
             return f.openOn?.takeIf { Collections.smart(f).any { it.key == game.key } }
         }
-        val open = IconGrid.openFolder?.let { IconGridStore.folder(it) } ?: return null
+        val open = IconGrid.openFolder?.takeIf { IconGrid.folderStands }?.let { IconGridStore.folder(it) } ?: return null
         return open.openOn?.takeIf { "game:${game.key}" in open.items }
     }
 

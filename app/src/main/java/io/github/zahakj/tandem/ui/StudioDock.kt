@@ -89,8 +89,8 @@ internal object DockLooks {
     const val PLAIN = "plain"
     const val SHELF_PLAIN = "shelf-plain"
 
-    /** The choice a look comes to. */
-    fun of(look: io.github.zahakj.tandem.data.Look): String = of(look.dockStyle, look.dockBackground, named(look.homeLayout))
+    /** The choice a look comes to. In the edge only where there is one to stand in: elsewhere it is the floating bar. */
+    fun of(look: io.github.zahakj.tandem.data.Look): String = if (EdgeBar.dock(look)) EdgeBar.EDGE else of(look.dockStyle, look.dockBackground, named(look.homeLayout))
 
     /** The homes whose dock names its apps. The grid's never does: with nothing behind it, it is its icons only. */
     fun named(layout: String): Boolean = layout != "grid"
@@ -101,9 +101,9 @@ internal object DockLooks {
         else -> if (ground) "bar" else PLAIN
     }
 
-    fun style(id: String): String = when (id) { "minimal" -> "minimal"; "shelf", SHELF_PLAIN -> "shelf"; else -> "bar" }
+    fun style(id: String): String = when (id) { "minimal" -> "minimal"; "shelf", SHELF_PLAIN -> "shelf"; EdgeBar.EDGE -> EdgeBar.EDGE; else -> "bar" }
 
-    fun ground(id: String): Boolean = id == "bar" || id == "shelf"
+    fun ground(id: String): Boolean = id == "bar" || id == "shelf" || id == EdgeBar.EDGE
 
     fun put(look: io.github.zahakj.tandem.data.Look, id: String): io.github.zahakj.tandem.data.Look =
         look.copy(dockStyle = style(id), dockBackground = if (id == "minimal") look.dockBackground else ground(id))
@@ -111,6 +111,7 @@ internal object DockLooks {
     /** Every choice, each with its name; the shelf with nothing behind it only while it is the one in use. */
     fun all(look: io.github.zahakj.tandem.data.Look): List<Pair<String, String>> = listOfNotNull(
         "bar" to Tx.s(R.string.home_dock_style_bar),
+        (EdgeBar.EDGE to Tx.s(R.string.look_bar_style_edge)).takeIf { look.homeLayout == "grid" },
         "shelf" to Tx.s(R.string.home_dock_style_shelf),
         (PLAIN to Tx.s(R.string.studio_dock_style_plain)).takeIf { named(look.homeLayout) },
         (SHELF_PLAIN to Tx.s(R.string.studio_dock_style_shelf_plain)).takeIf { of(look) == SHELF_PLAIN },

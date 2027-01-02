@@ -117,15 +117,33 @@ object Studio {
     private var openKey: String? = null
     /** That item, for the home to take the highlight back to once the Studio has closed on that layout. */
     private var backKey: String? = null
+    /** A setup put on here that has its own tile to start on (Pocket: the game played last), for as long as it is on. */
+    private var landing: Pair<String, () -> Boolean>? = null
 
-    /** The home's highlight goes back to the item it was on when the Studio opened (StudioHost, as the home settles). */
+    /** The home has the highlight on [key] once the Studio closes, and while it is open, as long as [on]. */
+    internal fun landOn(key: String, on: () -> Boolean) { if (open) landing = key to on }
+
+    /** What the home [layout] has lit: where a setup starts, else what was lit when the Studio opened, on that layout. */
+    private fun homeKey(layout: String): String? = landing?.takeIf { it.second() }?.first ?: openKey?.takeIf { layout == openLayout }
+
+    /** Where it was opened from, when not on the home itself: shown for what acts there (StudioPlace), and gone back to. */
+    internal var from by mutableStateOf<StudioFrom?>(null)
+        private set
+    /** The items of the places gone back to, and the Console's world then: see [refocus]. */
+    private var backIn: List<StudioFrom.Back> = emptyList()
+    private var backWorld: String? = null
+
+    /** The highlight goes back to the item it was on when the Studio opened, on the home and in what is open over it (StudioHost, as they settle). */
     internal fun refocus() {
-        val key = backKey ?: return
-        FocusMemory.remember(Route.Home.key, key)
+        val key = backKey?.takeIf { ConsoleWorld.system == backWorld }
+        val there = backIn.filter { it.here() }
+        if (key == null && there.isEmpty()) return
+        if (key != null) FocusMemory.remember(Route.Home.key, key)
+        for (b in there) FocusMemory.remember(b.route, b.item)
         Nav.focusTick++
     }
 
-    internal fun refocused() { backKey = null }
+    internal fun refocused() { backKey = null; backIn = emptyList() }
 
     /** The activity, for what needs one (putting a setup on), from [StudioHost]. */
     internal val hosts = PageHosts()
@@ -283,17 +301,24 @@ object Studio {
         settle()
         val was = start
         if (was == null || !was.differs(Snap.take())) { Sounds.error(); Toasts.show(Tx.s(R.string.studio_compare_same)); return }
+        val now = Snap.take()
         backUp(was)
         Draft.commit()
         rebase()
         Sounds.confirm()
+        val kept = keepBefore(was, now)
         Toasts.show(Tx.s(R.string.studio_saved), action = Toasts.Action(Tx.s(R.string.grid_undo)) {
             was.put()
+            kept?.let(Setups::dropBefore)
             if (Draft.on) { Draft.commit(); rebase() }
             refreshAudio()
             SetArt.warmLibrary()
         })
     }
+
+    /** Pocket was saved over [was]: that stays as a setup of the player's own. Its id, where it was added. */
+    private fun keepBefore(was: Snap, now: Snap): String? =
+        if (was.grid.dressed != null || now.grid.dressed == null) null else Setups.keepBefore(was.settings, was.home, was.widgets)
 
     /** An automatic backup of what the save replaces ([was], as it is on disk): taken once, as the draft is written. */
     private fun backUp(was: Snap?) {
@@ -343,16 +368,19 @@ object Studio {
                 val was = start
                 backUp(was)
                 Draft.commit()
+                val kept = was?.let { keepBefore(it, Snap.take()) }
                 Sounds.confirm()
                 finish()
                 if (was != null) Toasts.show(Tx.s(R.string.studio_saved), action = Toasts.Action(Tx.s(R.string.grid_undo)) {
                     was.put()
+                    kept?.let(Setups::dropBefore)
                     if (Draft.on) Draft.commit()
                     refreshAudio()
                     SetArt.warmLibrary()
                 })
             }
             1 -> {
+                landing = null
                 Draft.discard()
                 Presets.forgetUndo()
                 refreshAudio()
@@ -380,8 +408,8 @@ object Studio {
             pictureIs = ScreenSlot.entries.any { wallpaperKey(it, look.wallTop, look.wallBottom, theme).startsWith("file:") }
         }
         return StudioPlan.State(
-            look.homeLayout, systemBar = look.systemBar, barEmpty = SystemBar.shownIds().isEmpty(), dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal",
-            picture = pictureIs, gridSpotlight = look.gridDetails == "spotlight", still = Store.settings.reduceMotion, gridReadout = StudioPlan.GRID_READOUT, view = look.openView, gifTiles = AnimatedArt.anyTile(),
+            look.homeLayout, systemBar = look.systemBar, barEmpty = SystemBar.shownIds().isEmpty(), dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal", dockEdge = look.dockStyle == EdgeBar.EDGE, edgeTop = EdgeBar.top(look),
+            picture = pictureIs, gridSpotlight = look.gridDetails == "spotlight", gridPicture = look.gridDetails == BigPicture.ID, still = Store.settings.reduceMotion, gridReadout = StudioPlan.GRID_READOUT, view = look.openView, gifTiles = AnimatedArt.anyTile(),
             oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null, rowHints = !ScreenRoles.alone || rowHintsBelow(),
             setWorn = look.artSet != null, tilesDrawn = look.tileArt != null || look.iconStyle != null, oneScreen = ScreenRoles.oneScreen,
             folderPanel = FolderOpen.style() == FolderOpen.POPUP, packFrames = ThemePacks.framesOn,
@@ -513,7 +541,7 @@ object Studio {
         if (open && layoutOn != null && layoutOn != layout) {
             homeAt?.let { LayoutSwitch.aim(layout, it) }
             // Back on the layout it opened on: the very item, not the nearest thing to what the other screen showed.
-            if (layout == openLayout) openKey?.let { FocusMemory.remember(Route.Home.key, it) }
+            homeKey(layout)?.let { FocusMemory.remember(Route.Home.key, it) }
             aimed = layout
         }
         layoutOn = layout
@@ -525,15 +553,17 @@ object Studio {
         val at = homeAt ?: return
         if (aimed != layout) return
         LayoutSwitch.aim(layout, at)
-        if (layout == openLayout) openKey?.let { FocusMemory.remember(Route.Home.key, it) }
+        homeKey(layout)?.let { FocusMemory.remember(Route.Home.key, it) }
         Nav.focusTick++
     }
 
     /**
      * Opens the Studio: on [tab], or on Parts with part [spot]'s board open ([knob]: the row to land on, by its
      * English label), or on the card [card] of Discover or Setups. From anywhere: it is the home that is dressed.
+     * [here]: opened about what is on show, so a system, a collection or a folder it was pressed in stays in view for
+     * what acts there, and is open again once the Studio closes.
      */
-    fun show(spot: String? = null, tab: Tab? = null, knob: String? = null, card: String? = null) {
+    fun show(spot: String? = null, tab: Tab? = null, knob: String? = null, card: String? = null, here: Boolean = false) {
         if (open) settle() else {
             // The page's own: opened from the system bar (Y there), the game under it still counts.
             homeAt = io.github.zahakj.tandem.Selection.page
@@ -541,12 +571,17 @@ object Studio {
             openLayout = layoutOn
             openKey = FocusMemory.get(Route.Home.key)
             backKey = null
+            landing = null
+            backIn = emptyList()
+            from = if (here) StudioFrom.take() else null
             aimed = null
             padHeld = false
         }
         Nav.closeOverlays()
         if (StartMenu.open) StartMenu.close()
         IconGrid.menu = null
+        // Left open, the grid's folder would keep every button from the Studio.
+        IconGrid.openFolder = null
         FolderPopup.close()
         if (Nav.route != Route.Home) {
             while (Nav.back()) Unit
@@ -619,7 +654,8 @@ object Studio {
         if (layoutOn != null && layoutOn != layout) homeAt?.let { LayoutSwitch.aim(layout, it) }
         // On the layout it opened on, the highlight is back on the item it was on. While the Studio was open that
         // memory was written over: by a layout tried on, and by whatever took the highlight as tiles were built again.
-        backKey = openKey?.takeIf { layout == openLayout }
+        backKey = homeKey(layout)
+        landing = null
         backKey?.let { FocusMemory.remember(Route.Home.key, it) }
         openLayout = null
         openKey = null
@@ -627,6 +663,16 @@ object Studio {
         homeAt = null
         open = false
         start = null
+        val was = from
+        from = null
+        if (was != null) {
+            backIn = was.open(layout)
+            // That was a game in a world which is no more: on the Console itself, the system it was.
+            if (backKey != null && was.world != null && ConsoleWorld.system != was.world) backKey = "s:${was.world}"
+            // Going into a world forgets what the home had.
+            backKey?.let { FocusMemory.remember(Route.Home.key, it) }
+        }
+        backWorld = ConsoleWorld.system
         Nav.focusTick++
         Sounds.menuClose()
     }
@@ -1118,16 +1164,21 @@ object Studio {
         val mine = SetupStore.setups.firstOrNull { Setups.key(it) == card.key }
         Sounds.select()
         Confirm.ask(
-            { Tx.s(R.string.studio_setup_ask, card.name) }, { Tx.s(R.string.studio_setup_replaces) }, { Tx.s(R.string.studio_setup_use) },
+            { Tx.s(R.string.studio_setup_ask, card.name) }, { listOfNotNull(Tx.s(R.string.studio_setup_replaces), if (card.key == "preset:" + Pocket.ID) Pocket.moves() else null).joinToString(" ") }, { Tx.s(R.string.studio_setup_use) },
             alt = if (mine != null) ({ Tx.s(R.string.studio_hint_manage) }) else null, altAction = { mine?.let { Setups.manage(it) } },
         ) {
-            val before = Snap.take()
-            // The Studio has its own undo: a setup put on before never turns this press into taking it off.
-            Presets.forgetUndo()
-            wide = true
-            card.press(c)
-            if (before.differs(Snap.take())) mark(before)
-            noteRows()
+            val press = press@{
+                if (!open) return@press
+                val before = Snap.take()
+                // The Studio has its own undo: a setup put on before never turns this press into taking it off.
+                Presets.forgetUndo()
+                Setups.forgetUndo()
+                wide = true
+                card.press(c)
+                if (before.differs(Snap.take())) mark(before)
+                noteRows()
+            }
+            if (card.key == "preset:" + Pocket.ID) Pocket.whenReady(c, press) else press()
         }
     }
 

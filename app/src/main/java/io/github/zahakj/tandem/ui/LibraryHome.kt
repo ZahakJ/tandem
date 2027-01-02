@@ -36,7 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -209,7 +211,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
             StudioDockAhead(state, dockRoom) }
         }
         Spacer(Modifier.width(14.dp))
-        Box(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp, bottom = 18.dp)) {
+        Box(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp, bottom = HomeCorners.clear(18.dp))) {
             RestedPane(shown, focusedKey)
         }
     }
@@ -220,7 +222,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
 /** One row: a small cover, the name, a line of facts, and at its end the value the order is by. */
 @Composable
 private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    val m = g.meta
+    val m = g.said
     val color = Palette.forName(g.platform.id)
     FocusCard(modifier.fillMaxWidth().height(50.dp * textRoom), glow = color, shape = RoundedCornerShape(14.dp), onFocus = onFocus, entry = true, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(Palette.Card.copy(alpha = 0.55f)).padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -251,20 +253,26 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
     }
 }
 
+/** The card beside the list. */
+internal const val LIBRARY_PANE_TAG = "library-pane"
+
 /** Beside the list: the highlighted game's art, its name, facts, story and play stats, on a card that reads over anything. */
 @Composable
 private fun LibraryPane(g: Game) {
     val t = Themes.live
     val l = remember(t.card, t.text, t.muted) { Legible.of(t, floor = 0.86f) }
     AnimatedContent(g, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "library-pane") { game ->
-        val m = game.meta
+        val m = game.said
         val present = NewWrap.hides(game)
         CompositionLocalProvider(LocalLegible provides l) {
-            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.XL)).background(l.surface)) {
+            Column(Modifier.testTag(LIBRARY_PANE_TAG).fillMaxSize().clip(RoundedCornerShape(Radius.XL)).background(l.surface)) {
                 // The art takes a little more of the card and the words the rest, so a short story leaves no gap.
                 Box(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.38f else 0.55f), contentAlignment = Alignment.Center) {
-                    if (present) GiftPicture(Gift.of(game), Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
-                    else HeroArt(game, Modifier.fillMaxSize().heroFade())
+                    // Read while the paper comes off, unseen, so it is there as the present makes way.
+                    val opening = NewWrap.openingOf(game.key)
+                    if (!present || opening != null) HeroArt(game, Modifier.fillMaxSize().graphicsLayer { alpha = if (present) GiftMotion.behind(opening?.ms ?: 0f) else 1f }.heroFade())
+                    // The paper comes off this one with its row's, and the game's picture is there as it does.
+                    if (present) Box(Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))) { WrapOver(game) }
                     if (!present) HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
                 }
                 Column(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.62f else 0.45f).padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -287,7 +295,7 @@ private fun LibraryPane(g: Game) {
                         m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                         m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                     ).ifEmpty { listOf(Tx.s(R.string.home_spotlight_not_played)) }
-                    Text(played.joinParts(), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!present) Text(played.joinParts(), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

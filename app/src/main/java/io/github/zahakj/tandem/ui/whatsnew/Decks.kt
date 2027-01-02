@@ -43,7 +43,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170, deck0180, deck0190) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170, deck0180, deck0190, deck0200) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -239,5 +239,21 @@ private val deck0190 = Deck(
         Slide("light", R.string.whatsnew_0190_light_title, R.string.whatsnew_0190_light_body, R.string.whatsnew_0190_light_short, Glyph.Dim, Tint.Butter, 0) { OneSliderVisual() },
         Slide("yes", R.string.whatsnew_0190_yes_title, R.string.whatsnew_0190_yes_body, R.string.whatsnew_0190_yes_short, Glyph.Key, Tint.Mint, 0) { OneYesVisual() },
         Slide("read", R.string.whatsnew_0190_read_title, R.string.whatsnew_0190_read_body, R.string.whatsnew_0190_read_short, Glyph.Text, Tint.Sky, 0) { ReadVisual() },
+    ),
+)
+
+/**
+ * 0.20: one big picture above the games, the bar in the screen's edge, frames and free shapes, all of it as the setup Pocket,
+ * widgets with styles, and presents that keep their secret. Pictures in Visuals020.kt.
+ */
+private val deck0200 = Deck(
+    "0.20.0", R.string.whatsnew_0200_tagline,
+    listOf(
+        Slide("home", R.string.whatsnew_0200_home_title, R.string.whatsnew_0200_home_body, R.string.whatsnew_0200_home_short, Glyph.Screens, Tint.Sky, 1) { BigAboveVisual() },
+        Slide("edge", R.string.whatsnew_0200_edge_title, R.string.whatsnew_0200_edge_body, R.string.whatsnew_0200_edge_short, Glyph.BarEdge, Tint.Lavender, 0) { EdgeVisual() },
+        Slide("frames", R.string.whatsnew_0200_frames_title, R.string.whatsnew_0200_frames_body, R.string.whatsnew_0200_frames_short, Glyph.Corners, Tint.Peach, 0) { FramesVisual() },
+        Slide("pocket", R.string.whatsnew_0200_pocket_title, R.string.whatsnew_0200_pocket_body, R.string.whatsnew_0200_pocket_short, Glyph.Home, Tint.Mint, 1) { PocketVisual() },
+        Slide("styles", R.string.whatsnew_0200_styles_title, R.string.whatsnew_0200_styles_body, R.string.whatsnew_0200_styles_short, Glyph.Clock, Tint.Butter, 0) { ClocksVisual() },
+        Slide("secret", R.string.whatsnew_0200_secret_title, R.string.whatsnew_0200_secret_body, R.string.whatsnew_0200_secret_short, Glyph.Gift, Tint.Peach, 1) { SecretVisual() },
     ),
 )

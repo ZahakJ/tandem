@@ -101,10 +101,10 @@ internal fun rememberCharge(on: Boolean = true): Charge? {
 /** The battery as [show] says ([BatteryShow]): the icon filled to its level, the percentage, or both. */
 @Composable
 internal fun BatteryReadout(
-    charge: Charge, show: String, style: TextStyle, modifier: Modifier = Modifier, icon: Dp = 20.dp, ink: Color = Palette.Text, shadow: Shadow? = null,
+    charge: Charge, show: String, style: TextStyle, modifier: Modifier = Modifier, icon: Dp = 20.dp, ink: Color = Palette.Text, shadow: Shadow? = null, low: Color = Palette.Peach,
 ) {
     if (show == BatteryShow.OFF) return
-    val color = if (charge.low) Palette.Peach else ink
+    val color = if (charge.low) low else ink
     val said = listOfNotNull(Tx.s(R.string.monitor_battery, charge.level), Tx.s(R.string.widgets_battery_charging).takeIf { charge.charging }).joinToString(", ")
     Row(modifier.clearAndSetSemantics { contentDescription = said }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(icon * 0.2f)) {
         if (show != BatteryShow.PERCENT) BatteryIcon(charge.level, color, Modifier.size(icon), charging = charge.charging, shade = (shadow ?: style.shadow)?.color)

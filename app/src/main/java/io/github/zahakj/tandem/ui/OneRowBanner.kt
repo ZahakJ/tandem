@@ -121,12 +121,13 @@ private fun rememberBannerGame(item: GridItem, here: Boolean, looked: () -> Unit
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val all = Libraries.all
     val view = Privacy.view
-    if (here) LaunchedEffect(item.key, item.games, all, view) {
+    if (here) LaunchedEffect(item.key, item.games, all, view, NewWrap.waits) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             try {
                 picked = withContext(Dispatchers.Default) {
                     val no = WeekStore.state.notForMe
-                    val pool = item.games
+                    // Never a present: another game, or the folder's own look where there is no other.
+                    val pool = NewWrap.told(item.games)
                     // A game still on the PC can't be played at once: only where there is no other.
                     val local = pool.filter { it.remote == null }.ifEmpty { pool }
                     BannerPicks.shown.of(item.key, local, System.currentTimeMillis(), { it.key }, { !Privacy.isHidden(it) && it.key !in no }, { g -> Libraries.of(g)?.keyArt(g) != null })?.key
@@ -260,11 +261,13 @@ internal fun BannerCard(game: Game, own: Boolean, named: Boolean, r: OneRow, col
         return
     }
     val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
-    val cands = rememberBackdrops(game, bottom)
+    val hides = NewWrap.hides(game)
+    val found = rememberBackdrops(game, bottom)
+    val cands = if (hides) emptyList() else found
     // A box is no banner: a game with nothing wide has its cover on its colour.
     val wide = remember(cands) { cands.filter { it.kind != Backdrop.Kind.Box } }
-    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }.takeIf { !named || r.name != "logo" }
-    val line = remember(game.key, game.meta, Lang.revision.intValue) {
+    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }.takeIf { !hides && (!named || r.name != "logo") }
+    val line = if (hides) null else remember(game.key, game.meta, Lang.revision.intValue) {
         // Of a game that is highlighted itself, the line by its name says the one thing and this the other.
         if (own && r.facts && r.bottom != "details" && Store.settings.look.gridDetails == "spotlight") {
             listOfNotNull(game.meta.playSeconds.takeIf { it >= 60 }?.let { Tx.s(R.string.grid_played_for, formatPlayLong(it)) }, bannerLine(game)).distinct().joinParts()

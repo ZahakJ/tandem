@@ -467,7 +467,8 @@ private fun <T> SkimFollow(read: () -> T, atOnce: Boolean, shown: androidx.compo
 @Composable
 fun BottomContent() {
     // A game that was hidden (or rescanned away) while highlighted is never left on show.
-    val selected = when (val s = skimSettled { Selection.current }) {
+    // Under the Studio they stay on what it was opened from: the home's own highlight came up over them as they left, and again as they came back.
+    val selected = when (val s = skimSettled { Studio.from?.takeIf { Studio.showing }?.said?.current ?: Selection.current }) {
         is Selected.GameItem -> if ((Libraries.of(s.game) == null && s.game.remote == null) || !Privacy.canShow(s.game)) Selected.Home else s
         else -> s
     }
@@ -589,9 +590,9 @@ internal fun KeysFoot() {
     val takesOver = Panels.apps
     androidx.compose.animation.AnimatedVisibility(keys != null, Modifier.fillMaxSize(), enter = if (takesOver) androidx.compose.animation.EnterTransition.None else fadeIn(Motion.fade(140)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            // What somebody shares, what In game shows, the music and the Plaza's card leave the foot free ([AboveHints], [PlazaBottomView]): nothing of it is dimmed.
+            // What somebody shares, what In game shows, the music, the Plaza's card and the big picture leave the foot free ([AboveHints], [PlazaBottomView], [BigPictureView]): nothing of it is dimmed.
             val free = remember { booleanArrayOf(false) }
-            if (keys != null) free[0] = BottomSharing.looking != null || InGameStudio.open || MusicUi.active || PlazaBottom.active
+            if (keys != null) free[0] = BottomSharing.looking != null || InGameStudio.open || MusicUi.active || PlazaBottom.active || BigPicture.up
             if (!free[0]) Box((if (takesOver) Modifier.animateEnterExit(fadeIn(Motion.fade(140)), androidx.compose.animation.ExitTransition.None) else Modifier).fillMaxWidth().height(110.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.92f)))))
             // On its way out it takes no tap: what it was about has closed.
             lastKeys?.let { row -> KeyHintBar(Modifier.noTapWhere(keys != null) { keys == null }.onSizeChanged { KeyHints.foot = it.height }.padding(16.dp).testTag("keys-foot"), front = true) { row() } }
@@ -812,17 +813,28 @@ private fun DetailsView(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> 
     // A present says only that it is one. What was shown before it fades out as it was, never as the present's own page.
     val present = (v.selected as? Selected.GameItem)?.game?.takeIf { NewWrap.hides(it) }
     val before = remember { arrayOf<BottomView?>(null) }
-    if (present == null) before[0] = v
-    KeyedContent(present, contentKey = { it?.key }, label = "present", transitionSpec = { alongPage { if (initialState.value != null && targetState.value != null) Motion.over() else Motion.turn() } }) { g ->
-        if (g != null) PresentView(g, v.spotlight) else before[0]?.let { OpenDetails(it, onPill) }
+    if (present == null) before[0] = v else androidx.compose.runtime.SideEffect { BigPicture.wrapped = true }
+    KeyedContent(present, contentKey = { it?.key }, label = "present", transitionSpec = { alongPage { if (initialState.value != null && targetState.value == null) Motion.unwrapped() else Motion.over() } }) { g ->
+        // The present stands until the game's picture is over it; only its words go first, as everywhere, and so do the
+        // game's when it is a present's turn: never two names over each other.
+        val words = transition.animateFloat({ if (PageAlong.brings || Selection.caught) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) Motion.timed(Motion.turnInMs, Motion.turnOutMs) else Motion.fade(Motion.turnOutMs) }, label = "present-words") { if (it == EnterExitState.Visible) 1f else 0f }
+        if (g != null) PresentView(g, v.spotlight, words::value) else before[0]?.let { androidx.compose.runtime.CompositionLocalProvider(LocalGameWords provides words::value) { OpenDetails(it, onPill) } }
     }
 }
 
 /** A present's page, with the buttons any game has there. */
 @Composable
-private fun PresentView(game: Game, spotlight: Boolean) = PresentPage(game) {
-    val at = Modifier.padding(bottom = 18.dp).awayUnderMenus()
-    if (spotlight) SpotlightHints(Selected.GameItem(game), at) else HintBar(at) { GameHints(game, resumable = false) }
+private fun PresentView(game: Game, spotlight: Boolean, words: () -> Float) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val strict = LocalScreenSlot.current == ScreenSlot.Bottom
+    val (w, h) = screenPx(LocalScreenSlot.current)
+    // Its paper is coming off: the game's picture is read meanwhile, and is there when its page is.
+    val opens by remember(game.key) { androidx.compose.runtime.derivedStateOf { NewWrap.openingOf(game.key) != null } }
+    if (opens) androidx.compose.runtime.LaunchedEffect(game.key) { withContext(Dispatchers.IO) { warmArt(ctx, listOf(game), androidx.compose.ui.unit.IntSize(w, h), strict) } }
+    PresentPage(game, words) {
+        val at = Modifier.padding(bottom = 18.dp).awayUnderMenus()
+        if (spotlight) SpotlightHints(Selected.GameItem(game), at) else HintBar(at) { GameHints(game, resumable = false) }
+    }
 }
 
 @Composable
@@ -873,9 +885,10 @@ private fun LayoutDetails(selected: Selected, mode: String, inSettings: Boolean,
             // One game's words are gone before the next one's come, while its picture stays until it is covered.
             // With a page they come as it does, at once.
             val along = remember(transition.targetState) { PageAlong.brings || Selection.caught }
+            val around = LocalGameWords.current
             val words = transition.animateFloat({ if (along) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) Motion.timed(Motion.turnInMs, Motion.turnOutMs) else Motion.fade(Motion.turnOutMs) }, label = "words") { if (it == EnterExitState.Visible) 1f else 0f }
             Leaving(s != selected, inSettings) { settings -> androidx.compose.runtime.CompositionLocalProvider(LocalDetailsOf provides s) { when (s) {
-                is Selected.GameItem -> androidx.compose.runtime.CompositionLocalProvider(LocalGameWords provides words::value) { GameDetails(s.game, mode, logoDelayMs) }
+                is Selected.GameItem -> androidx.compose.runtime.CompositionLocalProvider(LocalGameWords provides { around() * words.value }) { GameDetails(s.game, mode, logoDelayMs) }
                 is Selected.Group -> GroupDetails(s.title, s.subtitle, s.games, s.color, s.target != null)
                 is Selected.System -> {
                     val games = fromLibrary(s.library, Privacy.view) { Collections.visible(s.library.games) }
@@ -1067,6 +1080,8 @@ internal fun GameHints(game: Game, resumable: Boolean) {
     // gave it away.
     if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
     else if (PageAlong.kept(HomeExtras.xSwitches)) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
+    // A present keeps its story to itself.
+    else if (SpotlightMode.enabled && SpotlightMode.ownsX && NewWrap.hides(game)) StickSearchHint()
     else if (SpotlightMode.enabled && SpotlightMode.ownsX) { ButtonHint("X", Tx.s(if (SpotlightMode.storyOpen) R.string.home_spotlight_hint_less else R.string.screens_hint_more), Palette.Sky); StickSearchHint() }
     // X set to swap the screens says so; search is then on its own button, as wherever the layout has X for itself.
     else if (PageAlong.kept(xSwapHint())) { ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens); StickSearchHint() }
@@ -1152,7 +1167,7 @@ internal fun TrophyStatusLine(
 
 /** Something is open over what the details are about. Not a grid folder: its hints are handed down ([HintsBelow]), as the one row's offer's are. */
 internal fun detailsCovered(): Boolean =
-    StartMenu.open || IconGrid.menu != null || Nav.hasOverlay(if (IconGrid.openFolder != null) 1 else 0) && !RowOffer.open
+    StartMenu.open || IconGrid.menu != null || Nav.hasOverlay(if (IconGrid.folderStands) 1 else 0) && !RowOffer.open
 
 /**
  * Button hints for what is under a popup (the Start panel, a Y menu, any overlay) fade while it is open, keeping their
@@ -1180,7 +1195,8 @@ internal fun ListSwitchHint() {
         Route.Home -> if (FolderPopup.said != null) ShoulderJump.label(Store.settings.look.openView) else when (Store.settings.look.homeLayout) {
             "grid" -> R.string.screens_switch_zoom.takeIf { HomeHints.zoomInRow }
             "shelves" -> R.string.screens_switch_rows.takeUnless { "L1 R1" in LocalHintsAway.current }
-            "orbit" -> R.string.screens_switch_groups.takeUnless { "L1 R1" in LocalHintsAway.current }
+            // (In the home's own corner not: the two stand at the ring's ends, just over it.)
+            "orbit" -> R.string.screens_switch_groups.takeUnless { "L1 R1" in LocalHintsAway.current || LocalCorner.current != null }
             // Carousel's reels, Library's order, Console's tabs, Spotlight's and Stage's strips show L1 and R1 on the
             // top screen already: no second hint for them here.
             else -> null
@@ -1188,6 +1204,7 @@ internal fun ListSwitchHint() {
         else -> null
     }
     val label = PageAlong.kept(word)?.let { Tx.s(it) } ?: return
+    if (LocalCorner.current?.says("L1 R1") == false) return
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         // Zoom as a magnifier between the two (Button hints: icons, or no room for the word), as in the icon grid's caption.
         if (label == Tx.s(R.string.screens_switch_zoom) && (LocalTightHints.current || Store.settings.look.hintStyle != "words")) {
@@ -1263,6 +1280,7 @@ private fun GameFacts(game: Game, modifier: Modifier) {
  */
 @Composable
 internal fun gameFactsLine(game: Game, genres: Boolean = true): String {
+    if (NewWrap.hides(game)) return game.platform.shortName
     val meta = game.meta
     return buildList {
         add(game.platform.shortName)

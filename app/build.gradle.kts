@@ -103,8 +103,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 46
-        versionName = "0.19.0"
+        versionCode = 47
+        versionName = "0.20.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")

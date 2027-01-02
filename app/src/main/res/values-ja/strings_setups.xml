@@ -17,6 +17,7 @@
     <string name="setups_mine">あなたのセット</string>
     <string name="setups_starter">おすすめの出発点</string>
     <string name="setups_card_help">Aで切り替え、もう一度Aで元どおり。Aを長押しすると上書きや削除ができます。</string>
+    <string name="setups_before">%1$sの前</string>
     <string name="setups_preset_hint">Aで切り替え、もう一度Aで元どおり。</string>
     <string name="setups_no_dock">ドックなし</string>
     <plurals name="setups_dock_apps">

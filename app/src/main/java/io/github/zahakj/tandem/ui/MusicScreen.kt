@@ -253,7 +253,7 @@ object MusicUi {
         val list = (mine + last).distinctBy { it.key }.take(12)
         if (list.isEmpty()) return null
         return MenuAction("tie", Tx.s(R.string.music_with_game), Glyph.Gamepad, Palette.Peach, value = when (mine.size) { 0 -> Tx.s(R.string.common_off); 1 -> mine[0].title; else -> Tx.numbers(mine.size.toString()) }, choices = list.map { g ->
-            MenuChoice(g.title, tied[g.key] == f.id, art = { GameArt(g) }) { MusicStore.update { m -> m.copy(games = if (m.games[g.key] == f.id) m.games - g.key else m.games + (g.key to f.id)) } }
+            MenuChoice(g.title, tied[g.key] == f.id, art = { GameArt(g, told = true) }) { MusicStore.update { m -> m.copy(games = if (m.games[g.key] == f.id) m.games - g.key else m.games + (g.key to f.id)) } }
         }) {}
     }
 
@@ -809,7 +809,7 @@ internal fun MusicWidget(s: WidgetScope, m: Modifier) {
     val p = Album.now
     val place = MusicStore.prefs.place
     WidgetCard(s, m, onClick = { if (Album.on) Album.playPause() else if (place != null) MusicUi.carryOn(ctx) else MusicUi.open(ctx) }) { _, _ ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(if (s.style == "cover") 6.dp else 10.dp)) {
             val named = maxHeight > 90.dp
             val broad = maxWidth > 240.dp
             val last = place?.tune?.title ?: place?.own?.let { id -> Tracks.songs.firstOrNull { it.id == id }?.title }
@@ -828,6 +828,11 @@ internal fun MusicWidget(s: WidgetScope, m: Modifier) {
             val into = if (s.interactive) Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { Sounds.select(); MusicUi.open(ctx) }.semantics { contentDescription = Tx.s(R.string.music_title) } else Modifier
             val next: @Composable () -> Unit = { if (p != null) MusicButton(MusicDo.Next, p.playing, MusicInk.theme(), lit = false, sign = 20.dp) { if (s.interactive) MusicControl.press(ctx, it) {} } }
             when {
+                s.style == "cover" -> minOf(maxWidth, maxHeight).let { side -> Box(Modifier.fillMaxSize(), Alignment.Center) { picture(Modifier.size(side)) } }
+                s.style == "line" -> Column(Modifier.fillMaxSize(), Arrangement.Center) {
+                    ShrinkText(title, if (broad && named) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, maxLines = 2, minScale = .7f)
+                    Text(by, style = MaterialTheme.typography.labelMedium, color = s.tint(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 s.small || maxWidth < 130.dp -> Column(Modifier.fillMaxSize(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) { picture(Modifier.weight(1f).aspectRatio(1f, true)); if (named) Text(title, style = MaterialTheme.typography.labelMedium, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 maxHeight > maxWidth * .8f -> Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) { picture(Modifier.weight(1f).aspectRatio(1f, true)); Row(verticalAlignment = Alignment.CenterVertically) { words(Modifier.weight(1f)); state() } }
                 else -> Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { picture(Modifier.fillMaxHeight().aspectRatio(1f, true).then(into)); Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { words(Modifier); if (p != null && named) SongPlace(MusicInk.theme(), Modifier.fillMaxWidth()) }; state(); if (broad) next() }

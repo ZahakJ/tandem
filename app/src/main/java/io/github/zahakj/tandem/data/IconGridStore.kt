@@ -79,6 +79,8 @@ data class IconGridConfig(
     val plainSystems: List<String> = emptyList(),
     /** Each of Tandem's own apps was brought to one place ([OwnPlaces.tidy]); 0: not yet. */
     val own: Int = 0,
+    /** What the setup "Pocket" changed, while it is on or its tiles are ([PocketTiles.undress]). */
+    val dressed: Dressed? = null,
 )
 
 /** A widget's size on the icon grid: [w] columns by [h] rows. */

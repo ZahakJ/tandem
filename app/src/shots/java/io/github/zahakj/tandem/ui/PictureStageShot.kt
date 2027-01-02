@@ -88,7 +88,12 @@ class PictureStageShot {
             (o.getValue("lang") as kotlinx.serialization.json.JsonArray).map { Triple(s(o["page"]), s(it), s(o["screen"])) }
         }
 
-    @Test fun everyPage() {
+    /** The Y menu alone: ten rows, and no arrow under the last. */
+    @Test fun gameMenu() = draw(setOf("game-menu"))
+
+    @Test fun everyPage() = draw(null)
+
+    private fun draw(some: Set<String>?) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         PictureStage.prepare(ctx, roms = Library.romsDir)
@@ -112,7 +117,7 @@ class PictureStageShot {
         }
         settle(4000)
         // A few pages alone, for trying one out: their names in scripts/pictures.only, one to a line.
-        val only = File("../scripts/pictures.only").takeIf { it.isFile }?.readLines()?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val only = some ?: File("../scripts/pictures.only").takeIf { it.isFile }?.readLines()?.map { it.trim() }?.filter { it.isNotEmpty() }
         val pages = list().map { it.first to it.second }.distinct().filter { only == null || it.first in only }
         if (only == null) assertEquals("pages nobody asks for", emptySet<String>(), PictureStage.names - pages.map { it.first }.toSet())
         for ((page, tag) in pages) {

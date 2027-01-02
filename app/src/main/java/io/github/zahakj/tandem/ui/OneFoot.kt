@@ -43,19 +43,15 @@ import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import kotlinx.coroutines.launch
 
 /**
  * The foot of a page when the library has only this screen ([ScreenRoles.alone]): the button hints the other screen
  * would show, in a room of their own so they never lie over the page. A page that shows its buttons itself has none.
  */
 internal object OneFoot {
-    /** Homes that say their own buttons on the page. */
-    private val homes = setOf("carousel", "stage", "spotlight", "grid")
-
     /** Built-in apps that leave their buttons to the other screen. */
     private val tools = setOf(GalleryUi.ID, ShopUi.ID, ShopUi.DOWNLOADS, EmulatorsUi.ID)
-
-    fun homeHasOwn(layout: String): Boolean = layout in homes
 
     fun hasOwn(route: Route): Boolean = when (route) {
         is Route.Tool -> route.id !in tools
@@ -148,6 +144,10 @@ internal fun OneFootRow(active: Boolean, modifier: Modifier = Modifier, own: (@C
     }
 }
 
+/** What the buttons do for what is highlighted on the home, whatever it is. */
+@Composable
+internal fun RowScope.HomeFootHints() = FootHints(FootSays(PageAlong.atHome(Selection.current), Route.Home, HintsBelow.ownsA, HintsBelow.content))
+
 /** What the foot's buttons are for: all of one page. */
 private class FootSays(val on: Selected, val route: Route, val ownsA: Boolean, val below: (@Composable RowScope.() -> Unit)?)
 
@@ -198,7 +198,7 @@ internal fun Modifier.fades(away: Boolean, label: String): Modifier {
 /** The page's hints stand aside for a folder open over it, which has its own. */
 @Composable
 private fun Modifier.awayUnderFolder(): Modifier {
-    val away = FolderPopup.route != null || IconGrid.openFolder != null
+    val away = FolderPopup.route != null || IconGrid.folderStands
     return fades(away, "foot-folder")
 }
 
@@ -226,6 +226,14 @@ internal fun Modifier.awayUnderPopup(): Modifier {
 /** What a [ButtonHint] is in a row that has to give way: a button with no words of its own goes with the next one; B is the way out, and closing a game asks its question here. */
 internal enum class HintPart { Leads, Stays }
 
+/** A hint in its row: its [button], by which it is known again when the row changes, and its [part] there. */
+internal data class HintId(val button: String, val part: HintPart?)
+
+/** The one that closes a running game and asks first (CloseHintPill). */
+private val CLOSE = HintId("Y", HintPart.Stays)
+
+private val Any?.hint: HintId? get() = (this as? LayoutIdParentData)?.layoutId as? HintId
+
 /** How small a row of hints may get before one of them goes. */
 private const val SMALL_HINTS = 0.84f
 
@@ -244,12 +252,18 @@ internal object HintScope : RowScope {
  * empty gaps between them count for nothing.
  */
 @Composable
-internal fun FitHints(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+internal fun FitHints(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = GlidingHints(modifier, null, content)
+
+/** [FitHints] that comes to another width as [glide] has it, if any. */
+@Composable
+internal fun GlidingHints(modifier: Modifier, glide: HintGlide?, content: @Composable RowScope.() -> Unit) {
     // The lower screen says them: nothing is left here.
     if (!hintsHere()) return HintScope.content()
     val density = LocalDensity.current
     SubcomposeLayout(modifier) { room ->
         val most = room.maxWidth
+        // How much wider the row is about to be: the close's words grow to their full length, and the size is right for them from the start.
+        var grows = 0
         // Each hint, those that go together as one.
         fun hints(by: Float, tight: Boolean = true): List<List<Placeable>> {
             val parts = subcompose(by to tight) {
@@ -257,12 +271,14 @@ internal fun FitHints(modifier: Modifier = Modifier, content: @Composable RowSco
             }
             val all = ArrayList<MutableList<Placeable>>()
             var joins = false
+            grows = 0
             for (m in parts) {
                 // Wide, not endless: a hint's word has a weight, and an endless row leaves a weight no width at all.
                 val p = m.measure(Constraints(maxWidth = if (room.hasBoundedWidth) most * 4 else Constraints.Infinity, maxHeight = room.maxHeight))
                 if (p.width == 0 || p.height == 0) continue
+                if (glide != null && p.parentData.hint == CLOSE) grows += (m.maxIntrinsicWidth(room.maxHeight) - p.width).coerceAtLeast(0)
                 if (joins) all.last() += p else all += mutableListOf(p)
-                joins = m.layoutId == HintPart.Leads
+                joins = p.parentData.hint?.part == HintPart.Leads
             }
             return all
         }
@@ -270,32 +286,110 @@ internal fun FitHints(modifier: Modifier = Modifier, content: @Composable RowSco
         fun wide(row: List<List<Placeable>>, gap: Int) = row.sumOf { g -> g.sumOf { it.width } + pair * (g.size - 1) } + gap * (row.size - 1).coerceAtLeast(0)
         var gap = 14.dp.roundToPx()
         var row = hints(1f, tight = false)
-        if (wide(row, gap) > most) gap = 9.dp.roundToPx()
-        if (wide(row, gap) > most) row = hints(1f)
-        if (wide(row, gap) > most) {
-            row = hints((most.toFloat() / wide(row, gap) * 0.985f).coerceIn(SMALL_HINTS, 1f))
-            val stays = row.indices.filter { i -> i == 0 || row[i].any { (it.parentData as? LayoutIdParentData)?.layoutId == HintPart.Stays } }
+        if (wide(row, gap) + grows > most) gap = 9.dp.roundToPx()
+        if (wide(row, gap) + grows > most) row = hints(1f)
+        if (wide(row, gap) + grows > most) {
+            row = hints((most.toFloat() / (wide(row, gap) + grows) * 0.985f).coerceIn(SMALL_HINTS, 1f))
+            val stays = row.indices.filter { i -> i == 0 || row[i].any { it.parentData.hint?.part == HintPart.Stays } }
             val all = row
             var kept = row.indices.toList()
-            while (wide(row, gap) > most) {
+            while (wide(row, gap) + grows > most) {
                 kept = kept - (kept.lastOrNull { it !in stays } ?: break)
                 row = kept.map { all[it] }
             }
             // What has to stay has only its size to give.
-            val over = wide(row, gap)
+            val over = wide(row, gap) + grows
             if (over > most) {
                 val small = hints((SMALL_HINTS * most / over * 0.985f).coerceIn(0.5f, 1f))
                 row = kept.map { small[it] }
             }
         }
         val high = row.maxOfOrNull { g -> g.maxOf { it.height } } ?: 0
-        layout(minOf(wide(row, gap), most), high) {
+        val whole = minOf(wide(row, gap), most)
+        if (glide == null) return@SubcomposeLayout layout(whole, high) {
             var x = 0
             for (g in row) {
                 for (p in g) { p.placeRelative(x, (high - p.height) / 2); x += p.width + pair }
                 x += gap - pair
             }
         }
+        val names = ArrayList<String>()
+        for ((i, g) in row.withIndex()) names += g.joinToString("+") { it.parentData.hint?.button ?: "$i" }.let { if (it in names) "$it$i" else it }
+        val wides = IntArray(row.size) { i -> row[i].sumOf { it.width } + pair * (row[i].size - 1) }
+        val lefts = glide.lefts(names, wides, gap, pair, grows > 0)
+        val seen = glide.seen
+        val now = -(names.indices.filter { !glide.isNew(names[it]) || seen > 0f }.minOfOrNull { lefts[it] } ?: 0)
+        layout(now.coerceIn(0, most), high) {
+            for ((i, g) in row.withIndex()) {
+                val new = glide.isNew(names[i])
+                // Not there at all while another still stands on its place.
+                if (new && seen == 0f) continue
+                var x = now.coerceIn(0, most) + lefts[i]
+                for (p in g) {
+                    if (!new || seen == 1f) p.placeRelative(x, (high - p.height) / 2) else p.placeRelativeWithLayer(x, (high - p.height) / 2) { alpha = seen }
+                    x += p.width + pair
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A row of hints in the end corner that changes without a jump: a hint that was there slides to its new place, never
+ * nearer to the next than a small gap, and one that wasn't fades in once its place is free. All of it is asked while
+ * measuring. Places are counted from the row's end, which stays where it is: 0 there, less and less towards its start.
+ */
+internal class HintGlide(private val scope: kotlinx.coroutines.CoroutineScope) {
+    /** How much of the way is left: 1 at the start, 0 there. */
+    private var left = androidx.compose.animation.core.Animatable(0f)
+    private var move: kotlinx.coroutines.Job? = null
+    private var names = emptyList<String>()
+    private var wides = IntArray(0)
+    private var grows = false
+    private var reach = 1
+    /** How far each hint that was there stood from its place as the change came. */
+    private var off = emptyMap<String, Float>()
+    /** Where each stands now. */
+    private var stands = emptyMap<String, Int>()
+    private var new = emptySet<String>()
+
+    fun isNew(name: String): Boolean = name in new
+
+    /** How much there is of the new ones: nothing until the others are nearly where they belong. */
+    val seen: Float get() = if (new.isEmpty()) 1f else (1f - left.value * (off.values.maxOfOrNull { kotlin.math.abs(it) } ?: 0f) / reach).coerceIn(0f, 1f)
+
+    /** Where each of [names] starts now, [wides] wide each, [gap] apart once they are there and never nearer than [least]. [grows]: the close's words are on their way to their full length. */
+    fun lefts(names: List<String>, wides: IntArray, gap: Int, least: Int, grows: Boolean): IntArray {
+        reach = (gap - least).coerceAtLeast(1)
+        val ends = IntArray(names.size)
+        var x = 0
+        for (i in names.indices.reversed()) { x -= wides[i]; ends[i] = x; x -= gap }
+        if (names != this.names || !wides.contentEquals(this.wides)) {
+            // The close's own words grow by themselves as it asks, and the row with them.
+            val itself = (grows || this.grows) && names == this.names && names.indices.all { "Y" in names[it] || wides[it] == this.wides[it] }
+            if (!itself) {
+                val going = left.value > 0f
+                new = names.filterTo(HashSet()) { it !in stands || going && it in new }
+                off = names.withIndex().filter { it.value !in new }.associate { (i, n) -> n to (stands.getValue(n) - ends[i]).toFloat() }
+                move?.cancel()
+                // From nothing it is simply there.
+                val far = off.values.any { it != 0f }
+                if (!far) new = emptySet()
+                val a = androidx.compose.animation.core.Animatable(if (far) 1f else 0f).also { left = it }
+                if (far) move = scope.launch { a.animateTo(0f, Motion.timed(160)); new = emptySet() }
+            }
+            this.names = names; this.wides = wides
+        }
+        this.grows = grows
+        val part = left.value
+        var limit = least
+        for (i in names.indices.reversed()) {
+            if (names[i] in new) continue
+            ends[i] = minOf(ends[i] + Math.round((off[names[i]] ?: 0f) * part), limit - least - wides[i])
+            limit = ends[i]
+        }
+        stands = names.withIndex().associate { (i, n) -> n to ends[i] }
+        return ends
     }
 }
 

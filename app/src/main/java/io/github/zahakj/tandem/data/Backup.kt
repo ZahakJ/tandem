@@ -553,7 +553,7 @@ object Backups {
             "achievements.json" to { json.encodeToString(ra) },
             "steam.json" to { json.encodeToString(steam) },
             "widgets.json" to { json.encodeToString(widgets) },
-            "icon-grid.json" to { json.encodeToString(grid) },
+            "icon-grid.json" to { GridJson.encode(grid) },
             "systems.json" to { json.encodeToString(systems) },
             "controllers.json" to { json.encodeToString(controllers) },
             "extras.json" to { json.encodeToString(extras) },

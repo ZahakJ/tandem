@@ -361,7 +361,7 @@ internal fun barLiveOn(day: LocalDate): Map<String, BarLive> {
                 val list = UpNext.shown()
                 val next = list.firstOrNull { (e, g) -> !UpNext.played(e, g) } ?: list.firstOrNull() ?: return@run BarLive()
                 val (e, g) = next
-                BarLive(g?.title ?: e.note?.trim()?.ifEmpty { null }, picture = g?.let { BarPicture.Cover(it) })
+                BarLive(g?.let { NewWrap.name(it) } ?: e.note?.trim()?.ifEmpty { null }, picture = g?.let { BarPicture.Cover(it) })
             })
             // The Shop: what is on its way, else how many games the PC has.
             put(ShopUi.ID, BarLive(shop, dot = shopOpen))
@@ -509,9 +509,18 @@ private fun BarItem(
     }
 }
 
+/** A bar icon without its disc: a little larger than on one, and a little quieter than the words. */
+internal const val BarLineGlyph = 0.68f
+internal const val BarLineInk = 0.78f
+
 /** The round button itself, at any size: the tool's colour or [own], lit a touch from above, the glyph in a light tint. */
 @Composable
 internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp, own: Color? = null, glyph: Glyph = SystemBar.glyph(id)) {
+    // Line: the mark alone, in the ink of the words beside it; the light of the highlight is the only disc it ever has.
+    if (own == null && Store.settings.look.barButtons == "line") {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) { GlyphIcon(glyph, (LocalBarPlace.current?.ink ?: Palette.Text).copy(alpha = BarLineInk), Modifier.size(size * BarLineGlyph)) }
+        return
+    }
     // Bar buttons: muted puts every button in one quiet tone with a light glyph; colourful (the default) gives each its own.
     val muted = own == null && Store.settings.look.barButtons == "muted"
     val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else own ?: SystemBar.tone(id)
@@ -567,7 +576,7 @@ fun HeaderSystemBar(modifier: Modifier = Modifier) {
     val give = remember(scope) { GiveWay(scope) }
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) {
         Row(modifier.awayWhileTrying().studioAnchor("sysbar"), horizontalArrangement = Arrangement.spacedBy(BarStep), verticalAlignment = Alignment.CenterVertically) {
-            for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id, live[id] ?: BarLive(), give, ids) }
+            for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id) { r, m -> BarItem(id, live[id] ?: BarLive(), r, m, give, ids) { FocusMemory.hold(Nav.route.key, "topbar", true) } } }
         }
     }
 }
@@ -588,7 +597,7 @@ private const val RETURN_STAYED = 6
 
 /** A top-bar button: registered with [TopBarFocus] like Stats and Quick, Down handing the focus back to the page. */
 @Composable
-private fun HeaderItem(id: String, live: BarLive, give: GiveWay, ids: List<String>) {
+internal fun HeaderItem(id: String, item: @Composable (FocusRequester, Modifier) -> Unit) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -620,9 +629,9 @@ private fun HeaderItem(id: String, live: BarLive, give: GiveWay, ids: List<Strin
             if (TopBarFocus.returnTo == id) { TopBarFocus.returnTo = null; Nav.focusTick++ }
         }
     }
-    BarItem(
-        id, live, requester,
-        modifier = Modifier
+    item(
+        requester,
+        Modifier
             .onFocusChanged {
                 if (it.hasFocus == mine[0]) return@onFocusChanged
                 mine[0] = it.hasFocus
@@ -636,8 +645,6 @@ private fun HeaderItem(id: String, live: BarLive, give: GiveWay, ids: List<Strin
                 if (e.type == KeyEventType.KeyDown && TopBarFocus.press.leaves(e.nativeKeyEvent.repeatCount)) scope.launch { TopBarFocus.returnTo = null; TopBarFocus.down(focus, view.rootView) }
                 true
             },
-        give = give, ids = ids,
-        onFocused = { FocusMemory.hold(Nav.route.key, "topbar", true) },
     )
 }
 

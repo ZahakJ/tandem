@@ -70,7 +70,7 @@ Analog triggers that only report how far they are pulled (no button events) pres
 
 ### Button hints
 
-Your home says what its buttons do on the screen in front of you: <kbd>X</kbd> and <kbd>Y</kbd> either side of the icon grid's dock, the whole row under the title on Carousel, Stage and Spotlight. The other layouts leave it to the bottom screen, which adds whatever isn't said above. Open a page, a menu or a tool and its hints are on the bottom screen. A tap on a hint presses its button.
+Your home says what its buttons do on the screen in front of you: <kbd>X</kbd> and <kbd>Y</kbd> either side of the icon grid's dock, and in the lower corners on Carousel, Stage and Spotlight, with <kbd>A</kbd> beside <kbd>Y</kbd>. The other layouts leave it to the bottom screen, which adds whatever isn't said above. Open a page, a menu or a tool and its hints are on the bottom screen. A tap on a hint presses its button.
 
 **Settings › Controls › Button hints** puts your home's hints on the **Top screen**, on the **Bottom screen** or **Off**, on every layout. **Zoom hint** does the same for <kbd>L1</kbd> and <kbd>R1</kbd> on the icon grid; they start on the bottom screen. With one screen both are **Shown** or **Off**. The buttons work either way.
 
@@ -589,6 +589,12 @@ A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells (columns × rows); no
 How round the icons are: **Settings › Make it yours › Layout & icons › Icon roundness**, from **Sharp** (square corners) through Crisp, Soft, **Rounded** (the default, 20%), Round and Pebble to **Circle**. <kbd>◀</kbd> / <kbd>▶</kbd> step it and the tiles in the side panel ease into each shape as you go. A shared look (**Share my look**) carries it.
 
 One tile can keep its own: <kbd>Y</kbd> › **Edit** › **Look** › **Corners**. It starts on **Grid** (it follows Icon roundness); <kbd>▶</kbd> gives it its own, from square to round. A tile with its own corners says **Own corners** under its picture on the edit screen; <kbd>◀</kbd> back to **Grid** follows the grid again. **Shape** › rounded square or circle overrides both. A tile's own corners are yours alone: they stay in your grid and never travel in a shared look.
+
+### Frames and pictures without a tile
+
+**Settings › Make it yours › Layout & icons › Icon frame** puts a border round every icon: **None** (the default), **Thin** or **Thick**. Each takes its icon's own color, a game's the main color of its cover, and the highlighted one wears it stronger. The frame lies inside the icon's place, so nothing moves or gets covered. A shared look carries it.
+
+An icon that is a picture can also stand without a tile: <kbd>Y</kbd> › **Edit** › **Look** › **Shape** › **No tile**. The picture shows whole, see-through parts and all, with a soft shadow under it and no frame. It suits a logo or a cut-out drawing with a see-through background.
 
 ### Feel each move
 

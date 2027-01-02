@@ -70,7 +70,7 @@ Gatilhos analógicos que só informam o quanto foram puxados (sem eventos de bot
 
 ### Dicas de botões
 
-O início diz o que os botões fazem na tela que está na sua frente: <kbd>X</kbd> e <kbd>Y</kbd> dos dois lados do dock na grade de ícones, e a fileira inteira embaixo do título no Carrossel, no Palco e no Destaque. Os outros layouts deixam isso para a tela de baixo, que completa o que não aparece em cima. Abra uma página, um menu ou uma ferramenta e as dicas ficam na tela de baixo. Tocar numa dica é o mesmo que apertar o botão dela.
+O início diz o que os botões fazem na tela que está na sua frente: <kbd>X</kbd> e <kbd>Y</kbd> dos dois lados do dock na grade de ícones, e nos cantos de baixo no Carrossel, no Palco e no Destaque, com <kbd>A</kbd> ao lado de <kbd>Y</kbd>. Os outros layouts deixam isso para a tela de baixo, que completa o que não aparece em cima. Abra uma página, um menu ou uma ferramenta e as dicas ficam na tela de baixo. Tocar numa dica é o mesmo que apertar o botão dela.
 
 **Configurações › Controles › Dicas de botões** põe as dicas do início na **Tela superior**, na **Tela inferior** ou em **Desativado**, em todos os layouts. **Dica de zoom** faz o mesmo com <kbd>L1</kbd> e <kbd>R1</kbd> na grade de ícones; eles começam na tela de baixo. Com uma tela só, as duas ficam em **Visíveis** ou **Desativado**. Os botões funcionam de qualquer jeito.
 
@@ -589,6 +589,12 @@ Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células (colunas × linhas); 
 O quanto os ícones são arredondados: **Configurações › Do seu jeito › Layout e ícones › Arredondamento dos ícones**, de **Anguloso** (cantos retos), passando por Nítido, Suave, **Arredondado** (o padrão, 20%), Redondo e Seixo, até **Círculo**. <kbd>◀</kbd> / <kbd>▶</kbd> mudam o passo, e os blocos no painel lateral vão suavemente para cada formato enquanto você passa. Um visual compartilhado (**Compartilhar meu visual**) leva isso junto.
 
 Um bloco pode ter os próprios cantos: <kbd>Y</kbd> › **Editar** › **Do seu jeito** › **Cantos**. Ele começa em **Grade** (segue o Arredondamento dos ícones); <kbd>▶</kbd> dá a ele cantos próprios, de retos a redondos. Um bloco com cantos próprios diz **Cantos próprios** embaixo da imagem na tela de edição; <kbd>◀</kbd> de volta a **Grade** segue a grade outra vez. **Formato** › quadrado arredondado ou círculo vale acima dos dois. Os cantos próprios de um bloco são só seus: ficam na sua grade e nunca viajam em um visual compartilhado.
+
+### Molduras e imagens sem fundo
+
+**Configurações › Do seu jeito › Layout e ícones › Moldura dos ícones** põe uma borda em volta de cada ícone: **Nenhuma** (o padrão), **Fina** ou **Grossa**. Cada uma usa a cor do próprio ícone, a de um jogo é a cor principal da capa, e o ícone em destaque a mostra mais forte. A moldura fica dentro do lugar do ícone, então nada se move nem fica coberto. Um visual compartilhado leva isso junto.
+
+Um ícone que é uma imagem também pode ficar sem fundo: <kbd>Y</kbd> › **Editar** › **Do seu jeito** › **Formato** › **Sem fundo**. A imagem aparece inteira, com as partes transparentes, uma sombra suave embaixo e sem moldura. Combina com um logo ou um desenho recortado de fundo transparente.
 
 ### Sentir cada movimento
 

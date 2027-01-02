@@ -90,6 +90,8 @@
     <string name="look_backdrop_meadow">草丛</string>
     <string name="look_backdrop_torch">火把石墙</string>
     <string name="look_backdrop_rainbow">彩虹之路</string>
+    <string name="look_backdrop_weave">编织</string>
+    <string name="look_backdrop_dots">圆点</string>
     <string name="look_backdrop_plain">纯色</string>
 
     <string name="look_icon_style_bubble">光泽泡泡</string>
@@ -273,6 +275,11 @@
     <string name="look_grid_scrolling_vertical">上下</string>
     <string name="look_grid_roundness">图标圆角</string>
     <string name="look_grid_roundness_help">从直角到圆形。</string>
+    <string name="look_tile_frame">图标边框</string>
+    <string name="look_tile_frame_help">用图标自己的颜色描边。</string>
+    <string name="look_tile_frame_none">无</string>
+    <string name="look_tile_frame_thin">细</string>
+    <string name="look_tile_frame_thick">粗</string>
     <string name="look_grid_gap">图标间距</string>
     <string name="look_grid_gap_help">图标之间的空隙，按图标大小的比例计算。</string>
     <string name="look_grid_hero_split">网格上方的图片</string>
@@ -281,6 +288,7 @@
     <string name="look_grid_other_screen">另一屏</string>
     <string name="look_grid_other_screen_help">选择另一块屏幕显示的内容。</string>
     <string name="look_grid_other_screen_spotlight">聚光灯</string>
+    <string name="look_grid_other_screen_picture">大图</string>
     <string name="look_grid_other_screen_classic">经典</string>
     <string name="look_grid_folders">打开文件夹</string>
     <string name="look_grid_folders_help">选择文件夹的打开方式。</string>
@@ -426,6 +434,8 @@
     <string name="look_welcome_language">你想用哪种语言？</string>
 
     <string name="look_preset_on">已启用 %1$s。再在它上面按一次 A 可撤销</string>
+    <string name="look_setup_on">已启用 %1$s。按 Y 可撤销</string>
+    <string name="look_preset_pocket_moves">图标会移到其他行，顺序不变。</string>
     <string name="look_preset_undone">已恢复原样</string>
     <string name="look_preset_cozy">温馨陈列架</string>
     <string name="look_preset_cozy_blurb">一排排最近的游戏、平台和合集。</string>
@@ -443,6 +453,14 @@
     <string name="look_preset_grid_5">放着你应用的胶囊程序坞</string>
     <string name="look_preset_grid_6">你的 Cocoon 主题包（如果装了的话）</string>
     <string name="look_preset_grid_7">有 Cocoon 备份时：原样还原你的主页、程序坞和主题</string>
+    <string name="look_preset_pocket">口袋</string>
+    <string name="look_preset_pocket_blurb">图标带边框，屏幕上边缘有一条栏。</string>
+    <string name="look_preset_pocket_1">图标网格主页，游戏排在最前</string>
+    <string name="look_preset_pocket_2">图标带粗边框</string>
+    <string name="look_preset_pocket_3">上边缘一条栏，线条图标</string>
+    <string name="look_preset_pocket_4">图标在下屏，大图在上屏</string>
+    <string name="look_preset_pocket_5">图标上方一张大图</string>
+    <string name="look_preset_pocket_6">最近玩的游戏，两倍宽</string>
     <string name="look_preset_orbit">轨道</string>
     <string name="look_preset_orbit_blurb">你的平台排成一圈发光的光球。</string>
     <string name="look_preset_orbit_1">轨道主页，含平台、合集和应用</string>
@@ -490,9 +508,12 @@
     <string name="look_system_bar">系统栏</string>
     <string name="look_system_bar_help">把广场、统计等放进顶栏。</string>
     <string name="look_bar_buttons">栏上的按钮</string>
-    <string name="look_bar_buttons_help">选择系统栏按钮的颜色。</string>
+    <string name="look_bar_buttons_help">选择系统栏按钮的外观。</string>
     <string name="look_bar_buttons_colourful">彩色</string>
     <string name="look_bar_buttons_muted">柔和</string>
+    <string name="look_bar_style">栏的样式</string>
+    <string name="look_bar_style_help">选择系统栏按钮的位置。</string>
+    <string name="look_bar_style_edge">屏幕边缘</string>
     <string name="look_bar_icons">栏上的图标</string>
     <string name="look_bar_icons_help">拿起图标，放到想要的位置。</string>
     <string name="look_bar_icons_count">%1$d/%2$d</string>

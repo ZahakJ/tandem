@@ -109,6 +109,8 @@
     <string name="look_backdrop_meadow">Tall grass</string>
     <string name="look_backdrop_torch">Torchlit wall</string>
     <string name="look_backdrop_rainbow">Rainbow road</string>
+    <string name="look_backdrop_weave">Weave</string>
+    <string name="look_backdrop_dots">Dots</string>
     <string name="look_backdrop_plain">Plain</string>
 
     <!-- Icon style options: how system icons are drawn. -->
@@ -312,6 +314,11 @@
     <string name="look_grid_scrolling_vertical">Up and down</string>
     <string name="look_grid_roundness">Icon roundness</string>
     <string name="look_grid_roundness_help">From square corners to circles.</string>
+    <string name="look_tile_frame">Icon frame</string>
+    <string name="look_tile_frame_help">A border in each icon’s own color.</string>
+    <string name="look_tile_frame_none">None</string>
+    <string name="look_tile_frame_thin">Thin</string>
+    <string name="look_tile_frame_thick">Thick</string>
     <string name="look_grid_gap">Space between icons</string>
     <string name="look_grid_gap_help">The gap between icons, as a share of an icon.</string>
     <string name="look_grid_hero_split">Art above the grid</string>
@@ -320,6 +327,7 @@
     <string name="look_grid_other_screen">Other screen</string>
     <string name="look_grid_other_screen_help">Choose what the other screen shows.</string>
     <string name="look_grid_other_screen_spotlight">Spotlight</string>
+    <string name="look_grid_other_screen_picture">Picture</string>
     <string name="look_grid_other_screen_classic">Classic</string>
     <string name="look_grid_folders">Open folders</string>
     <string name="look_grid_folders_help">Choose how folders open.</string>
@@ -510,6 +518,8 @@
     <!-- Quick looks (Presets.kt): a name, a sentence, and what each changes, a line each. -->
     <!-- %1$s is the quick look's name. -->
     <string name="look_preset_on">%1$s is on. Press A on it again to undo</string>
+    <string name="look_setup_on">%1$s is on. Press Y to undo</string>
+    <string name="look_preset_pocket_moves">Your icons move to other rows, in the same order.</string>
     <string name="look_preset_undone">Back to how it was</string>
     <string name="look_preset_cozy">Cozy shelves</string>
     <string name="look_preset_cozy_blurb">Rows of recent games, systems and collections.</string>
@@ -527,6 +537,14 @@
     <string name="look_preset_grid_5">Pill dock with your apps</string>
     <string name="look_preset_grid_6">Your Cocoon theme pack, if one is installed</string>
     <string name="look_preset_grid_7">With a Cocoon backup: your exact home, dock and theme</string>
+    <string name="look_preset_pocket">Pocket</string>
+    <string name="look_preset_pocket_blurb">Framed icons and one bar in the screen’s upper edge.</string>
+    <string name="look_preset_pocket_1">Icon grid home, your games first</string>
+    <string name="look_preset_pocket_2">Thick frames around the icons</string>
+    <string name="look_preset_pocket_3">One bar in the upper edge, line icons</string>
+    <string name="look_preset_pocket_4">Icons below, one big picture above</string>
+    <string name="look_preset_pocket_5">One big picture above the icons</string>
+    <string name="look_preset_pocket_6">The game you played last, twice as wide</string>
     <string name="look_preset_orbit">Orbit</string>
     <string name="look_preset_orbit_blurb">Your systems on a glowing ring of orbs.</string>
     <string name="look_preset_orbit_1">Orbit home with systems, collections and apps</string>
@@ -584,9 +602,12 @@
     <string name="look_system_bar">System bar</string>
     <string name="look_system_bar_help">Puts Plaza, Stats and more in the top bar.</string>
     <string name="look_bar_buttons">Bar buttons</string>
-    <string name="look_bar_buttons_help">Choose the color of the system bar\'s buttons.</string>
+    <string name="look_bar_buttons_help">Choose how the system bar\'s buttons look.</string>
     <string name="look_bar_buttons_colourful">Colorful</string>
     <string name="look_bar_buttons_muted">Muted</string>
+    <string name="look_bar_style">Bar style</string>
+    <string name="look_bar_style_help">Choose where the system bar\'s buttons stand.</string>
+    <string name="look_bar_style_edge">Screen edge</string>
     <string name="look_bar_icons">Bar icons</string>
     <string name="look_bar_icons_help">Pick an icon up and put it where you want it.</string>
     <!-- How many of the system bar's icons show: "5 of 7". -->

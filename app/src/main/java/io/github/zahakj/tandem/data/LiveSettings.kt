@@ -86,6 +86,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val gridHighlight: Boolean by field { look().gridHighlight }
     val gridScroll: String by field { look().gridScroll }
     val gridRoundness: Float by field { look().gridRoundness }
+    val tileFrame: String by field { look().tileFrame }
     val gridGap: Float by field { look().gridGap }
     val gridLabels: Boolean by field { look().gridLabels }
     val gridDetails: String by field { look().gridDetails }
@@ -100,6 +101,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val nowPlaying: Boolean by field { look().nowPlaying }
     val videoDelayMs: Int by field { look().videoDelayMs }
     val systemBar: Boolean by field { look().systemBar }
+    val barStyle: String by field { look().barStyle }
     val barButtons: String by field { look().barButtons }
     val barColors: Map<String, String> by field { look().barColors }
     val barHidden: List<String> by field { look().barHidden }

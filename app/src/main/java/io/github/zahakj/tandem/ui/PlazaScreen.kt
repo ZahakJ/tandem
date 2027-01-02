@@ -1032,7 +1032,7 @@ private fun GameLine(label: String, title: String, color: Color, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(44.dp).shadow(3.dp, RoundedCornerShape(11.dp)).clip(RoundedCornerShape(11.dp)).background(Color(0xFF0B0A12))) {
-            if (game != null) GameArt(game) else TandemIconTile(TIcon.Controller, color)
+            if (game != null) GameArt(game, told = true) else TandemIconTile(TIcon.Controller, color)
         }
         Column(Modifier.padding(start = 9.dp).weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)

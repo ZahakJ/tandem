@@ -775,22 +775,23 @@ internal val LocalTightHints = androidx.compose.runtime.compositionLocalOf { fal
  * a [FocusCard], it leaves taps alone. The hit area grows to Android's minimum touch target (48 dp) on its own.
  * [held]: the button has to be held for it, and the hint says so around the badge ("Hold A Clear"); a finger held on the
  * hint does the same as the button. In a row with no room it is "Hold A" alone: the highlight is on the words.
+ * [worded]: no picture says it to a stranger, so it is its word, and [glyph] only in a row with no room for that.
  * [textColor] and [labelStyle] set the label's colour and type where the theme's won't do (the Plaza's dark glass).
  */
 @Composable
-fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null, held: HoldState? = null) {
+fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null, held: HoldState? = null, worded: Boolean = false) {
     // With the details on the lower screen that screen says the buttons (KeyHints.Scope). A bare button with no word
     // marks the thing it stands beside (L1 and R1 at the ends of a row of tabs) and stays there.
-    if (label.isNotEmpty() && button in LocalHintsAway.current) return
+    if (label.isNotEmpty() && (button in LocalHintsAway.current || LocalCorner.current?.says(button) == false)) return
     val below = LocalHintSink.current
     if (below != null && label.isNotEmpty()) {
-        below.Say(button) { ButtonHint(button, label, color, onClick, tappable, glyph = glyph, held = held) }
+        below.Say(button) { ButtonHint(button, label, color, onClick, tappable, glyph = glyph, held = held, worded = worded) }
         return
     }
     // An everyday hint ([glyph]: search, swap, menu, zoom) shows a small picture in place of its word. Where the Button
     // hints setting asks for words it is the word, and the picture only in a row with no room for that. A screen reader
     // hears the word either way.
-    val pictured = glyph != null && label.isNotEmpty() && (LocalTightHints.current || Store.settings.look.hintStyle != "words")
+    val pictured = glyph != null && label.isNotEmpty() && (LocalTightHints.current || !worded && Store.settings.look.hintStyle != "words")
     val press = remember(button) { HintPress.of(button) }
     val active = tappable && !LocalInFocusCard.current && (onClick != null || press != null)
     val own by rememberUpdatedState(onClick)
@@ -838,7 +839,7 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
     val hold = if (held != null) holdWords() else emptyList()
     val words = labelStyle ?: MaterialTheme.typography.labelLarge
     val ink = textColor.takeOrElse { Palette.Text }
-    Row(touch.then(said).then(if (part != null) Modifier.layoutId(part) else Modifier).then(if (label.isNotEmpty()) Modifier.testTag("button-hint") else Modifier), verticalAlignment = Alignment.CenterVertically) {
+    Row(touch.then(said).layoutId(HintId(button, part)).then(if (label.isNotEmpty()) Modifier.testTag("button-hint") else Modifier), verticalAlignment = Alignment.CenterVertically) {
         hold.firstOrNull()?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(end = 5.dp), style = words, color = ink, maxLines = 1) }
         if (button == "◀▶" || button == "▲▼") {
             DpadGlyph(horizontal = button == "◀▶", color = color)
@@ -920,7 +921,7 @@ object Radius {
  */
 @Composable
 fun PairHint(a: String, b: String, label: String, color: Color = Palette.Lavender, onA: (() -> Unit)? = null, onB: (() -> Unit)? = null, tapA: Boolean = true) {
-    if ("$a $b" in LocalHintsAway.current) return
+    if ("$a $b" in LocalHintsAway.current || LocalCorner.current?.says("$a $b") == false) return
     val both = @Composable { ButtonHint(a, "", color, onA, tapA); ButtonHint(b, label, color, onB) }
     val below = LocalHintSink.current ?: return both()
     below.Say("$a $b") { Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { both() } }

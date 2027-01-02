@@ -662,8 +662,8 @@ private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, m
     Box(modifier.clip(shape).background(lerp(Palette.NightDeep, entry.color, 0.26f)), contentAlignment = Alignment.Center) {
         when {
             art != null -> AsyncImage(rememberSizedRequest(art, tilePx(width)), null,
-                Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            game != null -> PlainGameArt(game, Modifier.fillMaxSize(), nameOf(game))
+                Modifier.fillMaxSize().underPaper(game), contentScale = ContentScale.Crop)
+            game != null -> PlainGameArt(game, Modifier.fillMaxSize().underPaper(game), nameOf(game))
             else -> {
                 entry.hero?.let {
                     AsyncImage(rememberSizedRequest(it, tilePx(width)), null, Modifier.fillMaxSize(),
@@ -735,7 +735,7 @@ private fun PrismGameTitle(entry: HomeEntry, label: TextStyle, h: Dp, still: Boo
 
 @Composable
 private fun PrismGameCaption(entry: HomeEntry, label: TextStyle, accent: Color, h: Dp, still: Boolean, modifier: Modifier) {
-    val meta = entry.game?.meta
+    val meta = entry.game?.said
     val small = label.copy(fontSize = label.fontSize * 0.82f, lineHeight = label.fontSize)
     val facts = listOfNotNull(meta?.year?.toString(), meta?.genres?.firstOrNull()?.let { Collections.tidyGenre(it) },
         meta?.developer?.trim()?.ifEmpty { null }).joinParts()

@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
  * focus and asks the grid to take it, so it works the same in the grid, list and carousel views.
  */
 object QuickJump {
-    private class Target(val route: String, val keys: List<String>, val labels: List<String>)
+    private class Target(val route: String, val games: List<Game>, val keys: List<String>, val labels: List<String>, val sort: SortOrder)
 
     /** Lists on screen, newest last: a folder popup's grid sits over the screen's and wins until it closes. */
     private val targets = ArrayList<Target>()
@@ -72,7 +72,7 @@ object QuickJump {
     fun Register(route: String, games: List<Game>, ordered: Boolean = false) {
         val sort = if (ordered) SortOrder.Recent else Store.settings.sort
         DisposableEffect(route, games, sort) {
-            val t = Target(route, games.map { it.key }, games.mapIndexed { i, g -> labelOf(g, i, sort) })
+            val t = Target(route, games, games.map { it.key }, games.mapIndexed { i, g -> labelOf(g, i, sort) }, sort)
             targets.add(t)
             onDispose { targets.remove(t) }
         }
@@ -97,7 +97,9 @@ object QuickJump {
         if (next == at) { Sounds.error(); return true }
         FocusMemory.remember(t.route, t.keys[next])
         Nav.focusTick++
-        bubble = t.labels[next]
+        // By its year, its rating or its length a present would say it: its system instead.
+        val says = t.sort == SortOrder.Year || t.sort == SortOrder.Rating || t.sort == SortOrder.Length || t.sort == SortOrder.Name
+        bubble = if (says && NewWrap.hides(t.games[next])) t.games[next].platform.shortName else t.labels[next]
         serial++
         Sounds.move()
         return true

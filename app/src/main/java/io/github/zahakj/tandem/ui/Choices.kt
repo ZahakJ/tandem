@@ -107,6 +107,8 @@ internal fun labelWidth(s: String): Int = s.sumOf { if (CjkBreaks.isCjk(it)) 2 e
 fun SegmentTrack(
     labels: List<String>, selected: Int, color: Color, modifier: Modifier = Modifier,
     art: (@Composable (i: Int, ink: Color) -> Unit)? = null,
+    /** One that can't be had now stands there faint. */
+    ready: (Int) -> Boolean = { true },
     onPick: ((Int) -> Unit)? = null,
 ) {
     if (labels.isEmpty()) return
@@ -122,7 +124,7 @@ fun SegmentTrack(
     Layout(
         content = {
             labels.forEachIndexed { i, label ->
-                val ink by animateColorAsState(if (i == selected) Palette.OnAccent else Palette.Text.copy(alpha = 0.78f), Motion.fade(160), label = "segment-ink")
+                val ink by animateColorAsState(if (i == selected) Palette.OnAccent else Palette.Text.copy(alpha = if (ready(i)) 0.78f else 0.3f), Motion.fade(160), label = "segment-ink")
                 Box(
                     Modifier.fillMaxHeight()
                         .then(if (onPick != null) Modifier.clip(ButtonShape).clickable(remember { MutableInteractionSource() }, null) { pick?.invoke(i) } else Modifier)
@@ -172,6 +174,18 @@ fun SegmentTrack(
     }
 }
 
+/** Where a step goes in the choices of a [SegmentRow]. */
+internal object Segments {
+    /** From [at] one step [by] (-1 or 1), on past those not [ready]; with none that way the nearest one, which says why it can't be had. */
+    fun beside(at: Int, by: Int, n: Int, ready: (Int) -> Boolean): Int {
+        if (at + by !in 0 until n) return at
+        return generateSequence(at + by) { it + by }.takeWhile { it in 0 until n }.firstOrNull(ready) ?: (at + by)
+    }
+
+    /** The next one after [at] that is [ready], going round; with none, just the next. */
+    fun round(at: Int, n: Int, ready: (Int) -> Boolean): Int = (1 until n).map { (at + it).mod(n) }.firstOrNull(ready) ?: (at + 1).mod(n)
+}
+
 /**
  * A row for a choice with a few short options: its [label] (and a line, [detail]) beside a [SegmentTrack] of
  * [labels]. One stop for the D-pad: Left and Right move the choice and stop at the ends, A steps round to the next.
@@ -180,16 +194,18 @@ fun SegmentTrack(
 @Composable
 fun SegmentRow(
     label: String, detail: String?, labels: List<String>, selected: Int, color: Color, modifier: Modifier,
-    glyph: Glyph? = null, trackWidth: Dp? = 300.dp, onFocus: () -> Unit = {}, onPick: (Int) -> Unit,
+    glyph: Glyph? = null, trackWidth: Dp? = 300.dp, onFocus: () -> Unit = {},
+    /** Whether one can be chosen now: the D-pad and A go on past those that can't. */
+    ready: (Int) -> Boolean = { true }, onPick: (Int) -> Unit,
 ) {
     val n = labels.size
     FocusCard(
         modifier.fillMaxWidth().sideSteps { by ->
-            val next = (selected + by).coerceIn(0, n - 1)
+            val next = Segments.beside(selected, by, n, ready)
             if (next != selected) onPick(next)
         },
         glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus,
-        onClick = { if (n > 0) onPick((selected + 1) % n) },
+        onClick = { if (n > 0) onPick(Segments.round(selected, n, ready)) },
     ) {
         Column(Modifier.fillMaxWidth().padding(start = if (glyph != null) rowIconInset else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)) {
             // No label: the track alone, across the row.
@@ -204,12 +220,12 @@ fun SegmentRow(
                 }
                 if (trackWidth != null) {
                     Spacer(Modifier.width(10.dp))
-                    SegmentTrack(labels, selected, color, Modifier.width(trackWidth), onPick = onPick)
+                    SegmentTrack(labels, selected, color, Modifier.width(trackWidth), ready = ready, onPick = onPick)
                 }
             }
             if (trackWidth == null) {
                 if (label.isNotEmpty() || glyph != null) Spacer(Modifier.height(6.dp))
-                SegmentTrack(labels, selected, color, Modifier.fillMaxWidth(), onPick = onPick)
+                SegmentTrack(labels, selected, color, Modifier.fillMaxWidth(), ready = ready, onPick = onPick)
             }
         }
     }

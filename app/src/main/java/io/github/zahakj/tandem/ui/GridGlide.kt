@@ -441,10 +441,14 @@ internal class TileZoom(private val rtl: Boolean, private val style: () -> Anima
  * now and the slot it had. [want] tells the highlight moving on. [aside]: how far beside its slot, in px, the one-row view draws a tile.
  */
 @Composable
-internal fun rememberTileZoom(state: LazyGridState, spec: ZoomSpec, on: Int, want: () -> Int, gap: Pair<String, Int>? = null, main: Boolean = false, aside: (Int) -> Float = { 0f }): TileZoom {
+internal fun rememberTileZoom(state: LazyGridState, spec: ZoomSpec, on: Int, want: () -> Int, gap: Pair<String, Int>? = null, main: Boolean = false, /** What the player picks that changes the sizes; null: every change glides. */ picked: Any? = null, aside: (Int) -> Float = { 0f }): TileZoom {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val z = remember(rtl) { TileZoom(rtl) { Motion.style } }
     val scroll = remember(z) { arrayOfNulls<Pair<Int, Int>>(1) }
+    val was = remember(z) { arrayOfNulls<Any>(1) }
+    // Nothing was picked: it was counted from another page's width and is right now. No tile moves for that.
+    if (z.spec !== spec && picked != null && was[0] == picked && !z.gliding) z.spec = spec
+    was[0] = picked
     if (z.spec !== spec) {
         val before = z.spec
         // Read before anything is laid out again: where each tile is drawn now.

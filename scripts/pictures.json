@@ -587,6 +587,20 @@
       }
     },
     {
+      "file": "guide/pocket.webp", "page": "studio-setups", "screen": "bottom", "lang": ["en", "ar"],
+      "from": "pocket/guide-{lang}.png", "test": ["*PocketShot.guide"],
+      "title": { "en": "Pocket", "ar": "الجيب", "es": "Bolsillo", "fr": "Poche", "ja": "ポケット", "pt-BR": "Bolso", "zh-CN": "口袋" },
+      "alt": {
+        "en": "Pocket on the lower screen: one bar in the upper edge, the last played game as a wide tile, a folder, a tall tile and a cut-out kite among framed games.",
+        "ar": "«الجيب» على الشاشة السفلية: شريط واحد في الحافة العليا، وآخر لعبة في مربع عريض، ومجلد، ومربع طويل، وطائرة ورقية بلا إطار بين ألعاب مؤطّرة.",
+        "es": "Bolsillo en la pantalla de abajo: una barra en el borde superior, el último juego en un ícono ancho, una carpeta, un ícono alto y una cometa recortada entre juegos con marco.",
+        "fr": "Poche sur l’écran du bas : une barre sur le bord supérieur, le dernier jeu en large, un dossier, une icône haute et un cerf-volant détouré parmi des jeux encadrés.",
+        "ja": "下画面の「ポケット」。上ふちにバー、横長の最後に遊んだゲーム、フォルダ、縦長のアイコン、フレームつきのゲームの間に切り抜きの凧。",
+        "pt-BR": "Bolso na tela de baixo: uma barra na borda superior, o último jogo em um ícone largo, uma pasta, um ícone alto e uma pipa recortada entre jogos com moldura.",
+        "zh-CN": "下屏上的“口袋”：上边缘一条栏，最近玩的游戏是宽图标，还有文件夹、高图标，以及带边框的游戏之间一只抠图风筝。"
+      }
+    },
+    {
       "file": "guide/studio-tune-bottom.webp", "page": "studio-tune", "screen": "bottom", "lang": ["en", "ar"],
       "title": { "en": "Fine-tune", "ar": "لمسات أخيرة", "es": "Ajuste fino", "fr": "Peaufiner", "ja": "こだわり調整", "pt-BR": "Ajuste fino", "zh-CN": "细节微调" },
       "alt": {
@@ -853,6 +867,90 @@
         "ja": "Star Driftのボックスアートを選ぶ画面。この機器からの追加と3枚のカバー、その下に別の名前での検索と「アートを探す」。",
         "pt-BR": "Escolher a capa de Star Drift: deste aparelho e três capas, e embaixo a busca com outro nome e Buscar arte.",
         "zh-CN": "为 Star Drift 选择封面：从本机选取和三张封面，下面是换个名字查找和“找图片”。"
+      }
+    },
+    {
+      "file": "guide/big-picture.webp",
+      "page": "grid",
+      "screen": "top",
+      "lang": ["en"],
+      "from": "home-guide/big-picture.png",
+      "test": [
+        "*HomeGuideShot.guideTwo"
+      ],
+      "title": {
+        "en": "One big picture above",
+        "ar": "صورة كبيرة في الأعلى",
+        "es": "Una gran imagen arriba",
+        "fr": "Une grande image en haut",
+        "ja": "上に大きな画像",
+        "pt-BR": "Uma imagem grande em cima",
+        "zh-CN": "上面一张大图"
+      },
+      "alt": {
+        "en": "Comet Courier’s art fills the top screen, with its logo and one short line at the foot.",
+        "ar": "صورة Comet Courier تملأ الشاشة العلوية، مع شعارها وسطر قصير في الأسفل.",
+        "es": "El arte de Comet Courier llena la pantalla superior, con su logo y una línea corta al pie.",
+        "fr": "Le visuel de Comet Courier remplit l’écran du haut, avec son logo et une courte ligne en bas.",
+        "ja": "上画面いっぱいのComet Courierのアート。下にロゴと短い1行があります。",
+        "pt-BR": "A arte de Comet Courier preenche a tela de cima, com o logo e uma linha curta embaixo.",
+        "zh-CN": "Comet Courier 的图片铺满上屏，底部是标志和一行短短的文字。"
+      }
+    },
+    {
+      "file": "guide/big-picture-bottom.webp",
+      "page": "grid",
+      "screen": "bottom",
+      "lang": ["en"],
+      "from": "home-guide/big-picture-bottom.png",
+      "test": [
+        "*HomeGuideShot.guideTwo"
+      ],
+      "title": {
+        "en": "The games below",
+        "ar": "الألعاب في الأسفل",
+        "es": "Los juegos abajo",
+        "fr": "Les jeux en bas",
+        "ja": "下にゲーム",
+        "pt-BR": "Os jogos embaixo",
+        "zh-CN": "下面是游戏"
+      },
+      "alt": {
+        "en": "The icon grid on the bottom screen: games in thick frames of their own colors, Comet Courier highlighted, and a kite without a tile.",
+        "ar": "شبكة الأيقونات على الشاشة السفلية: ألعاب في إطارات عريضة بألوانها، وComet Courier محدّدة، وطائرة ورقية بلا خلفية.",
+        "es": "La cuadrícula de íconos en la pantalla inferior: juegos con marcos gruesos de su propio color, Comet Courier resaltado y una cometa sin fondo.",
+        "fr": "La grille d’icônes sur l’écran du bas : des jeux dans des cadres épais à leurs couleurs, Comet Courier sélectionné et un cerf-volant sans fond.",
+        "ja": "下画面のアイコングリッド。それぞれの色の太いフレームに入ったゲームが並び、Comet Courierが選ばれ、背景のない凧もあります。",
+        "pt-BR": "A grade de ícones na tela de baixo: jogos em molduras grossas da própria cor, Comet Courier em destaque e uma pipa sem fundo.",
+        "zh-CN": "下屏的图标网格：游戏带着各自颜色的粗边框，Comet Courier 被选中，还有一只无底板的风筝。"
+      }
+    },
+    {
+      "file": "guide/screen-edge.webp",
+      "page": "grid",
+      "screen": "top",
+      "lang": ["en"],
+      "from": "home-guide/screen-edge.png",
+      "test": [
+        "*HomeGuideShot.guideOne"
+      ],
+      "title": {
+        "en": "The bar in the screen’s edge",
+        "ar": "الشريط في حافة الشاشة",
+        "es": "La barra en el borde de la pantalla",
+        "fr": "La barre dans le bord de l’écran",
+        "ja": "画面のふちに入るバー",
+        "pt-BR": "A barra na borda da tela",
+        "zh-CN": "嵌在屏幕边缘的栏"
+      },
+      "alt": {
+        "en": "The icon grid on one screen: the top bar and the dock are part of the screen’s edge, and the icons have thick frames in their own colors.",
+        "ar": "شبكة الأيقونات على شاشة واحدة: الشريط العلوي وشريط التطبيقات جزء من حافة الشاشة، وللأيقونات إطارات عريضة بألوانها.",
+        "es": "La cuadrícula de íconos en una sola pantalla: la barra superior y el dock son parte del borde, y los íconos llevan marcos gruesos de su propio color.",
+        "fr": "La grille d’icônes sur un seul écran : la barre du haut et le dock font partie du bord, et les icônes ont des cadres épais à leurs couleurs.",
+        "ja": "1画面のアイコングリッド。上部バーとドックが画面のふちの一部になり、アイコンにはそれぞれの色の太いフレームがついています。",
+        "pt-BR": "A grade de ícones em uma só tela: a barra superior e o dock fazem parte da borda, e os ícones têm molduras grossas da própria cor.",
+        "zh-CN": "单屏上的图标网格：顶栏和程序坞是屏幕边缘的一部分，图标带着各自颜色的粗边框。"
       }
     },
     {

@@ -294,6 +294,11 @@ fun Motion.over(): ContentTransform =
     if (turnInMs == 0) EnterTransition.None togetherWith ExitTransition.None
     else (fadeIn(tween(110, easing = LinearOutSlowInEasing)) togetherWith fadeOut(tween(70, 80, LinearEasing))).apply { targetContentZIndex = 1f }
 
+/** A present gives way to its game: that page comes in over it, and it stands beneath until the page's picture is there too, a moment after the page. */
+internal fun Motion.unwrapped(): ContentTransform =
+    if (turnInMs == 0) EnterTransition.None togetherWith ExitTransition.None
+    else (fadeIn(tween(110, easing = LinearOutSlowInEasing)) togetherWith fadeOut(tween(140, 190, LinearEasing))).apply { targetContentZIndex = 1f }
+
 /**
  * The pages of a change from [turn]'s front to [to], but for those [kept] composed elsewhere. A page coming stays the
  * same one as it takes the front: what it has loaded, its scrolling and its highlight go with it. (An `if` around the

@@ -322,4 +322,24 @@
     <string name="whatsnew_0190_read_title">もっと読みやすく</string>
     <string name="whatsnew_0190_read_body">どんな画像の上でも名前がはっきり。日記の「時間帯」は「プレイ記録」に変わりました。</string>
     <string name="whatsnew_0190_read_short">見やすい名前</string>
+
+    <string name="whatsnew_0200_tagline">新しいホーム</string>
+    <string name="whatsnew_0200_home_title">上に大きな画像\n下にはゲーム</string>
+    <string name="whatsnew_0200_home_body">アイコングリッドで、じぶん好みにの「もう一方の画面」を「ピクチャー」に。Xで上下の画面を入れ替えます。</string>
+    <string name="whatsnew_0200_home_short">大きな画像</string>
+    <string name="whatsnew_0200_edge_title">画面のふちに入るバー</string>
+    <string name="whatsnew_0200_edge_body">アイコングリッドでは、上部バーとドックを画面のふちに入れられます。スタイルで「画面のふち」を選びます。</string>
+    <string name="whatsnew_0200_edge_short">画面のふち</string>
+    <string name="whatsnew_0200_frames_title">フレームと自由な形</string>
+    <string name="whatsnew_0200_frames_body">「アイコンのフレーム」で、アイコンの色のふちがつきます。「背景なし」なら画像だけになります。</string>
+    <string name="whatsnew_0200_frames_short">フレーム</string>
+    <string name="whatsnew_0200_pocket_title">ボタン1つで\nホームまるごと</string>
+    <string name="whatsnew_0200_pocket_body">フレーム、1本のバー、大きな画像。じぶん好みに › マイセットで選び、Yで元に戻せます。</string>
+    <string name="whatsnew_0200_pocket_short">ポケット</string>
+    <string name="whatsnew_0200_styles_title">ウィジェットにスタイル</string>
+    <string name="whatsnew_0200_styles_body">大きな時計、めくれるカード、ピクセルなど。ウィジェットでY ›「ウィジェットのオプション…」</string>
+    <string name="whatsnew_0200_styles_short">スタイル</string>
+    <string name="whatsnew_0200_secret_title">プレゼントは\n開けるまで秘密</string>
+    <string name="whatsnew_0200_secret_body">ラッピングしたゲームの名前とカバーは、開けるまでフォルダ、ウィジェット、リストに出ません。</string>
+    <string name="whatsnew_0200_secret_short">プレゼント</string>
 </resources>

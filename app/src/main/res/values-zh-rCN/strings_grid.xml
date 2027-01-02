@@ -148,6 +148,7 @@
     <string name="grid_design_custom">自定义</string>
     <string name="grid_design_shape_rounded">圆角方形</string>
     <string name="grid_design_shape_circle">圆形</string>
+    <string name="grid_design_shape_free">无底板</string>
     <string name="grid_design_frame_theme">主题边框</string>
     <string name="grid_design_frame_none">无边框</string>
     <string name="grid_design_frame_note">主题自带边框时，会显示在游戏封面图标上</string>

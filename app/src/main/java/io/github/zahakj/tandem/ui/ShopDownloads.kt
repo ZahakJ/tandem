@@ -130,7 +130,7 @@ fun DownloadMenu() {
             if (j.stage != Stage.Done && j.stage != Stage.Running && jobs.count { it.stage != Stage.Done } > 1) add(MenuAction("first", Tx.s(R.string.shop_first), Glyph.Star, Palette.Sky) { close(); PcGames.first(j) })
             if (j.stage != Stage.Done) add(MenuAction("cancel", Tx.s(R.string.shop_cancel_get), Glyph.Trash, Palette.Peach) { close(); PcGames.cancel(j) })
         }
-        MenuSpec("downloadmenu:${j.id}", j.title, ShopWords.stage(j), SystemColors.of(j.system), actions, null) { gameOf(j)?.let { GameArt(it) } }
+        MenuSpec("downloadmenu:${j.id}", j.title, ShopWords.stage(j), SystemColors.of(j.system), actions, null) { gameOf(j)?.let { GameArt(it, told = true) } }
     }
 }
 
@@ -191,7 +191,7 @@ private fun DownloadRow(j: Job, g: Game?, modifier: Modifier, lit: Boolean, onFo
             Box(Modifier.fillMaxHeight().aspectRatio(0.8f), contentAlignment = Alignment.Center) {
                 // Too small for a name: without a cover, its system's own icon.
                 val system = g?.platform ?: Libraries.byId(j.system)?.platform
-                if (g != null && Libraries.of(g)?.box(g) != null) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp))) { GameCover(g, fill = true) }
+                if (g != null && Libraries.of(g)?.box(g) != null) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp))) { GameCover(g, fill = true, told = true) }
                 else if (system != null) SystemIcon(system, 50.dp)
             }
             Spacer(Modifier.width(14.dp))

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.data.Shrink
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -265,6 +266,12 @@ internal object GiftPictures {
     private fun of(g: Gift, w: Int, h: Int, what: Int) = by(w, h).let { Of(g, max(1, w / it), max(1, h / it), what) }
 
     fun whole(g: Gift, w: Int, h: Int): Bitmap? = held.get(of(g, w, h, 0)) as Bitmap?
+
+    /** The one there is already for a cover of [w] x [h] that is only just being made: its own, else another size of about the same shape. */
+    fun near(g: Gift, w: Int, h: Int): Bitmap? = if (w <= 0 || h <= 0) null else whole(g, w, h) ?: held.snapshot().entries
+        .filter { (k, v) -> k.what == 0 && k.gift == g && v is Bitmap && abs(k.w * h - k.h * w) < k.h * w * 0.12f }
+        .minByOrNull { (k, _) -> abs(k.w - w) }?.value as Bitmap?
+
     fun parts(g: Gift, w: Int, h: Int): GiftParts? = held.get(of(g, w, h, 1)) as GiftParts?
     fun spine(g: Gift, w: Int, h: Int): Bitmap? = held.get(of(g, w, h, 2)) as Bitmap?
 

@@ -406,7 +406,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
             BoxWithConstraints(
                 Modifier.fillMaxWidth().weight(1f)
                     // With no dock under it the page ends on the screen's edge: its buttons keep clear of it.
-                    .padding(bottom = if (HomeStore.settings.showDock || ScreenRoles.alone) 0.dp else 10.dp)
+                    .padding(bottom = if (HomeStore.settings.showDock || ScreenRoles.alone || HomeHints.withHome) 0.dp else 10.dp)
                     .focusRequester(stageReq)
                     .takesFocus(route, StageMode.STAGE, target == StageMode.STAGE)
                     .stageKeys(st, ctx)
@@ -424,11 +424,12 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val w = maxWidth
                 val stripH = 40.dp
                 val share = when (look.stageCovers) { "s" -> 0.21f; "l" -> 0.33f; else -> 0.25f }
-                val coverH = h * share
+                // What the buttons took under the row before they had the corners is the covers'.
+                val coverH = h * share + if (ScreenRoles.alone) 0.dp else 6.dp
                 val coverW = coverH * when (look.cardShape) { "portrait" -> 0.72f; "landscape" -> 1.45f; else -> 1f }
                 val rowH = coverH * 1.18f + 18.dp
                 // On a low single screen the group's name goes before the game's own words do: the strip says it too.
-                val footH = if (ScreenRoles.alone && h - rowH - stripH - 40.dp < StageLeast * textRoom) 8.dp else 30.dp
+                val footH = if (ScreenRoles.alone && h - rowH - stripH - 40.dp < StageLeast * textRoom) 8.dp else if (ScreenRoles.alone) 30.dp else 24.dp
                 val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
                 val sign = startSign
                 // As tall as the art, which reaches past the page: moving, what is outside these bounds is cut off.
@@ -459,9 +460,8 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 }
             }
         }
-        DockBar()
-        val none = noGames || pages.isEmpty()
-        HomeFoot({ !none && (st.focused || Selection.current == Selected.Home || st.entry?.game?.key.let { it != null && it == (Selection.current as? Selected.GameItem)?.game?.key }) }) {
+        HomeDock(top = false)
+        if (!noGames && pages.isNotEmpty()) HomeCorners.Say("stage", { (st.focused || Selection.current == Selected.Home || st.entry?.game?.key.let { it != null && it == (Selection.current as? Selected.GameItem)?.game?.key }) }) {
             st.current?.let { StageHints(it, st.entry) }
         }
     }
@@ -487,7 +487,7 @@ private fun StagePageView(
             contentAlignment = Alignment.BottomStart,
         ) { StageWords(shown, page, wide = w > 600.dp) }
         StageRow(st, page, live, at, Modifier.offset(y = rowTop).fillMaxWidth().height(rowH), w, coverW, coverH)
-        if (footH >= 30.dp) StageFooter(page, page.entries.getOrNull(at), onDock = !st.focused && HomeHints.onDock, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
+        if (footH > 8.dp) StageFooter(page, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footH).padding(horizontal = 28.dp))
     }
 }
 
@@ -516,7 +516,7 @@ private fun StageBackdrop(game: Game?, mode: String) {
     // new screen-sized offscreen layer on the GPU (and freed the last one), which was what made browsing stutter.
     if (mode == "blur") {
         Box(under.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f)) {
-            KeyedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
+            KeyedContent(game.takeUnless { NewWrap.hides(it) }, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
                 // A picture chosen for this screen is blurred in the cover's place.
                 val slot = LocalScreenSlot.current
                 val cover = remember(g?.key, slot, g?.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.run { pinned(it, slot == ScreenSlot.Bottom) ?: box(it) } } }
@@ -580,7 +580,7 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                 }) {
                     when {
                         g != null -> {
-                            val m = g.meta
+                            val m = g.said
                             val facts = listOfNotNull(m.year?.toString(), m.developer, m.genres.firstOrNull()?.let { Collections.tidyGenre(it) }, g.platform.shortName)
                             if (facts.isNotEmpty()) Text(
                                 facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.overArt(),
@@ -740,9 +740,9 @@ private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp, own: CoverArt
     }
 }
 
-/** The group's name and size on the left; what A and Y do on the right, for the dock's tile while the highlight is there ([onDock]). */
+/** The group's name and size under its covers. */
 @Composable
-private fun StageFooter(page: StagePage, e: StageEntry?, onDock: Boolean, modifier: Modifier) {
+private fun StageFooter(page: StagePage, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(9.dp).clip(CircleShape).background(page.color))
         Spacer(Modifier.width(8.dp))
@@ -750,25 +750,13 @@ private fun StageFooter(page: StagePage, e: StageEntry?, onDock: Boolean, modifi
             listOfNotNull(page.title, page.games.takeIf { it > 0 }?.let { Tx.p(R.plurals.home_games_count, it) }).joinParts(),
             Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        // Trying layouts A keeps the layout instead (the try-on pill says so). With one screen they stand at its foot ([HomeFoot]).
-        if (!ScreenRoles.alone) {
-            // Said by the lower screen they are three of its row; here they are one that gives way together.
-            val here = hintsHere()
-            if (here && e != null) HomeHints.SaysA()
-            HintPill(Modifier.awayWhileTrying()) { if (here) FitHints { StageHints(page, e, onDock) } else StageHints(page, e, onDock) }
-        }
     }
 }
 
-/** What the buttons do for the highlighted cover. A turned page shows its group on the other screen first: that is not the dock. */
+/** What the buttons do for the highlighted cover. */
 @Composable
-private fun RowScope.StageHints(page: StagePage, e: StageEntry?, onDock: Boolean = false) {
+private fun RowScope.StageHints(page: StagePage, e: StageEntry?) {
     val g = e?.game
-    if (onDock && g != null) {
-        ButtonHint("A", Tx.s(R.string.screens_hint_open), Palette.Mint)
-        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
-        return
-    }
     val running = runningOf(g)
     ButtonHint(
         "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play),

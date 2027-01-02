@@ -109,9 +109,11 @@ fun videoSnapFor(game: Game): File? {
 @Composable
 fun HeroArt(game: Game, modifier: Modifier = Modifier, video: Boolean = true, onArt: (File) -> Unit = {}, onShown: (() -> Unit)? = null) {
     val look = Store.settings.look
-    val snap by produceState<File?>(null, game, look.videoSnaps, video, io.github.zahakj.tandem.data.Taking.seen) {
+    // A present shows neither its pictures ([rememberBackdrops]) nor its video.
+    val waits by remember(game.key) { androidx.compose.runtime.derivedStateOf { NewWrap.has(game) } }
+    val snap by produceState<File?>(null, game, look.videoSnaps, video, waits, io.github.zahakj.tandem.data.Taking.seen) {
         value = null
-        if (!look.videoSnaps || !video) return@produceState
+        if (!look.videoSnaps || !video || waits) return@produceState
         delay(Store.settings.look.videoDelayMs.toLong().coerceIn(150, 5000))
         value = withContext(Dispatchers.IO) { videoSnapFor(game) }
     }

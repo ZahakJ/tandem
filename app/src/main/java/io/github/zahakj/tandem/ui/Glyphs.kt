@@ -63,12 +63,12 @@ enum class Glyph {
 
     // Look & feel
     Drop, Glass, Handheld, Share, Globe, Calendar, Undo, TopScreen, BottomScreen, Dim, Shapes, Box, FetchArt,
-    Bounce, Snail, HighlightMove, FloatText, Gauge, Flip,
+    Bounce, Snail, HighlightMove, FloatText, Gauge, Flip, TurnOver,
 
     // Home & layout
     IconSize, Scroll, Tag, FolderOpen, History, NowPlaying, Dots9, Orbit, Ribbon, Rail, Backdrop, Stage, Resize,
     Rows, Tiles, Covers, Dock, Screensaver, GridRows, Spacing, Split, AnimIcon, WideCard, CardFlip, Views, CardShape, Shelf,
-    Checklist, Roller, DockTop, EyeOff, Widgets,
+    Checklist, Roller, DockTop, BarEdge, EyeOff, Widgets,
 
     // Two screens
     OneScreen, OpenOn, HoldButton, Rotate, BottomDetails, BottomWidgets, BottomOff, Timer, Film, Mic, Video, Pan,
@@ -399,6 +399,11 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             shape { m(3.5f, 18.5f); q(5.6f, 16f, 7.8f, 18.5f); q(10f, 21f, 12f, 18.5f); q(14.2f, 16f, 16.3f, 18.5f); q(18.4f, 21f, 20.5f, 18.5f) }
         }
         Glyph.Gauge -> { arc(12f, 14f, 8.5f, 150f, 240f); line(12f, 14f, 16f, 9.5f); c(12f, 14f, 1.5f, true) }
+        // A game's box with its spine, and the way round to its back under it.
+        Glyph.TurnOver -> {
+            pl(6f, 4.5f, 9f, 2.5f, 18f, 2.5f, 18f, 14f, 9f, 14f, 6f, 12.5f, close = true); line(9f, 2.5f, 9f, 14f)
+            shape { m(20.5f, 15.5f); q(21.5f, 20f, 12f, 20f); q(6.5f, 20f, 4f, 17.8f) }; pl(3.6f, 21.3f, 3.8f, 17.5f, 7.6f, 17.7f)
+        }
         Glyph.Flip -> {
             r(3f, 9f, 7.5f, 11.5f, 2f); faint { r(13.5f, 9f, 7.5f, 11.5f, 2f) }
             arc(12f, 9.5f, 5.5f, 205f, 125f); pl(14.5f, 4.6f, 17f, 6.3f, 16.4f, 3.4f)
@@ -464,6 +469,7 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             c(5f, 18.5f, 1.6f); line(11f, 18.5f, 21f, 18.5f)
         }
         Glyph.Roller -> { r(3.5f, 3.5f, 14f, 5.5f, 2f); pl(17.5f, 6.25f, 20.5f, 6.25f, 20.5f, 11.5f, 12f, 11.5f, 12f, 14.5f); r(10.5f, 14.5f, 3f, 6.5f, 1f, true) }
+        Glyph.BarEdge -> { r(3f, 3.5f, 18f, 17f, 3f); r(7f, 3.5f, 10f, 5.5f, 2f, true) }
         Glyph.DockTop -> { r(3f, 3.5f, 18f, 17f, 3f); r(6.5f, 6.5f, 11f, 3f, 1.5f, true); pl(9.5f, 16f, 12f, 13.5f, 14.5f, 16f) }
         Glyph.EyeOff -> { eye(); slash() }
         Glyph.Widgets -> { r(3.5f, 3.5f, 7f, 7f, 2f); c(17f, 7f, 3.5f); r(3.5f, 13.5f, 7f, 7f, 2f); r(13.5f, 13.5f, 7f, 7f, 2f) }

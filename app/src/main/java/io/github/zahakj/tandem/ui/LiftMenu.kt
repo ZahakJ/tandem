@@ -238,15 +238,20 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         androidx.compose.runtime.SideEffect { ActionMenu.lifted = target.translate(self).takeIf { s.showItem } }
         // The lifted item: drawn at its own size and moved and scaled in a layer, so nothing re-lays out per frame.
         val grow = target.width / src.width.coerceAtLeast(1f)
+        // Its place in the picture of the screen behind, as last drawn.
+        val own = remember(s.routeKey) { arrayOfNulls<Rect>(1) }
         if (s.showItem) Box(
             Modifier.absoluteOffset { IntOffset(src.left.roundToInt(), src.top.roundToInt()) }
                 .size(with(density) { src.width.toDp() }, with(density) { src.height.toDp() })
                 .graphicsLayer {
                     val p = lift()
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-                    translationX = (target.left - src.left) * p
-                    translationY = (target.top - src.top) * p
-                    val sc = 1f + (grow - 1f) * p
+                    // "Customize this…": the home steps back while the menu goes, so the item lands where its tile is by then.
+                    val tile = own[0]?.takeIf { Studio.open }?.let { behind?.inRoot(it) }?.translate(-self.x, -self.y) ?: src
+                    translationX = (tile.left - src.left) * (1f - p) + (target.left - src.left) * p
+                    translationY = (tile.top - src.top) * (1f - p) + (target.top - src.top) * p
+                    val rest = tile.width / src.width.coerceAtLeast(1f)
+                    val sc = rest + (grow - rest) * p
                     scaleX = sc; scaleY = sc
                     // Lifted from nowhere: there is no tile to land on, so it fades.
                     if (from == null) alpha = p.coerceIn(0f, 1f)
@@ -263,11 +268,11 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     val ground = if (place.row) Palette.Card.copy(alpha = 1f) else Color.Transparent
                     Modifier.drawBehind {
                         drawRect(ground)
-                        val at = behind.at?.takeIf { it.isAttached }?.positionInRoot() ?: Offset.Zero
                         // Where it is in this frame, which [from] knows only in the next.
                         ActionMenu.moves.intValue
-                        val cut = now() ?: from
-                        translate(at.x - cut.left, at.y - cut.top) { drawLayer(behind.picture) }
+                        val cut = (if (origin?.isAttached == true) null else own[0]) ?: behind.inPicture(now() ?: from)
+                        own[0] = cut
+                        translate(-cut.left, -cut.top) { drawLayer(behind.picture) }
                         // One that doesn't keep its highlight's look gets a ring, so it is plain which one this is.
                         if (!lit) drawOutline(
                             (shapeOf ?: RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))).createOutline(size, layoutDirection, this), ring, alpha = lift().coerceIn(0f, 1f), style = Stroke(4.dp.toPx()),
@@ -663,6 +668,11 @@ internal fun LiftRows(
         val shown = (minOf(top + h, view.toFloat()) - maxOf(top, 0f)) / h
         return ((shown - 0.93f) / 0.05f).coerceIn(0f, 1f)
     }
+    // The first rows with the card, the others a few at a time in the next two frames, before their turn to come in is there: all of
+    // them in one frame were more than it holds. A row that may grow (a line under it, two lines on a small screen) is with the first.
+    val parted = scroll != null && !comes && !still && !oneNarrow
+    var made by remember(routeKey) { mutableStateOf(0) }
+    if (parted) LaunchedEffect(routeKey) { while (made < ROW_WAVES) { androidx.compose.runtime.withFrameNanos {}; made++ } }
     Box(
         round.then(if (scroll != null) Modifier.verticalScroll(scroll) else Modifier).padding(horizontal = 8.dp, vertical = LiftListRoom).drawBehind {
             val pill = glide.pill(size.width, rowH, rtl) ?: return@drawBehind
@@ -674,8 +684,10 @@ internal fun LiftRows(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Each row is its own, not whatever stands at its place: a row that goes away takes only its own focus with it.
             rows.forEachIndexed { i, a -> androidx.compose.runtime.key(a.id) {
-                LiftRow(
-                    a, routeKey, a.id == target, i, ends.getOrPut(a.id) { FocusRequester() },
+                val wave = if (!parted || a.id == target || a.sub != null) 0 else minOf(i / ROWS_A_WAVE, ROW_WAVES)
+                if (wave > made) Spacer(Modifier.fillMaxWidth().height(LocalLiftRow.current))
+                else LiftRow(
+                    a, routeKey, a.id == target, i, wave, ends.getOrPut(a.id) { FocusRequester() },
                     Modifier.onPlaced { tops[i] = it.positionInParent().y; talls[i] = it.size.height.toFloat() }.then(if (whole) Modifier.graphicsLayer { alpha = seen(i) } else Modifier),
                     seen = { seen(i) > 0f },
                     onFocused = { focusedId = a.id; onFocus(a) },
@@ -685,9 +697,13 @@ internal fun LiftRows(
     }
 }
 
+/** How many rows of a menu are made in one frame, and how many frames after the first have some. */
+private const val ROWS_A_WAVE = 4
+private const val ROW_WAVES = 2
+
 /** One row of the card: an icon chip, the label (and a quieter line), a value, and › on a group. */
 @Composable
-private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int, requester: FocusRequester, modifier: Modifier, seen: () -> Boolean, onFocused: () -> Unit) {
+private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int, wave: Int, requester: FocusRequester, modifier: Modifier, seen: () -> Boolean, onFocused: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var pressed by remember { mutableStateOf(false) }
@@ -720,7 +736,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
     Row(
         // A row whose description takes two lines grows by what they need; the others keep the row's height.
         modifier.fillMaxWidth().heightIn(min = tall)
-            .riseIn(routeKey, index, 8.dp, 0.96f, delayMs = menuRowDelay(index, wanted), spec = Flair.quick)
+            .riseIn(routeKey, index, 8.dp, 0.96f, delayMs = (menuRowDelay(index, wanted) - wave * 16L).coerceAtLeast(0L), spec = Flair.quick)
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
             .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, AnswerCorner) else Modifier)
@@ -818,8 +834,9 @@ private fun LabelFirst(modifier: Modifier, label: @Composable () -> Unit, value:
     androidx.compose.ui.layout.Layout(content = { Box { label() }; if (value != null) Box { value() } }, modifier) { ms, c ->
         val gap = 8.dp.roundToPx()
         val chip = ms.getOrNull(1)?.let {
-            val left = c.maxWidth - gap - ms[0].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity)
-            it.measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = if (gives) left.coerceIn(minOf(least.roundToPx(), c.maxWidth), c.maxWidth) else c.maxWidth))
+            // Only a value that gives way asks how long the label is: that is a whole text laid out.
+            fun left() = c.maxWidth - gap - ms[0].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity)
+            it.measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = if (gives) left().coerceIn(minOf(least.roundToPx(), c.maxWidth), c.maxWidth) else c.maxWidth))
         }
         val room = (c.maxWidth - (chip?.let { it.width + gap } ?: 0)).coerceAtLeast(0)
         val words = ms[0].measure(c.copy(minWidth = room, maxWidth = room, minHeight = 0))

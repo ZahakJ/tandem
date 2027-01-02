@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
@@ -119,7 +118,7 @@ fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, 
     Column(modifier.fillMaxWidth()) {
         // The scene alone in its frame, nothing drawn over it: the caption is a line of its own under it.
         Box(Modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(16.dp)).background(Palette.NightDeep)) {
-            Crossfade(i, animationSpec = Motion.timed(450), label = "showcase") { k -> Box(Modifier.fillMaxSize()) { frame(k) } }
+            LookFade(i, frame)
         }
         Spacer(Modifier.height(8.dp))
         // The dots give way to the names: every look has them, or none, by the longest name with its chip.
@@ -150,6 +149,29 @@ fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, 
 @Composable
 fun ToggleShowcase(on: Boolean, color: Color, modifier: Modifier = Modifier, frame: @Composable (Boolean) -> Unit) =
     Showcase(listOf(Tx.s(R.string.common_off), Tx.s(R.string.common_on)), if (on) 1 else 0, modifier, color) { frame(it == 1) }
+
+/**
+ * [shown]'s look fades in over those before it, which stay whole until it covers them. In a crossfade both are half gone
+ * for a moment, and at quick presses the dark ground showed through.
+ */
+@Composable
+internal fun LookFade(shown: Int, frame: @Composable (Int) -> Unit) {
+    val pile = remember { androidx.compose.runtime.mutableStateListOf(LookLayer(shown, 1f)) }
+    LaunchedEffect(shown) {
+        if (pile.last().look == shown) return@LaunchedEffect
+        pile += LookLayer(shown, 0f)
+    }
+    for (l in pile) androidx.compose.runtime.key(l) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = l.there.value }.background(Palette.NightDeep)) { frame(l.look) }
+        LaunchedEffect(l) {
+            if (l.there.value < 1f) l.there.animateTo(1f, Motion.timed(450))
+            // Nothing under it is seen any more.
+            pile.indexOf(l).let { at -> if (at > 0) pile.removeRange(0, at) }
+        }
+    }
+}
+
+private class LookLayer(val look: Int, from: Float) { val there = Animatable(from) }
 
 /** A choice's options, in order, by id. */
 @Composable
@@ -1059,22 +1081,25 @@ internal fun DockScene(show: Boolean, style: String, top: Boolean, autoHide: Boo
         // The home in use, quiet behind its dock.
         LayoutPreview(layout, Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f }, rounded = false, ownDock = false)
         if (show) Canvas(Modifier.fillMaxSize().mirroredInRtl()) {
-            val u = size.height / 100f
+            // A low picture (a choice in the Studio) is its lower edge, near enough to tell the styles apart.
+            val u = maxOf(size.height / 100f, size.width / 260f)
             val dockH = 14 * u
             // Where this home keeps its dock: at the end of the Library's list, as the shelves' own row of apps, in
             // Orbit's tray, and on the others as the bar, on top where it can be.
             val inList = layout == "list"
             val row = layout == "shelves"
             val tray = layout == "orbit"
-            val y = if (top && (layout == "carousel" || layout == "console")) 4 * u else size.height - dockH - 3 * u
+            val y = if (top && layout == "grid" && style == EdgeBar.EDGE) u * 0.5f else if (top && (layout == "carousel" || layout == "console")) 4 * u else size.height - dockH - 3 * u
             val faint = autoHide && !inList && !row && !tray
             val alpha = if (faint) 0.35f else 1f
             val n = if (faint) 4 else 6
+            val edged = style == EdgeBar.EDGE && layout == "grid"
             val across = style == "shelf" && !inList && !row && !tray
             val w = when { row -> size.width * 0.6f; inList -> size.width * 0.5f; across -> size.width; else -> size.width * (if (faint) 0.36f else 0.56f) }
             val x = if (row || inList) 4 * u else (size.width - w) / 2
             when {
                 row || ((style == "minimal" || !ground) && !tray) -> Unit
+                edged -> miniEdge(t, u, foot = !top, tray = w + 4 * u, whole = top)
                 // Edged in the text colour: a bar in the card colour is lost on a home of the same tone.
                 across -> {
                     drawRect(t.card, Offset(0f, y), Size(size.width, dockH), alpha = alpha)

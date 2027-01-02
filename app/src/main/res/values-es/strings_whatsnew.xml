@@ -276,4 +276,24 @@
     <string name="whatsnew_0190_read_title">Más fácil de leer</string>
     <string name="whatsnew_0190_read_body">Los nombres se leen bien sobre cualquier imagen. En el Diario, Registro ocupa el lugar de Horas.</string>
     <string name="whatsnew_0190_read_short">Nombres claros</string>
+
+    <string name="whatsnew_0200_tagline">Un inicio nuevo</string>
+    <string name="whatsnew_0200_home_title">Una gran imagen arriba y tus juegos abajo</string>
+    <string name="whatsnew_0200_home_body">En la cuadrícula, pon Otra pantalla en Imagen en Hazlo tuyo. X cambia las pantallas.</string>
+    <string name="whatsnew_0200_home_short">Gran imagen</string>
+    <string name="whatsnew_0200_edge_title">Una barra en el borde de la pantalla</string>
+    <string name="whatsnew_0200_edge_body">En la cuadrícula de íconos, elige el estilo Borde de la pantalla para barra y dock.</string>
+    <string name="whatsnew_0200_edge_short">Borde</string>
+    <string name="whatsnew_0200_frames_title">Marcos y formas libres</string>
+    <string name="whatsnew_0200_frames_body">Marco de íconos pone un borde de su color. Con Sin fondo, la imagen queda suelta.</string>
+    <string name="whatsnew_0200_frames_short">Marcos</string>
+    <string name="whatsnew_0200_pocket_title">Un inicio completo con un botón</string>
+    <string name="whatsnew_0200_pocket_body">Marcos, una barra y la gran imagen. En Hazlo tuyo › Configuraciones. Y lo deshace.</string>
+    <string name="whatsnew_0200_pocket_short">Bolsillo</string>
+    <string name="whatsnew_0200_styles_title">Widgets con estilos</string>
+    <string name="whatsnew_0200_styles_body">Reloj grande, tarjetas, píxeles y más: en un widget, Y › Opciones del widget…</string>
+    <string name="whatsnew_0200_styles_short">Estilos</string>
+    <string name="whatsnew_0200_secret_title">Los regalos siguen siendo sorpresa</string>
+    <string name="whatsnew_0200_secret_body">El nombre y la carátula de un juego envuelto no se ven hasta que lo abres.</string>
+    <string name="whatsnew_0200_secret_short">Regalos</string>
 </resources>

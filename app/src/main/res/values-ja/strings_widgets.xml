@@ -16,7 +16,7 @@
     <string name="widgets_battery">バッテリー</string>
     <string name="widgets_battery_blurb">残量、温度、残り時間。Aでクイック設定を開きます。</string>
     <string name="widgets_clock">時計</string>
-    <string name="widgets_clock_blurb">デジタル、アナログ、でっかい時計。Aでスタイルを切り替え。</string>
+    <string name="widgets_clock_blurb">文字盤も数字も、いろいろなスタイルで。Aで切り替え。</string>
     <string name="widgets_nowplaying">プレイ中</string>
     <string name="widgets_nowplaying_blurb">バックグラウンドで待っているゲーム。Aで再開します。</string>
     <string name="widgets_continue">つづきから遊ぶ</string>
@@ -154,7 +154,6 @@
     <string name="widgets_battery_left">残り約%1$s</string>
     <string name="widgets_battery_warm">%1$s · 高め</string>
 
-    <string name="widgets_clock_style">時計のスタイル：%1$s</string>
 
     <string name="widgets_np_start">ゲームを始めると、ここで待っています</string>
     <string name="widgets_np_shizuku">起動中のゲームを見るには、「本体アクセス」をオンにしてください</string>
@@ -324,4 +323,38 @@
     <string name="widgets_row_to_grid_ask">ウィジェットをグリッドに移しますか？</string>
     <string name="widgets_row_to_grid_detail">ウィジェットの列がグリッドのタイルになります。</string>
     <string name="widgets_row_to_grid_yes">移す</string>
+    <!-- The styles a widget comes in, and the settings they share. -->
+    <string name="widgets_opt_words">文字</string>
+    <string name="widgets_opt_card">カード</string>
+    <string name="widgets_opt_color">色</string>
+    <string name="widgets_opt_weekday">曜日</string>
+    <string name="widgets_seconds_tick">刻む</string>
+    <string name="widgets_seconds_sweep">なめらか</string>
+    <string name="widgets_style_set">スタイル：%1$s</string>
+    <string name="widgets_style_strip">標準</string>
+    <string name="widgets_style_dial">シンプルな文字盤</string>
+    <string name="widgets_style_numerals">数字の文字盤</string>
+    <string name="widgets_style_blocks">ブロック</string>
+    <string name="widgets_style_dots">ドット</string>
+    <string name="widgets_style_number">大きな数字</string>
+    <string name="widgets_style_flip">パタパタ</string>
+    <string name="widgets_style_pixel">ピクセル</string>
+    <string name="widgets_style_ring">リング</string>
+    <string name="widgets_style_bar">バー</string>
+    <string name="widgets_style_level">満ちる</string>
+    <string name="widgets_style_picture">画像</string>
+    <string name="widgets_style_cover">パッケージ</string>
+    <string name="widgets_style_lines">文字だけ</string>
+    <string name="widgets_style_bars">1週間</string>
+    <string name="widgets_style_days">遊んだ日</string>
+    <string name="widgets_style_badge">最新のバッジ</string>
+    <string name="widgets_style_wall">バッジ一覧</string>
+    <string name="widgets_style_large">大きく</string>
+    <string name="widgets_style_peek">ひょっこり</string>
+    <string name="widgets_style_icons">アイコンだけ</string>
+    <string name="widgets_style_hello">あいさつ</string>
+    <string name="widgets_style_day">今日</string>
+    <string name="widgets_color_theme">テーマ</string>
+    <string name="widgets_color_any">好きな色</string>
+    <string name="widgets_color_text">文字の色</string>
 </resources>

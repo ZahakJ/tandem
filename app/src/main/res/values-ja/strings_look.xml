@@ -91,6 +91,8 @@
     <string name="look_backdrop_meadow">草むら</string>
     <string name="look_backdrop_torch">たいまつの壁</string>
     <string name="look_backdrop_rainbow">レインボーロード</string>
+    <string name="look_backdrop_weave">織り目</string>
+    <string name="look_backdrop_dots">ドット</string>
     <string name="look_backdrop_plain">無地</string>
 
     <string name="look_icon_style_bubble">つやつやバブル</string>
@@ -274,6 +276,11 @@
     <string name="look_grid_scrolling_vertical">上下</string>
     <string name="look_grid_roundness">アイコンの丸さ</string>
     <string name="look_grid_roundness_help">四角い角から、まんまるまで。</string>
+    <string name="look_tile_frame">アイコンのフレーム</string>
+    <string name="look_tile_frame_help">アイコンの色でふちどります。</string>
+    <string name="look_tile_frame_none">なし</string>
+    <string name="look_tile_frame_thin">細い</string>
+    <string name="look_tile_frame_thick">太い</string>
     <string name="look_grid_gap">アイコンの間隔</string>
     <string name="look_grid_gap_help">アイコン同士のすき間を、アイコンに対する割合で。</string>
     <string name="look_grid_hero_split">グリッド上のアート</string>
@@ -282,6 +289,7 @@
     <string name="look_grid_other_screen">もう一方の画面</string>
     <string name="look_grid_other_screen_help">もう一方の画面に表示する内容を選びます。</string>
     <string name="look_grid_other_screen_spotlight">スポットライト</string>
+    <string name="look_grid_other_screen_picture">ピクチャー</string>
     <string name="look_grid_other_screen_classic">クラシック</string>
     <string name="look_grid_folders">フォルダの開き方</string>
     <string name="look_grid_folders_help">フォルダの開き方を選びます。</string>
@@ -427,6 +435,8 @@
     <string name="look_welcome_language">どの言語にしますか？</string>
 
     <string name="look_preset_on">「%1$s」にしました。もう一度Aで元に戻せます</string>
+    <string name="look_setup_on">「%1$s」にしました。Yで元に戻せます</string>
+    <string name="look_preset_pocket_moves">アイコンが別の段に移ります。順番は同じです。</string>
     <string name="look_preset_undone">元に戻しました</string>
     <string name="look_preset_cozy">くつろぎシェルフ</string>
     <string name="look_preset_cozy_blurb">最近のゲーム、機種、コレクションが並びます。</string>
@@ -444,6 +454,14 @@
     <string name="look_preset_grid_5">アプリの入った丸いドック</string>
     <string name="look_preset_grid_6">Cocoonのテーマパック（インストール済みなら）</string>
     <string name="look_preset_grid_7">Cocoonのバックアップがあれば、ホーム・ドック・テーマをそのまま再現</string>
+    <string name="look_preset_pocket">ポケット</string>
+    <string name="look_preset_pocket_blurb">フレームつきのアイコンと、画面の上ふちに収まるバー。</string>
+    <string name="look_preset_pocket_1">アイコングリッドのホーム、ゲームが先頭</string>
+    <string name="look_preset_pocket_2">アイコンに太いフレーム</string>
+    <string name="look_preset_pocket_3">上ふちにバーがひとつ、線のアイコン</string>
+    <string name="look_preset_pocket_4">下にアイコン、上に大きな画像</string>
+    <string name="look_preset_pocket_5">アイコンの上に大きな画像</string>
+    <string name="look_preset_pocket_6">最後に遊んだゲームは2倍の幅</string>
     <string name="look_preset_orbit">オービット</string>
     <string name="look_preset_orbit_blurb">機種が光る輪の上に並びます。</string>
     <string name="look_preset_orbit_1">機種・コレクション・アプリのオービットのホーム</string>
@@ -491,9 +509,12 @@
     <string name="look_system_bar">システムバー</string>
     <string name="look_system_bar_help">Plazaや記録などを上部バーに並べます。</string>
     <string name="look_bar_buttons">バーのボタン</string>
-    <string name="look_bar_buttons_help">システムバーのボタンの色を選びます。</string>
+    <string name="look_bar_buttons_help">システムバーのボタンの見た目を選びます。</string>
     <string name="look_bar_buttons_colourful">カラフル</string>
     <string name="look_bar_buttons_muted">控えめ</string>
+    <string name="look_bar_style">バーのスタイル</string>
+    <string name="look_bar_style_help">システムバーのボタンの置き場所を選びます。</string>
+    <string name="look_bar_style_edge">画面のふち</string>
     <string name="look_bar_icons">バーのアイコン</string>
     <string name="look_bar_icons_help">アイコンを持ち上げて、好きな場所に置けます。</string>
     <string name="look_bar_icons_count">%2$d個中%1$d個</string>

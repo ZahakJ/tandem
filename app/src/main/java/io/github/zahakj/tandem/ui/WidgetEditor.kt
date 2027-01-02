@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -118,10 +121,11 @@ fun WidgetsScreen() {
                 if (!config.homeEnabled) Text(Tx.s(R.string.widgets_ed_row_off), style = MaterialTheme.typography.labelMedium, color = Palette.Peach)
                 val placed = Widgets.pack(list + ADD_TILE, WidgetArea.Top, Widgets.homeRows(list))
                 val rowScroll = rememberScrollState()
+                // No row with two ends: what stands beside it (add, rows, reset) is one step on from the first widget.
                 // On a small screen the row is drawn smaller, so its widest widget is whole.
                 val widest = span(placed.maxOf { it.w }, TOP_CELL_W, TOP_GAP) + FocusRoomSide * 2
                 BoxWithConstraints { SmallerBy(if (narrow) minOf(1f, maxWidth / widest) else 1f) {
-                Box(Modifier.fillMaxWidth().fadingEdges(rowScroll, horizontal = true).focusRow().horizontalScroll(rowScroll).padding(horizontal = FocusRoomSide, vertical = FocusRoom)) {
+                Box(Modifier.fillMaxWidth().fadingEdges(rowScroll, horizontal = true).focusGroup().horizontalScroll(rowScroll).padding(horizontal = FocusRoomSide, vertical = FocusRoom)) {
                     PackedGrid(placed, TOP_CELL_W, TOP_CELL_H, TOP_GAP) { p, m -> EditorTile(p, WidgetArea.Top, routeKey, list.firstOrNull()?.id == p.widget.id, m) }
                 }
                 } }
@@ -244,12 +248,12 @@ private fun OptionRow(label: String, value: String?, routeKey: String, key: Stri
  * chosen one lit (Left and Right move it, A steps round).
  */
 @Composable
-private fun ChoiceOption(label: String, values: List<String>, labels: List<String>, current: String, routeKey: String, key: String, first: Boolean, color: Color, set: (String) -> Unit) {
+private fun ChoiceOption(label: String, values: List<String>, labels: List<String>, current: String, routeKey: String, key: String, first: Boolean, color: Color, side: Modifier, set: (String) -> Unit) {
     val focus = Modifier.remembersFocus(routeKey, key, first)
     if (values == listOf("on", "off")) {
         SwitchCard(label, null, current == "on", color, focus) { set(if (current == "on") "off" else "on") }
     } else {
-        SegmentRow(label, null, labels, values.indexOf(current).coerceAtLeast(0), color, focus, trackWidth = null) { i -> set(values[i]) }
+        SegmentRow(label, null, labels, values.indexOf(current).coerceAtLeast(0), color, side.then(focus), trackWidth = null) { i -> set(values[i]) }
     }
 }
 
@@ -281,6 +285,11 @@ fun WidgetMenu() {
         val area = WidgetUi.menuArea
         val key = "overlay:wmenu:${WidgetUi.popupGen}"
         val others = Widgets.list(area).size
+        // The style the highlight is on: the large picture wears it until the highlight leaves the styles.
+        var tried by remember(WidgetUi.popupGen) { mutableStateOf<WidgetStyle?>(null) }
+        // The highlighted row, where Left and Right change it.
+        var sideways by remember(WidgetUi.popupGen) { mutableStateOf<String?>(null) }
+        fun side(row: String): Modifier = Modifier.onFocusChanged { if (it.hasFocus) sideways = row else if (sideways == row) sideways = null }
         PanelSurface(Modifier.width(720.dp).heightIn(max = 450.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.width(250.dp)) {
@@ -291,11 +300,13 @@ fun WidgetMenu() {
                     }
                     Text(kind.blurb, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(10.dp))
-                    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Palette.NightDeep.copy(alpha = 0.6f))) {
-                        ScaledPreview(w, w.size, area, DpSize(250.dp, 180.dp))
+                    Box(Modifier.testTag("widget-preview").clip(RoundedCornerShape(18.dp)).background(Palette.NightDeep.copy(alpha = 0.6f))) {
+                        WidgetPicture(remember(w, tried) { tried?.let { WidgetStyles.wear(w, kind, it) } ?: w }, area, DpSize(250.dp, 180.dp))
                     }
                     HintRow(10.dp, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ButtonHint("◀▶", Tx.s(R.string.widgets_ed_choose), Palette.Butter)
+                        // Left and Right change a row with its choices side by side; all else is chosen with A.
+                        if (sideways != null) ButtonHint("◀▶", Tx.s(R.string.widgets_ed_choose), Palette.Butter)
+                        else ButtonHint("A", Tx.s(R.string.widgets_ed_choose), Palette.Mint)
                         ButtonHint("B", Tx.s(R.string.widgets_ed_done), Palette.Lavender)
                     }
                 }
@@ -304,31 +315,36 @@ fun WidgetMenu() {
                 Column(Modifier.weight(1f).fadingEdges(options).verticalScroll(options).padding(vertical = 14.dp, horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     // On the icon grid the size is the cells it covers, and it stays where it was put.
                     val onGrid = w.place == WidgetPlace.Grid
+                    val styled = kind.styles.size > 1 && w.options[Stickers.FILE] == null
+                    if (styled) StyleRow(w, kind, area, key) { tried = it }
                     // Every size, place and option shows all its choices, the chosen one lit.
-                    if (onGrid && GridWidgets.spans(kind).size > 1) {
+                    if (onGrid && GridWidgets.spansFor(w, kind).size > 1) {
                         val gridKey = GridWidgets.key(w.id)
-                        val spans = GridWidgets.spans(kind)
+                        val spans = GridWidgets.spansFor(w, kind)
                         SegmentRow(
                             Tx.s(R.string.widgets_ed_size), Tx.s(R.string.widgets_ed_size_help), spans.map { it.label }, spans.indexOf(GridWidgets.span(gridKey)), Palette.Butter,
-                            Modifier.remembersFocus(key, "size", true), trackWidth = null,
+                            side("size").remembersFocus(key, "size", !styled), trackWidth = null,
+                            ready = { i -> GridWidgets.roomFor(gridKey, spans[i]) },
                         ) { i -> GridWidgets.resize(gridKey, spans[i]) }
-                    } else if (!onGrid && kind.sizes.size > 1) {
+                    } else if (!onGrid && WidgetStyles.sizes(w, kind).size > 1) {
+                        val sizes = WidgetStyles.sizes(w, kind)
                         SegmentRow(
-                            Tx.s(R.string.widgets_ed_size), null, kind.sizes.map { it.label }, kind.sizes.indexOf(w.size), Palette.Butter,
-                            Modifier.remembersFocus(key, "size", true), trackWidth = null,
-                        ) { i -> Widgets.setSize(w.id, kind.sizes[i]) }
+                            Tx.s(R.string.widgets_ed_size), null, sizes.map { it.label }, sizes.indexOf(w.size), Palette.Butter,
+                            side("size").remembersFocus(key, "size", !styled), trackWidth = null,
+                        ) { i -> Widgets.setSize(w.id, sizes[i]) }
                     }
                     if (!onGrid && !ScreenRoles.oneScreen) {
                         val places = WidgetPlace.entries.filter { it != WidgetPlace.Grid }
                         SegmentRow(
                             Tx.s(R.string.widgets_ed_show_on), null, places.map { it.label }, places.indexOf(w.place), Palette.Sky,
-                            Modifier.remembersFocus(key, "place", kind.sizes.size <= 1), trackWidth = null,
+                            side("place").remembersFocus(key, "place", !styled && kind.sizes.size <= 1), trackWidth = null,
                         ) { i -> Widgets.setPlace(w.id, places[i]) }
                     }
-                    for (opt in kind.options.filter { it.showFor(w.size) }) {
+                    if (styled && WidgetStyles.of(w, kind)?.tint == true && kind.styleKey == "style") ColorRow(w, kind, area, key)
+                    for (opt in kind.options.filter { it.shownFor(w) }) {
                         ChoiceOption(
-                            opt.label, opt.choices.map { it.first }, opt.choices.map { it.second }, w.options[opt.key] ?: opt.default,
-                            key, "opt:${opt.key}", false, kind.accent,
+                            opt.label, opt.choices.map { it.first }, opt.choices.map { it.second }, opt.value(w),
+                            key, "opt:${opt.key}", false, kind.accent, side("opt:${opt.key}"),
                         ) { v -> Widgets.setOption(w.id, opt.key, v) }
                     }
                     kind.actions(w).forEachIndexed { i, a ->
@@ -371,12 +387,22 @@ fun WidgetGallery() {
     WidgetUi.gallery?.let { area = it }
     OverlayPanel(WidgetUi.gallery != null, onClose = { WidgetUi.close() }) {
         val key = "overlay:wgallery:${WidgetUi.popupGen}"
+        val picks = remember(WidgetUi.popupGen) { StylePicks() }
+        var lit by remember(WidgetUi.popupGen) { mutableStateOf(WidgetKinds.all.first()) }
+        // L2 / R2: the lit widget in its next style, as it will be added.
+        InterceptButtons(WidgetUi.gallery != null && TextEntry.request == null, front = true) { b ->
+            if (b != io.github.zahakj.tandem.Button.L2 && b != io.github.zahakj.tandem.Button.R2) return@InterceptButtons false
+            if (picks.step(lit, if (b == io.github.zahakj.tandem.Button.R2) 1 else -1)) Sounds.select()
+            true
+        }
         PanelSurface(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Tx.s(R.string.widgets_ed_add_title), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.width(10.dp))
                 if (!ScreenRoles.oneScreen) Pill(if (area == WidgetArea.Top) Tx.s(R.string.widgets_ed_top) else Tx.s(R.string.widgets_ed_bottom), if (area == WidgetArea.Top) Palette.Butter else Palette.Sky)
                 Spacer(Modifier.weight(1f))
+                PairHint("L2", "R2", Tx.s(R.string.widgets_opt_style), Palette.Muted)
+                Spacer(Modifier.width(12.dp))
                 ButtonHint("A", Tx.s(R.string.widgets_ed_add_hint), Palette.Mint)
                 Spacer(Modifier.width(12.dp))
                 ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
@@ -396,6 +422,7 @@ fun WidgetGallery() {
                     FocusCard(
                         Modifier.height(186.dp).remembersFocus(key, kind.id, kind == WidgetKinds.all.first()),
                         glow = kind.accent,
+                        onFocus = { lit = kind },
                         onClick = {
                             if (!ok) {
                                 Toasts.show(kind.needs ?: Tx.s(R.string.widgets_not_available))
@@ -404,7 +431,7 @@ fun WidgetGallery() {
                             }
                             // An Android widget is picked from the installed apps first (AppWidgets.kt).
                             if (kind === AppWidgetKind) { WidgetUi.close(); AppWidgetUi.pick(AppWidgetTarget.Area(area)); return@FocusCard }
-                            val w = Widgets.add(kind, area)
+                            val w = Widgets.add(kind, area, picks.size(kind), picks.options(kind))
                             FocusMemory.remember("widgets:${if (area == WidgetArea.Top) 0 else 1}", "w:${w.id}")
                             WidgetUi.close()
                             Toasts.show(Tx.s(R.string.widgets_ed_added, kind.name))
@@ -414,7 +441,7 @@ fun WidgetGallery() {
                             Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
                                 // Not available yet: the preview is faded back, rather than covered with a dark veil.
                                 Box(Modifier.graphicsLayer { alpha = if (ok) 1f else 0.35f }) {
-                                    ScaledPreview(Widget("preview-${kind.id}", kind.id, kind.defaultSize), kind.defaultSize, area, DpSize(190.dp, 104.dp))
+                                    ScaledPreview(Widget("preview-${kind.id}", kind.id, picks.size(kind), options = picks.options(kind)), picks.size(kind), area, DpSize(190.dp, 104.dp))
                                 }
                             }
                             Spacer(Modifier.height(6.dp))
@@ -422,6 +449,8 @@ fun WidgetGallery() {
                                 KindSign(kind.icon, MaterialTheme.typography.titleSmall, kind.accent)
                                 Spacer(Modifier.width(6.dp))
                                 Text(kind.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                // The style it will have, once another than the usual one is picked.
+                                picks.of(kind)?.takeIf { it !== kind.styles.first() }?.let { Text(it.name, style = MaterialTheme.typography.labelMedium, color = Palette.readable(kind.accent), maxLines = 1) }
                                 if (!ok) Pill(Tx.s(R.string.widgets_ed_needs_sign_in), Palette.Peach)
                             }
                             Text(kind.blurb, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)

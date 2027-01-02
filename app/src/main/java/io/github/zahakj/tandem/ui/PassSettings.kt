@@ -240,7 +240,7 @@ fun passSettings(): SettingSection {
         rows = listOf(
             toggle(Tx.s(R.string.plaza_settings_on), Glyph.Sparkle, Palette.Mint, Tx.s(R.string.plaza_settings_on_help), d.on, preview = preview, en = "Bump") { on ->
                 if (on) PassSwitch.turnOn(ctx) else PassSwitch.turnOff(ctx)
-            }.copy(keywords = "bump bumping bumped streetpass street pass plaza passing bluetooth nearby meet people friends avatar character mii card wave"),
+            }.copy(keywords = "bump bumping bumped plaza passing bluetooth nearby meet people friends avatar character card wave"),
             toggle(Tx.s(R.string.plaza_settings_playing), Glyph.Gamepad, Palette.Sky, Tx.s(R.string.plaza_settings_playing_help), d.whilePlaying, en = "Bump while playing") { on ->
                 PlazaStore.update { it.copy(whilePlaying = on) }
                 TandemPass.refresh(ctx)

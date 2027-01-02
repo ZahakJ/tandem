@@ -18,8 +18,8 @@ people flip while playing also sit in Quick settings (see [Found elsewhere](#fou
 
 Code: `ui/SettingsCatalog.kt` (pages, subpages and groups: `SettingsPlan`), `ui/Settings.kt` (row types, two-pane
 layout, side panel), `ui/Choices.kt` (segmented choices, sliders, the option picker), `ui/Showcase.kt` (the side
-panel's showcases and their miniature scenes), `ui/SettingsHome.kt` (tiles), `ui/SettingsSearch.kt`. `ui/Presets.kt` holds the four whole-setup
-looks the first setup offers (Cozy shelves, Icon grid look, Orbit, Minimal); Settings no longer shows them. The
+panel's showcases and their miniature scenes), `ui/SettingsHome.kt` (tiles), `ui/SettingsSearch.kt`. `ui/Presets.kt` holds the whole-setup
+looks the first setup offers (Cozy shelves, Icon grid look, Orbit, Minimal) and Pocket (`ui/Pocket.kt`); Settings no longer shows them. The
 user guide has every row in plain words, with defaults: [Every setting](guide/settings.md).
 
 ## How to add a setting

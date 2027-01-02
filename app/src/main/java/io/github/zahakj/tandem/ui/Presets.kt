@@ -40,26 +40,28 @@ class LookPreset(
     val blurb: String get() = Tx.s(blurbRes)
 
     /** What it changes, a line each. */
-    val changes: List<String> get() = changeRes.filter { !ScreenRoles.oneScreen || it !in otherScreen }.map { Tx.s(it) }
+    val changes: List<String> get() = changeRes.filter { it !in if (ScreenRoles.oneScreen) otherScreen else onlyScreen }.map { Tx.s(it) } + listOfNotNull(if (id == Pocket.ID) Pocket.moves() else null)
 
     private companion object {
         /** The lines about the other screen, left out where there is none. */
         val otherScreen = setOf(
             R.string.look_preset_cozy_3, R.string.look_preset_cozy_5, R.string.look_preset_grid_2, R.string.look_preset_grid_3,
-            R.string.look_preset_orbit_4, R.string.look_preset_orbit_5,
+            R.string.look_preset_orbit_4, R.string.look_preset_orbit_5, R.string.look_preset_pocket_4,
         )
+        /** And the ones only for a single screen. */
+        val onlyScreen = setOf(R.string.look_preset_pocket_5)
     }
 }
 
 object Presets {
-    private class Snapshot(val settings: Settings, val home: HomeSettings, val widgets: WidgetConfig, val grid: io.github.zahakj.tandem.data.IconGridConfig)
+    private class Snapshot(val settings: Settings, val home: HomeSettings, val widgets: WidgetConfig, val grid: io.github.zahakj.tandem.data.IconGridConfig, val extras: io.github.zahakj.tandem.data.ExtrasSettings, /** What the home had highlighted. */ val at: String?)
 
     /** The preset applied last, while it can still be undone. */
     var undoable by mutableStateOf<String?>(null)
         private set
     private var before: Snapshot? = null
 
-    val all: List<LookPreset> get() = listOf(Cozy, Cocoon, OrbitLook, Minimal)
+    val all: List<LookPreset> get() = listOf(Cozy, Cocoon, PocketLook, OrbitLook, Minimal)
 
     fun byId(id: String) = all.firstOrNull { it.id == id }
 
@@ -67,13 +69,13 @@ object Presets {
     fun press(ctx: Context, p: LookPreset) {
         if (undoes(p.id)) { undo(ctx); return }
         // Undo always goes back to how things were before the first of a run of presets.
-        if (undoable == null) before = Snapshot(Store.allSettings, HomeStore.settings, WidgetStore.config, io.github.zahakj.tandem.data.IconGridStore.config)
+        if (undoable == null) before = Snapshot(Store.allSettings, HomeStore.settings, WidgetStore.config, io.github.zahakj.tandem.data.IconGridStore.config, io.github.zahakj.tandem.data.ExtrasStore.settings, FocusMemory.get(Route.Home.key))
         io.github.zahakj.tandem.data.Backups.auto(ctx, "Quick look") // tx-ok: the reason is saved with the backup
-        p.apply(ctx)
+        wear(ctx, p)
         remember(p.id)
         refresh(ctx)
         Sounds.confirm()
-        Toasts.show(Tx.s(R.string.look_preset_on, p.title))
+        Toasts.show(Tx.s(R.string.look_setup_on, p.title))
     }
 
     fun undo(ctx: Context) {
@@ -82,6 +84,8 @@ object Presets {
         HomeStore.updateSettings { b.home }
         WidgetStore.update { b.widgets }
         io.github.zahakj.tandem.data.IconGridStore.update { b.grid }
+        io.github.zahakj.tandem.data.ExtrasStore.update { b.extras }
+        b.at?.let { FocusMemory.remember(Route.Home.key, it); Nav.focusTick++ }
         undoable = null
         before = null
         refresh(ctx)
@@ -98,7 +102,13 @@ object Presets {
     fun forgetUndo() { undoable = null; before = null }
 
     /** Applies [p] without the undo toast (the first-run welcome). */
-    fun applyQuietly(ctx: Context, p: LookPreset) { p.apply(ctx); refresh(ctx) }
+    fun applyQuietly(ctx: Context, p: LookPreset) { wear(ctx, p); refresh(ctx) }
+
+    /** One setup's things never stay behind under another. */
+    private fun wear(ctx: Context, p: LookPreset) {
+        if (p.id != Pocket.ID) Pocket.off()
+        p.apply(ctx)
+    }
 
     private fun refresh(ctx: Context) {
         (ctx as? MainActivity)?.applyScreenRoles()
@@ -158,6 +168,18 @@ object Presets {
             val pack = ThemePacks.newestCocoonPack()
             if (pack != null) applyTheme(pack.id)
         }
+    }
+
+    private val PocketLook = LookPreset(
+        // Its sketch is its own (Pocket.kt): "grid" would show the grid as it is now.
+        Pocket.ID, R.string.look_preset_pocket, Palette.Mint, Glyph.Grid, Pocket.ID, R.string.look_preset_pocket_blurb,
+        listOf(
+            R.string.look_preset_pocket_1, R.string.look_preset_pocket_2, R.string.look_preset_pocket_3, R.string.look_preset_pocket_4,
+            R.string.look_preset_pocket_5, R.string.look_preset_pocket_6,
+        ),
+        matches = { l, _ -> Pocket.worn(l) },
+    ) {
+        Pocket.put(it)
     }
 
     private val OrbitLook = LookPreset(

@@ -128,6 +128,10 @@ object FolderPopup {
     /** [route] once something in it is highlighted: until then the other screen shows the page's own, with the page's own buttons. */
     val said: Route? get() = shown.takeUnless { io.github.zahakj.tandem.Selection.popupUnsaid }
     private val parents = ArrayList<Route>()
+    /** The folders B goes back through, and the one on show last; none while the panel is closed. */
+    internal val trail: List<Route> get() = parents + listOfNotNull(route)
+    /** The page it was opened again over ([openAgain]), as that page comes back. */
+    private var again: Route? = null
 
     /** The folders a place (Journal, Achievements…) opened over, and the page they were on. */
     private class Under(val page: Route, val folders: List<Route>, val tile: String?)
@@ -154,6 +158,16 @@ object FolderPopup {
         route = r
     }
 
+    /** [folders], one in the other, over the page that comes back with them: its coming doesn't close them. */
+    internal fun openAgain(folders: List<Route>) {
+        if (folders.isEmpty()) return
+        again = Nav.route
+        folders.forEach(::open)
+    }
+
+    /** Another page shows: closed, unless it came back with that page. */
+    internal fun pageTurned() { if (route != null && again != Nav.route) close() }
+
     /** B or the back button: the folder it was opened from, or closed. */
     fun back() {
         route = parents.removeLastOrNull()
@@ -163,6 +177,7 @@ object FolderPopup {
     fun close() {
         parents.clear()
         under = null
+        again = null
         route = null
         handBack()
     }
@@ -194,7 +209,7 @@ fun openFolder(route: Route) {
 @Composable
 fun FolderPopupHost() {
     // Going to another page (Start for settings, say) closes the popup.
-    androidx.compose.runtime.LaunchedEffect(Nav.route) { if (FolderPopup.route != null) FolderPopup.close() }
+    androidx.compose.runtime.LaunchedEffect(Nav.route) { FolderPopup.pageTurned() }
     // So do Play next, Journal and Achievements, which are no page: left open under them, a folder took B for itself.
     // It is open again when they close.
     val placed = Places.open
@@ -474,7 +489,7 @@ fun HomeLayout(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     }
 }
 
-private fun covers(games: List<Game>, n: Int = 3): List<File> = games.asSequence().mapNotNull { g -> Libraries.of(g)?.box(g) }.take(n).toList()
+private fun covers(games: List<Game>, n: Int = 3): List<File> = NewWrap.told(games).asSequence().mapNotNull { g -> Libraries.of(g)?.box(g) }.take(n).toList()
 
 /** A home tile: a game tile for "continue", a folder-style tile for everything else. */
 @Composable
@@ -648,7 +663,8 @@ fun Coverflow(
 /** The name and details of the centred card, under a coverflow. */
 @Composable
 internal fun FlowCaption(title: String, subtitle: String, color: Color) {
-    AnimatedContent(title to subtitle, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "caption") { (t, s) ->
+    val waits = Tx.s(R.string.tune_wrap_waits)
+    AnimatedContent(title to subtitle, transitionSpec = { NewWrap.names((initialState.first == waits) != (targetState.first == waits)) }, label = "caption") { (t, s) ->
         Column(Modifier.fillMaxWidth().riseIn(t, 0, 12.dp, spec = Flair.quick), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             Text(s, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
@@ -691,7 +707,7 @@ private fun HomeCarousel(entries: List<HomeEntry>) {
             Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
         )
         Spacer(Modifier.height(10.dp))
-        if (!Store.settings.look.dockTop) DockBar() else Spacer(Modifier.height(18.dp))
+        HomeDock()
     }
 }
 
@@ -719,7 +735,7 @@ private fun ListRow(
 private fun EntryArt(e: HomeEntry) {
     val g = e.game
     if (g != null) { GameArt(g, wraps = true); return }
-    val cover = remember(e.key, io.github.zahakj.tandem.inside.GamePictures.revision) { covers(e.games, 1).firstOrNull() }
+    val cover = remember(e.key, io.github.zahakj.tandem.inside.GamePictures.revision, NewWrap.waits) { covers(e.games, 1).firstOrNull() }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(e.color, e.color.copy(alpha = 0.4f)))), contentAlignment = Alignment.Center) {
         if (cover != null) AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Text(e.short.take(3), style = MaterialTheme.typography.labelLarge, color = Palette.OnAccent)
@@ -775,7 +791,7 @@ private fun EntryPreview(e: HomeEntry) {
             val hero = entry.behind
             if (hero != null) KenBurns(hero, Modifier.fillMaxSize().fadeMask(0.25f to 1f, 1f to 0f), moving = Store.settings.look.kenBurns, screen = LocalScreenSlot.current.art.takeIf { entry.game != null })
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp)) {
-                if (entry.game == null) CoverFan(remember(entry.key, io.github.zahakj.tandem.inside.GamePictures.revision) { covers(entry.games) }, spread = 1.2f, modifier = Modifier.fillMaxWidth().height(110.dp).riseIn(entry.key).floating(entry.key.hashCode(), bob = 4.dp))
+                if (entry.game == null) CoverFan(remember(entry.key, io.github.zahakj.tandem.inside.GamePictures.revision, NewWrap.waits) { covers(entry.games) }, spread = 1.2f, modifier = Modifier.fillMaxWidth().height(110.dp).riseIn(entry.key).floating(entry.key.hashCode(), bob = 4.dp))
                 Spacer(Modifier.height(10.dp))
                 Text(nameOf(entry.game, entry.title), Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(entry.subtitle, style = MaterialTheme.typography.titleSmall, color = entry.color, maxLines = 1)
@@ -866,7 +882,7 @@ private fun HomeConsole(entries: List<HomeEntry>, rows: List<RowSpec>) {
                     io.github.zahakj.tandem.Selection.follow { io.github.zahakj.tandem.Selection.current = e.selected }
                 }
             }
-            if (!Store.settings.look.dockTop) DockBar() else Spacer(Modifier.height(20.dp))
+            HomeDock()
         }
     }
 }
@@ -998,7 +1014,7 @@ internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
                     if (!tight) Spacer(Modifier.height(2.dp))
                     LiveActions(live, Modifier.riseIn(entry.key, 3, 12.dp))
                 } else if (g != null) {
-                    val m = g.meta
+                    val m = g.said
                     val facts = listOfNotNull(m.year?.toString(), m.developer?.trim()?.ifEmpty { null }, m.genres.firstOrNull()?.let { io.github.zahakj.tandem.Collections.tidyGenre(it) })
                         .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
                     if (facts.isNotEmpty()) Text(facts.joinParts(), Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1119,7 +1135,7 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             itemsIndexed(folders, key = { _, f -> f.key }, contentType = { _, _ -> "folder" }) { i, f ->
-                val cover = remember(f.key, io.github.zahakj.tandem.inside.GamePictures.revision) { covers(f.games, 1).firstOrNull() }
+                val cover = remember(f.key, io.github.zahakj.tandem.inside.GamePictures.revision, NewWrap.waits) { covers(f.games, 1).firstOrNull() }
                 ListRow(
                     f.title, f.subtitle, "${f.games.size}", f.color, Modifier.remembersFocus(routeKey, f.key, i == 0),
                     art = {
@@ -1132,7 +1148,7 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                 )
             }
             itemsIndexed(games, key = { _, g -> g.key }, contentType = { _, _ -> "game" }) { i, g ->
-                val m = g.meta
+                val m = g.said
                 val detail = listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts()
                 ListRow(
                     nameOf(g) + if (m.favorite) "  ♥" else "", detail,
@@ -1162,12 +1178,15 @@ private fun ListGamePreview(game: Game) {
     val present = NewWrap.hides(game)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(0.55f), contentAlignment = Alignment.Center) {
-            if (present) GiftPicture(Gift.of(game), Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
-            else HeroArt(game, Modifier.fillMaxSize().heroFade())
+            // Read while the paper comes off, unseen, so it is there as the present makes way.
+            val opening = NewWrap.openingOf(game.key)
+            if (!present || opening != null) HeroArt(game, Modifier.fillMaxSize().graphicsLayer { alpha = if (present) GiftMotion.behind(opening?.ms ?: 0f) else 1f }.heroFade())
+            // The paper comes off this one with its row's, and the game's picture is there as it does.
+            if (present) Box(Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))) { WrapOver(game) }
         }
         Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text(nameOf(game), style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            storyLine(game.meta.description)?.takeUnless { present }?.let {
+            storyLine(game.said.description)?.takeUnless { present }?.let {
                 Spacer(Modifier.height(4.dp))
                 ClippedStory(
                     it, MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Muted,
@@ -1209,7 +1228,7 @@ internal fun FolderListView(
                 }
                 items(s.items, key = { it.key }, contentType = { "row" }) { i ->
                     val g = i.game
-                    val m = g?.meta
+                    val m = g?.said
                     ListRow(
                         nameOf(g, i.title) + if (m?.favorite == true) "  ♥" else "",
                         if (g != null && m != null) listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts() else listOf(i.type, i.detail).filter { it.isNotEmpty() }.joinParts(),
@@ -1251,9 +1270,8 @@ fun GameCarouselView(routeKey: String, folders: List<GroupItem>, games: List<Gam
         folders.map { f ->
             FlowItem(f.key, f.title, Tx.p(if (f.hidden) R.plurals.home_games_count_hidden else R.plurals.home_games_count, f.games.size), f.color, Selected.Group(f.title, f.subtitle, f.games, f.color, f.target), games = f.games) { openFolder(f.route) }
         } + games.map { g ->
-            val m = g.meta
             FlowItem(
-                g.key, g.title, listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()).joinParts(),
+                g.key, g.title, g.platform.shortName,
                 Palette.forName(g.platform.id), Selected.GameItem(g), game = g,
             ) { NewWrap.press(ctx, g) }
         }
@@ -1263,7 +1281,9 @@ fun GameCarouselView(routeKey: String, folders: List<GroupItem>, games: List<Gam
         Coverflow(routeKey, items, if (portrait) 150.dp else 200.dp, if (portrait) 214.dp else 200.dp, Modifier.fillMaxWidth().weight(1f))
         val sel = io.github.zahakj.tandem.Selection.current
         val shown = items.firstOrNull { it.selected == sel } ?: items.firstOrNull()
-        if (shown != null) FlowCaption(nameOf(shown.game, shown.title), shown.subtitle, shown.color)
+        // Read as it is shown: a present opened here says the rest from then on, and the list stays as it is.
+        val facts = shown?.game?.let { g -> val m = g.said; listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()).joinParts() }
+        if (shown != null) FlowCaption(nameOf(shown.game, shown.title), facts ?: shown.subtitle, shown.color)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -1285,9 +1305,10 @@ private val DockInset = 8.dp
 /**
  * The apps dock for the grid, carousel, list and console layouts. Styled from Appearance: a floating bar, a
  * full-width shelf, or bare icons; with or without a background; and optionally hidden until you move into it.
+ * [side]: what it leaves free at each end.
  */
 @Composable
-fun DockBar(inList: Boolean = false) {
+fun DockBar(inList: Boolean = false, side: androidx.compose.ui.unit.Dp = 22.dp) {
     val ctx = LocalContext.current
     if (!HomeStore.settings.showDock) return
     val look = Store.settings.look
@@ -1309,7 +1330,7 @@ fun DockBar(inList: Boolean = false) {
     val shape = RoundedCornerShape(16.dp + DockInset)
     // Rounded keeps its look at every size: a fixed corner makes a small icon a circle.
     val iconShape = if (look.dockIconShape == "circle" || look.dockIconShape == "square") dockIconShape else RoundedCornerShape(32)
-    val outer = Modifier.quietInSetup().fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp)
+    val outer = Modifier.quietInSetup().fillMaxWidth().padding(horizontal = if (inList) 0.dp else side, vertical = 8.dp)
     val align = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center
     // [fit]: the icon size for one line without names, where the apps don't fit the width with them; else each name has [room].
     val line: @Composable (androidx.compose.ui.unit.Dp?, androidx.compose.ui.unit.Dp) -> Unit = { fit, room ->
@@ -1432,9 +1453,12 @@ internal object DockFit {
     private const val NAME = 60
     private const val INSET = 8
 
+    /** How long [tiles] are in one line as they are, in dp. */
+    fun whole(tiles: Int, named: Boolean, text: Float = 1f): Float = tiles * ((if (named) name(text) else 44f) + 16) + (tiles - 1) * GAP + INSET * 2
+
     /** The icon size in dp for [tiles] in one line of [width] dp, or null when they fit as they are, their names at the [text] size. */
     fun icon(width: Float, tiles: Int, named: Boolean, text: Float = 1f): Float? {
-        val whole = tiles * ((if (named) name(text) else 44f) + 16) + (tiles - 1) * GAP + INSET * 2
+        val whole = whole(tiles, named, text)
         if (tiles <= 0 || whole <= width) return null
         // A dp less than the sum allows: each part comes to whole pixels on its own, and a line a pixel too long wraps.
         return (kotlin.math.floor((width - INSET * 2 - (tiles - 1) * GAP) / tiles - SIDE * 2) - 1f).coerceIn(22f, 44f)

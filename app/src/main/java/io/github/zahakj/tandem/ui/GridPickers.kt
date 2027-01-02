@@ -180,7 +180,7 @@ internal fun GamePickPanel() {
                                     onFocus = { Selection.current = Selected.GameItem(g) },
                                     onClick = {
                                         when {
-                                            already -> Toasts.show(Tx.s(R.string.grid_pick_already, g.title))
+                                            already -> Toasts.show(Tx.s(R.string.grid_pick_already, NewWrap.name(g)))
                                             on -> picked.remove(k)
                                             else -> picked.add(k)
                                         }

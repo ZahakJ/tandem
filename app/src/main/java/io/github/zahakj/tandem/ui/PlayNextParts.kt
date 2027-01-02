@@ -151,7 +151,8 @@ internal fun ToolGround(game: Game?, veil: Float = 0.45f) {
     val top = if (Themes.live.dark) veil else veil + 0.2f
     val foot = if (Themes.live.dark) (veil + 0.22f).coerceAtMost(1f) else 0.88f
     val strict = LocalScreenSlot.current == ScreenSlot.Bottom
-    val file = remember(game?.key, game?.meta, Libraries.all, strict) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, strict) ?: it.box(g) } } }
+    val hides = NewWrap.hides(game)
+    val file = remember(game?.key, game?.meta, Libraries.all, strict, hides) { game?.takeUnless { hides }?.let { g -> Libraries.of(g)?.let { it.keyArt(g, strict) ?: it.box(g) } } }
     var shown by remember { mutableStateOf(file?.takeIf { Stills.cached(it, true) != null }) }
     LaunchedEffect(file) {
         // Passing over a game asks for nothing; the last art stays until the new one can be drawn whole.
@@ -347,7 +348,7 @@ private fun Window(span: PlaySpan, idea: PlayIdea?, game: Game?, open: () -> Flo
             val tagged = !single && PlayNextUi.spans.mapNotNull { PlayNextUi.shown(it)?.kind }.distinct().size > 1
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(if (low) 3.dp else 5.dp)) {
-                    ShrinkText(game.title, LocalTextStyle.current.forNames().copy(fontSize = if (low) 15.sp else if (single) 17.sp else 19.sp, lineHeight = if (low) 18.sp else if (single) 21.sp else 23.sp, fontWeight = FontWeight.Black), maxLines = 2, minScale = 0.66f, color = Palette.Text, modifier = if (chosen) Modifier.testTag("playnext-title") else Modifier)
+                    ShrinkText(nameOf(game), LocalTextStyle.current.forNames().copy(fontSize = if (low) 15.sp else if (single) 17.sp else 19.sp, lineHeight = if (low) 18.sp else if (single) 21.sp else 23.sp, fontWeight = FontWeight.Black), maxLines = 2, minScale = 0.66f, color = Palette.Text, modifier = if (chosen) Modifier.testTag("playnext-title") else Modifier)
                     if (!low) Text(game.platform.name, color = Palette.Muted, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (tagged) KindTag(idea.kind)
                     if (reasons) Reasons(idea, if (low) 1 else 2, low || single)
@@ -395,7 +396,7 @@ private fun OneAtATime(low: Boolean) {
             } else Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(if (low) 0.8f else 0.62f), verticalArrangement = Arrangement.spacedBy(if (low) 5.dp else 8.dp)) {
                 KindTag(idea.kind)
                 ShrinkText(
-                    game.title, LocalTextStyle.current.forNames().copy(fontSize = if (low) 26.sp else 40.sp, lineHeight = if (low) 30.sp else 46.sp, fontWeight = FontWeight.Black), maxLines = if (low) 1 else 2, minScale = 0.55f,
+                    nameOf(game), LocalTextStyle.current.forNames().copy(fontSize = if (low) 26.sp else 40.sp, lineHeight = if (low) 30.sp else 46.sp, fontWeight = FontWeight.Black), maxLines = if (low) 1 else 2, minScale = 0.55f,
                     color = if (lit) Palette.Text else Palette.Text.copy(alpha = 0.8f), modifier = Modifier.testTag("playnext-title"),
                 )
                 if (!tight) Text(game.platform.name, color = Palette.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -434,7 +435,7 @@ private fun Following(low: Boolean) {
                 ) {
                     Box(Modifier.size(if (low) 38.dp else 46.dp, if (low) 28.dp else 34.dp).clip(RoundedCornerShape(8.dp))) { GameCover(g, 46.dp, fill = true) }
                     Column(Modifier.weight(1f, fill = false).padding(end = 4.dp)) {
-                        ShrinkText(g.title, LocalTextStyle.current.forNames().copy(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1, minScale = 0.72f, color = Palette.Text)
+                        ShrinkText(nameOf(g), LocalTextStyle.current.forNames().copy(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1, minScale = 0.72f, color = Palette.Text)
                         Text(PlayText.kind(idea.kind), color = PlayText.color(idea.kind), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -509,11 +510,11 @@ private fun ListCard(i: Int, r: PlayNextUi.Row, open: () -> Float, front: Boolea
         Column(Modifier.laidOut(if (front) narrow * 1.7f else narrow).padding(start = pad, end = pad, top = pad + art + 6.dp, bottom = pad), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val size = if (low) 14.sp else 17.sp
-                ShrinkText(r.game?.title ?: r.entry?.note.orEmpty(), LocalTextStyle.current.forNames().copy(fontSize = size, lineHeight = size * 1.22f, fontWeight = FontWeight.Black), Modifier.weight(1f), maxLines = 2, minScale = 0.7f, color = Palette.Text)
+                ShrinkText(r.game?.let { nameOf(it) } ?: r.entry?.note.orEmpty(), LocalTextStyle.current.forNames().copy(fontSize = size, lineHeight = size * 1.22f, fontWeight = FontWeight.Black), Modifier.weight(1f), maxLines = 2, minScale = 0.7f, color = Palette.Text)
                 if (length != null) { if (front) SpanRing(length, Palette.Mint) else Spacer(Modifier.size(17.dp)) }
             }
             if (r.idea == null) Text(Tx.s(R.string.apps_upnext_note), color = Palette.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) else if (done(r)) PlayedTag() else if (tell && r.idea.kind != PlayKind.Fresh) KindTag(r.idea.kind)
-            if (say && front && r.idea != null) {
+            if (say && front && r.idea != null && r.idea.says.isNotEmpty()) {
                 ShrinkText(PlayText.say(r.idea.says.first()), LocalTextStyle.current.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, minScale = 0.7f, color = Palette.Text)
                 if (!low) Text(fits(r.idea), color = Palette.Muted, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -637,7 +638,7 @@ private fun Modifier.dragToMove(r: PlayNextUi.Row, i: Int): Modifier {
 @Composable
 private fun ListRow(r: PlayNextUi.Row, i: Int, lit: Boolean, plain: Boolean, fits: PlaySpan?, modifier: Modifier, number: Int? = null) {
     val lifted = r.entry != null && PlayNextUi.moving == r.entry
-    val name = r.game?.title ?: r.entry?.note.orEmpty()
+    val name = r.game?.let { NewWrap.name(it) } ?: r.entry?.note.orEmpty()
     // A long name takes the second line instead of the reason.
     val long = name.length + name.count { it.code >= 0x2E80 } > 28
     Row(

@@ -323,4 +323,24 @@
     <string name="whatsnew_0190_read_title">Plus facile à lire</string>
     <string name="whatsnew_0190_read_body">Les noms restent nets sur toutes les images. Dans le Journal, Carnet de jeu remplace Heures.</string>
     <string name="whatsnew_0190_read_short">Noms lisibles</string>
+
+    <string name="whatsnew_0200_tagline">Un nouvel accueil</string>
+    <string name="whatsnew_0200_home_title">Une grande image en haut, tes jeux en bas</string>
+    <string name="whatsnew_0200_home_body">Sur la grille d’icônes, mets Autre écran sur Image dans À ta façon. X échange les deux écrans.</string>
+    <string name="whatsnew_0200_home_short">Grande image</string>
+    <string name="whatsnew_0200_edge_title">Une barre au bord de l’écran</string>
+    <string name="whatsnew_0200_edge_body">Sur la grille d’icônes, la barre du haut et le dock peuvent faire partie du bord. Choisis le style Bord de l’écran.</string>
+    <string name="whatsnew_0200_edge_short">Bord de l’écran</string>
+    <string name="whatsnew_0200_frames_title">Des cadres et des formes libres</string>
+    <string name="whatsnew_0200_frames_body">Cadre des icônes met une bordure à la couleur de chaque icône. Avec Sans fond, une image reste seule.</string>
+    <string name="whatsnew_0200_frames_short">Cadres</string>
+    <string name="whatsnew_0200_pocket_title">Un accueil complet en un appui</string>
+    <string name="whatsnew_0200_pocket_body">Cadres, une seule barre et la grande image. Dans À ta façon › Mes configs. Y annule.</string>
+    <string name="whatsnew_0200_pocket_short">Poche</string>
+    <string name="whatsnew_0200_styles_title">Des widgets avec des styles</string>
+    <string name="whatsnew_0200_styles_body">Grande horloge, cartes, pixels et plus : sur un widget, Y › Options du widget…</string>
+    <string name="whatsnew_0200_styles_short">Styles</string>
+    <string name="whatsnew_0200_secret_title">Les cadeaux restent une surprise</string>
+    <string name="whatsnew_0200_secret_body">Le nom et la jaquette d’un jeu emballé restent cachés jusqu’à ce que tu l’ouvres.</string>
+    <string name="whatsnew_0200_secret_short">Cadeaux</string>
 </resources>

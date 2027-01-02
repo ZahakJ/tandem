@@ -514,6 +514,7 @@ internal fun DragGhost() {
     val ring = if (d.armed) 1f else 0f
     val armedGlow by animateFloatAsState(ring, Motion.soft(), label = "drag-armed")
     val corner = with(density) { (d.tilePx * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)).toDp() }
+    val free = d.item?.let { !d.widget && TileFaces.isFree(it) } == true
     // Placed from the left edge (the host lays out right to left in Arabic): the finger's place is not mirrored.
     Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) { Box(
         Modifier.absoluteOffset { (d.at.value - d.grab).let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } }
@@ -523,9 +524,9 @@ internal fun DragGhost() {
                 alpha = if (still) v else 0.95f
                 val s = if (still) 1f else 1f + 0.1f * v + 0.06f * armedGlow
                 scaleX = s; scaleY = s
-                shadowElevation = if (still) 0f else 20f * this.density * v
+                shadowElevation = if (still || free) 0f else 20f * this.density * v
                 shape = rounded(corner)
-                clip = true
+                clip = !free
             },
     ) {
         val item = d.item
@@ -534,8 +535,7 @@ internal fun DragGhost() {
                 Modifier.fillMaxSize().background((item?.color ?: Palette.Sky).copy(alpha = 0.85f)),
                 contentAlignment = Alignment.Center,
             ) { Text(item?.title ?: "", style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1) }
-            span != GridSpan.ONE -> BigTileArt(item, with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
-            else -> TileArtView(item.art, with(density) { d.tilePx.toDp() }, wraps = true)
+            else -> TileFace(item, with(density) { wPx.toDp() }, with(density) { hPx.toDp() }, with(density) { d.tilePx.toDp() }, corner, big = span != GridSpan.ONE)
         }
         if (armedGlow > 0.01f) Box(
             Modifier.align(Alignment.Center).graphicsLayer { alpha = armedGlow }.clip(MarkShape)

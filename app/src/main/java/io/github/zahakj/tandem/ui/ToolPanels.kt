@@ -604,7 +604,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
     fun Hero(modifier: Modifier) = BoxWithConstraints(modifier.panelTap { open(nextAt) }.clip(RoundedCornerShape(18.dp)).background(l.text.copy(alpha = 0.06f))) {
         val room = androidx.compose.ui.unit.DpSize(maxWidth, maxHeight)
         // Its own wide art, fading in from the far side, behind the cover and the words.
-        val hero = ng?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) } }
+        val hero = ng?.takeUnless(NewWrap::hides)?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) } }
         if (hero != null) AsyncImage(
             Images.fresh(hero), null,
             // In a card about as high as it is wide the words lie on the picture: it stays quiet behind them.
@@ -622,7 +622,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
             Column(Modifier.weight(1f)) {
                 if (played[nextAt]) Tag(Tx.s(R.string.apps_upnext_played), Palette.Mint, l) else Tag(Tx.s(R.string.bar_upnext_next), Palette.Sky, l)
                 Spacer(Modifier.height(6.dp))
-                Text(ng?.title ?: ne.note.orEmpty(), style = MaterialTheme.typography.titleLarge.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = if (room.height > 200.dp) 5 else if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
+                Text(ng?.let { nameOf(it) } ?: ne.note.orEmpty(), style = MaterialTheme.typography.titleLarge.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = if (room.height > 200.dp) 5 else if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
                 Text(ng?.platform?.name ?: Tx.s(R.string.apps_upnext_note), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -665,7 +665,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
                                 Box(Modifier.size(42.dp).clip(RoundedCornerShape(10.dp))) { if (g != null) GameArt(g) else TandemIconTile(TIcon.Note, Palette.Butter) }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(g?.title ?: e.note.orEmpty(), style = MaterialTheme.typography.titleSmall.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(g?.let { nameOf(it) } ?: e.note.orEmpty(), style = MaterialTheme.typography.titleSmall.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(g?.platform?.name ?: Tx.s(R.string.apps_upnext_note), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Spacer(Modifier.width(6.dp))
@@ -697,7 +697,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
                             )
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(g?.title ?: e.note.orEmpty(), style = MaterialTheme.typography.labelSmall.forNames(), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g?.let { nameOf(it) } ?: e.note.orEmpty(), style = MaterialTheme.typography.labelSmall.forNames(), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 repeat(4 - four.size) { Spacer(Modifier.weight(1f)) }

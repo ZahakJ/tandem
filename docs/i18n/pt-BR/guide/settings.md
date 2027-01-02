@@ -47,7 +47,8 @@ As tabelas abaixo listam cada configuração, pela parte que a guarda.
 | Bateria | Porcentagem | A bateria ao lado do relógio: Desativado, Ícone, Porcentagem ou Ícone e porcentagem. É igual em todo lugar: a tela inicial, o painel Start, o relógio da tela de baixo e o companheiro enquanto você joga. Um raio aparece durante a carga. |
 | Botões Estatísticas e Rápido | Desativado | As etiquetas **★ Estatísticas** e **◐ Rápido** na barra superior. <kbd>Start</kbd> e segurar <kbd>Start</kbd> as abrem de qualquer forma. |
 | Barra do sistema | Ativado | Plaza, Conquistas, Diário, Galeria e Configurações como botões redondos coloridos no meio da barra superior, em todos os layouts (na faixa do título na grade de ícones). Para cima chega neles; o destacado mostra o nome e o que há de novo, e a outra tela mostra a prévia. O Start também tem todos eles. Desligada, viram blocos no início. |
-| Botões da barra | Coloridos | Os botões redondos da barra do sistema: **Coloridos** dá a cada um sua cor, **Discretos** põe todos num cinza discreto só, com desenhos claros. |
+| Estilo da barra | Barra flutuante | Na grade de ícones: **Barra flutuante** põe a barra do sistema sobre o papel de parede, **Borda da tela** faz dela parte da borda, uma linha fina que se alarga numa bandeja embaixo dos botões. Nada mais se move nessa faixa. |
+| Botões da barra | Coloridos | Os botões redondos da barra do sistema: **Coloridos** dá a cada um sua cor, **Discretos** põe todos num cinza discreto só, com desenhos claros, **Só ícones** tira os círculos. |
 | Ícones da barra | Os cinco do Tandem | O que fica na barra e onde estão os outros apps do Tandem: no início, no dock ou só no Start. <kbd>A</kbd> pega um ícone, <kbd>◀</kbd> / <kbd>▶</kbd> o levam, <kbd>▼</kbd> o tira da barra, <kbd>▲</kbd> o coloca nela e <kbd>A</kbd> o solta. <kbd>B</kbd> o deixa como estava, ou conclui. <kbd>L1</kbd> / <kbd>R1</kbd> movem o destacado na hora. Também dá para arrastar com o dedo. Na barra cabem oito. <kbd>Y</kbd> abre as cores do ícone: passe por elas e o início mostra cada uma, <kbd>A</kbd> fica com ela, <kbd>B</kbd> volta à anterior. **Original** é a cor com que ele veio, e **Tema** acompanha o seu tema. O app tem essa cor em todo lugar: na barra, no bloco, no dock e no Start. Com os Botões da barra em Discretos, escolher uma cor para um ícone da barra os volta para Coloridos. |
 
 ![Ícones da barra com as cores do Plaza abertas: no alto a barra com o Plaza em azul, e embaixo Original, Tema e catorze cores, com o azul destacado.](../../../../site/assets/screenshots/guide/bar-icon-colors.webp "Ícones da barra")
@@ -62,6 +63,7 @@ As tabelas abaixo listam cada configuração, pela parte que a guarda.
 | Grade de ícones | Ícone escolhido, Tamanho do escolhido, Ícones ao lado, Espaço na linha | No meio, Médio, Menores e apagados, Normal | Onde o ícone escolhido fica, quanto ele cresce, como os outros recuam e o espaço entre eles. Com todos menos Clássica. |
 | Grade de ícones | Nome na linha, Lugar do nome, Dados na linha, Acima dos ícones, Abaixo dos ícones, Capas na linha, Arte atrás da linha, Cor na tela da grade, Cor na outra tela, Junto da linha | Grande, Abaixo dos ícones, Ativado, Nada, O que tem dentro, Médio, Ativado, Vibrante, Suave, Banner e Continuar | O que fica acima da linha, embaixo e atrás dela, e o que a outra tela mostra. Em cada lugar vai o que tem dentro, os dados em destaque, o **Banner de um jogo** ou nada. O banner mostra um jogo do sistema ou da pasta (toque para abrir) e outro quando você volta mais tarde. Em um jogo, a arte dele preenche a tela, com as capturas embaixo; a outra tela mostra a história, o tempo jogado, as conquistas, o status e a sua nota. Em um sistema ou pasta, mostra um banner e o jogo para continuar. Com todos menos Clássica. |
 | Grade de ícones | Arredondamento dos ícones, Espaço entre ícones | Arredondado (20%), 26% | Cantos de Anguloso a Círculo, cada passo com nome e mostrado em blocos ao vivo; o vão entre os ícones. Um bloco pode ter os seus próprios cantos (Y › Editar › Do seu jeito › Cantos). |
+| Grade de ícones | Moldura dos ícones | Nenhuma | Uma borda em volta de cada ícone, na cor dele; a de um jogo vem da capa: Nenhuma, Fina ou Grossa. Fica dentro do lugar do ícone, então nada se move. |
 | Grade de ícones | Número de jogos | Pastas inteligentes | Quantos jogos há, no canto do ícone: Desativado, só nas Pastas inteligentes ou em Todas as pastas (os sistemas também). Uma pasta vazia não mostra número. |
 | Grade de ícones | Rolagem | Para o lado | Para o lado, Páginas (uma página de cada vez, como no 3DS) ou Para cima e para baixo. |
 | Grade de ícones | Ícones GIF | Sempre | GIFs e WebPs animados enviados para os blocos tocam Sempre, Enquanto selecionado ou Desativado. Eles sempre descansam enquanto um jogo roda e com Reduzir animações. A opção aparece quando um bloco tem um GIF como ícone. |
@@ -127,7 +129,7 @@ Você pode ter até 12 linhas, e um jogo pode estar em várias. Uma linha vazia 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Dock de apps | Ativado | Os seus apps Android favoritos na tela inicial. |
-| Estilo do dock | Barra flutuante | Barra flutuante, Estante (largura total) ou Só ícones. Todos os layouts, menos Prateleiras. |
+| Estilo do dock | Barra flutuante | Barra flutuante, Estante (largura total) ou Só ícones, e na grade de ícones Borda da tela: o dock e os cantos X e Y formam uma peça só ao longo da borda de baixo. Todos os layouts, menos Prateleiras. |
 | Formato dos ícones do dock | Arredondado | O formato dos ícones do dock: Arredondado, Círculo ou Quadrado. O painel lateral mostra com os apps do seu próprio dock. |
 | Ícones do dock | 8 apps | Quantos apps ficam no dock, de 3 a 8; «Todos os apps» sempre vem depois. |
 | Fundo do dock | Barra | Uma barra suave atrás dos ícones, ou os ícones flutuando sozinhos (o estilo «Só ícones» nunca tem fundo). |
@@ -151,12 +153,12 @@ Você pode ter até 12 linhas, e um jogo pode estar em várias. Uma linha vazia 
 
 | Layout | Configuração | Padrão | O que faz |
 | --- | --- | --- | --- |
-| Todos | Tela superior, Tela inferior | o do tema | O papel de parede de cada tela: os fundos animados do Tandem, **Arte do jogo (desfocada)**, ou a sua própria imagem, GIF ou vídeo (**Sua própria imagem ou vídeo…**, guardados em `ROMs/tandem/wallpapers/`). <kbd>R2</kbd> em uma imagem ajusta que parte aparece. |
+| Todos | Tela superior, Tela inferior | o do tema | O papel de parede de cada tela: os fundos animados do Tandem, os fundos parados **Trama** e **Pontos**, **Arte do jogo (desfocada)**, ou a sua própria imagem, GIF ou vídeo (**Sua própria imagem ou vídeo…**, guardados em `ROMs/tandem/wallpapers/`). <kbd>R2</kbd> em uma imagem ajusta que parte aparece. |
 | Todos | Escurecimento da imagem | 35% | Escurece papéis de parede de imagem e de vídeo para o texto sobre eles continuar legível. |
 | Destaque | Fundo do Destaque | Arte | Atrás do jogo: a Arte dele, a Capa desfocada, ou Escuro (a cor do tema). |
 | Palco | Fundo do Palco | Arte | Atrás do jogo: a Arte dele, a Capa desfocada, ou Escuro (a cor do tema). |
 | Todos | Tamanho do logo da pasta | O do Tandem | A largura do logo de um sistema ou pasta sobre a arte dele na outra tela: o do Tandem, Pequeno, Médio, Grande ou Enorme. |
-| Todos | Embrulhar jogos novos | Desligado; Ligado em uma instalação nova | Um jogo novo na sua biblioteca fica com papel e laço sobre a capa até você abri-lo: <kbd>A</kbd> desembrulha e <kbd>A</kbd> de novo joga. Com dois ou mais à espera, **Desembrulhar todos** abre todos juntos: no menu do <kbd>Y</kbd> de um jogo embrulhado e aqui, em **Do seu jeito**. Mais de 24 de uma vez, ou um cartão recolocado, ficam como estão. |
+| Todos | Embrulhar jogos novos | Desligado; Ligado em uma instalação nova | Um jogo novo na sua biblioteca fica com papel e laço sobre a capa até você abri-lo. O nome e a capa também ficam escondidos em pastas, widgets e listas. <kbd>A</kbd> desembrulha e <kbd>A</kbd> de novo joga. Com dois ou mais à espera, **Desembrulhar todos** abre todos juntos: no menu do <kbd>Y</kbd> de um jogo embrulhado e aqui, em **Do seu jeito**. Mais de 24 de uma vez, ou um cartão recolocado, ficam como estão. |
 | Todos | Suas capturas | Desligado; Ligado em uma instalação nova | Uma pequena pilha das suas imagens do jogo na ficha dele. Toque para abrir na Galeria. Não aparece com o estilo **Arte animada**. |
 
 ![Super Nintendo como grade de capas. Dois jogos novos são presentes com fita e laço; o primeiro está em destaque.](../../../../site/assets/screenshots/guide/wrapped-games.webp "Jogos novos embrulhados")
@@ -197,7 +199,7 @@ Qual tela mostra o quê, enquanto você navega e enquanto joga.
 | Telas | Apps abrem na | Auto | Onde um app Android abre, a menos que tenha a própria tela: Auto (a tela de onde você o inicia), Superior ou Inferior. Veja [Apps Android](apps.md#choosing-a-screen-for-apps). |
 | Telas | Segurar Voltar para mover | Apps | Segure Voltar por um instante em um app para movê-lo para a outra tela: **Apps**, **Apps + jogos** (um jogo em primeiro plano também muda) ou **Desativado**. Requer acesso ao dispositivo e o serviço do Botão Home do controle; a linha diz qual está faltando. |
 | Telas | Rotação automática <!-- row: Auto-rotate --> | Desligado | Desativada, o Tandem não deixa as telas girarem: o Thor liga a rotação automática sozinho de vez em quando, e o Tandem a desliga sempre que você volta. |
-| Outra tela (grade de ícones) | Outra tela | Destaque | O que a outra tela mostra para o bloco destacado: Destaque (o ícone grande, a arte de um jogo em tela cheia) ou Clássico (os detalhes do Tandem). |
+| Outra tela (grade de ícones) | Outra tela | Destaque | O que a outra tela mostra para o bloco destacado: Destaque (o ícone grande, a arte de um jogo em tela cheia), **Imagem** (só a arte enche a tela, com o logo e uma linha curta; um sistema, um app ou um jogo que só tem capa aparece nítido sobre a própria cor) ou Clássico (os detalhes do Tandem). |
 | Outra tela (todos os layouts, menos a grade de ícones e o Destaque) | Estilo | Detalhes | Detalhes (a arte esmaecendo até as informações do jogo), Arte + info, Arte animada ou Relógio. |
 | Outra tela | Tela em repouso <!-- row: Bottom screen when idle --> | Saudação | O que a tela inferior mostra quando nada está destacado: a saudação do Pip, ou widgets que você escolher. |
 | Outra tela | Arte e vídeo › | | Abre **Arte e vídeo** (abaixo). |
@@ -492,7 +494,7 @@ O próprio Tandem: Esbarrão, privacidade, os seus dados, a tela inicial, atuali
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Atualizações / Sobre o Tandem | | Esta versão, e em que pé está uma atualização: *Atualizado*, *0.6.1 disponível* (<kbd>A</kbd> abre a prévia e Atualizar), o progresso do download, ou o que deu errado. <kbd>A</kbd> consulta o GitHub na hora. Veja [Atualizações do app](getting-started.md#software-updates). As compilações sem o atualizador mostram **Sobre o Tandem** (a versão e a licença) no lugar. |
-| Novidades da 0.19 | | <kbd>A</kbd> abre o passeio pelo que esta versão trouxe, slide por slide (o painel lateral mostra as imagens). Veja [Novidades depois de uma atualização](getting-started.md#whats-new-after-an-update). |
+| Novidades da 0.20 | | <kbd>A</kbd> abre o passeio pelo que esta versão trouxe, slide por slide (o painel lateral mostra as imagens). Veja [Novidades depois de uma atualização](getting-started.md#whats-new-after-an-update). |
 | Mostrar as novidades | Ativado | Depois de atualizar para uma versão nova, o passeio abre uma vez sozinho. Desativado, nunca abre; **Novidades** ainda o mostra. |
 | Verificar automaticamente | Ativado | Procura um Tandem novo a cada poucas horas enquanto ele está aberto, avisa uma vez e mostra no painel Start. Desativado, só o <kbd>A</kbd> em **Atualizações** procura. |
 

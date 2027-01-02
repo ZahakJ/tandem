@@ -49,7 +49,7 @@ internal object SceneGames {
     @Composable
     fun list(): List<Game> {
         val all = Libraries.all
-        return fromLibrary(all) { (runCatching { Collections.continuePlaying() }.getOrDefault(emptyList()) + Libraries.games).distinctBy { it.key }.take(18) }
+        return fromLibrary(all) { (runCatching { Collections.continuePlaying() }.getOrDefault(emptyList()) + NewWrap.told(Libraries.games)).distinctBy { it.key }.take(18) }
     }
 
     @Composable
@@ -273,16 +273,29 @@ internal fun FolderScene(mode: String) {
 
 /** The grid's other screen for the game under the highlight: its art over the whole screen, or its cover beside the facts. */
 @Composable
-internal fun OtherScreenScene(spotlight: Boolean) {
+internal fun OtherScreenScene(value: String) {
     val game = SceneGames.list().firstOrNull()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
         // A small picture is that screen itself, as wide as the picture; a big one has it whole.
         val whole = if (maxHeight < 100.dp) Modifier.fillMaxSize() else Modifier.fillMaxHeight().padding(vertical = 8.dp).aspectRatio(1.15f).clip(RoundedCornerShape(10.dp))
         Box(whole.background(Palette.NightDeep)) {
-            if (spotlight) {
+            if (value == BigPicture.ID) {
+                // All of it picture: the name and one short line.
                 SceneArt(game)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.8f))))
-                SceneName(game, Modifier.align(Alignment.BottomStart).padding(8.dp), Color.White)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
+                Column(Modifier.align(Alignment.BottomStart).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SceneName(game, Modifier, Color.White, lines = 1)
+                    Box(Modifier.fillMaxWidth(0.24f).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.8f)))
+                }
+            } else if (value == "spotlight") {
+                SceneArt(game)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.15f to Color.Transparent, 0.6f to Color.Black.copy(alpha = 0.7f), 1f to Color.Black.copy(alpha = 0.85f))))
+                // Its facts, its story and its buttons.
+                Column(Modifier.align(Alignment.BottomStart).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SceneName(game, Modifier, Color.White, lines = 1)
+                    for (wide in listOf(0.5f, 0.8f, 0.7f)) Box(Modifier.fillMaxWidth(wide).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.7f)))
+                    Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(6.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.9f))) } }
+                }
             } else Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SceneCover(game, 0, Modifier.fillMaxHeight(0.8f).aspectRatio(0.72f))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {

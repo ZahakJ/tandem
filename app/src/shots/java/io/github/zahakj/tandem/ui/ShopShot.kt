@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.ArtIndex
 import io.github.zahakj.tandem.Game
@@ -221,6 +223,22 @@ class ShopShot {
     }
 
     @Test fun shop() { connect(); page("shop-en") }
+    /** A game fetched from the PC has the PC's own key: wrapped here, the shop still shows what it is. Beside it, for comparison, its cover at home. */
+    private fun fetched(name: String, screen: @androidx.compose.runtime.Composable () -> Unit) {
+        connect(); val mine = Libraries.games.first { it.remote == null }
+        Store.updateSettings { it.copy(look = it.look.copy(wrapNew = true)) }
+        try {
+            NewWrap.arrived(ctx, Libraries.all!!, setOf("one that was there"), emptySet())
+            org.junit.Assert.assertTrue("wrapped", NewWrap.has(mine)); org.junit.Assert.assertTrue("the PC's own too", PcGames.games.values.flatten().any { it.key == mine.key && NewWrap.has(it) })
+            shoot(name) { screen(); Box(Modifier.size(48.dp)) { GameArt(mine) } }
+            fun said(s: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(s), useUnmergedTree = true).fetchSemanticsNodes().size
+            org.junit.Assert.assertEquals("only the one at home is a present", 1, said(ctx.getString(io.github.zahakj.tandem.R.string.tune_wrap_waits)))
+            org.junit.Assert.assertTrue("the shop shows it", said(mine.title) > 0)
+        } finally { Store.updateSettings { it.copy(look = it.look.copy(wrapNew = false)) }; NewWrap.arrived(ctx, emptyList(), emptySet(), emptySet()) }
+    }
+    @Test fun fetchedInTheShop() { Nav.route = ShopUi.route; fetched("shop-fetched") { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { ShopScreen() } } }
+    @Test fun fetchedOnThePanel() = fetched("shop-fetched-panel") { Box(Modifier.fillMaxSize().padding(60.dp)) { ShopPanel(Legible.of(Themes.live, floor = 0.86f), ctx) } }
+
     @Test fun shopArabic() { connect(); page("shop-ar", tag = "ar") }
     @Test fun shopJapanese() { connect(); page("shop-ja", tag = "ja") }
     @Test fun shopLight() { connect(); page("shop-light-en", look = { it.copy(theme = "paper") }) }

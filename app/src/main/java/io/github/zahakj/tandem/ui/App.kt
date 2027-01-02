@@ -142,6 +142,8 @@ sealed interface Route {
 object Nav {
     var route by mutableStateOf<Route>(Route.Home)
     private val stack = ArrayDeque<Route>()
+    /** The screens B goes back through, and the one on show last. */
+    internal val trail: List<Route> get() = stack + route
     var menuFor by mutableStateOf<Game?>(null)
     /** What that game stood on when its menu opened: the menu takes the highlight from it. */
     internal var menuOn = StudioPlan.On.Game
@@ -693,7 +695,7 @@ internal fun Main(resumes: Int) {
             if (ActiveHost.token !== activityOf(ctx)) return@collect
             if (Nav.overlayOpen) return@collect
             // Home itself only: a system or folder open on top of it (a popup) is somewhere else.
-            val onHome = Nav.route == Route.Home && FolderPopup.route == null && IconGrid.openFolder == null
+            val onHome = Nav.route == Route.Home && FolderPopup.route == null && !IconGrid.folderStands
             when (b) {
                 // Y on a game that is still open closes it (press twice), as on the icon grid's Resume card; the
                 // grid handles its own Y before this.
@@ -806,7 +808,7 @@ internal fun Main(resumes: Int) {
                         Box(Modifier.fillMaxSize().then(remember(turn, route) { turn.layer(route) }).padding(top = if (isFullscreen(route, iconGrid)) 0.dp else TopBarHeight)) {
                             // The home's buttons are the lower screen's own row; another page's are said there for it, while it is the one that shows.
                             // One that only stands in for the home (StudioPlace) says none: the Studio has that screen.
-                            KeyHints.Scope(KeyHints.PAGE, open = turn.front == route && StudioPlace.page() == null, quiet = route == Route.Home, withDetails = route !is Route.Tool, fallback = { AskHints() }) {
+                            KeyHints.Scope(KeyHints.PAGE, open = turn.front == route && StudioPlace.page() == null && !goesHome(route), quiet = route == Route.Home, withDetails = route !is Route.Tool, fallback = { AskHints() }) {
                                 OneFootPage(OneFoot.hasOwn(route) || route == Route.Home && HomeHints.off, { Nav.route == route }) { RouteContent(route, libs) }
                             }
                         }
@@ -820,7 +822,7 @@ internal fun Main(resumes: Int) {
         }
         // Under a new Tandem's opening, a few frames after the home itself.
         if (!Opening.part(1)) return@PaddedScrolling
-        HomeCornerHints()
+        HomeCorners.Draw()
         // Everything that opens over a page: its buttons are said by the lower screen too, in front of the page's.
         Over { ScrapeBadge(fullscreen) }
         Over { QuickJumpBubble() }
@@ -920,6 +922,9 @@ internal fun Main(resumes: Int) {
 /** What opens over a page: the lower screen says its buttons in front of the page's, each opened one's in front of the last's. */
 @Composable
 private fun Over(host: @Composable () -> Unit) = KeyHints.Scope(KeyHints.OVERLAY, content = host)
+
+/** [route] is leaving for the home, which has no row of its own there: what its buttons do goes as the page does, not after it. */
+private fun goesHome(route: Route): Boolean = route != Route.Home && shownRoute() == Route.Home
 
 /** Screens kept composed between visits (see [KeptScreen]). */
 private val KeptRoutes = setOf<Route>(Route.Home, Route.Settings)
@@ -1046,7 +1051,7 @@ private fun KeptScreen(
             content = {
                 Box(Modifier.fillMaxSize().testTag("kept:${route.key}").then(remember(turn) { turn.layer(route) }).padding(top = topRoom)) { 
                     // The home's buttons are the lower screen's own row; Settings' are said there for it.
-                    KeyHints.Scope(KeyHints.PAGE, open = turn.front == route, quiet = route == Route.Home, withDetails = true, fallback = { AskHints() }) {
+                    KeyHints.Scope(KeyHints.PAGE, open = turn.front == route && !goesHome(route), quiet = route == Route.Home, withDetails = true, fallback = { AskHints() }) {
                         if (route == Route.Home) content() else OneFootPage(OneFoot.hasOwn(route), { Nav.route == route }, content)
                     }
                 }

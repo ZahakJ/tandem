@@ -164,13 +164,16 @@ class StudioPlanTest {
         for (en in listOf("Dock style", "Dock icon shape", "Dock on top", "Auto-hide dock")) none(en, "shelves", "orbit")
         some("Apps dock", "grid", "shelves", "carousel", "list", "console", "orbit", "stage")
         some("Dock on top", "carousel", "console")
+        assertTrue("in the edge the grid has it too", StudioPlan.offers("Dock on top", StudioPlan.State("grid", dockEdge = true)) && !StudioPlan.offers("Dock on top", StudioPlan.State("grid")))
         // The rows of a home of shelves.
         none("Home rows", "grid", "carousel", "list", "orbit", "spotlight", "stage", "prism")
         none("System tiles", "grid", "carousel", "list", "console", "orbit", "spotlight", "stage", "prism")
         some("System tiles", "shelves")
         none("Now playing", "grid", "orbit", "spotlight", "stage", "prism")
+        // With that bar there is nothing that hides, no shape of its own and no corner for X and Y.
+        for (en in listOf("Auto-hide dock", "Dock icon shape", "X and Y buttons")) assertTrue(en, StudioPlan.offers(en, StudioPlan.State("grid", dockEdge = true)) && !StudioPlan.offers(en, StudioPlan.State("grid", dockEdge = true, edgeTop = true)))
         // Only the icon grid has a zoom hint, X and Y in its corners and numbers on its folders; the bar is on every home.
-        for (en in listOf("Zoom hint", "X and Y buttons", "Game counts")) {
+        for (en in listOf("Zoom hint", "X and Y buttons", "Game counts", "Icon frame", "Bar style")) {
             some(en, "grid")
             none(en, "shelves", "carousel", "list", "console", "orbit", "spotlight", "stage", "prism")
         }
@@ -183,6 +186,11 @@ class StudioPlanTest {
             assertTrue(!StudioPlan.offers("Bar icons", home(layout, systemBar = false)))
             assertTrue(!StudioPlan.offers("Picture dimming", StudioPlan.State(layout, picture = false)))
             assertTrue(!StudioPlan.offers("Dock icons", StudioPlan.State(layout, dock = false)))
+        }
+        // One big picture there takes the place of what stands beside one row, and covers its color.
+        for (en in listOf("Beside one row", "Color on the other screen")) {
+            assertEquals(StudioPlan.Place.Other, StudioPlan.place(en, StudioPlan.State("grid", oneRow = true, rowView = true)))
+            assertEquals(StudioPlan.Place.Nowhere, StudioPlan.place(en, StudioPlan.State("grid", oneRow = true, rowView = true, gridSpotlight = false, gridPicture = true)))
         }
         // The grid has a clock and battery of its own, at the end of its strip, whatever the other screen shows.
         assertEquals(StudioPlan.Place.Home, StudioPlan.place("Clock", home("grid")))

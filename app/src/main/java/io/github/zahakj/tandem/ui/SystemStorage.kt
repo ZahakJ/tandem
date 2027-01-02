@@ -771,7 +771,7 @@ private fun StorageRow(e: StorageEntry, share: Float, modifier: Modifier, onClic
     ) {
         Row(Modifier.then(if (narrow) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).padding(start = rowIconInset, end = 9.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             val g = e.game
-            if (g != null) Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
+            if (g != null) Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize(), told = true) }
             else GlyphChip(e.glyph, e.color, 40.dp)
             Column(Modifier.weight(1f).padding(start = 11.dp, end = 8.dp)) {
                 OneLine(e.title, MaterialTheme.typography.titleSmall)
@@ -846,7 +846,7 @@ internal fun StorageMenu() {
         }
         MenuSpec("systemmenu:${e.key}", e.title, e.bytes?.let { size(it) } ?: e.detail, e.color, actions) {
             val g = e.game
-            if (g != null) GameArt(g, Modifier.fillMaxSize())
+            if (g != null) GameArt(g, Modifier.fillMaxSize(), told = true)
             // Opaque, so the screen behind doesn't show through the lifted icon; the glyph scales with it.
             else Box(Modifier.fillMaxSize().background(Palette.Card).background(e.color.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                 GlyphIcon(e.glyph, e.color, Modifier.fillMaxSize(0.6f))
@@ -919,7 +919,7 @@ private fun EntryCard(e: StorageEntry, r: StorageReport) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val g = e.game
-                if (g != null) Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))) { GameArt(g, Modifier.fillMaxSize()) }
+                if (g != null) Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))) { GameArt(g, Modifier.fillMaxSize(), told = true) }
                 else GlyphChip(e.glyph, e.color, 56.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {

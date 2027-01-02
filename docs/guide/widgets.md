@@ -17,7 +17,8 @@ Every widget has these settings. Each shows all its choices side by side with th
 
 - **Size:** Small, Medium, Wide or Tall.
 - **Show on:** the home screen, the bottom screen, or both.
-- **Its own settings**, such as the clock style or which list the storage widget shows.
+- **Style, words, card and color:** see [Styles](#styles).
+- **Its own settings**, such as the seconds on a clock or which list the storage widget shows.
 - **Move:** the widget wiggles; move it with the D-pad and press <kbd>A</kbd> (or <kbd>B</kbd>) when it's in place.
 - **Remove widget.** The message offers Undo for 6 seconds.
 
@@ -29,6 +30,22 @@ On the home screen the widget area has one row, or two when a Tall widget is the
 On the bottom screen (two columns) Wide is a big card two rows high. On the icon grid, a size is the cells it covers; a size with no room where the widget sits says so.
 
 </details>
+
+## Styles
+
+Every widget of Tandem's comes in several looks. <kbd>Y</kbd> on it › **Widget options…** shows them under **Style**, each drawn live as your own widget. <kbd>A</kbd> puts one on at once, and the message offers Undo.
+
+![A clock's options: the clock large on the left, and its styles as live pictures in a row, the chosen one ticked.](../../site/assets/screenshots/guide/widget-style-pick.webp "Choosing a clock")
+
+**The clock** can be a big dial that fills its tile with no words at all, with plain marks, numerals or bold blocks. Or digits: the time in a ring of dots, digits as big as the tile lets them be, flip cards or pixels. **Seconds**, **Weekday** and **Date** are there when you want them.
+
+![The clock faces side by side: dials, digits, flip cards and pixels.](../../site/assets/screenshots/guide/widget-clocks.webp "Clock faces")
+
+- **Words** off leaves only the ring, the bar, the number or the picture.
+- **Card** off puts the widget straight on your wallpaper.
+- **Color** is the theme's, one of its accents, or any color.
+
+A widget you never touch stays as it was, and a setting only shows where it changes something. In the widget gallery, <kbd>L2</kbd> / <kbd>R2</kbd> pick the style before you add it.
 
 ## On the icon grid
 
@@ -50,6 +67,7 @@ The gallery shows every widget Tandem has as a live card, drawn as it really loo
 | --- | --- |
 | D-pad | Pick a widget |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Smaller or bigger (or tap a size) |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | The style before or after |
 | <kbd>A</kbd> | Put it on the grid, where it fits |
 | <kbd>X</kbd> | The tiles to add instead (systems, folders, apps) |
 | <kbd>B</kbd> | Close |
@@ -72,7 +90,7 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 | --- | --- | --- |
 | Storage | Internal and SD card usage rings, the biggest systems or folders, art and cache sizes | Opens [System](system.md) on Storage (Measure again is in its options) |
 | Battery | Charge, charging, temperature and time left (when Android knows it) | Opens quick settings |
-| Clock | Digital, analog or big and friendly; seconds and 12/24-hour optional | Switches the style |
+| Clock | Dials and digits in [many styles](#styles); seconds, date and 12/24-hour optional | Switches the style |
 | Now playing | The game waiting in the background (needs [device access](resume.md)) | Resumes it |
 | Continue playing, Favorites, Recently added | Your games in a strip; <kbd>◀</kbd> / <kbd>▶</kbd> pick one | Plays it |
 | Surprise me | A random game (never played, everything or favorites) | Plays it; the 🎲 picks another |

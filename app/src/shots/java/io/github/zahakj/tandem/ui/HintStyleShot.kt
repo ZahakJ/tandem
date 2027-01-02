@@ -143,16 +143,17 @@ class HintStyleShot : OneScreenPages() {
         val edge = (size.w + (other?.w ?: 0)) * 2f
         fun low(r: androidx.compose.ui.geometry.Rect) = other != null && r.left >= size.w * 2f
         for (h in hints) if (h.boundsInRoot.right > edge) wrong += "$what: a hint leaves the screen, ${h.boundsInRoot}"
-        // One alone on its screen has to say what it does in words. Search may stand alone below while the home says the
-        // rest: it is the one button the home leaves out, and its magnifier is known from every other row.
+        // One alone in its strip has to say what it does in words. Only search and the menu may stand alone: the magnifier
+        // and the three lines are known from every other row.
         val search = ": ${Tx.s(R.string.screens_hint_search)}"
-        val (below, above) = hints.partition { low(it.boundsInRoot) }
-        for (row in listOf(below, above)) {
-            val sign = row.singleOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: continue
-            if (!(row === below && above.isNotEmpty() && sign.endsWith(search))) wrong += "$what: a picture stands alone, $sign"
-        }
         // The menu is its three lines, heard as Options.
         val options = Tx.s(R.string.screens_hint_options)
+        val strips = seen(hasTestTag("hint-pill")).map { it.boundsInRoot }
+        fun strip(r: androidx.compose.ui.geometry.Rect) = strips.indexOfFirst { it.contains(r.center) }
+        for (row in hints.groupBy { low(it.boundsInRoot) to strip(it.boundsInRoot) }.values) {
+            val sign = row.singleOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: continue
+            if (!sign.endsWith(search) && !sign.endsWith(": $options")) wrong += "$what: a picture stands alone, $sign"
+        }
         val menu = seen(tag and hasContentDescription(": $options", substring = true)).size
         // (The icon grid may have it beside the dock alone, as a sign of its own.)
         val corner = seen(hasTestTag("bare-hint") and hasContentDescription(": $options", substring = true)).size
@@ -163,11 +164,12 @@ class HintStyleShot : OneScreenPages() {
             val l = ArrayList<TextLayoutResult>().also { l -> n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) }.firstOrNull() ?: continue
             if (l.isLineEllipsized(0) || l.multiParagraph.maxIntrinsicWidth - l.size.width > 1) wrong += "$what: \"$said\" is cut"
         }
-        // Side by side in one row, all as far apart. (L1 and R1 with the magnifier may stand between two of them.)
+        // Side by side in one strip (a home has one in each lower corner), all as far apart. (L1 and R1 with the magnifier may stand between two of them.)
         val zoom = seen(hasText("L1")).map { it.boundsInRoot.center }
         val gaps = hints.map { it.boundsInRoot }.sortedBy { it.left }.zipWithNext()
-            .filter { (a, b) -> low(a) == low(b) && abs(a.center.y - b.center.y) < 8f && b.left >= a.right && zoom.none { it.x in a.right..b.left && abs(it.y - a.center.y) < 24f } }.map { (a, b) -> b.left - a.right }
-        if (gaps.isNotEmpty() && gaps.max() - gaps.min() > 3f) wrong += "$what: the gaps are $gaps"
+            .filter { (a, b) -> low(a) == low(b) && strip(a) == strip(b) && abs(a.center.y - b.center.y) < 8f && b.left >= a.right && zoom.none { it.x in a.right..b.left && abs(it.y - a.center.y) < 24f } }.groupBy({ (a, _) -> low(a) to strip(a) }) { (a, b) -> b.left - a.right }
+        // (Each closes up by itself where it has no room.)
+        for (g in gaps.values) if (g.max() - g.min() > 3f) wrong += "$what: the gaps are $g"
         return wrong
     }
 }

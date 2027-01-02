@@ -94,7 +94,7 @@ private fun FontSpecimen(id: String) {
 @Composable
 private fun FontPage(family: androidx.compose.ui.text.font.FontFamily) {
     val game = remember(io.github.zahakj.tandem.Libraries.all, io.github.zahakj.tandem.Privacy.view) {
-        io.github.zahakj.tandem.Libraries.games.filter { io.github.zahakj.tandem.Privacy.canShow(it) }.maxByOrNull { it.meta.lastPlayed }
+        NewWrap.told(io.github.zahakj.tandem.Libraries.games).filter { io.github.zahakj.tandem.Privacy.canShow(it) }.maxByOrNull { it.meta.lastPlayed }
     }
     val type = remember(family, Lang.revision.intValue) {
         tandemTypography(androidx.compose.ui.text.intl.LocaleList(Lang.locale.toLanguageTag()), Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl, family)
@@ -182,9 +182,9 @@ private fun SystemMark(small: Boolean) {
     Box(Modifier.size(if (small) 10.dp else 13.dp)) { GlyphIcon(Glyph.Gamepad, Palette.Muted) }
 }
 
-/** The system bar's buttons as Bar buttons has them: each in its own colour, or all in one quiet tone with light marks. */
+/** The system bar's buttons as Bar buttons has them: each in its own colour, all in one quiet tone with light marks, or the marks alone. */
 @Composable
-internal fun BarButtonsScene(muted: Boolean, most: Int = 4) {
+internal fun BarButtonsScene(kind: String, most: Int = 4) {
     // Four fit the smallest picture whole.
     val ids = SystemBar.shownIds().ifEmpty { SystemBar.ids }.take(most)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f)), contentAlignment = Alignment.Center) {
@@ -195,6 +195,8 @@ internal fun BarButtonsScene(muted: Boolean, most: Int = 4) {
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
     ) {
         ids.forEach { id ->
+            val muted = kind == "muted"
+            if (kind == "line") { Box(Modifier.size(size), contentAlignment = Alignment.Center) { GlyphIcon(SystemBar.glyph(id), Palette.Text.copy(alpha = BarLineInk), Modifier.size(size * BarLineGlyph)) }; return@forEach }
             val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else SystemBar.tone(id)
             Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(tone), contentAlignment = Alignment.Center) {
                 GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.size(size * 0.6f))

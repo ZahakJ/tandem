@@ -286,7 +286,7 @@ private fun ArchiveBackOverlay() {
 
 @Composable
 private fun Cover(g: Game) {
-    Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g, fill = true, least = WHOLE) }
+    Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g, fill = true, least = WHOLE, told = true) }
     Spacer(Modifier.width(18.dp))
 }
 

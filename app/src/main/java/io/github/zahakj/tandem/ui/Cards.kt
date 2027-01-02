@@ -67,12 +67,12 @@ import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, onShown: (() -> Unit)? = null) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, told: Boolean = false, onShown: (() -> Unit)? = null) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.travels("g:${game.key}", game = true).fillMaxSize()) {
-        GameCover(game, fill = fill, only = only, least = least, still = still, wraps = wraps, onShown = onShown)
+        GameCover(game, fill = fill, only = only, least = least, still = still, wraps = wraps, told = told, onShown = onShown)
         // The icon out of the game's own file has no title on it, as box art has.
-        if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(if (wraps) nameOf(game) else game.title)
+        if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(if (told) game.title else nameOf(game))
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -377,7 +377,8 @@ fun ShrinkText(
                 )
                 fun fits(s: String, units: List<String>): Boolean {
                     val r = measurer.measure(s, st, overflow = TextOverflow.Ellipsis, maxLines = maxLines, constraints = Constraints(maxWidth = maxW))
-                    return !r.hasVisualOverflow && r.size.height <= maxH && units.all { measurer.measure(it, st, maxLines = 1).size.width <= maxW }
+                    // Whole on one line: no word of it is wider than the line, so none is measured by itself.
+                    return !r.hasVisualOverflow && r.size.height <= maxH && (r.lineCount == 1 || units.all { measurer.measure(it, st, maxLines = 1).size.width <= maxW })
                 }
                 chosen = text to st
                 if (fits(text, words)) break
@@ -391,9 +392,9 @@ fun ShrinkText(
     } }
 }
 
-/** Box art for up to [n] of [games], stopping as soon as it has enough. */
+/** Box art for up to [n] of [games], stopping as soon as it has enough; never a present's. */
 fun coversOf(games: List<Game>, n: Int): List<File> =
-    games.asSequence().mapNotNull { g -> Libraries.of(g)?.box(g) }.take(n).toList()
+    NewWrap.told(games).asSequence().mapNotNull { g -> Libraries.of(g)?.box(g) }.take(n).toList()
 
 /** Up to three covers fanned out like a hand of cards. Fans out further while the card is highlighted. */
 @Composable
@@ -427,7 +428,7 @@ fun SystemCard(
     games: List<Game> = fromLibrary(lib) { Collections.visible(lib.games) },
 ) {
     val color = Palette.forName(lib.platform.id)
-    val covers = fromLibrary(lib, games) { games.asSequence().mapNotNull { lib.box(it) }.take(3).toList() }
+    val covers = fromLibrary(lib, games) { NewWrap.told(games).asSequence().mapNotNull { lib.box(it) }.take(3).toList() }
     // Tile style from Appearance: pastel gradient (the original), flat colour, glass with a colour stripe, or minimal.
     val tiles = Store.settings.look.systemTiles
     // The pastel wash deepens into the card where the name sits, so the name is light with a shadow (as on art); a

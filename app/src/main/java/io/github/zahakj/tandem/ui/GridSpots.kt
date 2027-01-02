@@ -337,7 +337,7 @@ private fun gridActions(ctx: Context, folder: String?): List<MenuAction> = build
     })
     // On the home Customize says it already, a level higher.
     if (folder != null) add(MenuAction("look", Tx.s(R.string.grid_spot_grid_look), Glyph.Corners, Palette.Butter, sub = Tx.s(R.string.grid_spot_grid_look_sub)) {
-        IconGrid.closeMenu(); Studio.show(spot = StudioPlan.START)
+        IconGrid.closeMenu(); Studio.show(spot = StudioPlan.START, here = true)
     })
 }
 

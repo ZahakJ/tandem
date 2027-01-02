@@ -313,10 +313,11 @@ fun sizedRequest(ctx: android.content.Context, file: File, px: Int): ImageReques
 
 /**
  * Draws [art] filling its box (the caller clips it to the tile shape). [size] is the tile's size on screen, [corner]
- * how round the caller clips it, as a share of [size]: a count in the corner stands clear of the curve.
+ * how round the caller clips it, as a share of [size]: a count in the corner stands clear of the curve. [free]: a
+ * picture shows whole, with nothing behind it ([TileFaces]).
  */
 @Composable
-fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f, wraps: Boolean = false) {
+fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f, wraps: Boolean = false, free: Boolean = false, told: Boolean = false) {
     // While the first setup tries layouts, a tile that is on both travels between them.
     val mark = if (!HomeTravel.watching) Modifier else when (art) {
         is TileArt.Drawn -> Modifier.travels("s:${art.platformId}")
@@ -331,7 +332,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             is TileArt.Picture -> {
                 val load = rememberArtLoad()
                 AsyncImage(
-                    rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = if (free) ContentScale.Fit else ContentScale.Crop,
                     onLoading = { load.begin() }, onSuccess = { load.end() }, onError = { load.end() },
                 )
             }
@@ -342,7 +343,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             is TileArt.Machine -> MachineTile(art.text, art.platformId, art.color, size, art.subject)
             is TileArt.Symbol -> SymbolTile(art.glyph, art.color, size)
             is TileArt.App -> AppTileIcon(art.pkg, size)
-            is TileArt.GameBox -> GameBoxArt(art.game, size, wraps = wraps)
+            is TileArt.GameBox -> if (free && (told || !NewWrap.hides(art.game))) FreeBox(art.game, size) else GameBoxArt(art.game, size, wraps = wraps, told = told)
             is TileArt.Folder -> FolderArt(art, size)
             is TileArt.Tandem -> {
                 TandemIconTile(art.icon, art.color)
@@ -352,7 +353,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             is TileArt.Rendered -> RenderedArt(art.spec, size)
             is TileArt.Animated -> AnimatedTileArt(art.file, art.color, size)
             is TileArt.Counted -> {
-                TileArtView(art.base, size, wraps = wraps)
+                TileArtView(art.base, size, wraps = wraps, free = free, told = told)
                 if (size >= 40.dp) CountChip(art.count, size, corner, Modifier.align(Alignment.BottomEnd))
             }
         }
@@ -486,19 +487,20 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
  * [only]: the picture its place was shaped to.
  */
 @Composable
-fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, only: CoverArts.Art? = null, wraps: Boolean = false) {
-    if (scale != ContentScale.Fit) {
+fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, only: CoverArts.Art? = null, wraps: Boolean = false, told: Boolean = false) {
+    // A present has its paper, whatever its cover's shape.
+    if (scale != ContentScale.Fit || !told && NewWrap.hides(game)) {
         // A game on the PC wears its mark (ShopMark.kt).
-        if (game.remote == null && io.github.zahakj.tandem.remote.Archiving.jobOf(game) == null) GameCover(game, size, only = only, wraps = wraps) else Box(Modifier.fillMaxSize()) { GameCover(game, size, only = only); PcGameMark(game) }
+        if (game.remote == null && io.github.zahakj.tandem.remote.Archiving.jobOf(game) == null) GameCover(game, size, only = only, wraps = wraps, told = told) else Box(Modifier.fillMaxSize()) { GameCover(game, size, only = only, wraps = wraps, told = told); PcGameMark(game) }
         return
     }
     val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
     if (box != null) {
-        AsyncImage(rememberSizedRequest(box, tilePx(size)), if (wraps) nameOf(game) else game.title, Modifier.fillMaxSize(), contentScale = scale)
+        AsyncImage(rememberSizedRequest(box, tilePx(size)), if (told) game.title else nameOf(game), Modifier.fillMaxSize(), contentScale = scale)
     } else {
         Box(Modifier.fillMaxSize().tileGradient(SystemColors.of(game.platform.id)), contentAlignment = Alignment.Center) {
             Text(
-                if (wraps) nameOf(game) else game.title, Modifier.padding(size * 0.08f), color = Color.White, textAlign = TextAlign.Center,
+                if (told) game.title else nameOf(game), Modifier.padding(size * 0.08f), color = Color.White, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = with(LocalDensity.current) { (size.value * 0.13f).coerceAtLeast(9f).dp.toSp() }),
                 maxLines = 4, overflow = TextOverflow.Ellipsis,
             )

@@ -102,6 +102,19 @@ class WhatsNewFitShot {
         return bad
     }
 
+    /** The Japanese [title]'s lines that end inside a word: between two kanji, two katakana, or a kanji and the kana after it. */
+    private fun splitWords(title: String, where: String): List<String> {
+        val n = rule.onAllNodes(hasAnyAncestor(hasTestTag(WordsTag)) and androidx.compose.ui.test.hasText(title), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull() ?: return listOf("$where: no title")
+        val r = ArrayList<TextLayoutResult>().also { n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.first()
+        fun kanji(c: Char) = c in '\u4E00'..'\u9FFF'
+        fun katakana(c: Char) = c in '\u30A1'..'\u30FA' || c == 'ー'
+        fun hiragana(c: Char) = c in '\u3041'..'\u3096'
+        return (1 until r.lineCount).map { r.getLineStart(it) }.filter { at ->
+            val a = title[at - 1]; val b = title[at]
+            kanji(a) && (kanji(b) || hiragana(b)) || katakana(a) && katakana(b) || b == 'ー'
+        }.map { "$where: \"$title\" breaks inside a word before \"${title.substring(it)}\"" }
+    }
+
     private fun Rect.contains(o: Rect): Boolean = o.left >= left - 1f && o.top >= top - 1f && o.right <= right + 1f && o.bottom <= bottom + 1f
 
     private fun deck(device: String, density: Float, tag: String, mayScroll: Boolean, only: String? = null, font: Float = 1f, light: Boolean = false) {
@@ -126,9 +139,12 @@ class WhatsNewFitShot {
                 rule.mainClock.advanceTimeBy(3000)
                 rule.waitForIdle()
                 // Pictures read off the main thread.
-                if (only != null) repeat(10) { Thread.sleep(25); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+                if (d.version == "0.20.0" && !drawn020) save("wnfit-$device-plain-${d.slides[i].id}-$tag")
+                if (d.version == "0.20.0") for (n in 0 until 200) { if (drawn020) break; Thread.sleep(25); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+                if (only != null || d.version == "0.20.0") repeat(10) { Thread.sleep(25); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
                 val where = "$device ${d.version} ${d.slides[i].id} $tag"
-                bad += cutTexts(DeckTag, where, mayScroll && (font > 1f || Decks.all.indexOf(d) < whole))
+                bad += cutTexts(DeckTag, where, mayScroll && Decks.all.indexOf(d) < whole)
+                if (tag == "ja" && Decks.all.indexOf(d) >= titled) bad += splitWords(io.github.zahakj.tandem.Tx.s(d.slides[i].title), where)
                 save("wnfit-$device-${shortVersion(d.version)}-${i + 1}-${d.slides[i].id}-$tag")
             }
             WhatsNew.close()
@@ -139,6 +155,8 @@ class WhatsNewFitShot {
 
     /** On the Thor every slide's words must show whole without scrolling; on the smaller Retroid the decks before 0.16 may scroll. */
     private val whole get() = Decks.all.indexOfFirst { it.version == "0.16.0" }
+    /** From here on no Japanese title may break inside a word. */
+    private val titled get() = Decks.all.indexOfFirst { it.version == "0.20.0" }
     private fun thor(tag: String) = deck("thor", 369f / 160f, tag, mayScroll = false)
     private fun retroid(tag: String) = deck("retroid", 3f, tag, mayScroll = true)
 
@@ -157,15 +175,22 @@ class WhatsNewFitShot {
     @Test fun retroidSpanish() = retroid("es")
     @Test fun retroidPortuguese() = retroid("pt-BR")
 
-    /** The newest deck on a 4:3 screen of 569 by 427 dp, and with large text and in a light theme on 16:9; words may scroll with large text only. */
-    private fun square(tag: String, font: Float = 1f) = deck(if (font > 1f) "square-large" else "square", 2.25f, tag, mayScroll = font > 1f, only = "0.19.0", font = font)
+    /** The newest deck on a 4:3 screen of 569 by 427 dp, and with large text and in a light theme on 16:9: the words whole everywhere. */
+    private fun square(tag: String, font: Float = 1f) = deck(if (font > 1f) "square-large" else "square", 2.25f, tag, mayScroll = false, only = "0.20.0", font = font)
 
     @Config(qualifiers = SQUARE) @Test fun squareEnglish() = square("en")
     @Config(qualifiers = SQUARE) @Test fun squareArabic() = square("ar")
     @Config(qualifiers = SQUARE) @Test fun squareFrench() = square("fr")
     @Config(qualifiers = SQUARE) @Test fun squareLarge() = square("en", 1.3f)
-    @Test fun wideLarge() = deck("wide-large", 3f, "en", mayScroll = true, only = "0.19.0", font = 1.3f)
-    @Test fun wideLight() = deck("wide-light", 3f, "en", mayScroll = false, only = "0.19.0", light = true)
+    private fun wideLarge(tag: String) = deck("wide-large", 3f, tag, mayScroll = false, only = "0.20.0", font = 1.3f)
+    @Test fun wideLargeEnglish() = wideLarge("en")
+    @Test fun wideLargeArabic() = wideLarge("ar")
+    @Test fun wideLargeFrench() = wideLarge("fr")
+    @Test fun wideLargeJapanese() = wideLarge("ja")
+    @Test fun wideLargeSpanish() = wideLarge("es")
+    @Test fun wideLargePortuguese() = wideLarge("pt-BR")
+    @Test fun wideLargeChinese() = wideLarge("zh-CN")
+    @Test fun wideLight() = deck("wide-light", 3f, "en", mayScroll = false, only = "0.20.0", light = true)
 
     /** The other screen's list: every slide's short name whole, at the Thor's bottom screen. */
     private fun companion(tag: String) {

@@ -45,6 +45,11 @@
     <td width="33%" align="center"><img src="site/assets/screenshots/tour-stage.webp" alt="Stage on Continue: the strip of groups along the top, Meadow Makers' logo over its art and a row of covers."><br><b>Stage, a page per system</b></td>
   </tr>
   <tr>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/big-picture.webp" alt="Comet Courier’s art fills the top screen, with its logo and one short line at the foot."><br><b>One big picture above</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/screen-edge.webp" alt="The icon grid on one screen: the top bar and the dock are part of the screen’s edge, and the icons have thick frames in their own colors."><br><b>A bar in the screen's edge</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/widget-style-pick.webp" alt="A clock's options: the clock large on the left, and its styles as live pictures in a row, the chosen one ticked."><br><b>Widgets with styles</b></td>
+  </tr>
+  <tr>
     <td width="33%" align="center"><img src="site/assets/screenshots/companion.webp" alt="A setup on the bottom screen: a clock, then Monitor, Screenshot, Clip and Notes, then brightness, volume and Wi-Fi."><br><b>The bottom screen, mid-game</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/monitor.webp" alt="Drawn, with a made-up game: Tandem Monitor at 54 of 60 frames a second, with a frame-time graph, a one-line verdict, heat, power, GPU and CPU."><br><b>The real frame rate</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/own-bottom.webp" alt="Three bottom-screen setups while a game plays: one with a clock over the game's picture and the week's play time, a light one with the picture and buttons, and a dark one with gauges for battery, memory and fan."><br><b>Your own bottom screen</b></td>
@@ -206,10 +211,14 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   time, X turns its box round), Library (every game in one list with filters and orders), the Console dashboard
   (tabs, and each system opens as its own world, on the tab you choose), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
   move: a tab, a reel, a page, an order.
-- New games as presents, if you like: **A** opens one, **Unwrap all** opens the rest.
+- **One big picture above, your games below:** on the icon grid, the game you are on can fill the other screen.
+- The top bar and the dock can be part of the screen's edge, and icons can have a thin or thick frame, or no tile at all
+  ([The icon grid](docs/guide/themes.md#the-icon-grid)).
+- New games as presents, if you like: **A** opens one, **Unwrap all** opens the rest. Until then their names and covers stay hidden.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own picture, GIF or
-  video on each screen, your own pictures and GIFs as tile art, 16 widgets, picked from a gallery of live previews.
+  video on each screen, your own pictures and GIFs as tile art, 16 widgets in many styles, such as a big dial, flip cards
+  or pixels, picked from a gallery of live previews.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
 - Five original soundtracks, from the calm, airy Cloud to Plaza's marimba, nine UI sound packs, or your own music. With iiDB,

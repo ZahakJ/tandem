@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -75,6 +76,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** The papers of those of [games] that are new, drawn ahead for covers of [w] x [h] px while presents stand on the page: four to a system, small ones. */
+internal suspend fun warmPapers(games: List<Game>, w: Int, h: Int) {
+    if (w <= 0 || h <= 0) return
+    for (g in games.filter(NewWrap::has).map(Gift::of).distinct()) if (GiftPictures.whole(g, w, h) == null) onTable { GiftPictures.makeWhole(g, w, h) }
+}
+
 /** Presents are drawn here, away from the frames, never more than two at a time. */
 @OptIn(ExperimentalCoroutinesApi::class)
 private val Table = Dispatchers.Default.limitedParallelism(2)
@@ -92,14 +99,21 @@ internal fun Modifier.risesOpen(game: Game): Modifier {
     return graphicsLayer { val k = if (calmOnly) 1f else 1f + 0.055f * GiftMotion.rise(now.ms); scaleX = k; scaleY = k }
 }
 
-/** The paper over [game]'s cover while it is wrapped, and its coming off once it is opened ([NewWrap.press]); it fills the cover. */
+/**
+ * The paper over [game]'s cover while it is wrapped, and its coming off once it is opened ([NewWrap.press]); it fills the cover.
+ * Not where it [stands] for the game (a widget, a folder's icon): a press opens nothing there, and it only fades as the
+ * game is opened elsewhere. [small]: a present would be a smudge, so the paper alone.
+ */
 @Composable
-internal fun WrapOver(game: Game) {
+internal fun WrapOver(game: Game, stands: Boolean = true, small: Boolean = false) {
     // By this game alone: opening one leaves every other cover as it is.
     val on by remember(game.key) { derivedStateOf { NewWrap.hides(game) } }
     if (!on) return
     val face = remember(game.key) { NewWrap.Face(game.key) }
-    DisposableEffect(face) { NewWrap.stands(face); onDispose { NewWrap.gone(face) } }
+    DisposableEffect(face, stands) {
+        if (stands) NewWrap.stands(face) else NewWrap.quiet++
+        onDispose { if (stands) NewWrap.gone(face) else { NewWrap.quiet--; NewWrap.tidy() } }
+    }
     val opening by remember(game.key) { derivedStateOf { NewWrap.openingOf(game.key) } }
     val lit by remember(game.key) { derivedStateOf { (Selection.current as? Selected.GameItem)?.game?.key == game.key } }
     val gift = Gift.of(game)
@@ -107,15 +121,15 @@ internal fun WrapOver(game: Game) {
     var whole by remember(gift) { mutableStateOf(if (size == IntSize.Zero) null else GiftPictures.whole(gift, size.width, size.height)) }
     var parts by remember(gift) { mutableStateOf<GiftParts?>(null) }
     val still = calmOnly
-    LaunchedEffect(gift, size) {
-        if (size.width <= 0 || size.height <= 0) return@LaunchedEffect
+    LaunchedEffect(gift, size, small) {
+        if (small || size.width <= 0 || size.height <= 0) return@LaunchedEffect
         GiftPictures.whole(gift, size.width, size.height)?.let { whole = it; return@LaunchedEffect }
         // While a tile grows or shrinks the one there is stretched with it.
         if (whole != null) delay(140)
         whole = onTable { GiftPictures.makeWhole(gift, size.width, size.height) }
     }
     // Its parts are laid ready as the highlight comes, so the press finds them.
-    val ready = (lit || opening != null) && !still
+    val ready = stands && (lit || opening != null) && !still
     LaunchedEffect(gift, size, ready, opening != null) {
         if (!ready) { parts = null; return@LaunchedEffect }
         // The ones it began to open with go on to the end, stretched if need be.
@@ -125,7 +139,7 @@ internal fun WrapOver(game: Game) {
         if (opening == null) delay(140)
         parts = onTable { GiftPictures.makeParts(gift, size.width, size.height) }
     }
-    opening?.let { Opens(game.key, it) }
+    if (stands) opening?.let { Opens(game.key, it) }
     val motion = remember { GiftMotion() }
     val paper = Color(gift.paper)
     Spacer(
@@ -136,17 +150,30 @@ internal fun WrapOver(game: Game) {
             val ms = o?.ms ?: 0f
             val w = this.size.width; val h = this.size.height
             val p = parts
+            // Made anew (a rail stepping on), it has its paper from its very first frame: the picture is there, only not yet given to it.
+            val there = whole ?: if (small) null else GiftPictures.near(gift, w.toInt(), h.toInt())
             drawIntoCanvas { c ->
                 val n = c.nativeCanvas
                 when {
                     o != null && ms > 0f && p != null && !still -> motion.draw(n, p, w, h, ms)
-                    whole != null -> motion.closed(n, whole!!, w, h, if (o == null) 1f else if (still) 1f - ms / Opening.STILL else 1f - GiftMotion.ease(400f, 700f, ms))
+                    there != null -> motion.closed(n, there, w, h, if (o == null) 1f else if (still) 1f - ms / Opening.STILL else 1f - GiftMotion.ease(400f, 700f, ms))
                     o == null || ms < 300f -> drawRect(paper)
                     else -> Unit
                 }
             }
         },
     )
+}
+
+/**
+ * What lies under the paper of [game]'s present: not drawn while it is closed, and there from the moment it opens. A tile that is dimmed
+ * piece by piece (Spotlight's rail, one row, Orbit) let it show through the paper. Null: no present can be over it here.
+ */
+@Composable
+internal fun Modifier.underPaper(game: Game?): Modifier {
+    if (game == null) return this
+    val on by remember(game.key) { derivedStateOf { NewWrap.hides(game) } }
+    return if (!on) this else drawWithContent { if (!NewWrap.has(game) || NewWrap.openingOf(game.key) != null) drawContent() }
 }
 
 /** Its time goes on for as long as something shows it. */
@@ -300,6 +327,9 @@ internal class GiftMotion {
         private fun smooth(x: Float) = x * x * (3f - 2f * x)
         fun ease(a: Float, b: Float, t: Float) = smooth(part(a, b, t))
 
+        /** How much there is at [t] of a wide picture behind a large present: it comes as the paper folds back. */
+        fun behind(t: Float): Float = if (calmOnly) part(0f, Opening.STILL, t) else ease(300f, 620f, t)
+
         /** How far the cover has come up at [t], 0 to 1 and back. */
         fun rise(t: Float): Float { val q = part(560f, 1000f, t); return if (q <= 0f) 0f else sin(Math.PI.toFloat() * q.pow(0.62f)) * (1f - q * 0.35f) }
     }
@@ -318,10 +348,10 @@ internal fun GiftPicture(gift: Gift, modifier: Modifier) {
 
 /**
  * The other screen while the highlight is on a present: the present itself in quiet light, and nothing of what is in it.
- * It gives way to the game's own page once the paper is off. [hints]: the buttons at its foot.
+ * It gives way to the game's own page once the paper is off. [hints]: the buttons at its foot. [words]: how far what it says is in.
  */
 @Composable
-internal fun PresentPage(game: Game, hints: @Composable () -> Unit) {
+internal fun PresentPage(game: Game, words: () -> Float = { 1f }, hints: @Composable () -> Unit) {
     val gift = Gift.of(game)
     val night = Palette.Night
     // In the light of its system, whichever its paper.
@@ -339,12 +369,12 @@ internal fun PresentPage(game: Game, hints: @Composable () -> Unit) {
             })
             GiftPicture(gift, Modifier.size(box).clip(rounded(box * 0.06f)))
         }
-        Column(Modifier.testTag("present-words"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.testTag("present-words").graphicsLayer { alpha = words() }, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(Tx.s(R.string.tune_wrap_waits), style = MaterialTheme.typography.titleLarge, color = Palette.Text, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
             Spacer(Modifier.height(3.dp))
             Text(game.platform.name, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
         }
-        Box { hints() }
+        Box(Modifier.graphicsLayer { alpha = words() }) { hints() }
     }, Modifier.fillMaxSize().background(night).drawBehind {
         drawRect(Brush.radialGradient(listOf(tone, lerp(tone, night, 0.55f), night), Offset(size.width / 2, size.height * 0.37f), hypot(size.width, size.height) * 0.56f))
     }) { (present, words, foot), room ->

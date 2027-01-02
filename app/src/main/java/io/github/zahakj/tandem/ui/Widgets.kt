@@ -112,15 +112,25 @@ class WidgetOption(
     @StringRes private val labelRes: Int,
     private val choiceRes: List<Pair<String, Int>>,
     val default: String,
+    /** Only shown while it changes something in how the widget is set up (its style). */
+    val showWhen: (Widget) -> Boolean = { true },
+    /** What a saved value counts as here, when another style's choices share its key. */
+    private val reads: (String) -> String = { it },
     /** Only shown for sizes where it makes a difference. */
     val showFor: (WidgetSize) -> Boolean = { true },
 ) {
     val label: String get() = Tx.s(labelRes)
     val choices: List<Pair<String, String>> get() = choiceRes.map { (v, res) -> v to Tx.s(res) }
+    /** The same setting, offered only while [when]. */
+    fun only(w: (Widget) -> Boolean) = WidgetOption(key, labelRes, choiceRes, default, w, reads, showFor)
+    fun reading(r: (String) -> String) = WidgetOption(key, labelRes, choiceRes, default, showWhen, r, showFor)
+    /** The choice [w] has. */
+    fun value(w: Widget): String = reads(w.options[key] ?: default)
+    fun shownFor(w: Widget): Boolean = showFor(w.size) && showWhen(w)
 }
 
 fun toggleOption(key: String, @StringRes label: Int, default: Boolean, showFor: (WidgetSize) -> Boolean = { true }) =
-    WidgetOption(key, label, listOf("on" to R.string.common_on, "off" to R.string.common_off), if (default) "on" else "off", showFor)
+    WidgetOption(key, label, listOf("on" to R.string.common_on, "off" to R.string.common_off), if (default) "on" else "off", showFor = showFor)
 
 /** An extra row in a widget's menu ("Measure again", "Reroll"). */
 /** [closes]: close the menu after; otherwise [refocus] when the action removes rows (focus starts again at the top). */
@@ -143,6 +153,10 @@ class WidgetKind(
     val content: @Composable (WidgetScope, Modifier) -> Unit,
     /** What one of these is called on screen: the kind's name, unless the widget has a name of its own (an Android widget's provider). */
     val label: (Widget) -> String = { Tx.s(nameRes) },
+    /** The ways it can look, the one it always had first (WidgetStyles.kt); none for a kind with one look. */
+    val styles: List<WidgetStyle> = emptyList(),
+    /** The option that holds the style. */
+    val styleKey: String = "style",
 ) {
     val name: String get() = Tx.s(nameRes)
     val blurb: String get() = Tx.s(blurbRes)
@@ -163,6 +177,12 @@ class WidgetScope(
 ) {
     fun opt(key: String): String = widget.options[key] ?: kind.options.firstOrNull { it.key == key }?.default.orEmpty()
     fun on(key: String): Boolean = opt(key) == "on"
+    /** The style it is drawn in, or "" for a kind with one look. */
+    val style: String get() = WidgetStyles.of(widget, kind)?.id.orEmpty()
+    /** Whether its words show (WidgetStyles.WORDS). */
+    val worded: Boolean get() = widget.options[WidgetStyles.WORDS] != "off"
+    /** Whether it sits on its card. */
+    val carded: Boolean get() = widget.options[WidgetStyles.CARD] != "off"
     /** Two cells high (tall, or wide on the bottom screen or the icon grid). */
     val high: Boolean get() = size == WidgetSize.Tall || ((area == WidgetArea.Bottom || grid) && size == WidgetSize.Wide)
     val small: Boolean get() = size == WidgetSize.Small
@@ -507,6 +527,10 @@ fun WidgetCard(
     onClick: (Int) -> Unit = {},
     content: @Composable BoxScope.(focused: Boolean, cursor: Int) -> Unit,
 ) {
+    if (!scope.carded && surface) {
+        WidgetCard(scope, modifier, accent, cursorCount, vertical, surface = false, bare = true, onClick = onClick) { f, c -> OnThePicture { content(f, c) } }
+        return
+    }
     if (!scope.interactive) {
         Box(if (surface) modifier.widgetSurface(accent) else modifier) { content(false, -1) }
         return
@@ -750,7 +774,7 @@ fun WidgetHost() {
     }
 
     // While a widget popup is open it owns the buttons, so Y closing it can't also open a menu underneath.
-    InterceptButtons(WidgetUi.popupOpen && TextEntry.request == null && !GameEditor.isOpen) { b ->
+    InterceptButtons(WidgetUi.popupOpen && !ColourPicker.open && TextEntry.request == null && !GameEditor.isOpen) { b ->
         if (b == Button.Y) WidgetUi.close()
         true
     }

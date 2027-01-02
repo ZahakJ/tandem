@@ -55,6 +55,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -113,77 +115,87 @@ object WidgetKinds {
             options = listOf(
                 WidgetOption("list", R.string.widgets_opt_list, listOf("systems" to R.string.widgets_opt_list_systems, "folders" to R.string.widgets_opt_list_folders, "none" to R.string.widgets_opt_list_none), "systems") { it != Small },
                 toggleOption("extras", R.string.widgets_opt_extras, true) { it != Small },
-            ),
+            ).map { o -> o.only { WidgetStyles.of(it)?.id == "ring" } } + WidgetStyles.shared(StorageStyles),
             actions = { listOf(WidgetAction(Tx.s(R.string.widgets_act_measure), color = Palette.Mint) { WidgetUi.rescan++; Toasts.show(Tx.s(R.string.widgets_measuring)) }) },
-            content = { s, m -> StorageWidget(s, m) },
+            content = { s, m -> if (s.style == "ring") StorageWidget(s, m) else StorageLook(s, m) },
+            styles = StorageStyles,
         ),
         WidgetKind(
             "battery", R.string.widgets_battery, R.string.widgets_battery_blurb, BATTERY_SIGN, Palette.Butter,
             listOf(Small, Medium, Tall), Small,
-            options = listOf(toggleOption("temp", R.string.widgets_opt_temp, true), toggleOption("estimate", R.string.widgets_opt_estimate, true)),
+            options = listOf(toggleOption("temp", R.string.widgets_opt_temp, true), toggleOption("estimate", R.string.widgets_opt_estimate, true)).map { o -> o.only { WidgetStyles.of(it)?.id == "ring" && it.options[WidgetStyles.WORDS] != "off" } } + WidgetStyles.shared(GaugeStyles),
             content = { s, m -> BatteryWidget(s, m) },
+            styles = GaugeStyles,
         ),
         WidgetKind(
             "clock", R.string.widgets_clock, R.string.widgets_clock_blurb, "◷", Palette.Lavender,
             ALL, Small,
-            options = listOf(
-                WidgetOption("style", R.string.widgets_opt_style, CLOCK_STYLES, "digital"),
-                WidgetOption("hours", R.string.widgets_opt_hours, listOf("system" to R.string.widgets_opt_hours_system, "12" to R.string.widgets_opt_hours_12, "24" to R.string.widgets_opt_hours_24), "system"),
-                toggleOption("seconds", R.string.widgets_opt_seconds, false),
-                toggleOption("date", R.string.widgets_opt_date, true),
-            ),
+            options = ClockFaces.options + WidgetStyles.shared(ClockFaces.styles),
             content = { s, m -> ClockWidget(s, m) },
+            styles = ClockFaces.styles,
         ),
         WidgetKind(
             "nowplaying", R.string.widgets_nowplaying, R.string.widgets_nowplaying_blurb, "▶", Palette.Mint,
             listOf(Small, Medium, Wide, Tall), Medium,
-            content = { s, m -> NowPlayingWidget(s, m) },
+            options = WidgetStyles.shared(GameStyles),
+            content = { s, m -> if (s.style == "tile") NowPlayingWidget(s, m) else NowPlayingLook(s, m) },
+            styles = GameStyles,
         ),
         WidgetKind(
             "music", R.string.music_title, R.string.music_blurb, "♪", Palette.Lavender,
             listOf(Small, Medium, Wide, Tall), Medium,
             // The controller has the tile as a whole: what a finger finds on it is here.
             actions = { if (io.github.zahakj.tandem.music.Album.on) listOf(WidgetAction(Tx.s(R.string.music_next), color = Palette.Lavender, closes = false) { io.github.zahakj.tandem.music.Album.next() }) else emptyList() },
+            options = WidgetStyles.shared(MusicStyles),
             content = { s, m -> MusicWidget(s, m) },
+            styles = MusicStyles,
         ),
         WidgetKind(
             "continue", R.string.widgets_continue, R.string.widgets_continue_blurb, "↺", Palette.Mint,
-            listOf(Medium, Wide, Tall), Wide,
+            ALL, Wide,
             content = { s, m ->
                 val list = rememberGames { Collections.continuePlaying() }
-                GameStrip(s, m, Tx.s(R.string.widgets_continue), list.map { StripItem(it.key, it, it.title) }, Tx.s(R.string.widgets_continue_empty), Tx.s(R.string.widgets_continue_empty_detail))
+                GameStrip(s, m, Tx.s(R.string.widgets_continue), list.map { StripItem(it.key, it, NewWrap.name(it)) }, Tx.s(R.string.widgets_continue_empty), Tx.s(R.string.widgets_continue_empty_detail))
             },
+            options = WidgetStyles.shared(StripStyles),
+            styles = StripStyles,
         ),
         WidgetKind(
             "favorites", R.string.widgets_favorites, R.string.widgets_favorites_blurb, "♥", Palette.Peach,
-            listOf(Medium, Wide, Tall), Wide,
-            options = listOf(WidgetOption("order", R.string.widgets_opt_order, listOf("name" to R.string.widgets_opt_order_name, "recent" to R.string.widgets_opt_order_recent, "most" to R.string.widgets_opt_order_most), "name")),
+            ALL, Wide,
+            options = listOf(WidgetOption("order", R.string.widgets_opt_order, listOf("name" to R.string.widgets_opt_order_name, "recent" to R.string.widgets_opt_order_recent, "most" to R.string.widgets_opt_order_most), "name")) + WidgetStyles.shared(StripStyles),
             content = { s, m ->
                 val order = s.opt("order")
                 val list = rememberGames(order) { favoritesBy(order) }
-                GameStrip(s, m, Tx.s(R.string.widgets_favorites), list.map { StripItem(it.key, it, it.title) }, Tx.s(R.string.widgets_favorites_empty), Tx.s(R.string.widgets_favorites_empty_detail))
+                GameStrip(s, m, Tx.s(R.string.widgets_favorites), list.map { StripItem(it.key, it, NewWrap.name(it)) }, Tx.s(R.string.widgets_favorites_empty), Tx.s(R.string.widgets_favorites_empty_detail))
             },
+            styles = StripStyles,
         ),
         WidgetKind(
             "random", R.string.widgets_random, R.string.widgets_random_blurb, "🎲", Palette.Lavender,
             listOf(Small, Medium, Tall), Medium,
-            options = listOf(WidgetOption("pool", R.string.widgets_opt_pool, listOf("unplayed" to R.string.widgets_opt_pool_unplayed, "any" to R.string.widgets_opt_pool_any, "favorites" to R.string.widgets_opt_pool_favorites), "unplayed")),
+            options = listOf(WidgetOption("pool", R.string.widgets_opt_pool, listOf("unplayed" to R.string.widgets_opt_pool_unplayed, "any" to R.string.widgets_opt_pool_any, "favorites" to R.string.widgets_opt_pool_favorites), "unplayed")) + WidgetStyles.shared(GameStyles),
             actions = { w -> listOf(WidgetAction(Tx.s(R.string.widgets_act_pick_another), color = Palette.Lavender, closes = false) { Surprise.reroll(w.id, w.options["pool"] ?: "unplayed") }) },
             content = { s, m -> SurpriseWidget(s, m) },
+            styles = GameStyles,
         ),
         WidgetKind(
             "recent", R.string.widgets_recent, R.string.widgets_recent_blurb, "✦", Palette.Sky,
-            listOf(Medium, Wide, Tall), Wide,
+            ALL, Wide,
             content = { s, m ->
                 val list = rememberGames { Collections.recentlyAdded() }
                 val week = System.currentTimeMillis() - 7L * 24 * 3600_000
-                GameStrip(s, m, Tx.s(R.string.widgets_recent), list.map { StripItem(it.key, it, it.title, badge = if (it.meta.firstSeen > week) Tx.s(R.string.widgets_recent_new) else null) }, Tx.s(R.string.widgets_no_games), Tx.s(R.string.widgets_recent_empty_detail))
+                GameStrip(s, m, Tx.s(R.string.widgets_recent), list.map { StripItem(it.key, it, NewWrap.name(it), badge = if (it.meta.firstSeen > week) Tx.s(R.string.widgets_recent_new) else null) }, Tx.s(R.string.widgets_no_games), Tx.s(R.string.widgets_recent_empty_detail))
             },
+            options = WidgetStyles.shared(StripStyles),
+            styles = StripStyles,
         ),
         WidgetKind(
             "stats", R.string.widgets_stats, R.string.widgets_stats_blurb, "★", Palette.Butter,
             ALL, Medium,
-            content = { s, m -> StatsWidget(s, m) },
+            options = WidgetStyles.shared(StatsStyles),
+            content = { s, m -> if (s.style == "numbers") StatsWidget(s, m) else StatsLook(s, m) },
+            styles = StatsStyles,
         ),
         WidgetKind(
             "achievements", R.string.widgets_achievements, R.string.widgets_achievements_blurb, "🏆", Palette.Butter,
@@ -191,47 +203,55 @@ object WidgetKinds {
             available = { HomeStore.ra.let { it.enabled && it.user.isNotBlank() && it.key.isNotBlank() } },
             needs = R.string.widgets_achievements_needs,
             actions = { listOf(WidgetAction(Tx.s(R.string.widgets_act_check_again), color = Palette.Butter) { RaRecent.at = 0; RaRecent.version++ }) },
+            options = WidgetStyles.shared(BadgeStyles),
             content = { s, m -> AchievementsWidget(s, m) },
+            styles = BadgeStyles,
         ),
         WidgetKind(
             "pip", R.string.widgets_pip, R.string.widgets_pip_blurb, "☺", Palette.Peach,
             listOf(Small, Medium, Tall), Small,
             options = listOf(
-                toggleOption("talk", R.string.widgets_opt_talk, true),
+                toggleOption("talk", R.string.widgets_opt_talk, true).only { WidgetStyles.of(it)?.id == "bubble" },
                 WidgetOption("mood", R.string.widgets_opt_mood, listOf("auto" to R.string.widgets_opt_mood_auto, "happy" to R.string.widgets_opt_mood_happy, "excited" to R.string.widgets_opt_mood_excited, "sleepy" to R.string.widgets_opt_mood_sleepy), "auto"),
-            ),
+            ) + WidgetStyles.shared(PipStyles),
             content = { s, m -> PipWidget(s, m) },
+            styles = PipStyles,
         ),
         WidgetKind(
             "upnext", R.string.widgets_upnext, R.string.widgets_upnext_blurb, "☰", Palette.Sky,
-            listOf(Medium, Wide, Tall), Wide,
-            options = listOf(WidgetOption("played", R.string.widgets_opt_played, listOf("show" to R.string.widgets_opt_played_show, "hide" to R.string.widgets_opt_played_hide), "show")),
+            ALL, Wide,
+            options = listOf(WidgetOption("played", R.string.widgets_opt_played, listOf("show" to R.string.widgets_opt_played_show, "hide" to R.string.widgets_opt_played_hide), "show")) + WidgetStyles.shared(StripStyles),
             actions = { _ ->
                 buildList {
                     add(WidgetAction(Tx.s(R.string.widgets_act_add_upnext), color = Palette.Sky) { UpNext.ask() })
                     val played = UpNext.shown().count { (e, g) -> UpNext.played(e, g) }
                     if (played > 0) add(WidgetAction(Tx.s(R.string.widgets_act_clear_played), "$played", Palette.Mint, closes = false, refocus = true) { Toasts.show(Tx.p(R.plurals.widgets_cleared_played, UpNext.clearPlayed())) })
-                    for ((e, g) in UpNext.shown().take(12)) add(WidgetAction(Tx.s(R.string.widgets_act_remove, g?.title ?: e.note.orEmpty()), null, Palette.Peach, closes = false, refocus = true) { UpNext.remove(e) })
+                    for ((e, g) in UpNext.shown().take(12)) add(WidgetAction(Tx.s(R.string.widgets_act_remove, g?.let { NewWrap.name(it) } ?: e.note.orEmpty()), null, Palette.Peach, closes = false, refocus = true) { UpNext.remove(e) })
                 }
             },
             content = { s, m -> UpNextWidget(s, m) },
+            styles = StripStyles,
         ),
         WidgetKind(
             "sysmon", R.string.widgets_sysmon, R.string.widgets_sysmon_blurb, "▤", Palette.Sky,
             listOf(Small, Medium, Tall), Medium,
-            options = listOf(toggleOption("uptime", R.string.widgets_opt_uptime, true)),
+            options = listOf(toggleOption("uptime", R.string.widgets_opt_uptime, true).only { WidgetStyles.of(it)?.id == "ring" && it.options[WidgetStyles.WORDS] != "off" }) + WidgetStyles.shared(GaugeStyles),
             content = { s, m -> SysmonWidget(s, m) },
+            styles = GaugeStyles,
         ),
         WidgetKind(
             "apps", R.string.widgets_apps, R.string.widgets_apps_blurb, "⊞", Palette.Sky,
             listOf(Medium, Wide, Tall), Medium,
             actions = { listOf(WidgetAction(Tx.s(R.string.widgets_act_choose_dock), color = Palette.Sky) { Panels.openApps() }) },
-            content = { s, m -> AppsWidget(s, m) },
+            options = WidgetStyles.shared(AppStyles),
+            content = { s, m -> if (s.style == "row") AppsWidget(s, m) else AppsLook(s, m) },
+            styles = AppStyles,
         ),
         WidgetKind(
             "greeting", R.string.widgets_greeting, R.string.widgets_greeting_blurb, "✿", Palette.Lavender,
             listOf(Medium, Wide, Tall), Wide,
-            content = { s, m -> GreetingWidget(s, m) },
+            content = { s, m -> if (s.style == "clock") GreetingWidget(s, m) else GreetingLook(s, m) },
+            styles = GreetingStyles,
         ),
         // A picture with no card (StickerWidget.kt).
         Stickers.kind,
@@ -293,7 +313,7 @@ internal fun widgetGame(w: io.github.zahakj.tandem.data.Widget): Game? = when (w
 
 /** A game list from the library, recomputed only when the library, its details or privacy change. */
 @Composable
-private fun rememberGames(vararg keys: Any?, compute: () -> List<Game>): List<Game> {
+internal fun rememberGames(vararg keys: Any?, compute: () -> List<Game>): List<Game> {
     val libs = Libraries.all
     val hidden = Privacy.view
     return fromLibrary(libs, hidden, *keys, make = compute)
@@ -337,7 +357,7 @@ private fun fitting(heights: List<Dp>, room: Dp, keep: Dp = 0.dp): Set<Int> {
 
 /** One line of text that shrinks to the width it gets instead of being cut or ellipsized. */
 @Composable
-private fun FitLine(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, alignment: Alignment = Alignment.CenterStart) {
+internal fun FitLine(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, alignment: Alignment = Alignment.CenterStart) {
     ShrinkToFit(modifier, alignment) { Text(text, style = style, color = color, maxLines = 1, softWrap = false) }
 }
 
@@ -445,7 +465,7 @@ private fun Chip(text: String, color: Color, selected: Boolean, modifier: Modifi
 }
 
 /** Highlight for the selected item inside a widget: a soft ring and a little pop. */
-private fun Modifier.picked(on: Boolean, color: Color, shape: RoundedCornerShape): Modifier =
+internal fun Modifier.picked(on: Boolean, color: Color, shape: RoundedCornerShape): Modifier =
     graphicsLayer { val s = if (on) 1.07f else 1f; scaleX = s; scaleY = s }
         .then(if (on) Modifier.border(2.5.dp, color, shape) else Modifier)
 
@@ -628,6 +648,7 @@ private fun StorageList(rows: List<Pair<String, Long>>, sizes: io.github.zahakj.
 private fun BatteryWidget(s: WidgetScope, m: Modifier) {
     val ctx = LocalContext.current
     val b = rememberPolled(30_000) { DeviceInfo.battery(ctx) }
+    if (s.style != "ring" && b != null && b.level >= 0) return BatteryLook(s, m, b)
     WidgetCard(s, m, onClick = { Panels.toggleQuick() }) { _, _ ->
         if (b == null || b.level < 0) {
             EmptyNote(BATTERY_SIGN, Tx.s(R.string.widgets_battery), Tx.s(R.string.widgets_checking), Palette.Butter, compact = true)
@@ -659,6 +680,7 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
         val tempShort = b.tempC?.takeIf { s.on("temp") }?.let { "${"%.0f".format(Lang.locale, it)}°C" }
         val temp = tempShort?.let { t -> if ((b.tempC ?: 0f) >= 42f) Tx.s(R.string.widgets_battery_warm, t) else t }
         val lh = lineHeights()
+        val worded = s.worded
         val ring = @Composable { size: Dp ->
             // Charging pulses on the shared ambient clock, read only in the layer (no recomposition per frame).
             val pulsing = rememberAmbient(b.charging && !Store.settings.reduceMotion)
@@ -681,7 +703,7 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
             val w = maxWidth - pad * 2
             val h = maxHeight - pad * 2
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
-                if (w >= h * 1.5f && w >= 140.dp) {
+                if (!worded) ring(min(w, h)) else if (w >= h * 1.5f && w >= 140.dp) {
                     // Wide: the ring beside its lines, the less important lines dropped when they don't fit.
                     val heights = listOf(lh.title, lh.small, lh.small, lh.small) // status, estimate, temperature, "Battery"
                     val wanted = listOf(true, estimate != null, temp != null, true)
@@ -725,30 +747,108 @@ private fun BatteryWidget(s: WidgetScope, m: Modifier) {
     }
 }
 
-// ---------------------------------------------------------------- clock
 
-private val CLOCK_STYLES = listOf("digital" to R.string.widgets_opt_style_digital, "analog" to R.string.widgets_opt_style_analog, "big" to R.string.widgets_opt_style_big)
+@Composable
+private fun BatteryLook(s: WidgetScope, m: Modifier, b: io.github.zahakj.tandem.BatteryState) {
+    val color = when { b.charging || b.full -> Palette.Mint; b.level <= 15 -> Palette.Peach; b.level <= 35 -> Palette.Butter; else -> Palette.Mint }
+    val left = b.minutesLeft?.let { if (b.charging) Tx.s(R.string.widgets_battery_full_in, hm(it)) else Tx.s(R.string.widgets_battery_left, hm(it)) }
+    val said = if (b.full) Tx.s(R.string.widgets_battery_full) else left ?: Tx.s(if (b.charging) R.string.widgets_battery_charging else if (b.plugged) R.string.widgets_battery_plugged else R.string.widgets_battery)
+    GaugeLook(s, m, listOf(FullOf(b.level / 100f, color, "${b.level}%", Tx.s(R.string.widgets_battery), said))) { Panels.toggleQuick() }
+}
+
+@Composable
+private fun StorageLook(s: WidgetScope, m: Modifier) {
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) {
+        if (StorageInfo.volumes.isEmpty()) withContext(Dispatchers.IO) { StorageInfo.load(ctx); StorageInfo.readVolumes(ctx) }
+    }
+    val two = StorageInfo.volumes.size > 1
+    // One cell has no room for its name as well: the line would be too small to read.
+    val small = s.size == WidgetSize.Small
+    GaugeLook(s, m, StorageInfo.volumes.take(2).map { v ->
+        // A bar shows how full it is, so its number says that too and the free room stands under it. A number alone is the free room.
+        val free = bytes(ctx, v.free)
+        val barred = s.style != "number"
+        val under = Tx.s(R.string.widgets_free, free).takeIf { barred } ?: Tx.s(R.string.widgets_free_word)
+        FullOf(v.fraction, fullnessColor(v.fraction, if (v.removable) Palette.Sky else Palette.Mint), if (barred) "${(v.fraction * 100).toInt()}%" else free, v.label, if (two && !(small && barred)) listOf(v.label, under).joinParts() else under)
+    }) { SystemUi.open(SystemUi.STORAGE) }
+}
+
+@Composable
+private fun NowPlayingLook(s: WidgetScope, m: Modifier) {
+    val ctx = LocalContext.current
+    val r = nowPlaying()
+    val none = Tx.s(if (RunningGames.canSee) R.string.widgets_np_nothing else R.string.widgets_np_cant_see)
+    GamesLook(s, m, listOfNotNull(r?.let { LookGame(it.game, it.game?.title ?: it.appName, it.game?.platform?.shortName) }), none, onEmpty = { Toasts.show(Tx.s(if (RunningGames.canSee) R.string.widgets_np_start else R.string.widgets_np_shizuku)) }) {
+        r?.let { RunningGames.resume(Host.activity ?: ctx, it) }
+    }
+}
+
+@Composable
+private fun GreetingLook(s: WidgetScope, m: Modifier) {
+    val ctx = LocalContext.current
+    val now = rememberNow(60_000)
+    val t = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
+    val last = rememberGames { Collections.continuePlaying().take(1) }.firstOrNull()
+    val go: (Int) -> Unit = { if (last != null) play(ctx, last) }
+    if (s.style == "day") WordsLook(s, m, t.format(DateTimeFormatter.ofPattern("EEEE", Lang.locale)), Dates.lines(now, DateKind.WidgetDayMonth).first, go)
+    else WordsLook(s, m, Tx.s(when (t.hour) { in 5..11 -> R.string.widgets_hello_morning; in 12..17 -> R.string.widgets_hello_afternoon; else -> R.string.widgets_hello_evening }), null, go)
+}
+
+/** The dock's apps as icons that fill the tile, or as a list of names. */
+@Composable
+private fun AppsLook(s: WidgetScope, m: Modifier) {
+    val ctx = LocalContext.current
+    val resumes = (Host.activity as? MainActivity)?.resumeCount?.intValue ?: 0
+    val apps = remember(HomeStore.settings.dock, resumes) { Dock.pinned(ctx) }
+    BoxWithConstraints(m) {
+        val pad = widgetPad(maxWidth, maxHeight)
+        val w = maxWidth - pad * 2
+        val h = maxHeight - pad * 2
+        val names = s.style == "names"
+        val gap = 8.dp
+        // As large as they go with every pinned app in, and not larger than an app's icon on a shelf.
+        val cell = if (names) 0.dp else (min(w, h).value.toInt() downTo 30).firstOrNull { c -> ((w + gap) / (c.dp + gap)).toInt() * ((h + gap) / (c.dp + gap)).toInt() >= apps.size }?.dp?.coerceAtMost(76.dp) ?: 30.dp
+        val across = if (names) 1 else ((w + gap) / (cell + gap)).toInt().coerceAtLeast(1)
+        val row = h / (h / 34.dp).toInt().coerceAtLeast(1)
+        val shown = apps.take(if (names) (h / row).toInt().coerceAtLeast(1) else across * ((h + gap) / (cell + gap)).toInt().coerceAtLeast(1))
+        WidgetCard(s, Modifier.fillMaxSize(), cursorCount = shown.size, vertical = names, onClick = { i -> if (shown.isEmpty()) Panels.openApps() else Dock.open(Host.activity ?: ctx, shown[i]) }) { focused, cursor ->
+            Column(Modifier.fillMaxSize().padding(pad), if (names) Arrangement.Center else Arrangement.spacedBy(gap, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+                if (names) shown.forEachIndexed { i, pkg ->
+                    Row(Modifier.fillMaxWidth().height(row).clip(RoundedCornerShape(8.dp)).background(if (focused && cursor == i) Palette.Sky.copy(alpha = 0.22f) else Color.Transparent).widgetTap(s) { Dock.open(Host.activity ?: ctx, pkg) }.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(RunningGames.appLabel(ctx, pkg), style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                } else shown.chunked(across).forEachIndexed { r, line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        line.forEachIndexed { c, pkg -> AppIcon(pkg, Modifier.size(cell).picked(focused && cursor == r * across + c, Palette.Sky, RoundedCornerShape(12.dp)).widgetTap(s) { Dock.open(Host.activity ?: ctx, pkg) }) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- clock
 
 @Composable
 private fun ClockWidget(s: WidgetScope, m: Modifier) {
+    // A goes on to the next style, round and round.
+    val next: (Int) -> Unit = { _ ->
+        val i = ClockFaces.styles.indexOfFirst { it.id == s.style }
+        WidgetStyles.choose(s.widget.id, ClockFaces.styles[(i + 1) % ClockFaces.styles.size])
+    }
+    if (ClockFaces.own(s.style)) return FaceWidget(s, m, next)
     val ctx = LocalContext.current
-    val seconds = s.on("seconds")
-    val nowMs = rememberNow(if (seconds) 1000 else 60_000)
+    val (nowMs, second) = rememberClock(ClockFaces.seconds(s.widget))
     val now = LocalDateTime.ofInstant(Instant.ofEpochMilli(nowMs), ZoneId.systemDefault())
     val is24 = when (s.opt("hours")) { "12" -> false; "24" -> true; else -> android.text.format.DateFormat.is24HourFormat(ctx) }
     val time = now.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Lang.locale))
     val ampm = if (is24) null else now.format(DateTimeFormatter.ofPattern("a", Lang.locale))
-    val secs = if (seconds) now.format(DateTimeFormatter.ofPattern(":ss", Lang.locale)) else null
     val showDate = s.on("date")
     // With two calendars the second date goes on a smaller line of its own, when there is room for it.
     val (date, date2) = Dates.lines(nowMs, DateKind.WidgetDay)
-    val style = s.opt("style")
-    WidgetCard(s, m, onClick = {
-        val i = CLOCK_STYLES.indexOfFirst { it.first == style }
-        val next = CLOCK_STYLES[(i + 1) % CLOCK_STYLES.size]
-        Widgets.setOption(s.widget.id, "style", next.first)
-        Toasts.show(Tx.s(R.string.widgets_clock_style, Tx.s(next.second)))
-    }) { _, _ ->
+    val style = s.style
+    WidgetCard(s, m, onClick = next) { _, _ ->
         val lh = lineHeights()
         BoxWithConstraints(Modifier.fillMaxSize()) {
           val pad = widgetPad(maxWidth, maxHeight).coerceAtMost(10.dp)
@@ -759,14 +859,16 @@ private fun ClockWidget(s: WidgetScope, m: Modifier) {
             when (style) {
                 "analog" -> {
                     val timeLine = time + (ampm?.let { " $it" } ?: "")
+                    // A face with no time written by it says it.
+                    fun Modifier.says(written: Boolean) = if (written) this else semantics { contentDescription = timeLine }
                     if (s.small || (w < 200.dp && h < 130.dp)) {
-                        AnalogFace(now, seconds, Modifier.size(min(w, h)))
+                        AnalogFace(now, second, Modifier.size(min(w, h)).says(false))
                     } else if (h > w * 1.2f || (h > 150.dp && w < 220.dp)) {
                         // The face over the time and date, each line only when the face keeps most of the room.
                         val kept = fitting(listOfNotNull(lh.title + 10.dp, lh.title, lh.small.takeIf { date2 != null }), h, keep = min(w, h * 0.55f)).let { k -> if (showDate) k else k - 1 - 2 }
                         val faceH = h - (if (0 in kept) lh.title + 10.dp else 0.dp) - (if (1 in kept) lh.title else 0.dp) - (if (2 in kept && date2 != null) lh.small else 0.dp)
                         Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
-                            AnalogFace(now, seconds, Modifier.size(min(w, faceH)))
+                            AnalogFace(now, second, Modifier.size(min(w, faceH)).says(0 in kept))
                             if (0 in kept) {
                                 Spacer(Modifier.height(6.dp))
                                 FitLine(timeLine, MaterialTheme.typography.titleMedium, Modifier.width(w), alignment = Alignment.Center)
@@ -782,7 +884,7 @@ private fun ClockWidget(s: WidgetScope, m: Modifier) {
                         // The second calendar's date last, under the time.
                         val kept = fitting(listOfNotNull(lh.large, lh.title, lh.title, lh.small.takeIf { dayMonth2 != null }), h).let { k -> if (showDate) k else k - 1 - 3 }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            AnalogFace(now, seconds, Modifier.size(face))
+                            AnalogFace(now, second, Modifier.size(face).says(2 in kept))
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.width(textW)) {
                                 FitLine(now.format(DateTimeFormatter.ofPattern("EEEE", Lang.locale)), MaterialTheme.typography.titleLarge, Modifier.width(textW))
@@ -830,14 +932,13 @@ private fun ClockWidget(s: WidgetScope, m: Modifier) {
                     // The second calendar only where the time keeps most of the height.
                     val dated2 = dated && date2 != null && h >= lh.title + lh.small + 40.dp
                     val roomy = w >= 96.dp
-                    val tail = if (roomy) listOfNotNull(secs, ampm?.let { " $it" }).joinToString("") else ""
                     // Never wider than the card: Nunito digits are about 0.6 em wide.
-                    val tailEm = if (tail.isEmpty()) 0f else (if (secs != null) 1.2f else 0f) + (if (ampm != null) 1.1f else 0f)
+                    val tailEm = if (!roomy) 0f else (if (second != null) 1.2f else 0f) + (if (ampm != null) 1.1f else 0f)
                     val main = minOf(wanted, w.value / (time.length * 0.6f + tailEm + 0.3f), (h - (if (dated) lh.title else 0.dp) - (if (dated2) lh.small else 0.dp)).value * 0.95f).sp
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(time, style = MaterialTheme.typography.displaySmall.copy(fontSize = main, lineHeight = main), maxLines = 1, softWrap = false)
-                            if (tail.isNotEmpty()) Text(tail, Modifier.padding(bottom = 4.dp, start = 2.dp), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1, softWrap = false)
+                            if (roomy && (second != null || ampm != null)) ClockTail(second, ampm)
                         }
                         if (dated) FitLine(date, MaterialTheme.typography.labelLarge, Modifier.widthIn(max = w), Palette.Lavender, Alignment.Center)
                         if (dated2 && date2 != null) FitLine(date2, MaterialTheme.typography.labelSmall, Modifier.widthIn(max = w), Palette.Muted, Alignment.Center)
@@ -849,9 +950,18 @@ private fun ClockWidget(s: WidgetScope, m: Modifier) {
     }
 }
 
+/** The seconds and AM or PM behind the digital time: only they are made again as a second passes. */
 @Composable
-internal fun AnalogFace(now: LocalDateTime, seconds: Boolean, modifier: Modifier) {
+private fun ClockTail(second: androidx.compose.runtime.LongState?, ampm: String?) {
+    val secs = second?.let { java.time.LocalTime.ofSecondOfDay(it.second.toLong()).format(DateTimeFormatter.ofPattern(":ss", Lang.locale)) }
+    Text(listOfNotNull(secs, ampm?.let { " $it" }).joinToString(""), Modifier.padding(bottom = 4.dp, start = 2.dp), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1, softWrap = false)
+}
+
+/** [second] is read in the draw: with it on, a second draws the face again (the minute hand creeps along) and makes nothing anew. */
+@Composable
+internal fun AnalogFace(now: LocalDateTime, second: androidx.compose.runtime.LongState?, modifier: Modifier) {
     Canvas(modifier) {
+        val sec = second?.second?.toInt() ?: now.second
         val r = size.minDimension / 2
         val c = center
         drawCircle(Palette.NightDeep.copy(alpha = 0.55f), r)
@@ -865,10 +975,10 @@ internal fun AnalogFace(now: LocalDateTime, seconds: Boolean, modifier: Modifier
             val a = Math.toRadians(deg)
             drawLine(color, c, c + Offset(sin(a).toFloat(), -cos(a).toFloat()) * len, strokeWidth = width, cap = StrokeCap.Round)
         }
-        val min = now.minute + now.second / 60.0
+        val min = now.minute + sec / 60.0
         hand((now.hour % 12 + min / 60.0) * 30, r * 0.48f, Palette.Lavender, r * 0.09f)
         hand(min * 6, r * 0.7f, Palette.Mint, r * 0.06f)
-        if (seconds) hand(now.second * 6.0, r * 0.76f, Palette.Peach, r * 0.025f)
+        if (second != null) hand(sec * 6.0, r * 0.76f, Palette.Peach, r * 0.025f)
         drawCircle(Palette.Butter, r * 0.07f, c)
     }
 }
@@ -968,7 +1078,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
 // ---------------------------------------------------------------- game strips
 
 /** One entry in a strip: a game, or a note (Up next) when [game] is null. */
-private data class StripItem(val key: String, val game: Game?, val label: String, val done: Boolean = false, val badge: String? = null)
+internal data class StripItem(val key: String, val game: Game?, val label: String, val done: Boolean = false, val badge: String? = null)
 
 /**
  * A row (or, for tall widgets, a list) of games. The D-pad moves along it; A runs [onItem] (plays the game by
@@ -988,11 +1098,18 @@ private fun GameStrip(
     val ctx = LocalContext.current
     val accent = s.kind.accent
     val act: (StripItem) -> Unit = onItem ?: { it.game?.let { g -> play(ctx, g) } }
+    if (s.style != "strip") {
+        // What each has been played, in the lines.
+        val games = items.map { i -> LookGame(i.game, i.label, i.game?.meta?.playSeconds?.takeIf { it > 0 }?.let(::shortPlay)) }
+        GamesLook(s, m, games, emptyTitle, onEmpty = { addSlot?.invoke() }) { act(items[it]) }
+        return
+    }
     BoxWithConstraints(m) {
         val pad = widgetPad(maxWidth, maxHeight).coerceAtMost(10.dp)
         // The header only when it leaves the games room of their own (it names the highlighted game, so it stays
         // whenever it can).
-        val header = if (maxHeight - pad * 2 >= 20.dp + 40.dp) 20.dp else 0.dp
+        val line = 20.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val header = if (s.worded && maxHeight - pad * 2 >= line + 40.dp) line else 0.dp
         val gap = if (maxHeight < 100.dp) 6.dp else 8.dp
         val innerW = maxWidth - pad * 2
         val innerH = maxHeight - pad * 2 - header - 2.dp
@@ -1108,7 +1225,7 @@ private fun UpNextWidget(s: WidgetScope, m: Modifier) {
     val hidePlayed = s.opt("played") == "hide"
     val entries = io.github.zahakj.tandem.data.PlayNextStore.list
     val items = fromLibrary(entries, Libraries.all, Privacy.view, hidePlayed) {
-        UpNext.shown().map { (e, g) -> StripItem("${e.key}|${e.note}|${e.added}", g, g?.title ?: e.note.orEmpty(), UpNext.played(e, g)) }
+        UpNext.shown().map { (e, g) -> StripItem("${e.key}|${e.note}|${e.added}", g, g?.let { NewWrap.name(it) } ?: e.note.orEmpty(), UpNext.played(e, g)) }
             .filter { !(hidePlayed && it.done) }
     }
     GameStrip(
@@ -1132,11 +1249,13 @@ object Surprise {
 
     private fun pool(kind: String): List<Game> {
         val all = Collections.visibleGames()
-        return when (kind) {
+        val some = when (kind) {
             "favorites" -> all.filter { it.meta.favorite }
             "any" -> all
             else -> all.filter { it.meta.playCount == 0 }.ifEmpty { all }
         }
+        // A present only where there is nothing else of that kind, and then in its paper.
+        return NewWrap.told(some).ifEmpty { some }
     }
 
     fun current(id: String, kind: String): Game? {
@@ -1167,6 +1286,21 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
     val game = Surprise.current(id, kind)
     val spin by animateFloatAsState(Surprise.spins(id) * 360f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow), label = "dice")
     val lh = lineHeights()
+    if (s.style != "tile") {
+        // The dice stays: the last stop, at the top end.
+        GamesLook(
+            s, m, listOfNotNull(game?.let { LookGame(it, NewWrap.name(it), it.platform.shortName) }), Tx.s(if (kind == "favorites") R.string.widgets_favorites_empty else R.string.widgets_no_games),
+            onEmpty = { Toasts.show(Tx.s(R.string.widgets_random_none)) },
+            corner = { on, down ->
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = down).padding(5.dp).size(28.dp).clip(CircleShape).background(if (on) Palette.Lavender else Palette.NightDeep.copy(alpha = 0.8f)).widgetTap(s) { Surprise.reroll(id, kind) },
+                    contentAlignment = Alignment.Center,
+                ) { Text("🎲", Modifier.graphicsLayer { rotationZ = spin }, fontSize = 14.sp, maxLines = 1) }
+            },
+            onCorner = { Surprise.reroll(id, kind) },
+        ) { game?.let { play(ctx, it) } }
+        return
+    }
     WidgetCard(s, m, accent = Palette.Lavender, cursorCount = if (game != null) 2 else 0, onClick = { i ->
         if (game == null) Toasts.show(Tx.s(R.string.widgets_random_none))
         else if (i == 1) Surprise.reroll(id, kind) else play(ctx, game)
@@ -1195,7 +1329,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                 when {
                     tile -> Box(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(g) }
-                        if (w >= 64.dp && h >= 44.dp) ShrinkText(g.title, MaterialTheme.typography.labelLarge.forNames().onArtInk(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
+                        if (w >= 64.dp && h >= 44.dp) ShrinkText(nameOf(g), MaterialTheme.typography.labelLarge.forNames().onArtInk(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
                     }
                     stacked -> Column(Modifier.fillMaxSize().padding(pad)) {
                         if (w >= 110.dp && h >= 150.dp) {
@@ -1204,7 +1338,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                         }
                         Box(Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true).align(Alignment.CenterHorizontally).picked(focused && cursor == 0, Palette.Butter, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))) { GameArt(g) }
                         Spacer(Modifier.height(6.dp))
-                        Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text(nameOf(g), style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
                         if (h >= 150.dp) Text(g.platform.name, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     else -> Row(Modifier.fillMaxSize().padding(pad), verticalAlignment = Alignment.CenterVertically) {
@@ -1213,7 +1347,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                         val kept = fitting(listOf(lh.title, lh.small, lh.small, lh.title), h) // name, prompt, system, a second name line
                         Column(Modifier.weight(1f).padding(start = 10.dp, end = diceSize)) {
                             if (1 in kept) Text(Tx.s(R.string.widgets_random_how_about), style = MaterialTheme.typography.labelMedium, color = Palette.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
+                            Text(nameOf(g), style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
                             if (2 in kept) Text(g.platform.shortName, style = MaterialTheme.typography.labelSmall, color = Palette.forName(g.platform.id), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -1385,6 +1519,7 @@ private fun AchievementsWidget(s: WidgetScope, m: Modifier) {
     }
     val lh = lineHeights()
     WidgetCard(s, m, onClick = { AchievementsUi.show() }) { _, _ ->
+        if (s.style != "list" && !list.isNullOrEmpty()) return@WidgetCard BadgeLook(s, list.map { it.badge to it.title })
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1471,6 +1606,7 @@ private fun PipWidget(s: WidgetScope, m: Modifier) {
     val text = lines[line % lines.size]
     WidgetCard(s, m, accent = Palette.Peach, onClick = { line++; hops++ }) { _, _ ->
         val pip = @Composable { size: Dp -> Pip(size, Modifier.graphicsLayer { translationY = -hop.value * size.toPx() * 0.18f }, mood = mood) }
+        if (s.style != "bubble") return@WidgetCard PipLook(s, pip)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1554,6 +1690,10 @@ private fun SysmonWidget(s: WidgetScope, m: Modifier) {
     val now = rememberNow(60_000)
     val uptime = if (s.on("uptime")) now.let { Tx.s(R.string.widgets_sys_uptime, hm(SystemClock.elapsedRealtime() / 60_000)) } else null
     val lh = lineHeights()
+    if (s.style != "ring" && mem != null) {
+        val used = FullOf(mem.usedFraction, fullnessColor(mem.usedFraction, Palette.Sky), "${(mem.usedFraction * 100).toInt()}%", Tx.s(R.string.widgets_sys_memory), Tx.s(R.string.widgets_free, bytes(ctx, mem.free)))
+        return GaugeLook(s, m, listOf(used)) { SystemUi.open(SystemUi.MEMORY) }
+    }
     // A opens System on its Memory tab: what is using the memory, to resume or close (SystemApp.kt).
     WidgetCard(s, m, accent = Palette.Sky, onClick = { SystemUi.open(SystemUi.MEMORY) }) { _, _ ->
         if (mem == null) {
@@ -1580,7 +1720,7 @@ private fun SysmonWidget(s: WidgetScope, m: Modifier) {
             val w = maxWidth - pad * 2
             val h = maxHeight - pad * 2
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
-                if (w >= h * 1.5f && w >= 140.dp) {
+                if (!s.worded) ring(min(w, h)) else if (w >= h * 1.5f && w >= 140.dp) {
                     // The ring beside the lines: the free memory first, then the CPU, the label, the total and the uptime.
                     val heights = listOf(lh.title, lh.small, lh.small, lh.small, lh.small) // free, CPU, label, total, uptime
                     val wanted = listOf(true, tempText != null, true, true, uptime != null)

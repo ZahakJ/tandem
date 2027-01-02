@@ -13,6 +13,7 @@ import io.github.zahakj.tandem.data.ToolLook
 import io.github.zahakj.tandem.data.ToolPlans
 import io.github.zahakj.tandem.data.ToolsStore
 import io.github.zahakj.tandem.data.WeekStore
+import io.github.zahakj.tandem.ui.NewWrap
 import io.github.zahakj.tandem.ui.PlayFacts
 import java.time.ZoneId
 
@@ -20,7 +21,8 @@ import java.time.ZoneId
  * Play next on the device: [PlayNext] fed from the library. Going over the library is the slow part, so the games
  * as the picker wants them are kept for as long as the library, the games' details and what is hidden stay the same
  * ([warm] makes them ahead, off the main thread); a board of ideas from them is quick enough to make on a press.
- * Hidden games never take part, revealed or not; a game still on the PC cannot be played now and is left out.
+ * Hidden games never take part, revealed or not; a game still on the PC cannot be played now and is left out,
+ * and so is a present: an idea would say what is in it.
  */
 object PlayNextPicks {
     /** A board of ideas and the games they are about. */
@@ -28,7 +30,7 @@ object PlayNextPicks {
         fun game(idea: PlayIdea?): Game? = idea?.let { games[it.key] }
     }
 
-    private class Inputs(val library: Any?, val meta: Any?, val view: Any?, val sessions: Any?, val games: Map<String, Game>, val input: List<PlayGame>)
+    private class Inputs(val library: Any?, val meta: Any?, val view: Any?, val sessions: Any?, val presents: Set<String>, val games: Map<String, Game>, val input: List<PlayGame>)
 
     @Volatile private var inputs: Inputs? = null
 
@@ -38,9 +40,10 @@ object PlayNextPicks {
         val meta = Store.meta
         val view = Privacy.view
         val sessions = HomeStore.sessions
-        inputs?.let { if (it.library === library && it.meta === meta && it.view == view && it.sessions === sessions) return it }
-        val all = Libraries.games.filter { it.remote == null }
-        val made = Inputs(library, meta, view, sessions, all.associateBy { it.key }, all.map { PlayGame(ThisWeek.weekGame(it).copy(lastPlayed = PlayFacts.lastPlayed(it)), it.meta.playCount) })
+        val presents = NewWrap.waits
+        inputs?.let { if (it.library === library && it.meta === meta && it.view == view && it.sessions === sessions && it.presents == presents) return it }
+        val all = NewWrap.told(Libraries.games.filter { it.remote == null })
+        val made = Inputs(library, meta, view, sessions, presents, all.associateBy { it.key }, all.map { PlayGame(ThisWeek.weekGame(it).copy(lastPlayed = PlayFacts.lastPlayed(it)), it.meta.playCount) })
         inputs = made
         return made
     }

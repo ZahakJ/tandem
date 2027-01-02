@@ -17,7 +17,8 @@ Todos los widgets tienen estos ajustes. Cada uno muestra todas sus opciones lado
 
 - **Tamaño:** Pequeño, Mediano, Ancho o Alto.
 - **Mostrar en:** el inicio, la pantalla de abajo o ambas.
-- **Sus propios ajustes**, como el estilo del reloj o qué lista muestra el widget de almacenamiento.
+- **Estilo, texto, tarjeta y color:** mira [Estilos](#styles).
+- **Sus propios ajustes**, como los segundos del reloj o qué lista muestra el widget de almacenamiento.
 - **Mover:** el widget se menea; muévelo con la cruceta y presiona <kbd>A</kbd> (o <kbd>B</kbd>) cuando esté en su lugar.
 - **Quitar widget.** El mensaje ofrece Deshacer durante 6 segundos.
 
@@ -29,6 +30,22 @@ En el inicio, la zona de widgets tiene una fila, o dos cuando hay un widget Alto
 En la pantalla de abajo (dos columnas), Ancho es una tarjeta grande de dos filas de alto. En la cuadrícula de íconos, un tamaño son las celdas que ocupa; un tamaño que no tiene espacio donde está el widget lo avisa.
 
 </details>
+
+## Estilos
+
+Cada widget de Tandem tiene varios estilos. <kbd>Y</kbd> sobre él › **Opciones del widget…** los muestra en **Estilo**, cada uno dibujado en vivo con tu propio widget. <kbd>A</kbd> lo pone al instante y el mensaje ofrece Deshacer.
+
+![Opciones de un reloj: el reloj en grande a la izquierda y sus estilos como imágenes en vivo en una fila, el elegido con una marca.](../../../../site/assets/screenshots/guide/widget-style-pick.webp "Elegir un reloj")
+
+**El reloj** puede ser una esfera grande que llena su espacio sin una sola palabra, con marcas sencillas, números o bloques. O dígitos: la hora en un anillo de puntos, números tan grandes como quepan, tarjetas giratorias o píxeles. **Segundos**, **Día de la semana** y **Fecha** están ahí cuando los quieras.
+
+![Las caras del reloj lado a lado: esferas, dígitos, tarjetas giratorias y píxeles.](../../../../site/assets/screenshots/guide/widget-clocks.webp "Caras del reloj")
+
+- Sin **Texto** solo queda el anillo, la barra, el número o la imagen.
+- Sin **Tarjeta** el widget va directo sobre tu fondo de pantalla.
+- **Color** es el del tema, uno de sus acentos o el que quieras.
+
+Un widget que no tocas se queda como estaba, y un ajuste solo aparece donde cambia algo. En la galería de widgets, <kbd>L2</kbd> / <kbd>R2</kbd> eligen el estilo antes de agregarlo.
 
 ## En la cuadrícula de íconos
 
@@ -50,6 +67,7 @@ La galería muestra cada widget de Tandem como una tarjeta en vivo, dibujada tal
 | --- | --- |
 | Cruceta | Elegir un widget |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Más chico o más grande (o toca un tamaño) |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | El estilo anterior o siguiente |
 | <kbd>A</kbd> | Ponerlo en la cuadrícula, donde quepa |
 | <kbd>X</kbd> | Los íconos para añadir en su lugar (sistemas, carpetas, apps) |
 | <kbd>B</kbd> | Cerrar |
@@ -72,7 +90,7 @@ Aquí están todos los widgets de Tandem, y lo que hace <kbd>A</kbd> en cada uno
 | --- | --- | --- |
 | Almacenamiento | Anillos de uso del almacenamiento interno y de la tarjeta SD, los sistemas o carpetas más grandes, el tamaño del arte y la caché | Abre [Sistema](system.md) en Almacenamiento (Medir de nuevo está en sus opciones) |
 | Batería | Carga, si está cargando, temperatura y tiempo restante (cuando Android lo sabe) | Abre los ajustes rápidos |
-| Reloj | Digital, analógico o grande y amigable; segundos y formato de 12/24 horas opcionales | Cambia el estilo |
+| Reloj | Esferas y dígitos en [muchos estilos](#styles); segundos, fecha y formato de 12/24 horas opcionales | Cambia el estilo |
 | Jugando ahora | El juego que espera en segundo plano (requiere [acceso al dispositivo](resume.md)) | Lo continúa |
 | Seguir jugando, Favoritos, Agregados recientemente | Tus juegos en una franja; <kbd>◀</kbd> / <kbd>▶</kbd> eligen uno | Lo juega |
 | Sorpréndeme | Un juego al azar (nunca jugados, todo o favoritos) | Lo juega; el 🎲 elige otro |

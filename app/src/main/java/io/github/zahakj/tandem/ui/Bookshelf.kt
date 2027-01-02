@@ -111,19 +111,33 @@ class ShelfSection(val key: String, val title: String, val color: Color, val ite
 /** The main colour of each game's cover, worked out once in the background, for its spine and its cartridge. */
 object CoverColors {
     // One state per game, so a colour arriving redraws only the spine (or cartridge) that wears it.
-    private val colors = HashMap<String, androidx.compose.runtime.MutableState<Color?>>()
+    private val colors = HashMap<String, Known>()
+
+    /** A cover's colour, as of the games' pictures at [at], and the file it was read from. */
+    private class Known(@Volatile var at: Int) {
+        val state = androidx.compose.runtime.mutableStateOf<Color?>(null)
+        @Volatile var from: String? = null
+    }
 
     fun of(ctx: Context, g: Game): Color? {
+        val at = io.github.zahakj.tandem.inside.GamePictures.revision
         val known = colors[g.key]
-        if (known != null) return known.value
-        val state = androidx.compose.runtime.mutableStateOf<Color?>(null)
-        colors[g.key] = state
+        if (known != null && known.at == at) return known.state.value
+        // The games' pictures are others by now: the colour stays until the cover is looked at again.
+        val k = known?.also { it.at = at } ?: Known(at).also { colors[g.key] = it }
         val app = ctx.applicationContext
-        inBackground({
-            val path = Libraries.of(g)?.box(g)?.path ?: return@inBackground
-            FolderArtCache.dominant(app, path)?.let { c -> android.os.Handler(android.os.Looper.getMainLooper()).post { state.value = Color(c) } }
-        })
-        return state.value
+        inBackground({ read(app, g, k) })
+        return k.state.value
+    }
+
+    /** Off the main thread. A cover that is the same file as before isn't opened again. */
+    private fun read(app: Context, g: Game, k: Known) {
+        val file = Libraries.of(g)?.box(g) ?: return
+        val from = file.path + ":" + file.lastModified()
+        if (k.from == from) return
+        val c = FolderArtCache.dominant(app, file.path)
+        k.from = from
+        android.os.Handler(android.os.Looper.getMainLooper()).post { k.state.value = c?.let { Color(it) } }
     }
 
     /**
@@ -133,16 +147,11 @@ object CoverColors {
     fun warm(ctx: Context, games: List<Game>) {
         val todo = games.filter { it.key !in colors }.distinctBy { it.key }
         if (todo.isEmpty()) return
-        val states = todo.associate { it.key to androidx.compose.runtime.mutableStateOf<Color?>(null) }
-        colors.putAll(states)
+        val at = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { io.github.zahakj.tandem.inside.GamePictures.revision }
+        val known = todo.associate { it.key to Known(at) }
+        colors.putAll(known)
         val app = ctx.applicationContext
-        val main = android.os.Handler(android.os.Looper.getMainLooper())
-        inBackground({
-            for (g in todo) {
-                val path = Libraries.of(g)?.box(g)?.path ?: continue
-                FolderArtCache.dominant(app, path)?.let { c -> main.post { states.getValue(g.key).value = Color(c) } }
-            }
-        })
+        inBackground({ for (g in todo) read(app, g, known.getValue(g.key)) })
     }
 }
 

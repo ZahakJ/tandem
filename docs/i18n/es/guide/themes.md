@@ -101,7 +101,14 @@ La cuadrícula de íconos es el inicio que más se parece al menú de una consol
 - **Carpetas** propias: <kbd>Y</kbd> sobre un ícono › **Editar** › **Organizar** › **Mover a carpeta…**. Las carpetas abren como ventana emergente o a página completa, y puedes [diseñar cada una](#folder-design). <kbd>Y</kbd> levanta un ícono en su lugar con **Abrir** y **Editar** al lado; si mantienes <kbd>Y</kbd>, lo agarras para moverlo (mira [el levantamiento](controls.md#y-on-the-icon-grid-the-lift)).
 - **Los huecos** quedan después del último ícono y donde quitaste alguno. <kbd>A</kbd> o <kbd>Y</kbd> sobre uno abre una tarjetita con Pip (Nuevo ›, Ordenar ›, Buscar, Editar cuadrícula ›, Ajustes) para crear una carpeta o agregar algo justo ahí, y puedes soltar ahí los íconos que muevas. <kbd>Start</kbd> › **Ordenar** › **Inicio: cerrar huecos** (o <kbd>Y</kbd> sobre un hueco › **Ordenar ›** › **Ordenar huecos**) los cierra. Mira [Controles](controls.md#empty-spots).
 - **La otra pantalla** muestra en grande el ícono resaltado (Spotlight) o los detalles clásicos. Un juego resaltado tiene su tarjeta de título, como los banners del menú de la 3DS.
+- **Una gran imagen arriba:** **Ajustes › Hazlo tuyo › Fondo y pantallas › Otra pantalla** › **Imagen**. El arte del juego resaltado llena esa pantalla, con su logo y una línea corta. Presiona <kbd>X</kbd> si quieres tus juegos abajo y la imagen arriba.
+- **La barra en el borde:** **Estilo de la barra** (en **Barra superior**) y **Estilo del dock** (en **Dock**) tienen **Borde de la pantalla**. La barra y el dock son entonces parte del borde, en vez de flotar sobre el fondo. Los íconos pueden llevar [un marco, o no tener fondo](controls.md#frames-and-pictures-without-a-tile).
 - <kbd>X</kbd> **intercambia las pantallas** aquí y en Órbita (Spotlight, Carrusel, Escenario y Biblioteca lo usan para lo suyo, más abajo; en los demás inicios, busca). Para que <kbd>X</kbd> siempre busque, o siempre intercambie, ve a **Ajustes › Controles**.
+
+![El arte de Comet Courier llena la pantalla superior, con su logo y una línea corta al pie.](../../../../site/assets/screenshots/guide/big-picture.webp "Una gran imagen arriba")
+![La cuadrícula de íconos en la pantalla inferior: juegos con marcos gruesos de su propio color, Comet Courier resaltado y una cometa sin fondo.](../../../../site/assets/screenshots/guide/big-picture-bottom.webp "Los juegos abajo")
+
+![La cuadrícula de íconos en una sola pantalla: la barra superior y el dock son parte del borde, y los íconos llevan marcos gruesos de su propio color.](../../../../site/assets/screenshots/guide/screen-edge.webp "La barra en el borde de la pantalla")
 
 <details>
 <summary>Qué hay en la tarjeta de título de un juego</summary>
@@ -324,7 +331,10 @@ Una configuración es tu inicio completo guardado con un nombre, para volver a �
 
 - **Guardar esta configuración** guarda el inicio tal como está: el diseño, el tema y todos los ajustes de aspecto, los fondos, los íconos (el arte de los sistemas y el paquete de íconos de apps), el estilo de la otra pantalla, el dock (sus apps y si se muestra) y los widgets. Ponle nombre o deja el que sugiere.
 - **Tus configuraciones.** <kbd>A</kbd> pregunta y te la pone; <kbd>X</kbd> guarda, <kbd>Y</kbd> deshace. **Gestionar**, en esa pregunta, guarda encima o la elimina. Un punto marca la que estás usando.
-- **Puntos de partida**: los cuatro inicios de la primera configuración, aquí cuando quieras. <kbd>A</kbd> te pone uno, <kbd>Y</kbd> lo deshace.
+- **Puntos de partida**: los inicios de la primera configuración y **Bolsillo**, aquí cuando quieras. <kbd>A</kbd> te pone uno, <kbd>Y</kbd> lo deshace.
+- **Bolsillo** es la cuadrícula de íconos con marcos gruesos y una sola barra en el borde superior de la pantalla. Tus juegos van primero, y el último que jugaste ocupa el doble de ancho. Con dos pantallas, los íconos están abajo y una imagen grande arriba. Cada parte es un ajuste que puedes cambiar después. Al guardar, el inicio que tenías queda entre tus configuraciones como **Antes de Bolsillo**.
+
+![Bolsillo en la pantalla de abajo: una barra en el borde superior, el último juego en un ícono ancho, una carpeta, un ícono alto y una cometa recortada entre juegos con marco.](../../../../site/assets/screenshots/guide/pocket.webp "Bolsillo")
 
 Ponerte una configuración nunca toca tus juegos, botones, el papel de las pantallas, los sonidos ni la música. Tandem hace antes una copia de seguridad automática. Las configuraciones se quedan en la consola (`setups.json`) y en los [respaldos de Tandem](library.md#back-up-and-restore), dentro de Aspecto; no van en un look compartido. Restaurar un respaldo suma sus configuraciones a las tuyas y no reemplaza ninguna. La búsqueda las encuentra por su nombre.
 

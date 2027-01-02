@@ -334,7 +334,7 @@ private fun ShopBackdrop(g: Game?, modifier: Modifier) {
 private fun ShopHead(g: Game?, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (g != null) {
-            Box(Modifier.fillMaxHeight(0.86f).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g, least = WHOLE) }
+            Box(Modifier.fillMaxHeight(0.86f).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g, least = WHOLE, told = true) }
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(g.title, style = MaterialTheme.typography.displaySmall.forNames(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -507,7 +507,7 @@ private fun ShopRows(route: String, l: ShopLists, tall: Dp, light: (Game) -> Uni
 @Composable
 private fun ShopTile(g: Game, modifier: Modifier, light: (Game) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    FocusCard(modifier, glow = SystemColors.of(g.platform.id), shape = Grid.gameShape, entry = true, onFocus = { light(g) }, onClick = { ShopGet.press(ctx, g) }) { GameArt(g, fill = true, least = WHOLE) }
+    FocusCard(modifier, glow = SystemColors.of(g.platform.id), shape = Grid.gameShape, entry = true, onFocus = { light(g) }, onClick = { ShopGet.press(ctx, g) }) { GameArt(g, fill = true, least = WHOLE, told = true) }
 }
 
 /** All of one system, or what a search found. */

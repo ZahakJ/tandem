@@ -198,6 +198,7 @@
     <string name="grid_design_custom">Custom</string>
     <string name="grid_design_shape_rounded">Rounded square</string>
     <string name="grid_design_shape_circle">Circle</string>
+    <string name="grid_design_shape_free">No tile</string>
     <string name="grid_design_frame_theme">Theme\'s frame</string>
     <string name="grid_design_frame_none">No frame</string>
     <string name="grid_design_frame_note">Frames show on a game cover icon, when the theme has them</string>

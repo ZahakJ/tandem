@@ -327,4 +327,24 @@
     <string name="whatsnew_0190_read_title">قراءة أسهل</string>
     <string name="whatsnew_0190_read_body">تبقى الأسماء واضحة فوق أي صورة. وفي اليوميات، حلّ «سجل اللعب» محل «الساعات».</string>
     <string name="whatsnew_0190_read_short">أسماء واضحة</string>
+
+    <string name="whatsnew_0200_tagline">شاشة رئيسية جديدة</string>
+    <string name="whatsnew_0200_home_title">صورة كبيرة في الأعلى وألعابك في الأسفل</string>
+    <string name="whatsnew_0200_home_body">في شبكة الأيقونات، اجعل «الشاشة الأخرى» على «صورة» من «اجعلها على ذوقك». ويبدّل X بين الشاشتين.</string>
+    <string name="whatsnew_0200_home_short">صورة كبيرة</string>
+    <string name="whatsnew_0200_edge_title">شريط في حافة الشاشة</string>
+    <string name="whatsnew_0200_edge_body">في شبكة الأيقونات، يمكن أن يصير الشريط العلوي وشريط التطبيقات جزءًا من الحافة. اختر لهما «حافة الشاشة».</string>
+    <string name="whatsnew_0200_edge_short">حافة الشاشة</string>
+    <string name="whatsnew_0200_frames_title">إطارات وأشكال حرة</string>
+    <string name="whatsnew_0200_frames_body">يضع «إطار الأيقونات» حول كل أيقونة إطارًا بلونها. ومع «بلا خلفية» تظهر الصورة وحدها.</string>
+    <string name="whatsnew_0200_frames_short">الإطارات</string>
+    <string name="whatsnew_0200_pocket_title">شاشة رئيسية كاملة بضغطة واحدة</string>
+    <string name="whatsnew_0200_pocket_body">في «الجيب» الإطارات وشريط واحد والصورة الكبيرة. تجده في «اجعلها على ذوقك» › «تجهيزاتك»، ويتراجع عنه Y.</string>
+    <string name="whatsnew_0200_pocket_short">الجيب</string>
+    <string name="whatsnew_0200_styles_title">أدوات بأشكال مختلفة</string>
+    <string name="whatsnew_0200_styles_body">ساعة كبيرة وبطاقات تنقلب وبكسلات وغيرها. اضغط Y على أداة واختر «خيارات الأداة…».</string>
+    <string name="whatsnew_0200_styles_short">الأشكال</string>
+    <string name="whatsnew_0200_secret_title">الهدايا تبقى مفاجأة</string>
+    <string name="whatsnew_0200_secret_body">يبقى اسم اللعبة المغلّفة وغلافها مخفيين في المجلدات والأدوات والقوائم حتى تفتحها.</string>
+    <string name="whatsnew_0200_secret_short">الهدايا</string>
 </resources>

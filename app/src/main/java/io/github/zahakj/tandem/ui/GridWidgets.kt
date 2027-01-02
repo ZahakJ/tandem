@@ -59,6 +59,9 @@ object GridWidgets {
     /** The grid sizes [kind] supports, smallest first. */
     fun spans(kind: WidgetKind): List<GridSpan> = GridSpan.ALL.filter { sizeFor(it) in kind.sizes }.ifEmpty { listOf(GridSpan.ONE) }
 
+    /** The grid sizes offered for [w]: those its style is made for, and the one it has. */
+    fun spansFor(w: Widget, kind: WidgetKind): List<GridSpan> = WidgetStyles.sizes(w, kind).let { s -> spans(kind).filter { sizeFor(it) in s || it == span(key(w.id)) } }
+
     /** [key]'s size on the grid now. */
     fun span(key: String): GridSpan = IconGridStore.config.spans[key] ?: GridSpan.ONE
 
@@ -137,13 +140,19 @@ object GridWidgets {
 
     /** The sizes [key] comes in on the grid: a widget's kind's, every size for a console or another sizable tile, else one. */
     fun sizesOf(key: String): List<GridSpan> {
-        widget(key)?.let { w -> return Widgets.kind(w)?.let { spans(it) } ?: listOf(GridSpan.ONE) }
+        widget(key)?.let { w -> return Widgets.kind(w)?.let { spansFor(w, it) } ?: listOf(GridSpan.ONE) }
         return if (GridSizes.sizable(key)) GridSizes.TILE else listOf(GridSpan.ONE)
     }
 
     /** A tile's name for the size toasts: a widget's kind, a console's name. */
     private fun nameOf(key: String): String =
         widget(key)?.let { w -> Widgets.kind(w)?.name } ?: IconGrid.menuData?.first?.item(key)?.title ?: Tx.s(R.string.widgets_a_widget)
+
+    /** The grid's slots with [key] at size [s], or null when it has no room for that where it sits. */
+    private fun slots(key: String, s: GridSpan, shown: GridShown) = GridSlots.resize(shown.slots, shown.lanes, shown.ext, key, ext(s), shown.page)
+
+    /** Whether [key] has room for size [s] where it sits. */
+    fun roomFor(key: String, s: GridSpan): Boolean = slots(key, s, homeShown()) != null
 
     /**
      * Resize on the grid (Y › Resize): the next size that fits where it sits, or exactly [to] (a size picked in the
@@ -157,7 +166,7 @@ object GridWidgets {
         val shown = homeShown()
         val now = span(key)
         if (to == now) return
-        fun fits(s: GridSpan) = GridSlots.resize(shown.slots, shown.lanes, shown.ext, key, ext(s), shown.page)
+        fun fits(s: GridSpan) = slots(key, s, shown)
         val found = if (to != null) fits(to)?.let { to to it } else next(kinds, now, ::fits)
         if (found == null) {
             Sounds.error()
@@ -280,8 +289,8 @@ internal fun widgetMenuSpec(item: GridItem, slots: List<String>, ctx: Context): 
             WidgetUi.openMenu(w.id, WidgetArea.Top, inEditor = false)
         })
         // Every size, the one it has ticked; a size with no room says so when picked.
-        if (GridWidgets.spans(kind).size > 1) add(MenuAction("resize", Tx.s(R.string.widgets_menu_resize), Glyph.Corners, Palette.Butter, value = span.label,
-            choices = GridWidgets.spans(kind).map { s -> MenuChoice(s.label, s == span) { GridWidgets.resize(key, s) } }) { GridWidgets.resize(key) })
+        if (GridWidgets.spansFor(w, kind).size > 1) add(MenuAction("resize", Tx.s(R.string.widgets_menu_resize), Glyph.Corners, Palette.Butter, value = span.label,
+            choices = GridWidgets.spansFor(w, kind).map { s -> MenuChoice(s.label, s == span) { GridWidgets.resize(key, s) } }) { GridWidgets.resize(key) })
         kind.actions(w).forEachIndexed { i, a ->
             add(MenuAction("act:$i", a.label, Glyph.Sparkle, a.color, value = a.value) {
                 a.run()

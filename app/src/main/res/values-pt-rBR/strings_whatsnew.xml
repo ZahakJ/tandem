@@ -277,4 +277,24 @@
     <string name="whatsnew_0190_read_title">Mais fácil de ler</string>
     <string name="whatsnew_0190_read_body">Os nomes ficam nítidos sobre qualquer imagem. No Diário, Registro ocupa o lugar de Horas.</string>
     <string name="whatsnew_0190_read_short">Nomes nítidos</string>
+
+    <string name="whatsnew_0200_tagline">Um novo início</string>
+    <string name="whatsnew_0200_home_title">Imagem grande em cima, jogos embaixo</string>
+    <string name="whatsnew_0200_home_body">Na grade, ponha Outra tela em Imagem, em Do seu jeito. X troca as duas telas.</string>
+    <string name="whatsnew_0200_home_short">Imagem grande</string>
+    <string name="whatsnew_0200_edge_title">Uma barra na borda da tela</string>
+    <string name="whatsnew_0200_edge_body">Na grade de ícones, escolha o estilo Borda da tela para a barra e o dock.</string>
+    <string name="whatsnew_0200_edge_short">Borda da tela</string>
+    <string name="whatsnew_0200_frames_title">Molduras e formas livres</string>
+    <string name="whatsnew_0200_frames_body">Moldura dos ícones põe uma borda na cor do ícone. Com Sem fundo, a imagem fica solta.</string>
+    <string name="whatsnew_0200_frames_short">Molduras</string>
+    <string name="whatsnew_0200_pocket_title">Um início completo com um botão</string>
+    <string name="whatsnew_0200_pocket_body">Molduras, uma barra e a imagem grande. Em Do seu jeito › Meus setups. Y desfaz.</string>
+    <string name="whatsnew_0200_pocket_short">Bolso</string>
+    <string name="whatsnew_0200_styles_title">Widgets com estilos</string>
+    <string name="whatsnew_0200_styles_body">Relógio grande, cartões, pixels e mais: em um widget, Y › Opções do widget…</string>
+    <string name="whatsnew_0200_styles_short">Estilos</string>
+    <string name="whatsnew_0200_secret_title">Os presentes continuam surpresa</string>
+    <string name="whatsnew_0200_secret_body">O nome e a capa de um jogo embrulhado ficam escondidos até você abrir.</string>
+    <string name="whatsnew_0200_secret_short">Presentes</string>
 </resources>

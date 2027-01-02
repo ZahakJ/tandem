@@ -104,7 +104,9 @@ abstract class OneScreenPages {
     }
 
     /** The library on the lower screen, its details on the upper one. */
-    protected var swap = false
+    protected var swap by mutableStateOf(false)
+    /** Messages show, as they do in the app. */
+    protected var toasts = false
 
     /** False: as on the handheld, where Start, Settings and more are composed ahead while nobody presses anything. */
     protected var guest = true
@@ -120,6 +122,33 @@ abstract class OneScreenPages {
         look(full)
         full.recycle()
         drawing += System.nanoTime() - at
+    }
+
+    /** The picture of now by itself, as large as it is drawn. */
+    protected fun keep(name: String, look: (Bitmap) -> Unit = {}) {
+        val full = SettingsClarityShot.picture(rule.activity)
+        look(full)
+        val b = Bitmap.createBitmap(full, 0, 0, Math.round((size.w + (other?.w ?: 0)) * dot), Math.round(size.h * dot))
+        File(dir, "$name.jpg").apply { parentFile!!.mkdirs() }.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        b.recycle(); full.recycle()
+    }
+
+    /** [code] pressed and let go, then [frames] of them at 60 a second; [each] after every one. */
+    protected fun pressed(code: Int, frames: Int, each: (Int) -> Unit = {}) {
+        // The way up into the bar is open only during an Up press, which the app's own window says (MainActivity).
+        fun key(action: Int) = rule.runOnUiThread { val now = android.os.SystemClock.uptimeMillis(); val e = android.view.KeyEvent(now, now, action, code, 0); if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) TopBarFocus.byUp { rule.activity.dispatchKeyEvent(e) } else rule.activity.dispatchKeyEvent(e) }
+        key(android.view.KeyEvent.ACTION_DOWN)
+        this.frames(frames) { f -> if (f == 2) key(android.view.KeyEvent.ACTION_UP); each(f) }
+    }
+
+    /** [n] frames at 60 a second; [each] after every one. */
+    protected fun frames(n: Int, each: (Int) -> Unit) {
+        for (f in 0 until n) {
+            Snapshot.sendApplyNotifications()
+            ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+            rule.mainClock.advanceTimeBy(16); rule.waitForIdle()
+            each(f)
+        }
     }
 
     /** One page from a clean home: [then] is for what the page needs besides, such as an app on the other screen. */
@@ -363,12 +392,12 @@ abstract class OneScreenPages {
                 Box(Modifier.fillMaxSize().background(Color.Black)) {
                     Box(Modifier.size(size.w.dp, size.h.dp).clipToBounds()) {
                         Themes.Driver()
-                        SwapStage(ScreenSlot.Top) { TandemTheme { if (swap) BottomContent() else Box(Modifier.fillMaxSize()) { Main(1) } } }
+                        SwapStage(ScreenSlot.Top) { TandemTheme { if (swap) BottomContent() else Box(Modifier.fillMaxSize()) { Main(1); if (toasts) ToastCard() } } }
                     }
                     other?.let { o ->
                         val there = android.content.res.Configuration(here).apply { screenWidthDp = o.w; screenHeightDp = o.h }
                         CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides there) {
-                            Box(Modifier.absoluteOffset(size.w.dp).size(o.w.dp, o.h.dp).clipToBounds()) { SwapStage(ScreenSlot.Bottom) { TandemTheme { if (swap) Box(Modifier.fillMaxSize()) { Main(1) } else BottomContent() } } }
+                            Box(Modifier.absoluteOffset(size.w.dp).size(o.w.dp, o.h.dp).clipToBounds()) { SwapStage(ScreenSlot.Bottom) { TandemTheme { if (swap) Box(Modifier.fillMaxSize()) { Main(1); if (toasts) ToastCard() } else BottomContent() } } }
                         }
                     }
                 }

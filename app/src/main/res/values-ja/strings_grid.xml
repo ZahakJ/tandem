@@ -148,6 +148,7 @@
     <string name="grid_design_custom">カスタム</string>
     <string name="grid_design_shape_rounded">角丸の四角</string>
     <string name="grid_design_shape_circle">丸</string>
+    <string name="grid_design_shape_free">背景なし</string>
     <string name="grid_design_frame_theme">テーマの枠</string>
     <string name="grid_design_frame_none">枠なし</string>
     <string name="grid_design_frame_note">テーマに枠があれば、ゲームのパッケージのアイコンに表示されます</string>

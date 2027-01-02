@@ -107,6 +107,9 @@ screen) or 1000 px wide (bottom screen).
 | `guide/journal-month.webp` | Top | The Journal's month as a calendar of covers |
 | `guide/journal-log.webp`, `guide/journal-log-bottom.webp` | Top, bottom | The Journal's Play log: a week in bars, and its games (JournalShot render) |
 | `guide/choose-artwork.webp` | Top | Choose artwork with three covers and Find art (ArtHereShot render, made-up game) |
+| `guide/big-picture.webp` | Top | One big picture above the icon grid (HomeGuideShot render, made-up games; README, landing page) |
+| `guide/big-picture-bottom.webp` | Bottom | The same moment: the framed grid below |
+| `guide/screen-edge.webp` | Top | The icon grid on one screen, its bar and dock in the screen's edge (HomeGuideShot render; README, landing page) |
 | `guide/wrapped-games.webp` | Top | New games in their paper on the grid (NewWrapShot render) |
 | `guide/achievements.webp`, `guide/achievements-bottom.webp` | Top, bottom | Achievements: the game in view over its art, and the list of games |
 | `guide/screensaver-lake.webp` | Top | The Lake screensaver: covers as lanterns over the water |

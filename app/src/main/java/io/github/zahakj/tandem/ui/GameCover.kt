@@ -59,15 +59,16 @@ import java.util.concurrent.ConcurrentHashMap
  * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [least]: how much of a box a
  * crop must keep, else it is shown whole ([CoverRule.choose]). [onShown] runs once the
  * picture is drawn (or there is none). [still]: read before it is in view, so it stands there whole at once: a fade
- * starts with the first drawing of the picture, however long it has been in. [wraps]: a new game is wrapped here (NewWrap.kt);
- * only where a press on the game opens it, never in a widget, a reel or a picture of a page.
+ * starts with the first drawing of the picture, however long it has been in. A new game is wrapped wherever its cover shows
+ * (NewWrap.kt); [wraps]: a press on it opens it here, which it does not in a widget, a reel or a picture of a page. [told]: shown as it is,
+ * where the player works on this very game (its editor, its files) or it is starting.
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, still: Boolean = false, wraps: Boolean = false, told: Boolean = false, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val held = remember(game.key) { HeldCover() }
-    val name = if (wraps) nameOf(game) else game.title
+    val name = if (told) game.title else nameOf(game)
     // The picture that is in, and how it was drawn. Another one chosen later comes in over it, and it goes only once that
     // is whole: a cover once shown never dims, and never gives way to a name.
     var inPlace by remember(game.key) { mutableStateOf<Drawn?>(null) }
@@ -110,15 +111,16 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
         // PNG, a faded scan) never shows the wallpaper through it, and the title on it only while nothing has been drawn
         // yet, so it never shows through a see-through cover either.
         val none = only == null && arts != null && fit == null
+        val covered = Modifier.fillMaxSize().underPaper(game.takeUnless { told })
         // The same picture cropped and shown whole are two: the one in place stays until the other is there.
         val under = inPlace?.takeIf { it.look != next?.look && !none }
-        if (none) PlainGameArt(game, Modifier.fillMaxSize(), name)
+        if (none) PlainGameArt(game, covered, name)
         else {
             val here = remember(game.key) { next != null && HeldCover.here(ctx, next.file.path) }
-            Box(Modifier.fillMaxSize().coverWaiting(game, here || inPlace != null))
+            Box(covered.coverWaiting(game, here || inPlace != null))
             // A picture is on its way: its name only if it takes long, never for the moment it takes to be read.
             val late by produceState(false, game.key) { value = false; kotlinx.coroutines.delay(NAME_GRACE_MS); value = true }
-            if (late && arts != null && only == null && inPlace == null) PlainGameArt(game, Modifier.fillMaxSize(), name)
+            if (late && arts != null && only == null && inPlace == null) PlainGameArt(game, covered, name)
         }
         // The home travels to another layout with its covers in, never with one half there.
         if (HomeTravel.watching && !none && inPlace == null) HomeTravel.Awaited()
@@ -132,10 +134,10 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
                 if (inPlace.let { it != null && it.look != d.look }) kotlinx.coroutines.delay(SWAP_MS)
                 inPlace = d
             }
-            CoverPicture(d, w, h, bw, bh, game, name, held, still) { loaded = true; if (current) onShown?.invoke() }
+            CoverPicture(d, w, h, bw, bh, game, name, held, still, covered) { loaded = true; if (current) onShown?.invoke() }
         }
-        // New in the library: wrapped until it is opened. Smaller than this a present is a smudge.
-        if (wraps && minOf(maxWidth, maxHeight) >= 30.dp) WrapOver(game)
+        // New in the library: wrapped until it is opened. Smaller than 20 dp a present is a smudge; below 30 it has its bow, but no press.
+        if (!told) { val least = minOf(maxWidth, maxHeight); WrapOver(game, stands = wraps && least >= 30.dp, small = least < 20.dp) }
     }
 }
 
@@ -171,7 +173,7 @@ private data class Drawn(val file: File, val align: Alignment, val whole: CoverA
 }
 
 @Composable
-private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game, name: String, held: HeldCover, calm: Boolean, onShown: () -> Unit) {
+private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game, name: String, held: HeldCover, calm: Boolean, modifier: Modifier, onShown: () -> Unit) {
     // Composed ahead on a layout not seen yet (LayoutWarm), a fade would wait for the first time it is drawn: the layout
     // came on with its covers half there.
     val asleep = LocalSlotAsleep.current
@@ -182,9 +184,9 @@ private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game,
         val ctx = LocalContext.current
         var there by remember { mutableStateOf(HeldCover.here(ctx, d.whole.file.path)) }
         val a = androidx.compose.animation.core.animateFloatAsState(if (there) 1f else 0f, if (HomeTravel.on) androidx.compose.animation.core.snap() else Motion.fade(160), label = "cover-whole")
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game, name, held, still) { there = true; onShown() } }
+        Box(modifier.graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game, name, held, still) { there = true; onShown() } }
     } else AsyncImage(
-        coverRequest(LocalContext.current, d.file, bw, bh, held, still), name, Modifier.fillMaxSize(), alignment = d.align, contentScale = ContentScale.Crop,
+        coverRequest(LocalContext.current, d.file, bw, bh, held, still), name, modifier, alignment = d.align, contentScale = ContentScale.Crop,
         onSuccess = { onShown() }, onError = { onShown() },
     )
 }
@@ -507,7 +509,17 @@ object CoverArts {
     }
 
     /** [g]'s pictures; while they are read again, the ones read last time ([last]); null only before the first read. */
-    fun of(ctx: Context, g: Game): List<Art>? {
+    @Suppress("UNUSED_PARAMETER") fun of(ctx: Context, g: Game): List<Art>? = of(g)
+
+    /** The game's box among [arts], the chosen one first. */
+    fun boxOf(arts: List<Art>): Art? = arts.firstOrNull { it.source == CoverSource.Chosen } ?: arts.firstOrNull { it.source == CoverSource.Picked || it.source == CoverSource.Box || it.source == CoverSource.Scan }
+
+    /** Tests: told of each time [of] is asked, on the thread that asks. */
+    internal var asked: (() -> Unit)? = null
+
+    /** Main thread only, as [known] is. */
+    fun of(g: Game): List<Art>? {
+        asked?.invoke()
         val had = known[g.key]
         if (had != null && had.fits(g.meta, Libraries.of(g)?.serial ?: 0)) {
             had.state.value?.let { return it }

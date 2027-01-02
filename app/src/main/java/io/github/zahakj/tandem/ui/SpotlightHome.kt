@@ -91,6 +91,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -104,6 +105,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.produceState
@@ -314,7 +316,7 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
     /** X: the whole story, or back to its first lines. Only a game with one has a story to open. */
     fun toggleStory() {
         val e = spotEntry ?: return
-        if (!expanded && e.game?.meta?.description.isNullOrBlank()) return
+        if (!expanded && (e.game?.meta?.description.isNullOrBlank() || NewWrap.hides(e.game))) return
         nudge()
         expanded = !expanded
         if (!expanded) scope.launch { story.scrollTo(0) }
@@ -435,10 +437,14 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         }
 
         val headerH = 46.dp
-        // With one screen the buttons have the foot, under the rail and the panel ([HomeFoot]).
-        val foot = if (ScreenRoles.alone && !LayoutSwitch.open && !HomeHints.off) OneFoot.room else 0.dp
+        // With one screen the buttons have the foot, under the rail and the panel ([HomeCorners]).
+        val foot = if (ScreenRoles.alone && !HomeHints.off) HomeCorners.strip else 0.dp
         val low = if (foot > 0.dp) foot + 4.dp else 16.dp
-        val viewH = h - headerH - maxOf(10.dp, foot)
+        // On two screens X stands in the corner under the rail, which goes up a little and ends over it; the panel's last line is beside the others.
+        val over = foot == 0.dp && HomeCorners.on
+        val railTop = if (over) headerH - 6.dp else headerH
+        val whole = h - headerH - maxOf(10.dp, foot)
+        val viewH = if (over) h - railTop - HomeCorners.strip else whole
         val railW = frame.railW.dp
         // Room either side for the bigger highlighted tile and its ring.
         val boxW = railW - 40.dp
@@ -448,12 +454,15 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         // neighbours out of sight.
         // 0.19 of the rail: on the Thor (360 dp) the highlight is about 100 dp tall and a whole cover still shows above
         // it and below it (at 0.21 the one above fell off the top, seen on the device).
-        val boxH = min(boxW * 0.8f, viewH * 0.19f)
         val labelH = 38.dp
+        // Over a button the covers keep that size and their gaps give way; only where three don't stand there whole are they smaller.
+        val near = if (over) 4.dp else 0.dp
+        val fit = (viewH - (14.dp + labelH * 0.6f - near) * 2 - 8.dp - 16.dp) / (1f + (SpotlightRail.FOCUS + 1f))
+        val boxH = min(boxW * 0.8f, if (over) min(whole * 0.19f, max(fit, viewH * 0.19f)) else viewH * 0.19f)
         val tileH = boxH + 12.dp + labelH
         val pitch = boxH + 14.dp
         val rail = with(density) {
-            remember(viewH, pitch, tileH) { SpotlightRail(viewH.toPx(), pitch.toPx(), (boxH * (SpotlightRail.FOCUS - 1f) / 2f + labelH * 0.6f).toPx(), (boxH + 8.dp).toPx()) }
+            remember(viewH, pitch, tileH) { SpotlightRail(viewH.toPx(), pitch.toPx(), (boxH * (SpotlightRail.FOCUS - 1f) / 2f + labelH * 0.6f - near).toPx(), (boxH + 8.dp).toPx(), if (over) 0.5f else SpotlightRail.ANCHOR, sit = if (over) 6.dp.toPx() else 0f) }
         }
         st.rail = rail
         val ring = animateFloatAsState(if (st.focused && !st.clean) 1f else 0f, Motion.lift(), label = "spotlight-ring")
@@ -468,7 +477,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
                 .railKeys(st, railLeft, ctx)
                 .focusable(interactionSource = remember { MutableInteractionSource() }),
         ) {
-            Spacer(Modifier.height(headerH))
+            Spacer(Modifier.height(railTop))
             RailView(st, rail, boxW, boxH, tileH, ring, Modifier.fillMaxWidth().height(viewH))
         }
 
@@ -493,9 +502,12 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         ) {
             SpotPanel(st, h - headerH - low)
         }
-        Box(Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = chrome.value }) {
-            HomeFoot({ st.focused || Selection.current == Selected.Home || Selection.current == st.spotEntry?.selected }) { st.spotEntry?.let { SpotHints(it.game, it.item, st.expanded) } }
-        }
+        // X under the rail and the others at the panel's end, on one screen and on two. With the rail at the end side the panel's last
+        // line has the start corner on two screens: X is under the rail there too.
+        val beside = !ScreenRoles.alone && railLeft == isRtl
+        HomeCorners.Say(
+            "spotlight", together = beside, past = beside, left = if (beside) frame.panelX.dp else 0.dp, right = if (beside) w - frame.panelX.dp - frame.panelW.dp else 0.dp, away = { st.clean }, own = { st.focused || Selection.current == Selected.Home || Selection.current == st.spotEntry?.selected },
+        ) { st.spotEntry?.let { SpotHints(it.game, it.item, st.expanded) } }
         // Clean mode: the rail and the panel are faded out but still there; any tap brings them back instead.
         if (st.clean) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { st.clean = false } })
     }
@@ -593,6 +605,14 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
     val shape by remember(entries) {
         derivedStateOf { SpotlightSteps.groupShape(entries.asSequence().mapNotNull { it.game }.take(48).map { CoverArts.chosen(ctx, it)?.ratio ?: CoverShapes.of(ctx, it) }.toList()) }
     }
+    // The next presents' papers ahead of the highlight: one that comes in has its bow in its first frame.
+    val px = LocalDensity.current
+    LaunchedEffect(entries, st.index, shape, NewWrap.waits, boxW, boxH) {
+        if (NewWrap.waits.isEmpty()) return@LaunchedEffect
+        val (w, h) = SpotlightSteps.coverSize(shape, boxW.value, boxH.value)
+        val near = entries.subList((st.index - 5).coerceIn(0, entries.size), (st.index + 6).coerceIn(0, entries.size)).mapNotNull { it.game }
+        with(px) { warmPapers(near, w.dp.roundToPx(), h.dp.roundToPx()) }
+    }
     val g = st.currentGroup
     val glow = Palette.highlightFor(g?.color ?: Palette.Mint)
     val theme = Themes.live
@@ -627,8 +647,10 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
                 }
             },
     ) {
-        for (i in range) {
-            val e = entries.getOrNull(i) ?: continue
+        // The key is the loop's own first thing: with a way out before it every tile was made anew as the rail stepped on, and a
+        // present had lost its bow for a moment.
+        for (i in range.first..minOf(range.last, entries.lastIndex)) {
+            val e = entries[i]
             key(e.key) { RailTile(e, i, st, rail, boxW, boxH, tileH, ring, ringColor, covers, shape) }
         }
     }
@@ -692,7 +714,7 @@ private fun RailTile(
             contentAlignment = Alignment.BottomCenter,
         ) {
             Box(
-                Modifier.size(cw.dp, ch.dp)
+                Modifier.size(cw.dp, ch.dp).then(if (i == st.index) Modifier.testTag("rail-lit") else Modifier)
                     .onGloballyPositioned { c ->
                         // One coming in: those scrolled away are let go, with their pictures.
                         if (i !in covers) covers.values.removeAll { !it.first.isAttached }
@@ -995,9 +1017,10 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                 }
                 if (!expanded) {
                     Spacer(Modifier.height(12.dp))
-                    PlayStats(game)
+                    PlayStats(game, Modifier.besideHints())
                 }
-                PanelHints(game, null, st.expanded, 12.dp)
+                // The whole story ends over them.
+                else if (!ScreenRoles.alone && HomeHints.withHome) Spacer(Modifier.height(HomeCorners.strip))
             } }
         }
     }
@@ -1038,7 +1061,7 @@ private fun ShotStrip(shots: List<java.io.File>) {
 
 /** A game's details as label and value: every genre, who made and released it, the year, the players. */
 private fun gameDetails(game: Game): List<Pair<String, String>> {
-    val m = game.meta
+    val m = game.said
     return buildList {
         // Every genre, here only: the chips over the story keep to the short facts.
         m.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }?.let {
@@ -1098,13 +1121,15 @@ internal fun playStats(game: Game, trophies: TrophyCount?): List<PlayStat> {
 /** Play time, when it was last played, how many sessions, its status and achievements: the ones there are. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlayStats(game: Game) {
+private fun PlayStats(game: Game, modifier: Modifier) {
+    // A present says its system alone, and that one stands above.
+    if (NewWrap.hides(game)) return
     val stats = playStats(game, null)
     if (stats.isEmpty()) {
-        Text(Tx.s(R.string.home_spotlight_not_played), style = MaterialTheme.typography.titleSmall.overArt(), color = legible().muted, maxLines = 1)
+        Text(Tx.s(R.string.home_spotlight_not_played), modifier, style = MaterialTheme.typography.titleSmall.overArt(), color = legible().muted, maxLines = 1)
         return
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         stats.forEach { (label, value) ->
             Column {
                 Text(value, style = MaterialTheme.typography.titleMedium.overArt(), color = legible().text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1135,24 +1160,16 @@ private fun AppPanel(item: GridItem) {
             Column(Modifier.fillMaxWidth().artScrim(spot, ArtScrim.Soft)) { ProvideArtNeed(spot) {
                 val line = item.blurb.ifEmpty { item.type }
                 if (line.isNotEmpty()) {
-                    Text(line, style = MaterialTheme.typography.titleMedium.overArt(), color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(line, Modifier.besideHints(), style = MaterialTheme.typography.titleMedium.overArt(), color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
-                PanelHints(null, item, false, if (line.isNotEmpty()) 12.dp else 0.dp)
             } }
         }
     }
 }
 
-/** The button line under the panel, [above] it a little room. Each hint can be tapped. With one screen they stand at its foot instead ([HomeFoot]). */
-@OptIn(ExperimentalLayoutApi::class)
+/** The last line of the panel ends short of the buttons at its end ([HomeCorners]). With one screen they stand under it. */
 @Composable
-private fun PanelHints(game: Game?, item: GridItem?, expanded: Boolean, above: Dp) {
-    if (ScreenRoles.alone) return
-    if (hintsHere()) HomeHints.SaysA()
-    Spacer(Modifier.height(above))
-    // Trying layouts, every one of these buttons means something else (the try-on pill says what).
-    FlowRow(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SpotHints(game, item, expanded) }
-}
+private fun Modifier.besideHints(): Modifier = if (ScreenRoles.alone || !HomeHints.withHome) this else padding(end = HomeCorners.side())
 
 /** What the buttons do for the highlighted tile. */
 @Composable
@@ -1167,7 +1184,8 @@ private fun RowScope.SpotHints(game: Game?, item: GridItem?, expanded: Boolean) 
     // A game still running: Y closes it (press twice), as everywhere on the home screen.
     if (running != null) CloseHint(running, Tx.s(R.string.home_running_hint_close))
     else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
-    if (!game.meta.description.isNullOrBlank() && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
+    if (!game.meta.description.isNullOrBlank() && !NewWrap.hides(game) && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
+    else if (PageAlong.atHome(ScreenRoles.xSwaps())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
 }
 
 /** Spotlight's rows in Home & layout › Home screen (shown while Spotlight is the layout). */

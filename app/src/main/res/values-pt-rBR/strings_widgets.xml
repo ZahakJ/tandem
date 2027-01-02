@@ -14,7 +14,7 @@
     <string name="widgets_battery">Bateria</string>
     <string name="widgets_battery_blurb">Carga, temperatura e tempo restante. O A abre as configurações rápidas.</string>
     <string name="widgets_clock">Relógio</string>
-    <string name="widgets_clock_blurb">Digital, analógico ou grande e simpático. O A troca o estilo.</string>
+    <string name="widgets_clock_blurb">Mostradores e dígitos em vários estilos. O A troca o estilo.</string>
     <string name="widgets_nowplaying">Jogando agora</string>
     <string name="widgets_nowplaying_blurb">O jogo esperando em segundo plano. O A o retoma.</string>
     <string name="widgets_continue">Continuar jogando</string>
@@ -147,7 +147,6 @@
     <string name="widgets_battery_full_in">Completa em %1$s</string>
     <string name="widgets_battery_left">Cerca de %1$s restantes</string>
     <string name="widgets_battery_warm">%1$s · quente</string>
-    <string name="widgets_clock_style">Estilo do relógio: %1$s</string>
     <string name="widgets_np_start">Inicie um jogo e ele espera aqui</string>
     <string name="widgets_np_shizuku">Ative o acesso ao dispositivo para ver os jogos em execução</string>
     <string name="widgets_np_nothing">Nada em execução</string>
@@ -312,4 +311,38 @@
     <string name="widgets_row_to_grid_ask">Mover os widgets para a grade?</string>
     <string name="widgets_row_to_grid_detail">A fileira de widgets vira blocos na sua grade.</string>
     <string name="widgets_row_to_grid_yes">Mover</string>
+    <!-- The styles a widget comes in, and the settings they share. -->
+    <string name="widgets_opt_words">Texto</string>
+    <string name="widgets_opt_card">Cartão</string>
+    <string name="widgets_opt_color">Cor</string>
+    <string name="widgets_opt_weekday">Dia da semana</string>
+    <string name="widgets_seconds_tick">Aos pulos</string>
+    <string name="widgets_seconds_sweep">Contínuo</string>
+    <string name="widgets_style_set">Estilo: %1$s</string>
+    <string name="widgets_style_strip">Padrão</string>
+    <string name="widgets_style_dial">Mostrador simples</string>
+    <string name="widgets_style_numerals">Com números</string>
+    <string name="widgets_style_blocks">Blocos</string>
+    <string name="widgets_style_dots">Pontos</string>
+    <string name="widgets_style_number">Número grande</string>
+    <string name="widgets_style_flip">Placas giratórias</string>
+    <string name="widgets_style_pixel">Pixels</string>
+    <string name="widgets_style_ring">Anel</string>
+    <string name="widgets_style_bar">Barra</string>
+    <string name="widgets_style_level">Preenchimento</string>
+    <string name="widgets_style_picture">Imagem</string>
+    <string name="widgets_style_cover">Capa</string>
+    <string name="widgets_style_lines">Só texto</string>
+    <string name="widgets_style_bars">Semana</string>
+    <string name="widgets_style_days">Dias jogados</string>
+    <string name="widgets_style_badge">Última insígnia</string>
+    <string name="widgets_style_wall">Insígnias</string>
+    <string name="widgets_style_large">Grande</string>
+    <string name="widgets_style_peek">Espiando</string>
+    <string name="widgets_style_icons">Só ícones</string>
+    <string name="widgets_style_hello">Saudação</string>
+    <string name="widgets_style_day">Hoje</string>
+    <string name="widgets_color_theme">Tema</string>
+    <string name="widgets_color_any">Outra cor</string>
+    <string name="widgets_color_text">Cor do texto</string>
 </resources>

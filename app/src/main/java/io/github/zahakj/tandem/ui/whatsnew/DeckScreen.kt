@@ -359,13 +359,14 @@ private val AutoScrollSpeed = 14.dp
  * above the words or beside the chip, and the size the lines are set in. Worked out for the whole deck at once, so
  * every slide of it reads the same and Pip doesn't jump about between them.
  */
-internal class WordsFit(val picture: Float, val pipBeside: Boolean, val body: TextStyle)
+internal class WordsFit(val picture: Float, val pipBeside: Boolean, val body: TextStyle, val title: TextStyle)
 
 /**
  * The roomiest [WordsFit] in which every slide of [d] shows its chip, title and lines whole in a room of [roomW] ×
  * [roomH] (the row under the header): first as drawn (Pip above, the lines at bodyLarge), then Pip beside the chip,
- * then the lines a little closer, then a little smaller, then a narrower picture. Words that still don't fit (a
- * small screen, a long language) scroll, ▲ ▼ or by themselves; never cut short.
+ * then the lines a little closer, then a little smaller, then a narrower picture. Large text then takes more of the
+ * picture's room and grows only as far as the words stay whole, never below the normal size. Words that still don't
+ * fit (a small screen, a long language) scroll, ▲ ▼ or by themselves; never cut short.
  */
 @Composable
 private fun rememberWordsFit(d: Deck, roomW: Dp, roomH: Dp): WordsFit {
@@ -375,21 +376,29 @@ private fun rememberWordsFit(d: Deck, roomW: Dp, roomH: Dp): WordsFit {
     val words = d.slides.map { Triple(Tx.s(it.short), Tx.s(it.title), Tx.s(it.body)) }
     return remember(words, roomW, roomH, density, type) {
         val body = type.bodyLarge
-        val fits = listOf(
-            WordsFit(1.32f, false, body),
-            WordsFit(1.32f, true, body),
-            WordsFit(1.32f, true, body.copy(lineHeight = 22.sp)),
-            WordsFit(1.32f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
-            WordsFit(1.1f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
-        )
         val title = slideTitle(type)
+        val small = body.copy(fontSize = 14.sp, lineHeight = 20.sp)
+        val fits = listOf(
+            WordsFit(1.32f, false, body, title),
+            WordsFit(1.32f, true, body, title),
+            WordsFit(1.32f, true, body.copy(lineHeight = 22.sp), title),
+            WordsFit(1.32f, true, small, title),
+            WordsFit(1.1f, true, small, title),
+        ) + if (density.fontScale <= 1f) emptyList() else {
+            val normal = 1f / density.fontScale
+            (0..6).flatMap { n ->
+                val k = 1f - (1f - normal) * n / 6
+                val t = (k * 0.85f).coerceAtLeast(normal)
+                listOf(1.1f, 0.9f, 0.75f).map { WordsFit(it, true, small.copy(fontSize = small.fontSize * k, lineHeight = small.lineHeight * k), title.copy(fontSize = title.fontSize * t, lineHeight = title.lineHeight * t)) }
+            }
+        }
         with(density) {
             val roomPx = roomH.toPx()
             fun height(f: WordsFit, short: String, t: String, b: String): Float {
                 val w = ((roomW - WordsGap) / (f.picture + 1f)).roundToPx().coerceAtLeast(1)
                 val chip = maxOf(22.dp.toPx(), measurer.measure(short, type.labelLarge, maxLines = 1).size.height.toFloat()) + 4.dp.toPx()
                 val top = if (f.pipBeside) maxOf(PipBeside.toPx(), chip) + ChipGap.toPx() else PipAbove.toPx() + PipGap.toPx() + chip + ChipGap.toPx()
-                val th = measurer.measure(t, title, constraints = Constraints(maxWidth = w)).size.height
+                val th = measurer.measure(t, f.title, constraints = Constraints(maxWidth = w)).size.height
                 val bh = measurer.measure(b, f.body, constraints = Constraints(maxWidth = w)).size.height
                 return top + th + TitleGap.toPx() + bh
             }
@@ -426,7 +435,7 @@ private fun SlideWords(s: Slide, fit: WordsFit, scroll: ScrollState) {
             SlideChip(s)
             Spacer(Modifier.height(ChipGap))
         }
-        Text(Tx.s(s.title), style = slideTitle(MaterialTheme.typography))
+        Text(Tx.s(s.title), style = fit.title)
         Spacer(Modifier.height(TitleGap))
         Text(Tx.s(s.body), style = fit.body, color = Palette.Text.copy(alpha = 0.82f))
     }

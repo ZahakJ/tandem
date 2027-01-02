@@ -101,7 +101,14 @@ La grille d’icônes, c’est l’accueil qui ressemble le plus au menu d’une
 - **Des dossiers** à toi : <kbd>Y</kbd> sur une vignette › **Modifier** › **Organiser** › **Déplacer vers un dossier…**. Les dossiers s’ouvrent en pop-up ou en page entière, et tu peux [relooker chacun d’eux](#folder-design). <kbd>Y</kbd> soulève une vignette sur place avec **Ouvrir** et **Modifier** à côté ; maintenir <kbd>Y</kbd> l’attrape pour la déplacer (voir [le soulèvement](controls.md#y-on-the-icon-grid-the-lift)).
 - **Les cases vides** se trouvent après la dernière icône et partout où une icône a été retirée. <kbd>A</kbd> ou <kbd>Y</kbd> sur l’une d’elles ouvre une petite carte avec Pip (Nouveau ›, Trier ›, Rechercher, Modifier la grille ›, Paramètres) pour créer un dossier ou ajouter quelque chose juste là, et tu peux y poser les icônes que tu déplaces. <kbd>Start</kbd> › **Trier** › **Accueil : boucher les trous** (ou <kbd>Y</kbd> sur une case vide › **Trier ›** › **Ranger**) les fait disparaître. Voir [Commandes](controls.md#empty-spots).
 - **L’autre écran** met en vedette la vignette sélectionnée, ou affiche les infos classiques. Un jeu sélectionné a droit à sa carte titre, comme les bannières du menu de la 3DS.
+- **Une grande image en haut :** **Paramètres › À ta façon › Fond et écrans › Autre écran** › **Image**. Le visuel du jeu sélectionné remplit cet écran, avec son logo et une courte ligne. Appuie sur <kbd>X</kbd> si tu veux tes jeux en bas et l’image en haut.
+- **La barre dans le bord :** **Style de la barre** (dans **Barre du haut**) et **Style du dock** (dans **Dock**) proposent **Bord de l’écran**. La barre et le dock font alors partie du bord, au lieu de flotter sur le fond. Les icônes peuvent avoir [un cadre, ou aucun fond](controls.md#frames-and-pictures-without-a-tile).
 - <kbd>X</kbd> **inverse les écrans** ici et sur Orbite (Vedette, Carrousel, Scène et Bibliothèque s’en servent pour autre chose, voir plus bas ; les autres accueils lancent la recherche). Pour que <kbd>X</kbd> recherche toujours, ou inverse toujours, passe par **Paramètres › Commandes**.
+
+![Le visuel de Comet Courier remplit l’écran du haut, avec son logo et une courte ligne en bas.](../../../../site/assets/screenshots/guide/big-picture.webp "Une grande image en haut")
+![La grille d’icônes sur l’écran du bas : des jeux dans des cadres épais à leurs couleurs, Comet Courier sélectionné et un cerf-volant sans fond.](../../../../site/assets/screenshots/guide/big-picture-bottom.webp "Les jeux en bas")
+
+![La grille d’icônes sur un seul écran : la barre du haut et le dock font partie du bord, et les icônes ont des cadres épais à leurs couleurs.](../../../../site/assets/screenshots/guide/screen-edge.webp "La barre dans le bord de l’écran")
 
 <details>
 <summary>Ce qu’il y a sur la carte titre d’un jeu</summary>
@@ -324,7 +331,10 @@ Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir e
 
 - **Enregistrer cette config** garde l’accueil tel qu’il est : la disposition, le thème et tous les réglages d’apparence, les fonds d’écran, les icônes (visuels des systèmes et pack d’icônes d’applis), le style de l’autre écran, le dock (ses applis, et s’il s’affiche) et les widgets. Donne-lui un nom ou garde celui proposé.
 - **Tes configs.** <kbd>A</kbd> demande, puis l’enfile ; <kbd>X</kbd> enregistre, <kbd>Y</kbd> annule. **Gérer**, dans cette question, enregistre par-dessus ou la supprime. Un point marque celle en cours.
-- **Points de départ** : les quatre accueils de la première configuration, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
+- **Points de départ** : les accueils de la première configuration et **Poche**, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
+- **Poche**, c’est la grille d’icônes avec des cadres épais et une seule barre sur le bord supérieur de l’écran. Tes jeux viennent en premier, le dernier joué deux fois plus large. Avec deux écrans, les icônes sont en bas et une grande image en haut. Chaque élément est un réglage que tu peux changer ensuite. Une fois enregistré, ton accueil précédent reste parmi tes configurations sous le nom **Avant Poche**.
+
+![Poche sur l’écran du bas : une barre sur le bord supérieur, le dernier jeu en large, un dossier, une icône haute et un cerf-volant détouré parmi des jeux encadrés.](../../../../site/assets/screenshots/guide/pocket.webp "Poche")
 
 Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et dans les [sauvegardes de Tandem](library.md#back-up-and-restore), avec l’apparence ; elles ne partent pas dans un look partagé. Restaurer une sauvegarde ajoute ses configs aux tiennes et n’en remplace aucune. La recherche les trouve par leur nom.
 

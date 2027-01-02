@@ -17,6 +17,7 @@
     <string name="setups_mine">من صنعك</string>
     <string name="setups_starter">نقطة انطلاق</string>
     <string name="setups_card_help">A يُلبسك إياه، وA مرة أخرى يعيد كل شيء كما كان. اضغط A مطوّلًا لتحفظ فوقه أو تزيله.</string>
+    <string name="setups_before">قبل «%1$s»</string>
     <string name="setups_preset_hint">A يُلبسك إياه، وA مرة أخرى يعيد كل شيء كما كان.</string>
     <string name="setups_no_dock">بلا شريط</string>
     <plurals name="setups_dock_apps">

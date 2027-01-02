@@ -89,6 +89,8 @@
     <string name="look_backdrop_meadow">Capim alto</string>
     <string name="look_backdrop_torch">Parede à luz de tocha</string>
     <string name="look_backdrop_rainbow">Pista arco-íris</string>
+    <string name="look_backdrop_weave">Trama</string>
+    <string name="look_backdrop_dots">Pontos</string>
     <string name="look_backdrop_plain">Liso</string>
     <string name="look_icon_style_bubble">Bolha brilhante</string>
     <string name="look_icon_style_neon">Contorno neon</string>
@@ -259,6 +261,11 @@
     <string name="look_grid_scrolling_vertical">Para cima e para baixo</string>
     <string name="look_grid_roundness">Arredondamento dos ícones</string>
     <string name="look_grid_roundness_help">De cantos retos a círculos.</string>
+    <string name="look_tile_frame">Moldura dos ícones</string>
+    <string name="look_tile_frame_help">Uma borda na cor de cada ícone.</string>
+    <string name="look_tile_frame_none">Nenhuma</string>
+    <string name="look_tile_frame_thin">Fina</string>
+    <string name="look_tile_frame_thick">Grossa</string>
     <string name="look_grid_gap">Espaço entre ícones</string>
     <string name="look_grid_gap_help">O espaço entre os ícones, como uma fração de um ícone.</string>
     <string name="look_grid_hero_split">Arte acima da grade</string>
@@ -267,6 +274,7 @@
     <string name="look_grid_other_screen">Outra tela</string>
     <string name="look_grid_other_screen_help">Escolha o que a outra tela mostra.</string>
     <string name="look_grid_other_screen_spotlight">Destaque</string>
+    <string name="look_grid_other_screen_picture">Imagem</string>
     <string name="look_grid_other_screen_classic">Clássico</string>
     <string name="look_grid_folders">Abrir pastas</string>
     <string name="look_grid_folders_help">Escolha como as pastas abrem.</string>
@@ -404,6 +412,8 @@
     <string name="look_welcome_skip_now">Pular por ora</string>
     <string name="look_welcome_language">Qual idioma você prefere?</string>
     <string name="look_preset_on">%1$s está ativado. Aperte o A nele de novo para desfazer</string>
+    <string name="look_setup_on">%1$s está ativado. Aperte o Y para desfazer</string>
+    <string name="look_preset_pocket_moves">Seus ícones vão para outras linhas, na mesma ordem.</string>
     <string name="look_preset_undone">De volta a como era</string>
     <string name="look_preset_cozy">Prateleiras aconchegantes</string>
     <string name="look_preset_cozy_blurb">Fileiras de jogos recentes, sistemas e coleções.</string>
@@ -421,6 +431,14 @@
     <string name="look_preset_grid_5">Dock em pílula com os seus apps</string>
     <string name="look_preset_grid_6">O seu pacote de tema do Cocoon, se houver um instalado</string>
     <string name="look_preset_grid_7">Com um backup do Cocoon: exatamente o seu início, dock e tema</string>
+    <string name="look_preset_pocket">Bolso</string>
+    <string name="look_preset_pocket_blurb">Ícones com moldura e uma barra na borda superior da tela.</string>
+    <string name="look_preset_pocket_1">Início em grade de ícones, seus jogos primeiro</string>
+    <string name="look_preset_pocket_2">Molduras grossas nos ícones</string>
+    <string name="look_preset_pocket_3">Uma barra na borda superior, ícones de linha</string>
+    <string name="look_preset_pocket_4">Ícones embaixo, uma imagem grande em cima</string>
+    <string name="look_preset_pocket_5">Uma imagem grande acima dos ícones</string>
+    <string name="look_preset_pocket_6">Seu último jogo, com o dobro da largura</string>
     <string name="look_preset_orbit">Órbita</string>
     <string name="look_preset_orbit_blurb">Seus sistemas em um anel brilhante de orbes.</string>
     <string name="look_preset_orbit_1">Início Órbita com sistemas, coleções e apps</string>
@@ -469,9 +487,12 @@
     <string name="look_system_bar">Barra do sistema</string>
     <string name="look_system_bar_help">Coloca Plaza, Estatísticas e mais na barra superior.</string>
     <string name="look_bar_buttons">Botões da barra</string>
-    <string name="look_bar_buttons_help">Escolha a cor dos botões da barra do sistema.</string>
+    <string name="look_bar_buttons_help">Escolha a aparência dos botões da barra do sistema.</string>
     <string name="look_bar_buttons_colourful">Coloridos</string>
     <string name="look_bar_buttons_muted">Discretos</string>
+    <string name="look_bar_style">Estilo da barra</string>
+    <string name="look_bar_style_help">Escolha onde ficam os botões da barra do sistema.</string>
+    <string name="look_bar_style_edge">Borda da tela</string>
     <string name="look_bar_icons">Ícones da barra</string>
     <string name="look_bar_icons_help">Pegue um ícone e coloque onde quiser.</string>
     <string name="look_bar_icons_count">%1$d de %2$d</string>

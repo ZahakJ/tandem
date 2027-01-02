@@ -101,7 +101,14 @@ The icon grid is the home most like a console menu: big tiles you arrange yourse
 - **Folders** of your own: <kbd>Y</kbd> on a tile › **Edit** › **Organize** › **Move to folder…**. Folders open as a popup or a full page, and you can [design each one](#folder-design). <kbd>Y</kbd> lifts a tile where it sits with **Open** and **Edit** beside it; holding <kbd>Y</kbd> picks it up to move it (see [the lift](controls.md#y-on-the-icon-grid-the-lift)).
 - **Empty spots** sit after the last icon and wherever one was taken away. <kbd>A</kbd> or <kbd>Y</kbd> on one opens a small card with Pip (New ›, Sort ›, Search, Edit grid ›, Settings) to make a folder or add something right there, and moved icons can be dropped into them. <kbd>Start</kbd> › **Sort** › **Home: close the gaps** (or <kbd>Y</kbd> on an empty spot › **Sort ›** › **Tidy up**) closes them. See [Controls](controls.md#empty-spots).
 - **The other screen** shows a spotlight of the highlighted tile, or the classic details. A highlighted game gets a title card, like the 3DS menu's banners.
+- **One big picture above:** **Settings › Make it yours › Wallpaper & screens › Other screen** › **Picture**. The art of the game you are on fills that screen, with its logo and one short line. Press <kbd>X</kbd> if you want your games below and the picture above.
+- **The bar in the edge:** **Bar style** (in **Top bar**) and **Dock style** (in **Dock**) have **Screen edge**. The bar and the dock are then part of the screen’s edge instead of floating over the wallpaper. Icons can have [a frame, or no tile at all](controls.md#frames-and-pictures-without-a-tile).
 - <kbd>X</kbd> **swaps the screens** here and on Orbit (Spotlight, Carousel, Stage and Library use it for their own thing, below; the other homes search). To make <kbd>X</kbd> always search, or always swap, use **Settings › Controls**.
+
+![Comet Courier’s art fills the top screen, with its logo and one short line at the foot.](../../site/assets/screenshots/guide/big-picture.webp "One big picture above")
+![The icon grid on the bottom screen: games in thick frames of their own colors, Comet Courier highlighted, and a kite without a tile.](../../site/assets/screenshots/guide/big-picture-bottom.webp "The games below")
+
+![The icon grid on one screen: the top bar and the dock are part of the screen’s edge, and the icons have thick frames in their own colors.](../../site/assets/screenshots/guide/screen-edge.webp "The bar in the screen’s edge")
 
 <details>
 <summary>What's on a game's title card</summary>
@@ -329,8 +336,12 @@ in its own theme:
   the widgets. Give it a name, or keep the one offered.
 - **Your setups.** <kbd>A</kbd> asks, then puts one on; <kbd>X</kbd> saves, <kbd>Y</kbd> undoes. **Manage** in that
   question saves the home as it is now over it, or removes it. A dot marks the one in use.
-- **Starting points**: the four homes from the first setup (Cozy shelves, Icon grid look, Orbit, Minimal), here any time.
+- **Starting points**: the homes from the first setup (Cozy shelves, Icon grid look, Orbit, Minimal) and **Pocket**, here any time.
   <kbd>A</kbd> puts one on, <kbd>Y</kbd> undoes it.
+- **Pocket** is the icon grid with thick frames and one bar in the screen's upper edge. Your games come first, the one you played last twice as wide.
+  With two screens the icons are below and one big picture above. Each part is a setting you can change afterwards. Save it, and the home you had stays among your setups as **Before Pocket**.
+
+![Pocket on the lower screen: one bar in the upper edge, the last played game as a wide tile, a folder, a tall tile and a cut-out kite among framed games.](../../site/assets/screenshots/guide/pocket.webp "Pocket")
 
 Putting a setup on never touches your games, buttons, the screens' roles, sounds or music. Tandem makes an automatic
 backup first. Setups are kept on the handheld (`setups.json`) and in [Tandem's backups](library.md#back-up-and-restore), under Look; they

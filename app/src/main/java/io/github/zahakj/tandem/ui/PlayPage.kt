@@ -336,7 +336,7 @@ private class PlayScene(val art: List<Backdrop>, val cover: java.io.File?)
 
 @Composable
 private fun rememberScene(game: Game): PlayScene {
-    val all = rememberBackdrops(game, bottom = false)
+    val all = rememberBackdrops(game, bottom = false, told = true)
     return remember(all, io.github.zahakj.tandem.inside.GamePictures.revision) {
         val wide = all.filter { it.kind != Backdrop.Kind.Box }
         // Key art, then a picture of the game being played; a title screen always has the name in it.
@@ -636,7 +636,7 @@ fun PlayPageDeck(modifier: Modifier = Modifier) {
     val bare = d.shelf == null && d.pictures.isEmpty()
     // Large letters take their room from the pictures and the edges, so a ring never reaches the next row's words.
     val large = largeLetters()
-    val times = !large && d.game.meta.timeToBeat?.any == true
+    val times = !large && d.game.said.timeToBeat?.any == true
     val tight = large || times || d.seen != null
     Box(modifier.background(inks.ground).pointerInput(Unit) { detectTapGestures { } }.testTag("playpage-deck")) {
         Column(Modifier.fillMaxSize().padding(start = 30.dp, end = 30.dp, top = if (tight) 20.dp else 28.dp, bottom = 12.dp)) {
@@ -794,7 +794,7 @@ private fun Seen(d: PlayPageData, seen: io.github.zahakj.tandem.RaSeen.Line, ink
 /** How long the game usually is, for the story and for more of it: one quiet line, where that is known. */
 @Composable
 private fun Times(d: PlayPageData, inks: PlayInks) {
-    val t = d.game.meta.timeToBeat ?: return
+    val t = d.game.said.timeToBeat ?: return
     val all = listOf(R.string.howfar_main to t.main, R.string.howfar_extra to t.extra, R.string.howfar_everything to t.complete).filter { it.second > 0 }
     if (all.isEmpty()) return
     Row(Modifier.fillMaxWidth().testTag("play-times"), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -910,7 +910,7 @@ private fun SlimFeats(d: PlayPageData, inks: PlayInks) {
  */
 @Composable
 internal fun PlayStrip(game: Game, modifier: Modifier = Modifier, inks: PlayInks = playInks(game), onTap: (() -> Unit)? = null) {
-    val meta = game.meta
+    val meta = game.said
     val sessions = HomeStore.sessions
     val today = PlayPageData.today()
     val story = remember(game.key, meta.playSeconds, meta.playCount, sessions, today) { PlayPageData.story(game, meta, sessions) }

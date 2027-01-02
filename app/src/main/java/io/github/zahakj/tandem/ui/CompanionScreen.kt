@@ -802,8 +802,8 @@ private fun CompanionFace(
         io.github.zahakj.tandem.Collections.continuePlaying().filter { !io.github.zahakj.tandem.Privacy.isHidden(it) }.take(CompanionNav.IDLE_GAMES + 1)
     } else emptyList()
     // Nothing played yet: the newest in the library, to begin with.
-    val fresh = if (page.fits && info.noGame && lately.isEmpty()) remember(io.github.zahakj.tandem.Libraries.all) {
-        io.github.zahakj.tandem.Collections.recentlyAdded().filter { !it.platform.isApps && !io.github.zahakj.tandem.Privacy.isHidden(it) }.take(CompanionNav.IDLE_GAMES)
+    val fresh = if (page.fits && info.noGame && lately.isEmpty()) remember(io.github.zahakj.tandem.Libraries.all, NewWrap.waits) {
+        NewWrap.told(io.github.zahakj.tandem.Collections.recentlyAdded()).filter { !it.platform.isApps && !io.github.zahakj.tandem.Privacy.isHidden(it) }.take(CompanionNav.IDLE_GAMES)
     } else emptyList()
     val shelfGames = lately.drop(1).ifEmpty { fresh }
     // The game's own level beside the music: what is so, as the companion comes and with each game.

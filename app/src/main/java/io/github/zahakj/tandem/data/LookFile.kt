@@ -96,6 +96,7 @@ data class SharedLook(
     val oneRow: OneRow? = null,
     val gridScroll: String? = null,
     val gridRoundness: Float? = null,
+    val tileFrame: String? = null,
     val gridGap: Float? = null,
     val gridLabels: Boolean? = null,
     val gridDetails: String? = null,
@@ -108,6 +109,8 @@ data class SharedLook(
     val dockCount: Int? = null,
     val dockIconShape: String? = null,
     // What shows at the top of the home and in the grid's corners.
+    val barStyle: String? = null,
+    val barButtons: String? = null,
     val barHidden: List<String>? = null,
     val barIcons: List<String>? = null,
     /** By built-in app id, each one of [BarColors]. */
@@ -177,6 +180,7 @@ data class SharedLook(
         oneRow = when { oneRow != null -> oneRow.takeIf { !it.classic }; gridRows != null -> null; else -> look.oneRow },
         gridScroll = gridScroll ?: look.gridScroll,
         gridRoundness = gridRoundness ?: look.gridRoundness,
+        tileFrame = tileFrame ?: look.tileFrame,
         gridGap = gridGap ?: look.gridGap,
         gridLabels = gridLabels ?: look.gridLabels,
         gridDetails = gridDetails ?: look.gridDetails,
@@ -190,6 +194,8 @@ data class SharedLook(
         dockIconShape = dockIconShape ?: look.dockIconShape,
         barHidden = barHidden ?: look.barHidden,
         // A look from before the bar had an order says only what is put away.
+        barStyle = barStyle ?: look.barStyle,
+        barButtons = barButtons ?: look.barButtons,
         barIcons = barIcons ?: if (barHidden != null) null else look.barIcons,
         barColors = barColors ?: look.barColors,
         zoomHint = zoomHint ?: look.zoomHint,
@@ -258,12 +264,15 @@ data class SharedLook(
         oneRow = oneRow?.known(),
         gridScroll = gridScroll.oneOf("horizontal", "paged", "vertical"),
         gridRoundness = gridRoundness.within(0f, 0.5f),
+        tileFrame = tileFrame?.takeIf { it in TileFrame.ids },
         gridGap = gridGap.within(0f, 1f),
         gridLabels = gridLabels,
-        gridDetails = gridDetails.oneOf("spotlight", "classic"),
+        gridDetails = gridDetails.oneOf("spotlight", "picture", "classic"),
         gridFolders = gridFolders.oneOf("popup", "fullscreen"),
         gameCounts = gameCounts.oneOf("off", "smart", "all"),
-        dockStyle = dockStyle.oneOf("bar", "shelf", "minimal"),
+        dockStyle = dockStyle.oneOf("bar", "shelf", "minimal", "edge"),
+        barStyle = barStyle.oneOf("floating", "edge"),
+        barButtons = barButtons.oneOf("colourful", "muted", "line"),
         dockTop = dockTop,
         dockAutoHide = dockAutoHide,
         dockBackground = dockBackground,
@@ -344,6 +353,7 @@ data class SharedLook(
             oneRow = look.oneRow ?: OneRow.CLASSIC,
             gridScroll = look.gridScroll,
             gridRoundness = look.gridRoundness,
+            tileFrame = look.tileFrame,
             gridGap = look.gridGap,
             gridLabels = look.gridLabels,
             gridDetails = look.gridDetails,
@@ -355,6 +365,8 @@ data class SharedLook(
             dockBackground = look.dockBackground,
             dockCount = look.dockCount,
             dockIconShape = look.dockIconShape,
+            barStyle = look.barStyle,
+            barButtons = look.barButtons,
             barHidden = look.barHidden,
             barIcons = look.barIcons,
             barColors = look.barColors,
@@ -388,7 +400,7 @@ object Ids {
     val artSubject = arrayOf("machine", "games", "controller", "simple")
     val backdrop = arrayOf(
         "blobs", "starfield", "waves", "synthwave", "bubbles", "petals", "fireflies", "pixels", "lcd", "cubes", "towers",
-        "marquee", "shell", "disc", "visor", "road", "shooter", "farm", "meadow", "torch", "rainbow", "plain",
+        "marquee", "shell", "disc", "visor", "road", "shooter", "farm", "meadow", "torch", "rainbow", "weave", "dots", "plain",
     )
     val bar = arrayOf("shop", "plaza", "stats", "achievements", "journal", "gallery", "upnext", "settings")
     val font = arrayOf("tandem", "bubble", "story", "racer", "pixel", "easy", "clean", "book", "terminal", "narrow", "hand")

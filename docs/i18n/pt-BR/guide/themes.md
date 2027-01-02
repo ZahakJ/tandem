@@ -101,7 +101,14 @@ A grade de ícones é o início mais parecido com o menu de um console: blocos g
 - **Pastas** suas: <kbd>Y</kbd> em um bloco › **Editar** › **Organizar** › **Mover para a pasta…**. As pastas abrem como pop-up ou página inteira, e você pode [personalizar cada uma](#folder-design). <kbd>Y</kbd> levanta um bloco onde ele está, com **Abrir** e **Editar** ao lado; segurar <kbd>Y</kbd> o pega para mover (veja [o levantar](controls.md#y-on-the-icon-grid-the-lift)).
 - **Espaços vazios** ficam depois do último ícone e onde algum foi tirado. <kbd>A</kbd> ou <kbd>Y</kbd> em um deles abre um cartãozinho com o Pip (Novo ›, Ordenar ›, Buscar, Editar grade ›, Configurações) para criar uma pasta ou adicionar algo ali mesmo, e ícones movidos podem ser soltos neles. <kbd>Start</kbd> › **Ordenar** › **Início: fechar os vazios** (ou <kbd>Y</kbd> em um espaço vazio › **Ordenar ›** › **Arrumar**) os fecha. Veja [Controles](controls.md#empty-spots).
 - **A outra tela** mostra um destaque do bloco selecionado, ou os detalhes clássicos. Um jogo selecionado ganha um cartão de título, como os banners do menu do 3DS.
+- **Uma imagem grande em cima:** **Configurações › Do seu jeito › Papel de parede e telas › Outra tela** › **Imagem**. A arte do jogo selecionado preenche essa tela, com o logo e uma linha curta. Aperte <kbd>X</kbd> se quiser os jogos embaixo e a imagem em cima.
+- **A barra na borda:** **Estilo da barra** (em **Barra superior**) e **Estilo do dock** (em **Dock**) têm **Borda da tela**. A barra e o dock passam a fazer parte da borda, em vez de flutuar sobre o papel de parede. Os ícones podem ter [uma moldura, ou nenhum fundo](controls.md#frames-and-pictures-without-a-tile).
 - <kbd>X</kbd> **troca as telas** aqui e na Órbita (Destaque, Carrossel, Palco e Biblioteca o usam para outra coisa, abaixo; os outros inícios fazem busca). Para o <kbd>X</kbd> sempre buscar, ou sempre trocar, use **Configurações › Controles**.
+
+![A arte de Comet Courier preenche a tela de cima, com o logo e uma linha curta embaixo.](../../../../site/assets/screenshots/guide/big-picture.webp "Uma imagem grande em cima")
+![A grade de ícones na tela de baixo: jogos em molduras grossas da própria cor, Comet Courier em destaque e uma pipa sem fundo.](../../../../site/assets/screenshots/guide/big-picture-bottom.webp "Os jogos embaixo")
+
+![A grade de ícones em uma só tela: a barra superior e o dock fazem parte da borda, e os ícones têm molduras grossas da própria cor.](../../../../site/assets/screenshots/guide/screen-edge.webp "A barra na borda da tela")
 
 <details>
 <summary>O que há no cartão de título de um jogo</summary>
@@ -324,7 +331,10 @@ Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com 
 
 - **Salvar este setup** guarda a tela inicial do jeito que está: o layout, o tema e todas as configurações de aparência, os papéis de parede, os ícones (arte dos sistemas e pacote de ícones de apps), o estilo da outra tela, o dock (os apps e se aparece) e os widgets. Dê um nome ou fique com o sugerido.
 - **Seus setups.** O <kbd>A</kbd> pergunta e veste; o <kbd>X</kbd> salva, o <kbd>Y</kbd> desfaz. **Gerenciar**, nessa pergunta, salva por cima ou remove. Um pontinho marca o que está em uso.
-- **Pontos de partida**: as quatro telas iniciais da primeira configuração, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
+- **Pontos de partida**: as telas iniciais da primeira configuração e o **Bolso**, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
+- **Bolso** é a grade de ícones com molduras grossas e uma só barra na borda superior da tela. Seus jogos vêm primeiro, e o último que você jogou tem o dobro da largura. Com duas telas, os ícones ficam embaixo e uma imagem grande em cima. Cada parte é uma configuração que você pode mudar depois. Ao salvar, a tela inicial que você tinha fica entre suas configurações como **Antes de Bolso**.
+
+![Bolso na tela de baixo: uma barra na borda superior, o último jogo em um ícone largo, uma pasta, um ícone alto e uma pipa recortada entre jogos com moldura.](../../../../site/assets/screenshots/guide/pocket.webp "Bolso")
 
 Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e nos [backups do Tandem](library.md#back-up-and-restore), em Aparência; não vão num visual compartilhado. Restaurar um backup soma os setups dele aos seus e não substitui nenhum. A busca encontra cada um pelo nome.
 

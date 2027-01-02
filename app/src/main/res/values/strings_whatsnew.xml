@@ -359,4 +359,25 @@
     <string name="whatsnew_0190_read_title">Easier to read</string>
     <string name="whatsnew_0190_read_body">Names stay clear over any picture. In the Journal, Play log takes the place of Hours.</string>
     <string name="whatsnew_0190_read_short">Clear names</string>
+
+    <!-- 0.20.0. The _pocket_ lines are the name of the setup as it is in Setups (look_preset_pocket). -->
+    <string name="whatsnew_0200_tagline">A new home</string>
+    <string name="whatsnew_0200_home_title">One big picture above, your games below</string>
+    <string name="whatsnew_0200_home_body">On the icon grid, set Other screen to Picture in Make it yours. X swaps the two screens.</string>
+    <string name="whatsnew_0200_home_short">Big picture</string>
+    <string name="whatsnew_0200_edge_title">A bar in the screen’s edge</string>
+    <string name="whatsnew_0200_edge_body">On the icon grid, the top bar and the dock can be part of the edge. Choose Screen edge as their style.</string>
+    <string name="whatsnew_0200_edge_short">Screen edge</string>
+    <string name="whatsnew_0200_frames_title">Frames and free shapes</string>
+    <string name="whatsnew_0200_frames_body">Icon frame puts a border in each icon’s own color. With No tile, a picture stands free.</string>
+    <string name="whatsnew_0200_frames_short">Frames</string>
+    <string name="whatsnew_0200_pocket_title">A whole home in one press</string>
+    <string name="whatsnew_0200_pocket_body">Pocket has the frames, one bar and the big picture. It’s in Make it yours › Setups. Y undoes it.</string>
+    <string name="whatsnew_0200_pocket_short">Pocket</string>
+    <string name="whatsnew_0200_styles_title">Widgets with styles</string>
+    <string name="whatsnew_0200_styles_body">A big clock, flip cards, pixels and more. On a widget: Y › Widget options…</string>
+    <string name="whatsnew_0200_styles_short">Styles</string>
+    <string name="whatsnew_0200_secret_title">Presents stay a surprise</string>
+    <string name="whatsnew_0200_secret_body">A wrapped game’s name and cover stay hidden in folders, widgets and lists until you open it.</string>
+    <string name="whatsnew_0200_secret_short">Presents</string>
 </resources>

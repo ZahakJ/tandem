@@ -92,8 +92,8 @@ class SaverRun(val saver: Saver, val games: List<SaverGame>, private val since: 
             return SaverRun(saver, games)
         }
 
-        /** Up to [n] of the games [from] with something to show, in a new order each time when [mixed]. Looks files up: a handful, not the library. */
-        internal fun pick(from: List<Game> = Collections.visibleGames(), n: Int = 48, mixed: Boolean = true): List<SaverGame> = (if (mixed) from.shuffled() else from).asSequence().take(n * 6).mapNotNull(::shown).take(n).toList()
+        /** Up to [n] of the games [from] with something to show, no presents, in a new order each time when [mixed]. Looks files up: a handful, not the library. */
+        internal fun pick(from: List<Game> = Collections.visibleGames(), n: Int = 48, mixed: Boolean = true): List<SaverGame> = NewWrap.told(from).let { if (mixed) it.shuffled() else it }.asSequence().take(n * 6).mapNotNull(::shown).take(n).toList()
 
         private fun shown(g: Game): SaverGame? {
             val lib = Libraries.of(g) ?: return null

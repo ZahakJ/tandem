@@ -17,6 +17,7 @@
     <string name="setups_mine">Yours</string>
     <string name="setups_starter">Starting point</string>
     <string name="setups_card_help">A puts it on, A again goes back to how things were. Hold A to save over it or remove it.</string>
+    <string name="setups_before">Before %1$s</string>
     <string name="setups_preset_hint">A puts it on, A again goes back to how things were.</string>
     <string name="setups_no_dock">no dock</string>
     <plurals name="setups_dock_apps">

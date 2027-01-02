@@ -142,7 +142,8 @@ private fun HomeSlot(id: String, libs: SlotLibs) {
         LocalSlotAsleep provides asleep,
         LocalOnBackPressedDispatcherOwner provides back,
     ) {
-        Box(frame) { OneFootPage(OneFoot.homeHasOwn(id) && !LayoutSwitch.open, { !asleep() && Nav.route == Route.Home }) { SlotContent(id, libs) } }
+        val foot = HomeCorners.foot(id)
+        Box(frame.padding(bottom = foot)) { CompositionLocalProvider(LocalFootRoom provides foot) { SlotContent(id, libs) } }
     }
     if (first[0]) {
         first[0] = false

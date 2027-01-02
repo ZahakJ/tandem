@@ -120,7 +120,7 @@ fun ShopGetOverlay() {
         val target = rememberFocusTarget(ShopGet.ROUTE, listOfNotNull(yes, "no"))
         PanelSurface(Modifier.width(580.dp), buttons = { AskHints() }) {
             Row(Modifier.fillMaxWidth()) {
-                Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(r.game, fill = true, least = WHOLE) }
+                Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(r.game, fill = true, least = WHOLE, told = true) }
                 Spacer(Modifier.width(18.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(Tx.s(R.string.shop_ask, r.game.title), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

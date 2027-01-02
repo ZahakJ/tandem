@@ -136,6 +136,8 @@ object SwapFx {
     /** The same tiles as they are drawn: grown and risen while highlighted ([drawnTile]). */
     internal val drawn = HashMap<String, LayoutCoordinates>()
     internal var dock: LayoutCoordinates? by Loosely()
+    /** The grid's bar where it is part of the screen's edge (EdgeBar.kt), by whether it is the foot's. */
+    internal val edges = HashMap<Boolean, EdgeCut>()
     /** The grid's icon corner radius in px. */
     internal var tileCorner = 0f
 
@@ -301,7 +303,10 @@ object SwapFx {
             val path = Path().apply { addRoundRect(RoundRect(r, CornerRadius(tileCorner + grow))) }
             out += SwapPiece(r, path, if (isFocus) 1 else 0, if (isFocus) 0f else min(dist, 6f) * 22f, dir, dist)
         }
-        dock?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 4f && it.overlaps(screen) }?.let { r0 ->
+        // In the edge the dock, its ground and the corners are one: a pill cut out of it tore it.
+        val whole = edges.values.mapNotNull { e -> e.take()?.let { (path, r) -> SwapPiece(r.intersect(screen), path, 3, 30f, Offset(0f, if (e.foot) 1f else -1f), 0f) } }
+        out += whole
+        if (whole.none { it.dir.y > 0f }) dock?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 4f && it.overlaps(screen) }?.let { r0 ->
             val r = r0.inflate(size * 0.12f).intersect(screen)
             out += SwapPiece(r, Path().apply { addRoundRect(RoundRect(r, CornerRadius(r.height / 2f))) }, 2, 30f, Offset.Zero, 0f)
         }
@@ -526,7 +531,7 @@ private fun SwapOverlay(slot: ScreenSlot) {
             }
         }
         for (pc in shot.pieces) {
-            val length = when (pc.kind) { 1 -> 260f; 2 -> 240f; else -> 320f }
+            val length = when (pc.kind) { 1 -> 260f; 2, 3 -> 240f; else -> 320f }
             val local = ((t - pc.delay) / length).coerceIn(0f, 1f)
             if (local >= 1f) continue
             val e = local * local * (3f - 2f * local)
@@ -537,6 +542,8 @@ private fun SwapOverlay(slot: ScreenSlot) {
             when (pc.kind) {
                 1 -> { dx = 0f; dy = flow * 18f * d * e; s = 1f + 0.32f * e }
                 2 -> { dx = 0f; dy = flow * 56f * d * e; s = 1f - 0.06f * e }
+                // Out over the side of the screen it is part of, whichever way the rest goes.
+                3 -> { dx = 0f; dy = pc.dir.y * pc.src.height * e; s = 1f }
                 else -> { dx = pc.dir.x * reach * e; dy = pc.dir.y * reach * e + flow * 78f * d * e; s = 1f - 0.22f * e }
             }
             val a = 1f - e
@@ -617,11 +624,11 @@ object ThemeFade {
     internal fun wallKept(slot: ScreenSlot) { if (walls[slot.ordinal] != null) { walls[slot.ordinal] = null; version++ } }
     internal var version by mutableIntStateOf(0)
     internal val gone = androidx.compose.animation.core.Animatable(1f)
-    /** This fade is between two arrangements of one home: the old goes before the new comes, over the wallpaper they share, so nothing on it is seen twice. */
+    /** This fade is between two arrangements of one home: the old is nearly gone before the new comes, over the wallpaper they share, so nothing on it is seen twice and it is never bare. */
     internal var through by mutableStateOf(false)
         private set
-    internal fun come(): Float = ((gone.value - 0.4f) / 0.6f).coerceIn(0f, 1f)
-    internal fun left(): Float = if (through) (1f - gone.value / 0.5f).coerceIn(0f, 1f) else 1f - gone.value
+    internal fun come(): Float = ((gone.value - 0.25f) / 0.75f).coerceIn(0f, 1f)
+    internal fun left(): Float = if (through) (1f - gone.value / 0.65f).coerceIn(0f, 1f) else 1f - gone.value
 
     /** A fade is in flight: whatever changes under it meanwhile needs none of its own. */
     internal var busy = false

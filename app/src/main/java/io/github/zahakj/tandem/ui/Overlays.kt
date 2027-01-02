@@ -174,6 +174,8 @@ private fun Scrim(
     val sheet = remember { Sheet() }
     sheet.whole = when { side || moving -> false; opaque || whole -> true; else -> null }
     if (visible && !side && (opaque || whole || sheet.large)) DisposableEffect(Unit) { Sheet.open++; onDispose { Sheet.open-- } }
+    val low = with(androidx.compose.ui.platform.LocalDensity.current) { Sheet.FOOT.toPx() }
+    if (visible && !side && !place && (opaque || whole || sheet.reaches(low))) DisposableEffect(Unit) { Sheet.low++; onDispose { Sheet.low-- } }
     // Going needn't take as long as coming did: what is under it is there already. All of it is quicker by the same amount,
     // so one closed while it is still opening turns round without a jump.
     val out = if (visible) Motion.turnOutMs else Motion.turnOutMs * 3 / 5
@@ -281,6 +283,9 @@ internal class Sheet {
     /** It leaves next to nothing of the screen, however it came. */
     val large: Boolean get() = screen.width > 0 && panel.width >= screen.width * 0.8f && panel.height >= screen.height * 0.7f
 
+    /** Its lower edge comes to within [foot] of the screen's. */
+    fun reaches(foot: Float): Boolean = screen.height > 0 && panel.height > screen.height - foot * 2
+
     fun plate(scope: DrawScope, turn: Float, out: Int, into: Int, color: Color, edge: Boolean): Unit = with(scope) {
         val a = cover(turn, out, into)
         if (edge) { drawRect(color, alpha = a); return }
@@ -297,6 +302,10 @@ internal class Sheet {
 
         /** How many are open: the top bar steps aside for them, or its icons show cut over the panel's edge. */
         var open by mutableIntStateOf(0)
+
+        /** How many of any width come down to the home's dock: it steps aside, or it looks out from under their lower edge. */
+        var low by mutableIntStateOf(0)
+        val FOOT = 76.dp
 
         /** The panel's words start while the screen's still fade, both faint, so an empty card is never all there is to see. */
         fun lead(out: Int) = out / 3
@@ -334,6 +343,13 @@ internal class HomeAway private constructor() {
 internal fun Modifier.awayForPlace(): Modifier {
     val away = HomeAway.here
     return graphicsLayer { alpha = 1f - (away.by?.invoke() ?: 0f) }
+}
+
+/** A home's dock: out of sight while a panel that comes down to it is open, and back as that closes. It keeps its place. */
+@Composable
+internal fun Modifier.underPanels(): Modifier {
+    val a = androidx.compose.animation.core.animateFloatAsState(if (Sheet.low > 0) 0f else 1f, Motion.fade(if (Sheet.low > 0) 90 else 220), label = "dock-under-panel")
+    return graphicsLayer { alpha = a.value }
 }
 
 /** The popup this is in, to tell it the panel's size. */
@@ -537,7 +553,7 @@ fun GameMenu() {
                 around = aroundAction(),
             ))
         }
-        MenuSpec(routeKey, NewWrap.name(g), listOfNotNull(g.platform.name, meta.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions) { GameArt(g) }
+        MenuSpec(routeKey, NewWrap.name(g), listOfNotNull(g.platform.name, g.said.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions) { GameArt(g) }
     }
 }
 
@@ -573,8 +589,8 @@ internal fun viewActions(t: GroupTarget?): List<MenuAction> = buildList {
     if (t != null && t != GroupTarget.Genres && s.look.openView == "grid") add(MenuAction(
         "titles", Tx.s(R.string.menus_group_titles), Glyph.Text, Palette.Sky, value = onOff(s.showTitles), help = Tx.s(R.string.menus_group_titles_help),
     ) { Titles.setGameTitles(!s.showTitles) })
-    val (spot, knob) = StudioPlan.looksOf(s.look.homeLayout, onHome = Nav.route == Route.Home && FolderPopup.route == null, on = if (t != null) StudioPlan.On.Tile else Nav.menuOn)
-    add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Nav.closeMenus(); Studio.show(spot = spot, knob = knob) })
+    val (spot, knob) = StudioPlan.looksOf(s.look.homeLayout, onHome = Nav.route == Route.Home && FolderPopup.route == null && ConsoleWorld.system == null, on = if (t != null) StudioPlan.On.Tile else Nav.menuOn)
+    add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Nav.closeMenus(); Studio.show(spot = spot, knob = knob, here = true) })
 }
 
 /** Title for a group menu's target. */

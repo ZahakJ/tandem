@@ -165,7 +165,7 @@ fun noteLine(e: NoteEntry): String {
 @Composable
 private fun BookArt(b: Notebook, color: Color) {
     val g = NoteStore.gameOf(b)
-    if (g != null) GameArt(g) else TandemIconTile(if (b.name == NoteFiles.GENERAL) TIcon.Notes else TIcon.Folder, color)
+    if (g != null) GameArt(g, told = true) else TandemIconTile(if (b.name == NoteFiles.GENERAL) TIcon.Notes else TIcon.Folder, color)
 }
 
 // --- Notebooks ------------------------------------------------------------------------------------------------------

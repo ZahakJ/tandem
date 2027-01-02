@@ -123,9 +123,9 @@ class LookFileTest {
             "artSet", "tileArt", "artSubject", "systemArtSets", "motion", "swapStyle", "floating", "intensity", "wallTop", "wallBottom", "wallDim",
             "homeLayout", "homeSections", "homeRows", "systemTiles", "overGame", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
             "orbitContinue", "stageGroups", "stageCovers", "stageBackdrop", "gameView", "folderPopup", "fullscreenFolders", "cardShape", "shelfLook", "gridSize", "gridHeroSplit",
-            "barIcons", "barColors", "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
+            "barIcons", "barColors", "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "tileFrame", "gridGap", "gridLabels", "gridDetails", "gridFolders",
             "dockStyle", "dockTop", "dockAutoHide", "dockBackground", "dockCount", "dockIconShape",
-            "barHidden", "zoomHint", "cornerButtons", "gameCounts",
+            "barStyle", "barButtons", "barHidden", "zoomHint", "cornerButtons", "gameCounts",
             "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "font", "soundPack", "soundtrack",
         )
         assertEquals(expected, fields)

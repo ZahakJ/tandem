@@ -426,19 +426,6 @@ fun rememberRecentGames(): List<Game> {
     return fromLibrary(hidden, io.github.zahakj.tandem.Libraries.all) { Collections.continuePlaying().take(10) }
 }
 
-/**
- * The buttons of a home that says its own ([hints]), with one screen: at its foot under the dock, where every page has
- * them. While the highlight is elsewhere (not [own]: on the dock) they are those of what is highlighted. Trying
- * layouts, the page around the home keeps the foot's room ([OneFootPage]).
- */
-@Composable
-internal fun HomeFoot(own: () -> Boolean, hints: @Composable RowScope.() -> Unit) {
-    if (!ScreenRoles.alone || LayoutSwitch.open || HomeHints.off) return
-    // Leaving, and coming back until the highlight is here again, they are the home's own still.
-    // Asked only while the home is the page open: another one that opens has nothing highlighted yet, which read as the home's own.
-    if (litWithPage(PageAlong.atHome(own()))) OwnFoot(hints = hints) else OneFootRow(Nav.route == Route.Home, Modifier.fillMaxWidth().height(OneFoot.room).awayUnderPanels())
-}
-
 /** In what is left of a column it stands whole or not at all, never cut through. */
 internal fun Modifier.wholeOrGone(): Modifier = layout { m, c ->
     val p = m.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))

@@ -1,6 +1,9 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -98,11 +101,23 @@ internal object NewWrap {
         tidy()
     }
 
+    /** How many presents stand where a press opens nothing (a widget, a folder's icon, a menu). */
+    internal var quiet = 0
+
     /** No present in sight: their pictures go. */
-    internal fun tidy() { if (faces.isEmpty()) GiftPictures.clear() }
+    internal fun tidy() { if (faces.isEmpty() && quiet == 0) GiftPictures.clear() }
 
     /** [game] waits in its paper. */
     fun has(game: Game): Boolean = game.key in wrapped && game.meta.playCount == 0 && Store.settings.look.wrapNew
+
+    /** The presents by key, as they may be looked at now: what is made out of many games is made again as this changes. */
+    val waits: Set<String> get() = wrapped.let { if (it.isEmpty() || Store.settings.look.wrapNew) it else emptySet() }
+
+    /**
+     * [games] without the presents among them: for anything that shows some of many games by itself (a folder's picture
+     * and icon, a screensaver, a pick of the week, a random one). It shows another game, or what it has for none.
+     */
+    fun told(games: List<Game>): List<Game> = if (waits.isEmpty()) games else games.filterNot(::has)
 
     fun openingOf(key: String): Opening? = opening[key]
 
@@ -112,9 +127,16 @@ internal object NewWrap {
     /** What to call [game]: a present doesn't say its name. [nameOf] where there are many. */
     fun name(game: Game?, title: String = game?.title.orEmpty()): String = if (hides(game)) Tx.s(R.string.tune_wrap_waits) else title
 
-    /** What A does on [game] while its cover stands wrapped on the page; null once it plays. */
+    /**
+     * One name for another: a present's words and a game's never stand over each other, the one is gone before the other
+     * comes ([turns]). From present to present the words stay as they are, and games cross as they always did.
+     */
+    fun names(turns: Boolean): androidx.compose.animation.ContentTransform =
+        fadeIn(if (turns) Motion.timed(200, 120) else Motion.fade(200)) togetherWith fadeOut(Motion.fade(if (turns && Motion.style == AnimationStyle.Minimal) 60 else 120))
+
+    /** What A does on [game] where covers stand wrapped; null once it plays. In a fast run its own may not stand there yet. */
     fun word(game: Game?): String? =
-        if (game == null || !hides(game) || standing[game.key] == null || Nav.search) null else Tx.s(R.string.tune_wrap_hint)
+        if (game == null || !hides(game) || standing.isEmpty() || Nav.search) null else Tx.s(R.string.tune_wrap_hint)
 
     /** When each cover came to lie open. */
     private val doneAt = HashMap<String, Long>()
@@ -138,6 +160,8 @@ internal object NewWrap {
         when {
             now != null -> now.hurry()
             has(game) && standing[game.key] != null -> { open(ctx, game.key); Sounds.unwrap() }
+            // Run past so fast that its cover isn't there yet: open all the same, as the button says, with nothing to see.
+            has(game) && word(game) != null -> { keep(ctx, wrapped - game.key); doneAt[game.key] = t; Sounds.unwrap() }
             game.key in together && t - togetherAt in 0 until TWICE_MS -> Unit
             seen in 0 until SEEN_MS -> {
                 val page = Nav.route
@@ -202,6 +226,11 @@ internal object NewWrap {
         prefs(ctx).edit().putStringSet(KEYS, keys).apply()
     }
 }
+
+/** What a page may say of this game: everything, or of a present its system alone, which isn't in here ([NewWrap.hides]). */
+internal val Game.said: io.github.zahakj.tandem.data.GameMeta get() = if (!NewWrap.hides(this)) meta else meta.copy(
+    description = null, genres = emptyList(), developer = null, publisher = null, year = null, players = null, rating = null, timeToBeat = null,
+)
 
 /** [NewWrap.name], by this game alone: opening one leaves every other name as it is. */
 @Composable

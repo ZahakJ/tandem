@@ -121,7 +121,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
     }
     val items = fromLibrary(reel, carry = { old, new -> carried(old, new, { a, b -> a.copy(open = b.open) == b }) { it.key } }) {
         reel.games.map { g ->
-            val m = g.meta
+            val m = g.said
             FlowItem(
                 "g:${g.key}", g.title, listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre)).joinParts(),
                 Palette.forName(g.platform.id), Selected.GameItem(g), game = g,
@@ -213,16 +213,12 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
                     )
                 }
             }
-            if (current != null) CarouselCaption(current, turned)
+            if (current != null) CarouselCaption(current)
             else if (app != null) Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 FlowCaption(app.title, app.blurb, Palette.Text.copy(alpha = 0.85f))
-                if (!ScreenRoles.alone) {
-                    if (hintsHere()) { HomeHints.SaysA(); Spacer(Modifier.height(6.dp)) }
-                    FitHints(Modifier.awayWhileTrying()) { CarouselHints(null, false) }
-                }
             }
-            if (!Store.settings.look.dockTop) DockBar() else if (!ScreenRoles.alone) Spacer(Modifier.height(18.dp))
-            HomeFoot({ sel == Selected.Home || (if (app != null) (sel as? Selected.App)?.pkg == app.key else (sel as? Selected.GameItem)?.game?.key == current?.key) }) { CarouselHints(current, turned) }
+            HomeDock()
+            HomeCorners.Say("carousel", { sel == Selected.Home || (if (app != null) (sel as? Selected.App)?.pkg == app.key else (sel as? Selected.GameItem)?.game?.key == current?.key) }) { CarouselHints(current, turned) }
         }
     }
 }
@@ -237,7 +233,11 @@ private fun RowScope.CarouselHints(game: Game?, turned: Boolean) {
     }
     val running = runningOf(game)
     ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
-    if (Store.settings.look.xButton != "swap" && !NewWrap.hides(game)) ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
+    // A present has no back to its box.
+    if (Store.settings.look.xButton != "swap" && !NewWrap.hides(game)) ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky, glyph = Glyph.TurnOver, worded = true)
+    else if (PageAlong.atHome(ScreenRoles.xSwaps())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
+    // X turns the box, so search is on its own button; with two screens the other one says so.
+    if (ScreenRoles.alone) StickSearchHint()
     if (running != null) CloseHint(running, Tx.s(R.string.common_close))
     else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
 }
@@ -258,12 +258,12 @@ private fun CarouselBackdrop(game: Game) {
     }
 }
 
-/** The logo and facts in the caption: its middle, above the buttons. */
-private val CaptionRegion = androidx.compose.ui.geometry.Rect(0.2f, 0f, 0.8f, 0.72f)
+/** The logo and facts in the caption: its middle. */
+private val CaptionRegion = androidx.compose.ui.geometry.Rect(0.2f, 0f, 0.8f, 1f)
 
-/** Under the reel: the game's logo (or name), its facts, and the buttons. */
+/** Under the reel: the game's logo (or name) and its facts. The buttons have the corners ([HomeCorners]). */
 @Composable
-private fun CarouselCaption(game: Game, turned: Boolean) {
+private fun CarouselCaption(game: Game) {
     // Over bright art a soft scrim of the art's own dark colour gathers behind the logo and facts (ArtSpot).
     // In a light look the words are dark and the scrim light; a white logo, faint on that, has a dark shade of its own.
     val dark = Themes.live.dark
@@ -273,9 +273,9 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
       val body: @Composable () -> Unit = {
         // Each caption draws its own game, so the one fading out keeps showing the game it was for.
         KeyedContent(
-            game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", room = PaneReach, contentKey = { it.key },
+            game, transitionSpec = { NewWrap.names(NewWrap.hides(initialState.value) != NewWrap.hides(targetState.value)) }, label = "carousel-caption", room = PaneReach, contentKey = { it.key },
         ) { g ->
-            val m = g.meta
+            val m = g.said
             LogoAndLines(spot, own = hasLogo(g), align = Alignment.CenterHorizontally, logo = {
                 // On a small screen the boxes need the room more than the name does.
                 HeroLogo(g, Modifier.widthIn(max = 360.dp).lightLogoShade(g), maxHeight = if (oneNarrow) 34 else 46, textColor = ink, oneLine = oneNarrow)
@@ -287,11 +287,6 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
                 // Beside the setup's question, in large letters, there is no room for who made it.
                 EitherText(facts.joinParts(), facts.filter { it != m.developer?.trim() }.joinParts(), MaterialTheme.typography.titleSmall.overArt(), ink.copy(alpha = 0.92f))
             }
-        }
-        // With one screen they stand at its foot, under the dock ([HomeFoot]).
-        if (!ScreenRoles.alone) {
-            if (hintsHere()) { HomeHints.SaysA(); Spacer(Modifier.height(6.dp)) }
-            FitHints(Modifier.awayWhileTrying()) { CarouselHints(game.takeUnless { HomeHints.onDock }, turned) }
         }
       }
       if (dark) ProvideArtNeed(spot, body) else body()
@@ -325,6 +320,7 @@ private fun BoxBack(game: Game, modifier: Modifier) {
                 val body = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content)
                 // Whole lines; the rest scrolls by itself while the back is up, and R3 or a tap reads it all.
                 if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game)
+                else if (NewWrap.hides(game)) Spacer(Modifier.weight(1f))
                 else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                 Spacer(Modifier.height(6.dp))
                 val played = listOfNotNull(
@@ -332,7 +328,7 @@ private fun BoxBack(game: Game, modifier: Modifier) {
                     m.playCount.takeIf { it > 0 }?.let { Tx.p(R.plurals.home_spotlight_sessions, it).let { s -> "$it ${s.lowercase(Lang.locale)}" } },
                     m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                 ).ifEmpty { listOf(Tx.s(R.string.home_spotlight_not_played)) }
-                Text(played.joinParts(), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!NewWrap.hides(game)) Text(played.joinParts(), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (shots.isNotEmpty()) Column(Modifier.width(150.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (f in shots) Box(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep)) {

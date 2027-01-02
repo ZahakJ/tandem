@@ -89,6 +89,8 @@
     <string name="look_backdrop_meadow">Pasto alto</string>
     <string name="look_backdrop_torch">Muro con antorchas</string>
     <string name="look_backdrop_rainbow">Camino arcoíris</string>
+    <string name="look_backdrop_weave">Trenzado</string>
+    <string name="look_backdrop_dots">Puntos</string>
     <string name="look_backdrop_plain">Liso</string>
     <string name="look_icon_style_bubble">Burbuja brillante</string>
     <string name="look_icon_style_neon">Contorno de neón</string>
@@ -187,9 +189,12 @@
     <string name="look_system_bar">Barra del sistema</string>
     <string name="look_system_bar_help">Pone Plaza, Estadísticas y más en la barra superior.</string>
     <string name="look_bar_buttons">Botones de la barra</string>
-    <string name="look_bar_buttons_help">Elige el color de los botones de la barra del sistema.</string>
+    <string name="look_bar_buttons_help">Elige cómo se ven los botones de la barra del sistema.</string>
     <string name="look_bar_buttons_colourful">De colores</string>
     <string name="look_bar_buttons_muted">Discretos</string>
+    <string name="look_bar_style">Estilo de la barra</string>
+    <string name="look_bar_style_help">Elige dónde van los botones de la barra del sistema.</string>
+    <string name="look_bar_style_edge">Borde de la pantalla</string>
     <string name="look_bar_icons">Íconos de la barra</string>
     <string name="look_bar_icons_help">Toma un ícono y ponlo donde quieras.</string>
     <string name="look_bar_icons_count">%1$d de %2$d</string>
@@ -294,6 +299,11 @@
     <string name="look_grid_scrolling_vertical">Vertical</string>
     <string name="look_grid_roundness">Redondez de íconos</string>
     <string name="look_grid_roundness_help">De esquinas cuadradas a círculos.</string>
+    <string name="look_tile_frame">Marco de íconos</string>
+    <string name="look_tile_frame_help">Un borde del color de cada ícono.</string>
+    <string name="look_tile_frame_none">Ninguno</string>
+    <string name="look_tile_frame_thin">Fino</string>
+    <string name="look_tile_frame_thick">Grueso</string>
     <string name="look_grid_gap">Espacio entre íconos</string>
     <string name="look_grid_gap_help">El espacio entre íconos, como fracción de un ícono.</string>
     <string name="look_grid_hero_split">Arte sobre la cuadrícula</string>
@@ -302,6 +312,7 @@
     <string name="look_grid_other_screen">Otra pantalla</string>
     <string name="look_grid_other_screen_help">Elige qué muestra la otra pantalla.</string>
     <string name="look_grid_other_screen_spotlight">Spotlight</string>
+    <string name="look_grid_other_screen_picture">Imagen</string>
     <string name="look_grid_other_screen_classic">Clásico</string>
     <string name="look_grid_folders">Abrir carpetas</string>
     <string name="look_grid_folders_help">Elige cómo se abren las carpetas.</string>
@@ -439,6 +450,8 @@
     <string name="look_welcome_skip_now">Omitir por ahora</string>
     <string name="look_welcome_language">¿Qué idioma prefieres?</string>
     <string name="look_preset_on">%1$s está activado. Presiona A otra vez para deshacer</string>
+    <string name="look_setup_on">%1$s está activado. Presiona Y para deshacer</string>
+    <string name="look_preset_pocket_moves">Tus íconos pasan a otras filas, en el mismo orden.</string>
     <string name="look_preset_undone">De vuelta a como estaba</string>
     <string name="look_preset_cozy">Estantes acogedores</string>
     <string name="look_preset_cozy_blurb">Filas de juegos recientes, sistemas y colecciones.</string>
@@ -456,6 +469,14 @@
     <string name="look_preset_grid_5">Dock en forma de píldora con tus apps</string>
     <string name="look_preset_grid_6">Tu paquete de tema de Cocoon, si hay uno instalado</string>
     <string name="look_preset_grid_7">Con una copia de Cocoon: tu inicio, dock y tema exactos</string>
+    <string name="look_preset_pocket">Bolsillo</string>
+    <string name="look_preset_pocket_blurb">Íconos con marco y una barra en el borde superior de la pantalla.</string>
+    <string name="look_preset_pocket_1">Inicio en cuadrícula de íconos, con tus juegos primero</string>
+    <string name="look_preset_pocket_2">Marcos gruesos en los íconos</string>
+    <string name="look_preset_pocket_3">Una barra en el borde superior, íconos de línea</string>
+    <string name="look_preset_pocket_4">Íconos abajo, una imagen grande arriba</string>
+    <string name="look_preset_pocket_5">Una imagen grande sobre los íconos</string>
+    <string name="look_preset_pocket_6">Tu último juego, el doble de ancho</string>
     <string name="look_preset_orbit">Órbita</string>
     <string name="look_preset_orbit_blurb">Tus sistemas en un anillo brillante de orbes.</string>
     <string name="look_preset_orbit_1">Inicio Órbita con sistemas, colecciones y apps</string>

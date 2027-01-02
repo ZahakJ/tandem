@@ -109,6 +109,8 @@
     <string name="look_backdrop_meadow">Hautes herbes</string>
     <string name="look_backdrop_torch">Mur aux torches</string>
     <string name="look_backdrop_rainbow">Route arc-en-ciel</string>
+    <string name="look_backdrop_weave">Tissage</string>
+    <string name="look_backdrop_dots">Points</string>
     <string name="look_backdrop_plain">Uni</string>
 
     <!-- Icon style options: how system icons are drawn. -->
@@ -309,6 +311,11 @@
     <string name="look_grid_scrolling_vertical">Vertical</string>
     <string name="look_grid_roundness">Arrondi des icônes</string>
     <string name="look_grid_roundness_help">Des coins carrés jusqu’au cercle.</string>
+    <string name="look_tile_frame">Cadre des icônes</string>
+    <string name="look_tile_frame_help">Une bordure à la couleur de chaque icône.</string>
+    <string name="look_tile_frame_none">Aucun</string>
+    <string name="look_tile_frame_thin">Fin</string>
+    <string name="look_tile_frame_thick">Épais</string>
     <string name="look_grid_gap">Espace entre icônes</string>
     <string name="look_grid_gap_help">L’écart entre les icônes, en part d’une icône.</string>
     <string name="look_grid_hero_split">Bannière au-dessus</string>
@@ -317,6 +324,7 @@
     <string name="look_grid_other_screen">Autre écran</string>
     <string name="look_grid_other_screen_help">Choisis ce qu’affiche l’autre écran.</string>
     <string name="look_grid_other_screen_spotlight">Vedette</string>
+    <string name="look_grid_other_screen_picture">Image</string>
     <string name="look_grid_other_screen_classic">Classique</string>
     <string name="look_grid_folders">Ouvrir les dossiers</string>
     <string name="look_grid_folders_help">Choisis comment s’ouvrent les dossiers.</string>
@@ -506,6 +514,8 @@
     <!-- Quick looks (Presets.kt): a name, a sentence, and what each changes, a line each. -->
     <!-- %1$s is the quick look's name. -->
     <string name="look_preset_on">%1$s : c’est parti. Appuie encore sur A pour annuler</string>
+    <string name="look_setup_on">%1$s est activé. Appuie sur Y pour annuler</string>
+    <string name="look_preset_pocket_moves">Tes icônes passent dans d’autres rangées, dans le même ordre.</string>
     <string name="look_preset_undone">Retour à l’état d’avant</string>
     <string name="look_preset_cozy">Rayons douillets</string>
     <string name="look_preset_cozy_blurb">Des rangées de jeux récents, systèmes et collections.</string>
@@ -523,6 +533,14 @@
     <string name="look_preset_grid_5">Dock en pilule avec tes applis</string>
     <string name="look_preset_grid_6">Ton pack de thème Cocoon, s’il y en a un</string>
     <string name="look_preset_grid_7">Avec une sauvegarde Cocoon : ton accueil, ton dock et ton thème à l’identique</string>
+    <string name="look_preset_pocket">Poche</string>
+    <string name="look_preset_pocket_blurb">Des icônes encadrées et une barre sur le bord supérieur de l’écran.</string>
+    <string name="look_preset_pocket_1">Accueil en grille, tes jeux en premier</string>
+    <string name="look_preset_pocket_2">Cadres épais autour des icônes</string>
+    <string name="look_preset_pocket_3">Une barre sur le bord supérieur, icônes au trait</string>
+    <string name="look_preset_pocket_4">Icônes en bas, une grande image en haut</string>
+    <string name="look_preset_pocket_5">Une grande image au-dessus des icônes</string>
+    <string name="look_preset_pocket_6">Ton dernier jeu, deux fois plus large</string>
     <string name="look_preset_orbit">Orbite</string>
     <string name="look_preset_orbit_blurb">Tes systèmes sur un anneau lumineux d\'orbes.</string>
     <string name="look_preset_orbit_1">Accueil Orbite avec systèmes, collections et applis</string>
@@ -571,9 +589,12 @@
     <string name="look_system_bar">Barre système</string>
     <string name="look_system_bar_help">Place Plaza, Stats et le reste dans la barre du haut.</string>
     <string name="look_bar_buttons">Boutons de la barre</string>
-    <string name="look_bar_buttons_help">Choisis la couleur des boutons de la barre système.</string>
+    <string name="look_bar_buttons_help">Choisis l’aspect des boutons de la barre système.</string>
     <string name="look_bar_buttons_colourful">Colorés</string>
     <string name="look_bar_buttons_muted">Discrets</string>
+    <string name="look_bar_style">Style de la barre</string>
+    <string name="look_bar_style_help">Choisis où se placent les boutons de la barre système.</string>
+    <string name="look_bar_style_edge">Bord de l’écran</string>
     <string name="look_bar_icons">Icônes de la barre</string>
     <string name="look_bar_icons_help">Prends une icône et pose-la où tu veux.</string>
     <string name="look_bar_icons_count">%1$d sur %2$d</string>

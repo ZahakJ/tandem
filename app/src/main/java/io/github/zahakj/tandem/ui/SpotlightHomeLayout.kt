@@ -36,14 +36,15 @@ class SpotlightFrame(val width: Float, val height: Float, val railLeft: Boolean,
 /**
  * The rail's column: tiles [pitch] apart, the highlighted one at the centre of a viewport [viewH] tall, with [gap]
  * extra room on each side of it because it is drawn [FOCUS] times bigger. A resting tile (cover and title) is [tileH]
- * tall.
+ * tall. [sit] is how far the highlighted one stands below its place, so its ring is as clear of the cover above as its
+ * name is of the one below.
  */
-class SpotlightRail(val viewH: Float, val pitch: Float, val gap: Float, val tileH: Float = pitch * 0.8f) {
+class SpotlightRail(val viewH: Float, val pitch: Float, val gap: Float, val tileH: Float = pitch * 0.8f, anchor: Float = ANCHOR, private val sit: Float = 0f) {
     /** Where the highlight rests: a little above the middle, so a whole cover shows above it and the next ones below. */
-    val centre: Float = viewH * ANCHOR
+    val centre: Float = viewH * anchor
 
     /** The centre of the tile [d] tiles from the highlight (negative: above it). */
-    fun y(d: Float): Float = centre + d * pitch + sign(d) * gap * abs(d).coerceAtMost(1f)
+    fun y(d: Float): Float = centre + d * pitch + sign(d) * gap * abs(d).coerceAtMost(1f) + sit * (1f - abs(d).coerceAtMost(1f))
 
     /** The tile's size against a resting tile's: [FOCUS] at the highlight, easing back to 1 by the next tile. */
     fun scale(d: Float): Float {

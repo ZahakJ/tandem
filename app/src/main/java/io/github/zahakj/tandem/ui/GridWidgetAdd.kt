@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -67,9 +68,10 @@ internal object WidgetAdd {
     fun slotFor(slots: List<String>, lanes: Int, ext: Map<String, GridSlots.Extent>, present: Set<String>, page: Int, span: GridSpan, vertical: Boolean, spot: Int?, from: Int): Int =
         spot ?: GridSlots.firstFit(slots, lanes, ext, from, GridSlots.extent(span, vertical), present, page)
 
-    /** The sizes a kind is offered in here: every grid size it comes in, or one cell in a folder. */
-    fun sizes(kind: WidgetKind, inFolder: Boolean): List<GridSpan> =
-        if (inFolder) listOf(GridSpan.ONE).takeIf { GridWidgets.fitsFolder(kind) }.orEmpty() else GridWidgets.spans(kind)
+    /** The sizes a kind is offered in here: every grid size it comes in and [style] is made for, or one cell in a folder. */
+    fun sizes(kind: WidgetKind, inFolder: Boolean, style: WidgetStyle? = null): List<GridSpan> =
+        if (inFolder) listOf(GridSpan.ONE).takeIf { GridWidgets.fitsFolder(kind) }.orEmpty()
+        else GridWidgets.spans(kind).filter { s -> style?.sizes?.let { GridWidgets.sizeFor(s) in it } ?: true }
 
     /** The size after [current] in [sizes], [d] steps on (L1 / R1), staying at the ends. */
     fun step(sizes: List<GridSpan>, current: GridSpan, d: Int): GridSpan {
@@ -83,15 +85,15 @@ internal object WidgetAdd {
         GridWidgets.spanFor(kind.defaultSize).takeIf { it in sizes } ?: sizes.firstOrNull() ?: GridSpan.ONE
 
     /** Adds [kind] at [span] where [target] says (or the first place it fits after [from]); its key, or null. */
-    fun add(kind: WidgetKind, span: GridSpan, target: SlotTarget?, from: Int = 0): String? {
+    fun add(kind: WidgetKind, span: GridSpan, target: SlotTarget?, from: Int = 0, options: Map<String, String> = emptyMap()): String? {
         val folder = target?.folder
         if (folder != null) {
             val s = IconGrid.folderShown?.takeIf { IconGrid.openFolder == folder } ?: return null
-            return GridWidgets.addInFolder(kind, folder, s, target.index)
+            return GridWidgets.addInFolder(kind, folder, s, target.index, options)
         }
         val h = homeShown()
         val at = slotFor(h.slots, h.lanes, h.ext, h.present, h.page, span, IconGrid.vertical, target?.index, from)
-        return GridWidgets.add(kind, h, at, span)
+        return GridWidgets.add(kind, h, at, span, options)
     }
 }
 
@@ -105,8 +107,8 @@ private fun spanW(span: GridSpan, cell: Dp, gap: Dp): Dp = cell * span.w + gap *
 private fun spanH(span: GridSpan, cell: Dp, gap: Dp): Dp = cell * span.h + gap * (span.h - 1)
 
 /** A stand-in widget of [kind] to draw a live preview from. */
-private fun previewOf(kind: WidgetKind, span: GridSpan): Widget =
-    Widget("preview-${kind.id}", kind.id, GridWidgets.sizeFor(span), WidgetPlace.Grid)
+private fun previewOf(kind: WidgetKind, span: GridSpan, options: Map<String, String>): Widget =
+    Widget("preview-${kind.id}", kind.id, GridWidgets.sizeFor(span), WidgetPlace.Grid, options)
 
 /**
  * The widget gallery for the add panel: the focused widget large on the left, drawn live on a sketch of the grid in the
@@ -125,12 +127,14 @@ internal fun WidgetAddList(target: SlotTarget?, from: Int, close: () -> Unit) {
     val target0 = rememberFocusTarget(route, keys) ?: wanted
     var focusedId by remember { mutableStateOf(target0?.removePrefix("w:")) }
     val chosen = remember { mutableStateMapOf<String, GridSpan>() }
-    fun sizesOf(k: WidgetKind) = WidgetAdd.sizes(k, inFolder)
+    val picks = remember { StylePicks() }
+    fun sizesOf(k: WidgetKind) = WidgetAdd.sizes(k, inFolder, picks.of(k))
     fun spanOf(k: WidgetKind) = chosen[k.id]?.takeIf { it in sizesOf(k) } ?: WidgetAdd.usual(k, sizesOf(k))
     val focused = kinds.firstOrNull { it.id == focusedId }
 
-    // L1 / R1: the focused widget's size, smaller or bigger.
+    // L1 / R1: the focused widget's size, smaller or bigger. L2 / R2: its style.
     InterceptButtons(true, front = true) { b ->
+        if (b == Button.L2 || b == Button.R2) { if (focused != null && picks.step(focused, if (b == Button.R2) 1 else -1)) Sounds.select(); return@InterceptButtons true }
         if (b != Button.L1 && b != Button.R1) return@InterceptButtons false
         val k = focused ?: return@InterceptButtons true
         val sizes = sizesOf(k)
@@ -152,21 +156,21 @@ internal fun WidgetAddList(target: SlotTarget?, from: Int, close: () -> Unit) {
             return
         }
         if (sizesOf(k).isEmpty()) { Toasts.show(Tx.s(R.string.grid_spot_widget_too_big)); Sounds.error(); return }
-        val made = WidgetAdd.add(k, spanOf(k), target, from)
+        val made = WidgetAdd.add(k, spanOf(k), target, from, picks.options(k))
         if (made != null) {
             FocusMemory.remember(if (target?.folder == null) Route.Home.key else IconGrid.folderRoute(target.folder), made)
             close()
         }
     }
 
-    Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 8.dp)) {
-        WidgetHero(focused, focused?.let { spanOf(it) } ?: GridSpan.ONE, focused?.let { sizesOf(it) }.orEmpty(), Modifier.width(300.dp).fillMaxHeight()) { s ->
+    BoxWithConstraints(Modifier.fillMaxSize()) { val narrow = maxWidth < 640.dp; Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 8.dp)) {
+        WidgetHero(focused, focused?.let { spanOf(it) } ?: GridSpan.ONE, focused?.let { sizesOf(it) }.orEmpty(), picks, Modifier.width(if (narrow) 230.dp else 300.dp).fillMaxHeight()) { s ->
             focused?.let { chosen[it.id] = s; Sounds.select() }
         }
         Spacer(Modifier.width(14.dp))
         val state = rememberLazyGridState()
         LazyVerticalGrid(
-            GridCells.Fixed(3),
+            GridCells.Fixed(if (narrow) 2 else 3),
             Modifier.weight(1f).fillMaxHeight().fadingEdges(state),
             state = state,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = FocusRoom),
@@ -176,19 +180,19 @@ internal fun WidgetAddList(target: SlotTarget?, from: Int, close: () -> Unit) {
             items(kinds, key = { it.id }) { kind ->
                 val key = "w:${kind.id}"
                 WidgetCard(
-                    kind, spanOf(kind), ok = kind.available() && (kind === AppWidgetKind || sizesOf(kind).isNotEmpty()),
+                    kind, spanOf(kind), picks.options(kind), ok = kind.available() && (kind === AppWidgetKind || sizesOf(kind).isNotEmpty()),
                     Modifier.takesFocus(route, key, key == target0),
                     onFocus = { focusedId = kind.id; FocusMemory.remember(route, key) },
                     onClick = { add(kind) },
                 )
             }
         }
-    }
+    } }
 }
 
 /** A widget as it will look: drawn live at [span] in a box of that many cells, then shrunk to fit [box]. */
 @Composable
-private fun LivePreview(kind: WidgetKind, span: GridSpan, w: Dp, h: Dp) {
+private fun LivePreview(kind: WidgetKind, span: GridSpan, options: Map<String, String>, w: Dp, h: Dp) {
     if (kind === AppWidgetKind) {
         // An Android widget is chosen from the system's own list next; its mark stands in here.
         Box(Modifier.size(w, h).clip(RoundedCornerShape(18.dp)).background(kind.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
@@ -199,7 +203,7 @@ private fun LivePreview(kind: WidgetKind, span: GridSpan, w: Dp, h: Dp) {
     val rw = spanW(span, HeroCell, HeroGap)
     val rh = spanH(span, HeroCell, HeroGap)
     val scale = minOf(w / rw, h / rh)
-    val widget = remember(kind.id, span) { previewOf(kind, span) }
+    val widget = remember(kind.id, span, options) { previewOf(kind, span, options) }
     Box(Modifier.size(w, h), contentAlignment = Alignment.Center) {
         Box(Modifier.requiredSize(rw, rh).graphicsLayer { scaleX = scale; scaleY = scale }) {
             WidgetView(widget, widget.size, Modifier.fillMaxSize(), interactive = false, grid = true)
@@ -212,21 +216,29 @@ private fun LivePreview(kind: WidgetKind, span: GridSpan, w: Dp, h: Dp) {
  * and shrinking as its size changes, its sizes as little cell outlines under it (tap one, or L1 / R1), and what it does.
  */
 @Composable
-private fun WidgetHero(kind: WidgetKind?, span: GridSpan, sizes: List<GridSpan>, modifier: Modifier, pick: (GridSpan) -> Unit) {
-    Column(modifier.padding(top = FocusRoom), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun WidgetHero(kind: WidgetKind?, span: GridSpan, sizes: List<GridSpan>, picks: StylePicks, modifier: Modifier, pick: (GridSpan) -> Unit) {
+    BoxWithConstraints(modifier) {
+    // What it does is left out first on a low screen; what it needs is always said.
+    // Four sizes with a button at either end, all whole: smaller and closer beside a narrow list.
+    val tight = maxWidth < 280.dp
+    val said = kind?.available() == false || maxHeight - FocusRoom - 16.dp >= 250.dp + 78.dp * textRoom
+    Column(Modifier.fillMaxSize().padding(top = FocusRoom, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (kind == null) return@Column
         val cols = 3
         val rows = 2
         val gridW = spanW(GridSpan(cols, rows), HeroCell, HeroGap)
         val gridH = spanH(GridSpan(cols, rows), HeroCell, HeroGap)
-        val w by animateDpAsState(spanW(span, HeroCell, HeroGap), spring(dampingRatio = 0.78f, stiffness = 420f), label = "hero-w")
-        val h by animateDpAsState(spanH(span, HeroCell, HeroGap), spring(dampingRatio = 0.78f, stiffness = 420f), label = "hero-h")
         val muted = Palette.Muted
-        Box(Modifier.size(gridW, gridH)) {
+        // What is said under it has its room first: on a low screen, or with large letters, the sketch is smaller.
+        BoxWithConstraints(Modifier.weight(1f, fill = false), contentAlignment = Alignment.TopCenter) {
+        val small = minOf(1f, maxWidth / gridW, maxHeight / gridH).coerceAtLeast(0.2f)
+        val w by animateDpAsState(spanW(span, HeroCell, HeroGap) * small, spring(dampingRatio = 0.78f, stiffness = 420f), label = "hero-w")
+        val h by animateDpAsState(spanH(span, HeroCell, HeroGap) * small, spring(dampingRatio = 0.78f, stiffness = 420f), label = "hero-h")
+        Box(Modifier.size(gridW * small, gridH * small)) {
             // The grid's cells, dashed in, so the size reads as cells taken.
             Canvas(Modifier.fillMaxSize()) {
-                val c = HeroCell.toPx()
-                val g = HeroGap.toPx()
+                val c = HeroCell.toPx() * small
+                val g = HeroGap.toPx() * small
                 for (x in 0 until cols) for (y in 0 until rows) {
                     drawRoundRect(
                         muted.copy(alpha = 0.28f), Offset(x * (c + g), y * (c + g)), Size(c, c), CornerRadius(14.dp.toPx()),
@@ -234,27 +246,31 @@ private fun WidgetHero(kind: WidgetKind?, span: GridSpan, sizes: List<GridSpan>,
                     )
                 }
             }
-            Box(Modifier.size(w, h)) { LivePreview(kind, span, w, h) }
+            Box(Modifier.size(w, h)) { LivePreview(kind, span, picks.options(kind), w, h) }
+        }
         }
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+        Row(horizontalArrangement = Arrangement.spacedBy(if (tight) 6.dp else 12.dp), verticalAlignment = Alignment.Bottom) {
             if (sizes.size > 1) ButtonHint("L1", "", Palette.Muted)
-            for (s in sizes) SizeShape(s, s == span) { pick(s) }
+            for (s in sizes) SizeShape(s, s == span, tight) { pick(s) }
             if (sizes.size > 1) ButtonHint("R1", "", Palette.Muted)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
+        StyleStrip(kind, span, picks)
+        Spacer(Modifier.height(8.dp))
         Text(kind.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
+        if (said) Text(
             if (!kind.available()) kind.needs ?: Tx.s(R.string.grid_spot_widget_unavailable) else kind.blurb,
             style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
+    }
     }
 }
 
 /** One size as a little shape of cells drawn to scale; the one chosen filled with the accent. */
 @Composable
-private fun SizeShape(span: GridSpan, on: Boolean, onClick: () -> Unit) {
-    val cell = 13.dp
+private fun SizeShape(span: GridSpan, on: Boolean, tight: Boolean, onClick: () -> Unit) {
+    val cell = if (tight) 10.dp else 13.dp
     val gap = 3.dp
     val accent = Palette.Mint
     val muted = Palette.Muted
@@ -262,7 +278,7 @@ private fun SizeShape(span: GridSpan, on: Boolean, onClick: () -> Unit) {
         Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick)
             .background(if (on) accent.copy(alpha = 0.16f) else androidx.compose.ui.graphics.Color.Transparent)
             .border(1.5.dp, if (on) accent else muted.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-            .padding(6.dp),
+            .testTag("widget-size").padding(if (tight) 4.dp else 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(cell * 2 + gap, cell * 2 + gap)) {
@@ -279,11 +295,11 @@ private fun SizeShape(span: GridSpan, on: Boolean, onClick: () -> Unit) {
 
 /** A widget in the gallery: drawn live at the size it would be added in, its name under it. */
 @Composable
-private fun WidgetCard(kind: WidgetKind, span: GridSpan, ok: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun WidgetCard(kind: WidgetKind, span: GridSpan, options: Map<String, String>, ok: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     FocusCard(modifier.height(150.dp).fillMaxWidth(), glow = Palette.Mint, shape = RoundedCornerShape(20.dp), onFocus = onFocus, onClick = onClick) { _ ->
         Column(Modifier.fillMaxSize().padding(10.dp).graphicsLayer { alpha = if (ok) 1f else 0.5f }, horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                LivePreview(kind, span, maxWidth, maxHeight)
+                LivePreview(kind, span, options, maxWidth, maxHeight)
             }
             Spacer(Modifier.height(6.dp))
             Text(kind.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -154,7 +154,22 @@ object ActionMenu {
      * A screen or panel that blurs behind menus ([menuBackdrop]): its sharp picture as last drawn, and where it is. A menu
      * draws the item it is about from this, so the row or cover pressed stays exactly as it was.
      */
-    class Backdrop(val picture: androidx.compose.ui.graphics.layer.GraphicsLayer) { var at: LayoutCoordinates? = null }
+    class Backdrop(val picture: androidx.compose.ui.graphics.layer.GraphicsLayer) {
+        var at: LayoutCoordinates? = null
+
+        /** [r] of the root as a place in [picture], which keeps its own size while the screen steps back for the Studio. */
+        fun inPicture(r: Rect): Rect = scaled { o, k -> Rect((r.topLeft - o) / k, r.size / k) } ?: r
+
+        /** Where [r] of [picture] is in the root now. */
+        fun inRoot(r: Rect): Rect = scaled { o, k -> Rect(o + r.topLeft * k, r.size * k) } ?: r
+
+        private inline fun scaled(of: (Offset, Float) -> Rect): Rect? {
+            val c = at?.takeIf { it.isAttached && it.size.width > 0 } ?: return null
+            val o = c.localToRoot(Offset.Zero)
+            val k = (c.localToRoot(Offset(c.size.width.toFloat(), 0f)).x - o.x) / c.size.width
+            return if (k > 0.01f) of(o, k) else null
+        }
+    }
 
     internal val backdrops = ArrayList<Backdrop>()
 

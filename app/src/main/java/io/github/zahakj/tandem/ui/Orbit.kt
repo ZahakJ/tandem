@@ -551,7 +551,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
         if (dockKeys.isNotEmpty()) OrbitDock(
             dock, dockAll, route, target, stageReq.takeIf { orbs.isNotEmpty() }, dockReqs,
             onFocusKey = { lastDock = it; part = OrbitPart.Dock },
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).underPanels(),
         )
     }
 }

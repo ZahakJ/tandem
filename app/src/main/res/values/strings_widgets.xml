@@ -20,7 +20,7 @@
     <string name="widgets_battery">Battery</string>
     <string name="widgets_battery_blurb">Charge, temperature and time left. A opens quick settings.</string>
     <string name="widgets_clock">Clock</string>
-    <string name="widgets_clock_blurb">Digital, analog or big and friendly. A switches the style.</string>
+    <string name="widgets_clock_blurb">Dials and digits in many styles. A switches the style.</string>
     <string name="widgets_nowplaying">Now playing</string>
     <string name="widgets_nowplaying_blurb">The game waiting in the background. A resumes it.</string>
     <string name="widgets_continue">Continue playing</string>
@@ -183,7 +183,6 @@
 
     <!-- The clock widget. Date patterns use java.time DateTimeFormatter letters: reorder them as your language writes dates. -->
     <!-- %1$s is the style's name. -->
-    <string name="widgets_clock_style">Clock style: %1$s</string>
 
     <!-- The Now playing widget. -->
     <string name="widgets_np_start">Start a game and it\'ll wait here</string>
@@ -395,4 +394,38 @@
     <string name="widgets_row_to_grid_ask">Move widgets to the grid?</string>
     <string name="widgets_row_to_grid_detail">The widget row becomes tiles on your grid.</string>
     <string name="widgets_row_to_grid_yes">Move</string>
+    <!-- The styles a widget comes in, and the settings they share. -->
+    <string name="widgets_opt_words">Words</string>
+    <string name="widgets_opt_card">Card</string>
+    <string name="widgets_opt_color">Color</string>
+    <string name="widgets_opt_weekday">Weekday</string>
+    <string name="widgets_seconds_tick">Tick</string>
+    <string name="widgets_seconds_sweep">Sweep</string>
+    <string name="widgets_style_set">Style: %1$s</string>
+    <string name="widgets_style_strip">Standard</string>
+    <string name="widgets_style_dial">Simple dial</string>
+    <string name="widgets_style_numerals">Numerals</string>
+    <string name="widgets_style_blocks">Bold blocks</string>
+    <string name="widgets_style_dots">Dots</string>
+    <string name="widgets_style_number">Big number</string>
+    <string name="widgets_style_flip">Flip cards</string>
+    <string name="widgets_style_pixel">Pixels</string>
+    <string name="widgets_style_ring">Ring</string>
+    <string name="widgets_style_bar">Bar</string>
+    <string name="widgets_style_level">Fill</string>
+    <string name="widgets_style_picture">Picture</string>
+    <string name="widgets_style_cover">Cover</string>
+    <string name="widgets_style_lines">Text only</string>
+    <string name="widgets_style_bars">Week</string>
+    <string name="widgets_style_days">Days played</string>
+    <string name="widgets_style_badge">Newest badge</string>
+    <string name="widgets_style_wall">All badges</string>
+    <string name="widgets_style_large">Large</string>
+    <string name="widgets_style_peek">Peeking</string>
+    <string name="widgets_style_icons">Icons only</string>
+    <string name="widgets_style_hello">Greeting</string>
+    <string name="widgets_style_day">Today</string>
+    <string name="widgets_color_theme">Theme</string>
+    <string name="widgets_color_any">Any color</string>
+    <string name="widgets_color_text">Text color</string>
 </resources>

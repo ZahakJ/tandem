@@ -104,5 +104,5 @@ object GroupPaging {
     /** Home is showing with nothing over it, so the shoulders may page it. */
     val free: Boolean
         get() = Nav.route == Route.Home && !Nav.overlayOpen && Layers.top == null && FolderPopup.route == null &&
-            IconGrid.openFolder == null && !LayoutSwitch.open && !StartMenu.open
+            !IconGrid.folderStands && !LayoutSwitch.open && !StartMenu.open
 }

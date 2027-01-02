@@ -235,6 +235,7 @@ private val PicturesSeen = android.util.LruCache<String, List<File>>(64)
 /** [game]'s own screenshots and scraped ones, or none at all where there would be only one: null until they are looked up. */
 @Composable
 private fun picturesOf(game: Game): List<File>? {
+    if (NewWrap.hides(game)) return emptyList()
     val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
     val shots = BarGallery.shots
     val found by produceState(PicturesSeen[game.key], game.key, shots, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
@@ -252,7 +253,7 @@ private fun picturesOf(game: Game): List<File>? {
 
 @Composable
 private fun RowName(item: GridItem, how: String, room: Dp, align: TextAlign) {
-    val logo = if (how != "logo") null else remember(item.key, item.game?.meta, IconPacks.version, io.github.zahakj.tandem.inside.GamePictures.revision) {
+    val logo = if (how != "logo") null else remember(item.key, item.game?.meta, IconPacks.version, io.github.zahakj.tandem.inside.GamePictures.revision, if (item.game == null) NewWrap.waits else null) {
         item.game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item)
     }.takeUnless { NewWrap.hides(item.game) }
     if (logo != null) AsyncImage(

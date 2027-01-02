@@ -61,7 +61,7 @@ internal fun ShopPanel(l: Legible, ctx: Context) {
             Column(verticalArrangement = Arrangement.spacedBy(ShopWall.GAP.dp)) { for (line in fresh.take(wall.columns * wall.rows).chunked(wall.columns)) Row(horizontalArrangement = Arrangement.spacedBy(ShopWall.GAP.dp)) { for (g in line) Box(
                 Modifier.width(wall.width.dp).aspectRatio(wall.shape).clip(RoundedCornerShape(12.dp))
                     .pointerInput(g.key) { detectTapGestures { Sounds.select(); ShopUi.at(g); SystemBar.open(ctx, ShopUi.ID) } },
-            ) { GameArt(g, fill = true, least = WHOLE) } } }
+            ) { GameArt(g, fill = true, least = WHOLE, told = true) } } }
         }
     }
 }

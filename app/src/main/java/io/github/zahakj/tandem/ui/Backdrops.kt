@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -375,8 +376,8 @@ private fun HeroWallpaper(slot: ScreenSlot, tint: Color, fallback: BackdropStyle
     // The page's highlight, not a system bar button over it: the background stays the game's while the bar is visited.
     val art: File? = when (val s = Selection.page) {
         is Selected.GameItem -> if (NewWrap.hides(s.game)) null else Libraries.of(s.game)?.let { lib -> lib.keyArt(s.game, slot == ScreenSlot.Bottom) ?: lib.box(s.game) }
-        is Selected.System -> fromLibrary(s) { io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) } }
-        is Selected.Group -> fromLibrary(s) { s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } } }
+        is Selected.System -> fromLibrary(s) { io.github.zahakj.tandem.Collections.visible(s.library.games).let(NewWrap::told).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) } }
+        is Selected.Group -> fromLibrary(s) { NewWrap.told(s.games).firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } } }
         else -> null
     }
     Box(Modifier.fillMaxSize()) {
@@ -409,13 +410,14 @@ private fun HeroWallpaper(slot: ScreenSlot, tint: Color, fallback: BackdropStyle
 fun Backdrop(style: BackdropStyle, tint: Color, modifier: Modifier = Modifier, theme: ThemeSpec = Themes.live, moving: Boolean = true) {
     // On the shared ambient clock (Ambient.kt): read only in the draw lambda, ~30 fps once idle, stopped while the
     // screen is hidden or covered.
-    val live = rememberAmbient(!(Themes.still || !moving))
+    // The weave and the dots stand still: each is drawn once.
+    val live = rememberAmbient(!(Themes.still || !moving || style.still))
     val drift = remember { BackdropDrift() }
     val tintState = animateAmbientColor(tint, Motion.fade(900))
     val sceneCache = remember(style, theme) { arrayOfNulls<Scene>(1) }
     Spacer(
         modifier.fillMaxSize().graphicsLayer().drawWithCache {
-            val bg = Brush.verticalGradient(listOf(theme.background, theme.backgroundDeep))
+            val bg = Brush.verticalGradient(style.ground(theme))
             val vignette = if (theme.dark) Brush.radialGradient(
                 listOf(Color.Transparent, theme.backgroundDeep.copy(alpha = 0.55f)),
                 center = Offset(size.width / 2, size.height / 2), radius = size.maxDimension * 0.75f,
@@ -425,7 +427,9 @@ fun Backdrop(style: BackdropStyle, tint: Color, modifier: Modifier = Modifier, t
                 ?: Scene(style, size, theme, density).also { sceneCache[0] = it }
             onDrawBehind {
                 drawRect(bg)
-                scene.draw(this, drift.at(live) { Ambient.loop(LOOP_MS) }, tintState.value)
+                // Nor does it take the highlight's colour, which would have it drawn again at every step.
+                if (style.still) scene.draw(this, 0f, theme.accent)
+                else scene.draw(this, drift.at(live) { Ambient.loop(LOOP_MS) }, tintState.value)
                 if (vignette != null) drawRect(vignette)
             }
         },
@@ -513,12 +517,48 @@ private class Scene(val style: BackdropStyle, val size: Size, val theme: ThemeSp
         BackdropStyle.Bubbles -> d.bubbles(t)
         BackdropStyle.Petals -> d.petals(t)
         BackdropStyle.Fireflies -> d.fireflies(t)
+        BackdropStyle.Weave -> d.drawRect(weave)
+        BackdropStyle.Dots -> d.drawRect(dots)
         BackdropStyle.Plain -> d.plain(tint)
         else -> game.draw(d, t, tint)
     }
 
     /** The game-flavoured backdrops live in GameBackdrops.kt. */
     private val game by lazy { GameScene(style, size, theme, density) }
+
+    /** Small faint dots, far apart, every other row between those above it: one small piece, repeated. */
+    private val dots: Brush by lazy {
+        val round = (44f * density).toInt().coerceAtLeast(8)
+        val piece = android.graphics.Bitmap.createBitmap(round, round, android.graphics.Bitmap.Config.ARGB_8888)
+        val to = android.graphics.Canvas(piece)
+        val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = theme.text.copy(alpha = if (theme.dark) 0.1f else 0.085f).toArgb() }
+        for (at in listOf(0.25f, 0.75f)) to.drawCircle(at * round, at * round, 1.5f * density, pen)
+        androidx.compose.ui.graphics.ShaderBrush(android.graphics.BitmapShader(piece, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT))
+    }
+
+    /** Short strokes laid crosswise, three and three, in the theme's ink with a little of its accent: one small piece, repeated. */
+    private val weave: Brush by lazy {
+        // Two cells of a basket weave set on its corner come round again after this much across and down.
+        val round = (52f * density).toInt().coerceAtLeast(8)
+        val cell = round / (2f * kotlin.math.sqrt(2f))
+        val piece = android.graphics.Bitmap.createBitmap(round, round, android.graphics.Bitmap.Config.ARGB_8888)
+        val to = android.graphics.Canvas(piece)
+        val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE; strokeCap = android.graphics.Paint.Cap.ROUND; strokeWidth = 1.5f * density
+        }
+        val ink = lerp(theme.text, theme.accent, 0.35f)
+        to.rotate(45f)
+        for (x in -1..3) for (y in -3..3) {
+            val across = (x + y).mod(2) == 0
+            pen.color = ink.copy(alpha = if (theme.dark) { if (across) 0.12f else 0.075f } else { if (across) 0.07f else 0.045f }).toArgb()
+            for (i in 0..2) {
+                val side = (0.2f + 0.3f * i) * cell
+                if (across) to.drawLine((x + 0.14f) * cell, y * cell + side, (x + 0.86f) * cell, y * cell + side, pen)
+                else to.drawLine(x * cell + side, (y + 0.14f) * cell, x * cell + side, (y + 0.86f) * cell, pen)
+            }
+        }
+        androidx.compose.ui.graphics.ShaderBrush(android.graphics.BitmapShader(piece, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT))
+    }
 
     private fun DrawScope.blobs(t: Float, tint: Color) {
         val p = t * TAU

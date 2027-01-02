@@ -70,7 +70,7 @@ Los gatillos analógicos que solo informan cuánto se presionan (sin eventos de 
 
 ### Ayudas de botones
 
-El inicio dice qué hacen sus botones en la pantalla que tienes delante: <kbd>X</kbd> y <kbd>Y</kbd> a cada lado del dock en la cuadrícula de íconos, y la fila entera bajo el título en Carrusel, Escenario y Spotlight. Los demás diseños se lo dejan a la pantalla de abajo, que añade lo que arriba no se dice. Al abrir una página, un menú o una herramienta, sus ayudas están en la pantalla de abajo. Toca una ayuda y es como presionar su botón.
+El inicio dice qué hacen sus botones en la pantalla que tienes delante: <kbd>X</kbd> y <kbd>Y</kbd> a cada lado del dock en la cuadrícula de íconos, y en las esquinas de abajo en Carrusel, Escenario y Spotlight, con <kbd>A</kbd> junto a <kbd>Y</kbd>. Los demás diseños se lo dejan a la pantalla de abajo, que añade lo que arriba no se dice. Al abrir una página, un menú o una herramienta, sus ayudas están en la pantalla de abajo. Toca una ayuda y es como presionar su botón.
 
 **Ajustes › Controles › Ayudas de botones** pone las ayudas del inicio en la **Pantalla de arriba**, en la **Pantalla de abajo** o en **Desactivado**, en todos los diseños. **Indicación de zoom** hace lo mismo con <kbd>L1</kbd> y <kbd>R1</kbd> en la cuadrícula de íconos; al principio están en la pantalla de abajo. Con una sola pantalla, ambas son **Visibles** o **Desactivado**. Los botones funcionan siempre.
 
@@ -589,6 +589,12 @@ Un widget en la cuadrícula ocupa 1×1, 2×1, 1×2 o 2×2 celdas (columnas × fi
 Qué tan redondos son los íconos: **Ajustes › Hazlo tuyo › Diseño e íconos › Redondez de íconos**, de **Recto** (esquinas cuadradas) pasando por Nítido, Suave, **Redondeado** (el predeterminado, 20%), Redondo y Guijarro hasta **Círculo**. <kbd>◀</kbd> / <kbd>▶</kbd> lo cambian y los íconos del panel lateral van tomando cada forma mientras avanzas. Un look compartido (**Compartir mi look**) lo incluye.
 
 Un ícono puede tener las suyas: <kbd>Y</kbd> › **Editar** › **Hazlo tuyo** › **Esquinas**. Empieza en **Cuadrícula** (sigue la Redondez de íconos); <kbd>▶</kbd> le da las suyas propias, de cuadradas a redondas. Un ícono con esquinas propias dice **Esquinas propias** bajo su imagen en la pantalla de edición; <kbd>◀</kbd> de vuelta a **Cuadrícula** sigue otra vez a la cuadrícula. **Forma** › cuadrado redondeado o círculo se impone a las dos. Las esquinas propias de un ícono son solo tuyas: se quedan en tu cuadrícula y nunca viajan en un look compartido.
+
+### Marcos e imágenes sin fondo
+
+**Ajustes › Hazlo tuyo › Diseño e íconos › Marco de íconos** pone un borde alrededor de cada ícono: **Ninguno** (el predeterminado), **Fino** o **Grueso**. Cada uno toma el color de su ícono, el de un juego es el color principal de su portada, y el resaltado lo lleva más intenso. El marco queda dentro del lugar del ícono, así que nada se mueve ni queda tapado. Un look compartido lo incluye.
+
+Un ícono que es una imagen también puede ir sin fondo: <kbd>Y</kbd> › **Editar** › **Hazlo tuyo** › **Forma** › **Sin fondo**. La imagen se ve entera, con sus partes transparentes, una sombra suave debajo y sin marco. Le va bien a un logo o a un dibujo recortado con fondo transparente.
 
 ### Sentir cada movimiento
 

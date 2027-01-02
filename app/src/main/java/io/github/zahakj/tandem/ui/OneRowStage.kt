@@ -119,7 +119,7 @@ private fun WidgetStage(w: Widget, color: Color, s: StageRoom) {
             val now = LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), ZoneId.systemDefault())
             val is24 = when (if (clock) widgetOpt(w, "hours") else "") { "12" -> false; "24" -> true; else -> DateFormat.is24HourFormat(ctx) }
             val time = now.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a", Lang.locale))
-            WordStage(color, s, time, Dates.lines(ms, DateKind.WidgetDay).first) { AnalogFace(now, false, Modifier.size(it)) }
+            WordStage(color, s, time, Dates.lines(ms, DateKind.WidgetDay).first) { AnalogFace(now, null, Modifier.size(it)) }
         }
         "battery" -> {
             val b = rememberPolled(30_000) { DeviceInfo.battery(ctx) }?.takeIf { it.level >= 0 }

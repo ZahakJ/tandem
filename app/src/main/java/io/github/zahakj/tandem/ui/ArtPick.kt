@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -410,8 +411,10 @@ object ArtFit {
  * details change (PlatformLibrary.screenBackdrops).
  */
 @Composable
-fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
-    return remember(game.key, game.meta, Libraries.all, bottom) { Libraries.of(game)?.screenBackdrops(game, bottom).orEmpty() }
+fun rememberBackdrops(game: Game, bottom: Boolean, /** Its own though it is a present: it is starting. */ told: Boolean = false): List<Backdrop> {
+    val waits by remember(game.key) { androidx.compose.runtime.derivedStateOf { NewWrap.has(game) } }
+    val found = remember(game.key, game.meta, Libraries.all, bottom) { Libraries.of(game)?.screenBackdrops(game, bottom).orEmpty() }
+    return if (waits && !told) emptyList() else found
 }
 
 /**

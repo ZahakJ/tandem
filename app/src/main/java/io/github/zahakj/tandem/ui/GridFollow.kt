@@ -147,16 +147,17 @@ internal object SlotNav {
  * the wide card first), [slots] how many there are, [lanes] slots a line; [pad]: room kept beside the highlighted
  * line. [follow] off (pages slide themselves): only the pending focus. [lazyIndex] turns [SlotFocus.want] into a lazy
  * index (-1: nothing to follow). [row]: the one-row view, where the item goes to its one place instead of just into view.
- * [still]: no zoom is on its way, which has its own place for the grid.
+ * [still]: no zoom is on its way, which has its own place for the grid. [long]: how many lines the tile on a slot covers
+ * (a widget, a big tile): all of them are brought in, not the first alone.
  */
 @Composable
 internal fun FollowSlots(
     state: LazyGridState, nav: SlotFocus, vertical: Boolean, lanes: Int, first: Int, slots: Int, pad: Dp, follow: Boolean,
-    row: RowGlide? = null, still: () -> Boolean = { true }, lazyIndex: (Int) -> Int,
+    row: RowGlide? = null, still: () -> Boolean = { true }, long: (Int) -> Int = { 1 }, lazyIndex: (Int) -> Int,
 ) {
     val padPx = with(LocalDensity.current) { pad.toPx() }
     val instant = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
-    val now by rememberUpdatedState(Follow(vertical, lanes, first, slots, padPx, instant, row, still, lazyIndex))
+    val now by rememberUpdatedState(Follow(vertical, lanes, first, slots, padPx, instant, row, still, long, lazyIndex))
     // The tile the D-pad moved to takes the focus once it is laid out. Reads the layout only while one waits.
     LaunchedEffect(nav, state) {
         snapshotFlow { nav.pending?.takeIf { k -> state.layoutInfo.visibleItemsInfo.any { it.key == k } } }.collect { k ->
@@ -172,7 +173,8 @@ internal fun FollowSlots(
 }
 
 private class Follow(
-    val vertical: Boolean, val lanes: Int, val first: Int, val slots: Int, val pad: Float, val instant: Boolean, val row: RowGlide?, val still: () -> Boolean, val lazyIndex: (Int) -> Int,
+    val vertical: Boolean, val lanes: Int, val first: Int, val slots: Int, val pad: Float, val instant: Boolean, val row: RowGlide?, val still: () -> Boolean, val long: (Int) -> Int,
+    val lazyIndex: (Int) -> Int,
 )
 
 private suspend fun glide(state: LazyGridState, nav: SlotFocus, params: () -> Follow) {
@@ -216,12 +218,13 @@ private fun followDistance(state: LazyGridState, index: Int, p: Follow): Float? 
     val ref = seen.firstOrNull { it.index in slotRange }
     val hit = seen.firstOrNull { it.index == index }
     val spacing = info.mainAxisItemSpacing
-    val (at, len) = when {
+    val (at, one) = when {
         hit != null -> start(hit) to size(hit)
         ref != null && index in slotRange ->
             GridFollow.lineStart(index, ref.index, start(ref), size(ref) + spacing, p.first, p.lanes) to size(ref)
         else -> return null
     }
+    val len = if (index in slotRange) one + (p.long(index - p.first) - 1) * (one + spacing) else one
     val room = if (ref != null) GridFollow.room(p.pad, size(ref).toFloat(), spacing.toFloat()) else p.pad
     if (p.still()) seen.firstOrNull { it.index == 0 }?.let { GridFollow.toStart(start(it).toFloat(), at.toFloat(), len.toFloat(), info.viewportEndOffset.toFloat(), room) }?.let { return it }
     return GridFollow.keepDistance(at.toFloat(), len.toFloat(), info.viewportStartOffset.toFloat(), info.viewportEndOffset.toFloat(), room)
@@ -313,7 +316,7 @@ internal fun KeepRow(state: LazyGridState, nav: SlotFocus, row: RowGlide, index:
     val s = row.shape ?: return
     val at by rememberUpdatedState(index)
     val instant = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
-    val how by rememberUpdatedState(Follow(false, 1, first, 0, 0f, instant, row, still = { true }) { if (it >= 0) it + first else if (it == SlotFocus.CARD) 0 else -1 })
+    val how by rememberUpdatedState(Follow(false, 1, first, 0, 0f, instant, row, still = { true }, long = { 1 }) { if (it >= 0) it + first else if (it == SlotFocus.CARD) 0 else -1 })
     androidx.compose.runtime.remember(state, row) { state.openRow(row, s, index(), first) }
     LaunchedEffect(state, row, Nav.focusTick, order, held, s) {
         if (held) return@LaunchedEffect

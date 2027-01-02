@@ -17,6 +17,7 @@
     <string name="setups_mine">À toi</string>
     <string name="setups_starter">Point de départ</string>
     <string name="setups_card_help">A pour l’enfiler, A encore pour revenir comme avant. Maintiens A pour l’écraser ou la supprimer.</string>
+    <string name="setups_before">Avant %1$s</string>
     <string name="setups_preset_hint">A pour l’enfiler, A encore pour revenir comme avant.</string>
     <string name="setups_no_dock">sans dock</string>
     <plurals name="setups_dock_apps">

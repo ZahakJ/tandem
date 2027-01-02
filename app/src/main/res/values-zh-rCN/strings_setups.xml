@@ -17,6 +17,7 @@
     <string name="setups_mine">我的</string>
     <string name="setups_starter">起步方案</string>
     <string name="setups_card_help">按 A 换上，再按一次 A 换回原样。长按 A 可覆盖保存或删除。</string>
+    <string name="setups_before">%1$s 之前</string>
     <string name="setups_preset_hint">按 A 换上，再按一次 A 换回原样。</string>
     <string name="setups_no_dock">无程序坞</string>
     <plurals name="setups_dock_apps">

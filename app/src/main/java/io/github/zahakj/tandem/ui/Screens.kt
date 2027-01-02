@@ -563,7 +563,7 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
             )
         }
     }
-    val zoom = rememberTileZoom(state, laid, at, { games.indexOfFirst { it.key == FocusMemory.get(routeKey) } })
+    val zoom = rememberTileZoom(state, laid, at, { games.indexOfFirst { it.key == FocusMemory.get(routeKey) } }, picked = Triple(Store.settings.look.gridSize, Themes.live.iconScale, aspect))
     val (overStart, overEnd) = zoom.over
     LazyVerticalGrid(
         columns = Grid.counted(),

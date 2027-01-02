@@ -2,8 +2,10 @@ package io.github.zahakj.tandem.ui
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +31,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import coil.compose.AsyncImage
+import io.github.zahakj.tandem.Collections
+import io.github.zahakj.tandem.Game
+import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.data.FolderStyle
 import io.github.zahakj.tandem.data.GridSpan
 import io.github.zahakj.tandem.inside.GamePictures
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +56,10 @@ object BigArt {
     private val found = mutableStateMapOf<String, Art>()
 
     /** Changes with the tile, its design and the packs in use, so a new theme or design looks again. */
-    fun key(item: GridItem): String = item.key + "|" + IconPacks.version + "|" + (item.style?.hashCode() ?: 0)
+    fun key(item: GridItem): String = item.key + "|" + IconPacks.version + "|" + (item.style?.hashCode() ?: 0) + presents(item)
+
+    /** A folder with presents in it looks again as one is opened. */
+    private fun presents(item: GridItem): String = if (item.game != null || NewWrap.waits.isEmpty()) "" else item.games.count(NewWrap::has).let { if (it == 0) "" else "|w$it" }
 
     fun get(item: GridItem): Art? = found[key(item)]
 
@@ -60,9 +69,13 @@ object BigArt {
     /** Finds [item]'s pictures (reads the disk: off the main thread). */
     private fun look(item: GridItem, at: Int): Art = Art(
         runCatching { heroFor(item) }.getOrNull(),
-        runCatching { FolderLooks.logo(item) }.getOrNull()?.takeIf { it.isFile },
+        runCatching { FolderLooks.logo(item) ?: gameLogo(item) }.getOrNull()?.takeIf { it.isFile },
         at,
     )
+
+    /** A game's own logo, unless its name is to be written or it is still a present. */
+    private fun gameLogo(item: GridItem): File? =
+        item.game?.takeIf { item.style?.logo != FolderStyle.LOGO_TEXT && !NewWrap.hides(it) }?.let { g -> Libraries.of(g)?.logo(g) }
 
     suspend fun load(item: GridItem): Art {
         val k = key(item)
@@ -85,6 +98,13 @@ object BigArt {
     }
 }
 
+/** What a big tile says in its corner: when the last played game was played; any other with its [logo] on it says no more. */
+private fun cornerWord(item: GridItem, logo: Boolean): String {
+    val g: Game = item.game ?: return item.detail
+    if (g.meta.lastPlayed > 0 && Collections.byLastPlayed().firstOrNull()?.key == g.key) return playedAgo(g.meta.lastPlayed)
+    return if (logo) "" else item.detail
+}
+
 /** True when [item] at [span] is drawn as a big tile (a widget draws itself). */
 internal fun bigTile(item: GridItem, span: GridSpan): Boolean = span != GridSpan.ONE && item.kind != TileKind.Widget
 
@@ -93,12 +113,12 @@ internal fun bigTile(item: GridItem, span: GridSpan): Boolean = span != GridSpan
  * colour at the foot, the logo (or the name) over it and the number of games.
  */
 @Composable
-internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
+internal fun BigTileArt(item: GridItem, w: Dp, h: Dp, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val art = BigArt.get(item)
     if (art == null || BigArt.old(art)) LaunchedEffect(BigArt.key(item), GamePictures.revision) { BigArt.load(item) }
     val deep = lerp(item.color, Palette.Night.copy(alpha = 1f), 0.6f)
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(item.color, deep)))) {
+    Box(modifier.fillMaxSize().background(Brush.linearGradient(listOf(item.color, deep)))) {
         val hero = art?.hero
         val px = tilePx(maxOf(w, h))
         if (hero != null) {
@@ -114,24 +134,32 @@ internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
                 .background(Brush.verticalGradient(listOf(Color.Transparent, deep.copy(alpha = if (hero != null) 0.9f else 0.55f)))),
         )
         BoxWithConstraints(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            val logo = art?.logo
-            if (logo != null && hero != null) {
-                AsyncImage(
-                    sizedRequest(ctx, logo, tilePx(maxWidth)), nameOf(item.game, item.title),
-                    Modifier.align(Alignment.BottomStart).widthIn(max = maxWidth * 0.62f).heightIn(max = (h * 0.3f).coerceAtMost(72.dp)),
-                    contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                )
-            } else if (Titles.under(TitleSpot.IconGridHome)) {
-                // Its name written out only when names show on the grid (Game titles, Icon names): a logo is its art.
-                Text(
-                    nameOf(item.game, item.title), Modifier.align(Alignment.BottomStart).widthIn(max = maxWidth * 0.7f),
-                    style = MaterialTheme.typography.titleMedium.forNames().overArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            val room = maxWidth
+            val logo = art?.logo?.takeIf { hero != null }
+            // Its name written out only when names show on the grid (Game titles, Icon names): a logo is its art.
+            // Pocket's wide tile of the game played last is the one that says when, so it always says which.
+            val last = logo == null && art != null && Pocket.isLast(item)
+            val named = last || logo == null && Titles.under(TitleSpot.IconGridHome)
+            val word = if (art == null) "" else cornerWord(item, logo != null)
+            Row(Modifier.align(Alignment.BottomStart).fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.BottomStart) {
+                    if (logo != null) AsyncImage(
+                        sizedRequest(ctx, logo, tilePx(w)), nameOf(item.game, item.title),
+                        // With nothing beside it, as on a tall tile, it has the whole width.
+                        Modifier.widthIn(max = if (word.isEmpty()) room else w * 0.62f).heightIn(max = (h * 0.3f).coerceAtMost(72.dp)),
+                        contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                    ) else if (named) Text(
+                        nameOf(item.game, item.title), style = MaterialTheme.typography.titleMedium.forNames().let { if (last) it.artText() else it.overArt() }, color = Color.White,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                // Whole, beside the words, or not at all.
+                if (word.isNotEmpty()) FirstThatFits(
+                    Modifier.widthIn(max = if (logo != null || named) room * 0.5f else room),
+                    { Text(word, Modifier.darkChip().padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Palette.OnChip, maxLines = 1, softWrap = false) },
+                    { },
                 )
             }
-            if (item.detail.isNotEmpty()) Text(
-                item.detail, Modifier.align(Alignment.BottomEnd).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall, color = Palette.OnChip, maxLines = 1,
-            )
         }
     }
 }
@@ -145,6 +173,6 @@ internal fun GridBigStandIn(item: GridItem, span: GridSpan, tile: Dp, cell: Dp, 
     val w = tile * span.w + gap * (span.w - 1)
     val h = cell * span.h + gap * (span.h - 1) - label
     Box(Modifier.spill(tile, cell, w, h, -dx, -dy)) {
-        Box(Modifier.size(w, h).clip(rounded(corner))) { BigTileArt(item, w, h) }
+        TileFace(item, w, h, tile, corner, big = true)
     }
 }

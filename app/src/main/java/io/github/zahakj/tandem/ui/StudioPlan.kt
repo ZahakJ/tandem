@@ -62,11 +62,11 @@ object StudioPlan {
     private val overGame = p("Menu look", "Menu look", "Menu colors", "Pip in the menu", "Menu rows")
 
     val spots: List<Spot> = listOf(
-        Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + hints + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar", "Bar buttons", "Bar icons"), mirrors = hints.toSet()),
+        Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + hints + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar") + on("grid", "Dock", "Bar style") + p("Dock", "Bar buttons", "Bar icons"), mirrors = hints.toSet()),
         Spot(
             "tiles", R.string.studio_part_tiles, Glyph.Grid,
             p("Make it yours", "Home layout") +
-                on("grid", "Icon grid", "Icon size", "One row", "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Icon roundness", "Space between icons", "Game counts", "Animated icons", "Scrolling", "Folders open") +
+                on("grid", "Icon grid", "Icon size", "One row", "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Icon roundness", "Icon frame", "Space between icons", "Game counts", "Animated icons", "Scrolling", "Folders open") +
                 on("orbit", "Orbit", "Orbit holds") + on("spotlight", "Spotlight", "Spotlight rail") + on("stage", "Stage", "Stage holds", "Stage cover size") +
                 on("rows", "Layout", "Home rows", "System tiles") + on("other", "Layout", "Open folders") +
                 p("System icons", "Icon art", "Tiles show", "Drawings show") + p("App icons", "Icon pack", "Fit other apps"),
@@ -87,7 +87,7 @@ object StudioPlan {
         Spot(
             "dock", R.string.studio_part_dock, Glyph.Dock,
             p("Dock", "Apps dock") + on("docked", "Dock", "Dock style") + on("docked", "Fine-tune", "Dock icon shape") + p("Fine-tune", "Dock icons") +
-                on("rows", "Dock", "Dock on top") + on("docked", "Dock", "Auto-hide dock") +
+                on("docked", "Dock", "Dock on top") + on("docked", "Dock", "Auto-hide dock") +
                 p("Home & play", "Choose dock apps") + on("grid", "Dock", "X and Y buttons"),
         ),
         Spot(
@@ -153,7 +153,11 @@ object StudioPlan {
      */
     data class State(
         val layout: String, val systemBar: Boolean = true, /** Every icon of it is put away. */ val barEmpty: Boolean = false, val dock: Boolean = true, val dockMinimal: Boolean = false,
-        val picture: Boolean = true, val gridSpotlight: Boolean = true, val still: Boolean = false,
+        /** The dock stands in the screen's edge: the grid has one at the top too. */
+        val dockEdge: Boolean = false,
+        /** And the dock is there: one bar that never hides, its icons as the bar's own, X beside the search it opens. */
+        val edgeTop: Boolean = false,
+        val picture: Boolean = true, val gridSpotlight: Boolean = true, /** It is one big picture, and the wallpaper is behind it. */ val gridPicture: Boolean = false, val still: Boolean = false,
         /** The grid home draws a clock and battery of its own, at the end of its caption strip. */
         val gridReadout: Boolean = GRID_READOUT,
         /** The games view this home's systems open in (Look.openView). */
@@ -201,24 +205,25 @@ object StudioPlan {
         return when (en) {
             // The top bar.
             // Prism's home has neither, its pages have the bar with both.
-            "Clock", "Battery" -> when { hasBar(l) || (l == "grid" && s.gridReadout) -> Place.Home; l == "prism" -> Place.Pages; l == "grid" && !s.gridSpotlight -> Place.Nowhere; else -> Place.Other }
+            "Clock", "Battery" -> when { hasBar(l) || (l == "grid" && s.gridReadout) -> Place.Home; l == "prism" -> Place.Pages; l == "grid" && !s.gridSpotlight && !s.gridPicture -> Place.Nowhere; else -> Place.Other }
             "Stats and Quick buttons" -> home(hasBar(l) && !s.systemBar)
             "System bar" -> Place.Home
             "Bar buttons" -> home(s.systemBar && !s.barEmpty)
             "Bar icons" -> home(s.systemBar)
+            "Bar style" -> if (s.systemBar && !s.barEmpty) only("grid") else Place.Nowhere
             "Button hints" -> Place.Home
             "Zoom hint" -> only("grid")
-            "X and Y buttons" -> if (s.rowHints) Place.Nowhere else only("grid")
+            "X and Y buttons" -> if (s.rowHints || s.edgeTop) Place.Nowhere else only("grid")
             // The layout and its icons.
             "Home layout", "Icon pack", "Fit other apps" -> Place.Home
             "Animated icons" -> if (s.gifTiles) only("grid") else Place.Nowhere
             // One row of icons: the presets, and with one of its own the parts of it, which stand in for the ordinary ones.
             "One row" -> if (s.oneRow) only("grid") else Place.Nowhere
             "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Row name", "Name position", "Row facts", "Above the icons", "Below the icons", "Row covers", "Art behind the row", "Color on the grid's screen" -> if (s.rowView) only("grid") else Place.Nowhere
-            "Color on the other screen" -> if (s.rowView) only("grid", at = Place.Other) else Place.Nowhere
+            "Color on the other screen" -> if (s.rowView && !s.gridPicture) only("grid", at = Place.Other) else Place.Nowhere
             "Beside one row" -> if (s.rowView && s.gridSpotlight) only("grid", at = Place.Other) else Place.Nowhere
             "Space between icons", "Icon names" -> if (s.rowView) Place.Nowhere else only("grid")
-            "Icon size", "Icon roundness", "Game counts", "Scrolling", "Hero split", "Recently played strip",
+            "Icon size", "Icon roundness", "Icon frame", "Game counts", "Scrolling", "Hero split", "Recently played strip",
             "Traveling highlight", "Swap animation", "Widgets on the grid", "Move the widget row onto the grid" -> only("grid")
             "Folders open" -> only("grid", at = Place.Folder)
             "Other screen" -> only("grid", at = Place.Other)
@@ -266,9 +271,10 @@ object StudioPlan {
             // The dock.
             "Apps dock" -> home(l in docked)
             "Dock icons", "Choose dock apps" -> home(l in docked && s.dock)
-            "Dock style", "Dock icon shape" -> home(l in dockBar && s.dock)
-            "Dock on top" -> home((l == "carousel" || l == "console") && s.dock)
-            "Auto-hide dock" -> home(l in dockBar && l != "list" && s.dock)
+            "Dock style" -> home(l in dockBar && s.dock)
+            "Dock icon shape" -> home(l in dockBar && s.dock && !s.edgeTop)
+            "Dock on top" -> home((l == "carousel" || l == "console" || l == "grid" && s.dockEdge) && s.dock)
+            "Auto-hide dock" -> home(l in dockBar && l != "list" && s.dock && !s.edgeTop)
             // Colour and highlight: a home that draws its own highlight shows these on the pages of games.
             "Font" -> Place.Home
             // Orbit and Prism carry the accent on a few faint pixels, the Library's rows not at all (nor its thickness or zoom): a highlighted card on a system's page wears it whole.

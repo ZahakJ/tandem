@@ -76,6 +76,7 @@ import io.github.zahakj.tandem.data.icons
 import io.github.zahakj.tandem.data.withIcons
 import io.github.zahakj.tandem.data.BatteryShow
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.TileFrame
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -305,6 +306,16 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
             preview = { if (LocalStage.current) RoundTiles(look) else CornerPreview(look.gridRoundness, Modifier.fillMaxWidth().aspectRatio(1.6f)) }, en = "Icon roundness",
         ) { v -> updateLook { it.copy(gridRoundness = v ?: 0.2f) } },
         choice(
+            Tx.s(R.string.look_tile_frame), Glyph.Highlight, Palette.Sky, Tx.s(R.string.look_tile_frame_help),
+            listOf(
+                TileFrame.NONE to Tx.s(R.string.look_tile_frame_none), TileFrame.THIN to Tx.s(R.string.look_tile_frame_thin),
+                TileFrame.THICK to Tx.s(R.string.look_tile_frame_thick),
+            ),
+            TileFrame.of(look.tileFrame),
+            look = { v -> TileFrameScene(v, look.gridRoundness) },
+            en = "Icon frame",
+        ) { v -> updateLook { it.copy(tileFrame = v) } }.copy(keywords = "border edge outline thick thin colored"),
+        choice(
             Tx.s(R.string.look_game_counts), Glyph.Dots9, Palette.Sky, Tx.s(R.string.look_game_counts_help),
             listOf(
                 GameCounts.OFF to Tx.s(R.string.common_off), GameCounts.SMART to Tx.s(R.string.look_game_counts_smart),
@@ -336,8 +347,8 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
         ) { v -> updateLook { it.copy(gridHeroSplit = v ?: 0f) } },
         choice(
             Tx.s(R.string.look_grid_other_screen), Glyph.Screens, Palette.Sky, Tx.s(R.string.look_grid_other_screen_help),
-            listOf("spotlight" to Tx.s(R.string.look_grid_other_screen_spotlight), "classic" to Tx.s(R.string.look_grid_other_screen_classic)), look.gridDetails,
-            look = { v -> OtherScreenScene(v == "spotlight") },
+            listOf("spotlight" to Tx.s(R.string.look_grid_other_screen_spotlight), BigPicture.ID to Tx.s(R.string.look_grid_other_screen_picture), "classic" to Tx.s(R.string.look_grid_other_screen_classic)), look.gridDetails,
+            look = { v -> OtherScreenScene(v) },
             en = "Other screen",
         ) { v -> updateLook { it.copy(gridDetails = v) } },
         choice(
@@ -677,18 +688,25 @@ fun appearanceSections(): List<SettingSection> {
                 Tx.s(R.string.look_system_bar), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_system_bar_help), look.systemBar,
                 en = "System bar",
             ) { on -> updateLook { it.copy(systemBar = on) } },
-            // Its buttons each in their own colour (as they were), or all in one quiet tone with light glyphs.
+            // On the icon grid it can be part of the screen's edge instead (EdgeBar.kt).
+            choice(
+                Tx.s(R.string.look_bar_style), Glyph.BarEdge, Palette.Lavender, Tx.s(R.string.look_bar_style_help),
+                listOf(EdgeBar.FLOATING to Tx.s(R.string.home_dock_style_bar), EdgeBar.EDGE to Tx.s(R.string.look_bar_style_edge)), look.barStyle,
+                look = { v -> BarStyleScene(v == EdgeBar.EDGE) },
+                en = "Bar style",
+            ) { v -> updateLook { it.copy(barStyle = v) } }.copy(keywords = "edge floating attached built in top tools").takeIf { look.homeLayout == "grid" && look.systemBar && !EdgeBar.top(look) },
+            // Its buttons each in their own colour (as they were), all in one quiet tone with light glyphs, or the marks alone.
             choice(
                 Tx.s(R.string.look_bar_buttons), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_bar_buttons_help),
-                listOf("colourful" to Tx.s(R.string.look_bar_buttons_colourful), "muted" to Tx.s(R.string.look_bar_buttons_muted)), look.barButtons,
-                look = { v -> BarButtonsScene(v == "muted") },
+                listOf("colourful" to Tx.s(R.string.look_bar_buttons_colourful), "muted" to Tx.s(R.string.look_bar_buttons_muted), "line" to Tx.s(R.string.home_dock_style_minimal)), look.barButtons,
+                look = { v -> BarButtonsScene(v) },
                 en = "Bar buttons",
             ) { v -> updateLook { it.copy(barButtons = v) } },
             // Which of them show, and where the others stand: held in the Studio as the bar itself (BarPicker).
             SettingRow(
                 Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, OwnApps.count()),
                 Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
-                opens = true, preview = { BarButtonsScene(look.barButtons == "muted", io.github.zahakj.tandem.data.OwnPlaces.BAR_MOST) }, keywords = "hide remove add order move color colour top icons shop plaza stats trophies journal gallery up next settings files notes controller test themes handbook system", en = BarPicker.ROW,
+                opens = true, preview = { BarButtonsScene(look.barButtons, io.github.zahakj.tandem.data.OwnPlaces.BAR_MOST) }, keywords = "hide remove add order move color colour top icons shop plaza stats trophies journal gallery up next settings files notes controller test themes handbook system", en = BarPicker.ROW,
             ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) }.takeIf { look.systemBar },
             // The icon grid's X and Y beside the dock; on two screens the lower one says them (KeyHints), so not here.
             toggle(
@@ -1191,6 +1209,7 @@ fun LayoutPreview(
             for (i in 0 until 5) drawCircle(accents[(i + 2) % accents.size], 2.6f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 5, y + 4.5f * u))
         }
         when (id) {
+            Pocket.ID -> drawPocket(t)
             "prism" -> {
                 for (i in 0..5) drawCircle(accents[i % accents.size], 4 * u, Offset(w - (7 + i * 11) * u, 9 * u))
                 val axis = w * 0.228f
@@ -1284,7 +1303,8 @@ fun LayoutPreview(
                     // an arrow says the grid goes on that way.
                     if (x + tw > w - w * 0.03f || y + tw + label > h - dockH + u) continue
                     val a = accents[(c * rows + row) % accents.size]
-                    drawRoundRect(
+                    if (TileFrame.share(look.tileFrame) > 0f) drawFramedTile(Offset(x, y), tw, a, look.tileFrame, look.gridRoundness, t, lit = c == 0 && row == 0)
+                    else drawRoundRect(
                         Brush.linearGradient(listOf(a, androidx.compose.ui.graphics.lerp(a, t.background, 0.35f)), Offset(x, y), Offset(x + tw, y + tw)),
                         Offset(x, y), Size(tw, tw), cr,
                     )
@@ -1305,8 +1325,14 @@ fun LayoutPreview(
                 // Pages: dots for the page you are on.
                 if (look.gridScroll == "paged") for (i in 0 until 3) drawCircle(if (i == 0) t.text else t.muted, 1.4f * u, Offset(w / 2 + (i - 1) * 5 * u, h - dockH - 1 * u))
                 val dw = w * 0.36f
-                drawRoundRect(t.card.copy(alpha = 0.9f), Offset((w - dw) / 2, h - dockH + 3 * u), Size(dw, 10 * u), CornerRadius(5 * u))
-                for (i in 0 until 6) drawCircle(accents[(i + 2) % accents.size], 2.8f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 6, h - dockH + 8 * u))
+                val onTop = EdgeBar.top(look)
+                if (EdgeBar.tools(look) && !onTop && look.systemBar) miniEdge(t, u * 0.55f, foot = false, tray = w * 0.3f)
+                if (ownDock) {
+                    val rowY = if (onTop) 6 * u else h - dockH + 8 * u
+                    if (EdgeBar.dock(look)) miniEdge(t, u * 0.8f, foot = !onTop, tray = dw + 4 * u, whole = onTop)
+                    else drawRoundRect(t.card.copy(alpha = 0.9f), Offset((w - dw) / 2, h - dockH + 3 * u), Size(dw, 10 * u), CornerRadius(5 * u))
+                    for (i in 0 until 6) drawCircle(accents[(i + 2) % accents.size], 2.8f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 6, rowY))
+                }
                 drawCircle(t.muted, 2.4f * u, Offset(6 * u, h - dockH + 8 * u))
                 drawCircle(t.muted, 2.4f * u, Offset(w - 6 * u, h - dockH + 8 * u))
             }

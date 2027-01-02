@@ -717,7 +717,7 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
                         shape = rounded(tile * grid.coerceAtLeast(0.12f)); clip = true
                         shadowElevation = 18f * density; spotShadowColor = color; ambientShadowColor = color
                     },
-                ) { GameArt(g) }
+                ) { GameArt(g, told = true) }
                 // Pip stands at the art's end side, leaning on it, in front of it: whole, never over the name.
                 val pip = (tile * 0.5f).coerceAtLeast(46.dp)
                 val rtl = isRtl

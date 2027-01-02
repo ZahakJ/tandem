@@ -46,6 +46,16 @@ class SpotlightHomeLayoutTest {
         assertEquals(188f + 212f, rail.y(2f), 0.01f)
     }
 
+    @Test fun theHighlightCanSitLowerWithoutMovingTheOthers() {
+        val plain = SpotlightRail(viewH = 300f, pitch = 70f, gap = 20f)
+        val low = SpotlightRail(viewH = 300f, pitch = 70f, gap = 20f, sit = 6f)
+        assertEquals(plain.y(0f) + 6f, low.y(0f), 0.01f)
+        for (d in listOf(-2f, -1f, 1f, 2f)) assertEquals(plain.y(d), low.y(d), 0.01f)
+        // Nothing jumps or turns back on the way from one place to the next.
+        var last = low.y(-2f)
+        for (k in -199..200) { val y = low.y(k / 100f); assertTrue(y > last); last = y }
+    }
+
     @Test fun tilesFadeOutPastTheEdges() {
         assertEquals(0f, rail.alpha(4f), 0.001f)
         assertEquals(0f, rail.alpha(-4f), 0.001f)

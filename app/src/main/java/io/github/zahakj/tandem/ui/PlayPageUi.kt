@@ -77,7 +77,7 @@ internal class PlayPageData(
         fun of(game: Game, shots: List<Shot>, seen: io.github.zahakj.tandem.RaSeen.Line? = null, placed: Float? = null): PlayPageData {
             val zone = JournalData.zone
             val sessions = HomeStore.sessions.filter { it.k == game.key }
-            val meta = game.meta
+            val meta = game.said
             val story = story(game, meta, sessions)
             val shelf = GameFeats.whole.games.firstOrNull { it.game == game.key }
             val kept = ExtrasStore.notes

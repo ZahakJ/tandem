@@ -120,7 +120,7 @@ internal fun ToastCard() {
                     coil.compose.AsyncImage(s.icon, null, Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(Palette.Card))
                     Spacer(Modifier.width(10.dp))
                 }
-                Text(s.text, Modifier.weight(1f, fill = false), style = at?.style ?: MaterialTheme.typography.titleSmall, maxLines = if (at?.page == true) 1 else 2, overflow = TextOverflow.Ellipsis)
+                Text(s.text, Modifier.weight(1f, fill = false), style = at?.style ?: MaterialTheme.typography.titleSmall, maxLines = if (at?.page == true && !at.foot) 1 else 2, overflow = TextOverflow.Ellipsis)
                 if (s.action != null) {
                     Spacer(Modifier.width(12.dp))
                     ButtonHint("Select", s.action.label, Palette.Butter)
@@ -140,6 +140,8 @@ internal object ToastPlace {
     class Spot(val layer: Any?) {
         /** In a page's own strip, not over a folder's header. */
         val page: Boolean get() = layer == null || layer is KeptLayer
+        /** The foot of a home with its bar at the top: any message stands there, over nothing. */
+        var foot = false
         /** How the words beside it are written, for a page's strip. */
         var style: androidx.compose.ui.text.TextStyle? = null
         var name by mutableStateOf(Rect.Zero)
@@ -150,7 +152,7 @@ internal object ToastPlace {
 
     private val open = mutableStateListOf<Spot>()
     /** The folder on top, unless a menu or a panel is open over it. */
-    val now: Spot? get() = open.lastOrNull { layerActive(it.layer) && (Toasts.zoom || !it.page) }
+    val now: Spot? get() = open.lastOrNull { layerActive(it.layer) && (Toasts.zoom || !it.page || it.foot && Nav.route == Route.Home) }
 
     @Composable
     fun rememberSpot(): Spot {
@@ -166,9 +168,13 @@ private fun Modifier.toastAt(spot: ToastPlace.Spot): Modifier = layout { m, c ->
     val rtl = layoutDirection == LayoutDirection.Rtl
     val left = if (rtl) spot.header.left else spot.name.left
     val right = if (rtl) spot.name.right else spot.header.right
-    val p = m.measure(Constraints(maxWidth = (right - left).toInt().coerceIn(0, c.maxWidth), maxHeight = c.maxHeight))
+    val room = (right - left).toInt().coerceIn(0, c.maxWidth)
+    // A home drawn small (Make it yours on one screen) has a short foot: the words are whole all the same, about its middle.
+    val over = spot.foot && m.maxIntrinsicWidth(c.maxHeight) > room
+    val p = m.measure(Constraints(maxWidth = if (over) c.maxWidth else room, maxHeight = c.maxHeight))
     layout(c.maxWidth, c.maxHeight) {
         val from = coordinates?.positionInRoot() ?: Offset.Zero
+        if (over) { p.place((spot.header.center.x - from.x - p.width / 2f).roundToInt().coerceIn(0, c.maxWidth - p.width), (spot.header.top - from.y).roundToInt().coerceAtLeast(0)); return@layout }
         val x = if (rtl) right - p.width else left
         spot.wide = p.width > spot.name.width
         p.place((x - from.x).roundToInt(), (spot.header.center.y - from.y - p.height / 2f).roundToInt().coerceAtLeast(0))

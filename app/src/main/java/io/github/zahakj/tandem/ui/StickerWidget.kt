@@ -68,7 +68,6 @@ internal object Stickers {
         ID, R.string.bottom_make_sticker, R.string.widgets_sticker_blurb, "★", Palette.Butter,
         listOf(WidgetSize.Small, WidgetSize.Medium, WidgetSize.Wide, WidgetSize.Tall), WidgetSize.Small,
         options = listOf(
-            WidgetOption(SHAPE, R.string.widgets_sticker_drawing, drawings, "star"),
             WidgetOption(TILT, R.string.widgets_sticker_tilt, tilts, "none"),
         ),
         actions = { w ->
@@ -78,6 +77,9 @@ internal object Stickers {
             }
         },
         content = { s, m -> StickerWidget(s, m) },
+        // Its drawings are its styles: picked as pictures, like any widget's.
+        styles = drawings.map { (id, name) -> WidgetStyle(id, name, tint = false) },
+        styleKey = SHAPE,
     )
 
     /** The picture browser, then the picture checked, scaled down and copied like a tile's own (AnimatedArt.import). */
@@ -129,7 +131,7 @@ private fun StickerWidget(s: WidgetScope, m: Modifier) {
                 contentAlignment = Alignment.Center,
             ) {
                 when {
-                    path == null || there == false -> Drawing(s.opt(Stickers.SHAPE), side * 0.8f)
+                    path == null || there == false -> Drawing(s.style, side * 0.8f)
                     there == true -> Picture(File(path), large)
                 }
             }

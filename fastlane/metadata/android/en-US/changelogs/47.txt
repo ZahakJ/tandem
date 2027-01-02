@@ -1,0 +1,9 @@
+Tandem 0.20.0
+- One big picture above, your games below.
+- The top bar and the dock can be part of the screen's edge.
+- Icons can have frames, or no tile.
+- Pocket: all of that in one press.
+- Widgets with styles: a big clock, flip cards, pixels and more.
+- Presents hide their names and covers until you open them.
+- Button hints stand in the corners.
+- Customize this… comes back to where you were.

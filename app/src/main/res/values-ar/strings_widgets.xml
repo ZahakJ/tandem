@@ -16,7 +16,7 @@
     <string name="widgets_battery">البطارية</string>
     <string name="widgets_battery_blurb">الشحن والحرارة والوقت المتبقي. A يفتح الإعدادات السريعة.</string>
     <string name="widgets_clock">الساعة</string>
-    <string name="widgets_clock_blurb">رقمية، أو بعقارب، أو كبيرة ولطيفة. A يبدّل الشكل.</string>
+    <string name="widgets_clock_blurb">أقراص وأرقام بأشكال كثيرة. A يبدّل الشكل.</string>
     <string name="widgets_nowplaying">قيد اللعب الآن</string>
     <string name="widgets_nowplaying_blurb">اللعبة التي تنتظرك في الخلفية. A يستأنفها.</string>
     <string name="widgets_continue">تابِع اللعب</string>
@@ -164,7 +164,6 @@
     <string name="widgets_battery_left">يتبقّى نحو %1$s</string>
     <string name="widgets_battery_warm">%1$s · دافئة</string>
 
-    <string name="widgets_clock_style">شكل الساعة: %1$s</string>
 
     <string name="widgets_np_start">ابدأ لعبة وستنتظرك هنا</string>
     <string name="widgets_np_shizuku">فعّل «صلاحيات الجهاز» لترى الألعاب الجارية</string>
@@ -369,4 +368,38 @@
     <string name="widgets_row_to_grid_ask">نقل الأدوات إلى الشبكة؟</string>
     <string name="widgets_row_to_grid_detail">يصبح صف الأدوات مربعات على شبكتك.</string>
     <string name="widgets_row_to_grid_yes">نقل</string>
+    <!-- The styles a widget comes in, and the settings they share. -->
+    <string name="widgets_opt_words">الكلمات</string>
+    <string name="widgets_opt_card">البطاقة</string>
+    <string name="widgets_opt_color">اللون</string>
+    <string name="widgets_opt_weekday">يوم الأسبوع</string>
+    <string name="widgets_seconds_tick">خطوة بخطوة</string>
+    <string name="widgets_seconds_sweep">بانسياب</string>
+    <string name="widgets_style_set">الشكل: %1$s</string>
+    <string name="widgets_style_strip">المعتاد</string>
+    <string name="widgets_style_dial">قرص بسيط</string>
+    <string name="widgets_style_numerals">قرص بأرقام</string>
+    <string name="widgets_style_blocks">قرص عريض</string>
+    <string name="widgets_style_dots">نقاط</string>
+    <string name="widgets_style_number">رقم كبير</string>
+    <string name="widgets_style_flip">بطاقات قلّابة</string>
+    <string name="widgets_style_pixel">بكسل</string>
+    <string name="widgets_style_ring">حلقة</string>
+    <string name="widgets_style_bar">شريط</string>
+    <string name="widgets_style_level">امتلاء</string>
+    <string name="widgets_style_picture">صورة</string>
+    <string name="widgets_style_cover">الغلاف</string>
+    <string name="widgets_style_lines">نص فقط</string>
+    <string name="widgets_style_bars">الأسبوع</string>
+    <string name="widgets_style_days">أيام اللعب</string>
+    <string name="widgets_style_badge">أحدث شارة</string>
+    <string name="widgets_style_wall">كل الشارات</string>
+    <string name="widgets_style_large">كبير</string>
+    <string name="widgets_style_peek">يطلّ</string>
+    <string name="widgets_style_icons">أيقونات فقط</string>
+    <string name="widgets_style_hello">تحية</string>
+    <string name="widgets_style_day">اليوم</string>
+    <string name="widgets_color_theme">السمة</string>
+    <string name="widgets_color_any">لون آخر</string>
+    <string name="widgets_color_text">لون النص</string>
 </resources>

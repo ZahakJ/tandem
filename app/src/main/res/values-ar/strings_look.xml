@@ -116,6 +116,8 @@
     <string name="look_backdrop_meadow">العشب الطويل</string>
     <string name="look_backdrop_torch">جدار المشاعل</string>
     <string name="look_backdrop_rainbow">طريق قوس قزح</string>
+    <string name="look_backdrop_weave">نسيج</string>
+    <string name="look_backdrop_dots">نقاط</string>
     <string name="look_backdrop_plain">سادة</string>
 
     <string name="look_icon_style_bubble">فقاعة لامعة</string>
@@ -309,6 +311,11 @@
     <string name="look_grid_scrolling_vertical">عمودي</string>
     <string name="look_grid_roundness">استدارة الأيقونات</string>
     <string name="look_grid_roundness_help">من الزوايا المربعة إلى الدوائر.</string>
+    <string name="look_tile_frame">إطار الأيقونات</string>
+    <string name="look_tile_frame_help">حافة حول كل أيقونة بلونها.</string>
+    <string name="look_tile_frame_none">بلا إطار</string>
+    <string name="look_tile_frame_thin">رفيع</string>
+    <string name="look_tile_frame_thick">عريض</string>
     <string name="look_grid_gap">المسافة بين الأيقونات</string>
     <string name="look_grid_gap_help">الفراغ بين الأيقونات، نسبةً إلى حجم الأيقونة.</string>
     <string name="look_grid_hero_split">صورة فوق الشبكة</string>
@@ -317,6 +324,7 @@
     <string name="look_grid_other_screen">الشاشة الأخرى</string>
     <string name="look_grid_other_screen_help">اختر ما تعرضه الشاشة الأخرى.</string>
     <string name="look_grid_other_screen_spotlight">تحت الأضواء</string>
+    <string name="look_grid_other_screen_picture">صورة</string>
     <string name="look_grid_other_screen_classic">كلاسيكي</string>
     <string name="look_grid_folders">فتح المجلدات</string>
     <string name="look_grid_folders_help">اختر طريقة فتح المجلدات.</string>
@@ -488,6 +496,8 @@
     <string name="look_welcome_language">بأي لغة نتحدّث؟</string>
 
     <string name="look_preset_on">«%1$s» قيد الاستخدام. اضغط A عليها مرة أخرى للتراجع</string>
+    <string name="look_setup_on">«%1$s» قيد الاستخدام. اضغط Y للتراجع</string>
+    <string name="look_preset_pocket_moves">تنتقل أيقوناتك إلى صفوف أخرى بالترتيب نفسه.</string>
     <string name="look_preset_undone">عاد كل شيء كما كان</string>
     <string name="look_preset_cozy">رفوف دافئة</string>
     <string name="look_preset_cozy_blurb">صفوف من أحدث الألعاب والمنصّات والمجموعات.</string>
@@ -505,6 +515,14 @@
     <string name="look_preset_grid_5">شريط كبسولة بتطبيقاتك</string>
     <string name="look_preset_grid_6">حزمة سمة Cocoon الخاصة بك، إن كانت مثبّتة</string>
     <string name="look_preset_grid_7">مع نسخة Cocoon احتياطية: رئيسيتك وشريطك وسمتك كما هي تمامًا</string>
+    <string name="look_preset_pocket">الجيب</string>
+    <string name="look_preset_pocket_blurb">أيقونات بإطارات وشريط واحد في الحافة العليا للشاشة.</string>
+    <string name="look_preset_pocket_1">رئيسية شبكة الأيقونات، وألعابك أولًا</string>
+    <string name="look_preset_pocket_2">إطارات سميكة حول الأيقونات</string>
+    <string name="look_preset_pocket_3">شريط واحد في الحافة العليا بأيقونات خطية</string>
+    <string name="look_preset_pocket_4">الأيقونات في الأسفل وصورة كبيرة في الأعلى</string>
+    <string name="look_preset_pocket_5">صورة كبيرة فوق الأيقونات</string>
+    <string name="look_preset_pocket_6">آخر لعبة لعبتها بعرض مضاعف</string>
     <string name="look_preset_orbit">المدار</string>
     <string name="look_preset_orbit_blurb">منصّاتك على حلقة متوهّجة من الكرات.</string>
     <string name="look_preset_orbit_1">رئيسية المدار بالمنصّات والمجموعات والتطبيقات</string>
@@ -557,9 +575,12 @@
     <string name="look_system_bar">شريط Tandem</string>
     <string name="look_system_bar_help">يضع الساحة والإحصاءات وغيرها في الشريط العلوي.</string>
     <string name="look_bar_buttons">أزرار الشريط</string>
-    <string name="look_bar_buttons_help">اختر ألوان أزرار شريط Tandem.</string>
+    <string name="look_bar_buttons_help">اختر شكل أزرار شريط Tandem.</string>
     <string name="look_bar_buttons_colourful">ملوّنة</string>
     <string name="look_bar_buttons_muted">هادئة</string>
+    <string name="look_bar_style">شكل شريط Tandem</string>
+    <string name="look_bar_style_help">اختر أين تقف أزرار شريط Tandem.</string>
+    <string name="look_bar_style_edge">حافة الشاشة</string>
     <string name="look_bar_icons">أيقونات الشريط</string>
     <string name="look_bar_icons_help">احمل أيقونة وضعها حيث تريد.</string>
     <string name="look_bar_icons_count">%1$d من %2$d</string>

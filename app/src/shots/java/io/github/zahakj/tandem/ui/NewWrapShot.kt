@@ -22,6 +22,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -360,7 +361,8 @@ class NewWrapShot {
     /** All of them from inside a folder of the home's grid, and B in the middle of it. */
     @Test fun allInAFolder() {
         begin { it.copy(homeLayout = "grid") }
-        show(); settle(1800); wrap(*Libraries.all!!.flatMap { it.games }.toTypedArray()); settle(400)
+        // All but one: with nothing it may show, This week leaves the home, and the tiles move up.
+        show(); settle(1800); wrap(*Libraries.all!!.flatMap { it.games }.filter { it.key != games.last().key }.toTypedArray()); settle(400)
         for (k in listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BUTTON_A)) { if (lit() != null) break; key(k); settle(900) }
         assertNotNull("in the folder", IconGrid.openFolder); starts()
         rule.runOnUiThread { NewWrap.all(ctx, lit()?.key) }; settle(300); picture("folder-wave")
@@ -408,6 +410,133 @@ class NewWrapShot {
             }
             assertEquals("every view", io.github.zahakj.tandem.data.FolderViews.ALL.map { it.first }.toSet(), seen.toSet())
         } finally { rule.runOnUiThread { IconGrid.openFolder = null; IconGridStore.update { grid } } }
+    }
+
+    /** As the library has it: a line of names keeps each on one line by its spaces. */
+    private fun plain(s: String) = s.replace('\u00A0', ' ')
+
+    /** Every present's name that stands anywhere, alone or in a line of others. */
+    private fun named(): List<String> {
+        val names = Libraries.all!!.flatMap { it.games }.filter { NewWrap.hides(it) }.map { it.title }
+        return words().map(::plain).filter { w -> names.any { it in w } }
+    }
+
+    /** The presents the highlighted tile's line names: what the other screen shows of it. */
+    private fun line(): List<String> = Libraries.all!!.flatMap { it.games }.filter { NewWrap.hides(it) && it.title in plain(IconGrid.spot?.blurb.orEmpty()) }.map { it.title }
+
+    /** A folder highlighted on the home: its icon, its line and the picture behind it. Some of its games are presents, then all. */
+    @Test fun folderTellsNothing() {
+        begin { it.copy(homeLayout = "grid") }; val some = games.take(6); val grid = IconGridStore.config; var id = ""
+        Store.updateAll(some.take(2).associate { g -> g.key to { m: GameMeta -> m.copy(favorite = true) } })
+        try {
+            show(); settle(1500)
+            rule.runOnUiThread { id = IconGridStore.createFolder("Some", some.map { "game:${it.key}" }, null, IconGrid.home!!, 0) }; settle(900)
+            rule.runOnUiThread { FocusMemory.remember(Route.Home.key, "folder:$id"); Nav.focusTick++ }; settle(1500); picture("folder-bare")
+            wrap(*some.take(2).toTypedArray()); settle(1800); picture("folder-some"); val two = named() + line()
+            wrap(*some.toTypedArray()); settle(1800); picture("folder-all"); val six = named() + line()
+            assertEquals("two of them", emptyList<String>(), two); assertEquals("all of them", emptyList<String>(), six)
+            rule.runOnUiThread { for (g in some) NewWrap.started(ctx, g.key) }; settle(1800); picture("folder-opened")
+            assertTrue("opened, it names them again", some[0].title in plain(IconGrid.spot!!.blurb))
+        } finally { rule.runOnUiThread { IconGridStore.update { grid } } }
+    }
+
+    /** The widgets that show games, in each of their styles, every game a present. */
+    @Test fun widgetsTellNothing() {
+        begin { it.copy(homeLayout = "grid") }
+        val all = Libraries.all!!.flatMap { it.games }
+        Store.updateAll(all.take(9).associate { g -> g.key to { m: GameMeta -> m.copy(favorite = true) } })
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) { TandemTheme {
+            Column(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (id in listOf("favorites", "recent", "random")) { val kind = WidgetKinds.byId(id)!!
+                    for (style in kind.styles) androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for ((size, w, h) in listOf(Triple(io.github.zahakj.tandem.data.WidgetSize.Small, 92, 92), Triple(io.github.zahakj.tandem.data.WidgetSize.Medium, 194, 92), Triple(io.github.zahakj.tandem.data.WidgetSize.Wide, 300, 130), Triple(io.github.zahakj.tandem.data.WidgetSize.Tall, 194, 130)))
+                            if (size in kind.sizes) Box(Modifier.size(w.dp, h.dp)) { WidgetView(WidgetStyles.wear(io.github.zahakj.tandem.data.Widget("$id-${style.id}-$size", id, size), kind, style), size, Modifier.fillMaxSize(), interactive = false, grid = true) }
+                    }
+                }
+            }
+        } } }
+        settle(1200); wrap(*all.toTypedArray()); settle(1500); picture("widgets"); assertEquals(emptyList<String>(), named())
+    }
+
+    /** Gives [some] another cover of the same size, one plain colour. */
+    private fun recover(some: List<Game>) = Store.updateAll(some.associate { g ->
+        val was = Libraries.of(g)!!.box(g)!!
+        val size = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(was.path, this) }
+        val to = File(ctx.cacheDir, "other/${was.nameWithoutExtension}.png").apply { parentFile!!.mkdirs() }
+        val b = android.graphics.Bitmap.createBitmap(size.outWidth, size.outHeight, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFFF00FF.toInt()) }
+        to.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        g.key to { m: GameMeta -> m.copy(box = to.path) }
+    })
+
+    /** How many pixels of each place in [at] another cover changes, leaving out what moves by itself. */
+    private fun changed(some: List<Game>, vararg at: android.graphics.Rect): List<Int> {
+        fun now() = SettingsClarityShot.picture(rule.activity).let { b -> at.map { r -> IntArray(r.width() * r.height()).also { b.getPixels(it, 0, r.width(), r.left, r.top, r.width(), r.height()) } } }
+        fun far(a: Int, b: Int) = maxOf(kotlin.math.abs((a shr 16 and 255) - (b shr 16 and 255)), kotlin.math.abs((a shr 8 and 255) - (b shr 8 and 255)), kotlin.math.abs((a and 255) - (b and 255)))
+        val a = now(); settle(1500); val b = now()
+        rule.runOnUiThread { recover(some) }; settle(2500); val c = now()
+        return at.indices.map { k -> a[k].indices.count { far(a[k][it], b[k][it]) <= 1 && far(b[k][it], c[k][it]) > 4 } }
+    }
+
+    /** Dimmed piece by piece, a present looks the same whatever its cover; the cover drawn under the paper, as it was, shows through. */
+    @Test fun dimmedPaperHidesTheCover() {
+        begin(motion = false) { it }; val g = games[1]
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) { TandemTheme {
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
+                @Composable fun Dim(content: @Composable () -> Unit) = Box(Modifier.size(200.dp).graphicsLayer { alpha = 0.4f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }) { content() }
+                Dim { GameArt(g, wraps = true) }
+                Dim { GameArt(g, told = true); WrapOver(g) }
+            }
+        } } }
+        settle(900); wrap(g); settle(1500); picture("dimmed")
+        val (now, before) = changed(listOf(g), android.graphics.Rect(0, 0, 400, 400), android.graphics.Rect(400, 0, 800, 400)); note("wrap dimmed: $now pixels, as it was $before")
+        assertEquals("its cover", 0, now); assertTrue("as it was, this finds it", before > 10_000)
+    }
+
+    /** The homes that dim the tiles beside the highlight: another cover in every present changes nothing on the screen. */
+    private fun dimmed(name: String, layout: String, keys: List<Int>, look: (Look) -> Look = { it }) {
+        begin(motion = false) { look(it.copy(homeLayout = layout)) }
+        val all = Libraries.all!!.flatMap { it.games }
+        show(); settle(1800); wrap(*all.toTypedArray()); settle(900)
+        for (k in keys) { if (lit() != null) break; key(k); settle(700) }
+        assertTrue(NewWrap.has(lit()!!)); settle(1500); picture("dimmed-$name")
+        // Below the bar, whose clock goes on.
+        val n = changed(all, android.graphics.Rect(0, 90, 1600, 900)).single(); picture("dimmed-$name-other")
+        note("wrap dimmed $name: $n pixels"); assertEquals("$name: pixels another cover changes", 0, n)
+    }
+    @Test fun dimmedSpotlight() = dimmed("spotlight", "spotlight", listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+    @Test fun dimmedOneRow() = dimmed("onerow", "grid", listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BUTTON_A)) { it.copy(gridScroll = "horizontal", gridRows = 1, oneRow = io.github.zahakj.tandem.data.OneRow.SHOWCASE) }
+    @Test fun dimmedOrbit() = dimmed("orbit", "orbit", listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP))
+    @Test fun dimmedPrism() = dimmed("prism", "prism", listOf(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_DOWN))
+
+    /** Spotlight offers no story of a present, on either screen; opened, it does. */
+    @Test fun spotlightHasNoMore() {
+        begin { it.copy(homeLayout = "spotlight") }
+        val all = Libraries.all!!.flatMap { it.games }
+        Store.updateAll(all.associate { g -> g.key to { m: GameMeta -> m.copy(description = "A long story of its own. ".repeat(20)) } })
+        show(); settle(1800); wrap(*all.toTypedArray()); settle(600)
+        for (k in listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)) { if (lit() != null) break; key(k); settle(700) }
+        val more = listOf(io.github.zahakj.tandem.R.string.home_spotlight_hint_more, io.github.zahakj.tandem.R.string.screens_hint_more).map { ctx.getString(it) }
+        assertTrue(NewWrap.has(lit()!!)); picture("spotlight-present"); val offered = words().filter { it in more }
+        bus(Button.X); settle(400); val opened = SpotlightMode.storyOpen; SpotlightMode.storyOpen = false
+        assertEquals("offered", emptyList<String>(), offered); assertFalse("nor does X open it", opened); assertEquals(emptyList<String>(), named())
+        a(); settle(1900); picture("spotlight-open"); assertTrue("opened, it is there", words().any { it in more })
+    }
+
+    /** The picture beside the list is there as the paper is off, not a moment later. */
+    @Test fun listOpensWithItsPicture() {
+        page("list"); reach(games[1]); settle(900); a()
+        // The very frames around it: nothing waits for a picture to be read.
+        var after = -1
+        for (i in 1..200) { settle(16); if (after < 0 && NewWrap.openingOf(games[1].key) == null) after = 0; if (after >= 0) picture("list-after-${after++}"); if (after > 11) break }
+        settle(900); picture("list-after-late")
+    }
+
+    /** Found by its name, a present is still one. */
+    @Test fun searchTellsNothing() {
+        page("grid"); val g = games[1]
+        rule.runOnUiThread { SearchState.query = g.title.take(5); Nav.search = true }; settle(1500); picture("search")
+        val told = given(); rule.runOnUiThread { SearchState.query = ""; Nav.closeOverlays() }; settle(300)
+        assertEquals(emptyList<String>(), told)
     }
 
     /** A present on the Carousel: its box has no back to turn to, until it is opened. */

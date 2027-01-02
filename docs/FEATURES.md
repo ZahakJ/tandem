@@ -30,6 +30,8 @@ Pick a layout and a look, then keep going. Every change shows at once, and the w
 
 - **Six built-in themes,** with animated wallpapers and drawn icon styles. All their art is original.
 - **Nine home layouts:** Shelves, an icon grid (one row has looks of its own, and you choose what stands above and below it), the Carousel cinema, Library, the Console dashboard, Tandem's own Orbit, Spotlight and Stage, and the community's Prism, tried live from Start.
+- **One big picture above, your games below:** on the icon grid, the art of the game you are on can fill the other screen, with its logo and one short line.
+- **A bar in the screen's edge:** on the icon grid, the top bar and the dock can float over the wallpaper or be part of the edge. Icons can have a thin or thick frame in their own color, and a picture can stand without a tile.
 - **Theme packs** from your ROMs folder, including community packs, with each part (colors, wallpaper, icons) switchable on its own.
 - **Android icon packs**, the ones made for Nova and Lawnchair, on every app icon: the dock, All apps and your Android games.
 - **System art your way:** real console photos and logos fetched from the web, or Tandem's own drawings of more than a hundred machines, their games and their controllers.
@@ -88,7 +90,7 @@ The bottom screen follows the highlight above. When nothing is highlighted, it s
 - **Or build your own:** see [Your own bottom screen](#your-own-bottom-screen).
 - **Manuals on the bottom screen,** or turn it off while you play.
 - **Button hints where you want them:** on the top screen, on the bottom one or off, as little pictures or in words.
-- **16 widgets:** storage, battery, play stats, your list, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews.
+- **16 widgets:** storage, battery, play stats, your list, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews, each in a look of your choice: a bare big dial, flip cards, a tile that fills up.
 
 ![The Game art style while a game runs: its art and name, the Switch and Playing chips with this session's time and the frame rate, the total play time, and the Game and Companion tabs at the top.](../site/assets/screenshots/guide/fps-pill.webp "Game art, the default while you play")
 
@@ -240,7 +242,7 @@ More: [Controller reference](guide/controls.md).
 - **Long stories, whole.** A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.
 - **Screensavers, if you want one.** Five of them, all from your own games: covers that drift by and give way to others while Pip naps, big art, a lake with your covers as lanterns, a wall of covers and a plain clock. Choose one, shuffle them, or have a dark screen. Also available as Android's own screensaver.
 - **Open data.** Systems and emulators live in an editable `platforms.json`. Your library and settings are plain JSON, with backup and restore.
-- **New games as presents.** With Wrap new games on, a new game has paper and a ribbon until you press A. Unwrap all opens every one that waits.
+- **New games as presents.** With Wrap new games on, a new game has paper and a ribbon until you press A. Unwrap all opens every one that waits. Its name and cover stay hidden in folders, widgets and lists until then.
 - **The system bar.** The Plaza, Achievements, Journal, Gallery and Settings as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Every app of Tandem's has one place, the top bar, the home, the dock or only Start, and Y moves it. **Bar icons** in Make it yours is the bar itself: pick an icon up, carry it, put it down; Y gives it another color, seen on the home at once, and Original takes it back.
 - **Any app can play.** Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - **Memory and storage.** System shows what's running and what fills your storage. Close the apps you left open, find the biggest files and old shader caches, and delete them from the pad. [How it works](guide/system.md).

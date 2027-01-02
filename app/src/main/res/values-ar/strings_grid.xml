@@ -229,6 +229,7 @@
     <string name="grid_design_custom">مخصّص</string>
     <string name="grid_design_shape_rounded">مربع مستدير</string>
     <string name="grid_design_shape_circle">دائرة</string>
+    <string name="grid_design_shape_free">بلا خلفية</string>
     <string name="grid_design_frame_theme">إطار السمة</string>
     <string name="grid_design_frame_none">بلا إطار</string>
     <string name="grid_design_frame_note">تظهر الإطارات على أيقونة غلاف اللعبة، حين تكون في السمة</string>

@@ -83,9 +83,17 @@ enum class BackdropStyle(val id: String, @StringRes private val res: Int) {
     Meadow("meadow", R.string.look_backdrop_meadow),
     Torch("torch", R.string.look_backdrop_torch),
     Rainbow("rainbow", R.string.look_backdrop_rainbow),
+    Weave("weave", R.string.look_backdrop_weave),
+    Dots("dots", R.string.look_backdrop_dots),
     Plain("plain", R.string.look_backdrop_plain);
 
     val label: String get() = Tx.s(res)
+
+    /** Drawn once, nothing in it moves. */
+    val still: Boolean get() = this == Weave || this == Dots
+
+    /** The ground it is drawn on in [t], from top to foot. The dots lie on paper: a light theme's own ground, nearer to white. */
+    fun ground(t: ThemeSpec): List<Color> = listOf(t.background, t.backgroundDeep).map { if (this == Dots && !t.dark) lerp(it, Color.White, 0.55f) else it }
 
     companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } }
 }

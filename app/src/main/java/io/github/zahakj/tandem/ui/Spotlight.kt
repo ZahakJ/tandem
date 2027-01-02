@@ -95,15 +95,19 @@ object Spotlight {
      * Games there keep the layout's own details (ArtDetails, which already fill the screen).
      */
     fun wanted(s: Selected): Boolean = if (IconGrid.enabled) {
-        Store.settings.look.gridDetails == "spotlight" &&
-            (s is Selected.GameItem || s is Selected.System || s is Selected.Group || s is Selected.App)
+        when (Store.settings.look.gridDetails) {
+            "spotlight" -> s is Selected.GameItem || s is Selected.System || s is Selected.Group || s is Selected.App
+            // A widget says nothing of its own: it is the home's.
+            BigPicture.ID -> s is Selected.GameItem || s is Selected.System || s is Selected.Group || s is Selected.App || (s is Selected.Home && Nav.route == Route.Home)
+            else -> false
+        }
     } else {
         !Nav.inSettings && (s is Selected.System || s is Selected.Group || s is Selected.App)
     }
 }
 
 /** What the spotlight shows. */
-private data class Spot(
+internal data class Spot(
     val key: String,
     val title: String,
     val type: String,
@@ -122,6 +126,8 @@ private data class Spot(
     val app: String? = null,
     /** An empty spot on the icon grid: a calm card saying what A and Y do. */
     val empty: Boolean = false,
+    /** A widget on the grid. */
+    val widget: Boolean = false,
     /** Y has a menu for it. */
     val menu: Boolean = true,
     /** A designed folder's look (FolderLooks.kt): its shape and text title. */
@@ -148,10 +154,10 @@ private fun spotFor(s: Selected, spot: GridItem?): Spot? {
     tile?.let { item ->
         if (item.kind == TileKind.Empty) return Spot(item.key, item.title, "", "", item.color, null, null, null, blurb = item.blurb, empty = true)
         val g = item.game
-        if (g != null) return Spot(item.key, g.title, item.type, g.platform.name, item.color, item.art, null, null, game = g)
+        if (g != null) return Spot(item.key, NewWrap.name(g), item.type, g.platform.name, item.color, item.art, null, null, game = g)
         // The designed look decides the hero and logo; built-in folders get their designed sweep, never an app's art.
         // A cover wall says what kind of games are inside: a few of their names under the folder's.
-        val wall = item.style?.hero == io.github.zahakj.tandem.data.FolderStyle.HERO_WALL && item.games.isNotEmpty()
+        val wall = item.style?.hero == io.github.zahakj.tandem.data.FolderStyle.HERO_WALL && NewWrap.told(item.games).isNotEmpty()
         // A system's time is counted now: the tile may be the grid's from before another home was put on.
         val blurb = (if (item.kind == TileKind.System) systemPlayed(item.games) else item.blurb).ifBlank { if (wall) FolderLooks.strongGames(item.games).take(3).map { it.title }.joinParts() else "" }
         val hero = FolderLooks.hero(item)
@@ -159,11 +165,12 @@ private fun spotFor(s: Selected, spot: GridItem?): Spot? {
             item.key, item.title, item.type, item.detail, item.color, item.art, hero, FolderLooks.logo(item),
             games = item.games, blurb = blurb, style = item.style, glyph = FolderLooks.sweepGlyph(item), wall = wall,
             subject = if (wall) null else WebArt.subjectBehind(item.platformId, item.style, hero),
+            widget = item.kind == TileKind.Widget,
             nameCard = item.style?.nameCard ?: io.github.zahakj.tandem.data.Store.settings.look.nameCard,
         )
     }
     return when (s) {
-        is Selected.GameItem -> Spot("g:${s.game.key}", s.game.title, Tx.s(R.string.home_spot_game), s.game.platform.name, SystemColors.of(s.game.platform.id), null, null, null, game = s.game)
+        is Selected.GameItem -> Spot("g:${s.game.key}", NewWrap.name(s.game), Tx.s(R.string.home_spot_game), s.game.platform.name, SystemColors.of(s.game.platform.id), null, null, null, game = s.game)
         is Selected.System -> {
             val p = s.library.platform
             val color = SystemColors.of(p.id)
@@ -204,16 +211,23 @@ internal const val FrontOutMs = 70
 internal const val FrontGapMs = 55
 internal const val FrontInMs = 160
 
+/** What an app is called, for a big picture of it ([BigPicture]). */
+private fun appName(ctx: android.content.Context, pkg: String): String =
+    if (pkg == Dock.ALL_APPS) Tx.s(R.string.library_app_all_apps) else RunningGames.appLabel(ctx, pkg)
+
 /** [onStatusPill] hears how far down the status pill reaches, so the now-playing banner can sit below it. */
 @Composable
 fun SpotlightView(selected: Selected, showNameWithIcon: Boolean = false, onStatusPill: (Dp) -> Unit = {}) {
     val pack = IconPacks.version
+    val ctx = LocalContext.current
     // Its own tile: the highlight is on the next one a frame before the details are ([skimSettled]).
     val tile by remember(selected) {
         var kept: GridItem? = null
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.referentialEqualityPolicy()) { IconGrid.spot?.takeIf { it.selected == selected }?.also { kept = it } ?: kept }
     }
-    val spot = fromLibrary(selected, tile, pack, Privacy.view, Lang.revision.intValue) { spotFor(selected, tile) } ?: return
+    val spot = fromLibrary(selected, tile, pack, Privacy.view, Lang.revision.intValue) { spotFor(selected, tile)?.let { if (it.app != null && it.title == it.app) it.copy(title = appName(ctx, it.app)) else it } }
+    if (BigPicture.on) return BigPictureView(spot, onStatusPill)
+    if (spot == null) return
     val along = LocalAlongPage.current
     val rowBottom = oneRowOf()?.bottom?.takeIf { it != "details" && PageAlong.kept(Nav.route == Route.Home) }
     // No backdrop of its own: the wallpaper shows wherever the item's picture leaves room, and through the dip.
@@ -437,7 +451,7 @@ private fun GoOnCard(game: Game, modifier: Modifier) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(Tx.s(if (played > 0 || last > 0) R.string.home_strip_continue else R.string.home_spot_hint_play), style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 1)
-            Text(game.title, style = MaterialTheme.typography.titleMedium.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(nameOf(game), style = MaterialTheme.typography.titleMedium.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val line = listOfNotNull(
                 if (played >= 60) Tx.s(R.string.grid_played_for, formatPlayLong(played)) else null,
                 if (last > 0) io.github.zahakj.tandem.Dates.relative(last) else null,
@@ -712,7 +726,7 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
         val logoW = if (hasCapturePile(game)) minOf(textW, maxWidth - 66.dp - CapturePileWidth) else textW
         Column(
             Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = top, bottom = bottom)
-                .graphicsLayer { translationX = shift() * size.width * 0.04f; fadeWhole(front()) }
+                .graphicsLayer { translationX = shift() * size.width * 0.04f; fadeWhole(front()) }.gameWords()
                 .swapArrive(slot, 200f, 0f, 36f * px, 0.96f),
             verticalArrangement = Arrangement.Bottom,
         ) {
@@ -884,12 +898,13 @@ internal fun sweepLight(color: Color, under: Color, rtl: Boolean): ArtLight {
 
 /** The icon, big, with a soft shadow in its own colour. */
 @Composable
-private fun BigIcon(art: TileArt, color: Color, size: Dp, style: io.github.zahakj.tandem.data.FolderStyle? = null) {
+internal fun BigIcon(art: TileArt, color: Color, size: Dp, style: io.github.zahakj.tandem.data.FolderStyle? = null, shadow: Boolean = true) {
     val corner = size * Store.settings.look.gridRoundness.coerceIn(0.08f, 0.5f)
     val shape = FolderLooks.shape(style, size, corner)
+    if (TileFaces.isFree(style, art)) { Box(Modifier.size(size)) { TileArtView(art, size, corner = 0f, free = true) }; return }
     Box(
         Modifier.size(size).graphicsLayer {
-            this.shape = shape; clip = true; shadowElevation = 22f * density
+            this.shape = shape; clip = true; shadowElevation = if (shadow) 22f * density else 0f
             spotShadowColor = Color.Black; ambientShadowColor = color
         },
     ) { TileArtView(art, size, corner = FolderLooks.cornerShare(style, size, corner)) }
@@ -897,11 +912,11 @@ private fun BigIcon(art: TileArt, color: Color, size: Dp, style: io.github.zahak
 
 /** A folder of games: its colour and a fan of covers, as one big rounded card (its name is on the card below). */
 @Composable
-private fun CoverCard(s: Spot, size: Dp) {
+internal fun CoverCard(s: Spot, size: Dp, shadow: Boolean = true) {
     val covers = fromLibrary(s.key, s.games) { coversOf(s.games, 3) }
     val deep = lerp(s.color, Palette.Night, 0.5f)
     Box(
-        Modifier.size(size).graphicsLayer { shape = rounded(size * 0.16f); clip = true; shadowElevation = 20f * density }
+        Modifier.size(size).graphicsLayer { shape = rounded(size * 0.16f); clip = true; shadowElevation = if (shadow) 20f * density else 0f }
             .background(Brush.verticalGradient(0f to lerp(s.color, Color.White, 0.12f), 1f to lerp(s.color, deep, 0.7f))),
     ) {
         if (covers.isEmpty()) {
@@ -1022,7 +1037,7 @@ fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose
     val still = item == Selection.current
     val back = PageAlong.held(still, PageAlong.kept(!ScreenRoles.alone && (Nav.route != Route.Home || FolderPopup.said != null) && HintsBelow.content == null))
     // On the home itself, only what is said nowhere else; a row with nothing left is not there.
-    val home = !ScreenRoles.alone && Nav.route == Route.Home && FolderPopup.said == null && IconGrid.openFolder == null && HintsBelow.content == null && IconGrid.moving == null
+    val home = !ScreenRoles.alone && Nav.route == Route.Home && FolderPopup.said == null && !IconGrid.folderStands && HintsBelow.content == null && IconGrid.moving == null
     val elsewhere = PageAlong.held(still, PageAlong.kept(if (home) HomeHints.saidElsewhere(item) else emptySet()))
     KeyHintBar(modifier.testTag("hint-pill").goneWhenEmpty(14.dp)) {
         androidx.compose.runtime.CompositionLocalProvider(LocalHintsAway provides elsewhere) {
@@ -1042,7 +1057,7 @@ internal fun SpotlightHints(selected: Selected, modifier: Modifier) {
 
 /** What the buttons do for this item. */
 @Composable
-private fun SpotHints(s: Spot, modifier: Modifier) {
+internal fun SpotHints(s: Spot, modifier: Modifier) {
     // The top screen has handed its own hints down (a folder open on the icon grid): what A does here, then those.
     val below = PageAlong.kept(HintsBelow.content)
     val ownsA = PageAlong.kept(HintsBelow.ownsA)

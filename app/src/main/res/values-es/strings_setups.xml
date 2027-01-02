@@ -17,6 +17,7 @@
     <string name="setups_mine">Tuya</string>
     <string name="setups_starter">Punto de partida</string>
     <string name="setups_card_help">A te la pone, A otra vez vuelve a como estaba. Mantén A para guardar encima o eliminarla.</string>
+    <string name="setups_before">Antes de %1$s</string>
     <string name="setups_preset_hint">A te la pone, A otra vez vuelve a como estaba.</string>
     <string name="setups_no_dock">sin dock</string>
     <plurals name="setups_dock_apps">

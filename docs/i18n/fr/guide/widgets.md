@@ -17,7 +17,8 @@ Chaque widget a ces réglages. Chacun affiche tous ses choix côte à côte, cel
 
 - **Taille :** Petit, Moyen, Large ou Haut.
 - **Afficher sur :** l’accueil, l’écran du bas, ou les deux.
-- **Ses propres réglages**, comme le style de l’horloge ou la liste que montre le widget Stockage.
+- **Style, texte, carte et couleur :** voir [Styles](#styles).
+- **Ses propres réglages**, comme les secondes de l’horloge ou la liste que montre le widget Stockage.
 - **Déplacer :** le widget se trémousse ; déplace-le avec la croix et appuie sur <kbd>A</kbd> (ou <kbd>B</kbd>) quand il est à sa place.
 - **Retirer le widget.** Le message propose d’annuler pendant 6 secondes.
 
@@ -29,6 +30,22 @@ Sur l’accueil, la zone des widgets fait une rangée, ou deux quand un widget H
 Sur l’écran du bas (deux colonnes), Large devient une grande carte haute de deux rangées. Sur la grille d’icônes, une taille correspond aux cases couvertes ; une taille qui n’a pas la place là où se trouve le widget te le signale.
 
 </details>
+
+## Styles
+
+Chaque widget de Tandem existe en plusieurs styles. <kbd>Y</kbd> dessus › **Options du widget…** les montre sous **Style**, chacun dessiné en direct avec ton propre widget. <kbd>A</kbd> l’applique aussitôt, et le message propose d’annuler.
+
+![Les options d’une horloge : l’horloge en grand à gauche et ses styles en images vivantes sur une rangée, celui choisi coché.](../../../../site/assets/screenshots/guide/widget-style-pick.webp "Choisir une horloge")
+
+**L’horloge** peut être un grand cadran qui remplit sa case sans un seul mot, avec de simples repères, des chiffres ou de gros blocs. Ou des chiffres : l’heure dans un anneau de points, des chiffres aussi grands que possible, des volets ou des pixels. **Secondes**, **Jour de la semaine** et **Date** sont là si tu les veux.
+
+![Les cadrans côte à côte : aiguilles, chiffres, volets et pixels.](../../../../site/assets/screenshots/guide/widget-clocks.webp "Les cadrans")
+
+- Sans **Texte**, il ne reste que l’anneau, la barre, le nombre ou l’image.
+- Sans **Carte**, le widget se pose directement sur ton fond d’écran.
+- **Couleur** : celle du thème, un de ses accents, ou n’importe laquelle.
+
+Un widget auquel tu ne touches pas reste comme il était, et un réglage n’apparaît que là où il change quelque chose. Dans la galerie de widgets, <kbd>L2</kbd> / <kbd>R2</kbd> choisissent le style avant l’ajout.
 
 ## Sur la grille d’icônes
 
@@ -50,6 +67,7 @@ La galerie montre chaque widget de Tandem en carte vivante, dessiné tel qu’il
 | --- | --- |
 | Croix | Choisir un widget |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Plus petit ou plus grand (ou touche une taille) |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Le style précédent ou suivant |
 | <kbd>A</kbd> | Le poser sur la grille, là où il tient |
 | <kbd>X</kbd> | Les vignettes à ajouter à la place (systèmes, dossiers, applis) |
 | <kbd>B</kbd> | Fermer |
@@ -72,7 +90,7 @@ Voici tous les widgets de Tandem, et ce que fait <kbd>A</kbd> sur chacun.
 | --- | --- | --- |
 | Stockage | Anneaux d’occupation du stockage interne et de la carte SD, les plus gros systèmes ou dossiers, la place des visuels et du cache | Ouvre [Système](system.md) sur Stockage (Remesurer est dans ses options) |
 | Batterie | Charge, recharge, température et autonomie (quand Android la connaît) | Ouvre les réglages rapides |
-| Horloge | Numérique, à aiguilles ou en gros et sympa ; secondes et format 12/24 h au choix | Change de style |
+| Horloge | Cadrans et chiffres en [plein de styles](#styles) ; secondes, date et format 12/24 h au choix | Change de style |
 | En jeu | Le jeu qui t’attend en arrière-plan (il faut [l’accès à l’appareil](resume.md)) | Le reprend |
 | Continuer à jouer, Favoris, Ajoutés récemment | Tes jeux sur une bande ; <kbd>◀</kbd> / <kbd>▶</kbd> en choisissent un | Le lance |
 | Surprends-moi | Un jeu au hasard (jamais lancé, n’importe lequel ou parmi les favoris) | Le lance ; le 🎲 en tire un autre |
