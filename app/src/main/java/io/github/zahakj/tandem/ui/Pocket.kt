@@ -47,7 +47,7 @@ internal object Pocket {
     /** [wide]: the one screen is wide enough for the picture beside the grid. With two screens the grid is below and the picture above; with one the picture stands over the grid. */
     fun look(l: Look, one: Boolean, wide: Boolean, rows: Int = if (one && !wide) 2 else 3): Look = l.copy(
         homeLayout = "grid", gridScroll = "horizontal", gridAcross = 5, gridRoundness = 0.28f, gridGap = 0.14f, gridLabels = false, oneRow = null,
-        tileFrame = TileFrame.THICK, barStyle = EdgeBar.EDGE, dockStyle = EdgeBar.EDGE, dockTop = true, dockAutoHide = false, hintStyle = "words", xButton = "search", barButtons = "line", gridDetails = BigPicture.ID,
+        tileFrame = TileFrame.THICK, barStyle = EdgeBar.EDGE, dockStyle = EdgeBar.EDGE, dockTop = true, dockAutoHide = false, xButton = "search", barButtons = "line", gridDetails = BigPicture.ID,
         gridRows = rows, gridRowsBelow = maxOf(3, rows), gridHeroSplit = if (one) 0.28f else l.gridHeroSplit,
         swapScreens = if (one) l.swapScreens else true,
         wallTop = if (one) BackdropStyle.Dots.id else l.wallTop, wallBottom = if (one) l.wallBottom else BackdropStyle.Dots.id,

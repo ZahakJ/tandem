@@ -167,9 +167,9 @@ internal fun EdgeFoot(away: Boolean, clock: Boolean, modifier: Modifier) {
                 // In the bar A opens what is lit there, whatever tile was lit before.
                 val plays = IconGrid.spot?.game != null && !TopBarFocus.held
                 ButtonHint("A", Tx.s(if (plays) R.string.home_spot_hint_play else R.string.home_spot_hint_open), Palette.Muted, tappable = false)
-                ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Muted, tappable = false)
-                if (PageAlong.atHome(ScreenRoles.xSwaps())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Muted, tappable = false)
-                if (HomeHints.zoomWithHome) PairHint("L1", "R1", Tx.s(R.string.screens_switch_zoom), Palette.Muted)
+                ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Muted, tappable = false, glyph = Glyph.Menu)
+                if (PageAlong.atHome(ScreenRoles.xSwaps())) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Muted, tappable = false, glyph = Glyph.SwapScreens)
+                if (HomeHints.zoomWithHome) { if (LocalTightHints.current || Store.settings.look.hintStyle != "words") ZoomGlyphHint(tappable = false, buttons = Palette.Muted) else PairHint("L1", "R1", Tx.s(R.string.screens_switch_zoom), Palette.Muted) }
             }
         }
     }

@@ -1217,14 +1217,14 @@ internal fun ListSwitchHint() {
 
 /** L1, a magnifier with a plus, R1: zoom, said in a picture; a screen reader hears "L1 R1: Zoom". */
 @Composable
-internal fun ZoomGlyphHint(tappable: Boolean = true, color: Color = Palette.Text) {
+internal fun ZoomGlyphHint(tappable: Boolean = true, color: Color = Palette.Text, buttons: Color = Palette.Lavender) {
     Row(
         Modifier.testTag("bare-hint").semantics(mergeDescendants = true) { contentDescription = listOf("L1", "R1", Tx.s(R.string.screens_switch_zoom)).joinToString(" ") },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        ButtonHint("L1", "", Palette.Lavender, tappable = tappable)
+        ButtonHint("L1", "", buttons, tappable = tappable)
         GlyphIcon(Glyph.Zoom, color, Modifier.size(18.dp))
-        ButtonHint("R1", "", Palette.Lavender, tappable = tappable)
+        ButtonHint("R1", "", buttons, tappable = tappable)
     }
 }
 
