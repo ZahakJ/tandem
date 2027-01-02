@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.data.LogOrder
+import androidx.compose.ui.test.assertIsDisplayed
 import android.graphics.Bitmap
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -186,22 +188,18 @@ class JournalShot {
     private fun layout(id: String) = ToolsStore.update(ToolPlans.Journal) { it.withLayout(ToolPlans.Journal, id) }
     private fun hills(on: Boolean) = layout(if (on) ToolPlans.HILLS else ToolPlans.ART)
 
-    /** The two other layouts, each on its three spans, with the highlight in the day once. */
+    /** The hills on their three spans, with the highlight in the day once. */
     private fun layouts(name: String, tag: String, theme: String = "") {
         open(tag, theme = theme, year = true)
-        rule.runOnUiThread { JournalUi.show() }; settle(3000)
-        for ((id, what) in listOf(ToolPlans.HOURS to "hours", ToolPlans.HILLS to "hills")) {
-            rule.runOnUiThread { layout(id); JournalUi.pickSpan(StatSpan.Week); JournalUi.goDay(today) }; settle(2500)
-            save("$name-$what-week")
-            // On the hours the days stand under one another, over the hills side by side.
-            key(if (id == ToolPlans.HOURS) up else before); assertEquals(day(23), JournalUi.day)
-            key(if (id == ToolPlans.HOURS) before else up); assertEquals("a week back", day(16), JournalUi.day)
-            rule.runOnUiThread { JournalUi.goDay(today) }; settle()
-            key(a); assertTrue(JournalUi.inDay); save("$name-$what-week-in"); key(b)
-            press(Button.R1); settle(2000); save("$name-$what-month")
-            press(Button.R1); settle(2000); save("$name-$what-year")
-            key(if (id == ToolPlans.HOURS) up else before); assertEquals(11, JournalUi.day.monthValue)
-        }
+        rule.runOnUiThread { JournalUi.show(); layout(ToolPlans.HILLS); JournalUi.pickSpan(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+        save("$name-hills-week")
+        key(before); assertEquals(day(23), JournalUi.day)
+        key(up); assertEquals("a week back", day(16), JournalUi.day)
+        rule.runOnUiThread { JournalUi.goDay(today) }; settle()
+        key(a); assertTrue(JournalUi.inDay); save("$name-hills-week-in"); key(b)
+        press(Button.R1); settle(2000); save("$name-hills-month")
+        press(Button.R1); settle(2000); save("$name-hills-year")
+        key(before); assertEquals(11, JournalUi.day.monthValue)
         rule.runOnUiThread { layout(ToolPlans.ART) }
     }
     @Test fun layoutsEnglish() = layouts("two", "en")
@@ -209,6 +207,391 @@ class JournalShot {
     @Test fun layoutsWide() { panel = Triple(960, 540, 369f / 320f); layouts("one169", "en") }
     @Test fun layoutsSmall() { panel = Triple(640, 480, 1.5f); layouts("one640", "en") }
     @Test fun layoutsLarge() { words = 1.3f; layouts("large", "fr") }
+
+    private fun logged() = JournalUi.items.map { (it as DayItem.Logged).game }
+    private fun icon() = (JournalUi.item as? DayItem.Logged)?.game?.key
+
+    /** The play log: a day, a week, a month, a year and all time, along the bars and over the icons, in its three orders. */
+    private fun log(name: String, tag: String, theme: String = "", all: Boolean = true) {
+        open(tag, theme = theme, year = true)
+        rule.runOnUiThread { layout(ToolPlans.LOG); JournalUi.show(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+        says("journal-time", JournalUi.scene.figure)
+        assertEquals(7, rule.onAllNodesWithTag("journal-day").fetchSemanticsNodes().size)
+        save("$name-log-week")
+        key(before); assertEquals(day(23), JournalUi.day)
+        // Down to the icons: the most played first, its numbers on top.
+        key(down); assertEquals(game("Coral Quest").key, icon())
+        says("journal-log-name", "Coral Quest")
+        key(next); assertEquals(game("Tiny Tactics").key, icon()); save("$name-log-week-game")
+        says("journal-log-figures", formatPlayLong((JournalUi.item as DayItem.Logged).game.seconds)); says("journal-log-figures", JournalUi.scene.title)
+        // X: another order, the highlight on the same game.
+        press(Button.X); assertEquals(LogOrder.Times, JournalUi.order); assertEquals(game("Tiny Tactics").key, icon())
+        assertEquals(logged().map { it.times }.sortedDescending(), logged().map { it.times })
+        press(Button.X); assertEquals(logged().map { it.longest }.sortedDescending(), logged().map { it.longest }); press(Button.X)
+        key(b); assertTrue(JournalUi.open && !JournalUi.inDay)
+        // A: the day by its hours, and B back to the week.
+        key(a); assertEquals(LogFar.Day, JournalUi.far)
+        says("journal-time", formatPlayLong(JournalData.days[day(23)]!!.seconds))
+        save("$name-log-day")
+        key(before); assertEquals(day(22), JournalUi.day)
+        key(b); assertEquals(null to StatSpan.Week, JournalUi.far to JournalUi.span)
+        press(Button.R1); settle(1500); assertEquals(StatSpan.Month, JournalUi.span); says("journal-time", JournalUi.scene.figure); save("$name-log-month")
+        press(Button.R1); settle(1500); assertEquals(StatSpan.Year, JournalUi.span); says("journal-time", JournalUi.scene.figure); if (all) save("$name-log-year")
+        // A month of the year, and back.
+        key(a); assertEquals(StatSpan.Month, JournalUi.span); key(b); assertEquals(StatSpan.Year, JournalUi.span)
+        press(Button.R1); settle(1500); assertEquals(LogFar.All, JournalUi.far); assertTrue("all time is on a game", JournalUi.inDay); if (all) save("$name-log-all")
+        press(Button.R1); assertEquals("no further", LogFar.All, JournalUi.far)
+        press(Button.L1); assertEquals(null to StatSpan.Year, JournalUi.far to JournalUi.span)
+        press(Button.L1); press(Button.L1); press(Button.L1); assertEquals(LogFar.Day, JournalUi.far)
+        key(b); assertFalse("nothing led here: B leaves", JournalUi.open)
+        rule.runOnUiThread { layout(ToolPlans.ART) }
+    }
+    @Test fun logEnglish() = log("two", "en")
+    @Test fun logArabicPaper() = log("paper", "ar", "paper", all = false)
+    @Test fun logWide() { panel = Triple(960, 540, 369f / 320f); log("one169", "en") }
+    @Test fun logSmall() { panel = Triple(640, 480, 1.5f); log("one640", "en") }
+    @Test fun logLarge() { words = 1.3f; log("large", "fr", all = false) }
+
+    /** One game and one day; then every game there is, each played on many days. */
+    @Test fun logLittleAndMuch() {
+        open("en", year = true)
+        HomeStore.editSessions { listOf(PlaySession(game("Coral Quest").key, at(24, 19, 40), 25 * 60L)) }; StatsData.gather()
+        rule.runOnUiThread { layout(ToolPlans.LOG); JournalUi.show(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+        key(down); assertEquals(1, logged().size); key(next); key(down); assertEquals(0, JournalUi.pick); save("little-log")
+        val games = Libraries.games
+        rule.runOnUiThread { HomeStore.editSessions { (0 until 1200).map { i -> PlaySession(games[i * 7 % games.size].key, at(today.minusDays(i % 360L)) + i % 9 * 3_600_000L, 60L * (5 + i * 11 % 90)) } }; StatsData.gather(); JournalData.gather() }; settle(2000)
+        press(Button.R1); press(Button.R1); settle(1500)
+        assertEquals("the year says what its page says", JournalUi.scene.hills.sumOf { it.amount }, JournalLog.now.seconds)
+        key(down)
+        repeat(60) { rule.runOnUiThread { JournalUi.onKey(down, true, 0); JournalUi.onKey(down, false, 0) } }; settle(1500)
+        assertEquals("down to the last of them", logged().lastIndex / JournalUi.across, JournalUi.pick / JournalUi.across)
+        rule.onNodeWithTag("journal-item-on").assertIsDisplayed()
+        save("much-log")
+    }
+
+    /** The log used by its buttons, every frame of each press: thirty to a sheet, six in a row, a sixtieth of a second apart. */
+    private fun logFilm(prefix: String) {
+        open("en", year = true)
+        rule.runOnUiThread { layout(ToolPlans.LOG); JournalUi.show(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+        val n = 30
+        val (w, h) = (panel?.first ?: 1580) to (panel?.second ?: 540)
+        val cw = if (panel == null) 526 else 400; val ch = cw * h / w
+        fun sheet(name: String, press: () -> Unit) {
+            pastFades()
+            val all = Bitmap.createBitmap(6 * (cw + 4), n / 6 * (ch + 4), Bitmap.Config.ARGB_8888)
+            val to = android.graphics.Canvas(all)
+            rule.runOnUiThread(press)
+            for (i in 0 until n) {
+                Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+                val b = SettingsClarityShot.picture(rule.activity)
+                to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(i % 6 * (cw + 4), i / 6 * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                b.recycle()
+            }
+            File(dir, "$prefix-$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            all.recycle(); settle()
+        }
+        fun tap(code: Int) { JournalUi.onKey(code, true, 0); JournalUi.onKey(code, false, 0) }
+        sheet("01-to-icons") { tap(down) }; assertTrue(JournalUi.inDay)
+        sheet("02-next-icon") { tap(next) }
+        sheet("03-order") { JournalUi.onButton(Button.X) }
+        sheet("04-to-bars") { tap(b) }; assertFalse(JournalUi.inDay)
+        sheet("05-day-before") { tap(before) }
+        sheet("06-into-day") { tap(a) }; assertEquals(LogFar.Day, JournalUi.far); assertEquals("its hours stand there", JournalLog.now.bars.size, rule.onAllNodesWithTag("journal-hour").fetchSemanticsNodes().size)
+        sheet("07-out-of-day") { tap(b) }; assertEquals(null, JournalUi.far)
+        sheet("08-month") { JournalUi.onButton(Button.R1) }
+        sheet("09-year") { JournalUi.onButton(Button.R1) }
+        sheet("10-all-time") { JournalUi.onButton(Button.R1) }; assertEquals(LogFar.All, JournalUi.far)
+        sheet("11-back-to-year") { JournalUi.onButton(Button.L1) }
+        sheet("12-back-to-month") { JournalUi.onButton(Button.L1) }
+    }
+    /**
+     * No press in the Journal shows a dark frame between two pages: in every layout, on every span and list and on the way
+     * back. Counted on the page's picture side, as the part that is all but black, in every frame from the press on.
+     */
+    private fun noFlash(prefix: String) {
+        open("en", year = true)
+        val (w, h) = (panel?.first ?: 960) to (panel?.second ?: 540)
+        val wrong = ArrayList<String>(); val said = ArrayList<String>()
+        // On one screen the picture is over the list.
+        val down = if (panel == null) h else (h * 0.33f).toInt()
+        fun dark(b: Bitmap): Float {
+            val px = IntArray(w * down).also { b.getPixels(it, 0, w, 0, 0, w, down) }
+            return px.count { p -> ((p shr 16 and 255) * 54 + (p shr 8 and 255) * 183 + (p and 255) * 19) shr 8 < 20 } / px.size.toFloat()
+        }
+        val cw = 320; val ch = cw * h / w
+        for (id in listOf(ToolPlans.LOG, ToolPlans.ART, ToolPlans.HILLS)) {
+            rule.runOnUiThread { layout(id); JournalUi.show(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+            val moves = ArrayList<Pair<String, () -> Unit>>()
+            for (n in listOf("month", "year", "all")) if (n != "all" || id == ToolPlans.LOG) moves += n to { JournalUi.onButton(Button.R1) }
+            if (id == ToolPlans.LOG) moves += "back-to-year" to { JournalUi.onButton(Button.L1) }
+            moves += "month-again" to { JournalUi.onButton(Button.L1) }
+            for ((n, to) in listOf("list-all" to StatStep.All, "systems" to StatStep.Systems, "library" to StatStep.Library)) {
+                moves += n to { JournalUi.stepIn(to) }
+                moves += "$n-back" to { JournalUi.pickSpan(StatSpan.Month) }
+            }
+            val all = Bitmap.createBitmap(12 * (cw + 4), moves.size * (ch + 4), Bitmap.Config.ARGB_8888)
+            val to = android.graphics.Canvas(all)
+            for ((row, m) in moves.withIndex()) {
+                pastFades()
+                val parts = ArrayList<Float>()
+                SettingsClarityShot.picture(rule.activity).let { parts += dark(it); it.recycle() }
+                rule.runOnUiThread(m.second)
+                for (i in 0 until 40) {
+                    Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); Thread.sleep(4)
+                    val b = SettingsClarityShot.picture(rule.activity)
+                    parts += dark(b)
+                    val x = if (i < 8) i else if (i % 8 == 7) 7 + i / 8 else -1
+                    if (x >= 0) to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(x * (cw + 4), row * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                    b.recycle()
+                }
+                settle(1500); pastFades()
+                SettingsClarityShot.picture(rule.activity).let { parts += dark(it); it.recycle() }
+                val name = "${id.substringAfter('/')}-${m.first}"
+                said += "$name: " + parts.joinToString(" ") { "%.0f".format(it * 100) }
+                val most = maxOf(parts.first(), parts.last())
+                if (parts.max() > most + 0.15f) wrong += "$name: ${"%.0f".format(parts.max() * 100)} of 100 dark in frame ${parts.indexOf(parts.max())}, ${"%.0f".format(most * 100)} before or after"
+            }
+            File(dir, "$prefix-${id.substringAfter('/')}.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            all.recycle()
+        }
+        File(dir, "$prefix.txt").writeText((said + "" + wrong).joinToString("\n"))
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun noPressShowsADarkFrame() = noFlash("no-flash")
+    @Test fun noPressShowsADarkFrameSmall() { panel = Triple(640, 480, 1.5f); noFlash("no-flash-640") }
+
+    /**
+     * From the hills into a list and back, frame by frame: the mountains go down and come up again, and no frame is a
+     * jump, more than [most] of all that changes. With less motion there is the page before and the page after, nothing between.
+     */
+    private fun leaves(prefix: String, theme: String = "", still: Boolean = false, most: Float = 0.3f, layout: String = ToolPlans.HILLS) {
+        open("en", year = true, theme = theme)
+        if (still) Store.updateSettings { it.copy(reduceMotion = true) }
+        val (w, h) = (panel?.first ?: 960) to (panel?.second ?: 540)
+        val down = if (panel == null) h else (h * 0.33f).toInt()
+        // Beside the hills on a wide screen are rows, which are others at once: what is asked of is the art's own part.
+        val across = if (panel != null && w > h * 1.5f) (w * 0.4f).toInt() else w
+        fun part(b: Bitmap) = IntArray(across * down).also { b.getPixels(it, 0, across, 0, 0, across, down) }
+        fun page(b: Bitmap) = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+        fun apart(a: IntArray, b: IntArray): Float {
+            var n = 0L
+            for (i in a.indices) { val p = a[i]; val q = b[i]; n += Math.abs((p shr 16 and 255) - (q shr 16 and 255)) + Math.abs((p shr 8 and 255) - (q shr 8 and 255)) + Math.abs((p and 255) - (q and 255)) }
+            return n / (a.size * 3f)
+        }
+        val said = ArrayList<String>(); val wrong = ArrayList<String>()
+        val cw = 320; val ch = cw * h / w; val shown = listOf(0, 1, 3, 5, 8, 11, 14, 18, 22, 26, 32, 39)
+        val spans = StatSpan.entries.takeIf { layout == ToolPlans.ART } ?: listOf(StatSpan.Month)
+        val moves = spans.flatMap { s ->
+            val said = if (spans.size > 1) "${s.name.lowercase()}-" else ""
+            listOf<Pair<String, () -> Unit>>("${said}list-all" to { JournalUi.stepIn(StatStep.All) }, "${said}list-all-back" to { JournalUi.pickSpan(s) }) +
+                if (spans.size > 1) emptyList() else listOf<Pair<String, () -> Unit>>("systems" to { JournalUi.stepIn(StatStep.Systems) }, "systems-back" to { JournalUi.pickSpan(s) })
+        }
+        rule.runOnUiThread { layout(layout); JournalUi.show(StatSpan.Month); JournalUi.goDay(today) }; settle(3000)
+        val all = Bitmap.createBitmap(shown.size * (cw + 4), moves.size * (ch + 4), Bitmap.Config.ARGB_8888)
+        val to = android.graphics.Canvas(all)
+        // The way back on one screen, every frame of its first part.
+        val backs = Bitmap.createBitmap(14 * (cw + 4), moves.size / 2 * (ch + 4), Bitmap.Config.ARGB_8888)
+        for ((row, m) in moves.withIndex()) {
+            if (spans.size > 1 && row % 2 == 0) { rule.runOnUiThread { JournalUi.pickSpan(spans[row / 2]) }; settle(2000) }
+            pastFades()
+            // The whole page is asked of too: its rows may not be gone in one frame either.
+            val frames = ArrayList<IntArray>(); var empty = 0; val pages = ArrayList<Float>(); var before = IntArray(0); val first: IntArray
+            // How much is drawn where the rows are on one screen: colors apart from the one there most.
+            fun full(b: Bitmap): Float {
+                val x = if (across < w) (w * 0.6f).toInt() else 0; val y = if (across < w) 0 else (h * 0.64f).toInt()
+                val px = IntArray((w - x) * (h - y)).also { b.getPixels(it, 0, w - x, x, y, w - x, h - y) }.map { p -> ((p shr 16 and 255) + (p shr 8 and 255) + (p and 255)) / 3 }
+                val most = px.groupingBy { it / 8 }.eachCount().maxBy { it.value }.key
+                return px.count { Math.abs(it / 8 - most) > 3 } / px.size.toFloat()
+            }
+            SettingsClarityShot.picture(rule.activity).let { frames += part(it); first = page(it); before = first; it.recycle() }
+            val rows = ArrayList<IntArray>()
+            rule.runOnUiThread(m.second)
+            for (i in 0 until 40) {
+                // A picture's own fade goes by the system's clock: it moves on with the frames.
+                val from = android.os.SystemClock.uptimeMillis()
+                Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); Thread.sleep(4)
+                (16 - (android.os.SystemClock.uptimeMillis() - from)).let { if (it > 0) org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(it)) }
+                val b = SettingsClarityShot.picture(rule.activity)
+                frames += part(b)
+                page(b).let { pages += apart(before, it); before = it; if (panel != null && !still && row % 2 == 1 && i < 20) rows += it }
+                if (row % 2 == 1 && i < 14) android.graphics.Canvas(backs).drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(i * (cw + 4), row / 2 * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                if (panel != null && full(b) < 0.004f) empty++
+                shown.indexOf(i).takeIf { it >= 0 }?.let { x -> to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(x * (cw + 4), row * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+                b.recycle()
+            }
+            settle(1500); pastFades()
+            SettingsClarityShot.picture(rule.activity).let { frames += part(it); it.recycle() }
+            if (rows.isNotEmpty()) {
+                // Of the old rows' ink and of the day's, how much is there: never much of both.
+                val x0 = if (across < w) (w * 0.6f).toInt() else 0; val y0 = if (across < w) 0 else (h * 0.64f).toInt()
+                fun gray(p: Int) = ((p shr 16 and 255) + (p shr 8 and 255) + (p and 255)) / 3
+                val at = (y0 until h).flatMap { y -> (x0 until w).map { y * w + it } }
+                fun ground(a: IntArray) = at.groupingBy { gray(a[it]) / 8 }.eachCount().maxBy { it.value }.key * 8 + 4
+                val old = ground(first); val new = ground(before)
+                fun only(ink: IntArray, on: Int, bare: IntArray, under: Int) = at.filter { Math.abs(gray(ink[it]) - on) > 90 && Math.abs(gray(bare[it]) - under) < 12 }
+                val left = only(first, old, before, new); val come = only(before, new, first, old)
+                fun share(f: IntArray, ink: List<Int>, of: IntArray, on: IntArray) = ink.sumOf { Math.abs(gray(f[it]) - gray(on[it])).toLong() } / ink.sumOf { Math.abs(gray(of[it]) - gray(on[it])).toLong() }.toFloat()
+                assertTrue("${m.first}: no words to ask of", left.size > 100 && come.size > 100)
+                val both = rows.map { Pair(share(it, left, first, before), share(it, come, before, first)) }
+                said += "${m.first}, old and new words: " + both.joinToString(" ") { (a, b) -> "%.0f/%.0f".format(a * 100, b * 100) }
+                both.maxBy { minOf(it.first, it.second) }.let { if (minOf(it.first, it.second) > 0.3f) wrong += "${m.first}: ${"%.0f".format(it.first * 100)} of 100 of the old words over ${"%.0f".format(it.second * 100)} of the new" }
+            }
+            val turned = apart(first, before)
+            said += "${m.first}, the whole page: " + pages.joinToString(" ") { "%.0f".format(it / turned * 100) }
+            if (!still && pages.max() / turned > most) wrong += "${m.first}: frame ${pages.indexOf(pages.max()) + 1} is ${"%.0f".format(pages.max() / turned * 100)} of 100 of the whole page's change"
+            val whole = apart(frames.first(), frames.last())
+            val steps = frames.zipWithNext { a, b -> apart(a, b) / whole }
+            said += "${m.first}: " + steps.joinToString(" ") { "%.0f".format(it * 100) }
+            if (panel != null) { said += "${m.first}: $empty empty"; if (empty > 1) wrong += "${m.first}: nothing where the rows are for $empty frames" }
+            if (still) {
+                val between = frames.count { apart(it, frames.first()) > whole * 0.1f && apart(it, frames.last()) > whole * 0.1f }
+                said += "${m.first}: $between between"
+                if (between > 0) wrong += "${m.first}: $between frames are neither the page before nor the one after"
+            } else if (steps.max() > most) wrong += "${m.first}: frame ${steps.indexOf(steps.max()) + 1} is ${"%.0f".format(steps.max() * 100)} of 100 of the change"
+        }
+        File(dir, "$prefix.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
+        if (panel != null) File(dir, "$prefix-back.png").outputStream().use { backs.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        backs.recycle()
+        File(dir, "$prefix.txt").writeText((said + "" + wrong).joinToString("\n"))
+        Store.updateSettings { it.copy(reduceMotion = false) }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /**
+     * Change layout on the page itself, every pair both ways, frame by frame (layouts-turn*.png): no frame is a jump, and
+     * with less motion there is the layout before and the one after, nothing between.
+     */
+    private fun layoutsTurn(prefix: String, still: Boolean = false) {
+        open("en", year = true)
+        if (still) Store.updateSettings { it.copy(reduceMotion = true) }
+        // The page alone: beside it the panel's own mark moves.
+        val (w, h) = panel?.let { (it.first * 0.56f).toInt() to it.second } ?: (960 to 540)
+        fun page(b: Bitmap) = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+        fun apart(a: IntArray, b: IntArray) = a.indices.sumOf { i -> (Math.abs((a[i] shr 16 and 255) - (b[i] shr 16 and 255)) + Math.abs((a[i] shr 8 and 255) - (b[i] shr 8 and 255)) + Math.abs((a[i] and 255) - (b[i] and 255))).toLong() } / (a.size * 3f)
+        fun put(id: String) = rule.runOnUiThread { ToolChange.put(ToolPlans.Journal, 0, id) }
+        val ids = listOf(ToolPlans.ART, ToolPlans.HILLS, ToolPlans.LOG)
+        rule.runOnUiThread { layout(ids[0]); JournalUi.show(StatSpan.Month); JournalUi.goDay(today) }; settle(2500)
+        rule.runOnUiThread { JournalUi.changeLayout() }; settle(1500)
+        // Each once before, so its pictures are read.
+        for (id in ids) { put(id); settle(2500); pastFades() }
+        val pairs = ids.flatMap { a -> ids.filter { it != a }.map { a to it } }
+        val shown = listOf(0, 1, 2, 4, 6, 8, 11, 14, 17, 20, 26, 35)
+        val cw = 320; val ch = cw * h / w
+        val all = Bitmap.createBitmap(shown.size * (cw + 4), pairs.size * (ch + 4), Bitmap.Config.ARGB_8888); val to = android.graphics.Canvas(all)
+        val said = ArrayList<String>(); val wrong = ArrayList<String>()
+        for ((row, p) in pairs.withIndex()) {
+            val name = "${p.first}-${p.second}"
+            put(p.first); settle(2500); pastFades()
+            val frames = ArrayList<IntArray>()
+            SettingsClarityShot.picture(rule.activity).let { frames += page(it); it.recycle() }
+            put(p.second)
+            for (i in 0 until 40) {
+                val from = android.os.SystemClock.uptimeMillis()
+                Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); Thread.sleep(4)
+                (16 - (android.os.SystemClock.uptimeMillis() - from)).let { if (it > 0) org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(it)) }
+                val b = SettingsClarityShot.picture(rule.activity)
+                frames += page(b)
+                shown.indexOf(i).takeIf { it >= 0 }?.let { x -> to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(x * (cw + 4), row * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+                b.recycle()
+            }
+            settle(1500); pastFades()
+            SettingsClarityShot.picture(rule.activity).let { frames += page(it); it.recycle() }
+            val whole = apart(frames.first(), frames.last())
+            val steps = frames.zipWithNext { a, b -> apart(a, b) / whole }
+            said += "$name: " + steps.joinToString(" ") { "%.0f".format(it * 100) }
+            if (still) {
+                val between = frames.count { apart(it, frames.first()) > whole * 0.1f && apart(it, frames.last()) > whole * 0.1f }
+                if (between > 0) wrong += "$name: $between frames are neither the layout before nor the one after"
+            } else if (steps.max() > 0.3f) wrong += "$name: frame ${steps.indexOf(steps.max()) + 1} is ${"%.0f".format(steps.max() * 100)} of 100 of the change"
+        }
+        if (!still) {
+            // Three in a row, each before the one before it is over.
+            put(ToolPlans.HILLS); settle(2500); pastFades()
+            val frames = ArrayList<IntArray>()
+            fun shot() = SettingsClarityShot.picture(rule.activity).let { frames += page(it); it.recycle() }
+            shot()
+            for (i in 0 until 36) {
+                when (i) { 0 -> put(ToolPlans.LOG); 6 -> put(ToolPlans.HILLS); 12 -> put(ToolPlans.ART) }
+                Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); shot()
+            }
+            val whole = apart(frames.first(), frames.last())
+            val steps = frames.zipWithNext { a, b -> apart(a, b) / whole }
+            said += "quick: " + steps.joinToString(" ") { "%.0f".format(it * 100) }
+            if (steps.max() > 0.4f) wrong += "quick: frame ${steps.indexOf(steps.max()) + 1} is ${"%.0f".format(steps.max() * 100)} of 100 of the change"
+        }
+        File(dir, "$prefix.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
+        File(dir, "$prefix.txt").writeText((said + "" + wrong).joinToString("\n"))
+        rule.runOnUiThread { ToolChange.drop() }
+        Store.updateSettings { it.copy(reduceMotion = false) }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+    @Test(timeout = 300_000) fun layoutsTurnTwo() = layoutsTurn("layouts-turn")
+    @Test(timeout = 300_000) fun layoutsTurnSmall() { panel = Triple(640, 480, 1.5f); layoutsTurn("layouts-turn-640") }
+    @Test(timeout = 300_000) fun layoutsTurnSide() { panel = Triple(960, 540, 1.5f); layoutsTurn("layouts-turn-169") }
+    @Test(timeout = 300_000) fun layoutsTurnStill() = layoutsTurn("layouts-turn-still", still = true)
+
+    /** Out of a list, back into it and out again, each before the one before it is over: no frame jumps, and it ends as the page it always is. */
+    private fun turnsRound(prefix: String, layout: String) {
+        open("en", year = true)
+        val (w, h) = panel!!.let { it.first to it.second }
+        fun page(b: Bitmap) = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+        fun apart(a: IntArray, b: IntArray) = a.indices.sumOf { i -> (Math.abs((a[i] shr 16 and 255) - (b[i] shr 16 and 255)) + Math.abs((a[i] shr 8 and 255) - (b[i] shr 8 and 255)) + Math.abs((a[i] and 255) - (b[i] and 255))).toLong() } / (a.size * 3f)
+        fun now() = SettingsClarityShot.picture(rule.activity).let { b -> page(b).also { b.recycle() } }
+        rule.runOnUiThread { layout(layout); JournalUi.show(StatSpan.Month); JournalUi.goDay(today) }; settle(3000); pastFades()
+        val month = now()
+        rule.runOnUiThread { JournalUi.stepIn(StatStep.All) }; settle(3000); pastFades()
+        val list = now(); val whole = apart(month, list)
+        val cw = 320; val ch = cw * h / w
+        val all = Bitmap.createBitmap(12 * (cw + 4), 4 * (ch + 4), Bitmap.Config.ARGB_8888); val to = android.graphics.Canvas(all)
+        val steps = ArrayList<Float>(); var before = list
+        for (i in 0 until 48) {
+            when (i) { 0, 12, 24 -> rule.runOnUiThread { JournalUi.pickSpan(StatSpan.Month) }; 5, 17 -> rule.runOnUiThread { JournalUi.stepIn(StatStep.All) } }
+            val from = android.os.SystemClock.uptimeMillis()
+            Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); Thread.sleep(4)
+            (16 - (android.os.SystemClock.uptimeMillis() - from)).let { if (it > 0) org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(it)) }
+            val b = SettingsClarityShot.picture(rule.activity)
+            page(b).let { steps += apart(before, it) / whole; before = it }
+            to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(i % 12 * (cw + 4), i / 12 * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            b.recycle()
+        }
+        File(dir, "$prefix.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
+        settle(1500); pastFades()
+        val off = apart(now(), month) / whole
+        File(dir, "$prefix.txt").writeText(steps.joinToString(" ") { "%.0f".format(it * 100) } + "\nend ${"%.1f".format(off * 100)}")
+        assertTrue("frame ${steps.indexOf(steps.max())} is ${"%.0f".format(steps.max() * 100)} of 100 of the change", steps.max() <= 0.3f)
+        assertTrue("it ends ${"%.1f".format(off * 100)} of 100 away from the page", off < 0.03f)
+    }
+
+    @Test(timeout = 300_000) fun turnsRoundSmall() { panel = Triple(640, 480, 1.5f); turnsRound("turns-640", ToolPlans.HILLS) }
+    @Test(timeout = 300_000) fun turnsRoundSmallPictures() { panel = Triple(640, 480, 1.5f); turnsRound("turns-pictures-640", ToolPlans.ART) }
+    @Test(timeout = 300_000) fun turnsRoundSide() { panel = Triple(960, 540, 1.5f); turnsRound("turns-169", ToolPlans.HILLS) }
+
+    @Test fun hillsLeave() = leaves("hills-leave")
+    @Test fun hillsLeaveLight() = leaves("hills-leave-paper", "paper")
+    @Test fun hillsLeaveStill() = leaves("hills-leave-still", still = true)
+    @Test fun hillsLeaveSmall() { panel = Triple(640, 480, 1.5f); leaves("hills-leave-640") }
+    @Test fun picturesLeaveSmall() { panel = Triple(640, 480, 1.5f); leaves("pictures-leave-640", layout = ToolPlans.ART) }
+    @Test fun picturesLeaveSide() { panel = Triple(960, 540, 1.5f); leaves("pictures-leave-169", layout = ToolPlans.ART) }
+    @Test fun hillsLeaveSmallStill() { panel = Triple(640, 480, 1.5f); leaves("hills-leave-640-still", still = true) }
+    @Test fun hillsLeaveSide() { panel = Triple(960, 540, 1.5f); leaves("hills-leave-169", "paper") }
+
+    @Test fun logFilm() = logFilm("log-film")
+    @Test fun logFilmSmall() { panel = Triple(640, 480, 1.5f); logFilm("log-film-640") }
+
+    /** With less motion nothing grows or lands: what comes is there in its first frames. */
+    @Test fun logStill() {
+        open("en", year = true)
+        Store.updateSettings { it.copy(reduceMotion = true) }
+        rule.runOnUiThread { layout(ToolPlans.LOG); JournalUi.show(StatSpan.Month) }; settle(3000)
+        press(Button.L1); val first = SettingsClarityShot.picture(rule.activity); settle(2000); val last = SettingsClarityShot.picture(rule.activity)
+        val at = (0 until 540 step 3).flatMap { y -> (0 until 960 step 3).map { it to y } }.count { (x, y) -> first.getPixel(x, y) != last.getPixel(x, y) }
+        assertTrue("$at points still moved", at < 60)
+        Store.updateSettings { it.copy(reduceMotion = false) }
+    }
 
     private fun open(tag: String, one: Boolean = panel != null, fresh: Boolean = false, theme: String = "", year: Boolean = false, alone: (@Composable () -> Unit)? = null) {
         this.tag = tag
@@ -805,6 +1188,19 @@ class JournalShot {
         rule.runOnUiThread { JournalUi.pickSpan(StatSpan.Month) }; settle(4000); take("journal-month")
         rule.runOnUiThread { JournalUi.pickSpan(StatSpan.Year) }; settle(4000); take("journal-year")
         rule.runOnUiThread { JournalUi.stepIn(StatStep.Library) }; settle(3000); take("journal-library")
+        rule.runOnUiThread { Places.closeAll() }; settle()
+    }
+
+    /** The Play log for the guide: a week, on the game played most. */
+    @Config(sdk = [34], qualifiers = "w3160dp-h1080dp-land-mdpi")
+    @Test fun guideLog() {
+        scale = 2
+        open("en", year = true)
+        rule.runOnUiThread { layout(ToolPlans.LOG); JournalUi.show(StatSpan.Week); JournalUi.goDay(today) }; settle(3000)
+        key(down); assertEquals(game("Coral Quest").key, icon()); settle(3000); pastFades()
+        val b = SettingsClarityShot.picture(rule.activity)
+        val out = File(dir, "guide").apply { mkdirs() }
+        for ((part, x, w) in listOf(Triple("top", 0, 1920), Triple("bottom", 1920, 1240))) File(out, "journal-log-$part.png").outputStream().use { Bitmap.createBitmap(b, x, 0, w, 1080).compress(Bitmap.CompressFormat.PNG, 100, it) }
         rule.runOnUiThread { Places.closeAll() }; settle()
     }
 

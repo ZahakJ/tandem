@@ -315,6 +315,10 @@ object Sounds {
     fun achievement() { play(Sfx.Achievement) }
     /** Real good news (a new trophy or achievement, somebody bumped into): its sound, and the built-in music's short tune. */
     fun goodNews() { play(Sfx.Achievement); Music.jingle() }
+    /** A new game comes out of its paper: the ribbon, the paper, a small warm note. */
+    fun unwrap() { play(Sfx.Unwrap) }
+    /** All of them: one run upwards, however many. */
+    fun unwrapAll() { play(Sfx.UnwrapAll) }
     fun key() { play(Sfx.Key) }
     fun saverIn() { play(Sfx.SaverIn) }
     fun saverOut() { play(Sfx.SaverOut) }

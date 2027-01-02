@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.AndroidApps
 import io.github.zahakj.tandem.AppMove
 import io.github.zahakj.tandem.Immersion
@@ -168,7 +169,7 @@ object Dock {
         val down = (bottom ?: LaunchDisplay.appWantsBottom(pkg)) && LaunchDisplay.dualScreen(ctx)
         // On the top screen, the bottom one shows this app (never Android's own app list) while it is in front
         // (SecondaryHome.kt); on the bottom one, Tandem's own bottom screen makes way for it.
-        if (down) MainActivity.live?.get()?.hideBottomScreen() else io.github.zahakj.tandem.SecondaryHome.beforeLeave(ctx, pkg)
+        if (down) MainActivity.live?.get()?.hideBottomScreen(game = AppMove.isGame(pkg)) else io.github.zahakj.tandem.SecondaryHome.beforeLeave(ctx, pkg)
         if (runCatching { ctx.startActivity(intent, LaunchDisplay.appOptions(ctx, down, from)) }.isFailure) { Toasts.show(Tx.s(R.string.home_app_wont_open)); return }
         io.github.zahakj.tandem.data.AppsOpened.note(ctx, pkg)
         // A chosen screen wins over where the app already runs (Android would bring it up there).
@@ -351,19 +352,16 @@ fun homeSettings(): SettingSection {
                 else HomeStore.updateSettings { it.copy(askBeforeClosing = !it.askBeforeClosing) }
             },
             SettingRow(
-                Tx.s(R.string.home_play_immersion), if (!quietAllowed) Tx.s(R.string.home_play_immersion_needs) else onOff(s.immersion), Palette.Mint, Glyph.Bell,
+                Tx.s(R.string.home_play_immersion), OneYesAsk.said(OneYes.Need.Quiet) ?: if (!quietAllowed) Tx.s(R.string.home_play_immersion_needs) else onOff(s.immersion), Palette.Mint, Glyph.Bell,
                 Tx.s(R.string.home_play_immersion_help),
                 toggle = if (!quietAllowed) null else s.immersion, action = if (!quietAllowed) Tx.s(R.string.home_play_immersion_allow) else null, en = "Immersion mode",
                 keywords = "immersion do not disturb dnd quiet silence notifications heads up pop up sound vibration focus game mode",
             ) {
                 if (quietAllowed) HomeStore.updateSettings { it.copy(immersion = !it.immersion) }
-                else Thread({
-                    val ok = Immersion.allow(ctx)
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        if (ok) Toasts.show(Tx.s(R.string.home_play_immersion_on))
-                        else { Toasts.show(Tx.s(R.string.home_play_immersion_come_back)); runCatching { ctx.startActivity(Immersion.settingsIntent()) } }
-                    }
-                }, "tandem-immersion-allow").start()
+                else OneYesAsk.go(
+                    ctx, OneYes.Need.Quiet,
+                    page = { Toasts.show(Tx.s(R.string.home_play_immersion_come_back)); runCatching { ctx.startActivity(Immersion.settingsIntent()) } },
+                ) { Toasts.show(Tx.s(R.string.home_play_immersion_on)) }
             },
             SettingRow(
                 Tx.s(R.string.home_play_dock), Dock.pinned(ctx).size.let { Tx.p(R.plurals.home_play_dock_count, it) }, Palette.Sky, Glyph.Grid,

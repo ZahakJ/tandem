@@ -383,8 +383,10 @@ object GameCompanion {
         // The game's companion; else the one Tandem had before its process was restarted mid-game; else no game:
         // the companion over Tandem's own bottom screen (Monitor, apps and quick buttons).
         val s = session ?: CompanionRestore.load(ctx)?.takeIf { it.pkg != null && Processes.open(it.pkg) == true } ?: CompanionInfo.noGame()
-        if (!android.provider.Settings.canDrawOverlays(ctx)) return false
         val display = LaunchDisplay.secondary(ctx) ?: return false
+        val app = ctx.applicationContext
+        if (io.github.zahakj.tandem.access.OneYes.overlayFirst(app) { if (!panelPress(app)) io.github.zahakj.tandem.monitor.MonitorLink.show(app, display.displayId) }) return true
+        if (!android.provider.Settings.canDrawOverlays(ctx)) return false
         panelAskedAt = android.os.SystemClock.uptimeMillis()
         panelPressesEarly = 0
         open(ctx, s, display.displayId, panel = true)
@@ -400,6 +402,9 @@ object GameCompanion {
 
     /** The game started on the bottom screen (no companion there), while it runs. */
     @Volatile private var bottomGame: String? = null
+
+    /** As [gameBelow], from what Tandem knows without asking the handheld: a game went there and something still has the screen. */
+    fun gameMaybeBelow(): Boolean = bottomGame != null && io.github.zahakj.tandem.ui.ScreenRoles.bottomTaken
 
     /** The game Tandem started has the bottom screen. */
     fun gameBelow(): Boolean = bottomGame?.let { InGameMenu.below(Processes.alive(it), io.github.zahakj.tandem.ui.ScreenRoles.bottomTaken, SecondaryHome.inFront) } == true

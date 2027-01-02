@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One yes to device access is enough (access/OneYes.kt, ui/OneYesAsk.kt). -->
+<resources>
+    <string name="oneyes_ask_detail">Tandem lo hará por ti. Desactívalo cuando quieras en Ajustes.</string>
+    <string name="oneyes_android">Ir a Android</string>
+    <string name="oneyes_now">Activado para Tandem: %1$s</string>
+    <string name="oneyes_overlay">mostrarse sobre los juegos</string>
+    <string name="oneyes_keys">oír tus botones</string>
+    <string name="oneyes_quiet">No molestar</string>
+    <string name="oneyes_notes">mostrar notificaciones</string>
+    <string name="oneyes_comma">", "</string>
+    <string name="oneyes_doing">Activando…</string>
+    <string name="oneyes_again">¿Activarlo de nuevo?</string>
+    <string name="oneyes_again_detail">Desactivado en los ajustes de Android: %1$s</string>
+    <string name="oneyes_again_yes">Activar</string>
+</resources>

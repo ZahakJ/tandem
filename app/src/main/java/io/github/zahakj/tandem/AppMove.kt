@@ -128,14 +128,19 @@ object AppMove {
     fun justMovedDown(): Boolean = SystemClock.uptimeMillis() - movedDownAt < 2_500
 
     /** Takes Tandem's own bottom screen (details or swapped library) down, so the app moved there is in front. */
-    private fun clearBottom() {
+    private fun clearBottom(pkg: String?) {
         movedDownAt = SystemClock.uptimeMillis()
-        main.post { MainActivity.live?.get()?.hideBottomScreen() }
+        val game = pkg != null && isGame(pkg)
+        main.post {
+            // Also where there is no library to tell yet: it finds the screen taken when it comes back (justMovedDown).
+            io.github.zahakj.tandem.ui.ScreenRoles.gameBelow = game
+            MainActivity.live?.get()?.hideBottomScreen(game)
+        }
     }
 
     /** Moves [task] to display [to]. True when Android took it. */
     private fun moveTask(task: Task, to: Int): Boolean {
-        if (to != Display.DEFAULT_DISPLAY) clearBottom()
+        if (to != Display.DEFAULT_DISPLAY) clearBottom(task.pkg)
         val out = Shell.run("am", "display", "move-stack", task.id.toString(), to.toString()) ?: return false
         val failed = listOf("Exception", "Error", "Unknown", "not found").any { out.contains(it, ignoreCase = true) }
         if (failed) Log.w("Tandem", "Moving task ${task.id} to display $to: $out")

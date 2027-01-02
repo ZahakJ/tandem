@@ -775,9 +775,9 @@ private fun OrbitCaption(st: OrbitState, part: OrbitPart, modifier: Modifier) {
     val running = (sel as? Selected.GameItem)?.takeIf { off && part != OrbitPart.Dock }?.let { runningOf(it.game) }
     val caption = when {
         off && part == OrbitPart.Continue && sel is Selected.GameItem ->
-            Caption(sel.game.title, Tx.s(if (running != null) R.string.home_orbit_caption_resume else R.string.home_orbit_caption_continue, sel.game.platform.name), Palette.Mint, running)
+            Caption(NewWrap.name(sel.game), Tx.s(if (running != null) R.string.home_orbit_caption_resume else R.string.home_orbit_caption_continue, sel.game.platform.name), Palette.Mint, running)
         off && part == OrbitPart.Fan && sel is Selected.GameItem -> Caption(
-            sel.game.title, if (running != null) Tx.s(R.string.home_orbit_caption_resume, sel.game.platform.name) else sel.game.platform.name,
+            NewWrap.name(sel.game), if (running != null) Tx.s(R.string.home_orbit_caption_resume, sel.game.platform.name) else sel.game.platform.name,
             SystemColors.of(sel.game.platform.id), running,
         )
         off && part == OrbitPart.Fan && sel is Selected.App ->
@@ -926,7 +926,7 @@ private fun SpotFan(
                 if (game != null) Selection.current = Selected.GameItem(game)
                 else if (pkg != null) { Panels.focusedApp = pkg; Selection.current = Selected.App(pkg) }
             },
-            onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
+            onClick = { if (game != null) NewWrap.press(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
             if (game != null) { Box(Modifier.travels("g:${game.key}", game = true).fillMaxSize()) { GameCover(game, cardW, only = own, wraps = true) { ready.value = true } }; PcGameMark(game) }
             else if (pkg != null) Column(
@@ -996,7 +996,7 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
             modifier.size(own?.within(w, cardH * Fan.CONTINUE) ?: DpSize(w, cardH * Fan.CONTINUE)).floorShadow(), glow = mint, shape = RoundedCornerShape(12.dp), entry = true,
             onFocus = { onFocus(); Selection.current = Selected.GameItem(game) },
             onLongPress = { Nav.openMenu(game) },
-            onClick = { Launcher.launch(ctx, game) },
+            onClick = { NewWrap.press(ctx, game) },
         ) { focused ->
             // The card keeps the highlight while its game changes (the running one closed, another found running) and
             // onFocus only runs when the highlight arrives: say the new game, so the caption and Y act on it.

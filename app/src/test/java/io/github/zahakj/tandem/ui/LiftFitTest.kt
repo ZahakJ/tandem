@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,6 +31,24 @@ class LiftFitTest {
         assertEquals(0.dp, LiftLean.of(84.dp, 40.dp, 1.12f))
         val lean = LiftLean.of(200.dp, 20.dp, 1.12f)
         assertTrue("$lean", 20.dp + lean > 200.dp * 0.12f + 10.dp && lean < 30.dp)
+    }
+
+    /**
+     * Each row and gap is a whole number of pixels on the screen, so a list is not its dp added up: on the Thor ten rows came
+     * out a pixel taller than the card, which then showed an arrow with nothing under it.
+     */
+    @Test fun aListThatFitsHasNothingUnderIt() {
+        for (density in listOf(1f, 369f / 320f, 1.5f, 2f, 369f / 160f, 2.625f, 2.75f, 3f, 3.5f)) for (rows in 1..14) for (screen in listOf(360, 411, 468, 540)) for (low in listOf(false, true)) {
+            val d = Density(density)
+            val fit = LiftFit.of(screen.dp, rows, true, 0.dp, 1f, low, d)
+            val room = screen.dp - fit.edge * 2
+            val laid = with(d) { LiftListRoom.roundToPx() * 2 + fit.row.roundToPx() * rows + 2.dp.roundToPx() * (rows - 1) }
+            val card = with(d) { LiftFit.whole(room, fit.row, d).roundToPx() }
+            val fits = laid <= with(d) { room.toPx() }
+            if (fits) assertTrue("$rows rows on $screen dp at $density: $laid px in a card of $card", laid <= card)
+            // Cut, it is by whole rows, and never for a hair: a row's worth is missing.
+            else assertTrue("$rows rows on $screen dp at $density: $laid px in a card of $card", laid - card >= with(d) { fit.row.roundToPx() })
+        }
     }
 
     @Test fun theHintGoesBeforeARowIsCut() {

@@ -39,16 +39,19 @@
     <string name="data_backup_games">游戏数据</string>
     <string name="data_backup_games_blurb">收藏、资料、游玩时长、日记和隐藏的文件夹</string>
     <string name="data_backup_look">外观</string>
-    <string name="data_backup_look_blurb">主题、颜色、壁纸、音效和动态效果</string>
+    <string name="data_backup_look_blurb">主题、壁纸、音效、动态效果和保存的方案</string>
     <string name="data_backup_layout">布局与文件夹</string>
     <string name="data_backup_layout_blurb">图标网格、文件夹、程序坞和小组件</string>
     <string name="data_backup_systems">平台与模拟器</string>
-    <string name="data_backup_systems_blurb">模拟器选择、平台文件夹、手柄和刮削</string>
+    <string name="data_backup_systems_blurb">模拟器选择、平台文件夹、手柄、监控和刮削</string>
     <string name="data_backup_restored">已恢复%1$s</string>
     <string name="data_backup_failed">%1$s失败：%2$s</string>
     <string name="data_backup_missing">这份备份里没有%1$s</string>
     <string name="data_backup_nothing">没有可恢复的内容</string>
     <string name="data_backup_pictures_missing">下屏的部分图片没有恢复。请再试一次。</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="other">有 %1$s 个保存的方案无法读取</item>
+    </plurals>
     <string name="data_backup_cant_write_to">无法写入 %1$s</string>
     <string name="data_backup_cant_finish">备份没能完成</string>
     <string name="data_backup_cant_read">无法读取 %1$s</string>

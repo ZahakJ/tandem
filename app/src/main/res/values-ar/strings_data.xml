@@ -40,16 +40,24 @@
     <string name="data_backup_games">بيانات الألعاب</string>
     <string name="data_backup_games_blurb">المفضّلة، والتفاصيل، ووقت اللعب، واليوميات، والمجلدات المخفية</string>
     <string name="data_backup_look">المظهر</string>
-    <string name="data_backup_look_blurb">السمة، والألوان، والخلفيات، والأصوات، والحركة</string>
+    <string name="data_backup_look_blurb">السمة، والخلفيات، والأصوات، والحركة، وتجهيزاتك المحفوظة</string>
     <string name="data_backup_layout">التخطيط والمجلدات</string>
     <string name="data_backup_layout_blurb">شبكة الأيقونات، والمجلدات، والشريط، والأدوات</string>
     <string name="data_backup_systems">المنصّات والمحاكيات</string>
-    <string name="data_backup_systems_blurb">المحاكيات، والمجلدات، وأذرع التحكّم، وجلب الصور</string>
+    <string name="data_backup_systems_blurb">المحاكيات، والمجلدات، وأذرع التحكّم، والمراقب، وجلب الصور</string>
     <string name="data_backup_restored">استُعيد: %1$s</string>
     <string name="data_backup_failed">فشل %1$s: %2$s</string>
     <string name="data_backup_missing">%1$s ليس في هذه النسخة</string>
     <string name="data_backup_nothing">لا شيء لاستعادته</string>
     <string name="data_backup_pictures_missing">بعض صور الشاشة السفلية لم تعد. حاول مرة أخرى.</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="zero">قُرئت كل التجهيزات المحفوظة</item>
+        <item quantity="one">تعذّرت قراءة تجهيز محفوظ واحد</item>
+        <item quantity="two">تعذّرت قراءة تجهيزين محفوظين</item>
+        <item quantity="few">تعذّرت قراءة %1$s تجهيزات محفوظة</item>
+        <item quantity="many">تعذّرت قراءة %1$s تجهيزًا محفوظًا</item>
+        <item quantity="other">تعذّرت قراءة %1$s تجهيز محفوظ</item>
+    </plurals>
     <string name="data_backup_cant_write_to">تعذّرت الكتابة في %1$s</string>
     <string name="data_backup_cant_finish">تعذّر إكمال النسخ الاحتياطي</string>
     <string name="data_backup_cant_read">تعذّرت قراءة %1$s</string>

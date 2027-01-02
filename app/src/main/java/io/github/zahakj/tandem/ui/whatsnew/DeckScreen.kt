@@ -382,7 +382,7 @@ private fun rememberWordsFit(d: Deck, roomW: Dp, roomH: Dp): WordsFit {
             WordsFit(1.32f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
             WordsFit(1.1f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
         )
-        val title = type.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
+        val title = slideTitle(type)
         with(density) {
             val roomPx = roomH.toPx()
             fun height(f: WordsFit, short: String, t: String, b: String): Float {
@@ -397,6 +397,9 @@ private fun rememberWordsFit(d: Deck, roomW: Dp, roomH: Dp): WordsFit {
         }
     }
 }
+
+/** A title's lines are about as long as each other: no word is left alone on the last. */
+private fun slideTitle(t: androidx.compose.material3.Typography) = t.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
 
 /** The slide's chip: its glyph and short name. */
 @Composable
@@ -423,7 +426,7 @@ private fun SlideWords(s: Slide, fit: WordsFit, scroll: ScrollState) {
             SlideChip(s)
             Spacer(Modifier.height(ChipGap))
         }
-        Text(Tx.s(s.title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold))
+        Text(Tx.s(s.title), style = slideTitle(MaterialTheme.typography))
         Spacer(Modifier.height(TitleGap))
         Text(Tx.s(s.body), style = fit.body, color = Palette.Text.copy(alpha = 0.82f))
     }
@@ -434,16 +437,28 @@ private fun Footer(d: Deck, index: Int, last: Boolean, tint: Color, target: Stri
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         DeckDots(d, index, tint)
         Spacer(Modifier.weight(1f))
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val ask = d.slides[index].ask
+        val word = Tx.s(ask?.yes ?: if (last) R.string.whatsnew_done else R.string.whatsnew_next)
+        val go = { if (last) WhatsNew.close() else WhatsNew.step(1); ask?.take?.invoke(ctx); Unit }
         // The other screen's row has no button beside it that says Next.
-        if (!hintsHere()) ButtonHint("A", Tx.s(if (last) R.string.whatsnew_done else R.string.whatsnew_next), Palette.Mint, onClick = { if (last) WhatsNew.close() else WhatsNew.step(1) })
+        if (!hintsHere()) ButtonHint("A", word, Palette.Mint, onClick = go)
         ButtonHint("◀▶", Tx.s(R.string.whatsnew_hint_slides), Palette.Lavender)
         Spacer(Modifier.width(14.dp))
-        ButtonHint("B", Tx.s(R.string.whatsnew_hint_close), Palette.Lavender, onClick = { WhatsNew.close() })
+        ButtonHint("B", Tx.s(if (ask != null) R.string.start_not_now else R.string.whatsnew_hint_close), Palette.Lavender, onClick = { WhatsNew.close() })
         Spacer(Modifier.width(16.dp))
+        // For a finger where the other screen has the button's hint.
+        if (ask != null && !hintsHere()) {
+            Text(
+                Tx.s(R.string.start_not_now), Modifier.swallowTaps { WhatsNew.close() }.padding(horizontal = 14.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1,
+            )
+            Spacer(Modifier.width(6.dp))
+        }
         PillButton(
-            Tx.s(if (last) R.string.whatsnew_done else R.string.whatsnew_next), tint,
+            word, tint,
             Modifier.takesFocus(WhatsNew.ROUTE, "next", target == "next"), filled = true,
-        ) { if (last) WhatsNew.close() else WhatsNew.step(1) }
+        ) { go() }
     }
 }
 

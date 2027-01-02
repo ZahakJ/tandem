@@ -308,7 +308,7 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
 
     fun open(ctx: android.content.Context) {
         val e = current ?: return
-        if (e.game != null) Launcher.launch(ctx, e.game) else e.item?.open?.invoke()
+        if (e.game != null) NewWrap.press(ctx, e.game) else e.item?.open?.invoke()
     }
 
     /** X: the whole story, or back to its first lines. Only a game with one has a story to open. */
@@ -723,7 +723,7 @@ private fun RailTile(
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            e.title, Modifier.padding(horizontal = 4.dp).graphicsLayer { alpha = (1f - abs(i - st.offset.value) * 2f).coerceIn(0f, 1f) },
+            nameOf(e.game, e.title), Modifier.padding(horizontal = 4.dp).graphicsLayer { alpha = (1f - abs(i - st.offset.value) * 2f).coerceIn(0f, 1f) },
             // Whole on two lines (Advance Wars 1+2: Re-Boot Camp), never cut to an ellipsis after a few letters.
             style = MaterialTheme.typography.labelLarge.overArt().copy(lineHeight = 17.sp),
             color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -797,6 +797,12 @@ internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alig
         val w = constraints.maxWidth
         val h = constraints.maxHeight
         val px = maxOf(w, h)
+        // A present keeps what is in it to itself: its system's color, and no picture.
+        if (NewWrap.hides(game)) {
+            val c = SystemColors.of(game.platform.id)
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c.copy(alpha = 0.5f), c.copy(alpha = 0.12f)))))
+            return@BoxWithConstraints
+        }
         val lib = Libraries.of(game)
         val picks = if (mode == "art" && strict) rememberBackdrops(game, bottom = true)
             // A cover is blurred below; the tile made from a game's own icon is shown whole.
@@ -910,8 +916,9 @@ private val Spaces = Regex("""\s+""")
 private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
     val meta = game.meta
     val running = RunningGames.list.any { it.game?.key == game.key }
-    val logo = remember(game.key, meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }
-    val story = remember(meta.description) { meta.description?.replace(Spaces, " ")?.trim()?.takeIf { it.isNotEmpty() } }
+    val hides = NewWrap.hides(game)
+    val logo = remember(game.key, meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }.takeUnless { hides }
+    val story = if (hides) null else remember(meta.description) { meta.description?.replace(Spaces, " ")?.trim()?.takeIf { it.isNotEmpty() } }
     val details = gameDetails(game)
     val expanded = st.expanded
     val shots by produceState(emptyList<java.io.File>(), game.key, meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
@@ -936,12 +943,12 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                             }
                         } else {
                             Text(
-                                game.title, style = (if (expanded) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall).overArt(),
+                                nameOf(game), style = (if (expanded) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall).overArt(),
                                 color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    ShotStrip(shots.take(shotCount))
+                    ShotStrip(if (hides) emptyList() else shots.take(shotCount))
                 }
                 Spacer(Modifier.height(12.dp))
                 // Where the words begin: the art falls into the ground from a little above here.
@@ -969,10 +976,10 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                                     ClippedStory(story, body, l.text, lines = lines, rest = st.nudges, paused = st.clean)
                                 }
                             } else if (!side) {
-                                Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 1)
+                                if (!hides) Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 1)
                             } else {
                                 Box(Modifier.weight(1.65f)) {
-                                    Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    if (!hides) Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             if (side) {

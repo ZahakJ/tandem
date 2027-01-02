@@ -461,6 +461,7 @@ internal object PictureStage {
         "studio-share" to { _ -> Studio.show(tab = Studio.Tab.Share) },
         "studio-part" to { _ -> Studio.show(spot = "tiles", knob = "Icon art") },
         "studio-number" to { _ -> Studio.show(spot = "tiles", knob = "Icon roundness"); main.postDelayed({ Studio.tapKnob("Icon roundness") }, 1500) },
+        "studio-bar-colors" to { _ -> Studio.show(spot = "topbar", knob = BarPicker.ROW); main.postDelayed({ Studio.tapKnob(BarPicker.ROW); Studio.paintBarIcon(); BarPicker.shade(10) }, 1500) },
         // The homes themselves, with the made-up library.
         "home-grid" to { _ -> onTile("s:snes") },
         "home-one-row" to { _ -> onTile("s:snes") },
@@ -537,7 +538,7 @@ internal object PictureStage {
         for (d in 95 downTo 1) if (d % 6 != 2) for (n in 0..d % 2) HomeStore.addSession(played[(d / 9 + n * 3 + d % 2) % played.size].key, now - d * 86_400_000L - n * 5_400_000L, 900L + 700L * ((d * 5 + n * 3) % 9))
     }
 
-    private val layouts = mapOf("home-spotlight" to "spotlight", "folders" to "grid", "system-bar" to "spotlight", "spotlight-menu" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-marquee" to "grid", "home-panorama" to "grid", "home-one-row-full" to "grid", "home-coral" to "grid", "studio-number" to "grid")
+    private val layouts = mapOf("home-spotlight" to "spotlight", "folders" to "grid", "system-bar" to "spotlight", "spotlight-menu" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-marquee" to "grid", "home-panorama" to "grid", "home-one-row-full" to "grid", "home-coral" to "grid", "studio-number" to "grid", "studio-bar-colors" to "grid")
 
     /** The look a page has beside its layout. */
     private val looks: Map<String, (Look) -> Look> = mapOf(

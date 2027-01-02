@@ -237,5 +237,5 @@ Tandem follows whatever Android reports as A and B; if they feel swapped, check 
 ## Tips
 
 - **Keep Tandem's data with your games.** **Settings › Tandem › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
-- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit** › **Organize** › **Hide this game**.
+- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Hide this game**.
 - **Already scraped with ES-DE?** Leave the art where it is, in `ES-DE/downloaded_media` or `ROMs/downloaded_media`; Tandem uses it from there.

@@ -36,6 +36,9 @@
     <!-- The group of Android's own processes (daemons, system_server) -->
     <string name="system_mem_android">Android itself</string>
     <string name="system_mem_kind_native">Android\'s own services</string>
+    <!-- A row of its own: what the kernel and its drivers hold, which belongs to no app. -->
+    <string name="system_mem_kernel">System core</string>
+    <string name="system_mem_kind_kernel">Kernel and drivers</string>
     <string name="system_mem_kind_game">Game</string>
     <!-- %1$s: the emulator the game runs in -->
     <string name="system_mem_kind_game_in">Game in %1$s</string>
@@ -99,9 +102,6 @@
     <string name="system_mem_free_short">free</string>
     <string name="system_mem_breakdown_note">Android keeps closed apps in memory so they open faster, and hands it back the moment a game needs it.</string>
     <string name="system_mem_rss">Memory in use</string>
-    <!-- PSS: an app's fair share of memory it shares with others -->
-    <string name="system_mem_pss">Its own share</string>
-    <string name="system_mem_measuring">Measuring…</string>
     <!-- %1$s: a percentage ("8%"); %2$s: the total memory -->
     <string name="system_mem_share">%1$s of %2$s</string>
     <string name="system_mem_resume">Resume</string>

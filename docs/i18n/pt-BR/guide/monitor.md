@@ -198,7 +198,7 @@ emulador, o teclado ou o app de tela inicial); brilho e volume da tela superior 
 (a tela que você tocou por último, ou sempre a superior ou a inferior), **Estilo do controle** (Padrão, Xbox, desativado) e
 **Forçar paisagem**.
 
-Cada nível tem − e + para um passo; esquerda e direita no direcional fazem o mesmo. Em **Configurações › Telas › Tandem Monitor**, **Brilho das telas** ajusta as duas telas juntas ou cada uma separadamente, e **Passo do brilho** deixa o passo em 5% ou 10%. Juntas, as duas telas ficam no nível escolhido, mesmo que antes fossem diferentes. O mínimo é 5%, então uma tela nunca fica preta. As Configurações rápidas têm os mesmos níveis.
+Cada nível tem − e + para um passo; esquerda e direita no direcional fazem o mesmo. Em **Configurações › Telas › Tandem Monitor**, **Brilho das telas** ajusta as duas telas juntas ou cada uma separadamente, e **Passo do brilho** deixa o passo em 5% ou 10%. Juntas, as duas telas ficam no nível escolhido, mesmo que antes fossem diferentes. O mínimo é 5%, então uma tela nunca fica preta. As Configurações rápidas têm um só controle, que sempre ajusta as duas telas. Se o brilho da tela inferior não puder ser ajustado, os controles dizem isso no lugar dele.
 
 Os botões de volume mexem nos dois volumes de uma vez, então o jogo e a tela de baixo ficam mais altos ou mais baixos
 juntos. Os dois controles de volume aqui separam as telas, e os botões mantêm essa diferença.
@@ -284,7 +284,7 @@ O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Es
 
 ### O menu em uma tela só
 
-Em um portátil com uma tela só, o botão abre um pequeno menu sobre o jogo: **Retomar**, **Conquistas**, **Captura**, **Clipe**, **Monitor**, **Início** e **Fechar jogo**. A hora e a bateria ficam no topo. Se o jogo tem uma marca sua, **Progresso** também aparece: põe o próximo capítulo ou tira a marca. Início deixa o jogo rodando; fechar o jogo pede antes um segundo toque. O jogo continua à vista atrás dele. <kbd>B</kbd>, o mesmo botão ou um toque fora do menu o fecha, e o controle volta para o jogo.
+Em um portátil com uma tela só, o botão abre um pequeno menu sobre o jogo: **Retomar**, **Conquistas**, **Captura**, **Clipe**, **Monitor**, **Início** e **Fechar jogo**. A hora e a bateria ficam embaixo. Se o jogo tem uma marca sua, **Progresso** também aparece: põe o próximo capítulo ou tira a marca. Início deixa o jogo rodando; fechar o jogo pede antes um segundo toque. O jogo continua à vista atrás dele. <kbd>B</kbd>, o mesmo botão ou um toque fora do menu o fecha, e o controle volta para o jogo.
 
 ![O menu sobre o jogo em uma tela só: o nome do jogo e o tempo jogado, depois continuar, conquistas (12 de 40), captura, clipe, monitor, início e fechar o jogo, com o jogo à vista ao lado.](../../../../site/assets/screenshots/guide/ingame-menu.webp "O menu sobre o jogo")
 
@@ -294,6 +294,17 @@ Em um portátil com uma tela só, o botão abre um pequeno menu sobre o jogo: **
 - **Conquistas** aparece nos jogos com conquistas do RetroAchievements, depois que você entra na conta.
 
 Com duas telas, o companheiro já tem tudo isso ao lado do jogo. Para ter também o menu sobre o jogo, ligue **Menu sobre o jogo** nos ajustes do Monitor e escolha um botão. Todo o resto continua igual, inclusive o botão do meio.
+
+### O seu próprio menu
+
+Nos ajustes do Monitor, **Menu sobre o jogo** decide como ele fica. **Do seu jeito** tem as mesmas linhas, e cada uma mostra o próprio menu enquanto você escolhe.
+
+![Os quatro visuais do menu sobre um jogo: Lateral, Cartão, Barra e Simples, os três primeiros com o Pip.](../../../../site/assets/screenshots/guide/ingame-menu-looks.webp "Os quatro visuais do menu")
+
+- **Visual do menu**: **Lateral** é uma folha com a imagem do jogo no alto. **Cartão** flutua ao lado do jogo. **Barra** ocupa o pé da tela com ícones grandes: ande com esquerda e direita, e ajuste um volume com cima e baixo. **Simples** é o menu de antes.
+- **Cores do menu**: as do jogo, as do seu tema, **Escuro** ou **Claro**.
+- **Pip no menu**: o Pip olha para a linha em que você está. Se você criou um personagem em **Eu**, ele vem no lugar. Com o movimento reduzido, fica parado.
+- **Linhas do menu**: <kbd>A</kbd> mostra ou esconde uma linha, <kbd>L1</kbd> e <kbd>R1</kbd> a movem. **Retomar** sempre fica.
 
 ## Abrir com qualquer botão
 
@@ -324,7 +335,7 @@ vê antes um toque comum daquele botão. Escolha um botão que os seus jogos nã
 **Acesso.** O botão escolhido precisa do serviço de acessibilidade do Tandem, **Tandem: Botão Home do controle** nas
 configurações de Acessibilidade do Android. Enquanto ele não está ativado, a linha **Botão** avisa em pêssego, e o A ali as abre. Ele vê apenas apertos de tecla, nunca a tela
 nem o que você digita, retém só o gesto do seu botão e deixa passar todos os outros toques. O botão do meio do Thor
-não precisa dele.
+não precisa dele. Com o [acesso ao dispositivo](resume.md#the-handhelds-own-device-access) ativado, o Tandem o ativa sozinho quando você escolhe o botão, e o desativa quando nenhum botão precisa dele.
 
 Enquanto nenhum botão for do Tandem, o processo do monitor não fica em segundo plano.
 

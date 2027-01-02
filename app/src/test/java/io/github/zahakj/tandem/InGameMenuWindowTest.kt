@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
+import io.github.zahakj.tandem.data.OverGame
+import io.github.zahakj.tandem.data.Settings
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.monitor.MonitorLink
@@ -46,6 +48,93 @@ class InGameMenuWindowTest {
         assertTrue(GameCompanion.panelPress(ctx)); assertTrue(InGameMenu.shown)
         assertTrue(GameCompanion.panelPress(ctx)); pass(200)
         assertFalse(InGameMenu.shown)
+    }
+
+    private fun flags(): Int {
+        val views = Class.forName("android.view.WindowManagerGlobal").let { g -> g.getMethod("getInstance").invoke(null).let { i -> g.getDeclaredField("mParams").apply { isAccessible = true }.get(i) as List<*> } }
+        return views.filterIsInstance<android.view.WindowManager.LayoutParams>().last { it.title == "Tandem menu" }.flags
+    }
+
+    /** It is added without the keys, for the bars' sake; they are asked for in the same breath, not a frame later. */
+    @Test fun itTakesTheKeysAtOnce() {
+        assertTrue(GameCompanion.panelPress(ctx))
+        assertEquals(0, flags() and android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+    }
+
+    /** Android ended Tandem behind the game: no library, but the game keeps its name; a hidden one doesn't say it. */
+    @Test fun theGameKeepsItsNameWithoutTheLibrary() {
+        val before = Libraries.all; val p = ctx.getSharedPreferences("session", Context.MODE_PRIVATE)
+        try {
+            Libraries.all = null
+            p.edit().putString("key", "snes/harbor.sfc").putLong("start", 5L).putString("title", "Harbor Lights").putString("system", "snes").commit()
+            InGameMenu.playing(ctx).let { assertEquals("Harbor Lights", it.title); assertEquals("snes", it.systemId); assertEquals(5L, it.start) }
+            Store.update("snes/harbor.sfc") { it.copy(hidden = true) }
+            assertEquals(MenuGame.NONE, InGameMenu.playing(ctx))
+        } finally { Libraries.all = before; p.edit().clear().commit(); Store.update("snes/harbor.sfc") { it.copy(hidden = false) } }
+    }
+
+    /** Hidden through its folder: without the library only the start knows that, so no name is kept there. */
+    @Test fun aGameOfAHiddenFolderKeepsNoName() {
+        val before = Libraries.all; val kept = Store.settings.hiddenFolders
+        val snes = Platforms.all(ctx).first { it.id == "snes" }
+        fun game(name: String, folder: String?) = Game(snes, java.io.File("/storage/emulated/0/ROMs/snes/" + (folder?.let { "$it/" } ?: "") + "$name.sfc"), name, folder)
+        try {
+            Libraries.all = null
+            Store.updateSettings { it.copy(hiddenFolders = listOf(io.github.zahakj.tandem.data.HiddenFolder("snes", "Private", listOf("snes/Private")))) }
+            Sessions.start(ctx, game("Harbor Lights", null), newPlay = true)
+            assertEquals("Harbor Lights", InGameMenu.playing(ctx).title)
+            Sessions.start(ctx, game("Night Ferry", "Private"), newPlay = true)
+            assertEquals(MenuGame.NONE, InGameMenu.playing(ctx))
+        } finally { Libraries.all = before; Store.updateSettings { it.copy(hiddenFolders = kept) }; ctx.getSharedPreferences("session", Context.MODE_PRIVATE).edit().clear().commit() }
+    }
+
+    /** Side, with the Monitor over Resume and no Home, is kept; then the process starts again, with nothing read. */
+    private fun startedAgain() {
+        Store.updateSettings { it.copy(look = it.look.copy(overGame = OverGame(OverGame.SIDE, order = listOf("monitor", "resume", "home"), hidden = listOf("home")))) }
+        Store.flush()
+        // The store may still write where an earlier test had it: this is where it is read from now.
+        java.io.File(ctx.filesDir, "settings.json").writeText(Store.json.encodeToString(Settings.serializer(), Store.allSettings))
+        for (n in listOf("metaFile", "settingsFile")) Store.javaClass.getDeclaredField(n).apply { isAccessible = true; set(Store, null) }
+        Store.javaClass.getDeclaredMethod("setAllSettings", Settings::class.java).apply { isAccessible = true }.invoke(Store, Settings())
+        assertFalse(Store.isRead); assertEquals(OverGame.PLAIN, Store.settings.look.overGame.look)
+    }
+
+    /** Waits for [what], five seconds at most; the menu's own clock stands still. */
+    private fun until(what: () -> Boolean) { repeat(500) { pass(0); if (what()) return; Thread.sleep(10) } }
+
+    @Test fun afterAndroidEndedTandemItOpensAsThePlayerChose() {
+        startedAgain()
+        try {
+            assertTrue("the press is the menu's", GameCompanion.panelPress(ctx))
+            if (InGameMenu.shown) assertEquals("never shown in another look", OverGame.SIDE, Store.settings.look.overGame.look)
+            until { InGameMenu.shown }
+            assertTrue(InGameMenu.shown)
+            assertEquals(OverGame.SIDE, Store.settings.look.overGame.look)
+            // Its rows are the player's too: the Monitor stands over Resume, and Home is put away.
+            assertEquals(MenuItem.Resume, InGameMenu.at)
+            down(KeyEvent.KEYCODE_DPAD_UP); up(KeyEvent.KEYCODE_DPAD_UP)
+            assertEquals(MenuItem.Monitor, InGameMenu.at)
+            repeat(9) { down(KeyEvent.KEYCODE_DPAD_DOWN); up(KeyEvent.KEYCODE_DPAD_DOWN); assertNotEquals(MenuItem.Home, InGameMenu.at) }
+        } finally { InGameMenu.dismiss(); Store.updateSettings { it.copy(look = it.look.copy(overGame = OverGame())) }; Store.flush() }
+    }
+
+    @Test fun theServiceReadsTheSettingsBeforeAnyPress() {
+        startedAgain()
+        try {
+            InGameMenu.prepare(ctx)
+            until { Store.isRead }
+            assertEquals(OverGame.SIDE, Store.settings.look.overGame.look)
+            assertTrue(GameCompanion.panelPress(ctx)); assertTrue("nothing left to wait for", InGameMenu.shown)
+        } finally { InGameMenu.dismiss(); Store.updateSettings { it.copy(look = it.look.copy(overGame = OverGame())) }; Store.flush() }
+    }
+
+    @Test fun aSecondPressWhileItWaitsTakesItBack() {
+        startedAgain()
+        try {
+            assertTrue(GameCompanion.panelPress(ctx)); assertTrue(GameCompanion.panelPress(ctx))
+            until { Store.isRead }; Thread.sleep(50); pass(0)
+            assertFalse(InGameMenu.shown)
+        } finally { InGameMenu.dismiss(); Store.updateSettings { it.copy(look = it.look.copy(overGame = OverGame())) }; Store.flush() }
     }
 
     @Test fun theReleaseThatClosesItIsNeverTheGames() {

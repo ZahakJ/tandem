@@ -240,7 +240,14 @@
     <string name="library_art_looking">Buscando en todas las fuentes…</string>
     <string name="library_art_nothing">No se encontró nada en línea para este.</string>
     <string name="library_art_nothing_note">%1$s. No se encontró nada en línea para este.</string>
-    <string name="library_art_nothing_tip">SteamGridDB conoce más juegos, con una clave gratis.</string>
+    <string name="library_art_another_name">Buscar con otro nombre</string>
+    <string name="library_art_offline">Estás sin conexión. Puedes usar imágenes de este dispositivo</string>
+    <string name="library_art_nobody">Aún no hay ninguna fuente a la que preguntar</string>
+    <string name="library_art_src_nothing">Nada para este juego</string>
+    <string name="library_art_src_failed">No respondió. Reintentar</string>
+    <string name="library_art_src_system">No tiene juegos de %1$s</string>
+    <string name="library_art_src_not_asked">Sin consultar</string>
+    <string name="library_art_src_download">Descarga gratis, unos %1$d MB</string>
     <plurals name="library_art_found">
         <item quantity="one">%1$d encontrado</item>
         <item quantity="other">%1$d encontrados</item>

@@ -72,6 +72,10 @@ object Host {
         get() = ref?.get()
         set(value) { ref = value?.let(::WeakReference) }
 
+    /** The home screen, with nothing open over it. */
+    internal val bare: Boolean get() = Nav.route == Route.Home && !Nav.overlayOpen && Layers.top == null &&
+        !Places.open && FolderPopup.route == null && IconGrid.openFolder == null && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
+
     /**
      * Home pressed while Tandem is the Home app (or Tandem's launcher icon tapped while it runs): back to the home
      * screen with every popup closed. [returning] is true when Tandem was in the background (a game was in front):
@@ -81,8 +85,7 @@ object Host {
     fun onNewIntent(intent: Intent, returning: Boolean = false) {
         val home = intent.hasCategory(Intent.CATEGORY_HOME) || intent.hasCategory(Intent.CATEGORY_LAUNCHER)
         if (!home) return
-        val alreadyHome = !returning && Nav.route == Route.Home && !Nav.overlayOpen && Layers.top == null &&
-            !Places.open && FolderPopup.route == null && IconGrid.openFolder == null && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
+        val alreadyHome = !returning && bare
         Screensaver.wake()
         TextEntry.request = null
         Confirm.request = null
@@ -129,11 +132,13 @@ fun HomeHost() {
     // Running games: checked when Tandem comes back, then gently while it stays in front.
     LaunchedEffect(activity) {
         activity.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            RunningGames.stirred()
             RetroAchievements.invalidate()
             // Not in the first frames back from a game: the answer changes what the home screen shows, and the
             // Shizuku call is better made once Tandem has drawn and settled.
             delay(450)
             var first = true
+            val since = android.os.SystemClock.elapsedRealtime()
             while (true) {
                 // With nothing open there is nothing to see end, and looking would keep the handheld's own helper from its rest.
                 if (first || Panels.switcher || RunningGames.worthLooking()) {
@@ -141,7 +146,21 @@ fun HomeHost() {
                     io.github.zahakj.tandem.music.GameMix.looked(ctx)
                 }
                 first = false
-                delay(if (Panels.switcher) 3_000 else 12_000)
+                val at = android.os.SystemClock.elapsedRealtime()
+                // Nobody pressing anything, a game left open behind Tandem is not looked at again and again: that kept the
+                // helper up for as long as Tandem was in front. The first press looks at once, and nothing wakes before it.
+                while (true) {
+                    val switcher = Panels.switcher
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    val wait = RunningGames.nextLook(now, at, if (switcher) 3_000 else 12_000, io.github.zahakj.tandem.access.Access.rests(), since, Idle.last)
+                    if (wait == 0L) break
+                    if (wait != null) kotlinx.coroutines.withTimeoutOrNull(wait) { androidx.compose.runtime.snapshotFlow { Panels.switcher }.first { it != switcher } }
+                    else {
+                        Idle.press(at)
+                        // What is likely next needs the helper: a game to go back to, or the one highlighted to start.
+                        if (RunningGames.list.isNotEmpty() || io.github.zahakj.tandem.Selection.current is io.github.zahakj.tandem.Selected.GameItem) io.github.zahakj.tandem.access.Access.ahead()
+                    }
+                }
             }
         }
     }
@@ -159,6 +178,18 @@ fun HomeHost() {
             }
         }
     }
+    // A new Tandem on GitHub: looked for when Tandem comes to the front or the handheld wakes on it, and every few hours
+    // while it stays. One long wait, and with nobody there nothing at all (UpdateWatch).
+    LaunchedEffect(activity) {
+        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            io.github.zahakj.tandem.Updates.watch(
+                ctx,
+                // A game on the other screen, with Tandem still beside it, is a game in front too.
+                free = { !ScreenRoles.gameOnOther() },
+                clear = { anyway -> newsMayShow(anyway) },
+            )
+        }
+    }
     // Screensaver timer: a cheap check every few seconds, only while resumed.
     LaunchedEffect(activity) {
         activity.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -167,16 +198,23 @@ fun HomeHost() {
             Ambient.keepTime()
             var low = false
             var askedAt = 0L
+            var ranAt = -1L
             while (true) {
                 val s = HomeStore.settings
                 val shown = Screensaver.shownMs
                 val now = android.os.SystemClock.elapsedRealtime()
-                val idle = now - Idle.last
+                var idle = now - Idle.last
                 // The battery is only asked about while it matters: once a minute until the time is near.
                 val near = shown != null || idle > (s.screensaverMinutes - 1) * 60_000L
                 if (shown != null || s.screensaverMinutes > 0) {
                     if (askedAt == 0L || near || now - askedAt >= 60_000L) { askedAt = now; low = io.github.zahakj.tandem.DeviceInfo.battery(activity).let { SaverRule.low(it.level, it.plugged) } }
                 } else askedAt = 0L
+                // A game on a second screen Tandem has nothing on holds it off; whether it still runs is only known from a look.
+                if (shown == null && SaverRule.looksFirst(SaverRule.step(s.screensaverMinutes, s.saverRun, s.saver, idle, null, saverWouldIntrude(game = false), low), ScreenRoles.gameOnOther(), now, ranAt, Idle.last)) {
+                    ranAt = now
+                    withContext(Dispatchers.IO) { RunningGames.refresh(ctx, maxAgeMs = 1_500) }
+                    idle = android.os.SystemClock.elapsedRealtime() - Idle.last
+                }
                 val step = SaverRule.step(s.screensaverMinutes, s.saverRun, s.saver, idle, shown, saverWouldIntrude(), low)
                 keepScreenOn(activity, SaverRule.holds(step))
                 when (step) {
@@ -250,8 +288,8 @@ fun HomeHost() {
 }
 
 /** Something waits for an answer, a game is starting, or an app has the other screen: no screensaver comes over that. */
-internal fun saverWouldIntrude(): Boolean =
-    ScreenRoles.bottomTaken || io.github.zahakj.tandem.LibraryGuest.up || ScreenRoles.plainSecond && RunningGames.list.isNotEmpty() ||
+internal fun saverWouldIntrude(game: Boolean = ScreenRoles.gameOnOther()): Boolean =
+    ScreenRoles.bottomTaken || io.github.zahakj.tandem.LibraryGuest.up || game ||
         TextEntry.request != null || Confirm.request != null || RowOffer.open || DeleteGame.request != null || ArchiveGame.open || LaunchFx.busy ||
         io.github.zahakj.tandem.ui.setup.Setup.open || io.github.zahakj.tandem.ui.setup.Opening.on || io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open || somethingIsTyped()
 
@@ -259,6 +297,17 @@ internal fun saverWouldIntrude(): Boolean =
 internal fun somethingIsTyped(): Boolean =
     Nav.search || SettingsSearch.open || PinPad.ask != null || NoteInput.request != null ||
         CompanionNotes.typing != null && io.github.zahakj.tandem.GameCompanion.up()
+
+/**
+ * A message nobody asked for may come up now: nothing covers the screen, waits for an answer or is just starting. Unlike
+ * the screensaver ([saverWouldIntrude]) it comes beside an app on the other screen, and keeps away only from a game there,
+ * and not even from that with [anyway].
+ */
+internal fun newsMayShow(anyway: Boolean = false): Boolean =
+    Toasts.message == null && !Screensaver.active && !UpdatePopup.open && (anyway || !ScreenRoles.gameOnOther()) && !LaunchFx.busy &&
+        TextEntry.request == null && Confirm.request == null && !RowOffer.open && DeleteGame.request == null && !ArchiveGame.open &&
+        !io.github.zahakj.tandem.ui.setup.Setup.open && !io.github.zahakj.tandem.ui.setup.Opening.on &&
+        !io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open && !somethingIsTyped()
 
 /** Whether the screen stays on while Tandem shows, whatever the device's own timeout. */
 private fun keepScreenOn(a: ComponentActivity, on: Boolean) {

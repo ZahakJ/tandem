@@ -173,11 +173,6 @@
     <string name="menus_group_sort_help">How games are sorted in every system and list. Tap for the next order.</string>
     <string name="menus_group_titles">Game titles</string>
     <string name="menus_group_titles_help">Names under the game cards, in every grid.</string>
-    <string name="menus_group_hidden">Show hidden games</string>
-    <!-- Beside Show hidden games in private mode (a PIN guards hidden games). -->
-    <string name="menus_group_private">Private</string>
-    <string name="menus_group_private_help">Private mode keeps hidden games out of sight until your PIN shows them.</string>
-    <string name="menus_group_hidden_help">Hidden games show, dimmed, while this is on.</string>
 
     <!-- The menu card's title: the More… page, or the main page. -->
     <string name="menus_action_more_title">More</string>

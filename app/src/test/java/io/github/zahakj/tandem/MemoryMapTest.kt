@@ -66,7 +66,7 @@ class MemoryMapTest {
         val lines = MemoryMap.parsePs(ps)
         assertTrue(lines.none { it.name.startsWith("[") })
         assertEquals(10, lines.size + 1) // header gone too, [kthreadd] gone
-        assertEquals(900_000L * 1024, lines.first { it.pid == 3000 }.rss)
+        assertEquals(900_000L, lines.first { it.pid == 3000 }.rssKb)
         // ps without numeric uids: user names.
         assertEquals(10_150, MemoryMap.uidOf("u0_a150"))
         assertEquals(1000, MemoryMap.uidOf("system"))
@@ -97,12 +97,13 @@ class MemoryMapTest {
         val apps = MemoryMap.group(MemoryMap.parsePs(ps), MemoryMap.parseLru(lru))
         val eden = apps.first { it.pkg == "dev.eden.eden_emulator" }
         assertEquals(2, eden.processes.size)
-        assertEquals(1_000_000L * 1024, eden.rss)
+        assertEquals(1_000_000L, eden.rssKb)
+        assertNull(eden.share)
         // The most awake of its processes: Background beats Cached.
         assertEquals(ProcState.Background, eden.state)
         assertTrue(eden.hasActivities)
         assertEquals("dev.eden.eden_emulator", apps.first().pkg)
-        assertEquals(apps.sortedByDescending { it.rss }.map { it.pkg }, apps.map { it.pkg })
+        assertEquals(apps.sortedByDescending { it.rssKb }.map { it.pkg }, apps.map { it.pkg })
         // Daemons and system_server are one read-only group.
         val native = apps.first { it.pkg == MemoryMap.NATIVE }
         assertEquals(setOf("init", "system_server", "/system/bin/surfaceflinger"), native.processes.map { it.name }.toSet())
@@ -149,11 +150,6 @@ class MemoryMapTest {
         assertEquals(listOf("com.example.old", "com.example.browser"), closing.map { it.pkg })
     }
 
-    @Test fun readsPss() {
-        assertEquals(123_456L * 1024, MemoryMap.parsePss("  TOTAL PSS:   123456            TOTAL RSS:   234567      TOTAL SWAP PSS:  0"))
-        assertEquals(98_765L * 1024, MemoryMap.parsePss("        TOTAL    98765    12000    1000\n"))
-        assertNull(MemoryMap.parsePss("No process found for: x"))
-    }
 
     @Test fun samplesOnlyWhileAwake() {
         assertEquals(1000L, MemoryMap.samplePeriodMs(IdleBudget.Stage.Active))

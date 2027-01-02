@@ -5,6 +5,7 @@ import android.util.Log
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 /**
@@ -116,6 +117,12 @@ object MonitorPrefs {
 
     private fun file(ctx: Context) = File(dir(ctx), "prefs.json")
 
+    /** The settings as they are in the file, for a backup; null when it is there and can't be read. */
+    fun saved(ctx: Context): MonitorSettings? = saved(file(ctx))
+
+    internal fun saved(f: File): MonitorSettings? =
+        if (!f.exists()) MonitorSettings() else runCatching { f.readText().also { json.parseToJsonElement(it).jsonObject } }.getOrNull()?.let(::decode)
+
     fun load(ctx: Context): MonitorSettings {
         val known = homeKnown(ctx)
         val s = runCatching { decode(file(ctx).readText()) }.getOrDefault(MonitorSettings()).copy(home = known == true)
@@ -196,6 +203,9 @@ object MonitorDevice {
         val ayn = runCatching { ctx.packageManager.getPackageInfo(AynPanel.PACKAGE, 0); true }.getOrDefault(false)
         DeviceKind.of(android.os.Build.MANUFACTURER, android.os.Build.MODEL, ayn).also { known = it }
     }
+
+    /** The model, as a backup says where it was made. */
+    val name: String get() = listOfNotNull(android.os.Build.MANUFACTURER, android.os.Build.MODEL).joinToString(" ").trim()
 
     /** Whose panel this handheld has besides Tandem's, or null. */
     fun maker(ctx: Context): Maker? = when (kind(ctx)) {

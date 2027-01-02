@@ -2,14 +2,6 @@ package io.github.zahakj.tandem.ui
 
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,10 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -319,27 +309,10 @@ private fun EditorHeader(item: GridItem, sections: List<EditSection>) = EditorTo
     tabs = if (sections.size > 1) { { SectionTabs(sections) } } else null,
 )
 
-/** The sections as small pills, the one shown filled; its pill glides to the next with L1 / R1. */
+/** The sections between L1 and R1; a tap shows another. */
 @Composable
-private fun SectionTabs(sections: List<EditSection>) {
-    Row(
-        Modifier.background(Palette.CardHigh, BarShape).padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (s in sections) {
-            val on = s == TileEditor.section
-            val fill by animateColorAsState(if (on) sectionColor(s).copy(alpha = 0.32f) else Color.Transparent, Motion.fade(160), label = "tab")
-            Box(
-                Modifier.background(fill, ButtonShape).swallowTaps { TileEditor.section = s; TileEditor.chosen = true; Sounds.page() }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    Tx.s(s.label), style = MaterialTheme.typography.labelMedium, color = if (on) Palette.Text else Palette.Muted,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
+private fun SectionTabs(sections: List<EditSection>) = GlideTabs(sections, TileEditor.section, { Tx.s(it.label) }, ::sectionColor, 12.dp) { s ->
+    TileEditor.section = s; TileEditor.chosen = true; Sounds.page()
 }
 
 private fun sectionColor(s: EditSection): Color = when (s) {
@@ -494,6 +467,12 @@ private fun OtherScreen(item: GridItem, modifier: Modifier) {
     }
 }
 
+/** What the section pane shows: a [section], or the choice or page one of its rows opened in its place. */
+private class TileView(val section: EditSection, val order: List<EditSection>, val rows: List<MenuAction>, val choosing: MenuAction?, val page: MenuPage?) {
+    val plain get() = choosing == null && page == null
+    val key = section.name + if (choosing != null) ":choose:" + choosing.id else if (page != null) ":page:" + page.title else ""
+}
+
 /**
  * The section shown: its name and what it holds, then its rows under one gliding highlight, and (when it has only a
  * few) a card saying something useful about it. A row that opens a page (Move to folder…) or a choice (Open games on)
@@ -504,66 +483,43 @@ private fun SectionPane(t: TileMenuTarget, spec: MenuSpec?, sections: Map<EditSe
     val section = TileEditor.section
     val rows = sections[section].orEmpty()
     val choosing = ActionMenu.choosing?.let { id -> rows.firstOrNull { it.id == id && it.choices != null } }
-    val page = spec?.page
-    val level = when {
-        choosing != null -> "choose:${choosing.id}"
-        page != null -> "page:${page.title}"
-        else -> "section:${section.name}"
-    }
-    val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
-    val toEnd = if (isRtl) -1 else 1
-    val order = remember(sections) { sections.keys.toList() }
-    AnimatedContent(
-        level, Modifier.fillMaxSize(),
-        transitionSpec = {
-            // Sections slide the way L1 / R1 went; a page or a choice comes in from the end side.
-            val from = order.indexOfFirst { initialState == "section:${it.name}" }
-            val to = order.indexOfFirst { targetState == "section:${it.name}" }
-            val dir = when {
-                from >= 0 && to >= 0 -> if (to > from) 1 else -1
-                targetState.startsWith("section:") -> -1
-                else -> 1
-            } * toEnd
-            Motion.turn(dir)
-        },
-        label = "edit-section",
-    ) { key ->
-        val routeKey = TileEditor.routeOf(t, section) + ":" + key.substringBefore(':')
+    val view = TileView(section, sections.keys.toList(), rows, choosing, spec?.page?.takeIf { choosing == null })
+    PaneGlide(view, { it.key }, { from, to ->
+        // Sections glide the way L1 / R1 went; a page or a choice comes in from the end side.
+        if (from.plain && to.plain) glideWay(to.order.indexOf(from.section), to.order.indexOf(to.section), to.order.size) else if (to.plain) -1 else 1
+    }, Modifier.fillMaxSize()) { v ->
+        val routeKey = TileEditor.routeOf(t, v.section) + ":" + (if (v.choosing != null) "choose" else if (v.page != null) "page" else "section")
+        val color = sectionColor(v.section)
         // Moving it, hiding it and taking it away are done with this screen, unless they open a page of choices first.
-        val closesAfter = section == EditSection.Organize
+        val closesAfter = v.section == EditSection.Organize
         fun after(a: MenuAction): MenuAction = if (!closesAfter || a.choices != null || a.hold) a else a.withClick {
             a.onClick()
             if (!IconGrid.choosingFolder) TileEditor.close()
         }
         val back: (String) -> MenuAction = { title -> MenuAction("back", title, Glyph.Back, Palette.Lavender) {
-            if (key.startsWith("choose:")) ActionMenu.choosing = null else page?.onBack?.invoke()
+            if (v.choosing != null) ActionMenu.choosing = null else v.page?.onBack?.invoke()
         } }
         val shownRows: List<MenuAction> = when {
-            key.startsWith("choose:") && choosing != null -> listOf(back(choosing.label)) + choosing.choices.orEmpty().mapIndexed { i, c ->
-                MenuAction("ch:$i", c.label, c.glyph ?: choosing.glyph, choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
+            v.choosing != null -> listOf(back(v.choosing.label)) + v.choosing.choices.orEmpty().mapIndexed { i, c ->
+                MenuAction("ch:$i", c.label, c.glyph ?: v.choosing.glyph, v.choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
                     c.pick()
                     ActionMenu.choosing = null
                 }
             }
-            key.startsWith("page:") && page != null -> listOf(back(page.title)) + page.actions.map(::after)
-            else -> rows.map(::after)
+            v.page != null -> listOf(back(v.page.title)) + v.page.actions.map(::after)
+            else -> v.rows.map(::after)
         }
-        val state = rememberScrollState()
         Column(Modifier.fillMaxSize()) {
-            val title = when {
-                key.startsWith("choose:") -> choosing?.label
-                key.startsWith("page:") -> page?.title
-                else -> null
-            }
+            val title = v.choosing?.label ?: v.page?.title
             Text(
-                title ?: Tx.s(section.label), Modifier.padding(start = 14.dp, top = 2.dp), style = MaterialTheme.typography.titleMedium,
-                color = sectionColor(section), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                title ?: Tx.s(v.section.label), Modifier.padding(start = 14.dp, top = 2.dp), style = MaterialTheme.typography.titleMedium,
+                color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (title == null) ShrinkText(Tx.s(section.blurb), MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), maxLines = 2, minScale = 0.8f, color = Palette.Muted)
-            Box(Modifier.fillMaxWidth().weight(1f).fadingEdges(state).verticalScroll(state)) {
+            if (title == null) ShrinkText(Tx.s(v.section.blurb), MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), maxLines = 2, minScale = 0.8f, color = Palette.Muted)
+            PaneScroll {
                 Column {
                     LiftRows(routeKey, shownRows, onFocus = { a -> TileEditor.focusedRow = a.id })
-                    if (title == null && shownRows.size <= 4) SectionTip(section)
+                    if (title == null && shownRows.size <= 4) SectionTip(v.section)
                 }
             }
         }

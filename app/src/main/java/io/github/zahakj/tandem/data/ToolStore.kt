@@ -72,10 +72,10 @@ object ToolPlans {
 
     const val OPENS = "opensOn"
     const val BEFORE = "before"
-    /** What a span is drawn as: the art of what was played, a hill for each game, or the hours it was played at. */
+    /** What a span is drawn as: the art of what was played, a hill for each game, or a log: bars of time over the games as icons. */
     const val ART = "tandem/art"
     const val HILLS = "tandem/hills"
-    const val HOURS = "tandem/hours"
+    const val LOG = "tandem/log"
     /** What a day of the calendar shows: its main game, or every game it had. */
     const val DAY_SHOWS = "dayShows"
     const val MAIN = "main"
@@ -83,7 +83,7 @@ object ToolPlans {
     const val NOTE_MARKS = "noteMarks"
 
     val Journal = ToolPlan(
-        "journal", listOf(ART, HILLS, HOURS),
+        "journal", listOf(ART, HILLS, LOG),
         listOf(
             ToolChoice(OPENS, listOf("week", "month", "year"), travels = true, default = "month"),
             Week,
@@ -222,11 +222,16 @@ object ToolsJson {
         return Read(ToolsState(out), left)
     }
 
-    private fun current(root: JsonObject): JsonObject = joined(achievements(root))
+    private fun current(root: JsonObject): JsonObject = joined(hours(achievements(root)))
+
+    /** Up to 0.18 the Journal had the hours played at; the log has their place. Stats of 0.17 had them too. */
+    private fun hours(root: JsonObject): JsonObject = JsonObject(root.mapValues { (id, e) ->
+        if ((id == ToolPlans.Journal.id || id == STATS) && e is JsonObject && e.string("layout") == "tandem/hours") JsonObject(e + ("layout" to JsonPrimitive(ToolPlans.LOG))) else e
+    })
 
     /**
      * Up to 0.17 Stats was a tool of its own. What was chosen there is the Journal's now, but for what the Journal has
-     * already. Its hills and its hours are layouts of the Journal; every other layout of the two is nearest to the
+     * already. Its hills and its hours ([hours]) are layouts of the Journal; every other layout of the two is nearest to the
      * default. A file that names the month (a shared look) opens on it, unless Stats said the year:
      * the week was what Stats opened on by itself, and a shared look says that too, so there it is nobody's choice.
      */

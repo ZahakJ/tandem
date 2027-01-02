@@ -193,7 +193,7 @@ Les jeux PC vivent dans `ROMs/windows` (ou `ROMs/pc`, `ROMs/steam`) sous forme d
 GameNative est le premier émulateur du système. Pour les raccourcis Winlator, choisis Winlator jeu par jeu (<kbd>Y</kbd> › **Modifier** › **Lancement** › **Émulateur**) ou comme émulateur du système dans **Systèmes et émulateurs**.
 
 - **Les jeux installés dans DroidDeck ou GameNative n’ont pas besoin de raccourci.** Ils apparaissent tout seuls, de toutes les boutiques : voir [Jeux installés dans DroidDeck et GameNative](#games-installed-in-droiddeck-and-gamenative).
-- **DroidDeck comme lanceur.** [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) 0.7 ou plus récent fait tourner un jeu Steam dans le vrai client Steam, ainsi que les jeux de ses autres boutiques. Pour un raccourci à toi (`.steam`, `.steamappid`, ou un fichier de boutique comme `.epic` exporté par DroidDeck), <kbd>Y</kbd> › **Modifier** › **Lancement** › **Émulateur** propose DroidDeck à côté de GameNative (et de Winlator, s’il est installé), pour ce jeu seulement. GameNative reste celui du système par défaut.
+- **DroidDeck comme lanceur.** [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) 0.7 ou plus récent fait tourner un jeu Steam dans le vrai client Steam, ainsi que les jeux de ses autres boutiques. Pour un raccourci à toi (`.steam`, `.steamappid`, ou un fichier de boutique comme `.epic` exporté par DroidDeck), <kbd>Y</kbd> › **Modifier** › **Lancement** › **Émulateur** propose DroidDeck à côté de GameNative (et de Winlator, s’il est installé), pour ce jeu seulement. GameNative reste celui du système par défaut.
 - **Les jeux streamés depuis ton PC.** Un fichier `.moonlight` dans le même dossier est un jeu qui tourne sur ton propre PC et se streame vers la console via Moonlight ; il se range avec les autres jeux PC et s’ouvre toujours dans Moonlight. Ce qu’on met dans le fichier est expliqué dans [Streamer depuis un PC à la maison](streaming.md#a-tile-for-each-streamed-game).
 - **Des visuels pour les raccourcis Steam.** Après chaque analyse, un jeu `.steam` auquel il manque sa jaquette, sa bannière ou son logo les récupère dans les images publiques de la boutique Steam grâce à son app id, sans compte ni clé, et les enregistre dans `ROMs/downloaded_media/windows/` comme les visuels scrapés. Ça n’arrive jamais pour les jeux masqués ni en mode privé.
 - **Les succès Steam.** Avec ta propre clé Web API Steam et ton compte, Tandem affiche les succès d’un jeu Steam et te dit ce que tu as débloqué quand tu reviens d’une partie. Voir [Succès Steam](#steam-achievements).
@@ -222,7 +222,7 @@ Pour `ROMs/windows/Some Game.steam`, ça donne `icon/Some Game.jpg`, `hero/Some 
 
 ### Jeux installés dans DroidDeck et GameNative
 
-Les jeux que tu installes dans [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) ou télécharges dans [GameNative](https://github.com/utkarshdalal/GameNative/releases) apparaissent tout seuls parmi tes jeux PC, de toutes les boutiques de l’appli, et se lancent directement dans cette appli. Pas de raccourci : rien n’est écrit dans tes dossiers de jeux.
+Les jeux que tu installes dans [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) ou télécharges dans [GameNative](https://github.com/utkarshdalal/GameNative/releases) apparaissent tout seuls parmi tes jeux PC, de toutes les boutiques de l’appli, et se lancent directement dans cette appli. Pas de raccourci : rien n’est écrit dans tes dossiers de jeux.
 
 | Appli | Boutiques |
 | --- | --- |
@@ -447,9 +447,11 @@ Hors ligne, la carte indique que seul ce qui est sur la console a été cherché
 
 **Une image.** <kbd>A</kbd> sur une vignette l’affiche en grand, dit d’où elle vient (tu l’as choisie, un scraping l’a trouvée, ou elle vient du dossier de visuels du jeu) et quel écran la montre en ce moment (**À l’écran du haut en ce moment**), et propose :
 
-- **Choisir parmi les résultats** (jaquette, bannière et logo) : ce que chaque source a pour ce jeu, en grille. <kbd>L1</kbd> / <kbd>R1</kbd> passent de la jaquette à la bannière et au logo. Celle que tu choisis est verrouillée, pour que les scrapings suivants la gardent.
+- **Choisir parmi les résultats** (jaquette, bannière et logo) : ce que chaque source a pour ce jeu, en grille. <kbd>L1</kbd> / <kbd>R1</kbd> passent de la jaquette à la bannière et au logo. Celle que tu choisis est verrouillée, pour que les scrapings suivants la gardent. Les images du même jeu déjà présentes sur la console, sous un autre système ou un nom un peu différent, sont proposées aussi. Sous les images, tu trouves **Chercher sous un autre nom**, **Trouver des visuels** pour ce seul jeu, et chaque source avec ce qu’elle a donné : combien d’images, rien, pas de réponse, ou pas interrogée et pourquoi. <kbd>A</kbd> sur une source ouvre sa carte, où tu saisis le compte ; s’il est nouveau ou modifié, la page relance la recherche toute seule. Une source qui n’a pas répondu est interrogée à nouveau, elle seule ; une source au quota épuisé l’indique et reste de côté jusqu’à plus tard. Ouverte hors ligne, la page cherche toute seule dès que la connexion revient. Pour un jeu Switch, seul LaunchBox se passe de compte, et sa base de données (environ 105 Mo) se télécharge depuis sa ligne ; libretro n’a pas d’images Switch.
 - **Choisir une image** (**Choisir une vidéo** sur la vignette vidéo) : une des tiennes, via le sélecteur de fichiers d’Android. Verrouillée aussi.
 - **Retirer** : oublie l’image indiquée par les infos du jeu, et l’image du dossier de visuels revient s’il y en a une. Annuler la remet. Tandem ne supprime jamais un fichier que tu as mis dans les dossiers de visuels.
+
+![Choisir la jaquette de Star Drift : depuis cet appareil et trois jaquettes, et en dessous la recherche sous un autre nom et Trouver des visuels.](../../../../site/assets/screenshots/guide/choose-artwork.webp "Choisir un visuel")
 
 ### Choisir un émulateur
 
@@ -624,11 +626,16 @@ Le **Journal** garde chaque fois que tu as joué, et ce que ça fait en tout. Il
 - <kbd>A</kbd> entre dans le jour : ses sessions, tes notes, ce que tu as obtenu et les captures que tu as prises. Là, <kbd>A</kbd> ouvre le jeu ou écrit la note, et <kbd>X</kbd> ouvre les succès du jeu.
 - Touche un jeu à côté du total pour ne garder que lui. <kbd>B</kbd> ramène les autres.
 
-<kbd>Y</kbd> (**Plus**) propose **Note**, **Note du jeu**, **Noter** et **Ce jeu seulement**, les listes **Depuis toujours** (temps de jeu importé compris), **Par système** et **Par statut**, puis **Changer la disposition**, **Enregistrer l’image**, **Exporter les stats de jeu** et **Effacer toutes les sessions**. **Changer la disposition** dessine la semaine, le mois ou l’année de trois façons. **Illustrations** montre ce que tu as joué en images. **Collines** a une colline par jeu, la plus haute pour le plus joué. **Heures** montre à quel moment de la journée tu as joué. **Enregistrer l’image** met la semaine, le mois ou l’année dans `ROMs/screenshots`, pour la Galerie.
+<kbd>Y</kbd> (**Plus**) propose **Note**, **Note du jeu**, **Noter** et **Ce jeu seulement**, les listes **Depuis toujours** (temps de jeu importé compris), **Par système** et **Par statut**, puis **Changer la disposition**, **Enregistrer l’image**, **Exporter les stats de jeu** et **Effacer toutes les sessions**. **Changer la disposition** dessine la semaine, le mois ou l’année de trois façons. **Illustrations** montre ce que tu as joué en images. **Collines** a une colline par jeu, la plus haute pour le plus joué. **Carnet de jeu** montre ton temps en barres, au-dessus des icônes de tes jeux. **Enregistrer l’image** met la semaine, le mois ou l’année dans `ROMs/screenshots`, pour la Galerie.
 
 **Changer la disposition** règle aussi sur quoi s’ouvre le Journal (le mois au début), s’il compare avec la période d’avant, le jour où commence la semaine, si un jour du mois montre son jeu principal ou tous, et un crayon sur les jours avec une note.
 
 ![Décembre dans le Journal, en calendrier dont les jours joués portent la jaquette de leurs jeux.](../../../../site/assets/screenshots/guide/journal-month.webp "Le mois")
+
+Dans le **Carnet de jeu**, <kbd>◀</kbd> <kbd>▶</kbd> passent d’une barre à l’autre, et <kbd>A</kbd> ouvre un jour heure par heure. <kbd>▼</kbd> descend aux jeux : celui que tu choisis montre son temps sur la période affichée, combien de fois tu y as joué, la moyenne, et la première et la dernière fois. <kbd>X</kbd> les trie : le plus de temps, le plus souvent ou le plus longtemps d’affilée. Là, <kbd>L1</kbd> et <kbd>R1</kbd> ont aussi **Jour** et **Depuis toujours**.
+
+![Le Carnet de jeu sur l’écran du haut : Coral Quest avec son temps cette semaine, le nombre de parties, la moyenne, la première et la dernière fois, au-dessus d’une barre par jour où sa part est en couleur.](../../../../site/assets/screenshots/guide/journal-log.webp "Le Carnet de jeu")
+![L’écran du bas du Carnet de jeu : les jeux les plus joués, quatre icônes avec leur temps en dessous, Coral Quest en surbrillance.](../../../../site/assets/screenshots/guide/journal-log-bottom.webp "Ses jeux, par temps de jeu")
 
 **Par statut** liste tes jeux : En cours, À jouer, Terminés (complétés compris), En pause, Sans fin et tes propres statuts, et **Tes mieux notés** dès que tu as noté un jeu. <kbd>A</kbd> sur l’un d’eux liste ses jeux, et <kbd>A</kbd> y lance le jeu. **Joués, sans statut** passe en revue les jeux joués sans statut, un par un, du plus joué au moins joué.
 
@@ -731,9 +738,9 @@ Enregistre tes favoris, ton temps de jeu, ta disposition et tes paramètres dans
 | Partie | Contient |
 |---|---|
 | Données de jeu | Favoris, infos, statuts, tes notes, temps de jeu, sessions de jeu, journal, dossiers masqués, correspondances RetroAchievements |
-| Apparence | Thème, couleurs, fonds d’écran, sons, animations |
+| Apparence | Thème, couleurs, fonds d’écran, sons, animations, tes configs enregistrées |
 | Disposition et dossiers | Grille d’icônes, dossiers, dock, widgets |
-| Systèmes et émulateurs | Choix d’émulateurs, dossiers des systèmes, choix pour les applis (écran, nom, icône), manettes, réglages de scraping |
+| Systèmes et émulateurs | Choix d’émulateurs, dossiers des systèmes, choix pour les applis (écran, nom, icône), manettes, le Moniteur et ses boutons, réglages de scraping |
 
 > [!NOTE]
 > Les clés et identifiants de scraping et ta clé RetroAchievements sont laissés de côté, sauf si tu actives **Clés de compte et identifiants**. Le dossier de sauvegarde est sur le stockage partagé, où les autres applis qui ont accès au stockage peuvent le lire.
@@ -751,7 +758,8 @@ Enregistre tes favoris, ton temps de jeu, ta disposition et tes paramètres dans
 
 - **Les sauvegardes automatiques.** Tandem en enregistre une avant une restauration, avant **Importer la config Cocoon** et avant **Réinitialiser le look**. Il garde les cinq dernières sauvegardes automatiques ; celles que tu fais toi-même restent jusqu’à ce que tu les supprimes.
 - **Ce qu’il y a dedans.** Chaque sauvegarde est un dossier contenant les fichiers [ci-dessus](#where-your-data-lives) plus un `manifest.json` qui liste son contenu, les nombres (jeux, vignettes, dossiers, widgets, sessions) et la version de Tandem.
-- **Chaque partie est restaurée à part :** si l’une ne peut pas être lue, les autres sont quand même récupérées, et le message dit laquelle. Restaurer ne désactive jamais le mode privé, et les clés déjà sur l’appareil restent quand la sauvegarde n’en a pas.
+- **Chaque partie est restaurée à part :** si l’une ne peut pas être lue, les autres sont quand même récupérées, et le message dit laquelle. Restaurer ne désactive jamais le mode privé, et les clés déjà sur l’appareil restent quand la sauvegarde n’en a pas. Si une config enregistrée ne peut pas être lue, peut-être parce qu’elle vient d’un Tandem plus récent, elle seule reste de côté, et le message le dit.
+- **Sur une autre console**, ce que le Moniteur affiche revient, mais ses boutons y restent comme ils sont. Ils reviennent sur le même modèle, sauf si le bouton de la sauvegarde n’y marche pas encore et que le tien marche.
 - **Les anciennes sauvegardes.** Une sauvegarde faite par un ancien Tandem (`library.json` et `settings.json` directement dans `ROMs/tandem/backup/`) apparaît en fin de liste comme **Ancienne sauvegarde**.
 
 </details>

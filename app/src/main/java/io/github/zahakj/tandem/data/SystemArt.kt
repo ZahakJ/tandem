@@ -166,6 +166,10 @@ object SystemArt {
         ArtSlot.Logo -> style.copy(logo = FolderStyle.LOGO_AUTO, logoRef = null, logoFile = null, webLogo = option)
     }
 
+    private val WIKIDATA_ID = Regex("Q[1-9][0-9]{0,10}")
+    private val TAGS = Regex("<[^>]*>")
+    private val GAPS = Regex("\\s+")
+    private val IMAGE_ID = Regex("[a-z0-9]{1,40}")
     private val SYSTEM_ID = Regex("[a-z0-9_]{1,48}")
 
     /** A system's folder name under tandem/art/systems: its id when safe, else a safe stand-in that stays the same. */
@@ -184,7 +188,7 @@ object SystemArt {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Wikidata ids are "Q" and digits; nothing else is ever sent. */
-    fun isWikidataId(id: String?): Boolean = id != null && Regex("Q[1-9][0-9]{0,10}").matches(id)
+    fun isWikidataId(id: String?): Boolean = id != null && WIKIDATA_ID.matches(id)
 
     /**
      * The one Wikidata query a fetch makes: each item's best-ranked image (P18, a photo of the console) and logo image
@@ -245,8 +249,8 @@ object SystemArt {
 
     /** An HTML snippet (Commons's artist field) as plain words. */
     fun plain(html: String): String =
-        html.replace(Regex("<[^>]*>"), " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'")
-            .replace("&nbsp;", " ").replace(Regex("\\s+"), " ").trim()
+        html.replace(TAGS, " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'")
+            .replace("&nbsp;", " ").replace(GAPS, " ").trim()
 
     // ---- RetroArch --------------------------------------------------------------------------------------------------
 
@@ -303,7 +307,7 @@ object SystemArt {
         val list = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonArray ?: return emptyMap()
         return list.mapNotNull { it as? JsonObject }.mapNotNull { p ->
             val id = (p["id"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
-            val logo = p.obj("platform_logo")?.str("image_id")?.takeIf { Regex("[a-z0-9]{1,40}").matches(it) } ?: return@mapNotNull null
+            val logo = p.obj("platform_logo")?.str("image_id")?.takeIf { IMAGE_ID.matches(it) } ?: return@mapNotNull null
             id to logo
         }.toMap()
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One yes to device access is enough (access/OneYes.kt, ui/OneYesAsk.kt). -->
+<resources>
+    <string name="oneyes_ask_detail">Tandem then does this for you. Turn it off any time in Settings.</string>
+    <string name="oneyes_android">Android’s page</string>
+    <string name="oneyes_now">On for Tandem: %1$s</string>
+    <string name="oneyes_overlay">show over games</string>
+    <string name="oneyes_keys">hear your buttons</string>
+    <string name="oneyes_quiet">Do Not Disturb</string>
+    <string name="oneyes_notes">show notifications</string>
+    <string name="oneyes_comma">", "</string>
+    <string name="oneyes_doing">Switching on…</string>
+    <string name="oneyes_again">Switch it on again?</string>
+    <string name="oneyes_again_detail">Switched off in Android’s settings: %1$s</string>
+    <string name="oneyes_again_yes">Switch on</string>
+</resources>

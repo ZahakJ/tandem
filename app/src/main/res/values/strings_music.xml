@@ -52,6 +52,7 @@
     <string name="music_game">Game</string>
     <string name="music_only">Only my music</string>
     <string name="music_game_not">This game’s sound can’t be changed</string>
+    <string name="music_game_access">Needs built-in access</string>
     <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
     <string name="music_open">Open Music</string>
     <string name="music_stop">Stop music</string>

@@ -1,0 +1,727 @@
+== mem
+MemTotal:       15621188 kB
+MemFree:         1189828 kB
+MemAvailable:   10398580 kB
+Buffers:             256 kB
+Cached:          8823628 kB
+SwapCached:            0 kB
+Active:          3161624 kB
+Inactive:        7803304 kB
+Active(anon):    1321816 kB
+Inactive(anon):   985720 kB
+Active(file):    1839808 kB
+Inactive(file):  6817584 kB
+Unevictable:      138840 kB
+Mlocked:          137432 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:               900 kB
+Writeback:             0 kB
+AnonPages:       2280072 kB
+Mapped:           662616 kB
+Shmem:             30712 kB
+KReclaimable:     847456 kB
+Slab:            1084508 kB
+SReclaimable:     639088 kB
+SUnreclaim:       445420 kB
+KernelStack:       52640 kB
+ShadowCallStack:   13192 kB
+PageTables:       104484 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     7810592 kB
+Committed_AS:   81017492 kB
+VmallocTotal:   259653632 kB
+VmallocUsed:      272328 kB
+VmallocChunk:          0 kB
+Percpu:            14272 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+CmaTotal:         630784 kB
+CmaFree:           11612 kB
+== ps
+  PID   UID    RSS NAME
+100 0 11640 init
+101 0 5156 init
+102 0 6208 daemon1
+103 1092 3832 daemon2
+104 1013 2864 daemon3
+105 1036 24244 daemon4
+106 1069 7464 daemon5
+107 1000 5460 daemon6
+108 1000 7664 daemon7
+109 1000 3784 daemon8
+110 1000 3520 daemon9
+111 1000 6076 daemon10
+112 1000 4160 daemon11
+113 1000 3960 daemon12
+114 0 7780 daemon13
+115 0 3336 daemon14
+116 0 2992 daemon15
+117 1000 5240 daemon16
+118 1000 3224 daemon17
+119 1000 5696 daemon18
+120 1017 15232 daemon19
+121 1000 3648 daemon20
+122 0 4144 daemon21
+123 1000 4240 daemon22
+124 1058 2980 daemon23
+125 0 6876 daemon24
+126 1000 3632 daemon25
+127 10067 171680 app.n1:p1
+128 1066 4456 daemon26
+129 1000 5532 daemon27
+130 1000 4028 daemon28
+131 1000 4232 daemon29
+132 1002 6560 daemon30
+133 1013 896 daemon31
+134 1013 4632 daemon32
+135 1013 6324 daemon33
+136 1021 4728 daemon34
+137 1000 4952 daemon35
+138 1000 5372 daemon36
+139 1000 5532 daemon37
+140 1000 7480 daemon38
+141 0 4096 daemon39
+142 0 3932 daemon40
+143 0 3636 daemon41
+144 1010 13228 daemon42
+145 1000 3800 daemon43
+146 1000 3812 daemon44
+147 9999 4360 daemon45
+148 0 6696 daemon46
+149 1013 3664 daemon47
+150 1000 6456 daemon48
+151 1000 5124 daemon49
+152 1000 4092 daemon50
+153 1000 6632 daemon51
+154 1000 25620 daemon52
+155 1000 3812 daemon53
+156 0 6468 daemon54
+157 1000 4552 daemon55
+158 0 3528 daemon56
+159 0 13744 daemon57
+160 1000 5216 daemon58
+161 1000 3916 daemon59
+162 1000 3616 daemon60
+163 1000 4196 daemon61
+164 1000 5348 daemon62
+165 1000 4688 daemon63
+166 1046 40504 app.n2
+167 1046 9392 app.n3
+168 1000 4680 daemon64
+169 1000 4108 daemon65
+170 1000 4076 daemon66
+171 1000 3784 daemon67
+172 1013 5328 daemon68
+173 1000 3516 daemon69
+174 1000 3044 daemon70
+175 1076 5612 daemon71
+176 1072 5956 daemon72
+177 1000 4508 daemon73
+178 9999 3448 daemon74
+179 2903 3372 daemon75
+180 1000 3200 app.n4
+181 0 4288 daemon76
+182 10067 203668 app.n1
+183 10125 89964 app.n5
+184 1047 14608 daemon77
+185 1013 46028 daemon78
+186 1010 6632 daemon79
+187 1000 4744 daemon80
+188 10129 118888 app.n6
+189 1000 3296 daemon81
+190 1019 1456 daemon82
+191 9999 4212 daemon83
+192 10141 181936 app.n7
+193 1000 4800 daemon84
+194 1000 4104 daemon85
+195 1000 4656 daemon86
+196 1000 5364 daemon87
+197 1000 5128 daemon88
+198 1000 8444 daemon89
+199 0 120532 zygote64
+200 0 71736 daemon90
+201 1067 4512 daemon91
+202 0 8784 daemon92
+203 1040 23032 app.n8
+204 1013 20764 app.n9
+205 0 9504 daemon93
+206 0 8240 daemon94
+207 1000 7860 daemon95
+208 1000 3556 daemon96
+209 1046 2852 app.n10
+210 1000 6956 daemon97
+211 1000 5040 daemon98
+212 1001 4816 daemon99
+213 1001 3732 daemon100
+214 1001 5232 daemon101
+215 1001 5144 daemon102
+216 1001 4752 daemon103
+217 1001 3408 daemon104
+218 0 3028 daemon105
+219 0 2932 daemon106
+220 1001 5076 daemon107
+221 1001 5204 daemon108
+222 1001 6892 daemon109
+223 1001 3528 daemon110
+224 1021 4624 daemon111
+225 1000 4812 daemon112
+226 1000 4012 daemon113
+227 1000 3492 daemon114
+228 1046 16152 app.n11
+229 1000 4508 daemon115
+230 1001 2476 daemon116
+231 1021 3760 daemon117
+232 1021 3748 daemon118
+233 1000 5528 daemon119
+234 0 6964 daemon120
+235 1021 2268 daemon121
+236 1000 4052 daemon122
+237 1000 4176 daemon123
+238 1000 6992 daemon124
+239 1000 6220 daemon125
+240 1000 4032 daemon126
+241 2000 12152 daemon127
+242 1000 119580 daemon128
+243 0 2420 daemon129
+244 1000 585204 system_server
+245 1041 17124 daemon130
+246 1041 29376 daemon131
+247 1000 57008 surfaceflinger
+248 10091 264412 com.android.systemui
+249 1073 111096 app.n12
+250 1002 130896 app.n13
+251 1000 153416 app.n14
+252 10054 96828 daemon132
+253 10053 91188 daemon133
+254 1068 88416 app.n15
+255 1000 135400 app.n16
+256 1000 99952 app.n17
+257 1000 107904 app.n18
+258 1010 4700 daemon134
+259 1053 51600 daemon135
+260 10154 112536 app.n19
+261 10078 274060 app.n20
+262 1000 3896 daemon136
+263 0 3620 daemon137
+264 1000 4056 daemon138
+265 10109 266316 app.n21
+266 10087 95332 app.n22
+267 1000 88292 daemon139:p2
+268 1000 91060 app.n23
+269 10153 109924 app.n24
+270 10030 182844 app.n25
+271 10064 123020 app.n26
+272 1000 90920 app.n27
+273 10026 105128 app.n28
+274 0 105172 daemon140
+275 0 134192 daemon141
+276 2000 3484 daemon142
+277 10059 84924 daemon143
+278 10110 114472 daemon144
+279 10081 101920 app.n29
+280 10098 86032 app.n30
+281 10090 118256 app.n31
+282 10083 85696 daemon145:p2
+283 2000 4260 daemon146
+284 10068 300332 app.n32
+285 10068 94592 daemon147
+286 10120 142036 app.n33
+287 10023 86432 app.n34
+288 10071 90916 app.n35
+289 10155 334840 io.github.zahakj.tandem
+290 10155 99780 io.github.zahakj.tandem:monitor
+291 10107 110532 app.n36
+292 9999 3292 daemon148
+293 10035 91056 app.n37
+294 2000 159792 app.n38
+295 1000 115812 app.n39
+296 10148 106016 app.n40
+297 10148 2488 daemon149
+298 0 928 daemon150
+299 0 104588 app.n40:p5
+2 0 0 [kthreadd]
+== dump
+version,1
+time,901682654,902151242
+oom,native,2016804,N/A
+proc,native,init,100,11704,N/A,e
+proc,native,init,101,5504,N/A,e
+proc,native,daemon1,102,6216,N/A,e
+proc,native,daemon2,103,4020,N/A,e
+proc,native,daemon3,104,4168,N/A,e
+proc,native,daemon4,105,24640,N/A,e
+proc,native,daemon5,106,7876,N/A,e
+proc,native,daemon6,107,5548,N/A,e
+proc,native,daemon7,108,7952,N/A,e
+proc,native,daemon8,109,3932,N/A,e
+proc,native,daemon9,110,4668,N/A,e
+proc,native,daemon10,111,6112,N/A,e
+proc,native,daemon11,112,5300,N/A,e
+proc,native,daemon12,113,4160,N/A,e
+proc,native,daemon13,114,8228,N/A,e
+proc,native,daemon14,115,3396,N/A,e
+proc,native,daemon15,116,4144,N/A,e
+proc,native,daemon16,117,5376,N/A,e
+proc,native,daemon17,118,3752,N/A,e
+proc,native,daemon18,119,5788,N/A,e
+proc,native,daemon19,120,15388,N/A,e
+proc,native,daemon20,121,4052,N/A,e
+proc,native,daemon21,122,4272,N/A,e
+proc,native,daemon22,123,4344,N/A,e
+proc,native,daemon23,124,2992,N/A,e
+proc,native,daemon24,125,6876,N/A,e
+proc,native,daemon25,126,3884,N/A,e
+proc,native,daemon26,128,5684,N/A,e
+proc,native,daemon27,129,6948,N/A,e
+proc,native,daemon28,130,4128,N/A,e
+proc,native,daemon29,131,5032,N/A,e
+proc,native,daemon30,132,6908,N/A,e
+proc,native,daemon31,133,1352,N/A,e
+proc,native,daemon32,134,4716,N/A,e
+proc,native,daemon33,135,6332,N/A,e
+proc,native,daemon34,136,8060,N/A,e
+proc,native,daemon35,137,5120,N/A,e
+proc,native,daemon36,138,5628,N/A,e
+proc,native,daemon37,139,5596,N/A,e
+proc,native,daemon38,140,7556,N/A,e
+proc,native,daemon39,141,4492,N/A,e
+proc,native,daemon40,142,4032,N/A,e
+proc,native,daemon41,143,4312,N/A,e
+proc,native,daemon42,144,13536,N/A,e
+proc,native,daemon43,145,4144,N/A,e
+proc,native,daemon44,146,4304,N/A,e
+proc,native,daemon45,147,4488,N/A,e
+proc,native,daemon46,148,6900,N/A,e
+proc,native,daemon47,149,4144,N/A,e
+proc,native,daemon48,150,7096,N/A,e
+proc,native,daemon49,151,5300,N/A,e
+proc,native,daemon50,152,4156,N/A,e
+proc,native,daemon51,153,6632,N/A,e
+proc,native,daemon52,154,26732,N/A,e
+proc,native,daemon53,155,4140,N/A,e
+proc,native,daemon54,156,6928,N/A,e
+proc,native,daemon55,157,4592,N/A,e
+proc,native,daemon56,158,4252,N/A,e
+proc,native,daemon57,159,15364,N/A,e
+proc,native,daemon58,160,5324,N/A,e
+proc,native,daemon59,161,4064,N/A,e
+proc,native,daemon60,162,4588,N/A,e
+proc,native,daemon61,163,4432,N/A,e
+proc,native,daemon62,164,5636,N/A,e
+proc,native,daemon63,165,4900,N/A,e
+proc,native,app.n2,166,40564,N/A,e
+proc,native,app.n3,167,9392,N/A,e
+proc,native,daemon64,168,5296,N/A,e
+proc,native,daemon65,169,4752,N/A,e
+proc,native,daemon66,170,4252,N/A,e
+proc,native,daemon67,171,4244,N/A,e
+proc,native,daemon68,172,5580,N/A,e
+proc,native,daemon69,173,3668,N/A,e
+proc,native,daemon70,174,3716,N/A,e
+proc,native,daemon71,175,6000,N/A,e
+proc,native,daemon72,176,6124,N/A,e
+proc,native,daemon73,177,4688,N/A,e
+proc,native,daemon74,178,3596,N/A,e
+proc,native,daemon75,179,3400,N/A,e
+proc,native,app.n4,180,3752,N/A,e
+proc,native,daemon76,181,4984,N/A,e
+proc,native,daemon77,184,17008,N/A,e
+proc,native,daemon78,185,46372,N/A,e
+proc,native,daemon79,186,6876,N/A,e
+proc,native,daemon80,187,5752,N/A,e
+proc,native,daemon81,189,3700,N/A,e
+proc,native,daemon82,190,2172,N/A,e
+proc,native,daemon83,191,4276,N/A,e
+proc,native,daemon84,193,4976,N/A,e
+proc,native,daemon85,194,4416,N/A,e
+proc,native,daemon86,195,5352,N/A,e
+proc,native,daemon87,196,5508,N/A,e
+proc,native,daemon88,197,5664,N/A,e
+proc,native,daemon89,198,8940,N/A,e
+proc,native,zygote64,199,120532,N/A,e
+proc,native,daemon90,200,71812,N/A,e
+proc,native,daemon91,201,4960,N/A,e
+proc,native,daemon92,202,8988,N/A,e
+proc,native,app.n8,203,23372,N/A,e
+proc,native,app.n9,204,21068,N/A,e
+proc,native,daemon93,205,11264,N/A,e
+proc,native,daemon94,206,8492,N/A,e
+proc,native,daemon95,207,8020,N/A,e
+proc,native,daemon96,208,4692,N/A,e
+proc,native,app.n10,209,2984,N/A,e
+proc,native,daemon97,210,8420,N/A,e
+proc,native,daemon98,211,5504,N/A,e
+proc,native,daemon99,212,5376,N/A,e
+proc,native,daemon100,213,4024,N/A,e
+proc,native,daemon101,214,5484,N/A,e
+proc,native,daemon102,215,5788,N/A,e
+proc,native,daemon103,216,6932,N/A,e
+proc,native,daemon104,217,3428,N/A,e
+proc,native,daemon105,218,3444,N/A,e
+proc,native,daemon106,219,3444,N/A,e
+proc,native,daemon107,220,5740,N/A,e
+proc,native,daemon108,221,5452,N/A,e
+proc,native,daemon109,222,7232,N/A,e
+proc,native,daemon110,223,3916,N/A,e
+proc,native,daemon111,224,5052,N/A,e
+proc,native,daemon112,225,4904,N/A,e
+proc,native,daemon113,226,4192,N/A,e
+proc,native,daemon114,227,3984,N/A,e
+proc,native,app.n11,228,17660,N/A,e
+proc,native,daemon115,229,4736,N/A,e
+proc,native,daemon116,230,3052,N/A,e
+proc,native,daemon117,231,3872,N/A,e
+proc,native,daemon118,232,3936,N/A,e
+proc,native,daemon119,233,5852,N/A,e
+proc,native,daemon120,234,7152,N/A,e
+proc,native,daemon121,235,5696,N/A,e
+proc,native,daemon122,236,4560,N/A,e
+proc,native,daemon123,237,4512,N/A,e
+proc,native,daemon124,238,7104,N/A,e
+proc,native,daemon125,239,6224,N/A,e
+proc,native,daemon126,240,4092,N/A,e
+proc,native,daemon127,241,12236,N/A,e
+proc,native,daemon128,242,121560,N/A,e
+proc,native,daemon129,243,3584,N/A,e
+proc,native,daemon130,245,17764,N/A,e
+proc,native,daemon131,246,30552,N/A,e
+proc,native,surfaceflinger,247,127300,N/A,e
+proc,native,daemon134,258,6456,N/A,e
+proc,native,daemon135,259,52796,N/A,e
+proc,native,daemon136,262,4876,N/A,e
+proc,native,daemon137,263,3704,N/A,e
+proc,native,daemon138,264,4244,N/A,e
+proc,native,daemon140,274,108436,N/A,e
+proc,native,daemon141,275,135512,N/A,e
+proc,native,gone,300,4196,N/A,e
+proc,native,daemon146,283,4456,N/A,e
+proc,native,daemon148,292,3324,N/A,e
+proc,native,app.n38,294,161488,N/A,e
+proc,native,daemon149,297,3268,N/A,e
+proc,native,daemon150,298,928,N/A,e
+proc,native,app.n40:p5,299,106316,N/A,e
+oom,sys,615112,N/A
+proc,sys,system_server,244,615112,N/A,e
+oom,pers,1840336,N/A
+proc,pers,daemon139:p2,267,90928,N/A,e
+proc,pers,app.n23,268,93344,N/A,e
+proc,pers,daemon145:p2,282,88732,N/A,e
+proc,pers,app.n22,266,96868,N/A,e
+proc,pers,daemon143,277,87116,N/A,e
+proc,pers,app.n18,257,110400,N/A,e
+proc,pers,app.n17,256,104020,N/A,e
+proc,pers,app.n16,255,140640,N/A,e
+proc,pers,app.n29,279,103932,N/A,e
+proc,pers,app.n30,280,88664,N/A,e
+proc,pers,app.n15,254,91060,N/A,e
+proc,pers,daemon132,252,100000,N/A,e
+proc,pers,daemon133,253,93620,N/A,e
+proc,pers,app.n14,251,156364,N/A,e
+proc,pers,app.n12,249,114172,N/A,e
+proc,pers,com.android.systemui,248,280476,N/A,e
+oom,persvc,406860,N/A
+proc,persvc,app.n21,265,270636,N/A,e
+proc,persvc,app.n13,250,136224,N/A,e
+oom,fore,437880,N/A
+proc,fore,io.github.zahakj.tandem,289,437880,N/A,a
+oom,vis,537492,N/A
+proc,vis,io.github.zahakj.tandem:monitor,290,103080,N/A,e
+proc,vis,daemon144,278,117440,N/A,e
+proc,vis,app.n7,192,195524,N/A,e
+proc,vis,app.n31,281,121448,N/A,e
+oom,percept,596684,N/A
+proc,percept,app.n20,261,286368,N/A,e
+proc,percept,app.n32,284,310316,N/A,e
+oom,prev,94576,N/A
+proc,prev,app.n37,293,94576,N/A,e
+oom,serviceb,223952,N/A
+proc,serviceb,app.n28,273,106172,N/A,e
+proc,serviceb,app.n39,295,117780,N/A,e
+oom,cached,1892408,N/A
+proc,cached,app.n24,269,111336,N/A,e
+proc,cached,app.n25,270,188284,N/A,e
+proc,cached,app.n6,188,121552,N/A,e
+proc,cached,app.n19,260,114316,N/A,e
+proc,cached,app.n5,183,91064,N/A,e
+proc,cached,daemon147,285,96060,N/A,e
+proc,cached,app.n1,182,214448,N/A,e
+proc,cached,app.n1:p1,127,186672,N/A,e
+proc,cached,app.n36,291,113268,N/A,e
+proc,cached,app.n27,272,93060,N/A,e
+proc,cached,app.n35,288,92184,N/A,e
+proc,cached,app.n34,287,89120,N/A,e
+proc,cached,app.n33,286,146120,N/A,e
+proc,cached,app.n26,271,126520,N/A,e
+proc,cached,app.n40,296,108404,N/A,e
+oom,native,824542,N/A
+proc,native,init,100,8006,N/A,e
+proc,native,init,101,2980,N/A,e
+proc,native,daemon1,102,3832,N/A,e
+proc,native,daemon2,103,1301,N/A,e
+proc,native,daemon3,104,1056,N/A,e
+proc,native,daemon4,105,21156,N/A,e
+proc,native,daemon5,106,1743,N/A,e
+proc,native,daemon6,107,1809,N/A,e
+proc,native,daemon7,108,3399,N/A,e
+proc,native,daemon8,109,909,N/A,e
+proc,native,daemon9,110,1458,N/A,e
+proc,native,daemon10,111,1855,N/A,e
+proc,native,daemon11,112,2084,N/A,e
+proc,native,daemon12,113,924,N/A,e
+proc,native,daemon13,114,2978,N/A,e
+proc,native,daemon14,115,691,N/A,e
+proc,native,daemon15,116,1519,N/A,e
+proc,native,daemon16,117,1129,N/A,e
+proc,native,daemon17,118,945,N/A,e
+proc,native,daemon18,119,1680,N/A,e
+proc,native,daemon19,120,7719,N/A,e
+proc,native,daemon20,121,789,N/A,e
+proc,native,daemon21,122,986,N/A,e
+proc,native,daemon22,123,971,N/A,e
+proc,native,daemon23,124,582,N/A,e
+proc,native,daemon24,125,2326,N/A,e
+proc,native,daemon25,126,1037,N/A,e
+proc,native,daemon26,128,2174,N/A,e
+proc,native,daemon27,129,2896,N/A,e
+proc,native,daemon28,130,782,N/A,e
+proc,native,daemon29,131,1067,N/A,e
+proc,native,daemon30,132,2484,N/A,e
+proc,native,daemon31,133,861,N/A,e
+proc,native,daemon32,134,929,N/A,e
+proc,native,daemon33,135,2053,N/A,e
+proc,native,daemon34,136,3537,N/A,e
+proc,native,daemon35,137,1020,N/A,e
+proc,native,daemon36,138,1534,N/A,e
+proc,native,daemon37,139,1181,N/A,e
+proc,native,daemon38,140,3103,N/A,e
+proc,native,daemon39,141,1194,N/A,e
+proc,native,daemon40,142,877,N/A,e
+proc,native,daemon41,143,1149,N/A,e
+proc,native,daemon42,144,9985,N/A,e
+proc,native,daemon43,145,1040,N/A,e
+proc,native,daemon44,146,1081,N/A,e
+proc,native,daemon45,147,835,N/A,e
+proc,native,daemon46,148,1926,N/A,e
+proc,native,daemon47,149,859,N/A,e
+proc,native,daemon48,150,2932,N/A,e
+proc,native,daemon49,151,1071,N/A,e
+proc,native,daemon50,152,938,N/A,e
+proc,native,daemon51,153,1702,N/A,e
+proc,native,daemon52,154,19828,N/A,e
+proc,native,daemon53,155,940,N/A,e
+proc,native,daemon54,156,1995,N/A,e
+proc,native,daemon55,157,844,N/A,e
+proc,native,daemon56,158,993,N/A,e
+proc,native,daemon57,159,10099,N/A,e
+proc,native,daemon58,160,1134,N/A,e
+proc,native,daemon59,161,924,N/A,e
+proc,native,daemon60,162,1402,N/A,e
+proc,native,daemon61,163,1226,N/A,e
+proc,native,daemon62,164,1461,N/A,e
+proc,native,daemon63,165,1060,N/A,e
+proc,native,app.n2,166,21468,N/A,e
+proc,native,app.n3,167,3683,N/A,e
+proc,native,daemon64,168,1178,N/A,e
+proc,native,daemon65,169,865,N/A,e
+proc,native,daemon66,170,1079,N/A,e
+proc,native,daemon67,171,1092,N/A,e
+proc,native,daemon68,172,1376,N/A,e
+proc,native,daemon69,173,857,N/A,e
+proc,native,daemon70,174,926,N/A,e
+proc,native,daemon71,175,1222,N/A,e
+proc,native,daemon72,176,1439,N/A,e
+proc,native,daemon73,177,1355,N/A,e
+proc,native,daemon74,178,737,N/A,e
+proc,native,daemon75,179,715,N/A,e
+proc,native,app.n4,180,884,N/A,e
+proc,native,daemon76,181,4312,N/A,e
+proc,native,daemon77,184,5794,N/A,e
+proc,native,daemon78,185,17444,N/A,e
+proc,native,daemon79,186,1966,N/A,e
+proc,native,daemon80,187,1674,N/A,e
+proc,native,daemon81,189,845,N/A,e
+proc,native,daemon82,190,1551,N/A,e
+proc,native,daemon83,191,1746,N/A,e
+proc,native,daemon84,193,1032,N/A,e
+proc,native,daemon85,194,1033,N/A,e
+proc,native,daemon86,195,1219,N/A,e
+proc,native,daemon87,196,1248,N/A,e
+proc,native,daemon88,197,1475,N/A,e
+proc,native,daemon89,198,4856,N/A,e
+proc,native,zygote64,199,7491,N/A,e
+proc,native,daemon90,200,23477,N/A,e
+proc,native,daemon91,201,982,N/A,e
+proc,native,daemon92,202,4385,N/A,e
+proc,native,app.n8,203,10355,N/A,e
+proc,native,app.n9,204,16366,N/A,e
+proc,native,daemon93,205,4608,N/A,e
+proc,native,daemon94,206,4074,N/A,e
+proc,native,daemon95,207,1630,N/A,e
+proc,native,daemon96,208,1371,N/A,e
+proc,native,app.n10,209,2314,N/A,e
+proc,native,daemon97,210,3497,N/A,e
+proc,native,daemon98,211,1961,N/A,e
+proc,native,daemon99,212,2121,N/A,e
+proc,native,daemon100,213,1279,N/A,e
+proc,native,daemon101,214,1107,N/A,e
+proc,native,daemon102,215,1636,N/A,e
+proc,native,daemon103,216,2760,N/A,e
+proc,native,daemon104,217,655,N/A,e
+proc,native,daemon105,218,1023,N/A,e
+proc,native,daemon106,219,1079,N/A,e
+proc,native,daemon107,220,1654,N/A,e
+proc,native,daemon108,221,2163,N/A,e
+proc,native,daemon109,222,2733,N/A,e
+proc,native,daemon110,223,1017,N/A,e
+proc,native,daemon111,224,1637,N/A,e
+proc,native,daemon112,225,1356,N/A,e
+proc,native,daemon113,226,969,N/A,e
+proc,native,daemon114,227,1012,N/A,e
+proc,native,app.n11,228,7682,N/A,e
+proc,native,daemon115,229,1305,N/A,e
+proc,native,daemon116,230,557,N/A,e
+proc,native,daemon117,231,935,N/A,e
+proc,native,daemon118,232,996,N/A,e
+proc,native,daemon119,233,978,N/A,e
+proc,native,daemon120,234,1868,N/A,e
+proc,native,daemon121,235,2463,N/A,e
+proc,native,daemon122,236,1282,N/A,e
+proc,native,daemon123,237,1342,N/A,e
+proc,native,daemon124,238,1820,N/A,e
+proc,native,daemon125,239,1335,N/A,e
+proc,native,daemon126,240,940,N/A,e
+proc,native,daemon127,241,8083,N/A,e
+proc,native,daemon128,242,54311,N/A,e
+proc,native,daemon129,243,776,N/A,e
+proc,native,daemon130,245,12739,N/A,e
+proc,native,daemon131,246,17207,N/A,e
+proc,native,surfaceflinger,247,104963,N/A,e
+proc,native,daemon134,258,2260,N/A,e
+proc,native,daemon135,259,21241,N/A,e
+proc,native,daemon136,262,891,N/A,e
+proc,native,daemon137,263,813,N/A,e
+proc,native,daemon138,264,989,N/A,e
+proc,native,daemon140,274,50340,N/A,e
+proc,native,daemon141,275,54181,N/A,e
+proc,native,gone,300,836,N/A,e
+proc,native,daemon146,283,1023,N/A,e
+proc,native,daemon148,292,862,N/A,e
+proc,native,app.n38,294,72660,N/A,e
+proc,native,daemon149,297,655,N/A,e
+proc,native,daemon150,298,800,N/A,e
+proc,native,app.n40:p5,299,36646,N/A,e
+oom,sys,354462,N/A
+proc,sys,system_server,244,354462,N/A,e
+oom,pers,391738,N/A
+proc,pers,daemon139:p2,267,8657,N/A,e
+proc,pers,app.n23,268,9115,N/A,e
+proc,pers,daemon145:p2,282,6185,N/A,e
+proc,pers,app.n22,266,11456,N/A,e
+proc,pers,daemon143,277,6011,N/A,e
+proc,pers,app.n18,257,24619,N/A,e
+proc,pers,app.n17,256,13953,N/A,e
+proc,pers,app.n16,255,32300,N/A,e
+proc,pers,app.n29,279,15331,N/A,e
+proc,pers,app.n30,280,6047,N/A,e
+proc,pers,app.n15,254,8679,N/A,e
+proc,pers,daemon132,252,13794,N/A,e
+proc,pers,daemon133,253,8949,N/A,e
+proc,pers,app.n14,251,45646,N/A,e
+proc,pers,app.n12,249,21894,N/A,e
+proc,pers,com.android.systemui,248,159102,N/A,e
+oom,persvc,206943,N/A
+proc,persvc,app.n21,265,170871,N/A,e
+proc,persvc,app.n13,250,36072,N/A,e
+oom,fore,286037,N/A
+proc,fore,io.github.zahakj.tandem,289,286037,N/A,a
+oom,vis,140113,N/A
+proc,vis,io.github.zahakj.tandem:monitor,290,10270,N/A,e
+proc,vis,daemon144,278,21768,N/A,e
+proc,vis,app.n7,192,92474,N/A,e
+proc,vis,app.n31,281,15601,N/A,e
+oom,percept,346566,N/A
+proc,percept,app.n20,261,153756,N/A,e
+proc,percept,app.n32,284,192810,N/A,e
+oom,prev,7323,N/A
+proc,prev,app.n37,293,7323,N/A,e
+oom,serviceb,40188,N/A
+proc,serviceb,app.n28,273,15172,N/A,e
+proc,serviceb,app.n39,295,25016,N/A,e
+oom,cached,453646,N/A
+proc,cached,app.n24,269,17113,N/A,e
+proc,cached,app.n25,270,68955,N/A,e
+proc,cached,app.n6,188,31430,N/A,e
+proc,cached,app.n19,260,20193,N/A,e
+proc,cached,app.n5,183,7771,N/A,e
+proc,cached,daemon147,285,8023,N/A,e
+proc,cached,app.n1,182,86025,N/A,e
+proc,cached,app.n1:p1,127,73071,N/A,e
+proc,cached,app.n36,291,19929,N/A,e
+proc,cached,app.n27,272,8296,N/A,e
+proc,cached,app.n35,288,8188,N/A,e
+proc,cached,app.n34,287,7386,N/A,e
+proc,cached,app.n33,286,45377,N/A,e
+proc,cached,app.n26,271,34918,N/A,e
+proc,cached,app.n40,296,16971,N/A,e
+ram,15621188,10735762,2597912
+DMA-BUF:   221,536K (   54,336K mapped +   167,200K unmapped)
+DMA-BUF Heaps:   221,536K
+DMA-BUF Heaps pool:   220,528K
+      GPU:         0K
+lostram,1395414
+zram,4,0,0
+ksm,0,0,0,0
+tuning,256,512,322560,high-end-gfx
+== swap
+== lru
+  ACTIVITY MANAGER LRU PROCESSES (dumpsys activity lru)
+  #0: sys    PER  -------- 244:system/1000
+  #1: pers   PER  -------- 267:daemon139:p2/1000
+  #2: pers   PER  -------- 268:app.n23/1000
+  #3: pers   PER  -------- 282:daemon145:p2/u0a83
+  #4: pers   PER  -------- 266:app.n22/u0a87
+  #5: pers   PER  -------- 277:daemon143/u0a59
+  #6: pers   PER  -------- 257:app.n18/1000
+  #7: pers   PER  -------- 256:app.n17/1000
+  #8: pers   PER  -------- 255:app.n16/1000
+  #9: pers   PER  -------- 279:app.n29/u0a81
+  #10: pers   PER  -------- 280:app.n30/u0a98
+  #11: pers   PER  -------- 254:app.n15/1068
+  #12: pers   PER  -------- 252:daemon132/u0a54
+  #13: pers   PER  -------- 253:daemon133/u0a53
+  #14: pers   PER  -------- 251:app.n14/1000
+  #15: pers   PER  -------- 249:app.n12/1073
+  #16: pers   PER  -------- 248:com.android.systemui/u0a91
+  #17: psvc   PER  -------- 265:app.n21/u0a109
+  #18: psvc   PER  -------- 250:app.n13/1002
+  #19: fg     TOP  -------- 289:io.github.zahakj.tandem/u0a155 act:activities
+  #20: vis    BTOP -------- 290:io.github.zahakj.tandem:monitor/u0a155
+  #21: vis    BTOP -------- 278:daemon144/u0a110
+  #22: vis    BTOP -------- 192:app.n7/u0a141
+  #23: vis    BTOP -------- 281:app.n31/u0a90
+  #24: prcp   BFGS -------- 261:app.n20/u0a78
+  #25: prcp   BFGS -------- 284:app.n32/u0a68
+  #26: prev   LAST -------- 293:app.n37/u0a35
+  #27: svcb   SVC  -------- 273:app.n28/u0a26
+  #28: svcb   SVC  -------- 295:app.n39/1000
+  #29: cch    CEM  -------- 269:app.n24/u0a153
+  #30: cch    CEM  -------- 270:app.n25/u0a30
+  #31: cch    CEM  -------- 188:app.n6/u0a129
+  #32: cch    CEM  -------- 260:app.n19/u0a154
+  #33: cch    CEM  -------- 183:app.n5/u0a125
+  #34: cch    CEM  -------- 285:daemon147/u0a68
+  #35: cch    CEM  -------- 182:app.n1/u0a67
+  #36: cch    CEM  -------- 127:app.n1:p1/u0a67
+  #37: cch    CEM  -------- 291:app.n36/u0a107
+  #38: cch    CEM  -------- 272:app.n27/1000
+  #39: cch    CEM  -------- 288:app.n35/u0a71
+  #40: cch    CEM  -------- 287:app.n34/u0a23
+  #41: cch    CEM  -------- 286:app.n33/u0a120
+  #42: cch    CEM  -------- 271:app.n26/u0a64
+  #43: cch    CEM  -------- 296:app.n40/u0a148

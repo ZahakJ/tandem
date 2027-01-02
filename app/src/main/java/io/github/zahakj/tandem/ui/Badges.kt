@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal object Badges {
     private const val DISK = 48L * 1024 * 1024
     private const val MEMORY = 12 * 1024 * 1024
+    private const val PAGE = 1024 * 1024
     /** Both services draw theirs at 64; more is never shown sharp by keeping more. */
     private const val MOST_PX = 128
     private const val AGAIN_MS = 60_000L
@@ -62,6 +63,9 @@ internal object Badges {
             .diskCache { DiskCache.Builder().directory(File(app.cacheDir, "badges")).maxSizeBytes(DISK).build() }
             .build()
     }
+
+    /** Nobody looks at them: the last page's worth stays, so the same page opens whole again. */
+    fun rest() = memory.trimToSize(PAGE)
 
     fun of(url: String): Badge? = if (url.isBlank()) null else memory.get(url)
 

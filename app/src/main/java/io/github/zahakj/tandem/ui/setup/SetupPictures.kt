@@ -295,24 +295,6 @@ internal fun DrawScope.pauseKey(at: Offset, s: Float, a: Float) {
     for (i in 0..1) drawRoundRect(Color(0xFF17132A), at + Offset(s * (0.23f + i * 0.35f), s * 0.24f), Size(s * 0.19f, s * 0.52f), CornerRadius(s * 0.066f), alpha = a)
 }
 
-/** A game held still under glass, with a pause key. */
-@Composable
-internal fun ResumePicture(u: Float) {
-    OnFloor(u, 320f, 12f, 600f, 290f) {
-        slab(20f, 10f, 560f, 270f, 30f, Color(0xFF06201C)) {
-            heldGame(GameLook.Wood, Rect(20f, 10f, 580f, 280f), stand = 0.56f, moon = 0.82f)
-            drawRect(Color(0x38061412), Offset(20f, 10f), Size(560f, 270f))
-        }
-        val at = Offset(70f, 76f)
-        val key = Size(136f, 136f)
-        for (i in 1..5) drawRoundRect(Color.Black.copy(alpha = 0.09f), at + Offset(-i * 4f, 10f - i * 2f), Size(136f + i * 8f, 136f + i * 8f), CornerRadius(36f + i * 4f))
-        drawRoundRect(Color(0xFF2A8A68), at + Offset(0f, 10f), key, CornerRadius(36f))
-        drawRoundRect(Brush.verticalGradient(0f to Color(0xFFD6FFEF), 0.35f to Color(0xFF8EECC8), 1f to Color(0xFF46B98C), startY = at.y, endY = at.y + 136f), at, key, CornerRadius(36f))
-        drawLine(Color.White.copy(alpha = 0.9f), at + Offset(34f, 2f), at + Offset(102f, 2f), 3f, StrokeCap.Round)
-        for (i in 0..1) drawRoundRect(down(at.y + 33f, at.y + 103f, Color(0xFF2A2440), Color(0xFF0B0A12)), at + Offset(31f + i * 48f, 33f), Size(26f, 70f), CornerRadius(9f))
-    }
-}
-
 private val ICONS = listOf(Color(0xFFE8544C), Color(0xFF3B7CE0), Color(0xFF9A78DC), Color(0xFF35A862), Color(0xFF6A55D8), Color(0xFF9CC04A))
 
 private fun DrawScope.shell(x: Float, y: Float, w: Float, h: Float, r: Float) {

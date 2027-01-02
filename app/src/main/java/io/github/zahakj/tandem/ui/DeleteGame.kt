@@ -78,7 +78,12 @@ object DeleteGame {
     var keepStats by mutableStateOf(false)
     var busy by mutableStateOf(false)
         private set
-
+    /** [busy], but still only looking whether the game is open: B closes the popup, and nothing is deleted. */
+    var looking by mutableStateOf(false)
+        private set
+    /** The delete under way; another one, or none, once it was closed. Changed only under its lock. */
+    private var turn: Any? = null
+    private val lock = Any()
 
     /** An Android game handed to the system uninstaller, checked when Tandem comes back. */
     private var uninstalling: Pair<Game, Boolean>? = null
@@ -113,34 +118,57 @@ object DeleteGame {
         if (!Privacy.canShow(g)) {
             Toasts.show(Tx.s(R.string.library_delete_show_hidden)); return
         }
+        // The list may be old, or empty because nothing can be seen: looked at afresh here, under the popup, and in [run].
+        // An app's popup has nothing to wait for, so one that is open is looked at before it comes.
+        if (!g.platform.isApps || RunningGames.list.none { it.game?.key == g.key }) { open(ctx, g); return }
+        var may = false
+        inBackground({ may = mayBeOpen(ctx, g) }) { if (may) stays(ctx, g) else open(ctx, g) }
+    }
+
+    /** [g] may be open: seen to be, it can be closed first; else its files stay. */
+    private fun stays(ctx: Context, g: Game) {
         val running = RunningGames.list.firstOrNull { it.game?.key == g.key }
-        if (running != null) {
-            Confirm.ask(
-                { Tx.s(R.string.library_delete_close_first) },
-                { Tx.s(R.string.library_delete_running, nameOf(g)) },
-                { Tx.s(R.string.library_delete_close_game) },
-            ) {
-                closeRunning(ctx, running) {
-                    if (RunningGames.list.none { it.pkg == running.pkg }) ask(ctx, g)
-                }
+        if (running != null) closeFirst(ctx, g, running) else { Sounds.error(); Toasts.show(stays(g)) }
+    }
+
+    private fun mayBeOpen(ctx: Context, g: Game): Boolean = RunningGames.mayRunNow(ctx).any { it.game?.key == g.key }
+    private fun stays(g: Game): String = Tx.s(R.string.archive_stays_open, nameOf(g))
+
+    private fun closeFirst(ctx: Context, g: Game, running: io.github.zahakj.tandem.RunningGame) {
+        Confirm.ask(
+            { Tx.s(R.string.library_delete_close_first) },
+            { Tx.s(R.string.library_delete_running, nameOf(g)) },
+            { Tx.s(R.string.library_delete_close_game) },
+        ) {
+            closeRunning(ctx, running) {
+                if (RunningGames.list.none { it.pkg == running.pkg }) ask(ctx, g)
             }
-            return
         }
+    }
+
+    private fun open(ctx: Context, g: Game) {
         withArt = true
         // One the Shop has can come back, and comes back as it was left.
         keepStats = io.github.zahakj.tandem.remote.PcGames.onPc(g) != null
         FocusMemory.forget(ROUTE)
         FocusMemory.remember(ROUTE, "no")
-        request = DeleteRequest(g)
+        val asked = DeleteRequest(g)
+        request = asked
         if (g.platform.isApps) return
         var planned: DeleteRequest? = null
-        inBackground({ planned = plan(g) }) {
-            if (request?.game?.key == g.key) planned?.let { request = it }
+        var may = false
+        inBackground({ may = mayBeOpen(ctx, g); if (!may) planned = plan(g) }) {
+            if (request !== asked) return@inBackground
+            if (may) { request = null; Nav.focusTick++; stays(ctx, g) } else planned?.let { request = it }
         }
     }
 
     fun close() {
-        if (busy) return
+        // Once files go it stays until they are gone.
+        synchronized(lock) {
+            if (busy && !looking) return
+            turn = null; busy = false; looking = false
+        }
         request = null
         Nav.focusTick++
     }
@@ -196,19 +224,27 @@ object DeleteGame {
         val g = r.game
         val art = withArt
         val keep = keepStats
-        busy = true
+        val mine = Any()
+        synchronized(lock) { turn = mine; busy = true; looking = true }
         var result: io.github.zahakj.tandem.DeleteResult? = null
         var refused: String? = null
+        var open = false
         inBackground({
+            open = mayBeOpen(ctx, g)
+            if (open) return@inBackground
             // Looked at again right before deleting, in case anything changed while the popup was open.
             val fresh = plan(g)
             val files = fresh.files
             if (files == null || !files.ok) { refused = files?.refused ?: Tx.s(R.string.library_delete_cant_look); return@inBackground }
             val all = files.files + if (art) fresh.art else emptyList()
+            // The last moment in which B still closes it.
+            synchronized(lock) { if (turn !== mine) return@inBackground; looking = false }
             result = DeletePlanner.delete(all, roots() + mediaRoots())
         }) {
-            busy = false
+            if (turn !== mine) return@inBackground
+            synchronized(lock) { turn = null; busy = false; looking = false }
             request = null
+            if (open) { Sounds.error(); Toasts.show(stays(g)); Nav.focusTick++; return@inBackground }
             refused?.let { Toasts.show(Tx.s(R.string.library_delete_nothing_deleted, it)); Nav.focusTick++; return@inBackground }
             val res = result ?: return@inBackground
             val name = nameOf(g)
@@ -388,7 +424,7 @@ fun DeleteGameOverlay() {
                     val yes = Modifier.takesFocus("deletegame", "yes", target == "yes").graphicsLayer { alpha = if (ready) 1f else 0.35f }
                     // Android asks again before it uninstalls, so an app needs no hold; deleting files does.
                     if (r.isApp) PillButton(Tx.s(R.string.library_delete_uninstall_app), Palette.Peach, yes) { DeleteGame.uninstall(ctx) }
-                    else HoldButton(Tx.s(if (DeleteGame.busy) R.string.library_delete_deleting else R.string.library_delete_delete), Palette.Peach, yes, hint = holdHint(Tx.s(R.string.library_delete_hold))) {
+                    else HoldButton(Tx.s(if (DeleteGame.looking) R.string.play_wait else if (DeleteGame.busy) R.string.library_delete_deleting else R.string.library_delete_delete), Palette.Peach, yes, hint = holdHint(Tx.s(R.string.library_delete_hold))) {
                         if (ready && !DeleteGame.busy) DeleteGame.run(ctx)
                     }
                 }

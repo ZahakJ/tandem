@@ -1,6 +1,6 @@
 # Privacy
 
-Tandem keeps your library and play history on your device. There are no analytics, crash reports, ads or accounts of its own, and nothing phones home, apart from a daily look at GitHub for a new Tandem, which sends nothing about you and can be turned off.
+Tandem keeps your library and play history on your device. There are no analytics, crash reports, ads or accounts of its own, and nothing phones home, apart from a look at GitHub for a new Tandem every few hours while it is open, which sends nothing about you and can be turned off.
 
 **When it goes online.** Only for these, and each one sends only what it needs:
 
@@ -10,7 +10,7 @@ Tandem keeps your library and play history on your device. There are no analytic
 - **RetroAchievements** and **Steam achievements,** only after you sign in with your own username or account and API key.
 - **Discord status,** only after you connect your Discord account, and only while a game plays.
 - **Get a look,** the community gallery, when you open it, and a shared look's file after you say yes.
-- **The update check,** once a day while Tandem is open, and the download when you press Update. **Settings › Tandem › Updates › Check automatically** turns the daily check off.
+- **The update check,** every few hours while Tandem is open, and the download when you press Update. **Settings › Tandem › Updates › Check automatically** turns it off.
 - **Steam's store pictures** for a Steam shortcut in your library that has no art yet: only the game's Steam app id is sent.
 
 Private mode stops all of them.

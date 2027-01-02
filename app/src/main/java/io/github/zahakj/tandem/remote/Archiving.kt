@@ -205,7 +205,8 @@ object Archiving {
     private fun note(g: Game, files: List<File>, r: RemoteGame?) =
         Archived(g.key, g.platform.id, g.fileTitle, files.map(ArchiveFiles::note), g.discs.map { it.path }, g.group, r?.path, r?.home ?: g.file.name, System.currentTimeMillis())
 
-    private fun open(a: Context, g: Game): Boolean { runCatching { RunningGames.refresh(a, 0) }; return RunningGames.list.any { it.game?.key == g.key } }
+    /** Whether [g] may be open: then its files stay. */
+    private fun open(a: Context, g: Game): Boolean = RunningGames.mayRunNow(a).any { it.game?.key == g.key }
 
     private fun delete(f: File): Boolean { DeletePlanner.delete(listOf(DeleteFile(f, f.length())), DeleteGame.roots()); return !f.exists() }
 

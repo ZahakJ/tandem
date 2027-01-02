@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.format.TextStyle
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
@@ -171,15 +172,13 @@ fun SidePanelHost() {
                             FocusCard(
                                 Modifier.fillMaxWidth().remembersFocus(KEY, "allow", false), glow = Palette.Lavender, shape = RoundedCornerShape(18.dp),
                                 onClick = {
-                                    if (Shell.ready()) scope.launch {
-                                        allowed = withContext(Dispatchers.IO) { Notes.allowWithShizuku(ctx) }
-                                        if (!allowed) openAccess(ctx)
-                                    } else openAccess(ctx)
+                                    if (OneYesAsk.offers(ctx)) Panels.close()
+                                    OneYesAsk.go(ctx, OneYes.Need.Notes, page = { openAccess(ctx) }) { allowed = true }
                                 },
                             ) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(Tx.s(R.string.panels_side_allow_title), style = MaterialTheme.typography.titleSmall)
-                                    Text(Tx.s(R.string.panels_side_allow_detail), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+                                    Text(OneYesAsk.said(OneYes.Need.Notes) ?: Tx.s(R.string.panels_side_allow_detail), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
                                 }
                             }
                         }

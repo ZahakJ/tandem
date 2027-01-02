@@ -3,7 +3,7 @@
 <resources>
     <!-- The Plaza as a built-in app: its tile and the Start panel row. Keep short. -->
     <string name="plaza_app_title">Plaza</string>
-    <string name="plaza_app_blurb">Everyone you\'ve bumped into, gathered on a cozy dock above the clouds.</string>
+    <string name="plaza_app_blurb">Everyone you\'ve bumped into, on one cozy dock</string>
     <!-- The character maker's name, in the top bar. -->
     <string name="plaza_me_title">Me</string>
     <!-- Shown for someone who gave no name. -->

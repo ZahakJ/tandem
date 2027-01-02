@@ -39,8 +39,8 @@ object ShopWords {
         }
     }
 
-    /** What A does on [g] when it is on the PC only: Get, or see its download. Null for any other game (it plays). */
-    fun press(g: Game?): String? = if (g?.remote == null || PcGames.here(g) != null) null else {
+    /** What A does on [g] when it comes wrapped (Unwrap), or is on the PC only: Get, or see its download. Null for any other game (it plays). */
+    fun press(g: Game?): String? = NewWrap.word(g) ?: if (g?.remote == null || PcGames.here(g) != null) null else {
         val job = PcGames.jobOf(g)
         Tx.s(if (job != null && job.stage != Stage.Done) R.string.shop_downloads else if (g.remote.archived != null) R.string.archive_back else R.string.shop_get)
     }

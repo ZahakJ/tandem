@@ -20,6 +20,9 @@ internal object IidbKey {
     private lateinit var file: AtomicFile
     var present by mutableStateOf(false)
         private set
+    /** Goes up with every key saved or removed: tells a new key from the one before without reading either. */
+    var changes by mutableStateOf(0)
+        private set
 
     fun init(ctx: Context) {
         file = AtomicFile(File(ctx.noBackupFilesDir, "iidb-key"))
@@ -44,6 +47,7 @@ internal object IidbKey {
         if (value.isBlank()) {
             file.delete()
             present = false
+            changes++
             return
         }
         val key = existing() ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
@@ -63,5 +67,6 @@ internal object IidbKey {
             throw e
         }
         present = true
+        changes++
     }
 }

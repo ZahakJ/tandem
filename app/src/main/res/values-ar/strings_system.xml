@@ -25,6 +25,8 @@
     <string name="system_mem_looking_again">ننظر من جديد</string>
     <string name="system_mem_android">Android نفسه</string>
     <string name="system_mem_kind_native">خدمات Android</string>
+    <string name="system_mem_kernel">نواة النظام</string>
+    <string name="system_mem_kind_kernel">النواة وبرامج التشغيل</string>
     <string name="system_mem_kind_game">لعبة</string>
     <string name="system_mem_kind_game_in">لعبة في %1$s</string>
     <string name="system_mem_kind_emulator">محاكي</string>
@@ -99,8 +101,6 @@
     <string name="system_mem_free_short">متاحة</string>
     <string name="system_mem_breakdown_note">يُبقي Android التطبيقات المغلقة في الذاكرة لتُفتح أسرع، ويعيدها فور حاجة لعبة إليها.</string>
     <string name="system_mem_rss">الذاكرة المستخدمة</string>
-    <string name="system_mem_pss">حصته الخاصة</string>
-    <string name="system_mem_measuring">جارٍ القياس…</string>
     <string name="system_mem_share">%1$s من %2$s</string>
     <string name="system_mem_resume">استئناف</string>
     <string name="system_mem_close">إغلاق</string>

@@ -82,4 +82,6 @@ With [device access](resume.md) set to **Built in**, the music's controls beside
 - **Game**: how loud the game is beside your music.
 - **Only my music**: the game is silent while your music plays. Pause the music, and you hear the game again. The Music piece shows this row from four squares high.
 
+On a handheld that has **Built in** but where it is off, the music page says so in their place and can turn it on.
+
 Each game remembers your choice. It counts only while music is on: stop the music or close the game, and the game has its full sound. In a few Android games, short effects can't be turned down. The app's alarms and calls stay at full volume, unless it plays them like any other sound.

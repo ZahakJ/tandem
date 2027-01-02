@@ -54,6 +54,7 @@ screen) or 1000 px wide (bottom screen).
 | `guide/scrape-library.webp` | Top | The scrape page, made-up games, drawn |
 | `guide/scrape-running.webp`, `guide/scrape-done.webp` | Bottom | The scrape card half way and done: made-up figures, nothing is asked of anybody, drawn |
 | `guide/ingame-menu.webp` | Top | The menu over a made-up game on one screen (InGameMenuShot render; guide, landing page) |
+| `guide/ingame-menu-looks.webp` | Top | The four looks of the menu over a game (InGameMenuShot render; guide) |
 | `guide/music.webp` | Top | Music with a made-up album: the top screen of MusicPageShot's two screens, cut out (guide, landing page) |
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
 | `guide/game-menu.webp` | Top | Y on a game (Coral Quest, made up) |
@@ -104,6 +105,9 @@ screen) or 1000 px wide (bottom screen).
 | `guide/play-next.webp`, `guide/play-next-bottom.webp` | Top, bottom | Play next: one idea in full art, and the choices of time and kind |
 | `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal: the week in its games' art, and the day with its sessions (also FEATURES) |
 | `guide/journal-month.webp` | Top | The Journal's month as a calendar of covers |
+| `guide/journal-log.webp`, `guide/journal-log-bottom.webp` | Top, bottom | The Journal's Play log: a week in bars, and its games (JournalShot render) |
+| `guide/choose-artwork.webp` | Top | Choose artwork with three covers and Find art (ArtHereShot render, made-up game) |
+| `guide/wrapped-games.webp` | Top | New games in their paper on the grid (NewWrapShot render) |
 | `guide/achievements.webp`, `guide/achievements-bottom.webp` | Top, bottom | Achievements: the game in view over its art, and the list of games |
 | `guide/screensaver-lake.webp` | Top | The Lake screensaver: covers as lanterns over the water |
 

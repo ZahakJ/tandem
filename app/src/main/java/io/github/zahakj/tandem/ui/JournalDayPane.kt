@@ -75,6 +75,7 @@ internal fun JournalList(modifier: Modifier, ink: RowInk, form: ArtForm) {
     val inset = 14.dp
     val side = when (form) { ArtForm.Wide -> 32.dp; ArtForm.Side -> if (oneNarrow) 20.dp else 30.dp; ArtForm.Band -> 24.dp } - inset
     val step = JournalUi.step
+    if (JournalUi.logged) { LogIcons(modifier, ink, form); return }
     Column(modifier.padding(top = when (form) { ArtForm.Wide -> 30.dp; ArtForm.Side -> if (oneNarrow) 4.dp else 28.dp; ArtForm.Band -> 6.dp }, bottom = if (form == ArtForm.Band) 8.dp else 16.dp)) {
         val head = Modifier.padding(horizontal = side + inset)
         val list = Modifier.fillMaxWidth().weight(1f).padding(horizontal = side)
@@ -152,6 +153,8 @@ private fun DayLine(item: DayItem, ink: RowInk, on: State<Boolean>, rowH: Dp, no
             AsyncImage(rememberSizedRequest(item.shot.file, with(LocalDensity.current) { 96.dp.roundToPx() }), null, Modifier.size(it).clip(rounded(it * 0.24f)).background(ink.chip), contentScale = ContentScale.Crop)
         }
         is DayItem.Played -> PlayedLine(item.hill, ink, on, rowH, tight = false)
+        // The log has its games as icons.
+        is DayItem.Logged -> Unit
         is DayItem.Note, is DayItem.NoNote -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(rowH * 0.7f), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(18.dp)) { drawGlyph(Glyph.Pencil, if (on.value) ink.onMark else ink.quiet) }
@@ -225,6 +228,12 @@ internal fun RowScope.JournalHints() {
             else if (ui.step == StatStep.Library) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Rows)
             else ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint, glyph = Glyph.Play)
         }
+        ui.logged -> {
+            ButtonHint("L1 R1", JournalLog.spanName(), Palette.Lavender, glyph = Glyph.Calendar)
+            if (StatsData.days.isEmpty() && ui.far != LogFar.All) ButtonHint("A", Tx.s(R.string.story_play_something), Palette.Mint, glyph = Glyph.Play)
+            else if (if (ui.inDay) ui.gameKey?.let { JournalData.game(it) } != null else ui.leads) ButtonHint("A", Tx.s(R.string.journal_hint_open), Palette.Mint, glyph = Glyph.Rows)
+            if (ui.items.size > 1) ButtonHint("X", JournalLog.orderName(ui.order), Palette.Sky, glyph = Glyph.Sort)
+        }
         ui.inDay -> when (ui.item) {
             is DayItem.Note, is DayItem.NoNote -> ButtonHint("A", Tx.s(R.string.apps_journal_note), Palette.Mint, glyph = Glyph.Pencil)
             is DayItem.Earned -> ButtonHint("A", Tx.s(R.string.apps_achievements_title), Palette.Mint, glyph = Glyph.Trophy)
@@ -238,7 +247,7 @@ internal fun RowScope.JournalHints() {
             else if (StatsData.days.isEmpty()) ButtonHint("A", Tx.s(R.string.story_play_something), Palette.Mint, glyph = Glyph.Play)
         }
     }
-    if (ui.feat != null && ui.item !is DayItem.Earned) ButtonHint("X", Tx.s(R.string.apps_achievements_title), Palette.Sky, glyph = Glyph.Trophy)
+    if (ui.feat != null && !ui.logged && ui.item !is DayItem.Earned) ButtonHint("X", Tx.s(R.string.apps_achievements_title), Palette.Sky, glyph = Glyph.Trophy)
     ButtonHint("Y", Tx.s(R.string.achievements_more), Palette.Butter, glyph = Glyph.Menu)
     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, glyph = Glyph.Back)
 }

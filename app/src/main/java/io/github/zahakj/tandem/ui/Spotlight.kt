@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -303,7 +304,7 @@ private fun BannerSpot(s: Spot, goOn: Boolean, shift: () -> Float, front: () -> 
             Modifier.fillMaxSize().padding(top = top, bottom = bottom).graphicsLayer { translationX = shift() * size.width * 0.04f; alpha = front() },
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         ) {
-            Banner(s, bannerW, bannerH, Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.9f, 120f))
+            ArtCard { Banner(s, bannerW, bannerH, Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.9f, 120f)) }
             if (next != null) GoOnCard(next, Modifier.width(bannerW).height(cardH).swapArrive(slot, 200f, 0f, 36f * px, 0.96f))
         }
     }
@@ -375,25 +376,37 @@ private fun Banner(s: Spot, w: Dp, h: Dp, modifier: Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         when {
-            s.subject != null -> SubjectWash(s.color, true, Modifier.fillMaxSize())
+            s.subject != null -> SubjectWash(s.color, true, Modifier.fillMaxSize().artGround(lerp(s.color, Color.White, 0.25f)))
             s.hero != null -> KenBurns(rememberSizedRequest(s.hero, 1280), Modifier.fillMaxSize(), moving = moving)
-            s.wall -> CoverWall(s.games, s.color, Modifier.fillMaxSize(), moving = Flair.floating)
+            // The covers turn by under its colour: any of them may be white.
+            s.wall -> CoverWall(s.games, s.color, Modifier.fillMaxSize().artGround(lerp(lerp(s.color, Palette.Night, 0.45f), Color.White, 0.45f)), moving = Flair.floating)
             // Its bands are on the side away from the icon, in right to left too.
-            else -> ColorSweep(s.color, Modifier.fillMaxSize().glyphEcho(s.glyph).mirroredInRtl())
+            else -> {
+                val rtl = isRtl
+                val light = remember(s.color, rtl) { sweepLight(s.color, lerp(s.color, Palette.Night, 0.45f), rtl) }
+                ColorSweep(s.color, Modifier.fillMaxSize().artGround(light).glyphEcho(s.glyph).mirroredInRtl())
+            }
         }
+        // The name is large and reads sooner than the line under it.
+        val title = rememberArtSpot(white = true, every = true, reads = ArtLight.GROUND_LARGE)
+        val line = rememberArtSpot(white = true, every = true)
+        // A pale color alone (a light theme's) takes dark words and stays as it is: a shade would make mud of it.
+        val under = lerp(s.color, Palette.Night, 0.45f)
+        val dark = if (s.subject == null && s.hero == null && !s.wall) remember(s.color, under) { sweepInk(s.color, under) } else null
+        if (dark == null) Box(Modifier.fillMaxSize().sideShade(title, line))
         val textTitle = s.style?.logo == io.github.zahakj.tandem.data.FolderStyle.LOGO_TEXT
         when {
-            textTitle -> FolderTitle(s.title, s.style ?: io.github.zahakj.tandem.data.FolderStyle.DEFAULT, Modifier.widthIn(max = w * 0.8f).heightIn(max = h * 0.6f))
+            textTitle -> ArtWords { FolderTitle(s.title, s.style ?: io.github.zahakj.tandem.data.FolderStyle.DEFAULT, Modifier.widthIn(max = w * 0.8f).heightIn(max = h * 0.6f)) }
             s.subject != null -> Row(Modifier.fillMaxSize().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(rememberSizedRequest(s.subject, 900), null, Modifier.weight(1.1f).fillMaxHeight(), contentScale = ContentScale.Fit)
                 Spacer(Modifier.width(14.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { BannerName(s, h) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { BannerName(s, h, title, line, dark) }
             }
             s.logo != null && s.hero != null -> AsyncImage(rememberSizedRequest(s.logo, 900), s.title, Modifier.fillMaxWidth(0.66f).heightIn(max = h * 0.5f), contentScale = ContentScale.Fit)
             else -> Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (s.coverCard || s.art == null) CoverCard(s, h * 0.6f) else BigIcon(s.art, s.color, h * 0.54f, s.style)
                 Spacer(Modifier.width(22.dp))
-                Box(Modifier.weight(1f)) { BannerName(s, h) }
+                Box(Modifier.weight(1f)) { BannerName(s, h, title, line, dark) }
             }
         }
     }
@@ -401,12 +414,13 @@ private fun Banner(s: Spot, w: Dp, h: Dp, modifier: Modifier) {
 
 /** The item's logo, or its name and what it is, on the banner. */
 @Composable
-private fun BannerName(s: Spot, h: Dp) {
+private fun BannerName(s: Spot, h: Dp, title: ArtSpot, facts: ArtSpot, /** The words' color on a pale banner. */ dark: Color? = null) {
     if (s.logo != null) return AsyncImage(rememberSizedRequest(s.logo, 900), s.title, Modifier.fillMaxWidth(0.94f).heightIn(max = h * 0.5f), contentScale = ContentScale.Fit)
     Column {
-        Text(s.title, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 27.sp, lineHeight = 32.sp).forNames().onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(s.title, Modifier.placeArtSpot(title), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 27.sp, lineHeight = 32.sp).forNames().let { if (dark == null) it.onArt() else it }, color = dark ?: Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val line = listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · ")
-        if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.titleSmall.onArt(), color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (line.isNotEmpty() && dark != null) Text(line, style = MaterialTheme.typography.titleSmall, color = dark.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        else if (line.isNotEmpty()) ArtWords(spot = facts, pane = false) { Text(line, style = MaterialTheme.typography.titleSmall.artText(), color = artWhite(0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 
@@ -496,11 +510,10 @@ private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float, stagger: I
             // A card with a picture comes over the one before it, as the background does: taking turns, it blinked out at
             // every step. What is read (a logo on a picture, the name) takes turns.
             val card = !textTitle && (s.hero == null || s.logo == null)
-            Box((if (low) Modifier.weight(1f).fillMaxWidth() else Modifier).graphicsLayer { alpha = if (card) 1f else front() }, contentAlignment = Alignment.Center) { when {
-                textTitle -> FolderTitle(
-                    s.title, s.style ?: io.github.zahakj.tandem.data.FolderStyle.DEFAULT,
-                    Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode()).widthIn(max = cardMax).heightIn(max = big),
-                )
+            Box((if (low) Modifier.weight(1f).fillMaxWidth() else Modifier).graphicsLayer { if (card) alpha = 1f else fadeWhole(front()) }, contentAlignment = Alignment.Center) { when {
+                textTitle -> ArtWords(Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode())) {
+                    FolderTitle(s.title, s.style ?: io.github.zahakj.tandem.data.FolderStyle.DEFAULT, Modifier.widthIn(max = cardMax).heightIn(max = big))
+                }
                 s.hero != null && s.logo != null -> AsyncImage(
                     rememberSizedRequest(s.logo, 900), s.title,
                     Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode()).fillMaxWidth(Store.settings.look.heroFolderLogoScale.takeIf { it > 0f } ?: 0.72f).heightIn(max = big * 0.7f), contentScale = ContentScale.Fit,
@@ -699,7 +712,7 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
         val logoW = if (hasCapturePile(game)) minOf(textW, maxWidth - 66.dp - CapturePileWidth) else textW
         Column(
             Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = top, bottom = bottom)
-                .graphicsLayer { translationX = shift() * size.width * 0.04f; alpha = front() }
+                .graphicsLayer { translationX = shift() * size.width * 0.04f; fadeWhole(front()) }
                 .swapArrive(slot, 200f, 0f, 36f * px, 0.96f),
             verticalArrangement = Arrangement.Bottom,
         ) {
@@ -761,7 +774,7 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
 private val Spaces = Regex("""\s+""")
 
 /** Where words of [size] rest on [card] (0 to 1): [side] px from the side they start on, [foot] px over its foot. */
-private fun restingAt(size: androidx.compose.ui.unit.IntSize, card: androidx.compose.ui.unit.IntSize, side: Float, foot: Float, rtl: Boolean): androidx.compose.ui.geometry.Rect {
+internal fun restingAt(size: androidx.compose.ui.unit.IntSize, card: androidx.compose.ui.unit.IntSize, side: Float, foot: Float, rtl: Boolean): androidx.compose.ui.geometry.Rect {
     val w = card.width.coerceAtLeast(1).toFloat(); val h = card.height.coerceAtLeast(1).toFloat()
     val l = if (rtl) w - side - size.width else side
     return androidx.compose.ui.geometry.Rect(l / w, (h - foot - size.height) / h, (l + size.width) / w, (h - foot) / h)
@@ -772,7 +785,7 @@ private fun restingAt(size: androidx.compose.ui.unit.IntSize, card: androidx.com
  * wide screen a soft corner (the top and the far side stay bright), on a narrow one along the bottom. On art too bright for
  * the words [shade] makes it deeper there, from the art's own first frame.
  */
-private fun Modifier.introFade(wide: Boolean, shade: WordShade): Modifier =
+internal fun Modifier.introFade(wide: Boolean, shade: WordShade, /** How far the art itself has come in. */ there: () -> Float = { 1f }): Modifier =
     graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithCache {
         fun of(stops: Array<Pair<Float, Float>>) = Array(stops.size) { i -> stops[i].first to Color.Black.copy(alpha = stops[i].second) }
         val mask = if (wide) Brush.radialGradient(
@@ -783,7 +796,7 @@ private fun Modifier.introFade(wide: Boolean, shade: WordShade): Modifier =
         onDrawWithContent {
             drawContent()
             drawRect(mask, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
-            if (deeper != null) shade.alpha().let { if (it > 0.004f) drawRect(deeper, alpha = it) }
+            if (deeper != null) (shade.alpha() * there()).let { if (it > 0.004f) drawRect(deeper, alpha = it) }
         }
     }
 
@@ -831,6 +844,42 @@ fun ColorSweep(color: Color, modifier: Modifier = Modifier) {
             }
         },
     )
+}
+
+/** What [ColorSweep] in [color] over [under] is made of, from the side its words start on. */
+private fun sweepBands(color: Color, under: Color): List<Color> {
+    val b1 = lerp(color, Color.Black, 0.08f)
+    val b2 = lerp(b1, lerp(color, Color.White, 0.16f), 0.9f)
+    return listOf(under, b1, b2, lerp(b2, lerp(color, Color.White, 0.32f), 0.85f))
+}
+
+/**
+ * The dark color for words on [ColorSweep] in [color] over [under]: where its ground is too pale for white ones, and the bands
+ * a long name runs into are too. Null: they are white.
+ */
+internal fun sweepInk(color: Color, under: Color): Color? {
+    val dark = readableOn(Color.White)
+    fun reads(on: Color) = Contrast.ratio(Contrast.over(dark.copy(alpha = 0.85f), on), on)
+    return dark.takeIf { Contrast.ratio(Color.White, under) < Contrast.LARGE && reads(under) >= Contrast.BODY && sweepBands(color, under).all { reads(it) >= Contrast.LARGE } }
+}
+
+/** How light [ColorSweep] in [color] over [under] is, place by place: words on it ask only about the bands they reach. */
+internal fun sweepLight(color: Color, under: Color, rtl: Boolean): ArtLight {
+    val w = ArtLight.COLS * 2; val h = ArtLight.ROWS
+    // Where the first band begins at each height, as ColorSweep draws it.
+    val edge = FloatArray(h) { y ->
+        val at = (y + 0.5f) / h
+        var t = 0f
+        while (t < 1f) { val u = 1f - t; if (3 * u * u * t * 0.3f + 3 * u * t * t * 0.58f + t * t * t >= at) break; t += 0.01f }
+        val u = 1f - t
+        u * u * u * 0.6f + 3 * u * u * t * 0.36f + 3 * u * t * t * 0.74f + t * t * t * 0.5f
+    }
+    val bands = sweepBands(color, under).map { it.toArgb() }
+    return ArtLight.of(IntArray(w * h) { i ->
+        val x = (i % w + 0.5f) / w
+        val past = (if (rtl) 1f - x else x) - edge[i / w]
+        bands[if (past < 0f) 0 else if (past < 0.12f) 1 else if (past < 0.24f) 2 else 3]
+    }, w, h)
 }
 
 /** The icon, big, with a soft shadow in its own colour. */
@@ -982,6 +1031,13 @@ fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose
         }
         if (back) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }
+}
+
+/** What the buttons do for [selected], where its page isn't [SpotlightView]'s own (a present's, BottomScreen.kt). */
+@Composable
+internal fun SpotlightHints(selected: Selected, modifier: Modifier) {
+    val spot = fromLibrary(selected, IconGrid.spot, IconPacks.version, Privacy.view, Lang.revision.intValue) { spotFor(selected, IconGrid.spot) } ?: return
+    SpotHints(spot, modifier)
 }
 
 /** What the buttons do for this item. */

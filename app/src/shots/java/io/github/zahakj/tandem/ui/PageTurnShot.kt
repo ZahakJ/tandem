@@ -586,10 +586,7 @@ class PageTurnShot : PageTurns() {
         try {
             open("stage")
             visit(Route.Settings)
-            // The real look at what runs, every twelve seconds, finds no such app: made up again right after one, they stay till the next.
-            made()
-            for (i in 1..20) if (running.value.isNotEmpty()) settle(1000)
-            assertTrue("nothing looked at what runs", running.value.isEmpty())
+            // Android's clock stands still here, so the real look, twelve seconds after the last, does not take them away.
             made(); settle()
             val close = io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.common_close)
             assertTrue("Close isn't said: ${saidOnTop()} ${saidBelow()}", (saidOnTop() + saidBelow()).any { close in it })

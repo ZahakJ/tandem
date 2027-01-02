@@ -25,6 +25,8 @@
     <string name="system_mem_looking_again">もう一度確認します</string>
     <string name="system_mem_android">Android本体</string>
     <string name="system_mem_kind_native">Android のサービス</string>
+    <string name="system_mem_kernel">システムの中核</string>
+    <string name="system_mem_kind_kernel">カーネルとドライバー</string>
     <string name="system_mem_kind_game">ゲーム</string>
     <string name="system_mem_kind_game_in">%1$sで動作中のゲーム</string>
     <string name="system_mem_kind_emulator">エミュレーター</string>
@@ -74,8 +76,6 @@
     <string name="system_mem_free_short">空き</string>
     <string name="system_mem_breakdown_note">Android は閉じたアプリをメモリに残して次に速く開けるようにし、ゲームが必要としたらすぐ返します。</string>
     <string name="system_mem_rss">使用中のメモリ</string>
-    <string name="system_mem_pss">自分の分</string>
-    <string name="system_mem_measuring">測定中…</string>
     <string name="system_mem_share">%2$sのうち%1$s</string>
     <string name="system_mem_resume">再開</string>
     <string name="system_mem_close">終了</string>

@@ -173,6 +173,7 @@ class EmulatorQueue(
 
     private fun load(j: GetJob, part: File) {
         val size = j.file.size
+        if (size > MOST) throw Trouble(GetTrouble.Damaged)
         if (size > 0 && part.length() == size) return
         if (part.length() > size && size > 0) part.delete()
         val mark = jobs.firstOrNull { it.id == j.id }?.mark
@@ -183,7 +184,7 @@ class EmulatorQueue(
         if (room() < (size - have).coerceAtLeast(0) + size + MARGIN) throw Trouble(GetTrouble.Room)
         open(j.file.url, have, mark).use { a ->
             when {
-                a.code == 404 || a.code == 410 || a.code == 451 -> throw Trouble(GetTrouble.Gone)
+                a.code in GONE -> throw Trouble(GetTrouble.Gone)
                 a.code == 416 -> { part.delete(); throw IOException("range") }
                 a.code !in 200..299 || a.body == null -> throw IOException("HTTP ${a.code}")
             }
@@ -191,6 +192,7 @@ class EmulatorQueue(
             if (a.code == 206 && a.from != have) { part.delete(); throw IOException("range") }
             if (a.mark != mark) change(j.id) { it.copy(mark = a.mark) }
             val whole = if (size > 0) size else if (a.length >= 0) go + a.length else 0
+            if (whole > MOST) throw Trouble(GetTrouble.Damaged)
             if (size == 0L && whole > 0) { change(j.id) { it.copy(file = it.file.copy(size = whole)) }; if (room() < whole * 2 + MARGIN) throw Trouble(GetTrouble.Room) }
             var at = go
             got = at
@@ -229,7 +231,10 @@ class EmulatorQueue(
     companion object {
         /** Always left free. */
         const val MARGIN = 200L * 1024 * 1024
-        private const val MOST = 2L * 1024 * 1024 * 1024
+        /** A server's way of saying that there is no such file, or not any more. */
+        internal val GONE = setOf(404, 410, 451)
+        /** No emulator is larger, whatever its maker's page or server says. */
+        internal const val MOST = 2L * 1024 * 1024 * 1024
         private const val KEPT_MS = 3 * 86_400_000L
         private const val LOOK = 4L * 1024 * 1024
         private val WAITS = longArrayOf(1_000, 3_000, 8_000, 15_000)

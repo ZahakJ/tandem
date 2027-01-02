@@ -2,7 +2,7 @@
 <!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
 <resources>
     <string name="plaza_app_title">Plaza</string>
-    <string name="plaza_app_blurb">Todas las personas con que te cruzaste, reunidas en un muelle acogedor sobre las nubes.</string>
+    <string name="plaza_app_blurb">Todas las personas con que te cruzaste, en un muelle</string>
     <string name="plaza_me_title">Yo</string>
     <string name="plaza_unnamed">Amigo</string>
     <string name="plaza_greeting_1">¡Hola!</string>

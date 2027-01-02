@@ -237,7 +237,14 @@
     <string name="library_art_looking">正在翻遍所有来源…</string>
     <string name="library_art_nothing">网上没找到这款游戏的图片。</string>
     <string name="library_art_nothing_note">%1$s。网上没找到这款游戏的图片。</string>
-    <string name="library_art_nothing_tip">SteamGridDB 收录更多游戏，只需免费密钥。</string>
+    <string name="library_art_another_name">换个名字查找</string>
+    <string name="library_art_offline">你离线了，仍可使用这台设备上的图片</string>
+    <string name="library_art_nobody">还没有可以查询的来源</string>
+    <string name="library_art_src_nothing">没有这款游戏的图片</string>
+    <string name="library_art_src_failed">没有回应，再试一次</string>
+    <string name="library_art_src_system">没有 %1$s 游戏</string>
+    <string name="library_art_src_not_asked">未查询</string>
+    <string name="library_art_src_download">免费下载，约 %1$d MB</string>
     <plurals name="library_art_found">
         <item quantity="other">找到 %1$d 张</item>
     </plurals>

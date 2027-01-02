@@ -278,7 +278,14 @@
     <string name="library_art_looking">أبحث في كل المصادر…</string>
     <string name="library_art_nothing">لم أجد شيئًا على الإنترنت لهذه اللعبة.</string>
     <string name="library_art_nothing_note">%1$s. لم أجد شيئًا على الإنترنت لهذه اللعبة.</string>
-    <string name="library_art_nothing_tip">يعرف SteamGridDB ألعابًا أكثر، بمفتاح مجاني.</string>
+    <string name="library_art_another_name">البحث باسم آخر</string>
+    <string name="library_art_offline">أنت غير متصل. ما زال بإمكانك استخدام صور هذا الجهاز</string>
+    <string name="library_art_nobody">لا يوجد مصدر يمكن سؤاله بعد</string>
+    <string name="library_art_src_nothing">لا شيء لهذه اللعبة</string>
+    <string name="library_art_src_failed">لم يُجب. حاول مجددًا</string>
+    <string name="library_art_src_system">لا يضم ألعاب %1$s</string>
+    <string name="library_art_src_not_asked">لم يُسأل</string>
+    <string name="library_art_src_download">تنزيل مجاني، نحو %1$d م.ب</string>
     <plurals name="library_art_found">
         <item quantity="zero">لا نتائج</item>
         <item quantity="one">نتيجة واحدة</item>

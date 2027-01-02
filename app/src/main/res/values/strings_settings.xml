@@ -317,7 +317,7 @@
     <string name="settings_search_stats_help">See your play time and history.</string>
     <!-- An art source's result: %1$s says what it gives, like "Box art, logos and videos". -->
     <string name="settings_search_source_help">%1$s.</string>
-    <string name="settings_updates_auto_help">Ask GitHub for a new version once a day.</string>
+    <string name="settings_updates_auto_help">Ask GitHub for a new version every few hours.</string>
     <!-- Library & art › DroidDeck: the subpage for the games installed in DroidDeck (an app's name, the same everywhere). -->
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Play your DroidDeck games from Tandem.</string>
@@ -395,13 +395,13 @@
     <string name="settings_access_apps">Games and apps</string>
     <string name="settings_access_apps_detail">See, close, move and pause them, turn a game\'s sound down</string>
     <string name="settings_access_screen">Screen and buttons</string>
-    <string name="settings_access_screen_detail">Take screenshots and clips, send presses and touches</string>
+    <string name="settings_access_screen_detail">Show over games, hear the buttons you pick (an accessibility service, switched on when needed), take screenshots and clips, send presses and touches</string>
     <string name="settings_access_wireless">Wireless</string>
     <string name="settings_access_wireless_detail">Switch Wi-Fi, Bluetooth and Airplane mode, join and forget networks</string>
     <string name="settings_access_saves">Saves and storage</string>
     <string name="settings_access_saves_detail">A small part runs as root: it reads and changes saves and game lists in the folders of emulators and game apps. Clear their caches</string>
     <string name="settings_access_system">System</string>
-    <string name="settings_access_system_detail">Change screen, speed and fan settings, hide the handheld\'s own panel, give Tandem permissions, turn on its accessibility service, install its updates</string>
+    <string name="settings_access_system_detail">Change brightness, speed and fan, hide the handheld\'s own panel, use Do Not Disturb and the microphone, show notifications in the side panel, install its updates</string>
     <string name="settings_access_turn_on">Allow</string>
     <string name="settings_access_on">Device access is on</string>
     <!-- While it starts, about a second. -->
@@ -412,6 +412,16 @@
     <!-- The row's value: the handheld's software doesn't allow it (any more). Short. -->
     <string name="settings_access_refused">Not available</string>
     <string name="settings_access_refused_said">This handheld\'s software didn\'t allow it. Shizuku works instead.</string>
+    <string name="settings_access_win_pause">Pause, resume and close games</string>
+    <string name="settings_access_win_resume">Resume and close games</string>
+    <string name="settings_access_win_capture">Take screenshots and clips</string>
+    <string name="settings_access_win_volume">Turn a game down, or hear only your music</string>
+    <string name="settings_access_win_wireless">Switch Wi-Fi and Bluetooth</string>
+    <string name="settings_access_win_speed">Set performance for each game</string>
+    <string name="settings_access_win_restart">Nothing to start after a restart</string>
+    <string name="settings_access_offer_title">Device access, built in</string>
+    <string name="settings_access_offer_body">Tandem can use this handheld\'s own access instead of Shizuku.</string>
+    <string name="settings_access_offer_yes">Switch</string>
     <!-- Words Settings search also finds Device access by, separated by spaces. -->
     <string name="settings_words_access">resume continue suspend running games shizuku root permission</string>
 </resources>

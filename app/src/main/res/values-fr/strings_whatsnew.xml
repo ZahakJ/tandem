@@ -300,4 +300,27 @@
     <string name="whatsnew_0180_progress_title">Où tu en es</string>
     <string name="whatsnew_0180_progress_body">Appuie sur Y sur un jeu pour Temps de jeu, ou cherche les jeux par durée.</string>
     <string name="whatsnew_0180_progress_short">Progression</string>
+
+    <string name="whatsnew_0190_tagline">Plus calme, plus clair, plus léger</string>
+    <string name="whatsnew_0190_gift_title">Déballe tes nouveaux jeux</string>
+    <string name="whatsnew_0190_gift_body">Active Emballer les nouveaux jeux dans À ta façon. A en ouvre un, et Y propose Tout déballer.</string>
+    <string name="whatsnew_0190_gift_short">Cadeaux</string>
+    <string name="whatsnew_0190_menu_title">De nouveaux styles pour le menu en jeu</string>
+    <string name="whatsnew_0190_menu_body">Choisis-en un avec Pip, ses couleurs et ses lignes dans Paramètres › En jeu › Panneau du moniteur.</string>
+    <string name="whatsnew_0190_menu_short">Menu du jeu</string>
+    <string name="whatsnew_0190_art_title">Trouve les visuels manquants d’un jeu</string>
+    <string name="whatsnew_0190_art_body">Trouver des visuels est là où tu choisis une image, et montre ce que chaque source a trouvé.</string>
+    <string name="whatsnew_0190_art_short">Trouver des visuels</string>
+    <string name="whatsnew_0190_light_title">Un seul curseur de luminosité</string>
+    <string name="whatsnew_0190_light_body">Dans Réglages rapides, il règle les deux écrans, avec l’accès à l’appareil. Le Moniteur règle encore chacun.</string>
+    <string name="whatsnew_0190_light_short">Luminosité</string>
+    <string name="whatsnew_0190_yes_title">Un seul oui pour l’accès à l’appareil</string>
+    <string name="whatsnew_0190_yes_body">Tandem active ensuite ce qu’il faut à chaque fonction. Android pose encore quelques questions.</string>
+    <string name="whatsnew_0190_yes_short">Accès à l’appareil</string>
+    <string name="whatsnew_0190_yes_over">S’afficher sur les jeux</string>
+    <string name="whatsnew_0190_yes_button">Utiliser le bouton choisi</string>
+    <string name="whatsnew_0190_yes_quiet">Ne pas déranger</string>
+    <string name="whatsnew_0190_read_title">Plus facile à lire</string>
+    <string name="whatsnew_0190_read_body">Les noms restent nets sur toutes les images. Dans le Journal, Carnet de jeu remplace Heures.</string>
+    <string name="whatsnew_0190_read_short">Noms lisibles</string>
 </resources>

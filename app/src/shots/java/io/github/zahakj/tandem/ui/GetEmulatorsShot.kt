@@ -156,6 +156,8 @@ class GetEmulatorsShot {
             "wifi" to { EmulatorGets.show(jobs = jobs(GetStage.Done), held = GetHold.Wifi) },
             "trouble" to { EmulatorGets.show(jobs = jobs(GetTrouble.Key, GetTrouble.Damaged, GetTrouble.Room, GetTrouble.Declined, GetTrouble.Away, GetTrouble.Other, GetTrouble.Android, GetTrouble.Elsewhere).filter { it.stage == GetStage.Failed }) },
             "current" to { EmulatorGets.show(offer = items(on).filter { it.app.id == "ppsspp" }.map { it.copy(update = true, current = true) }) },
+            "unsure" to { EmulatorGets.show(offer = items(on).filter { it.app.id == "ppsspp" }.map { it.copy(update = true, current = true, unsure = true) }) },
+            "gone" to { EmulatorGets.show(offer = items(on).filter { it.app.id == "ppsspp" }.map { it.copy(update = true, current = true, unsure = true, gone = true) }) },
             "over" to { EmulatorGets.show(jobs = jobs(*Array(20) { GetStage.Done })) },
             "mobile" to { net(wifi = false); EmulatorGets.show(offer = items(on)) },
         )
@@ -258,7 +260,7 @@ class GetEmulatorsShot {
     @Test fun theCoresChinese() = cores("cores-small-zh", Screen(1138, 854, 2f, 1.3f, one = true), "zh-CN")
 
     private companion object {
-        val CURRENT = mapOf("current" to listOf(R.string.getemu_current))
+        val CURRENT = mapOf("unsure" to listOf(R.string.getemu_no_away), "gone" to listOf(R.string.getemu_no_gone), "current" to listOf(R.string.getemu_current))
         val STEP = listOf(
             R.string.getemu_title, R.string.getemu_title_pick, R.string.getemu_title_ready, R.string.getemu_list, R.string.getemu_list_one,
             R.string.getemu_coming, R.string.getemu_over, R.string.getemu_over_cores, R.string.getemu_over_some,

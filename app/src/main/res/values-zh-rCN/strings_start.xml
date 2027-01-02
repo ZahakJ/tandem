@@ -92,10 +92,13 @@
     <string name="start_slow">在本机上可能较慢。</string>
 
     <!-- Device access, the panel in games and Android's Home app. -->
-    <string name="start_resume">允许 Tandem 暂停和继续游戏？</string>
-    <string name="start_resume_line">之后 Tandem 可以查看、暂停和关闭你的游戏。</string>
-    <string name="start_resume_more">也用于截图和 Wi-Fi。其中一小部分以 root 权限运行。</string>
-    <string name="start_resume_more_shizuku">也用于截图和 Wi-Fi。Shizuku 会请你确认。</string>
+    <string name="start_resume">允许使用设备权限？</string>
+    <string name="start_resume_line">之后 Tandem 可以：</string>
+    <string name="start_resume_more">其中一小部分以 root 权限运行。</string>
+    <string name="start_resume_more_shizuku">Shizuku 会请你确认。</string>
+    <string name="start_resume_also">还可以：以 root 读取和更改存档、更改系统设置、发送按键和触摸、给自己授予权限、使用自己的无障碍服务、安装自己的更新。</string>
+    <string name="start_resume_also_shizuku">还可以：更改系统设置、发送按键和触摸、给自己授予权限、使用自己的无障碍服务、安装自己的更新。</string>
+    <string name="start_resume_all">完整列表</string>
     <string name="start_in_game">游戏中</string>
     <string name="start_use_shizuku">改用 Shizuku</string>
     <string name="start_panel">游戏时打开哪个面板？</string>

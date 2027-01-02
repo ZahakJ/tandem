@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import io.github.zahakj.tandem.data.BarColors
 import io.github.zahakj.tandem.data.OwnPlaces
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,8 +25,10 @@ class BarColorsTest {
         return Color(row(0), row(3), row(6), 1f, ColorSpaces.LinearSrgb).convert(ColorSpaces.Oklab)
     }
 
-    private fun apart(a: String, b: String, m: FloatArray): Float {
-        val x = seen(SystemBar.tone(a), m); val y = seen(SystemBar.tone(b), m)
+    private fun apart(a: String, b: String, m: FloatArray) = apart(SystemBar.own(a), SystemBar.own(b), m)
+
+    private fun apart(a: Color, b: Color, m: FloatArray): Float {
+        val x = seen(a, m); val y = seen(b, m)
         val l = x.red - y.red; val p = x.green - y.green; val q = x.blue - y.blue
         return 100f * sqrt(l * l + p * p + q * q)
     }
@@ -51,14 +54,33 @@ class BarColorsTest {
     /** The light glyph stays as readable as it was on the lightest of them, gold. */
     @Test fun theGlyphReads() {
         fun light(c: Color) = c.convert(ColorSpaces.LinearSrgb).let { 0.2126f * it.red + 0.7152f * it.green + 0.0722f * it.blue } + 0.05f
-        for (id in OwnPlaces.ALL) { val r = light(SystemBar.ink(id)) / light(SystemBar.tone(id)); assertTrue("$id: $r", r >= 2.2f) }
+        for (id in OwnPlaces.ALL) { val r = light(SystemBar.ink(SystemBar.own(id))) / light(SystemBar.own(id)); assertTrue("$id: $r", r >= 2.2f) }
     }
 
     /** A tile is the same hue as the round button. */
     @Test fun tilesKeepTheHue() {
         for (id in OwnPlaces.ALL) {
             fun hue(c: Color) = c.convert(ColorSpaces.Oklab).let { Math.toDegrees(kotlin.math.atan2(it.blue.toDouble(), it.green.toDouble())) }
-            assertEquals(id, hue(SystemBar.tone(id)), hue(SystemBar.tile(id)), 4.0)
+            assertEquals(id, hue(SystemBar.own(id)), hue(SystemBar.tile(id)), 4.0)
+        }
+    }
+
+    /** Each colour to choose from carries the light glyph, three to one and more, and no two of them look alike. */
+    @Test fun everyChoiceReads() {
+        val all = BarColors.ALL - BarColors.THEME
+        for (c in all) { val r = SystemBar.glyphContrast(SystemBar.pick(c)!!); assertTrue("$c: $r", r >= 3f) }
+        val near = all.flatMapIndexed { i, a -> all.drop(i + 1).map { b -> Triple(a, b, apart(SystemBar.pick(a)!!, SystemBar.pick(b)!!, eyes.getValue("all colours"))) } }.filter { it.third < 6f }
+        assertTrue("$near", near.isEmpty())
+        assertEquals("a name from a newer Tandem", null, SystemBar.pick("plaid"))
+    }
+
+    /** The theme's own colour, for every theme there is, every accent to choose and the ones that fit worst. */
+    @Test fun theThemesColourReads() {
+        val worst = listOf(Color.White, Color.Black, Color.Yellow, Color.Cyan, Color(0xFF00FF00), Color(0xFF0000FF), Color(0xFF101014))
+        for (c in Themes.all.map { it.accent } + AccentSwatches.map { it.second } + worst) {
+            val d = SystemBar.pick(BarColors.THEME, c)!!
+            val r = SystemBar.glyphContrast(d)
+            assertTrue("$c: $r", r in 3f..9.5f)
         }
     }
 }

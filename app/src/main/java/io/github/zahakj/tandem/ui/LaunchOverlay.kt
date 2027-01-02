@@ -75,15 +75,21 @@ import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** The launch animation and Pip's launch problems. Shown above everything by [LaunchOverlay]. */
 object LaunchFx {
-    class Launch(val ctx: Context, val plan: Launcher.Plan, val id: Int, val quick: Boolean = false) {
+    /** [look]: what runs is still being looked at; it says what comes instead of the game, if anything. [held]: the zoom waits for that. */
+    class Launch(
+        val ctx: Context, val plan: Launcher.Plan, val id: Int, val quick: Boolean = false,
+        val look: kotlinx.coroutines.Deferred<(() -> Unit)?>? = null, val held: Boolean = false,
+        /** How the launch is called off until the game opens. */
+        val wait: io.github.zahakj.tandem.LaunchWait? = null,
+    ) {
         /** Set once the emulator has been asked to start: a launch is never started twice. */
         @Volatile var started = false
     }
@@ -91,6 +97,13 @@ object LaunchFx {
     /** The game being launched right now, while its art zooms. */
     var playing by mutableStateOf<Launch?>(null)
         private set
+
+    /** The launch that B still calls off, if any (with motion off too). */
+    internal var waiting by mutableStateOf<io.github.zahakj.tandem.LaunchWait?>(null)
+    internal fun ended(w: io.github.zahakj.tandem.LaunchWait) { if (waiting === w) waiting = null }
+
+    /** [w] was called off in the handheld's sleep: nothing of it is left on the screen. Main thread. */
+    internal fun gone(w: io.github.zahakj.tandem.LaunchWait) { if (playing?.wait === w) done() }
 
     /** Something that stopped the last launch, explained by Pip. */
     var problem: LaunchProblem?
@@ -117,7 +130,56 @@ object LaunchFx {
     fun canAnimate(): Boolean = hosts > 0 && !Store.settings.reduceMotion && SystemPrefs.data.launchAnimation
 
     /** [quick]: a game that is already running comes back with a short zoom, not the whole launch. */
-    fun play(ctx: Context, plan: Launcher.Plan, quick: Boolean = false) { playing = Launch(ctx, plan, ++serial, quick); PipMind.cheer() }
+    fun play(ctx: Context, plan: Launcher.Plan, quick: Boolean = false, look: kotlinx.coroutines.Deferred<(() -> Unit)?>? = null, held: Boolean = false, wait: io.github.zahakj.tandem.LaunchWait? = io.github.zahakj.tandem.LaunchWait(ctx)) {
+        playing = Launch(ctx, plan, ++serial, quick, look, held, wait); PipMind.cheer()
+    }
+
+    /** The steps of a launch as they are drawn. */
+    internal interface Stage {
+        /** The card comes forward; doesn't wait for it. */
+        fun lift()
+        /** It zooms past the screen, which stays dark after it. */
+        suspend fun zoom()
+        /** It goes back to its place, and the home is there again. */
+        suspend fun back()
+        suspend fun start()
+    }
+
+    /**
+     * [l], step by step. Nothing starts before [Launch.look] has answered: until then the zoom's last, dark picture stays.
+     * When something else comes instead of the game, the card first goes back. A [Launch.held] one zooms only after the
+     * answer, and comes forward meanwhile unless that is there in a moment. Called off ([Launch.wait]), the card goes back
+     * from wherever it is, and nothing starts.
+     */
+    internal suspend fun run(l: Launch, s: Stage) {
+        val wait = l.wait ?: return steps(l, s)
+        wait.until { steps(l, s) }
+        if (!wait.dropped.isCompleted) return
+        if (!wait.asleep) s.back()
+        if (playing === l) done()
+    }
+
+    private suspend fun steps(l: Launch, s: Stage) {
+        suspend fun stopped(): Boolean {
+            val other = l.look?.await() ?: return false
+            if (l.wait?.claim() == false) return true
+            s.back(); done(); other()
+            return true
+        }
+        if (l.held && l.look != null) {
+            val quick = withTimeoutOrNull(LIFT_MS) { l.look.join(); true } == true
+            if (!quick) s.lift()
+            if (stopped()) return
+            Launcher.cue()
+            if (quick) s.lift()
+        } else s.lift()
+        s.zoom()
+        if (stopped()) return
+        l.started = true
+        s.start()
+    }
+
+    private const val LIFT_MS = 100L
 
     /** A launch waiting for an answer: starting it would close the games in it (CloseAsk.kt). */
     var closeAsk by mutableStateOf<CloseAsk?>(null)
@@ -175,6 +237,13 @@ fun LaunchOverlay() {
         reloadLibrary(ctx)
     }
     LaunchFx.playing?.let { LaunchAnimation(it) }
+    val w = LaunchFx.waiting
+    var long by remember(w) { mutableStateOf(false) }
+    LaunchedEffect(w) { if (w != null) { delay(NOTE_MS); long = true } }
+    // A save on its way says so itself.
+    val noted = w != null && long && io.github.zahakj.tandem.saves.SaveLink.hold == null
+    WaitBack(noted)
+    WaitNote(noted)
     SaveHoldPanel()
     CloseAskPanel()
     PlayerAskPanel()
@@ -203,23 +272,44 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
         // Take focus so the D-pad can't move the grid underneath mid-launch.
         runCatching { focus.requestFocus() }
         // Ask Shizuku which apps are running while the art animates, so starting is instant at the end.
-        launch(Dispatchers.IO) { Processes.names(maxAgeMs = 0) }
-        launch { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
-        if (!launch.quick) delay(240)
-        zoom.animateTo(1f, tween(if (launch.quick) 160 else 360, easing = FastOutSlowInEasing))
-        launch.started = true
-        val problem = withContext(Dispatchers.IO) { Launcher.start(launch.ctx, plan) }
-        if (problem != null) {
-            LaunchFx.done()
-            LaunchFx.problem = problem
-            return@LaunchedEffect
-        }
-        // Stay dark while the emulator comes up, then clear so Tandem looks normal when the player returns. A cold
-        // start (Eden, say) can take longer than that: until Tandem is actually covered, a few seconds at most, or
-        // the library would flash back between the launch and the game.
-        delay(1200)
-        if (!plan.bottom) withTimeoutOrNull(3_800) { lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.STARTED) } }
-        LaunchFx.done()
+        if (launch.look == null) launch(Dispatchers.IO) { Processes.names(maxAgeMs = 0) }
+        val scope = this
+        LaunchFx.run(launch, object : LaunchFx.Stage {
+            private var lifting: kotlinx.coroutines.Job? = null
+            private var liftedAt = 0L
+            override fun lift() {
+                liftedAt = android.os.SystemClock.uptimeMillis()
+                lifting = scope.launch { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
+            }
+            override suspend fun zoom() {
+                // One that waited has been forward long enough.
+                if (!launch.quick) delay((240 - if (launch.held) android.os.SystemClock.uptimeMillis() - liftedAt else 0).coerceAtLeast(0))
+                zoom.animateTo(1f, tween(if (launch.quick) 160 else 360, easing = FastOutSlowInEasing))
+            }
+            override suspend fun back() {
+                lifting?.cancel()
+                if (pop.value == 0f && zoom.value == 0f) return
+                val away = scope.launch { zoom.animateTo(0f, tween(BACK_MS, easing = FastOutSlowInEasing)) }
+                pop.animateTo(0f, tween(BACK_MS, easing = FastOutSlowInEasing))
+                away.join()
+            }
+            override suspend fun start() {
+                // Not waited for once the launch is called off: what it still does then opens nothing.
+                val problem = scope.async(Dispatchers.IO) { Launcher.start(launch.ctx, plan, launch.wait) }.await()
+                if (launch.wait?.dropped?.isCompleted == true) return
+                if (problem != null) {
+                    LaunchFx.done()
+                    LaunchFx.problem = problem
+                    return
+                }
+                // Stay dark while the emulator comes up, then clear so Tandem looks normal when the player returns. A cold
+                // start (Eden, say) can take longer than that: until Tandem is actually covered, a few seconds at most, or
+                // the library would flash back between the launch and the game.
+                delay(1200)
+                if (!plan.bottom) withTimeoutOrNull(3_800) { lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.STARTED) } }
+                LaunchFx.done()
+            }
+        })
     }
     val p = pop.value
     val z = zoom.value
@@ -261,7 +351,9 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
                     val s0 = if (start != null) start.height / size.height else 0.55f
                     val s = (s0 + (1f - s0) * p) * (if (bottom) 1f - 0.4f * z else 1f + 3.2f * z * z)
                     scaleX = s; scaleY = s
-                    alpha = (1f - z * z).coerceIn(0f, 1f)
+                    // Not there yet while it waits on its tile; from no tile, it fades in and, going back, out.
+                    val there = if (launch.look == null) 1f else if (start == null) (p * 4f).coerceIn(0f, 1f) else if (p == 0f) 0f else 1f
+                    alpha = (1f - z * z).coerceIn(0f, 1f) * there
                     val way = if (start != null && here != null) start.center - here.boundsInRoot().center else androidx.compose.ui.geometry.Offset.Zero
                     translationX = way.x * (1f - p)
                     translationY = way.y * (1f - p) + if (bottom) z * size.height * 3f else 0f
@@ -288,6 +380,40 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
         }
     }
 }
+
+/**
+ * B calls a waiting start off where the player sees one: its card is there, or the note ([noted]), or nothing else is.
+ * With motion off there is no card, and B is for the folder, menu or page that is open until the note says otherwise.
+ */
+@Composable
+internal fun WaitBack(noted: Boolean) {
+    val w = LaunchFx.waiting ?: return
+    // Composed anew as the note comes: then it goes before whatever was opened meanwhile.
+    if (noted || LaunchFx.playing != null || Host.bare) androidx.compose.runtime.key(noted) { androidx.activity.compose.BackHandler { w.drop() } }
+}
+
+/** A start that waits longer than a moment says so, and that B goes back. */
+@Composable
+private fun WaitNote(noted: Boolean) {
+    Box(Modifier.fillMaxSize().padding(bottom = 28.dp), contentAlignment = Alignment.BottomCenter) {
+        androidx.compose.animation.AnimatedVisibility(noted, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(Palette.Card).padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(Tx.s(R.string.play_wait), color = Palette.Text, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                // Here, wherever the other hints are: nothing else on the screen says it.
+                CompositionLocalProvider(LocalHintSink provides null, LocalHintsAway provides emptySet()) {
+                    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { LaunchFx.waiting?.drop() })
+                }
+            }
+        }
+    }
+}
+private const val NOTE_MS = 1_500L
+
+/** How long the card takes to go back when something else comes instead of the game. */
+private const val BACK_MS = 200
 
 /** How dark the home goes behind the card before it zooms: enough that the name under it reads alone. */
 private const val LAUNCH_DIM = 0.84f

@@ -62,12 +62,12 @@ class YPopupShot {
 
     /** The screens there are: their widths in px, 540 high. */
     private enum class On(val top: Int, val bottom: Int) { Two(960, 620), Wide(960, 0), Square(720, 0) }
-    private class Case(val name: String, val home: String, val route: Route = Route.Home, val view: String = "grid", val downs: Int = 0, val search: String? = null) {
+    private class Case(val name: String, val home: String, val route: Route = Route.Home, val view: String = "grid", val downs: Int = 0, val search: String? = null, /** The icon grid's wide card or strip, by the row Customize opens on. */ val row: String? = null) {
         val slug = name.replace(Regex("[^A-Za-z0-9]+"), "-").lowercase()
     }
 
     private val cases = listOf(
-        Case("Icon grid", "grid"), Case("Library", "list"), Case("Library, down 3", "list", downs = 3), Case("Shelves", "shelves"), Case("Shelves, down", "shelves", downs = 2),
+        Case("Icon grid", "grid"), Case("Continue card", "grid", row = "Continue card"), Case("Recent strip", "grid", row = "Recently played strip"), Case("Library", "list"), Case("Library, down 3", "list", downs = 3), Case("Shelves", "shelves"), Case("Shelves, down", "shelves", downs = 2),
         Case("Carousel", "carousel"), Case("Spotlight", "spotlight"), Case("Orbit", "orbit"), Case("Stage", "stage"), Case("Console", "console"), Case("Console, down", "console", downs = 1), Case("Prism", "prism"),
         Case("System as grid", "shelves", Route.System("snes")), Case("System as list", "shelves", Route.System("snes"), "list"), Case("System as list, last", "shelves", Route.System("snes"), "list", downs = 8),
         Case("System as carousel", "shelves", Route.System("snes"), "carousel"), Case("System as shelf", "shelves", Route.System("snes"), "shelf"), Case("System as case", "shelves", Route.System("snes"), "case"),
@@ -117,14 +117,22 @@ class YPopupShot {
     }
 
     private fun clear() {
-        ui { ActionMenu.dismiss(); Nav.search = false; FolderPopup.close(); GameEditor.close(); while (Nav.back()) Unit; Nav.route = Route.Home }
+        ui { ActionMenu.dismiss(); Nav.search = false; FolderPopup.close(); GameEditor.close(); HomeExtras.recentOpen = false; while (Nav.back()) Unit; Nav.route = Route.Home }
         settle(500)
     }
 
     /** Y as the app hears it; where this test's activity isn't the one it listens to, the same call it makes. */
-    private fun y() {
+    private fun y(row: String? = null) {
+        if (row != null) {
+            ui {
+                if (row == "Continue card") { FocusMemory.remember(Route.Home.key, HomeExtras.RESUME); Nav.focusTick++ } else HomeExtras.toggleRecent()
+            }
+            settle(2000)
+            assertEquals("$row has the highlight", row == "Continue card", HomeExtras.cardFocused)
+            if (row != "Continue card") assertTrue("$row has the highlight: ${here()}", FocusMemory.get(Route.Home.key).orEmpty().startsWith("recent:"))
+        }
         // The grid's own, on a game's tile.
-        if (Store.settings.look.homeLayout == "grid" && Nav.route == Route.Home && Nav.search.not()) {
+        else if (Store.settings.look.homeLayout == "grid" && Nav.route == Route.Home && Nav.search.not()) {
             val coral = "game:${game("Coral Quest").key}"
             ui { FocusMemory.remember(Route.Home.key, coral); Nav.focusTick++ }; settle()
             ui { IconGrid.openMenu(coral, null) }; settle(2000); return
@@ -164,7 +172,7 @@ class YPopupShot {
             if (c.search != null) repeat(9) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
             repeat(c.downs) { key(KeyEvent.KEYCODE_DPAD_DOWN) }
             save("${on.name.lowercase()}-$lang${if (font != 1f) "-big" else ""}-${c.slug}-before", picture(on))
-            y()
+            y(c.row)
             if (Nav.menuFor != null || Nav.groupMenu || Panels.appMenu != null) apart(on, c.name)
             val p = picture(on)
             val what = Selection.current::class.simpleName
@@ -190,6 +198,51 @@ class YPopupShot {
     @Test fun twoScreens() = sheet(On.Two)
     @Test fun oneWide() = sheet(On.Wide)
     @Test fun oneSquare() = sheet(On.Square)
+
+    /** What Y offers belongs to what it was pressed on, and Customize opens where the things around it are changed. */
+    private fun rows(on: On) {
+        start(on, "en", 1f)
+        val wrong = ArrayList<String>()
+        for (c in cases) {
+            clear()
+            ui {
+                FocusMemory.forget(c.route.key)
+                Store.updateSettings { it.copy(look = it.look.copy(homeLayout = c.home, gameViews = mapOf(c.home to c.view), folderPopup = false, fullscreenFolders = true)) }
+                if (c.route != Route.Home) Nav.goNow(c.route)
+                if (c.search != null) { SearchState.query = c.search; SearchState.inResults = true; Nav.search = true }
+            }
+            settle(2500)
+            if (c.search != null) repeat(9) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
+            repeat(c.downs) { key(KeyEvent.KEYCODE_DPAD_DOWN) }
+            y(c.row)
+            fun says(w: String) = rule.onAllNodes(hasText(w), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            fun check(ok: Boolean, what: String) { if (!ok) wrong += "${c.name}: $what" }
+            val game = Nav.menuFor != null || c.home == "grid"
+            val list = c.route != Route.Home
+            check(!says("Show hidden games"), "the switch for every hidden game")
+            check(says("Hide this game") == game, "hide this game, for a ${if (game) "game" else "group"}")
+            if (game) check(says("View options") == (c.home != "grid" && c.search == null && (list || c.home == "list")), "View options")
+            if (game && Nav.menuFor != null && says("View options")) { ui { ActionMenu.dismiss(); Nav.closeMenus(); Nav.openGroupMenu(routeTarget()) }; settle(1500); save("${on.name.lowercase()}-view-${c.slug}", picture(on)) }
+            if (Nav.groupMenu) {
+                check(!says("Show hidden games"), "the switch for every hidden game, in View options")
+                check(says("Game titles") == (c.view == "grid" && (Nav.groupTarget != null)), "names under covers")
+            }
+            val t = if (Nav.groupMenu) Nav.groupTarget else routeTarget()
+            if ((c.home != "grid" || c.row != null) && c.search == null) {
+                val (spot, knob) = if (c.row != null) "hero" to c.row else StudioPlan.looksOf(c.home, !list, if (t != null) StudioPlan.On.Tile else StudioPlan.On.Game)
+                save("${on.name.lowercase()}-menu-${c.slug}", picture(on))
+                ui { viewActions(t).last().onClick() }; settle(1800)
+                check(Studio.open && Studio.spot == spot, "Customize is on ${Studio.spot}, not $spot")
+                if (knob != null) check(Studio.rows().getOrNull(Studio.knob)?.en == knob, "Customize stands on ${Studio.rows().getOrNull(Studio.knob)?.en}, not $knob")
+                if (!list) check(!StudioPlace.up, "Customize put ${StudioPlace.at()?.route} in the home's place")
+                save("${on.name.lowercase()}-customize-${c.slug}", picture(on))
+                ui { Studio.close() }; settle(800)
+            }
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+    @Test(timeout = 900_000) fun rowsTwoScreens() = rows(On.Two)
+    @Test(timeout = 900_000) fun rowsOneScreen() = rows(On.Square)
 
     private val some = setOf("Library", "Library, down 3", "Shelves", "Carousel", "Spotlight", "Orbit", "Stage", "Prism", "System as grid", "System as list", "System as list, last", "System as shelf")
     @Test fun arabic() = sheet(On.Wide, "ar") { it.name in some }

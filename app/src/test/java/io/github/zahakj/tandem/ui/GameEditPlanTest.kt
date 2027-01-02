@@ -61,12 +61,12 @@ class GameEditPlanTest {
     }
 
     @Test fun theYMenuStaysShort() {
-        // Play, Favorite, Status, Up next, Notes, Edit and View, plus rows that only show when they apply.
-        val always = listOf("play", "fav", "status", "upnext", "notes", "edit", "view")
+        // Play, Favorite, Status, Up next, Notes, Hide, Edit and View, plus rows that only show when they apply.
+        val always = listOf("play", "fav", "status", "upnext", "notes", "hide", "edit", "view")
         assertTrue(GameEditPlan.MENU.containsAll(always))
         // Art lives in Edit game (its Art section), and Played it elsewhere is Status › Finished.
         assertTrue("art" !in GameEditPlan.MENU && "week-elsewhere" !in GameEditPlan.MENU)
-        for (moved in listOf("screen", "companion", "hide", "delete", "reset", "sessions", "home", "native")) {
+        for (moved in listOf("screen", "companion", "delete", "reset", "sessions", "home", "native")) {
             assertTrue("$moved belongs in the edit screen", moved !in GameEditPlan.MENU)
             assertNotNull(GameEditPlan.of(moved))
         }

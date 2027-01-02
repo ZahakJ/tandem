@@ -97,7 +97,7 @@ class SystemShot {
     }
 
     private fun app(pkg: String, state: ProcState, vararg mbs: Long, uid: Int = 10_200) =
-        AppMemory(pkg, mbs.mapIndexed { i, m -> ProcLine(1000 + i, uid, m * 1024, if (i == 0) pkg else "$pkg:p$i") }, state, uid, true)
+        AppMemory(pkg, mbs.mapIndexed { i, m -> ProcLine(1000 + i, uid, m * 1024, if (i == 0) pkg else "$pkg:p$i", m * 1024) }, state, uid, true)
 
     /** [on]: that game of a library already there, else one of its own. */
     internal fun fakeMemory(on: Game? = null) {
@@ -110,7 +110,8 @@ class SystemShot {
         val rows = listOf(
             MemRow(app("dev.eden.eden_emulator", ProcState.Background, 2_850, 310), "Eden", quest, eden, true, MemoryMap.Guard.Ok, true),
             MemRow(app("io.github.zahakj.tandem", ProcState.Front, 238), "Tandem", null, null, false, MemoryMap.Guard.Self, false),
-            MemRow(AppMemory(MemoryMap.NATIVE, listOf(ProcLine(1, 0, 690 * 1024, "system_server"), ProcLine(2, 0, 120 * 1024, "surfaceflinger")), ProcState.System, 0), null, null, null, false, MemoryMap.Guard.Core, false),
+            MemRow(AppMemory(MemoryMap.NATIVE, listOf(ProcLine(1, 0, 690 * 1024, "system_server", 690 * 1024), ProcLine(2, 0, 120 * 1024, "surfaceflinger", 120 * 1024)), ProcState.System, 0), null, null, null, false, MemoryMap.Guard.Core, false),
+            MemRow(AppMemory(MemoryMap.KERNEL, listOf(ProcLine(0, 0, 0, "kernel", 780 * 1024)), ProcState.System, 0), null, null, null, false, MemoryMap.Guard.Core, false),
             MemRow(app("app.tidepool", ProcState.Cached, 412, 160, 90), "Tidepool", null, null, false, MemoryMap.Guard.Ok, true),
             MemRow(app("app.driftwood", ProcState.Active, 296), "Driftwood", null, null, false, MemoryMap.Guard.Ok, true),
             MemRow(app("com.android.systemui", ProcState.System, 270, uid = 10_090), "System UI", null, null, false, MemoryMap.Guard.Core, false),
@@ -202,6 +203,23 @@ class SystemShot {
     }
 
     @Test fun memory() = top("en", SystemUi.MEMORY, "system-memory-en") { fakeMemory() }
+    /** The page on what a handheld really said (src/test/resources/memory): each app's share. */
+    @Test fun memoryMeasured() = top("en", SystemUi.MEMORY, "system-memory-measured-en") { measured() }
+    @Test fun memoryMeasuredArabic() = top("ar", SystemUi.MEMORY, "system-memory-measured-ar") { measured() }
+    @Test fun memoryMeasuredCore() = bottom("en", SystemUi.MEMORY, "system-memory-measured-core-en") { measured(); MemoryPage.focused = MemoryMap.KERNEL }
+    @Test fun memoryNotMeasured() = top("en", SystemUi.MEMORY, "system-memory-unmeasured-en") { measured { ps -> ps.map { it.copy(fairKb = null) } } }
+
+    private fun measured(size: ((List<ProcLine>) -> List<ProcLine>)? = null) {
+        fakeMemory()
+        val parts = javaClass.classLoader!!.getResource("memory/android16-swap.txt")!!.readText().split(Regex("(?m)^== ")).drop(1).associate { it.substringBefore('\n') to it.substringAfter('\n') }
+        val mem = MemoryMap.parseMemInfo(parts.getValue("mem"))!!
+        val ps = MemoryMap.parsePs(parts.getValue("ps"))
+        val shares = io.github.zahakj.tandem.MemoryShares.run { of(parse(parts.getValue("dump"))!!, parseSwap(parts.getValue("swap")), mem, ps, 0) }
+        val apps = io.github.zahakj.tandem.MemoryShares.fit(MemoryMap.group((size ?: shares::now)(ps), MemoryMap.parseLru(parts.getValue("lru"))), mem)
+        MemoryPage.info = mem
+        MemoryPage.rows = apps.map { a -> MemRow(a, when (a.pkg) { MemoryMap.NATIVE, MemoryMap.KERNEL -> null; "io.github.zahakj.tandem" -> "Tandem"; "com.android.systemui" -> "System UI"; else -> "App " + a.pkg.substringAfterLast(".n") }, null, null, false, MemoryMap.guard(a, "io.github.zahakj.tandem", emptySet(), null), false) }
+        MemoryPage.bulk = emptyList()
+    }
     @Test fun memoryArabic() = top("ar", SystemUi.MEMORY, "system-memory-ar") { fakeMemory() }
     @Test fun storage() = top("en", SystemUi.STORAGE, "system-storage-en") { fakeStorage() }
     @Test fun storageArabic() = top("ar", SystemUi.STORAGE, "system-storage-ar") { fakeStorage() }

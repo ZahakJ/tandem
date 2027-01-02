@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One yes to device access is enough (access/OneYes.kt, ui/OneYesAsk.kt). -->
+<resources>
+    <string name="oneyes_ask_detail">بعدها يتولّى Tandem ذلك عنك. يمكنك إيقافه في أي وقت من الإعدادات.</string>
+    <string name="oneyes_android">صفحة Android</string>
+    <string name="oneyes_now">مفعّل لـ Tandem: %1$s</string>
+    <string name="oneyes_overlay">الظهور فوق الألعاب</string>
+    <string name="oneyes_keys">سماع أزرارك</string>
+    <string name="oneyes_quiet">عدم الإزعاج</string>
+    <string name="oneyes_notes">عرض الإشعارات</string>
+    <string name="oneyes_comma">"، "</string>
+    <string name="oneyes_doing">جارٍ التفعيل…</string>
+    <string name="oneyes_again">هل تريد التفعيل من جديد؟</string>
+    <string name="oneyes_again_detail">معطّل في إعدادات Android: %1$s</string>
+    <string name="oneyes_again_yes">تفعيل</string>
+</resources>

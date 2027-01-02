@@ -472,7 +472,7 @@ private fun updateRows(): List<SettingRow> {
             Tx.s(R.string.settings_updates_auto), Glyph.Refresh, Palette.Lavender, Tx.s(R.string.settings_updates_auto_help),
             Store.settings.checkUpdates,
             en = "Check automatically",
-        ) { on -> Store.updateSettings { it.copy(checkUpdates = on) } }.copy(keywords = "check for updates automatic daily github notification notify"),
+        ) { on -> Store.updateSettings { it.copy(checkUpdates = on) } }.copy(keywords = "check for updates automatic daily hours github notification notify"),
     )
 }
 

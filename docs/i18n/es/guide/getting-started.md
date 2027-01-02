@@ -25,7 +25,7 @@ Todos los APK de cada versión están firmados con la misma clave, así que las 
 
 Si lo instalaste desde GitHub Releases, Tandem se mantiene al día solo, y **nada se instala hasta que tú lo digas**.
 
-Una vez al día, mientras Tandem está abierto, le pregunta a GitHub el número de su última versión (no se envía nada más). Cuando hay una más nueva:
+Cada pocas horas, mientras Tandem está abierto, le pregunta a GitHub el número de su última versión (no se envía nada más). Cuando hay una más nueva:
 
 - un mensaje te avisa una sola vez (**Ya salió Tandem 0.6.1 · abre Start para actualizar**), nunca encima de un juego;
 - una discreta fila **Ya salió Tandem 0.6.1** te espera en el panel Start hasta que actualices.
@@ -119,7 +119,7 @@ Después hace una pregunta a la vez: en la pantalla de abajo si hay dos, o junto
 4. **Elige tu diseño y tu tema**: Cuadrícula, Estantes, Órbita o Mínimo, y seis temas. Tu propio inicio cambia mientras te mueves, y <kbd>A</kbd> lo deja así. **Ajustes › Hazlo tuyo** tiene todos los demás.
 5. **¿Descargar portadas para tus juegos?** Unos 105 MB, mejor con Wi-Fi y sin cuenta. Sigue por detrás de las demás preguntas. Hay más en [Consigue arte](#get-artwork).
 6. **¿Obtener emuladores para tus juegos ahora?** Cada sistema tiene uno que va bien en tu consola. <kbd>A</kbd> sobre un sistema muestra los demás, y **Ninguno**. Cada uno se descarga directo de su creador, dentro de Tandem, y Android pregunta antes de instalarlo. RetroArch necesita además un núcleo para cada sistema: mira [Obtener emuladores](platforms.md#get-emulators).
-7. **¿Permitir que Tandem pause y reanude juegos?** En consolas AYN y Retroid, y donde Shizuku esté en marcha. [Continuar y Shizuku](resume.md) explica qué hace.
+7. **¿Permitir el acceso al dispositivo?** Las filas de abajo son lo que tu consola gana con él, y la línea que las sigue dice qué más permite; <kbd>Y</kbd> muestra la lista completa donde el acceso es integrado. En consolas AYN y Retroid, y donde Shizuku esté en marcha. [Continuar y Shizuku](resume.md) explica qué hace.
 8. **¿Qué panel se abre mientras juegas?** En consolas AYN y Retroid: el del fabricante o el de Tandem.
 9. **¿Usar Tandem como pantalla de inicio?** Así <kbd>Home</kbd> siempre te regresa a Tandem. Android te pide confirmarlo.
 
@@ -180,7 +180,7 @@ La [referencia de controles](controls.md) tiene todos los botones.
 
 En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **● 2 abiertos** mientras hay juegos abiertos (el [selector de juegos](controls.md#the-game-switcher)), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos). En el inicio, la **barra del sistema** queda en el centro de la barra superior, o de la franja de títulos de la cuadrícula de íconos: botones redondos para Plaza, Logros, Diario, Galería y Siguiente partida, con una vista previa del resaltado en la otra pantalla (mira [La barra superior](controls.md#the-top-bar)).
 
-![El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a tu lista, Notas, Editar y Opciones de vista.](../../../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
+![El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a tu lista, Notas, Tiempo de juego, Ocultar este juego, Editar y Personalizar esto…](../../../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
 
 Para jugar, resalta un juego y presiona <kbd>A</kbd>. Tandem lo inicia en el emulador del sistema. Cuando vuelves a Tandem (con <kbd>Home</kbd> o saliendo del emulador), tu lugar en la biblioteca está tal como lo dejaste.
 

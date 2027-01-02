@@ -226,7 +226,7 @@ object SaveLink : SaveDesk {
     fun beforeLaunch(game: Game, spec: LaunchSpec): Half? {
         if (!used || game.platform.isApps) return null
         // A game that is open is brought back as it is: its save is the one in memory.
-        if (open(spec.packageName) == true) return null
+        if (mayBeOpen(game, spec.packageName)) return null
         // Whatever is on its way to or from the PC stops here and goes on later; a swap on this device is finished first.
         current?.stop()
         return try { worker.submit(Callable { heal(game, spec) }).get(LAST_MS, TimeUnit.MILLISECONDS) } catch (e: Exception) { SaveTrouble.saw("Save of ${LogSafe.game(game.key)} not looked at before its start", e); Half.Stuck }
@@ -264,11 +264,14 @@ object SaveLink : SaveDesk {
      * A newer save that can't be here in time is worth a question, because starting without it leaves two saves to
      * choose from later. Unanswered, the game goes on waiting for as long as the save goes on coming: that harms
      * nothing, where starting would. A PC that is gone holds nobody up: the game starts, and says with which save.
+     * [off]: the start was called off meanwhile; nothing is asked any more, and it is false then too.
      */
-    fun fetch(game: Game, spec: LaunchSpec): Boolean {
-        if (!on || game.platform.isApps || open(spec.packageName) == true) return true
+    fun fetch(game: Game, spec: LaunchSpec, off: () -> Boolean = { false }): Boolean {
+        if (off()) return false
+        if (!on || game.platform.isApps || mayBeOpen(game, spec.packageName)) return true
         val f = try { find(game, spec) } catch (e: Exception) { odd(game, e); return true } as? Found.Save ?: return true
         if (!allowed()) { put(game.key, SaveStatus.Waiting); return true }
+        if (off()) return false
         val run = Attempt()
         val tired = pace.tired; val rate = pace.rate; val from = System.nanoTime()
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
@@ -284,6 +287,7 @@ object SaveLink : SaveDesk {
         var asked: SaveHold? = null
         try {
             while (!job.over(TICK_MS)) {
+                if (off()) break
                 val c = run.clock
                 if (run.bringing == 0L) {
                     if (c != null && Patience.enough(c.spent(), c.heardAt, tired) || since(from) >= Patience.MOST) break
@@ -297,9 +301,9 @@ object SaveLink : SaveDesk {
                 if (h.answer != null) break
             }
             // Over, or no more from the PC. What is under way on this device is finished first: never half a save.
-            if (!job.isDone) run.stop()
+            if (!job.isDone) { hold = null; run.stop() }
             val o = job.get(LAST_MS, TimeUnit.MILLISECONDS)
-            if (asked?.answer == SaveHold.Answer.Back) return false
+            if (off() || asked?.answer == SaveHold.Answer.Back) return false
             if (run.bringing != 0L && o is Outcome.Unavailable && asked?.answer == null) onMain { io.github.zahakj.tandem.ui.Toasts.show(Tx.s(R.string.saves_wait_without)) }
         } catch (e: Exception) { odd(game, e) } finally {
             hold = null
@@ -309,7 +313,7 @@ object SaveLink : SaveDesk {
             }
             worker.execute { run.close() }
         }
-        return true
+        return !off()
     }
     private const val TICK_MS = 20L
     private fun java.util.concurrent.Future<*>.over(ms: Long): Boolean = try { get(ms, TimeUnit.MILLISECONDS); true } catch (e: TimeoutException) { false }
@@ -345,11 +349,13 @@ object SaveLink : SaveDesk {
     }
     @Volatile internal var looked = false
     /** For tests: what was begun is over. */
-    internal fun idle() { worker.submit {}.get() }
+    internal fun idle() { worker.submit {}.get(60, java.util.concurrent.TimeUnit.SECONDS) }
     /** What runs right now, or null when that can't be seen. */
     internal var running: () -> Processes.Snapshot? = { Processes.snapshot(1_000) }
     /** Whether an app has a game open; null when that can't be seen, and then nothing is moved under it unasked. */
     private fun open(pkg: String): Boolean? = running()?.playing(pkg)
+    /** As [open], and for a while after a look that failed what was open before it ([RunningGames.mayRun]): no save is changed under it. */
+    private fun mayBeOpen(game: Game, pkg: String): Boolean = open(pkg) ?: io.github.zahakj.tandem.RunningGames.mayRun(game.key)
 
     /** Tandem was updated: what it didn't cover before is looked at once more. */
     private fun updated() {
@@ -500,10 +506,13 @@ object SaveLink : SaveDesk {
         @Volatile private var over = false
         private val c = PcStore.config
         private val wire = wire(c, c.savesGreeting, gate = { if (over) throw SourceError(SourceError.Kind.Unreachable) else NetGate.check() })
-        fun engine(f: Found.Save, tidies: Boolean = true) = SaveEngine(PcClock(DavSaves(wire, spool())).also { clock = it }, f.store, Device(c.savesDevice, name()), c.savesId, SwitchSaves.converters(), blanks = PlainSaves.blanks(), tidies = tidies)
+        fun engine(f: Found.Save, tidies: Boolean = true) = SaveEngine(PcClock(pc?.invoke { over } ?: DavSaves(wire, spool())).also { clock = it }, f.store, Device(c.savesDevice, name()), c.savesId, SwitchSaves.converters(), blanks = PlainSaves.blanks(), tidies = tidies)
         fun stop() { over = true; wire.cut() }
         fun close() = wire.close()
     }
+
+    /** Another PC than the one connected, for tests; asks whether the attempt was stopped. */
+    internal var pc: ((stopped: () -> Boolean) -> SaveStore)? = null
 
     private fun spool() = File(app!!.cacheDir, "saves")
     @Volatile private var current: Attempt? = null

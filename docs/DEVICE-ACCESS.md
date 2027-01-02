@@ -22,6 +22,29 @@ helper, an entry in `access/Rules.kt`; without one the helper refuses it and `Ru
 - With the handheld's own chosen, or Off, `su` is never asked for either. From Off, nothing goes to Shizuku without a question.
 - Turning it off (`Access.leave`) first lets a paused game go on and gives AYN its panel back, for a few seconds at most.
 
+## One yes
+
+The yes to device access covers what Tandem needs of Android for itself: nobody is sent to Android's settings for it, or asked
+twice (`access/OneYes.kt`, `ui/OneYesAsk.kt`).
+
+- It is switched on when a chosen feature needs it, and only that: showing over apps, Do Not Disturb, notification access,
+  and the accessibility service that hears a picked button. Then it is read back. If it isn't on, Android's page opens.
+  Brightness and the speed settings need nothing of the kind: the helper sets them.
+- Without device access, a handheld that has its own is asked about that first, with Android's page beside it.
+- The list of accessibility services belongs to every app. `A11yHeal.put` reads it fresh, watches it while the shell writes,
+  and puts back what another app wrote in between. Taking Tandem's out is done by the service itself
+  (`disableSelf`), which leaves every other entry alone and needs no rule.
+- Tandem remembers that it switched the service on, and switches it off once no picked button, Home button or held Back needs
+  it. One the player switched on is never switched off, and stays theirs when Android dropped it and a picked
+  button brings it back.
+- While it is Tandem's, it does only what was chosen (`A11yHeal.serves`): holding Back and a controller's Home
+  button stay as they were until the player wants them, or switches the service on in Android's settings. The volume keys it
+  always follows, so that both screens' volumes move together in a game too; it never keeps them.
+- What the player switches off in Android's settings stays off, for the service (`A11yHeal.gone`) and for the three others
+  (`OneYes.off`, by the files in `access-given/`). A press in a game says so and leads to Android's page; a choice made in
+  Tandem asks before it is switched on again; a restored backup, a game's start and the check at Home leave it.
+- Turning device access off takes none of these back. The **Device access** row goes on saying what is on.
+
 ## The maker's service
 
 `access/MakerService.kt`. Found by its answering to its name, never by the handheld's model.
@@ -68,7 +91,11 @@ and without a program of its own running, it ends. Access is still on, and the r
   press belongs there too.
 - **Looking isn't needing.** `Shell.ready()` and `Shell.root()` start nothing. Something that looks again and again keeps
   the helper up: it should stop when there is nothing to see, as the look at running games does
-  (`RunningGames.worthLooking()`). While a game is open Tandem watches for its end, so the helper stays.
+  (`RunningGames.worthLooking()`), and when nobody presses anything (`RunningGames.nextLook()`: a game left open behind
+  Tandem is looked at for 30 seconds after the last press, then at once at the next).
+- **It cleans up after itself** (`access/Tidy.kt`) two seconds after its last call, also while a program of its own still
+  runs. A smaller heap can't be asked for at its start: Android adds the handheld's own settings after the words of the
+  start, and the last one counts.
 - **Kept open:** the Monitor's shell, a clip, a copy, the Deck's fallback and a passthrough controller are programs that
   run, and keep it up until they end.
 - **A paused game** keeps the root part up, whatever else happens. If it has to end (access turned off, Tandem gone) it
@@ -142,6 +169,13 @@ The helper costs some fifty megabytes, too much beside a game. So while one play
   whole save left, and the next step finds it.
 - A save nobody can tell the worth of goes to the backups. They belong to whoever owns the ROMs folder, so a file manager
   opens them.
+
+### The bottom screen's brightness
+
+Android's display service can set one screen's brightness, but hides the call from apps, and its number differs from one
+Android to the next. `ShellTool numbers`, run once by the shell, reads the two numbers out and calls nothing; Tandem then
+makes the calls through the helper (or Shizuku), which checks the numbers against its own. Up to Android 13 the panel's
+backlight file is tried first. Only a Shizuku that runs as root may write it; where that is refused the calls are used. See `monitor/DeviceLink.kt`.
 
 ### Known limits
 

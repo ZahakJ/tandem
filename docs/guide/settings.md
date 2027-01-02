@@ -48,7 +48,9 @@ The tables below list every setting, by the part that holds it.
 | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | System bar | On | The Plaza, Achievements, Journal, Gallery and Settings as round colored buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Start has all of them too. Off, they are tiles on the home. |
 | Bar buttons | Colorful | The system bar's round buttons: **Colorful** gives each its own color, **Muted** puts them all in one quiet gray with light glyphs. |
-| Bar icons | Tandem's five | What the bar holds, and where Tandem's other apps stand: on the home, in the dock or only in Start. <kbd>A</kbd> picks one up, <kbd>◀</kbd> / <kbd>▶</kbd> carry it along, <kbd>▼</kbd> takes it off the bar and <kbd>▲</kbd> puts it on, <kbd>A</kbd> puts it down. <kbd>B</kbd> puts it back, or is done. <kbd>L1</kbd> / <kbd>R1</kbd> move the highlighted one along at once. A finger drags them too. The bar holds eight. |
+| Bar icons | Tandem's five | What the bar holds, and where Tandem's other apps stand: on the home, in the dock or only in Start. <kbd>A</kbd> picks one up, <kbd>◀</kbd> / <kbd>▶</kbd> carry it along, <kbd>▼</kbd> takes it off the bar and <kbd>▲</kbd> puts it on, <kbd>A</kbd> puts it down. <kbd>B</kbd> puts it back, or is done. <kbd>L1</kbd> / <kbd>R1</kbd> move the highlighted one along at once. A finger drags them too. The bar holds eight. <kbd>Y</kbd> opens the icon's colors: run along them and your home shows each one, <kbd>A</kbd> keeps it, <kbd>B</kbd> puts the old one back. **Original** is the color it came with, **Theme** goes with your theme. The app has that color everywhere: in the bar, as a tile, in the dock and in Start. With Bar buttons on Muted, a color chosen for an icon in the bar sets them back to Colorful. |
+
+![Bar icons with the colors of the Plaza open: the bar on top with the Plaza in blue, and below it Original, Theme and fourteen colors, blue highlighted.](../../site/assets/screenshots/guide/bar-icon-colors.webp "Bar icons")
 
 **Make it yours › Layout & icons**
 
@@ -154,8 +156,10 @@ You can have up to 12 rows, and one game can be in several. An empty row stays o
 | Spotlight | Spotlight backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | Stage | Stage backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's color). |
 | All | Folder logo size | Tandem's | How wide a system's or folder's logo is over its art on the other screen: Tandem's own, Small, Medium, Large or Huge. |
-| All | Wrap new games | Off; On on a new setup | A game that is new in your library has paper and a ribbon over its cover until you first highlight it. More than 24 at once, or a card put back in, stay as they are. |
+| All | Wrap new games | Off; On on a new setup | A game that is new in your library has paper and a ribbon over its cover until you open it: <kbd>A</kbd> unwraps it, <kbd>A</kbd> again plays. When two or more wait, **Unwrap all** opens them together: in the <kbd>Y</kbd> menu of a wrapped game, and here in **Make it yours**. More than 24 at once, or a card put back in, stay as they are. |
 | All | Your screenshots | Off; On on a new setup | A small pile of your own pictures of a game on its details. Tap it to open them in the Gallery. Not with the **Animated art** style. |
+
+![Super Nintendo as a grid of covers. Two new games are presents with a ribbon and a bow, the first one highlighted.](../../site/assets/screenshots/guide/wrapped-games.webp "New games in their paper")
 
 **Make it yours › Text, motion & sound**
 
@@ -217,7 +221,7 @@ Which screen shows what, while you browse and while you play.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Monitor panel › <!-- row: Monitor panel settings --> | | Opens **Monitor panel** (Playing): whose panel opens, with which button, and where. |
-| Screen brightness <!-- row: Screen brightness --> | Each screen | Each screen, or Both together: one level sets the top and the bottom screen, in the Monitor's Controls and Quick settings. Needs Device access. |
+| Screen brightness <!-- row: Screen brightness --> | Each screen | Each screen, or Both together: one level sets the top and the bottom screen, in the Monitor's Controls. Quick settings always sets both. Needs Device access. |
 | Brightness step <!-- row: Brightness step --> | 5% | How much one press changes the brightness: 5% or 10%. |
 | Frame rate <!-- row: Frame rate while playing --> | Off | The frame rate as a small tag on the game's bottom-screen companion, beside its play time; tap it for the whole monitor. |
 | Frame-time graph, GPU card, CPU card, Heat card, Power card, Memory card | On | Which parts of the monitor show. |
@@ -402,6 +406,10 @@ What happens when you start a game, and what Tandem does between games.
 | Menu over the game | Off | On a handheld with two screens: a small menu on the game's own screen too, on a button you pick. The middle button stays as it is. See [The menu on one screen](monitor.md#the-menu-on-one-screen). |
 | Menu button | | Which button opens the menu. A, then the new button, changes it; it can't be the one that opens the panel. It needs Tandem's accessibility service. |
 | Menu gesture | Double press | How you press it: Press, Double press or Hold. |
+| Menu look | Plain | How the menu over a game looks: **Side**, **Card**, **Bar** or **Plain**. Each shows itself as you choose. See [Your own menu](monitor.md#your-own-menu). |
+| Menu colors | The game's | Where its colors come from: the game's picture, your theme, **Dark** or **Light**. |
+| Pip in the menu | On | Pip, or your own character, looks at the row you are on. Not in Plain. |
+| Menu rows | All | Which rows the menu has, and their order. Resume always stays. |
 | Works with other Home apps <!-- row: Also when Tandem isn't Home --> | Off | On an AYN Thor: whether the middle button stays Tandem's while another app is your Home screen. Off, AYN's own panel answers it then, as if Tandem weren't installed; it becomes Tandem's again once Tandem is Home. |
 | Hide AYN's panel <!-- row: Switch off AYN's panel --> | Off | On an AYN Thor, with the handheld's own device access, or Shizuku on a rooted handheld: while Tandem is Home and its panel has the middle button, AYN's own panel is switched off so it never flashes up with Tandem's. It comes back as soon as you turn this off, give the button back or pick another Home screen. Android keeps the change after Tandem is gone: turn this off before you uninstall Tandem or clear its data. See [AYN's panel](monitor.md#ayns-panel). |
 | Restore AYN's panel | (shown only when needed) | Shown when AYN's panel is found switched off while it shouldn't be (older Tandem releases did that for everyone): switches it back on now. |
@@ -484,9 +492,9 @@ Tandem itself: Bump, privacy, your data, the Home screen, updates and the langua
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Updates / About Tandem | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater show **About Tandem** (the version and license) instead. |
-| What's new in 0.16 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
+| What's new in 0.19 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
-| Check automatically | On | Look for a new Tandem once a day while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
+| Check automatically | On | Look for a new Tandem every few hours while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
 
 **Tandem › For tinkerers**
 
@@ -508,7 +516,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 
 The quick panel holds the switches for the device; the Start panel has the places to go. Open it by holding <kbd>Start</kbd>, with the **◐ Quick** chip in the top bar (when it is turned on), <kbd>A</kbd> on the Battery widget, or the top of the <kbd>R2</kbd> side panel.
 
-- **Brightness and volume** sliders: <kbd>◀</kbd> / <kbd>▶</kbd> change them, <kbd>A</kbd> switches auto brightness or mutes. Changing brightness needs device access, or Android's **Modify system settings** permission for Tandem.
+- **Brightness and volume** sliders: <kbd>◀</kbd> / <kbd>▶</kbd> change them, <kbd>A</kbd> switches auto brightness or mutes, and a finger can draw them. With two screens, Brightness sets both at once; each on its own is in the Monitor's Controls. Changing brightness needs device access, or Android's **Modify system settings** permission for Tandem.
 - **Wi-Fi**, **Bluetooth** and **Airplane**: switched in place with device access, otherwise they open Android's page and say so. Wi-Fi and Bluetooth say what they're connected to (the network, the device, or how many), and look different on, connected and off. Hold <kbd>A</kbd> on Wi-Fi or Bluetooth for the list of networks or devices to connect to (see [Wi-Fi and Bluetooth lists](controls.md#wi-fi-and-bluetooth-lists)).
 - **Controller** (only where controller passthrough can work) and **Discord** (once connected).
 - **Battery saver**: turns on Reduce motion and the Minimal animation style, and turns off video snaps, moving art and music, in one go. Off again, it puts back exactly those five and nothing else.

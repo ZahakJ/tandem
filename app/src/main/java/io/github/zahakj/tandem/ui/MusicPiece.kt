@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -118,6 +119,7 @@ internal object MusicControl {
             MusicDo.Start -> { Sounds.select(); if (last != null) MusicUi.carryOn(ctx) else open() }
             MusicDo.Only -> { Sounds.select(); GameMix.only(!GameMix.only) }
             MusicDo.Level, MusicDo.Game -> Unit
+            MusicDo.Access -> CompanionMusic.ask(ctx)
         }
     }
 
@@ -228,7 +230,23 @@ internal fun MusicLevels(which: List<MusicDo>, ink: MusicInk, modifier: Modifier
             Text(Tx.s(R.string.music_only), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = ink.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             RowSwitch(GameMix.only, ink.mark, ink.quiet)
         }
+        MusicDo.Access -> AccessLine(ink, lit(d))
         else -> Unit
+    }
+}
+
+/** In place of the game's level: what it needs, or why that didn't work. Opens the question. */
+@Composable
+private fun AccessLine(ink: MusicInk, lit: Boolean) {
+    val ctx = LocalContext.current
+    val trouble = trouble(io.github.zahakj.tandem.access.Handheld.state).takeIf { io.github.zahakj.tandem.access.Access.handheld(ctx) }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).ringed(lit, ink, 8.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { CompanionMusic.ask(ctx) },
+        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+    ) {
+        Text(Tx.s(R.string.music_game), Modifier.widthIn(min = 60.dp * LocalDensity.current.fontScale), style = MaterialTheme.typography.titleSmall, color = ink.quiet, maxLines = 1)
+        Text(Tx.s(trouble ?: R.string.music_game_access), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = ink.quiet, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.Chevron, ink.quiet) }
     }
 }
 

@@ -1,0 +1,10 @@
+Tandem 0.19.0
+- New games come as presents: A opens one, Unwrap all opens the rest.
+- Find a game's missing pictures where you choose them.
+- One brightness slider for both screens.
+- Names stay clear over any picture.
+- Journal: Play log takes the place of Hours.
+- Choose the color of each top bar icon.
+- Backups keep your setups and the Monitor.
+- New versions are noticed within hours.
+- Less memory used.

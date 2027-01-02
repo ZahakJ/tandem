@@ -12,6 +12,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.WhatsNewRules
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.ui.AccessOffer
 import io.github.zahakj.tandem.ui.FocusMemory
 import io.github.zahakj.tandem.ui.Glyph
 import io.github.zahakj.tandem.ui.LayoutSwitch
@@ -60,7 +61,18 @@ object WhatsNew {
         deck = d
         index = 0
         dir = 1
+        byItself = false
         open = true
+    }
+
+    /** It opened after an update, not from Settings. */
+    private var byItself = false
+    internal fun begin(d: Deck?) { show(d); byItself = open }
+
+    /** Device access built in is told at the end of a deck that opened by itself, to whom it is due (AccessOffer). */
+    fun offer(ctx: android.content.Context) {
+        val d = deck?.takeIf { open && byItself && accessSlide !in it.slides } ?: return
+        if (AccessOffer.due(ctx)) deck = Deck(d.version, d.tagline, d.slides + accessSlide)
     }
 
     /** Closes the deck, halfway or at the end: either way it was offered, so it counts as seen. */
@@ -86,6 +98,7 @@ object WhatsNew {
         if (t == index) return
         dir = if (t > index) 1 else -1
         index = t
+        if (d.slides[t] === accessSlide) AccessOffer.done(Tx.context)
         Sounds.move()
         if (!Store.settings.reduceMotion) PipMind.cheer()
     }
@@ -102,7 +115,7 @@ object WhatsNew {
         decided = true
         val s = Store.settings
         when (val d = WhatsNewRules.decide(BuildConfig.VERSION_NAME, s.whatsNewSeen, s.welcomeDone, s.whatsNew, Decks.versions)) {
-            is WhatsNewRules.Decision.Show -> show(Decks.of(d.version))
+            is WhatsNewRules.Decision.Show -> begin(Decks.of(d.version))
             is WhatsNewRules.Decision.MarkSeen -> markSeen(d.version)
             WhatsNewRules.Decision.Stay -> Unit
         }
@@ -122,6 +135,9 @@ fun WhatsNewHost() {
         delay(900)
         WhatsNew.decide()
     }
+    // Shizuku and the maker's service answer in their own time: the slide joins when both have.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(WhatsNew.open, io.github.zahakj.tandem.ui.ShizukuWatch.version) { WhatsNew.offer(ctx) }
 }
 
 /**

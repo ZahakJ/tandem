@@ -239,7 +239,7 @@
     <string name="settings_search_stats">プレイ記録</string>
     <string name="settings_search_stats_help">プレイ時間と記録を確認します。</string>
     <string name="settings_search_source_help">%1$s。</string>
-    <string name="settings_updates_auto_help">1日1回、新しいバージョンをGitHubで確認します。</string>
+    <string name="settings_updates_auto_help">数時間ごとに新しいバージョンをGitHubで確認します。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">DroidDeckのゲームをTandemから遊べます。</string>
     <string name="settings_sub_esde">ES-DEとCocoon</string>
@@ -299,13 +299,13 @@
     <string name="settings_access_apps">ゲームとアプリ</string>
     <string name="settings_access_apps_detail">確認・終了・移動・一時停止、ゲームの音量を下げる</string>
     <string name="settings_access_screen">画面とボタン</string>
-    <string name="settings_access_screen_detail">スクリーンショットとクリップの撮影、ボタン操作とタッチの送信</string>
+    <string name="settings_access_screen_detail">ゲームの上に表示、選んだボタンの検知（必要なときだけオンになるユーザー補助サービス）、スクリーンショットとクリップの撮影、ボタン操作とタッチの送信</string>
     <string name="settings_access_wireless">ワイヤレス</string>
     <string name="settings_access_wireless_detail">Wi-Fi・Bluetooth・機内モードの切り替え、ネットワークへの接続と削除</string>
     <string name="settings_access_saves">セーブデータとストレージ</string>
     <string name="settings_access_saves_detail">一部だけがrootで動き、エミュレーターやゲームアプリのフォルダ内のセーブデータとゲーム一覧を読み取り・変更します。キャッシュの削除も行います</string>
     <string name="settings_access_system">システム</string>
-    <string name="settings_access_system_detail">画面・速度・ファンの設定変更、本体のパネルを隠す操作、Tandemへの権限の付与、Tandemのユーザー補助サービスの有効化、アップデート</string>
+    <string name="settings_access_system_detail">明るさ・速度・ファンの変更、本体のパネルを隠す操作、サイレントモードとマイクの使用、サイドパネルでの通知の表示、Tandemのアップデート</string>
     <string name="settings_access_turn_on">許可</string>
     <string name="settings_access_on">本体アクセスがオンになりました</string>
     <string name="settings_access_starting">起動中…</string>
@@ -313,5 +313,15 @@
     <string name="settings_access_silent_said">応答がありません。本体を再起動して、もう一度お試しください。</string>
     <string name="settings_access_refused">使えません</string>
     <string name="settings_access_refused_said">この本体のソフトウェアでは許可されませんでした。代わりにShizukuが使えます。</string>
+    <string name="settings_access_win_pause">ゲームの中断、再開、終了</string>
+    <string name="settings_access_win_resume">ゲームの再開と終了</string>
+    <string name="settings_access_win_capture">スクリーンショットとクリップの撮影</string>
+    <string name="settings_access_win_volume">ゲームの音を下げる、自分の音楽だけにする</string>
+    <string name="settings_access_win_wireless">Wi-FiとBluetoothの切り替え</string>
+    <string name="settings_access_win_speed">ゲームごとの性能設定</string>
+    <string name="settings_access_win_restart">再起動しても準備いらず</string>
+    <string name="settings_access_offer_title">本体内蔵のアクセス</string>
+    <string name="settings_access_offer_body">Shizukuの代わりに、この本体のアクセス機能を使えます。</string>
+    <string name="settings_access_offer_yes">切り替える</string>
     <string name="settings_words_access">再開 続き 起動中 ゲーム shizuku root 権限</string>
 </resources>

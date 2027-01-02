@@ -42,6 +42,15 @@ object SaverRule {
         return if (low || saver == DARK) Step.Dark else Step.Show
     }
 
+    /**
+     * Whether what runs is looked at first: an open game alone ([held]) keeps the screensaver, which would be [next], from
+     * coming, and nobody looked since the last input. It may have ended meanwhile. Still open, it is looked at now and then.
+     */
+    fun looksFirst(next: Step, held: Boolean, now: Long, lookedAt: Long, touchedAt: Long): Boolean =
+        held && (next == Step.Show || next == Step.Dark) && (lookedAt < touchedAt || now - lookedAt >= LOOK_MS)
+
+    private const val LOOK_MS = 5 * 60_000L
+
     /** Whether the screen is kept on during [s]. */
     fun holds(s: Step): Boolean = s == Step.Hold || s == Step.Show
 

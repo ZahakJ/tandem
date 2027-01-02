@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -101,7 +102,7 @@ class InGameMenuShot {
         RetroAchievements.init(ctx)
     }
 
-    private fun show(name: String, s: Screen, lang: String = "en", page: MenuState.Page = MenuState.Page.Items, at: MenuItem = MenuItem.Resume, row: Int = 0, shell: Boolean = true, art: List<Int>? = null, words: Boolean = false, charging: Boolean = false, armed: Boolean = false, strip: Boolean = false, mark: String? = null, music: Boolean = false, only: Boolean = false) {
+    private fun show(name: String, s: Screen, lang: String = "en", page: MenuState.Page = MenuState.Page.Items, at: MenuItem = MenuItem.Resume, row: Int = 0, shell: Boolean = true, art: List<Int>? = null, words: Boolean = false, charging: Boolean = false, armed: Boolean = false, strip: Boolean = false, mark: String? = null, music: Boolean = false, only: Boolean = false, scene: Int = -1, over: io.github.zahakj.tandem.data.OverGame = if (scene >= 0) o("side") else io.github.zahakj.tandem.data.OverGame(), hour: Int = 9, film: Boolean = false, still: Boolean = false, duo: Boolean = false, companion: Boolean = false) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         Lang.choose(lang)
@@ -111,41 +112,65 @@ class InGameMenuShot {
         set(ctx, g.key)
         if (music) song(ctx)
         if (only) rule.runOnUiThread { io.github.zahakj.tandem.music.GameMix.only(true) }
-        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(hintStyle = if (words) "words" else "icons")) }
-        io.github.zahakj.tandem.data.Store.update(g.key) { it.copy(playSeconds = 50_040, hero = art?.let { a -> art(ctx, name, a) }) }
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(reduceMotion = still, look = it.look.copy(hintStyle = if (words) "words" else "icons", overGame = over)) }
+        io.github.zahakj.tandem.data.Store.update(g.key) { it.copy(playSeconds = 50_040, hero = if (scene >= 0) picture(ctx, name, scene) else art?.let { a -> art(ctx, name, a) }) }
         org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.os.BatteryManager::class.java)).setIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY, 82)
         ctx.sendStickyBroadcast(android.content.Intent(android.content.Intent.ACTION_BATTERY_CHANGED).putExtra(android.os.BatteryManager.EXTRA_STATUS, if (charging) android.os.BatteryManager.BATTERY_STATUS_CHARGING else android.os.BatteryManager.BATTERY_STATUS_DISCHARGING))
         // As a second look at the same game: its colours are known, so the first frame has them.
         SheetArt.look(g.key)
-        WallClock.now = { SampleTime.date.time }
+        WallClock.now = { SampleTime.date.time + (hour - 9) * 3_600_000L }
+        io.github.zahakj.tandem.data.PlazaStore.update { it.copy(me = it.me.copy(avatar = if (duo) io.github.zahakj.tandem.pass.AvatarSpec(skin = 9, topColor = 3, hair = 4) else io.github.zahakj.tandem.pass.PassBook.migrate(io.github.zahakj.tandem.pass.PlazaData()).me.avatar)) }
         io.github.zahakj.tandem.data.OwnStore.mark(g.key, mark?.let { io.github.zahakj.tandem.data.OwnMark(it) })
-        val state = MenuState(InGameMenu.items(shell, shell, shell, progress = mark != null, close = shell, music = music), rtlNow).apply { put(at); if (page == MenuState.Page.Music) openMusic(game = true) else if (page != MenuState.Page.Marks) open(page) }
+        val state = MenuState(over.arrange(InGameMenu.items(shell, shell, shell, progress = mark != null, close = shell, music = music)), rtlNow, across = over.look == io.github.zahakj.tandem.data.OverGame.BAR).apply { put(at); if (page == MenuState.Page.Music) openMusic(game = true) else if (page != MenuState.Page.Marks) open(page) }
         val game = MenuGame(g.key, g.title, "snes", SampleTime.date.time - 42 * 60_000L)
         rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(s.density, s.font)) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
                     Box(Modifier.size((s.w / s.density).dp, (s.h / s.density).dp).clipToBounds()) {
-                        MadeUpGame()
+                        if (scene >= 0) Canvas(Modifier.fillMaxSize()) { MenuScenes.draw(drawContext.canvas.nativeCanvas, scene, size.width, size.height) } else MadeUpGame()
                         TandemTheme(bare = true) {
-                            Box(Modifier.align(if (state.rtl) Alignment.TopEnd else Alignment.TopStart).fillMaxSize()) { InGameMenuSheet(state, game, true, {}, {}) { inGameMenuWidth(it, (s.w / s.density).dp, s.font) } }
+                            Box(Modifier.align(if (state.rtl) Alignment.TopEnd else Alignment.TopStart).fillMaxSize()) { InGameMenuSheet(state, game, !companion, {}, {}) { inGameMenuWidth(it, (s.w / s.density).dp, s.font) } }
                         }
                     }
                 }
             }
         }
+        if (film) { film(name, s, state); return }
         settle(1500)
         if (page == MenuState.Page.Marks) { rule.runOnUiThread { state.openMarks(io.github.zahakj.tandem.data.OwnStore.data.marks[g.key], io.github.zahakj.tandem.data.GameMarks.choices(g.key)) }; settle(600) }
         repeat(row) { rule.runOnUiThread { state.move(io.github.zahakj.tandem.monitor.Pad.Down) }; settle(300) }
         settle(600)
         if (armed) { rule.runOnUiThread { state.closeAsk.press("x") }; settle(300) }
-        val seen = if (page == MenuState.Page.Items) rule.onAllNodesWithText(Tx.s(R.string.home_running_hint_resume))
+        val seen = if (page == MenuState.Page.Items) Tx.s(R.string.home_running_hint_resume).let { w -> rule.onAllNodes(androidx.compose.ui.test.hasText(w) or androidx.compose.ui.test.hasContentDescription(w)) }
         else rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(Tx.s(R.string.common_back)))
         assertTrue("$name shows the menu", seen.fetchSemanticsNodes().isNotEmpty())
         if (strip) { strip(name, s, state); return }
         val whole = SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { Bitmap.createBitmap(whole, 0, 0, s.w, s.h).compress(Bitmap.CompressFormat.PNG, 100, it) }
         whole.recycle()
+    }
+
+    private fun picture(ctx: android.content.Context, name: String, scene: Int): String {
+        val b = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
+        MenuScenes.draw(android.graphics.Canvas(b), scene, 1280f, 720f)
+        return File(ctx.filesDir, "art-$name.png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; b.recycle() }.path
+    }
+
+    /** Opening, down the rows and back out, a picture every 33 ms, for a film. */
+    private fun film(name: String, s: Screen, state: MenuState) {
+        val to = File(dir, name).apply { deleteRecursively(); mkdirs() }
+        var n = 0
+        fun run(ms: Int) = repeat(ms / 33) {
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            ShadowLooper.idleMainLooper(33, TimeUnit.MILLISECONDS); rule.mainClock.advanceTimeBy(33); rule.waitForIdle()
+            val b = SettingsClarityShot.picture(rule.activity)
+            File(to, "%04d.jpg".format(n++)).outputStream().use { Bitmap.createBitmap(b, 0, 0, s.w, s.h).compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle()
+        }
+        run(1500)
+        val on = if (state.across) (if (state.rtl) io.github.zahakj.tandem.monitor.Pad.Left else io.github.zahakj.tandem.monitor.Pad.Right) else io.github.zahakj.tandem.monitor.Pad.Down
+        repeat(state.items.size - 1) { rule.runOnUiThread { state.move(on) }; run(1100) }
+        rule.runOnUiThread { state.closing = true }; run(300)
     }
 
     private fun strip(name: String, s: Screen, state: MenuState) {
@@ -228,4 +253,88 @@ class InGameMenuShot {
     @Test fun nine() = show("640x480-nine", four, at = MenuItem.Music, mark = "Chapter 5", music = true)
     @Test fun nineLarge() = show("640x480-nine-ar-large", Screen(640, 480, 1.125f, 1.3f), "ar", at = MenuItem.Close, mark = "الفصل 5", music = true)
     @Test fun fewest() = show("640x480-fewest", four, shell = false)
+
+    // The looks with Pip, over a bright, a dark, a busy and a deep picture.
+    private fun o(look: String, colors: String = "game", pip: Boolean = true) = io.github.zahakj.tandem.data.OverGame(look, colors, pip)
+    /** The four looks as the settings show them, side by side. */
+    private fun looks(name: String, lang: String) {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        SettingsClarityShot.start(ctx); Lang.choose(lang); away += { Lang.choose("en") }
+        rule.setContent {
+            TandemTheme(bare = true) {
+                androidx.compose.foundation.layout.Column(Modifier.size(1920.dp, 1080.dp)) {
+                    for (two in listOf("side", "card", "bar", "plain").chunked(2)) androidx.compose.foundation.layout.Row(Modifier.size(1920.dp, 540.dp)) {
+                        for (l in two) Box(Modifier.size(960.dp, 540.dp)) { OverGameScene(o(l)) }
+                    }
+                }
+            }
+        }
+        settle(600)
+        val b = SettingsClarityShot.picture(rule.activity)
+        File(dir, "$name.png").outputStream().use { Bitmap.createBitmap(b, 0, 0, 1920, 1080).compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    /** Where the rows are chosen and ordered, with two of them off. */
+    private fun rows(name: String, s: Screen, lang: String, look: String = "side") {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        SettingsClarityShot.start(ctx); Lang.choose(lang); away += { Lang.choose("en"); MenuRowsPick.close() }
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(overGame = o(look).toggled(MenuItem.Clip).toggled(MenuItem.Monitor).moved(MenuItem.Home, -1))) }
+        MenuRowsPick.open()
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(s.density, s.font)) {
+                Box(Modifier.size((s.w / s.density).dp, (s.h / s.density).dp).clipToBounds()) { TandemTheme { MenuRowsPickOverlay() } }
+            }
+        }
+        settle(900)
+        val b = SettingsClarityShot.picture(rule.activity)
+        File(dir, "$name.png").outputStream().use { Bitmap.createBitmap(b, 0, 0, s.w, s.h).compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun pipRows() = rows("rows", full, "en")
+    @Test fun pipRowsCard() = rows("rows-card", full, "en", "card")
+    @Test fun pipRowsPlain() = rows("rows-plain", full, "en", "plain")
+    @Test fun pipRowsFour() = rows("rows-640x480", four, "en")
+    @Test fun pipEight() = show("pip-side-eight", full, at = MenuItem.Achievements, music = true, scene = 2)
+    @Test fun pipSmallEight() = show("pip-640x480-eight", four, at = MenuItem.Achievements, music = true, scene = 2)
+    @Test fun pipSmallEightFrench() = show("pip-640x480-eight-fr-large", Screen(640, 480, 1.125f, 1.3f), "fr", at = MenuItem.Achievements, music = true, scene = 0)
+    @Test fun pipRowsSmall() = rows("rows-640x480-ar", four, "ar")
+    @Test fun pipWords() = show("pip-640x480-words", four, at = MenuItem.Home, words = true, scene = 3)
+    @Test fun pipCharging() = show("pip-640x480-charging", four, at = MenuItem.Clip, charging = true, scene = 1)
+    @Test fun pipFew() = show("pip-side-few", full, shell = false, scene = 2)
+    @Test fun pipLooks() = looks("looks", "en")
+    @Test fun pipLooksArabic() = looks("looks-ar", "ar")
+    private fun look(look: String, n: Int) = show("pip-$look-${MenuScenes.names[n]}", full, at = listOf(MenuItem.Achievements, MenuItem.Screenshot, MenuItem.Home, MenuItem.Clip)[n], scene = n, over = o(look))
+    @Test fun pipSideBright() = look("side", 0)
+    @Test fun pipSideDark() = look("side", 1)
+    @Test fun pipSideBusy() = look("side", 2)
+    @Test fun pipSideDeep() = look("side", 3)
+    @Test fun pipCardBright() = look("card", 0)
+    @Test fun pipCardDark() = look("card", 1)
+    @Test fun pipCardBusy() = look("card", 2)
+    @Test fun pipCardDeep() = look("card", 3)
+    @Test fun pipBarBright() = look("bar", 0)
+    @Test fun pipBarDark() = look("bar", 1)
+    @Test fun pipBarBusy() = look("bar", 2)
+    @Test fun pipBarDeep() = look("bar", 3)
+    @Test fun pipPlain() = look("plain", 0)
+    @Test fun pipSmallNine() = show("pip-640x480-nine", four, at = MenuItem.Music, mark = "Chapter 5", music = true, scene = 0)
+    @Test fun pipSmallNineLarge() = show("pip-640x480-nine-ar-large", Screen(640, 480, 1.125f, 1.3f), "ar", at = MenuItem.Close, mark = "الفصل 5", music = true, scene = 3)
+    @Test fun pipSmallCard() = show("pip-640x480-card-fr-large", Screen(640, 480, 1.125f, 1.3f), "fr", at = MenuItem.Screenshot, mark = "Chapter 5", music = true, scene = 2, over = o("card"))
+    @Test fun pipSmallBar() = show("pip-640x480-bar", four, at = MenuItem.Clip, mark = "Chapter 5", music = true, scene = 0, over = o("bar"))
+    @Test fun pipSmallBarLarge() = show("pip-640x480-bar-ar-large", Screen(640, 480, 1.125f, 1.3f), "ar", at = MenuItem.Close, mark = "الفصل 5", music = true, scene = 1, over = o("bar"))
+    @Test fun pipBarMusic() = show("pip-640x480-bar-music", four, page = MenuState.Page.Music, row = 3, music = true, scene = 3, over = o("bar"))
+    @Test fun pipBarList() = show("pip-bar-list", full, page = MenuState.Page.Achievements, row = 2, scene = 0, over = o("bar"))
+    @Test fun pipCardList() = show("pip-card-list", full, page = MenuState.Page.Achievements, row = 2, scene = 1, over = o("card"))
+    @Test fun pipArabic() = show("pip-ar", full, "ar", at = MenuItem.Achievements, scene = 0)
+    @Test fun pipLight() = show("pip-side-light", full, at = MenuItem.Screenshot, scene = 0, over = o("side", "light"))
+    @Test fun pipDark() = show("pip-side-darkcolors", full, at = MenuItem.Screenshot, scene = 0, over = o("side", "dark"))
+    @Test fun pipTheme() = show("pip-side-theme", full, at = MenuItem.Screenshot, scene = 0, over = o("side", "theme"))
+    @Test fun pipOff() = show("pip-side-nopip", full, at = MenuItem.Screenshot, scene = 0, over = o("side", pip = false))
+    @Test fun pipStill() = show("pip-side-still", full, at = MenuItem.Screenshot, scene = 0, still = true)
+    @Test fun pipNight() = show("pip-side-night", full, at = MenuItem.Resume, scene = 1, hour = 13) // 1:41 at night
+    @Test fun pipOwn() = show("pip-side-own", full, at = MenuItem.Achievements, scene = 3, duo = true)
+    @Test fun pipNoArt() = show("pip-side-noart", full, at = MenuItem.Home, over = o("side"))
+    @Test fun pipBeside() = show("pip-side-companion", full, at = MenuItem.Home, scene = 2, companion = true)
+    @Test fun pipFilm() = show("pip-film", full, scene = 0, music = true, film = true)
+    @Test fun pipFilmCard() = show("pip-film-card", full, scene = 1, music = true, film = true, over = o("card"))
+    @Test fun pipFilmBarArabic() = show("pip-film-bar-ar", full, "ar", scene = 0, film = true, over = o("bar"))
+    @Test fun pipFilmBar() = show("pip-film-bar", full, scene = 3, film = true, over = o("bar"))
 }

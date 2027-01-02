@@ -221,8 +221,10 @@ fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: 
     if (!Flair.entering) return this
     // Composed during a screen swap: the swap's own choreography brings it in (SwapFx.kt), so no second entrance.
     // The same on the other screen beside a page that opens (PageAlong).
+    // And in a panel that glides in (PaneGlide.kt).
     val along = LocalAlongPage.current
-    val p = remember(key) { Animatable(if (SwapFx.busy || along && PageAlong.settled || io.github.zahakj.tandem.Selection.caught) 1f else 0f) }
+    val comes = LocalComesWhole.current
+    val p = remember(key) { Animatable(if (SwapFx.busy || comes || along && PageAlong.settled || io.github.zahakj.tandem.Selection.caught) 1f else 0f) }
     LaunchedEffect(key) {
         delay(delayMs ?: (index * 75L))
         p.animateTo(1f, spec)

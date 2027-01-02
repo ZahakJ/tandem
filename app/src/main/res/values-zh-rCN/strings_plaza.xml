@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">广场</string>
-    <string name="plaza_app_blurb">偶遇过的人，都聚在云海上这座温馨的小码头。</string>
+    <string name="plaza_app_blurb">偶遇过的人，都聚在这座小码头</string>
     <string name="plaza_me_title">我</string>
     <string name="plaza_unnamed">朋友</string>
 

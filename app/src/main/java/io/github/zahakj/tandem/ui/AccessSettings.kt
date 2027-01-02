@@ -16,12 +16,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.access.Access
 import io.github.zahakj.tandem.access.Access.Way
 import io.github.zahakj.tandem.access.Handheld
+import io.github.zahakj.tandem.access.OneYes
+import io.github.zahakj.tandem.ui.whatsnew.Tint
+import io.github.zahakj.tandem.ui.whatsnew.color
 import rikka.shizuku.Shizuku
 
 /**
@@ -42,10 +46,13 @@ internal fun accessRow(): SettingRow {
     val state = remember(ShizukuWatch.version) { Handheld.state }
     val value = if (now != Way.Handheld) options.first { it.first == now.id }.second else standing(state)?.let { Tx.s(it) } ?: options.first().second
     val trouble = trouble(state).takeIf { now == Way.Handheld }
+    // What is on for Tandem, whoever switched it on: with device access that may have been Tandem, without a word. It stays
+    // on with access turned off again, so it is said then too.
+    val given = remember(ShizukuWatch.version, OneYes.changed, settingsResumes(), Lang.revision.intValue) { OneYesAsk.line(ctx) }
     lateinit var row: SettingRow
     row = SettingRow(
         Tx.s(R.string.settings_access), value, Palette.Lavender, icon = Glyph.Gamepad,
-        help = trouble?.let { Tx.s(it) } ?: Tx.s(R.string.settings_access_help),
+        help = trouble?.let { Tx.s(it) } ?: listOfNotNull(Tx.s(R.string.settings_access_help), given).joinToString("\n"),
         keywords = "resume running games continue suspend shizuku root permission privileged adb",
         options = options, selected = now.id,
         optionDetails = mapOf(
@@ -92,8 +99,12 @@ internal fun needsRoot(@androidx.annotation.StringRes elsewhere: Int, help: Bool
 
 /** Says what the handheld's own access allows, and turns it on when the player says so. */
 internal fun askHandheld(ctx: Context) {
-    Confirm.ask({ Tx.s(R.string.settings_access_ask) }, { Tx.s(R.string.settings_access_ask_off) }, { Tx.s(R.string.settings_access_turn_on) }, body = { AccessAllows() }) { turnOnHandheld(ctx) }
+    val q = handheldQuestion(ctx)
+    Confirm.ask(q.title, q.detail, q.yes, body = q.body, action = q.action)
 }
+
+/** That question: for the popup on the home, and for the companion beside a game (CompanionMusic.kt), where no popup is. */
+internal fun handheldQuestion(ctx: Context) = ConfirmRequest({ Tx.s(R.string.settings_access_ask) }, { Tx.s(R.string.settings_access_ask_off) }, { Tx.s(R.string.settings_access_turn_on) }, { turnOnHandheld(ctx) }, body = { AccessAllows(gap = 4.dp) })
 
 /**
  * All that the handheld's own access allows, in rows short enough to be read: the question's and setup's. Whatever
@@ -103,7 +114,7 @@ internal fun askHandheld(ctx: Context) {
 internal fun AccessAllows(modifier: Modifier = Modifier, gap: androidx.compose.ui.unit.Dp = 6.dp) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         for ((icon, tint, words) in allows) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            GlyphChip(icon, tint, 34.dp)
+            GlyphChip(icon, tint.color(), 34.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(Tx.s(words.first), style = MaterialTheme.typography.titleSmall)
@@ -113,12 +124,13 @@ internal fun AccessAllows(modifier: Modifier = Modifier, gap: androidx.compose.u
     }
 }
 
-private val allows get() = listOf(
-    Triple(Glyph.Gamepad, Palette.Mint, R.string.settings_access_apps to R.string.settings_access_apps_detail),
-    Triple(Glyph.Screens, Palette.Sky, R.string.settings_access_screen to R.string.settings_access_screen_detail),
-    Triple(Glyph.Wifi, Palette.Lavender, R.string.settings_access_wireless to R.string.settings_access_wireless_detail),
-    Triple(Glyph.Save, Palette.Peach, R.string.settings_access_saves to R.string.settings_access_saves_detail),
-    Triple(Glyph.Gear, Palette.Mint, R.string.settings_access_system to R.string.settings_access_system_detail),
+/** What it does, its color, and the words for it. */
+internal val allows get() = listOf(
+    Triple(Glyph.Gamepad, Tint.Mint, R.string.settings_access_apps to R.string.settings_access_apps_detail),
+    Triple(Glyph.Screens, Tint.Sky, R.string.settings_access_screen to R.string.settings_access_screen_detail),
+    Triple(Glyph.Wifi, Tint.Lavender, R.string.settings_access_wireless to R.string.settings_access_wireless_detail),
+    Triple(Glyph.Save, Tint.Peach, R.string.settings_access_saves to R.string.settings_access_saves_detail),
+    Triple(Glyph.Gear, Tint.Mint, R.string.settings_access_system to R.string.settings_access_system_detail),
 )
 
 /** Turns it on, off the main thread, and says how it went. Only from a button that said what it allows. */

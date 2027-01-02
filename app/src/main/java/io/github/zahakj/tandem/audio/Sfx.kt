@@ -13,6 +13,7 @@ import kotlin.math.sin
 enum class Sfx {
     Move, Select, Back, MenuOpen, MenuClose, ToggleOn, ToggleOff, Error, Launch, Favorite, Confirm, Toast,
     Achievement, Found, Key, SaverIn, SaverOut, Page, Swap,
+    Unwrap, UnwrapAll,
 }
 
 /** A family of UI sounds that belong together. [id] is what is saved; [label] and [blurb] are in Tandem's language. */
@@ -74,6 +75,18 @@ object SfxSynth {
             Sfx.SaverOut -> { v.note(0.0, 72, 0.12, 0.45); v.note(0.06, 76, 0.12, 0.5); v.note(0.12, 79, 0.15, 0.55); v.note(0.18, 84, 0.35, 0.6) }
             Sfx.Page -> { v.whoosh(0.0, 0.09, up = true, 0.4); v.note(0.04, 86, 0.05, 0.45) }
             Sfx.Swap -> { v.whoosh(0.0, 0.2, up = false, 0.45); v.note(0.1, 79, 0.1, 0.5); v.note(0.16, 86, 0.14, 0.55) }
+            // As the picture goes (ui/NewWrap.kt, Opening): the bow comes undone, the ribbon drops, the paper folds back, the cover is there.
+            Sfx.Unwrap -> {
+                v.whoosh(0.02, 0.24, up = false, 0.3); v.click(0.26, 0.3)
+                for ((i, t) in doubleArrayOf(0.40, 0.45, 0.53, 0.58, 0.67).withIndex()) v.click(t, 0.16 + 0.03 * (i % 2))
+                v.whoosh(0.38, 0.4, up = true, 0.42)
+                v.note(0.74, 76, 0.16, 0.5); v.note(0.82, 79, 0.5, 0.5); v.note(0.82, 72, 0.5, 0.35)
+            }
+            Sfx.UnwrapAll -> {
+                v.whoosh(0.0, 0.5, up = true, 0.35)
+                for ((i, m) in intArrayOf(67, 72, 74, 76, 79, 84).withIndex()) { v.click(0.1 + i * 0.11, 0.18); v.note(0.16 + i * 0.11, m, 0.12, 0.34 + i * 0.03) }
+                v.note(0.86, 84, 0.55, 0.5); v.note(0.86, 79, 0.55, 0.35); v.note(0.86, 72, 0.55, 0.3)
+            }
         }
         val level = peakTarget(kind) * if (pack == SoundPack.Minimal) 0.75f else 1f
         return b.finish(if (pack == SoundPack.Minimal) 0.0 else if (pack == SoundPack.Chiptune) 0.05 else 0.16, level)
@@ -88,6 +101,8 @@ object SfxSynth {
         Sfx.Favorite -> 0.8
         Sfx.Page -> 0.25
         Sfx.Swap -> 0.6
+        Sfx.Unwrap -> 1.4
+        Sfx.UnwrapAll -> 1.5
         Sfx.Launch -> 0.65
         Sfx.Achievement -> 1.8
         Sfx.SaverIn -> 2.0
@@ -101,6 +116,7 @@ object SfxSynth {
         Sfx.Found -> 0.35f
         Sfx.ToggleOff, Sfx.Back, Sfx.MenuClose -> 0.5f
         Sfx.Page -> 0.45f
+        Sfx.Unwrap, Sfx.UnwrapAll -> 0.5f
         Sfx.Select, Sfx.ToggleOn, Sfx.MenuOpen, Sfx.Toast, Sfx.Swap -> 0.58f
         Sfx.Error -> 0.6f
         Sfx.SaverIn, Sfx.SaverOut -> 0.5f

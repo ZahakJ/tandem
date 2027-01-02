@@ -156,7 +156,7 @@ A "›" step after a page is its subpage.
 | `Look.consoleRecent` | Make it yours › Games › Continue row (Console's Continue row: 0 for every game, else how many) | choice |
 | `WeekState.on` (`week.json`) | Playing › Between games › Weekly picks; Reset suggestions beside it clears `notForMe`, `shown`, `rerolls` and `skipped` | toggle / action |
 | `HomeSettings.showDock`, `dock`, `Look.dockStyle`, `dockTop`, `dockAutoHide` | Make it yours › Dock › Apps dock / Choose dock apps / Dock style / Dock on top / Auto-hide dock | toggle / link / choice |
-| `Look.systemBar`, `barButtons`, `barHidden` | Make it yours › Top bar › System bar / Bar buttons (colorful, muted) / Bar icons (which show) | toggle / choice / strip |
+| `Look.systemBar`, `barButtons`, `barHidden`, `barColors` | Make it yours › Top bar › System bar / Bar buttons (colorful, muted) / Bar icons (which show, and Y: the color of each) | toggle / choice / strip |
 | `Look.gameCounts` | Make it yours › Layout & icons › Game counts (off, smart folders, all folders; icon grid; `ui/GameCounts.kt`) | choice |
 | `Look.zoomHintAt` | Controls › Buttons › Zoom hint, Make it yours › Top bar (icon grid; top screen, bottom screen, off; null reads the older `zoomHint`) | choice |
 | `Look.cornerButtons` | Make it yours › Dock › X and Y buttons (icon grid) | toggle |
@@ -240,6 +240,7 @@ A "›" step after a page is its subpage.
 | `MonitorSettings.ownButton` | (set when a Retroid's own monitor button is first heard; it can be chosen from then on) | |
 | `MonitorSettings.middleAway` | Playing › Monitor panel › Works with other Home apps (the middle button stays Tandem's while another app is Home; off: AYN's panel then) | toggle |
 | `MonitorSettings.aynOff` | Playing › Monitor panel › Hide AYN's panel (the player's agreement to disable AYN's `TccServices` while Tandem is Home and answers the middle button; `AynPanel.decide`) | toggle |
+| `Look.overGame` (`look`, `colors`, `pip`, `order`, `hidden`; `data/OverGame.kt`) | Playing › Monitor panel › Menu over the game: Menu look, Menu colors, Pip in the menu (not with Plain), Menu rows; the same rows in Make it yours › Screens. Only where the menu can open | choice, toggle, page |
 | `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
 | `MonitorSettings.graph`, `gpu`, `cpu`, `temps`, `power`, `memory` | Two screens › Tandem Monitor › Frame-time graph / GPU card / CPU card / Heat card / Power card / Memory card | toggle |
 | `MonitorSettings.debug` | Tandem › For tinkerers › Monitor usage | toggle |
@@ -263,7 +264,7 @@ A "›" step after a page is its subpage.
 | What's new (`ui/whatsnew/`) | Tandem › Updates › What's new in 0.9 (opens the current version's deck; its slides play in the side panel). In every build | action |
 | `Settings.whatsNew` | Tandem › Updates › Show what's new (the deck opens by itself once on the first start of a new minor version; off, never, and the version counts as seen) | toggle |
 | `Settings.whatsNewSeen` | The newest deck seen ("0.9.0"); set when a deck closes, or quietly on a fresh install (its first setup) and with Show what's new off. Not a row | n/a |
-| `Settings.checkUpdates` | Tandem › Updates › Check automatically (once a day while Tandem is open, with a toast once and the Start panel row; off, only Updates looks; not in builds with `-PselfUpdate=false`) | toggle |
+| `Settings.checkUpdates` | Tandem › Updates › Check automatically (about every three hours while Tandem is open and in use, sooner after a failed look, with a toast once and the Start panel row; off, only Updates looks; not in builds with `-PselfUpdate=false`) | toggle |
 | Frame timing overlay, theme tour (`dev` preferences, `DevTools`) | Tandem › For tinkerers › Frame timing overlay / Tour every theme (debug builds) | switch / action |
 | `Settings.welcomeDone` | The first setup is over; not a row | n/a |
 | Game switcher, quick settings panel | Hold Select / hold Start anywhere, or what they are rebound to (a note under Controls › Buttons shows the live bindings) | n/a |
@@ -292,7 +293,8 @@ and its **Settings** row (right under All apps) opens Settings' home. Its **Sort
 the home grid's sorts. Code: `startRows` in `ui/StartPanel.kt`.
 
 **Quick settings** (hold Start, the ◐ Quick chip, the Battery widget, and at the top of the R2 side panel: one set of
-controls, `QuickControls`) has the device switches only: brightness and volume sliders, then tiles for Wi-Fi,
+controls, `QuickControls`) has the device switches only: brightness (always both screens; each on its own is in the
+Monitor's Controls, `MonitorPrefs.brightTogether`) and volume sliders, then tiles for Wi-Fi,
 Bluetooth and Airplane (switched in place with device access, else they open Android's page), **Controller** (only where
 controller passthrough can work), **Discord** (only once an account is connected), **Battery saver**, **Private
 mode**, **Screensaver** (starts it now) and **Android** (Android's settings), in rows as even as they come out.

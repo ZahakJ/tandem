@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -238,12 +240,15 @@ internal fun RowBanner(item: GridItem, h: Dp, r: OneRow, named: Boolean, here: B
     BoxWithConstraints(Modifier.fillMaxWidth().height(h).padding(horizontal = 30.dp), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
         val w = minOf(maxWidth, h * WIDE)
         if (game == null) OwnBanner(item, r, named, w, h)
-        else key(game.key) { BannerCard(game, own != null, own != null && named, r, item.color, w, h) }
+        else key(game.key) { ArtCard { BannerCard(game, own != null, own != null && named, r, item.color, w, h) } }
     }
 }
 
 /** The widest a banner is, in its heights: key art is seldom wider, and a wider crop is only a strip of it. */
 private const val WIDE = 4.4f
+
+/** The shade under a banner's words, from their side on: place to depth. */
+private val BannerShade = arrayOf(0f to 0.66f, 0.34f to 0.46f, 0.66f to 0f)
 
 /** [named]: its name stands beside the icon already. */
 @Composable
@@ -277,8 +282,11 @@ internal fun BannerCard(game: Game, own: Boolean, named: Boolean, r: OneRow, col
         Modifier.size(w, h).clip(rounded(h * 0.14f)).background(lerp(tint, Palette.Night, 0.5f))
             .pointerInput(game.key) { detectTapGestures { Sounds.select(); Nav.openMenu(game) } },
     ) {
+        val spot = rememberArtSpot(white = true, every = true)
         if (wide.isEmpty()) {
-            ColorSweep(lerp(tint, Palette.Night, 0.25f), Modifier.fillMaxSize().mirroredInRtl())
+            val sweep = lerp(tint, Palette.Night, 0.25f)
+            ColorSweep(sweep, Modifier.fillMaxSize().artGround(remember(sweep, tint, rtl) { sweepLight(sweep, lerp(tint, Palette.Night, 0.5f), rtl) }).mirroredInRtl())
+            Box(Modifier.fillMaxSize().sideShade(spot))
             Box(Modifier.align(Alignment.CenterEnd).padding(end = h * 0.24f).size(h * 0.62f, h * 0.82f).clip(rounded(h * 0.07f))) { GameCover(game, h * 0.62f) }
         } else {
             val px = tilePx(w)
@@ -286,35 +294,63 @@ internal fun BannerCard(game: Game, own: Boolean, named: Boolean, r: OneRow, col
             val scope = rememberCoroutineScope()
             val up = remember { Animatable(0f) }
             // It holds still: the row is what moves here.
-            if (choice != null) KenBurns(
+            val fade = remember(rtl) { ArtFade(Color.Black) { x, _ -> 1f - ArtFade.along(if (rtl) 1f - x else x, *BannerShade) } }
+            if (choice != null) androidx.compose.runtime.CompositionLocalProvider(LocalArtFade provides fade) { KenBurns(
                 rememberSizedRequest(choice.file, px), Modifier.fillMaxSize().graphicsLayer { alpha = up.value }, moving = false, alignment = choice.align,
                 onShown = { scope.launch { if (layer != null && layer.alpha.value == 0f) up.snapTo(1f); artIn = true; up.animateTo(1f, Motion.timed(160)) } },
-            )
+            ) }
             // Under the words only, out to nothing past the middle.
             Box(Modifier.fillMaxSize().drawBehind {
-                val shade = listOf(0f to Color.Black.copy(alpha = 0.66f), 0.34f to Color.Black.copy(alpha = 0.46f), 0.66f to Color.Transparent)
                 val x = if (rtl) size.width else 0f
-                drawRect(Brush.horizontalGradient(*shade.toTypedArray(), startX = x, endX = size.width - x))
-            })
+                drawRect(Brush.horizontalGradient(*BannerShade.map { (at, a) -> at to Color.Black.copy(alpha = a) }.toTypedArray(), startX = x, endX = size.width - x))
+            }.sideShade(spot))
         }
         Column(
             Modifier.fillMaxHeight().width(w * 0.56f).padding(start = h * 0.18f, top = h * 0.1f, bottom = h * 0.1f),
             verticalArrangement = Arrangement.spacedBy(h * 0.05f, Alignment.CenterVertically), horizontalAlignment = Alignment.Start,
         ) {
+            // The line under it is measured first and always whole; the logo or the name has what is left.
             if (logo != null) AsyncImage(
-                rememberSizedRequest(logo, tilePx(w * 0.44f)), game.title, Modifier.width(w * 0.42f).height(h * 0.46f),
+                rememberSizedRequest(logo, tilePx(w * 0.44f)), game.title, Modifier.weight(1f, fill = false).width(w * 0.42f).height(h * 0.46f),
                 contentScale = ContentScale.Fit, alignment = if (rtl) Alignment.CenterEnd else Alignment.CenterStart,
                 onSuccess = { logoIn = true }, onError = { logoIn = true },
-            ) else if (!named) {
-                val style = MaterialTheme.typography.titleLarge.forNames().onArt()
+            )
+            ArtWords(spot = spot, pane = false, verticalArrangement = Arrangement.spacedBy(h * 0.05f)) {
+            if (logo == null && !named) {
+                val style = MaterialTheme.typography.titleLarge.forNames().artText()
                 val title: @Composable (Float, Int) -> Unit = { size, lines ->
-                    Text(game.title, style = style.copy(fontSize = size.sp, lineHeight = (size * 1.18f).sp), color = Color.White, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    Text(nameOf(game), style = style.copy(fontSize = size.sp, lineHeight = (size * 1.18f).sp), color = Color.White, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 }
-                FirstThatFits(Modifier, { title(24f, 1) }, { title(19f, 1) }, { title(16f, 2) })
+                // Smaller before shorter: one line has dots only in the smallest letters, so along a row a longer name is never the larger one.
+                NameThatFits(
+                    Modifier.weight(1f, fill = false),
+                    true to { title(24f, 1) }, true to { title(19f, 1) }, false to { title(16f, 2) }, false to { title(14f, 2) },
+                    true to { title(16f, 1) }, true to { title(14f, 1) }, false to { title(12f, 1) },
+                )
             }
-            val words: @Composable (String) -> Unit = { SignText(it, MaterialTheme.typography.titleSmall.onArt(), Color.White.copy(alpha = 0.92f)) }
+            // With large text a low banner keeps the line near its normal size: never larger than the smallest name, and with room for its words.
+            val plain = MaterialTheme.typography.titleSmall.artText()
+            val small = with(LocalDensity.current) {
+                val full = plain.fontSize.toDp()
+                val dp = minOf(full, maxOf(plain.fontSize.value.dp, minOf(12.sp.toDp(), h * 0.18f)))
+                if (dp < full) plain.copy(fontSize = dp.toSp(), lineHeight = plain.lineHeight * (dp / full)) else plain
+            }
+            val words: @Composable (String) -> Unit = { SignText(it, small, artWhite(0.92f)) }
             // Two facts of a game of its own, or where the banner is small the one.
             if (own && line != null) FirstThatFits(Modifier, { words(says) }, { words(bannerLine(game)) }) else words(says)
+            }
         }
+    }
+}
+
+/** The first of [choices] that is no taller than there is room, and, where it is marked, has all of the name on its line; else the last one. */
+@Composable
+private fun NameThatFits(modifier: Modifier, vararg choices: Pair<Boolean, @Composable () -> Unit>) {
+    Layout(content = { for ((_, name) in choices) Box { name() } }, modifier = modifier) { all, c ->
+        val at = all.indices.firstOrNull { i ->
+            (!choices[i].first || all[i].maxIntrinsicWidth(c.maxHeight) <= c.maxWidth) && all[i].minIntrinsicHeight(c.maxWidth) <= c.maxHeight
+        } ?: all.lastIndex
+        val name = all[at].measure(c.copy(minWidth = 0, minHeight = 0))
+        layout(name.width.coerceIn(c.minWidth, c.maxWidth), name.height.coerceIn(c.minHeight, c.maxHeight)) { name.placeRelative(0, 0) }
     }
 }

@@ -1092,7 +1092,7 @@ fun FolderCarouselView(route: String, sections: List<ShelfSection>, onOpen: (Gri
             val shown = items.firstOrNull { it.selected == sel } ?: items.firstOrNull { it.key == FocusMemory.get(route) } ?: items.firstOrNull()
             if (shown != null) {
                 val status = shown.game?.meta?.shownStatus
-                FlowCaption(shown.title, listOfNotNull(shown.game?.platform?.name ?: shown.type, status?.chip, shown.game?.meta?.let { playProgress(it) }).joinParts("  ·  "), status?.color ?: shown.color)
+                FlowCaption(nameOf(shown.game, shown.title), listOfNotNull(shown.game?.platform?.name ?: shown.type, status?.chip, shown.game?.meta?.let { playProgress(it) }).joinParts("  ·  "), status?.color ?: shown.color)
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(18.dp))
         }

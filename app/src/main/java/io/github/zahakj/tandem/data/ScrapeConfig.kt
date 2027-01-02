@@ -292,6 +292,15 @@ data class ScrapeSettings(
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> true
     }
 
+    /** What [s] is asked with. Only to be compared, never shown or logged. */
+    internal fun account(s: ScrapeSource): List<String> = when (s) {
+        ScrapeSource.ScreenScraper -> listOf(ssDevId, ssDevPassword, ssUser, ssPassword)
+        ScrapeSource.Iidb -> listOf(IidbKey.changes.toString())
+        ScrapeSource.Igdb -> listOf(igdbClientId, igdbSecret)
+        ScrapeSource.SteamGridDb -> listOf(sgdbKey)
+        ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> emptyList()
+    }
+
     /** Sources a scrape will ask, in order. */
     val active: List<ScrapeSource> get() = sourceOrder.filter { isOn(it) && configured(it) }
 

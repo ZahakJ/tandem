@@ -582,10 +582,10 @@
     <string name="scrape_needs_iidb">حساب iiSU</string>
     <string name="scrape_iidb_setup">انسخ مفتاح iiDB API من ملفك الشخصي في iiSU والصقه هنا. لإزالته، احفظ الحقل فارغًا.</string>
     <string name="scrape_iidb_sends">اسم اللعبة والمنصّة والمنطقة المفضّلة. لا يذهب مفتاحك إلا إلى iiDB API.</string>
-    <string name="scrape_iidb_denied">رفض iiDB الوصول. تحقّق من مفتاح API الشخصي.</string>
-    <string name="scrape_iidb_limited">بلغ iiDB حدّ الطلبات. حاول لاحقًا.</string>
+    <string name="scrape_iidb_denied">رفض iiDB الوصول. تحقّق من مفتاح API الشخصي</string>
+    <string name="scrape_iidb_limited">بلغ iiDB حدّ الطلبات. حاول لاحقًا</string>
     <string name="scrape_iidb_key_error">تحقّق من مفتاح iiDB في إعداد المصادر.</string>
-    <string name="scrape_iidb_unavailable">تعذّر جلب الصور من iiDB.</string>
+    <string name="scrape_iidb_unavailable">تعذّر جلب الصور من iiDB</string>
     <string name="scrape_iidb_connected">تمّ الاتصال بـ iiDB.</string>
     <string name="scrape_iidb_key_ask">مفتاح iiDB API الشخصي</string>
     <string name="scrape_iidb_credit">%1$s الصور من iiDB التابع لـ iiSU: iidb.iisu.network</string>

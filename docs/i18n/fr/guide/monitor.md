@@ -217,7 +217,7 @@ en arrière-plan, jamais un jeu, un émulateur, le clavier ou l’appli d’écr
 l’écran du haut et de l’écran du bas ; **Boutons vers** (l’écran touché en dernier, ou toujours celui du haut ou du
 bas), **Style de manette** (Standard, Xbox, désactivé) et **Forcer le paysage**.
 
-Chaque niveau a − et + pour avancer d’un pas ; gauche et droite sur la croix font de même. Dans **Paramètres › Écrans › Moniteur Tandem**, **Luminosité des écrans** règle les deux écrans ensemble ou chacun à part, et **Pas de luminosité** choisit un pas de 5 % ou 10 %. Ensemble, les deux écrans prennent le niveau choisi, même s’ils étaient différents. Le minimum est de 5 % : un écran ne devient jamais noir. Les Réglages rapides ont les mêmes niveaux.
+Chaque niveau a − et + pour avancer d’un pas ; gauche et droite sur la croix font de même. Dans **Paramètres › Écrans › Moniteur Tandem**, **Luminosité des écrans** règle les deux écrans ensemble ou chacun à part, et **Pas de luminosité** choisit un pas de 5 % ou 10 %. Ensemble, les deux écrans prennent le niveau choisi, même s’ils étaient différents. Le minimum est de 5 % : un écran ne devient jamais noir. Les Réglages rapides ont un seul curseur, qui règle toujours les deux écrans. Si la luminosité de l’écran du bas n’est pas réglable, c’est dit à sa place.
 
 Les touches de volume font bouger les deux volumes à la fois : le jeu et l’écran du bas montent ou baissent ensemble. Les
 deux curseurs de volume ici règlent chaque écran à part, et les touches gardent l’écart.
@@ -303,7 +303,7 @@ Tandem ne désactive jamais le panneau de Retroid et ne change aucun de ses rég
 
 ### Le menu sur un seul écran
 
-Sur une console à un seul écran, le bouton ouvre un petit menu par-dessus le jeu : **Reprendre**, **Succès**, **Capture**, **Clip**, **Moniteur**, **Accueil** et **Fermer le jeu**. L’heure et la batterie sont tout en haut. Si tu as mis un repère dans ce jeu, **Progression** y est aussi : elle passe au chapitre suivant ou retire le repère. Accueil laisse le jeu tourner ; fermer le jeu demande d’abord un second appui. Le jeu reste visible derrière. <kbd>B</kbd>, le même bouton ou un appui à côté du menu le ferme, et la manette revient au jeu.
+Sur une console à un seul écran, le bouton ouvre un petit menu par-dessus le jeu : **Reprendre**, **Succès**, **Capture**, **Clip**, **Moniteur**, **Accueil** et **Fermer le jeu**. L’heure et la batterie sont tout en bas. Si tu as mis un repère dans ce jeu, **Progression** y est aussi : elle passe au chapitre suivant ou retire le repère. Accueil laisse le jeu tourner ; fermer le jeu demande d’abord un second appui. Le jeu reste visible derrière. <kbd>B</kbd>, le même bouton ou un appui à côté du menu le ferme, et la manette revient au jeu.
 
 ![Le menu par-dessus le jeu sur un seul écran : le nom du jeu et le temps de jeu, puis reprendre, succès (12 sur 40), capture, clip, moniteur, accueil et fermer le jeu, avec le jeu visible à côté.](../../../../site/assets/screenshots/guide/ingame-menu.webp "Le menu par-dessus le jeu")
 
@@ -313,6 +313,17 @@ Sur une console à un seul écran, le bouton ouvre un petit menu par-dessus le j
 - **Succès** apparaît pour les jeux qui ont des succès RetroAchievements, une fois connecté.
 
 Avec deux écrans, l’acolyte a déjà tout cela à côté du jeu. Pour avoir aussi le menu par-dessus le jeu, active **Menu sur le jeu** dans les réglages du Moniteur et choisis un bouton. Tout le reste ne change pas, le bouton central non plus.
+
+### Ton propre menu
+
+Dans les réglages du Moniteur, **Menu sur le jeu** décide de son allure. **À ta façon** a les mêmes lignes, et chacune montre le menu lui-même pendant que tu choisis.
+
+![Les quatre styles du menu sur un jeu : Côté, Carte, Barre et Simple, les trois premiers avec Pip.](../../../../site/assets/screenshots/guide/ingame-menu-looks.webp "Les quatre styles du menu")
+
+- **Style du menu** : **Côté** est un volet avec l’image du jeu en haut. **Carte** flotte à côté du jeu. **Barre** longe le bas de l’écran avec de grandes icônes : avance avec gauche et droite, règle un volume avec haut et bas. **Simple** est le menu d’avant.
+- **Couleurs du menu** : celles du jeu, celles de ton thème, **Sombre** ou **Clair**.
+- **Pip dans le menu** : Pip regarde la ligne où tu es. Si tu as créé un personnage dans **Moi**, c’est lui qui vient. Avec les animations réduites, il reste immobile.
+- **Lignes du menu** : <kbd>A</kbd> montre ou cache une ligne, <kbd>L1</kbd> et <kbd>R1</kbd> la déplacent. **Reprendre** reste toujours.
 
 ## L’ouvrir avec n’importe quel bouton
 
@@ -345,7 +356,7 @@ besoin).
 **Accès.** Le bouton choisi a besoin du service d’accessibilité de Tandem, **Tandem : bouton Home des manettes** dans les
 paramètres d’accessibilité d’Android. Tant qu’il n’est pas activé, la ligne **Bouton** le signale en pêche, et A à cet endroit les ouvre. Il ne voit que les appuis de touches, jamais l’écran
 ni ce que tu tapes, ne garde que le geste de ton bouton et laisse passer tous les autres appuis. Le bouton central de
-la Thor n’en a pas besoin.
+la Thor n’en a pas besoin. Avec l’[accès à l’appareil](resume.md#the-handhelds-own-device-access) activé, Tandem l’active lui-même quand tu choisis le bouton, et le désactive quand plus aucun bouton n’en a besoin.
 
 Tant qu’aucun bouton n’est à Tandem, le processus du Moniteur ne reste pas en arrière-plan.
 

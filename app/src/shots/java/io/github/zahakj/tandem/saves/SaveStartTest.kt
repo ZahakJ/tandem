@@ -13,6 +13,7 @@ import io.github.zahakj.tandem.PeanutsNative
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.Platforms
 import io.github.zahakj.tandem.Processes
+import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.RunningTasks
 import io.github.zahakj.tandem.SaveSync
 import io.github.zahakj.tandem.Shell
@@ -116,6 +117,21 @@ class SaveStartTest {
     }
     @Test fun theAppIsOpenWithoutAGame() { half(true); starts(atHome); done("its home") }
     @Test fun theAppIsClosed() { half(true); starts(closed); done("closed"); half(false); starts(closed); assertEquals("newer", live.readText()) }
+
+    /** The look fails, and the game was open when last known: its save stays as it is until that is known to be over. */
+    @Test fun itMayBeOpen() {
+        val hand = io.github.zahakj.tandem.access.Handheld
+        try {
+            Access.choose(ctx, Access.Way.Handheld); hand.state = io.github.zahakj.tandem.access.Handheld.State.On
+            Processes.ask = { null }; Processes.forget(); RunningGames.lookedAt = 0
+            ctx.getSharedPreferences("last_played", Context.MODE_PRIVATE).edit().putString(plus, "$plus|${game.file.path}").commit()
+            RunningGames.onStarted(ctx, plus); RunningGames.refresh(ctx, 0); SaveLink.running = { null }
+            half(true); val before = all(); val spec = game.platform.playerFor(game)!!
+            assertNull(SaveLink.beforeLaunch(game, spec)); assertEquals(before, all())
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(RunningGames.UNSURE_MS))
+            assertNull(SaveLink.beforeLaunch(game, spec)); done("after a while")
+        } finally { Processes.ask = Processes::asked; hand.reset(); RunningGames.ended(plus); Access.choose(ctx, Access.Way.Shizuku); Access.reset() }
+    }
 
     /** Another app's half-moved save isn't put right under its open game when this one starts. */
     @Test fun anotherAppsGame() {

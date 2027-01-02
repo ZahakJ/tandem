@@ -103,7 +103,7 @@ object StoryReader {
     /** The Read button: the highlighted game's story, wherever it is shown. */
     fun openSelected() {
         val g = (Selection.current as? Selected.GameItem)?.game
-        if (g == null) Sounds.error() else open(g)
+        if (g == null || NewWrap.hides(g)) Sounds.error() else open(g)
     }
 
     fun close() { game = null }

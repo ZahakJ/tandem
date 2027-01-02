@@ -354,7 +354,7 @@ Dans Tandem, le bouton Home (guide, Xbox) d’une manette fait comme <kbd>Home</
 
 Pour qu’il marche aussi dans les jeux et les autres applis :
 
-1. Va dans **Paramètres › Commandes › Manettes connectées** et appuie sur <kbd>A</kbd> sur **Bouton Home des manettes**. Les paramètres d’accessibilité d’Android s’ouvrent.
+1. Va dans **Paramètres › Commandes › Manettes connectées** et appuie sur <kbd>A</kbd> sur **Bouton Home des manettes**. Avec l’accès à l’appareil activé, c’est tout : il marche. Sinon, les paramètres d’accessibilité d’Android s’ouvrent.
 2. Active **Tandem : bouton Home des manettes**.
 
 Ensuite, un appui va à l’écran d’accueil d’Android depuis n’importe quelle appli (l’accueil de Tandem, si Tandem est ton appli d’écran d’accueil), et un appui long ouvre les applis récentes ou le sélecteur de jeux de Tandem.
@@ -430,10 +430,11 @@ La vibration reste dans la console. Tant qu’une manette joue à la place de l�
 - Sur un jeu du tableau [Cette semaine](library.md#this-week) : Autres choix pour cette rangée, et Ne plus le proposer (le retire de Cette semaine pour de bon ; **Paramètres › En jeu › Réinitialiser les suggestions** le fait revenir). Tu l’as fini ailleurs ? Mets son **Statut** sur **Terminé** : aucun temps de jeu inventé, et Cette semaine passe à autre chose.
 - Notes, Notice (seulement si le jeu en a une ; voir [Notices et guides](library.md#manuals-and-guides)), Succès (jeux Steam et RetroAchievements, une fois connecté ; voir [RetroAchievements](library.md#retroachievements)).
 - Émulateur (seulement s’il y a le choix, ou pour un jeu Switch 2 : son nom et ce qu’il y fait ; <kbd>A</kbd> ouvre le [choix de l’émulateur](library.md#choosing-an-emulator)).
+- **Masquer ce jeu** (Réafficher ce jeu une fois masqué). Pour afficher tous les jeux masqués : <kbd>Start</kbd> › **Masqués**, ou les Paramètres.
 - **Modifier** : l’écran de modification du jeu, en cinq rubriques : **Visuels** (Trouver des visuels et chaque image), **Infos**, **Lancement** (émulateur, écrans, appli acolyte, performances), **Ranger** (favori, statut, dossiers, épingle, masquage, sessions) et **Effacer**. Indique **Sans visuel** sur un jeu qui n’en a pas encore, et s’ouvre alors sur **Trouver des visuels**. Voir [Modifier un jeu](library.md#editing-a-game). Ce que montre chaque écran est aussi dans **Visuels** (voir [Les images sur les écrans](library.md#the-pictures-on-the-screens)).
-- Options d’affichage (tri, titres, jeux masqués), comme <kbd>Y</kbd> sur le système les montre.
+- Options d’affichage : comment les jeux autour de lui sont triés et affichés (Trier par, Titres des jeux), et **Personnaliser ceci…**, qui ouvre À ta façon là où l’apparence de ces jeux se règle. Sur un accueil qui choisit lui-même ses jeux, il n’y a que Personnaliser ceci…
 
-**Sur un système, une collection ou un genre :** Ouvrir, Réanalyser les jeux, Scraper ces jeux, Masquer ce système (ou Masquer ce dossier ; Réafficher une fois masqué), Trier par, Titres des jeux, Afficher les jeux masqués. <kbd>A</kbd> sur un système dans **Systèmes et émulateurs** ouvre son émulateur, son écran de démarrage et **Écran du bas pendant le jeu** (voir [Systèmes et émulateurs](platforms.md#the-systems-and-emulators-screen)).
+**Sur un système, une collection ou un genre :** Ouvrir, Réanalyser les jeux, Scraper ces jeux, Masquer ce système (ou Masquer ce dossier ; Réafficher une fois masqué), Trier par, Titres des jeux, Personnaliser ceci… <kbd>A</kbd> sur un système dans **Systèmes et émulateurs** ouvre son émulateur, son écran de démarrage et **Écran du bas pendant le jeu** (voir [Systèmes et émulateurs](platforms.md#the-systems-and-emulators-screen)).
 
 **Sur une appli** (dock, Toutes les applis, Applis Android) : Ouvrir, Ouvrir sur l’écran du haut ou Ouvrir sur l’écran du bas (celui où elle n’est pas), Vers la gauche et Vers la droite (dock), Toujours ouvrir sur, Ajouter à l’accueil, Épingler au dock ou Retirer du dock, Renommer, Choisir l’icône. **Plus…** : Traiter comme un jeu, Masquer du tiroir, Infos sur l’appli, Désinstaller… Voir [Applis Android](apps.md).
 
@@ -631,7 +632,7 @@ Dans un système, les boutons de tranche et les gâchettes te font filer à trav
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Cartes plus grandes ou plus petites en grille ; un grand saut dans les autres vues ([L1 et R1 dans les dossiers](#l1-and-r1-in-folders)) |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Saute à la lettre précédente ou suivante (tri par nom), à l’année ou à la note, ou d’une page de jeux pour les autres tris ; une bulle montre où tu as atterri |
-| <kbd>Y</kbd>, sur un dossier | Le menu Affichage : ordre de tri, titres des jeux, jeux masqués |
+| <kbd>Y</kbd>, sur un dossier | Le menu Affichage : ordre de tri, titres des jeux, **Personnaliser ceci…** |
 
 ## Rechercher
 

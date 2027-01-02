@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import io.github.zahakj.tandem.data.mutableLongStateOf
 import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.data.HttpError
 import io.github.zahakj.tandem.data.LaunchBoxDb
 import io.github.zahakj.tandem.data.LibretroHost
 import io.github.zahakj.tandem.data.Net
@@ -45,19 +46,50 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Who brings an emulator: Tandem itself, or in a build that installs nothing (BuildConfig.SELF_UPDATE off) the person, from its maker's website. */
 enum class GetVia { Tandem, Page }
 
-/** One emulator of the list to say yes to; [file] only when Tandem fetches it. [update]: it is installed; [current]: and as new as its maker's. */
-data class GetItem(val app: EmulatorApp, val systems: List<String>, val via: GetVia, val file: EmulatorFile?, val update: Boolean = false, val current: Boolean = false)
+/** One emulator of the list to say yes to; [file] only when Tandem fetches it. [update]: it is installed; [current]: and as new as its maker's; [unsure]: as new as the release Tandem knows, but its maker didn't answer; [gone]: it did, and the file is not there. */
+data class GetItem(val app: EmulatorApp, val systems: List<String>, val via: GetVia, val file: EmulatorFile?, val update: Boolean = false, val current: Boolean = false, val unsure: Boolean = false, val gone: Boolean = false)
+
+/** What a maker said is newest; without a [file], [gone] when it said that there is none at the place it should be. */
+class Newest(val file: EmulatorFile?, val gone: Boolean = false)
 
 /** Opens an emulator's file at its maker's, following only to hosts of theirs. [at] is another address in tests. */
 class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
     fun open(url: String, from: Long, mark: String?): GetAnswer = ask(url, from, mark, "GET")
+
+    /** What the maker's page or list at [url] says, at most [MOST_SAID] bytes of it; no turn leads anywhere a file may not come from. */
+    fun text(url: String): String = ask(url, 0, null, "GET").use { a ->
+        val body = a.body ?: throw HttpError(a.code, "")
+        if (a.length > MOST_SAID) throw IOException("too large")
+        val out = java.io.ByteArrayOutputStream()
+        body.use { i ->
+            val buf = ByteArray(32 * 1024)
+            while (true) { val n = i.read(buf); if (n < 0) break; out.write(buf, 0, n); if (out.size() > MOST_SAID) throw IOException("too large") }
+        }
+        String(out.toByteArray())
+    }
+
+    /** Blocking: what [from]'s maker has now for [h]. [failed] hears of each question without an answer. */
+    fun newest(from: EmulatorSource, h: Handheld, failed: (IOException) -> Unit = {}): Newest {
+        var gone = false
+        for (q in EmulatorFiles.questions(from)) {
+            gone = false
+            try { EmulatorFiles.ask(from, q, h, ::text)?.let { return Newest(sized(it)) } } catch (e: IOException) {
+                gone = e is HttpError && e.code in EmulatorQueue.GONE
+                failed(e)
+            }
+        }
+        return Newest(null, gone)
+    }
+
+    /** Where the maker's page doesn't say how big [f] is, its server does. One that isn't there is no answer. */
+    private fun sized(f: EmulatorFile): EmulatorFile = if (f.size > 0) f else f.copy(size = size(f.url))
 
     /** How big the file at [url] is, 0 when its server doesn't say. The file itself is not fetched, not even its start. */
     fun size(url: String): Long {
         for (how in listOf("HEAD", "GET")) ask(url, 0, null, how, body = false).use {
             if (it.code in 200..299 && (it.length >= 0 || how == "GET")) return it.length.coerceAtLeast(0)
             // Some servers only know the one way of asking.
-            if (how == "GET" || it.code !in 200..299 && it.code !in REFUSE_HEAD) throw IOException("HTTP ${it.code}")
+            if (how == "GET" || it.code !in 200..299 && it.code !in REFUSE_HEAD) throw HttpError(it.code, "")
         }
         return 0
     }
@@ -79,7 +111,10 @@ class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
             if (code in 300..399 && code != 304) {
                 val next = c.getHeaderField("Location")
                 c.disconnect()
-                to = java.net.URI(to).resolve(next ?: throw IOException("no way on")).toString()
+                // What a server sends may be no address at all.
+                to = next?.let { runCatching { java.net.URI(to).resolve(it).toString() }.getOrNull() } ?: throw IOException("no way on")
+                // GitLab asks for a sign-in where there is nothing, or nothing for everybody: the file is gone.
+                if (to == GITLAB_SIGN_IN) return GetAnswer(404, 0, -1, null, null)
                 return@repeat
             }
             val start = if (code == 206) c.getHeaderField("Content-Range")?.let { Regex("""bytes (\d+)-""").find(it) }?.groupValues?.get(1)?.toLongOrNull() ?: -1 else 0
@@ -90,7 +125,11 @@ class EmulatorHttp(private val at: (String) -> URL = { URL(it) }) {
         throw IOException("too many turns")
     }
 
-    private companion object { val REFUSE_HEAD = setOf(403, 405, 501) }
+    private companion object {
+        const val MOST_SAID = 4 shl 20
+        val REFUSE_HEAD = setOf(403, 405, 501)
+        const val GITLAB_SIGN_IN = "https://gitlab.com/users/sign_in"
+    }
 }
 
 object EmulatorGets {
@@ -220,10 +259,11 @@ object EmulatorGets {
                 pool.invokeAll(picks.filter { Emulators.isInstalled(it.app.pkg) == update }.map { p ->
                     Callable {
                         val via = via(p.app)
-                        val file = if (via == GetVia.Tandem) newest(p.app, h) else null
+                        val answer = if (via == GetVia.Tandem) newest(p.app, h) else Newest(null)
+                        val file = answer.file ?: if (via == GetVia.Tandem) EmulatorFiles.checked(p.app.from, h) else null
                         // No file for this handheld at all: there is nothing to offer.
                         if (via == GetVia.Tandem && file == null) null
-                        else GetItem(p.app, p.systems, via, file, update, update && file != null && current(versionOf(a, p.app.pkg), file.version))
+                        else GetItem(p.app, p.systems, via, file, update, update && file != null && current(versionOf(a, p.app.pkg), file.version), unsure = answer.file == null, gone = answer.gone)
                     }
                 }).mapNotNull { it.get() }
             } finally { pool.shutdown() }
@@ -231,25 +271,19 @@ object EmulatorGets {
         }, "tandem-emulators-look").start()
     }
 
-    /** Blocking. */
-    private fun newest(e: EmulatorApp, h: Handheld): EmulatorFile? {
+    /** Blocking; no file when its maker doesn't answer. */
+    private fun newest(e: EmulatorApp, h: Handheld): Newest {
         val now = SystemClock.elapsedRealtime()
-        synchronized(known) { known[e.id]?.takeIf { now - it.first < FRESH_MS } }?.let { return it.second }
-        val found = if (NetGate.closed || (e.from.github != null && now < quietUntil)) null else EmulatorFiles.questions(e.from).firstNotNullOfOrNull { q ->
-            try { EmulatorFiles.ask(e.from, q, h) { String(Net.bytes(it, maxBytes = 4 shl 20)) }?.let(::sized) } catch (t: IOException) {
-                // GitHub answers 60 questions an hour: then the checked release will do, and nobody has to hear of it.
-                if (e.from.github != null && LibretroHost.refused(t)) quietUntil = now + 15 * 60_000L
-                Log.i("Tandem", "${e.id}: ${t.message}")
-                null
-            }
+        synchronized(known) { known[e.id]?.takeIf { now - it.first < FRESH_MS } }?.let { return Newest(it.second) }
+        if (NetGate.closed || (e.from.github != null && now < quietUntil)) return Newest(null)
+        val found = EmulatorHttp().newest(e.from, h) { t ->
+            // GitHub answers 60 questions an hour: then the checked release will do.
+            if (e.from.github != null && LibretroHost.refused(t)) quietUntil = now + 15 * 60_000L
+            Log.i("Tandem", "${e.id}: ${t.message}")
         }
-        if (found != null) synchronized(known) { known[e.id] = now to found }
-        return found ?: EmulatorFiles.checked(e.from, h)
+        found.file?.let { synchronized(known) { known[e.id] = now to it } }
+        return found
     }
-
-    /** Where the maker's page doesn't say how big [f] is, its server does. One that isn't there is no answer. */
-    private fun sized(f: EmulatorFile): EmulatorFile =
-        if (f.size > 0) f else f.copy(size = EmulatorHttp().size(f.url))
 
     fun withdraw() { looking = false; offer = null }
 
@@ -465,7 +499,7 @@ object EmulatorGets {
     fun allow(ctx: Context): Boolean = open(ctx, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
 
     /** The website of [e]'s maker, where its files are. */
-    internal fun pageOf(e: EmulatorApp): String? = e.page ?: e.from.github?.let { "https://github.com/$it/releases" }
+    internal fun pageOf(e: EmulatorApp): String? = e.page ?: e.from.github?.let { "https://github.com/$it/releases" } ?: e.from.gitlab?.let { "https://gitlab.com/$it/-/releases" }
 
     /** Opens the maker's website of [i], in a build that fetches nothing itself; false when nothing on this handheld can. */
     fun openPlace(ctx: Context, i: GetItem): Boolean = pageOf(i.app)?.let { open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(it))) } == true

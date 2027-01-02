@@ -143,6 +143,9 @@ object Nav {
     var route by mutableStateOf<Route>(Route.Home)
     private val stack = ArrayDeque<Route>()
     var menuFor by mutableStateOf<Game?>(null)
+    /** What that game stood on when its menu opened: the menu takes the highlight from it. */
+    internal var menuOn = StudioPlan.On.Game
+        private set
     var groupMenu by mutableStateOf(false)
     /** What the view menu is about (a system, folder, collection); null for just the view options. */
     var groupTarget by mutableStateOf<GroupTarget?>(null)
@@ -238,6 +241,7 @@ object Nav {
     fun openMenu(game: Game) {
         // Always open on Play, never on whatever was used last (Reset, Hide...).
         FocusMemory.forget("menu:${game.key}")
+        menuOn = HomeExtras.under(game)
         menuFor = game
     }
 
@@ -447,8 +451,8 @@ object LibraryScan {
         if (!Store.settings.autoImportDone || !java.io.File(ctx.filesDir, "scan-cache.json").isFile) return
         val app = ctx.applicationContext
         val main = android.os.Handler(android.os.Looper.getMainLooper())
-        // Beside the scan, on a thread of its own: the library shows with the covers it had.
-        val covers = Thread({ io.github.zahakj.tandem.inside.GamePictures.load(app); CoverArts.load(app) }, "tandem-covers").apply { start() }
+        // Beside the scan, on a thread of its own: the library shows with the covers it had, and its presents in their paper.
+        val covers = Thread({ io.github.zahakj.tandem.inside.GamePictures.load(app); CoverArts.load(app); NewWrap.load(app) }, "tandem-covers").apply { start() }
         val task = java.util.concurrent.FutureTask {
             io.github.zahakj.tandem.FileChecks.load(app)
             val platforms = io.github.zahakj.tandem.Platforms.load(app)
@@ -509,7 +513,7 @@ suspend fun reloadLibrary(ctx: Context, announce: Boolean = false, onlyIfChanged
 /** The library as the last scan left it, when nothing has read it yet: Android can start Tandem for its screensaver alone. */
 internal suspend fun cachedLibrary(ctx: Context) {
     if (Libraries.all != null || !Store.settings.autoImportDone) return
-    val cached = withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx); Library.scan(Platforms.load(ctx), quick = true) }
+    val cached = withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx); NewWrap.load(ctx); Library.scan(Platforms.load(ctx), quick = true) }
     if (cached.isEmpty() || Libraries.all != null) return
     io.github.zahakj.tandem.HiddenFolders.follow(cached)
     Libraries.all = cached
@@ -517,8 +521,7 @@ internal suspend fun cachedLibrary(ctx: Context) {
 
 private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boolean) {
     if (announce) Toasts.show(Tx.s(R.string.home_scan_looking))
-    withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx) }
-    withContext(Dispatchers.IO) { NewWrap.load(ctx) }
+    withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx); NewWrap.load(ctx) }
     // The systems list, loaded once for both passes at startup.
     var platforms: List<io.github.zahakj.tandem.Platform>? = null
     var shown: List<io.github.zahakj.tandem.PlatformLibrary>? = null
@@ -882,6 +885,8 @@ internal fun Main(resumes: Int) {
         Over { PlazaArrivals() }
         // Settings › Tandem Monitor › Pick a button…: waits for the next key (MonitorSettingsRows.kt).
         Over { MonitorKeyPickOverlay() }
+        // Menu rows: which rows the menu over a game has (MenuLookSettings.kt).
+        Over { MenuRowsPickOverlay() }
         // Settings › While playing › Companion apps (CompanionAppsSettings.kt).
         Over { CompanionAppsPickOverlay() }
         // Choosing a picture from the handheld (PictureBrowser.kt): over the editors that open it.
@@ -1097,7 +1102,10 @@ private fun openMenuFor(s: Selected) {
 }
 
 /** The group the current screen shows, for the view menu. */
-fun routeTarget(): GroupTarget? = when (val r = Nav.route) {
+fun routeTarget(): GroupTarget? = targetOf(Nav.route)
+
+/** The group the page [r] shows. */
+internal fun targetOf(r: Route?): GroupTarget? = when (r) {
     is Route.System -> GroupTarget.System(r.platformId, r.folder)
     is Route.Collection -> GroupTarget.Collection(r.id)
     Route.Genres -> GroupTarget.Genres

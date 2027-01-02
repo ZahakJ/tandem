@@ -1,6 +1,10 @@
 package io.github.zahakj.tandem.monitor
 
 import android.content.Context
+import android.os.Build
+import android.os.IBinder
+import android.os.Parcel
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import io.github.zahakj.tandem.AynDevice
@@ -11,8 +15,12 @@ import io.github.zahakj.tandem.MemoryProbe
 import io.github.zahakj.tandem.ProcState
 import io.github.zahakj.tandem.RunningTasks
 import io.github.zahakj.tandem.Shell
+import io.github.zahakj.tandem.ShellCalls
+import io.github.zahakj.tandem.ShellTool
 import io.github.zahakj.tandem.ui.SystemControls
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /*
  * The panel's switches on the device (DeviceControls.kt has the plan). Everything here blocks: the monitor calls it on
@@ -52,7 +60,10 @@ object DeviceLink {
             volume = SystemControls.volume(ctx),
             maxVolume = SystemControls.maxVolume(ctx),
             canWrite = shell,
-            bottomBrightness = Brightness.readLower(ctx),
+            bottomBrightness = Brightness.readLower(ctx)?.roundToInt(),
+            lowerStuck = Brightness.stuck,
+            lowerThere = Brightness.lowerThere(ctx),
+            canBright = SystemControls.canSetBrightness(ctx),
             brightTogether = prefs.brightTogether,
             brightStep = prefs.brightStep,
             bottomVolume = perf?.let { int(ctx, AynKeys.BOTTOM_VOLUME) ?: 7 },
@@ -64,78 +75,159 @@ object DeviceLink {
         return LaunchDisplay.secondary(ctx)?.displayId
     }
 
-    /**
-     * The display manager, reached as the shell through Shizuku: it may set one display's brightness (AYN's panel does
-     * it the same way, as the system). Its brightness calls are hidden from apps, so they are found by name.
+    /*
+     * The bottom screen's light has two ways, and a handheld may have only one that works:
+     *
+     * - its backlight itself, a file of the kernel's. Everybody can read it, but on the Thor and the Retroid Pocket Duo only
+     *   Android and root write it: this is the way of a Shizuku that runs as root;
+     * - Android's display service, which sets one screen's brightness and keeps it. Android hides those two calls from apps
+     *   (reflection finds neither), so they are made by their numbers, which a program of the shell's reads out (ShellTool).
+     *
+     * Up to Android 13 the file goes first, from 14 on the service. Where the first one refuses, the other is tried, and
+     * what took a level is kept for as long as Tandem runs.
      */
-    private fun displayManager(): Any? = runCatching {
-        val raw = io.github.zahakj.tandem.access.Access.service("display") ?: return null
-        val stub = Class.forName("android.hardware.display.IDisplayManager\$Stub")
-        methods(stub).first { it.name == "asInterface" }.invoke(null, raw)
-    }.getOrNull()
+    private enum class Light { File, Service }
+    @Volatile private var took: Light? = null
+    private val order: List<Light> get() = took?.let(::listOf) ?: if (Build.VERSION.SDK_INT >= 34) listOf(Light.Service, Light.File) else listOf(Light.File, Light.Service)
 
-    private fun dmCall(name: String): java.lang.reflect.Method? =
-        runCatching { methods(Class.forName("android.hardware.display.IDisplayManager")).firstOrNull { it.name == name } }.getOrNull()
-
-    /** A class's methods, asked through reflection itself, so Android's hidden-API check sees the system ask (as Radios.kt does). */
-    @Suppress("UNCHECKED_CAST")
-    private fun methods(cls: Class<*>): List<java.lang.reflect.Method> =
-        (Class::class.java.getMethod("getMethods").invoke(cls) as Array<java.lang.reflect.Method>).toList()
-
-    /** The bottom screen's brightness as a 0..BRIGHT_STEPS level (the same curve as the top screen's). */
-    fun bottomBrightness(ctx: Context): Int? = runCatching {
-        val id = bottomDisplay(ctx) ?: return null.also { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness: no bottom display") }
-        val dm = displayManager()
-        val call = dm?.let { dmCall("getBrightness") }
-        // Android 13 on the Thor has no per-display getBrightness: the bottom panel's backlight itself, through the shell.
-        val f = (call?.invoke(dm, id) as? Float) ?: return panelBacklight()?.let { (b, max) -> if (b > 0) lastRaw = b; levelOf(b, max) }
-            ?: null.also { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness: no getBrightness and no backlight to read") }
-        (kotlin.math.sqrt(f.coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
-    }.onFailure { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness unread", it) }.getOrNull()
-
-    /** [lit]: set by a person, so never off ([Brightness.lit]). A cover's 0 is really dark. */
-    fun setBottomBrightness(ctx: Context, level: Int, lit: Boolean = false): Boolean = runCatching {
-        val id = bottomDisplay(ctx) ?: return false
-        val l = level.coerceIn(0, SystemControls.BRIGHT_STEPS) / SystemControls.BRIGHT_STEPS.toFloat()
-        val dm = displayManager()
-        val set = dm?.let { dmCall("setBrightness") }
-        if (set != null && dmCall("getBrightness") != null) { set.invoke(dm, id, (l * l).coerceAtLeast(if (lit) Brightness.LEAST_LIT else 0.004f)); return true }
-        // As it is read: the panel's backlight, 0 (the hold's cover) really dark.
-        val max = panelBacklight()?.second ?: return false
-        // The level last read, put back exactly (the hold's cover going): a level is coarser than the backlight.
-        val kept = lastRaw?.takeIf { levelOf(it, max) == level }
-        val raw = when {
-            lit -> (kept ?: Brightness.lit(level, max)).coerceAtLeast(Brightness.lit(Brightness.LOWEST, max))
-            level <= 0 -> 0
-            else -> kept ?: (l * l * max).roundToInt().coerceIn(1, max)
+    /** The bottom screen's brightness, 0..BRIGHT_STEPS, as fine as it is kept; null where it can't be read. */
+    fun bottomLight(ctx: Context): Float? {
+        val id = bottomDisplay(ctx) ?: return null
+        for (l in order) when (l) {
+            Light.File -> panelBacklight()?.let { (raw, max) -> if (raw > 0) lastRaw = raw; return fine(raw, max) }
+            Light.Service -> service(id, null)?.let { return levelOfShare(it, darkest(ctx)) }
         }
+        Log.w(MonitorPrefs.TAG, "Bottom screen brightness: no way to read it")
+        return null
+    }
+
+    fun bottomBrightness(ctx: Context): Int? = bottomLight(ctx)?.roundToInt()
+
+    /**
+     * Sets the bottom screen's [level], never off ([Brightness.lit]); false when it couldn't be. [quick]: another level
+     * follows at once (a finger on the slider), so nothing is read back after a way that worked before.
+     */
+    fun setBottomLight(ctx: Context, level: Float, quick: Boolean = false): Boolean {
+        val id = bottomDisplay(ctx) ?: return false
+        val known = took
+        for (l in order + Light.entries.filter { it !in order }) {
+            val ok = when (l) {
+                Light.File -> setBacklight(quick && known == l) { max -> Brightness.lit(level, max) }
+                Light.Service -> {
+                    val to = shareOf(level, darkest(ctx))
+                    // Asked for what it believes the panel has, Android does nothing, and the file may have been written since.
+                    if (known != l) service(id, if (to > 0.5f) to - 0.01f else to + 0.01f)
+                    service(id, to) != null
+                }
+            }
+            if (ok) { if (took != l) Log.i(MonitorPrefs.TAG, "Bottom screen brightness: set through $l"); took = l; return true }
+        }
+        return false
+    }
+
+    /**
+     * The hold's cover (MiddleButton.kt): [level] 0 is really dark, and the level last read is put back exactly, for a level
+     * is coarser than the backlight. Only on the backlight itself: what Android is told it keeps, and a screen must not stay
+     * dark when Tandem ends under a cover. The cover is black either way.
+     */
+    fun coverBottom(level: Int): Boolean = order.first() == Light.File && setBacklight(false) { max ->
+        val l = level.coerceIn(0, SystemControls.BRIGHT_STEPS) / SystemControls.BRIGHT_STEPS.toFloat()
+        if (level <= 0) 0 else lastRaw?.takeIf { levelOf(it, max) == level } ?: (l * l * max).roundToInt().coerceIn(1, max)
+    }
+
+    private fun setBacklight(quick: Boolean, want: (Int) -> Int): Boolean {
+        val max = most ?: panelBacklight()?.second ?: return false
+        val raw = want(max)
         // Read back: a refused write says nothing by itself, for the shell runs all the same. Two lines, for device access
         // knows each by its whole text (Rules.shell).
         shell("echo $raw > $BOTTOM_BACKLIGHT/brightness")
+        if (quick) return true
         val stands = panelBacklight()?.first
         // A panel may round what it is given: the same level will do, but never lit for dark or dark for lit.
-        (stands != null && (stands == 0) == (raw == 0) && levelOf(stands, max) == levelOf(raw, max))
-            .also { if (!it) Log.w(MonitorPrefs.TAG, "Bottom screen brightness not taken: asked $raw, stands at $stands") }
-    }.getOrDefault(false)
+        return (stands != null && (stands == 0) == (raw == 0) && levelOf(stands, max) == levelOf(raw, max))
+            .also { if (!it) Log.w(MonitorPrefs.TAG, "Bottom screen's backlight not taken: asked $raw, stands at $stands") }
+    }
 
-    /** Runs a line for the backlight; replaced by tests. */
+    /** Runs a line for the backlight, says the numbers of Android's calls, and reaches its display service; replaced by tests. */
     internal var shell: (String) -> String? = { Shell.run("sh", "-c", it) }
+    internal var numbers: () -> String? = { ShellCalls.lightNumbers() }
+    internal var display: () -> IBinder? = { io.github.zahakj.tandem.access.Access.service("display") }
 
-    /** The bottom panel's backlight as last read (not 0). */
+    /** Everything learned of this handheld's bottom screen, forgotten: for tests. */
+    internal fun forget() { took = null; lastRaw = null; most = null; calls = null; askedAt = null }
+
+    /** The bottom panel's backlight as last read (not 0), and its maximum. */
     @Volatile private var lastRaw: Int? = null
+    @Volatile private var most: Int? = null
 
     /** The bottom panel's backlight and its maximum, through the shell; null without one. */
     private fun panelBacklight(): Pair<Int, Int>? {
         val out = shell("cat $BOTTOM_BACKLIGHT/brightness $BOTTOM_BACKLIGHT/max_brightness") ?: return null
         val n = out.lines().mapNotNull { it.trim().toIntOrNull() }
-        return if (n.size == 2 && n[1] > 0) n[0] to n[1] else null
+        return if (n.size == 2 && n[1] > 0) (n[0] to n[1]).also { most = n[1] } else null
     }
+
+    /** The numbers of getBrightness and setBrightness here. Asked once; when nobody could say, again after a while. */
+    private fun calls(): Map<String, Int>? {
+        calls?.let { return it }
+        val now = SystemClock.elapsedRealtime()
+        if (askedAt?.let { now - it < AGAIN_MS } == true) return null
+        askedAt = now
+        val said = numbers().orEmpty()
+        val found = ShellTool.LIGHT_CALLS.mapNotNull { n -> Regex("\\b$n=([0-9]{1,5})\\b").find(said)?.let { n to it.groupValues[1].toInt() } }.toMap()
+        if (found.size < 2) { Log.w(MonitorPrefs.TAG, "Android's own screen brightness isn't to be had: ${said.trim().takeLast(120)}"); return null }
+        return found.also { calls = it }
+    }
+    @Volatile private var calls: Map<String, Int>? = null
+    @Volatile private var askedAt: Long? = null
+
+    /** Android's own brightness of screen [id], 0..1, or [to] once that is set; null, with the reason in the log, when it refuses. */
+    private fun service(id: Int, to: Float?): Float? {
+        val code = (calls() ?: return null).getValue(if (to == null) "getBrightness" else "setBrightness")
+        val data = Parcel.obtain(); val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken("android.hardware.display.IDisplayManager")
+            data.writeInt(id)
+            to?.let(data::writeFloat)
+            if (display()?.transact(code, data, reply, 0) != true) return null
+            reply.readException()
+            // Not a number where a screen has no brightness.
+            (to ?: reply.readFloat()).takeIf { it in 0f..1f }
+        } catch (t: Exception) {
+            Log.w(MonitorPrefs.TAG, "Android refused the bottom screen's brightness", t)
+            null
+        } finally { data.recycle(); reply.recycle() }
+    }
+
+    /**
+     * [level] as the share of its light the bottom screen gets through Android: the share the top screen has at that level.
+     * On the Thor both panels have one table, so that is the same number. On the Retroid Pocket Duo the top one's own
+     * table starts at [darkest] of its light and the bottom one's at none, so it is given that start too. How light the
+     * bottom panel is at a share isn't told there.
+     */
+    internal fun shareOf(level: Float, darkest: Float): Float {
+        val l = Brightness.hold(level) / SystemControls.BRIGHT_STEPS
+        return (darkest + (1 - darkest) * l * l).coerceAtLeast(Brightness.LEAST_LIT)
+    }
+    internal fun levelOfShare(share: Float, darkest: Float): Float =
+        if (share <= Brightness.LEAST_LIT) Brightness.LOWEST.toFloat()
+        else whole(sqrt(((share - darkest) / (1 - darkest)).coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS)
+    private fun darkest(ctx: Context): Float = if (MonitorDevice.maker(ctx) == Maker.Retroid) RETROID_DARKEST else 0f
+    internal const val RETROID_DARKEST = 0.0354f
+
+    private fun fine(raw: Int, max: Int): Float {
+        val l = sqrt((raw.toFloat() / max).coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS
+        // What a whole level was rounded to is that level.
+        return if (raw > 0 && l.roundToInt() > 0 && Brightness.lit(l.roundToInt().toFloat(), max) == raw) l.roundToInt().toFloat() else l
+    }
+    private fun whole(l: Float) = if (abs(l - l.roundToInt()) < 0.01f) l.roundToInt().toFloat() else l
 
     /** A backlight value as the slider's level (the same square-root curve as Android's). */
     internal fun levelOf(raw: Int, max: Int): Int =
-        (kotlin.math.sqrt((raw.toFloat() / max).coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
+        (sqrt((raw.toFloat() / max).coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
 
-    /** The Thor's bottom panel (panel0 is the top one). */
+    private const val AGAIN_MS = 30_000L
+    /** The bottom panel of both handhelds (panel0 is the top one). */
     private const val BOTTOM_BACKLIGHT = "/sys/class/backlight/panel1-backlight"
 
     /** Writes [puts] in one trip through Shizuku. True when it ran. */

@@ -82,7 +82,7 @@ internal fun OwnBanner(item: GridItem, r: OneRow, named: Boolean, w: Dp, h: Dp) 
         // Over the last one, which stays until this one is there: nothing of the wallpaper comes through between them.
         transitionSpec = { fadeIn(Motion.timed(170)) togetherWith fadeOut(Motion.timed(60, 170)) using null }, label = "own-banner",
     ) { g ->
-        if (g != null) BannerCard(g, false, false, r, SystemColors.of(g.platform.id), w, h) else Stage(item, named, w, h)
+        if (g != null) ArtCard { BannerCard(g, false, false, r, SystemColors.of(g.platform.id), w, h) } else Stage(item, named, w, h)
     }
 }
 

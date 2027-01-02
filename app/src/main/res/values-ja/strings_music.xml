@@ -43,6 +43,7 @@
     <string name="music_game">ゲーム</string>
     <string name="music_only">自分の音楽だけ</string>
     <string name="music_game_not">このゲームの音は変えられません</string>
+    <string name="music_game_access">本体内蔵のアクセスが必要</string>
     <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
     <string name="music_open">「音楽」をひらく</string>
     <string name="music_stop">音楽を止める</string>

@@ -95,7 +95,7 @@ object ArchiveGame {
 
     fun ask(ctx: Context, g: Game) {
         Nav.closeMenus()
-        if (RunningGames.list.any { it.game?.key == g.key }) { Toasts.show(say(Stays.Open, name(g.key, g.title))); return }
+        if (RunningGames.mayRun(g.key)) { Toasts.show(say(Stays.Open, name(g.key, g.title))); return }
         mine = false
         FocusMemory.forget(ROUTE)
         FocusMemory.remember(ROUTE, "no")

@@ -20,7 +20,8 @@ enum class Tint { Peach, Mint, Lavender, Sky, Butter }
 
 /**
  * One feature: [title] and [body] on the top screen beside its [visual], [short] on the dots and the other screen,
- * [glyph] and [tint] for its chip, [mood] Pip's face while it shows (0 happy, 1 excited).
+ * [glyph] and [tint] for its chip, [mood] Pip's face while it shows (0 happy, 1 excited). [ask]: a last slide that asks
+ * something: A says yes, B is Not now.
  */
 class Slide(
     val id: String,
@@ -30,20 +31,33 @@ class Slide(
     val glyph: Glyph,
     val tint: Tint,
     val mood: Int,
+    val ask: Ask? = null,
     val visual: @Composable () -> Unit,
 )
+
+/** What a slide's button says and does; the deck is closed first. */
+class Ask(@StringRes val yes: Int, val take: (android.content.Context) -> Unit)
 
 /** A minor version's deck: its [version] ("0.9.0"), a [tagline] under the version, and its slides. */
 class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Slide>)
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170, deck0180) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160, deck0170, deck0180, deck0190) }
 
     val versions: List<String> get() = all.map { it.version }
 
     fun of(version: String): Deck? = all.firstOrNull { it.version == version }
 }
+
+/**
+ * After whatever deck comes next, once, for somebody who uses Shizuku on a handheld with its own access (WhatsNew.offer).
+ * Its button only opens the question that says what it allows.
+ */
+internal val accessSlide = Slide(
+    "access", R.string.settings_access_offer_title, R.string.settings_access_offer_body, R.string.settings_access, Glyph.Key, Tint.Mint, 0,
+    Ask(R.string.settings_access_offer_yes) { io.github.zahakj.tandem.ui.askHandheld(it) },
+) { AccessVisual() }
 
 /** 0.9: the lift, the edit screen, try-on, Stage, gliding about, system art, more libraries, sharing and Thock. */
 private val deck090 = Deck(
@@ -209,5 +223,21 @@ private val deck0180 = Deck(
         Slide("apps", R.string.whatsnew_0180_apps_title, R.string.whatsnew_0180_apps_body, R.string.whatsnew_0180_apps_short, Glyph.Grid, Tint.Sky, 0) { AllAppsVisual() },
         Slide("tools", R.string.whatsnew_0180_tools_title, R.string.whatsnew_0180_tools_body, R.string.whatsnew_0180_tools_short, Glyph.Trophy, Tint.Butter, 1) { NewToolsVisual() },
         Slide("progress", R.string.whatsnew_0180_progress_title, R.string.whatsnew_0180_progress_body, R.string.whatsnew_0180_progress_short, Glyph.Clock, Tint.Peach, 0) { ProgressVisual() },
+    ),
+)
+
+/**
+ * 0.19: new games as presents, Pip in the menu over a game, a game's missing pictures, one brightness slider, one yes to
+ * device access, and names and play times that are easier to read. Pictures in Visuals019.kt.
+ */
+private val deck0190 = Deck(
+    "0.19.0", R.string.whatsnew_0190_tagline,
+    listOf(
+        Slide("gift", R.string.whatsnew_0190_gift_title, R.string.whatsnew_0190_gift_body, R.string.whatsnew_0190_gift_short, Glyph.Gift, Tint.Peach, 1) { GiftsVisual() },
+        Slide("menu", R.string.whatsnew_0190_menu_title, R.string.whatsnew_0190_menu_body, R.string.whatsnew_0190_menu_short, Glyph.Menu, Tint.Mint, 1) { MenuPipVisual() },
+        Slide("art", R.string.whatsnew_0190_art_title, R.string.whatsnew_0190_art_body, R.string.whatsnew_0190_art_short, Glyph.FetchArt, Tint.Lavender, 0) { MissingArtVisual() },
+        Slide("light", R.string.whatsnew_0190_light_title, R.string.whatsnew_0190_light_body, R.string.whatsnew_0190_light_short, Glyph.Dim, Tint.Butter, 0) { OneSliderVisual() },
+        Slide("yes", R.string.whatsnew_0190_yes_title, R.string.whatsnew_0190_yes_body, R.string.whatsnew_0190_yes_short, Glyph.Key, Tint.Mint, 0) { OneYesVisual() },
+        Slide("read", R.string.whatsnew_0190_read_title, R.string.whatsnew_0190_read_body, R.string.whatsnew_0190_read_short, Glyph.Text, Tint.Sky, 0) { ReadVisual() },
     ),
 )

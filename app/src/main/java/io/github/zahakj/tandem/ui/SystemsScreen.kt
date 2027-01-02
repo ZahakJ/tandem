@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RetroArchCores
@@ -491,7 +492,8 @@ fun systemsSettings(): SettingSection {
                 val apps = io.github.zahakj.tandem.data.AppPrefs.data
                 // It only works with both, so the row says which one is missing instead of claiming On (and the toast
                 // says what it needs).
-                val needs = when {
+                val ctx = LocalContext.current
+                val needs = if (OneYes.changed < 0) null else when {
                     !io.github.zahakj.tandem.Shell.ready() -> R.string.library_settings_move_needs_shizuku to R.string.library_settings_move_shizuku_toast
                     io.github.zahakj.tandem.ControllerHomeService.instance == null -> R.string.library_settings_move_needs_home to R.string.library_settings_move_home_toast
                     else -> null
@@ -501,15 +503,20 @@ fun systemsSettings(): SettingSection {
                     "off" to Tx.s(R.string.library_settings_move_off), "apps" to Tx.s(R.string.library_settings_move_apps),
                     "games" to Tx.s(R.string.library_settings_move_games),
                 )
-                val now = if (!apps.holdBackMoves) "off" else if (apps.moveGames) "games" else "apps"
+                val now = if (!apps.holdBackMoves || !io.github.zahakj.tandem.A11yHeal.serves(ctx, io.github.zahakj.tandem.A11yHeal.MOVE)) "off" else if (apps.moveGames) "games" else "apps"
                 val help = Tx.s(R.string.library_settings_move_help)
                 val keywords = "move app other screen swap display back button hold shizuku move games too"
                 if (needs != null) SettingRow(
-                    Tx.s(R.string.library_settings_move), Tx.s(needs.first), Palette.Lavender, Glyph.Swap, help, keywords = keywords, en = "Hold Back to move",
+                    Tx.s(R.string.library_settings_move), OneYesAsk.said(OneYes.Need.Keys) ?: Tx.s(needs.first), Palette.Lavender, Glyph.Swap, help, keywords = keywords, en = "Hold Back to move",
                 ) {
-                    Toasts.show(Tx.s(needs.second))
+                    // The button service is missing, and device access can switch it on.
+                    if (io.github.zahakj.tandem.Shell.ready()) OneYesAsk.go(ctx, OneYes.Need.Keys, want = io.github.zahakj.tandem.A11yHeal.MOVE, page = { Toasts.show(Tx.s(needs.second)) }) {
+                        // Asked for, so it is on, had it been switched off before.
+                        chooseMove(ctx, if (apps.moveGames) "games" else "apps")
+                    }
+                    else Toasts.show(Tx.s(needs.second))
                 } else choice(Tx.s(R.string.library_settings_move), Glyph.Swap, Palette.Lavender, help, options, now, en = "Hold Back to move") { v ->
-                    io.github.zahakj.tandem.data.AppPrefs.updateAll { it.copy(holdBackMoves = v != "off", moveGames = if (v == "off") it.moveGames else v == "games") }
+                    chooseMove(ctx, v)
                 }.copy(keywords = keywords)
             },
             choice(
@@ -575,4 +582,10 @@ fun ShortcutCard(title: String, subtitle: String, color: Color, modifier: Modifi
 internal object SystemsReturn {
     var open: String? = null
     fun take(): String? = open.also { open = null }
+}
+
+/** "Hold Back to move" set to [v] ("off", "apps" or "games"). Chosen, the button service stays on for it, whatever else it was switched on for. */
+internal fun chooseMove(ctx: android.content.Context, v: String) {
+    io.github.zahakj.tandem.data.AppPrefs.updateAll { it.copy(holdBackMoves = v != "off", moveGames = if (v == "off") it.moveGames else v == "games") }
+    io.github.zahakj.tandem.A11yHeal.run { if (v == "off") unwant(ctx, MOVE) else want(ctx, MOVE) }
 }

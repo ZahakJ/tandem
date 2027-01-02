@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem
 
+import io.github.zahakj.tandem.access.OneYes
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -146,7 +147,8 @@ object Immersion {
         if (!on()) return
         val app = ctx.applicationContext
         worker.execute {
-            if (!granted(app) && !allow(app)) { Log.i(TAG, "Immersion mode needs Do Not Disturb access"); return@execute }
+            // Taken away by the player, it isn't taken back at a game's start.
+            if (!OneYes.has(app, OneYes.Need.Quiet) && (OneYes.off(app, OneYes.Need.Quiet) || !allow(app))) { Log.i(TAG, "Immersion mode needs Do Not Disturb access"); return@execute }
             val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val had = load(prefs)
             val changes = ImmersionPlan.begin(had, AndroidQuiet(nm(app)))

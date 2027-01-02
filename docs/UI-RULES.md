@@ -71,7 +71,9 @@ Never lay a gray or black gradient band over art or behind text. Instead:
 
 1. Fade the art into what is behind it: `fadeMask(...)`, `fadeMaskHorizontal(...)`, `heroFade()`.
 2. Use the tile's own color, deepened: `lerp(color, Palette.Night, 0.6f)`.
-3. Give text on art a soft shadow: `MaterialTheme.typography.x.onArt()`.
+3. Words on art go in `ArtWords { }` (ui/Legible.kt) with `artText()`, and `artWhite(alpha)` or `artInk(color)` for their color:
+   the art is measured where they lie, and one soft shade comes in behind them only as deep as they need (none on dark art).
+   `onArt()` alone is a fixed shadow, for art that is known to be dark. A fade or shade over the art is told with `LocalArtFade`.
 4. Show unavailable things faded (`graphicsLayer { alpha = 0.35f }`), not covered.
 
 Small chips over art (`darkChip()`), the full-screen dim behind a popup and the launch transition are fine.

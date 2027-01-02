@@ -97,6 +97,13 @@ object HomeExtras {
      */
     var cardFocused by mutableStateOf(false)
 
+    /** What [game], highlighted on the icon grid's home, stands on there. */
+    internal fun under(game: Game): StudioPlan.On = when {
+        cardFocused -> if (runningOf(game) != null) StudioPlan.On.Resume else StudioPlan.On.Card
+        FocusMemory.get(Route.Home.key) == recentKey(game) -> StudioPlan.On.Strip
+        else -> StudioPlan.On.Game
+    }
+
     /** The home comes back and the card had the highlight, which is on its way to it: what the hints say goes by that already. */
     var cardWaits by mutableStateOf(false)
 
@@ -207,7 +214,7 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
                 else (slideInHorizontally(Motion.move()) { it / 3 * dir } + fadeIn(Motion.fade(200))) togetherWith
                     (slideOutHorizontally(Motion.move()) { -it / 3 * dir } + fadeOut(Motion.fade(120)))
             },
-        ) { (g, r) -> CardFace(g, r, lit, deck) }
+        ) { (g, r) -> ArtCard { CardFace(g, r, lit, deck) } }
     }
 }
 
@@ -234,8 +241,16 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
             )
         }
         Box(Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0f, 0.32f to 0.15f, 0.55f to 0.95f, 0.85f to 0.9f, 1f to 0.3f)) {
-            HeroArt(game, Modifier.fillMaxSize())
+            // At the words' side little of the sharp picture is left, and half of its blur.
+            val ground = lerp(color, Palette.Night, 0.55f)
+            val fade = remember(ground) { ArtFade(ground) { x, _ -> 0.5f + 0.5f * ArtFade.along(x, 0f to 0f, 0.32f to 0.15f, 0.55f to 0.95f, 0.85f to 0.9f, 1f to 0.3f) } }
+            androidx.compose.runtime.CompositionLocalProvider(LocalArtFade provides fade) { HeroArt(game, Modifier.fillMaxSize()) }
         }
+        val spot = rememberArtSpot(white = true, every = true)
+        val said = rememberArtSpot(white = true, every = true)
+        // Its own: what is light behind the name alone takes no color from the line under it.
+        val facts = rememberArtSpot(white = true, every = true)
+        Box(Modifier.fillMaxSize().sideShade(spot, said, facts))
         Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The breathing dot: this game is running now.
@@ -244,7 +259,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                     Spacer(Modifier.width(7.dp))
                 }
                 val words = Tx.s(if (running != null) R.string.home_resume_continue else R.string.home_continue_last)
-                val style = MaterialTheme.typography.labelLarge.onArt()
+                val style = MaterialTheme.typography.labelLarge.onArt(spot.textNeed, with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() })
                 // Many rows of icons leave a narrow card: L2 and R2 beside the dots make room for its words, and only
                 // then do the words get smaller.
                 androidx.compose.ui.layout.SubcomposeLayout(Modifier.weight(1f)) { c ->
@@ -254,7 +269,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                     fun dots(buttons: Boolean) = subcompose(buttons) { if (deck.size > 1) DeckDots(deck, game.key, focused, buttons) }.firstOrNull()?.measure(loose)
                     val dots = dots(true)?.let { if (natural.width + gap + it.width > c.maxWidth) dots(false) else it }
                     val room = (c.maxWidth - (dots?.let { it.width + gap } ?: 0)).coerceAtLeast(0)
-                    val said = subcompose("words") { FitText(words, style, color = Color.White, minScale = 0.6f) }.first().measure(loose.copy(maxWidth = room))
+                    val said = subcompose("words") { Box(Modifier.placeArtSpot(spot)) { FitText(words, style, color = Color.White, minScale = 0.6f) } }.first().measure(loose.copy(maxWidth = room))
                     val h = maxOf(said.height, dots?.height ?: 0)
                     layout(c.maxWidth, h) {
                         said.placeRelative(0, (h - said.height) / 2)
@@ -269,7 +284,8 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                 }
             }
             Column(Modifier.riseIn(game.key, 1, 14.dp)) {
-                Text(game.title, style = MaterialTheme.typography.titleLarge.forNames().onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                ArtWords(spot = said, pane = false) {
+                Text(game.title, style = MaterialTheme.typography.titleLarge.forNames().artText(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val m = game.meta
                 val line = if (running != null) listOfNotNull(
                     game.platform.name,
@@ -280,7 +296,8 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                     m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },
                     m.lastPlayed.takeIf { it > 0 }?.let { io.github.zahakj.tandem.Dates.relative(it) },
                 )
-                PartsText(line.joinParts(), MaterialTheme.typography.labelLarge.onArt(), color = lerp(color, Color.White, 0.6f))
+                ArtWords(spot = facts, pane = false) { PartsText(line.joinParts(), MaterialTheme.typography.labelLarge.artText(), color = artInk(lerp(color, Color.White, 0.6f))) }
+                }
                 if (roomy && hintsHere()) {
                     if (focused) HomeHints.SaysA()
                     Spacer(Modifier.height(8.dp))

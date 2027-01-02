@@ -254,4 +254,27 @@
     <string name="whatsnew_0180_progress_title">Até onde você chegou</string>
     <string name="whatsnew_0180_progress_body">Aperte Y em um jogo para ver Tempo de jogo, ou busque jogos por duração.</string>
     <string name="whatsnew_0180_progress_short">Progresso</string>
+
+    <string name="whatsnew_0190_tagline">Mais calmo, mais claro, mais leve</string>
+    <string name="whatsnew_0190_gift_title">Desembrulhe seus jogos novos</string>
+    <string name="whatsnew_0190_gift_body">Ative Embrulhar jogos novos em Do seu jeito. A abre um, e em Y há Desembrulhar todos.</string>
+    <string name="whatsnew_0190_gift_short">Presentes</string>
+    <string name="whatsnew_0190_menu_title">Novos visuais para o menu sobre o jogo</string>
+    <string name="whatsnew_0190_menu_body">Escolha um com o Pip, as cores e as linhas em Configurações › Jogando › Painel do Monitor.</string>
+    <string name="whatsnew_0190_menu_short">Menu do jogo</string>
+    <string name="whatsnew_0190_art_title">Encontre as imagens que faltam em um jogo</string>
+    <string name="whatsnew_0190_art_body">Buscar arte agora fica onde você escolhe uma imagem, e mostra o que cada fonte achou.</string>
+    <string name="whatsnew_0190_art_short">Buscar arte</string>
+    <string name="whatsnew_0190_light_title">Um só controle de brilho</string>
+    <string name="whatsnew_0190_light_body">Nas Configurações rápidas, ele ajusta as duas telas, com acesso ao dispositivo. O Monitor ainda ajusta cada uma.</string>
+    <string name="whatsnew_0190_light_short">Brilho</string>
+    <string name="whatsnew_0190_yes_title">Um só sim para o acesso ao dispositivo</string>
+    <string name="whatsnew_0190_yes_body">Depois, o Tandem ativa o que cada recurso precisa. O Android ainda pergunta algumas coisas.</string>
+    <string name="whatsnew_0190_yes_short">Acesso ao dispositivo</string>
+    <string name="whatsnew_0190_yes_over">Aparecer sobre os jogos</string>
+    <string name="whatsnew_0190_yes_button">Usar o botão escolhido</string>
+    <string name="whatsnew_0190_yes_quiet">Não perturbe</string>
+    <string name="whatsnew_0190_read_title">Mais fácil de ler</string>
+    <string name="whatsnew_0190_read_body">Os nomes ficam nítidos sobre qualquer imagem. No Diário, Registro ocupa o lugar de Horas.</string>
+    <string name="whatsnew_0190_read_short">Nomes nítidos</string>
 </resources>

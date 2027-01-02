@@ -82,4 +82,6 @@ Com o [acesso ao dispositivo](resume.md) em **Integrado**, há mais duas linhas 
 - **Jogo**: o volume do jogo ao lado da sua música.
 - **Só a minha música**: o jogo fica mudo enquanto a sua música toca. Pause a música e você ouve o jogo de novo. A peça de música mostra esta linha a partir de quatro quadrados de altura.
 
+Em um portátil que tem o **Integrado**, mas com ele desativado, a página de música avisa no lugar dessas linhas, e dá para ativar ali mesmo.
+
 Cada jogo lembra a sua escolha. Ela só vale com música ligada: pare a música ou feche o jogo, e o jogo volta a ter todo o som. Em alguns jogos de Android, os efeitos curtos não podem ser abaixados. Os alarmes e as chamadas do app continuam no volume máximo, a não ser que ele os toque como qualquer outro som.

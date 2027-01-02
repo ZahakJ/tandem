@@ -354,7 +354,7 @@ Dentro do Tandem, o botão Home (guia, Xbox) de um controle funciona como o <kbd
 
 Para funcionar também nos jogos e em outros apps:
 
-1. Vá em **Configurações › Controles › Controles conectados** e aperte <kbd>A</kbd> em **Botão Home do controle**. As configurações de Acessibilidade do Android se abrem.
+1. Vá em **Configurações › Controles › Controles conectados** e aperte <kbd>A</kbd> em **Botão Home do controle**. Com o acesso ao dispositivo ativado, é só isso: já funciona. Senão, as configurações de Acessibilidade do Android se abrem.
 2. Ative **Tandem: Botão Home do controle**.
 
 Então um toque vai para a tela inicial do Android a partir de qualquer app (o início do Tandem, quando ele é o seu app de Início) e segurar abre os apps recentes ou o seletor de jogos do Tandem.
@@ -430,10 +430,11 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 - Em um jogo do quadro [Esta semana](library.md#this-week): Outras opções para esta fileira e Não sugerir este (tira de Esta semana de vez; **Configurações › Jogando › Redefinir sugestões** traz de volta). Jogou em outro lugar? Ponha o **Status** em **Zerado**: nenhum tempo de jogo inventado, e Esta semana segue em frente.
 - Notas, Manual (só quando o jogo tem um; veja [Manuais e guias](library.md#manuals-and-guides)), Conquistas (jogos da Steam e do RetroAchievements, depois de entrar na conta; veja [RetroAchievements](library.md#retroachievements)).
 - Emulador (só quando há escolha, ou em um jogo de Switch 2: o nome e o que ele faz ali; <kbd>A</kbd> abre o [seletor de emulador](library.md#choosing-an-emulator)).
+- **Ocultar este jogo** (Reexibir este jogo depois de oculto). Para mostrar todos os jogos ocultos: <kbd>Start</kbd> › **Ocultos**, ou Configurações.
 - **Editar**: a tela de edição do jogo, em cinco seções: **Arte** (Buscar arte e todas as imagens), **Detalhes**, **Jogar** (emulador, telas, app companheiro, desempenho), **Organizar** (favorito, status, pastas, fixar, ocultar, sessões) e **Redefinir e excluir**. Diz **Sem arte** em um jogo que ainda não tem nenhuma, e abre em **Buscar arte** para ele. Veja [Editar um jogo](library.md#editing-a-game). O que cada tela mostra também fica em **Arte** (veja [As imagens nas telas](library.md#the-pictures-on-the-screens)).
-- Opções de exibição (ordem, títulos, jogos ocultos), como o <kbd>Y</kbd> no sistema as mostra.
+- Opções de exibição: como os jogos em volta dele são ordenados e mostrados (Ordenar por, Títulos dos jogos), e **Personalizar isto…**, que abre Do seu jeito onde se muda a aparência desses jogos. Em um início que escolhe sozinho os jogos que mostra, aparece só Personalizar isto…
 
-**Em um sistema, coleção ou gênero:** Abrir, Verificar jogos de novo, Buscar arte e detalhes, Ocultar este sistema (ou Ocultar esta pasta; Reexibir depois de oculto), Ordenar por, Títulos dos jogos, Mostrar jogos ocultos. <kbd>A</kbd> em um sistema em **Sistemas e emuladores** abre o emulador, a tela de início e a **Tela inferior ao jogar** dele (veja [Sistemas e emuladores](platforms.md#the-systems-and-emulators-screen)).
+**Em um sistema, coleção ou gênero:** Abrir, Verificar jogos de novo, Buscar arte e detalhes, Ocultar este sistema (ou Ocultar esta pasta; Reexibir depois de oculto), Ordenar por, Títulos dos jogos, Personalizar isto… <kbd>A</kbd> em um sistema em **Sistemas e emuladores** abre o emulador, a tela de início e a **Tela inferior ao jogar** dele (veja [Sistemas e emuladores](platforms.md#the-systems-and-emulators-screen)).
 
 **Em um app** (dock, Todos os apps, apps Android): Abrir, Abrir na tela superior ou Abrir na tela inferior (a que ele não estiver usando), Mover para a esquerda e para a direita (dock), Sempre abrir na, Adicionar ao início, Fixar no dock ou Desafixar do dock, Renomear, Escolher ícone. **Mais…**: Tratar como jogo, Ocultar da gaveta, Informações do app, Desinstalar… Veja [Apps Android](apps.md).
 
@@ -631,7 +632,7 @@ Dentro de um sistema, os botões de ombro e os gatilhos levam você depressa pel
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Cartões maiores ou menores na grade; um salto longo nas outras exibições ([L1 e R1 nas pastas](#l1-and-r1-in-folders)) |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Pular para a letra anterior ou a próxima (ordenado por nome), ano ou nota em estrelas, ou uma página de jogos nas outras ordens; um balão mostra onde você caiu |
-| <kbd>Y</kbd>, em uma pasta | O menu Exibição: ordem, títulos dos jogos, jogos ocultos |
+| <kbd>Y</kbd>, em uma pasta | O menu Exibição: ordem, títulos dos jogos, **Personalizar isto…** |
 
 ## Busca
 

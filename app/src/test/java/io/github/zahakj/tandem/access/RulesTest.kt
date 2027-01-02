@@ -43,7 +43,8 @@ class RulesTest {
     @Test fun whatTandemAsksIsAllowed() {
         yes("ps", "-A", "-o", "PID,NAME")
         yes("dumpsys", "activity", "activities")
-        yes("dumpsys", "meminfo", "org.dolphinemu.dolphinemu")
+        yes("sh", "-c", "dumpsys meminfo -c --oom; echo --tandem-split--; grep VmSwap /proc/[0-9]*/status")
+        no("dumpsys", "meminfo", "org.dolphinemu.dolphinemu"); no("sh", "-c", "dumpsys meminfo -c --oom; echo --tandem-split--; grep VmSwap /proc/[0-9]*/status; id")
         yes("am", "force-stop", "com.retroarch.aarch64")
         yes("am", "display", "move-stack", "41", "2")
         yes("am", "start", "--display", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME", "-p", me, "-f", "0x10000000")
@@ -84,6 +85,10 @@ class RulesTest {
         no("sh", "-c", io.github.zahakj.tandem.monitor.DevicePlan.script(listOf("fan_mode" to "4", "adb_enabled" to "1")))
         yes("sh", "-c", "CLASSPATH='$apk' app_process / io.github.zahakj.tandem.ShellTool 'focus' '41'")
         yes("sh", "-c", "CLASSPATH='$apk' app_process / io.github.zahakj.tandem.ShellTool 'clip' 'Pokémon Red' 'content://$me.shots/shots/a%20b.png' 'image/png'")
+        val numbers = "CLASSPATH='$apk' app_process / io.github.zahakj.tandem.ShellTool 'numbers'"
+        yes("sh", "-c", numbers)
+        for (near in listOf("$numbers 'x'", "$numbers; id", numbers.replace("numbers", "number"), numbers.replace("base.apk", "other.apk"))) no("sh", "-c", near)
+        assertFalse(Rules.root(listOf("sh", "-c", numbers)))
         // Another app's code, or a word that ends the quotes.
         no("sh", "-c", "CLASSPATH='/data/app/evil/base.apk' app_process / io.github.zahakj.tandem.ShellTool 'focus' '41'")
         no("sh", "-c", "CLASSPATH='$apk' app_process / io.github.zahakj.tandem.ShellTool 'focus' '41'; id '1'")

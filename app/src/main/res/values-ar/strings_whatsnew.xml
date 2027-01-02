@@ -304,4 +304,27 @@
     <string name="whatsnew_0180_progress_title">إلى أين وصلت</string>
     <string name="whatsnew_0180_progress_body">اضغط Y على لعبة لترى وقت اللعب، أو ابحث عن الألعاب حسب مدتها.</string>
     <string name="whatsnew_0180_progress_short">التقدّم</string>
+
+    <string name="whatsnew_0190_tagline">أهدأ وأوضح وأخف</string>
+    <string name="whatsnew_0190_gift_title">افتح ألعابك الجديدة</string>
+    <string name="whatsnew_0190_gift_body">فعّل «غلّف الألعاب الجديدة» في «اجعلها على ذوقك». يفتح A هدية واحدة، وفي Y خيار «افتح كل الهدايا».</string>
+    <string name="whatsnew_0190_gift_short">الهدايا</string>
+    <string name="whatsnew_0190_menu_title">أشكال جديدة للقائمة فوق لعبتك</string>
+    <string name="whatsnew_0190_menu_body">اختر شكلًا معه فستق، وألوانها وصفوفها، من الإعدادات › اللعب › لوحة المراقب.</string>
+    <string name="whatsnew_0190_menu_short">قائمة اللعبة</string>
+    <string name="whatsnew_0190_art_title">ابحث عن صور اللعبة الناقصة</string>
+    <string name="whatsnew_0190_art_body">صار «اجلب الصور» حيث تختار الصورة، ويعرض ما وجده كل مصدر.</string>
+    <string name="whatsnew_0190_art_short">اجلب الصور</string>
+    <string name="whatsnew_0190_light_title">شريط واحد للسطوع</string>
+    <string name="whatsnew_0190_light_body">في الإعدادات السريعة يضبط الشاشتين معًا، مع صلاحيات الجهاز. ولا يزال المراقب يضبط كل شاشة وحدها.</string>
+    <string name="whatsnew_0190_light_short">السطوع</string>
+    <string name="whatsnew_0190_yes_title">موافقة واحدة على صلاحيات الجهاز</string>
+    <string name="whatsnew_0190_yes_body">بعدها يفعّل Tandem ما تحتاجه كل ميزة. ويبقى Android يسألك عن أمور قليلة.</string>
+    <string name="whatsnew_0190_yes_short">صلاحيات الجهاز</string>
+    <string name="whatsnew_0190_yes_over">الظهور فوق الألعاب</string>
+    <string name="whatsnew_0190_yes_button">استخدام الزر الذي اخترته</string>
+    <string name="whatsnew_0190_yes_quiet">عدم الإزعاج</string>
+    <string name="whatsnew_0190_read_title">قراءة أسهل</string>
+    <string name="whatsnew_0190_read_body">تبقى الأسماء واضحة فوق أي صورة. وفي اليوميات، حلّ «سجل اللعب» محل «الساعات».</string>
+    <string name="whatsnew_0190_read_short">أسماء واضحة</string>
 </resources>

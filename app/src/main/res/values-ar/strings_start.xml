@@ -117,12 +117,15 @@
     <string name="start_slow">قد يعمل ببطء هنا.</string>
 
     <!-- Device access, the panel in games and Android's Home app. -->
-    <string name="start_resume">هل تسمح لـ Tandem بإيقاف الألعاب مؤقتًا واستئنافها؟</string>
-    <string name="start_resume_line">يستطيع Tandem عندها رؤية ألعابك وإيقافها مؤقتًا وإغلاقها.</string>
-    <string name="start_resume_more">ولالتقاط الصور وتبديل Wi-Fi أيضًا. يعمل جزء صغير بصلاحيات root.</string>
-    <string name="start_resume_more_shizuku">ولالتقاط الصور وتبديل Wi-Fi أيضًا. سيطلب منك Shizuku التأكيد.</string>
+    <string name="start_resume">أتسمح بصلاحيات الجهاز؟</string>
+    <string name="start_resume_line">يستطيع Tandem عندها:</string>
+    <string name="start_resume_more">يعمل جزء صغير بصلاحيات root.</string>
+    <string name="start_resume_more_shizuku">سيطلب منك Shizuku التأكيد.</string>
+    <string name="start_resume_also">وأيضًا: قراءة ملفات الحفظ وتغييرها بصلاحيات root، وتغيير إعدادات النظام، وإرسال الضغطات واللمسات، ومنح نفسه الأذونات، واستخدام خدمة تسهيل الاستخدام الخاصة به، وتثبيت تحديثاته.</string>
+    <string name="start_resume_also_shizuku">وأيضًا: تغيير إعدادات النظام، وإرسال الضغطات واللمسات، ومنح نفسه الأذونات، واستخدام خدمة تسهيل الاستخدام الخاصة به، وتثبيت تحديثاته.</string>
+    <string name="start_resume_all">القائمة الكاملة</string>
     <string name="start_in_game">داخل لعبة</string>
-    <string name="start_use_shizuku">استخدام Shizuku بدلًا من ذلك</string>
+    <string name="start_use_shizuku">استخدام Shizuku</string>
     <string name="start_panel">أيّ لوحة تُفتح أثناء اللعب؟</string>
     <string name="start_panel_line">تعرض السرعة والحرارة والإعدادات السريعة.</string>
     <string name="start_panel_line_ayn">يفتحها الزر الأوسط، وتعرض السرعة والحرارة والإعدادات السريعة.</string>

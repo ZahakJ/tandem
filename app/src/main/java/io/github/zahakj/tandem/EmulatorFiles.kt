@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 data class EmulatorFile(val version: String, val name: String, val url: String, val size: Long = 0, val sha256: String? = null)
 
 /**
- * Reads what GitHub, a maker's own server and libretro's answer, and picks the file for this handheld. An address is never taken as
+ * Reads what GitHub, GitLab, a maker's own server and libretro's answer, and picks the file for this handheld. An address is never taken as
  * it comes: only the emulator's own releases ([own]) and, from there, the makers' file servers ([trusted]).
  */
 object EmulatorFiles {
@@ -22,9 +22,15 @@ object EmulatorFiles {
         val assets: List<Asset> = emptyList(), @SerialName("published_at") val published: String? = null,
     )
 
+    /** GitLab's: no size or checksum, and a file can be a link to anywhere: [target] is where it really leads. */
+    @Serializable private class LabLink(val name: String = "", @SerialName("direct_asset_url") val url: String = "", @SerialName("url") val target: String = "")
+    @Serializable private class LabLinks(val links: List<LabLink> = emptyList())
+    @Serializable private class LabRelease(@SerialName("tag_name") val tag: String = "", @SerialName("upcoming_release") val upcoming: Boolean = false, val assets: LabLinks = LabLinks())
+
     /** Where to ask what is newest, in turn: the latest release, then the last few, where the latest is for something else. */
     fun questions(from: EmulatorSource): List<String> = when {
         from.github != null -> "https://api.github.com/repos/${from.github}/releases".let { if (from.tag != null) listOf("$it/tags/${from.tag}") else listOf("$it/latest", "$it?per_page=15") }
+        from.gitlab != null -> listOf("https://gitlab.com/api/v4/projects/${from.gitlab.replace("/", "%2F")}/releases?per_page=15")
         from.forge != null -> "https://${from.forge.host}/api/v1/repos/${from.forge.repo}/releases".let { listOf("$it/latest", "$it?limit=15") }
         from.site != null -> listOf(from.site.page)
         from.libretro != null -> listOf(LIBRETRO)
@@ -32,22 +38,29 @@ object EmulatorFiles {
     }
 
     /** The host a file comes from, to show. */
-    fun site(from: EmulatorSource): String? = when { from.github != null -> "github.com"; from.libretro != null -> "libretro.com"; from.forge != null -> from.forge.host; from.site != null -> java.net.URI(from.site.page).host.removePrefix("www.").removePrefix("downloads."); else -> null }
+    fun site(from: EmulatorSource): String? = when { from.github != null -> "github.com"; from.gitlab != null -> "gitlab.com"; from.libretro != null -> "libretro.com"; from.forge != null -> from.forge.host; from.site != null -> java.net.URI(from.site.page).host.removePrefix("www.").removePrefix("downloads."); else -> null }
 
     /** The newest finished release's file for [h] in [answer], which [at] gave; null when there is none. */
     fun newest(from: EmulatorSource, answer: String, h: Handheld, at: String = ""): EmulatorFile? = runCatching {
         if (from.libretro != null) return@runCatching libretro(from, answer)
         if (from.site != null) return@runCatching site(from, answer, h, at)
-        val all = answer.trimStart().let { if (it.startsWith("[")) json.decodeFromString<List<Release>>(it) else listOf(json.decodeFromString<Release>(it)) }
-        all.filter { !it.draft && !it.prerelease }.firstNotNullOfOrNull { r ->
-            val a = pick(from, h) { p -> r.assets.firstOrNull { p.name.matches(it.name) && own(from, it.url) } } ?: return@firstNotNullOfOrNull null
+        val all = if (from.gitlab != null) gitlab(from, answer) else answer.trimStart().let { if (it.startsWith("[")) json.decodeFromString<List<Release>>(it) else listOf(json.decodeFromString<Release>(it)) }
+        val found = all.filter { !it.draft && !it.prerelease }.mapNotNull { r ->
+            val a = pick(from, h) { p -> r.assets.firstOrNull { p.name.matches(it.name) && own(from, it.url) } } ?: return@mapNotNull null
             // A release that is always the newest build has no number: its day says which it is.
             val version = if (from.tag != null) r.published.orEmpty().take(10) else version(r.tag)
             // A server that says neither size nor checksum: the ones of the release that was looked at hold for that release.
-            val seen = if (from.forge != null && r.tag == from.checked) from.assets.firstOrNull { it.file == a.name } else null
+            val seen = if ((from.forge != null || from.gitlab != null) && r.tag == from.checked) from.assets.firstOrNull { it.file == a.name } else null
             EmulatorFile(version, a.name, a.url, a.size.coerceAtLeast(0).takeIf { it > 0 } ?: seen?.size ?: 0, a.digest?.removePrefix("sha256:")?.lowercase()?.takeIf { it.matches(SHA) } ?: seen?.sha256)
         }
+        // GitLab lists by day, where an old version mended later stands first; GitHub and the others name their latest themselves.
+        if (from.gitlab != null) found.maxWithOrNull { a, b -> Releases.compare(a.version, b.version) } else found.firstOrNull()
     }.getOrNull()
+
+    /** GitLab's [answer] as GitHub would put it, newest first; only files that lie in the project's own release and lead nowhere but to GitLab. */
+    private fun gitlab(from: EmulatorSource, answer: String): List<Release> = json.decodeFromString<List<LabRelease>>(answer).map { r ->
+        Release(r.tag, draft = r.upcoming, assets = r.assets.links.filter { it.url == address(from, r.tag, it.name) && trusted(it.target) && java.net.URI(it.target).host.equals("gitlab.com", true) }.map { Asset(it.name, it.url) })
+    }
 
     /** Whole addresses of files a page names, and names alone, which lie beside a list. */
     private val NAMED = Regex("""["'>]([^"'<>\s]+\.apk)(?=["'<])""")
@@ -80,7 +93,7 @@ object EmulatorFiles {
         from.checked == null -> null
         from.libretro != null -> EmulatorFile(from.checked, from.libretro, "$LIBRETRO${from.checked}/android/${from.libretro}", from.size)
         else -> pick(from, h) { it.takeIf { a -> a.file != null } }?.let { a ->
-            EmulatorFile(if (from.tag != null) "" else if (from.site != null) version(from.checked, a.name.matchEntire(a.file!!)!!) else version(from.checked), a.file!!, "${home(from)}${from.checked}/${a.file}", a.size, a.sha256)
+            EmulatorFile(if (from.tag != null) "" else if (from.site != null) version(from.checked, a.name.matchEntire(a.file!!)!!) else version(from.checked), a.file!!, address(from, from.checked, a.file), a.size, a.sha256)
         }
     }
 
@@ -96,12 +109,14 @@ object EmulatorFiles {
     private fun version(tag: String): String = tag.trim().removePrefix("v")
 
     /** Where the files of its releases lie, a folder for each. */
-    private fun home(from: EmulatorSource): String? = from.github?.let { "https://github.com/$it/releases/download/" } ?: from.forge?.files ?: from.site?.files
+    private fun home(from: EmulatorSource): String? = from.github?.let { "https://github.com/$it/releases/download/" } ?: from.gitlab?.let { "https://gitlab.com/$it/-/releases/" } ?: from.forge?.files ?: from.site?.files
+
+    private fun address(from: EmulatorSource, tag: String, name: String): String = "${home(from)}$tag/${if (from.gitlab != null) "downloads/" else ""}$name"
 
     fun own(from: EmulatorSource, url: String): Boolean = home(from)?.let { url.startsWith(it, ignoreCase = true) && ".." !in url } == true
 
-    /** The makers' servers besides GitHub's: named here, so the list of emulators can't add one. */
-    private val HOSTS = setOf("github.com", "api.github.com", "buildbot.libretro.com", "git.eden-emu.dev", "stable.eden-emu.dev", "dolphin-emu.org", "dl.dolphin-emu.org", "www.ppsspp.org", "downloads.scummvm.org", "easyrpg.org")
+    /** The makers' servers, GitHub's file servers aside: named here, so the list of emulators can't add one. */
+    private val HOSTS = setOf("github.com", "api.github.com", "gitlab.com", "buildbot.libretro.com", "git.eden-emu.dev", "stable.eden-emu.dev", "dolphin-emu.org", "dl.dolphin-emu.org", "www.ppsspp.org", "downloads.scummvm.org", "easyrpg.org")
 
     /** Where a download may lead: https, at the makers' own hosts. */
     fun trusted(url: String): Boolean = runCatching {

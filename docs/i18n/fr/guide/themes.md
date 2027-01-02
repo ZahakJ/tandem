@@ -326,7 +326,7 @@ Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir e
 - **Tes configs.** <kbd>A</kbd> demande, puis l’enfile ; <kbd>X</kbd> enregistre, <kbd>Y</kbd> annule. **Gérer**, dans cette question, enregistre par-dessus ou la supprime. Un point marque celle en cours.
 - **Points de départ** : les quatre accueils de la première configuration, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
 
-Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et ne partent pas dans un look partagé. La recherche les trouve par leur nom.
+Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et dans les [sauvegardes de Tandem](library.md#back-up-and-restore), avec l’apparence ; elles ne partent pas dans un look partagé. Restaurer une sauvegarde ajoute ses configs aux tiennes et n’en remplace aucune. La recherche les trouve par leur nom.
 
 ## En jeu
 

@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import io.github.zahakj.tandem.data.mutableIntStateOf
-import io.github.zahakj.tandem.data.mutableStateMapOf
 import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,7 +93,9 @@ class MemRow(
     val canResume: Boolean,
 ) {
     val key: String get() = app.pkg
-    val title: String get() = game?.title ?: label ?: Tx.s(R.string.system_mem_android)
+    val title: String get() = game?.title ?: label ?: Tx.s(if (app.pkg == MemoryMap.KERNEL) R.string.system_mem_kernel else R.string.system_mem_android)
+    /** What it takes, in words; a dash where Android didn't say. */
+    val size: String get() = app.share?.let { size(it) } ?: "–"
 }
 
 object MemoryPage {
@@ -123,9 +124,10 @@ object MemoryPage {
         internal set
     private var tasks: Map<String, List<RunningTasks.Activity>>? = null
     var focused by mutableStateOf<String?>(null)
-    val pss = mutableStateMapOf<String, Long>()
     /** Bumped to look again at once (after a close). */
     var again by mutableIntStateOf(0)
+    /** When Select asked to measure afresh, until that is done; 0: nobody did. */
+    @Volatile private var asked = 0L
     private val twice = PressTwice()
 
     fun sample() {
@@ -137,7 +139,8 @@ object MemoryPage {
 
     /** Looks at what runs and works the rows out. Blocking (Shizuku): a background thread. */
     fun load(ctx: Context) {
-        val look = MemoryProbe.look(ctx)
+        val since = asked
+        val look = try { MemoryProbe.sized(ctx, since) } finally { if (since != 0L) asked = 0L }
         RunningGames.refresh(ctx, maxAgeMs = 6000)
         val self = ctx.packageName
         val inputs = MemoryProbe.inputs(ctx)
@@ -149,7 +152,7 @@ object MemoryPage {
             val r = running[a.pkg]
             val game = (r?.game ?: androidGames[a.pkg])?.takeIf { Privacy.canShow(it) }
             MemRow(
-                a, if (a.pkg == MemoryMap.NATIVE) null else RunningGames.appLabel(ctx, a.pkg), game, r, a.pkg in emus,
+                a, if (a.pkg == MemoryMap.NATIVE || a.pkg == MemoryMap.KERNEL) null else RunningGames.appLabel(ctx, a.pkg), game, r, a.pkg in emus,
                 MemoryMap.guard(a, self, inputs, home),
                 a.pkg != self && a.isApp && (look.tasks?.let { RunningTasks.hasTask(it, a.pkg) } ?: (r != null)),
             )
@@ -206,7 +209,7 @@ object MemoryPage {
         var ok = false
         inBackground({ ok = MemoryProbe.close(r.key) }) {
             if (ok) Sounds.confirm() else Sounds.error()
-            Toasts.show(if (ok) Tx.s(R.string.system_mem_closed, title, size(r.app.rss)) else Tx.s(R.string.system_mem_close_failed, title))
+            Toasts.show(if (ok) Tx.s(R.string.system_mem_closed, title, r.size) else Tx.s(R.string.system_mem_close_failed, title))
             if (ok) gone(r.key)
         }
     }
@@ -214,7 +217,6 @@ object MemoryPage {
     private fun gone(pkg: String) {
         rows = rows?.filter { it.key != pkg }
         bulk = bulk.filter { it.key != pkg }
-        pss.remove(pkg)
         landing = true
         Nav.focusTick++
         again++
@@ -225,10 +227,10 @@ object MemoryPage {
         val list = bulk
         if (!privileged) { askAccess(ctx); return }
         if (list.isEmpty()) { Toasts.show(Tx.s(R.string.system_mem_bulk_none)); return }
-        val bytes = list.sumOf { it.app.rss }
+        val bytes = list.sumOf { it.app.share ?: 0 }
         Confirm.ask(
             { Tx.p(R.plurals.system_mem_bulk_ask, list.size, list.size) },
-            { Tx.s(R.string.system_mem_bulk_detail, size(bytes)) },
+            { Tx.s(R.string.system_mem_bulk_detail, if (bytes > 0) size(bytes) else "–") },
             { Tx.s(R.string.system_mem_bulk_yes) },
         ) {
             var n = 0
@@ -247,13 +249,20 @@ object MemoryPage {
         }
     }
 
+    /** Select: measures again. Pressed while that is still to come, it is the same one. */
+    internal fun measureAgain() {
+        if (asked != 0L) return
+        asked = SystemClock.elapsedRealtime()
+        again++
+    }
+
     fun button(b: Button): Boolean {
         val ctx = Host.activity ?: return false
         val r = row(focused)
         return when (b) {
             Button.Y -> { r?.let { close(ctx, it) }; true }
             Button.X -> { closeBackground(ctx); true }
-            Button.Select -> { again++; Toasts.show(Tx.s(R.string.system_mem_looking_again)); true }
+            Button.Select -> { measureAgain(); Toasts.show(Tx.s(R.string.system_mem_looking_again)); true }
             else -> false
         }
     }
@@ -462,7 +471,7 @@ private fun MemoryList() {
     val target = rememberFocusTarget(route, keys)
     val state = rememberRouteListState(route)
     KeepInView(state, keys.indexOf(target))
-    val biggest = rows.maxOfOrNull { it.app.rss }?.coerceAtLeast(1) ?: 1
+    val biggest = rows.maxOfOrNull { it.app.share ?: 0 }?.coerceAtLeast(1) ?: 1
     // ListScrolling: one bring-into-view scroll follows a held D-pad and glides, as in Settings (LazyDpad.kt).
     ListScrolling(state, RowScrollRoom) { LazyColumn(
         Modifier.fillMaxSize().fadingEdges(state), state = state,
@@ -470,7 +479,7 @@ private fun MemoryList() {
     ) {
         if (!MemoryPage.privileged) item("hint") { ShizukuNote(Tx.s(R.string.system_mem_only_tandem)) }
         items(rows, key = { it.key }) { r ->
-            MemoryRow(r, r.app.rss.toFloat() / biggest, Modifier.takesFocus(route, r.key, r.key == target)) { MemoryPage.resume(ctx, r) }
+            MemoryRow(r, (r.app.share ?: 0).toFloat() / biggest, Modifier.takesFocus(route, r.key, r.key == target)) { MemoryPage.resume(ctx, r) }
         }
     } }
 }
@@ -512,19 +521,19 @@ private fun MemoryRow(r: MemRow, share: Float, modifier: Modifier, onClick: () -
                         Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.Lock, Palette.Muted) }
                     }
                 }
-                if (narrow) OneLine(listOf(size(r.app.rss), MemoryPage.stateLabel(r.app.state)).joinParts(), MaterialTheme.typography.labelMedium, color = Palette.Muted)
+                if (narrow) OneLine(listOf(r.size, MemoryPage.stateLabel(r.app.state)).joinParts(), MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 else Text(memorySub(r), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (narrow) return@Row
             Pill(MemoryPage.stateLabel(r.app.state), color)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.width(74.dp), horizontalAlignment = Alignment.End) {
-                Text(size(r.app.rss), style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1)
+                Text(r.size, style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 Canvas(Modifier.fillMaxWidth().height(5.dp).mirroredInRtl()) {
                     val rr = CornerRadius(size.height / 2)
                     drawRoundRect(Palette.NightDeep.copy(alpha = 0.7f), cornerRadius = rr)
-                    drawRoundRect(glow, size = Size((size.width * share).coerceAtLeast(size.height), size.height), cornerRadius = rr)
+                    if (r.app.share != null) drawRoundRect(glow, size = Size((size.width * share).coerceAtLeast(size.height), size.height), cornerRadius = rr)
                 }
             }
         }
@@ -537,6 +546,7 @@ private fun memorySub(r: MemRow): String {
         r.game != null -> Tx.s(R.string.system_mem_kind_game)
         r.emulator -> Tx.s(R.string.system_mem_kind_emulator)
         r.app.pkg == MemoryMap.NATIVE -> Tx.s(R.string.system_mem_kind_native)
+        r.app.pkg == MemoryMap.KERNEL -> Tx.s(R.string.system_mem_kind_kernel)
         else -> null
     }
     val procs = r.app.processes.size.takeIf { it > 1 }?.let { Tx.p(R.plurals.system_mem_processes, it, it) }
@@ -549,7 +559,7 @@ private fun MemoryArt(r: MemRow) {
     val g = r.game
     when {
         g != null -> GameArt(g, Modifier.fillMaxSize())
-        r.app.pkg == MemoryMap.NATIVE -> GlyphChip(Glyph.Memory, Palette.Butter, 42.dp)
+        r.app.pkg == MemoryMap.NATIVE || r.app.pkg == MemoryMap.KERNEL -> GlyphChip(Glyph.Memory, Palette.Butter, 42.dp)
         else -> AppIcon(r.app.pkg, Modifier.fillMaxSize())
     }
 }
@@ -569,7 +579,7 @@ private fun MemoryBreakdown() {
         SlowNote(Tx.s(R.string.system_mem_reading), Tx.s(R.string.system_mem_looking_detail), mood = 1, modifier = Modifier.fillMaxSize())
         return
     }
-    val apps = MemoryPage.rows.orEmpty().filter { it.app.isApp }.sumOf { it.app.rss }.coerceAtMost(m.used)
+    val apps = MemoryPage.rows.orEmpty().filter { it.app.isApp }.sumOf { it.app.share ?: 0 }.coerceAtMost(m.used)
     val parts = listOf(
         Part(Tx.s(R.string.system_mem_part_apps), apps, Palette.Sky),
         Part(Tx.s(R.string.system_mem_part_android), m.used - apps, Palette.Butter),
@@ -595,14 +605,9 @@ private fun MemoryBreakdown() {
 
 @Composable
 private fun MemoryDetails(r: MemRow) {
-    val ctx = LocalContext.current
     val total = MemoryPage.info?.total ?: 0
-    LaunchedEffect(r.key) {
-        delay(450)
-        if (MemoryPage.still) return@LaunchedEffect
-        if (r.key == MemoryMap.NATIVE) return@LaunchedEffect
-        withContext(Dispatchers.IO) { MemoryProbe.pss(ctx, r.key) }?.let { MemoryPage.pss[r.key] = it }
-    }
+    val share = r.app.share ?: 0
+    val kernel = r.key == MemoryMap.KERNEL
     val color = MemoryPage.stateColor(r.app.state)
     Column(Modifier.fillMaxSize().wholeInItsRoom()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -610,7 +615,7 @@ private fun MemoryDetails(r: MemRow) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(r.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (r.app.pkg != MemoryMap.NATIVE) Text(r.app.pkg, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (r.app.pkg != MemoryMap.NATIVE && !kernel) Text(r.app.pkg, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Pill(MemoryPage.stateLabel(r.app.state), color)
@@ -624,31 +629,26 @@ private fun MemoryDetails(r: MemRow) {
         Spacer(Modifier.height(18.dp))
         SystemPanel(Modifier.fillMaxWidth(), color) {
             Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        Text(Tx.s(R.string.system_mem_rss), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(size(r.app.rss), style = MaterialTheme.typography.headlineLarge, maxLines = 1)
-                    }
-                    val pss = MemoryPage.pss[r.key]
-                    Fact(Tx.s(R.string.system_mem_pss), pss?.let { size(it) } ?: if (r.key == MemoryMap.NATIVE) "–" else Tx.s(R.string.system_mem_measuring), Palette.Lavender)
-                }
+                Text(Tx.s(R.string.system_mem_rss), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.size, style = MaterialTheme.typography.headlineLarge, maxLines = 1)
                 Spacer(Modifier.height(10.dp))
-                SegmentBar(listOf(Part("", r.app.rss, color)), total, Modifier.fillMaxWidth().height(10.dp))
+                SegmentBar(listOf(Part("", share, color)), total, Modifier.fillMaxWidth().height(10.dp))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    if (total > 0) Tx.s(R.string.system_mem_share, Tx.s(R.string.common_percent, (r.app.rss * 100 / total).toInt()), size(total)) else "",
+                    if (total > 0 && r.app.share != null) Tx.s(R.string.system_mem_share, Tx.s(R.string.common_percent, (share * 100 / total).toInt()), size(total)) else "",
                     style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
         Spacer(Modifier.height(14.dp))
-        Text(Tx.p(R.plurals.system_mem_processes, r.app.processes.size, r.app.processes.size), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1)
+        if (kernel) Text(Tx.s(R.string.system_mem_kind_kernel), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        else Text(Tx.p(R.plurals.system_mem_processes, r.app.processes.size, r.app.processes.size), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1)
         Spacer(Modifier.height(4.dp))
-        for (p in r.app.processes.take(3)) {
+        if (!kernel) for (p in r.app.processes.take(3)) {
             Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 val name = if (r.app.pkg != MemoryMap.NATIVE && p.name.startsWith(r.app.pkg + ":")) ":" + p.name.substringAfter(':') else p.name.substringAfterLast('/')
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(size(p.rss), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
+                Text(p.share?.let { size(it) } ?: "–", style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
             }
         }
         if (r.app.processes.size > 3) Text(Tx.p(R.plurals.system_mem_more_processes, r.app.processes.size - 3, r.app.processes.size - 3), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)

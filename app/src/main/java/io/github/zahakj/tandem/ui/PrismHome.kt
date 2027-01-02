@@ -114,7 +114,7 @@ private class PrismGames(
         return HomeEntry(
             game.key, game.title, game.platform.name, game.platform.shortName, system.color,
             emptyList(), null, Selected.GameItem(game), game,
-        ) { Launcher.launch(context, game) }
+        ) { NewWrap.press(context, game) }
     }
 }
 
@@ -565,11 +565,11 @@ private fun PrismPage.Draw(
                     // The short name on the row's centre line, as its icon and its count are: the two lines of the
                     // highlighted row (unseen here) are taller, and it sat at their top.
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        Text(if (entry.selected is Selected.System) entry.short else entry.title,
+                        Text(if (entry.selected is Selected.System) entry.short else nameOf(entry.game, entry.title),
                             Modifier.graphicsLayer { alpha = distance() }, color = PrismInk, style = label,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Column(Modifier.graphicsLayer { alpha = 1f - distance() }) {
-                            Text(entry.title, color = PrismInk, style = label.copy(
+                            Text(nameOf(entry.game, entry.title), color = PrismInk, style = label.copy(
                                 fontSize = textSize * 1.26f, lineHeight = textSize * 1.38f,
                                 fontWeight = FontWeight.SemiBold).forNames(),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -663,7 +663,7 @@ private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, m
         when {
             art != null -> AsyncImage(rememberSizedRequest(art, tilePx(width)), null,
                 Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            game != null -> PlainGameArt(game, Modifier.fillMaxSize())
+            game != null -> PlainGameArt(game, Modifier.fillMaxSize(), nameOf(game))
             else -> {
                 entry.hero?.let {
                     AsyncImage(rememberSizedRequest(it, tilePx(width)), null, Modifier.fillMaxSize(),
@@ -672,7 +672,7 @@ private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, m
                 GlyphIcon(Glyph.FolderOpen, PrismInk, Modifier.fillMaxHeight(0.56f).aspectRatio(1f))
             }
         }
-        if (game != null) PcGameMark(game)
+        if (game != null) { WrapOver(game); PcGameMark(game) }
         // The outline travels with the image. It never jumps ahead of the animated highlight.
         Spacer(Modifier.matchParentSize().graphicsLayer { alpha = 0.14f + 0.86f * emphasis() }
             .border(2.dp, Brush.verticalGradient(listOf(PrismInk, ringFor(entry.color, Themes.live, 0.52f))), shape))
@@ -707,7 +707,7 @@ private fun PrismGameTitle(entry: HomeEntry, label: TextStyle, h: Dp, still: Boo
             checked = true
         }
     }
-    val state = logo?.let { file ->
+    val state = logo?.takeUnless { NewWrap.hides(game) }?.let { file ->
         val context = LocalContext.current
         val px = tilePx(h * 0.72f).coerceAtMost(960)
         val stamp = Images.stampOf(file.path)
@@ -726,7 +726,7 @@ private fun PrismGameTitle(entry: HomeEntry, label: TextStyle, h: Dp, still: Boo
             Image(state.painter, entry.title, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit, alignment = Alignment.CenterStart)
         } else if (fallback) {
-            Text(entry.title, color = PrismInk, style = label.copy(fontSize = label.fontSize * 1.26f,
+            Text(nameOf(entry.game, entry.title), color = PrismInk, style = label.copy(fontSize = label.fontSize * 1.26f,
                     lineHeight = label.fontSize * 1.36f, fontWeight = FontWeight.SemiBold).forNames(),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

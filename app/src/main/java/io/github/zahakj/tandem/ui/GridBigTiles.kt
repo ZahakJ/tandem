@@ -117,14 +117,14 @@ internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
             val logo = art?.logo
             if (logo != null && hero != null) {
                 AsyncImage(
-                    sizedRequest(ctx, logo, tilePx(maxWidth)), item.title,
+                    sizedRequest(ctx, logo, tilePx(maxWidth)), nameOf(item.game, item.title),
                     Modifier.align(Alignment.BottomStart).widthIn(max = maxWidth * 0.62f).heightIn(max = (h * 0.3f).coerceAtMost(72.dp)),
                     contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
                 )
             } else if (Titles.under(TitleSpot.IconGridHome)) {
                 // Its name written out only when names show on the grid (Game titles, Icon names): a logo is its art.
                 Text(
-                    item.title, Modifier.align(Alignment.BottomStart).widthIn(max = maxWidth * 0.7f),
+                    nameOf(item.game, item.title), Modifier.align(Alignment.BottomStart).widthIn(max = maxWidth * 0.7f),
                     style = MaterialTheme.typography.titleMedium.forNames().overArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }

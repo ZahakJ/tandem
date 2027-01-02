@@ -198,10 +198,13 @@ git tag v0.3.0
 git push origin main v0.3.0
 ```
 
-The [release workflow](../.github/workflows/release.yml) runs in three jobs. The first checks that the tag matches
-`versionName` and builds the release APK, with no access to the signing key. The second signs it and is the only job
-that sees the key. The third records a [build provenance attestation](#checking-a-release) for the files, creates
-a draft GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file, the certificate fingerprint and generated notes,
+The [release workflow](../.github/workflows/release.yml) builds the APK while [ci](../.github/workflows/ci.yml) tests the same
+commit, so push both together. Its first job checks that the tag matches `versionName` and builds the release APK, with no
+access to the signing key. A second one waits for ci: nothing is signed, or asked to be, before ci has passed on this commit. If ci failed,
+read why first. A real fault needs a new commit and a new tag. Only after a refused download or a lost runner run its failed
+jobs again, then this one: the run's summary then lists what was red in the earlier attempts, to be read before approving **Sign**.
+Push nothing else to `main` until ci is done, or it cancels this commit's run. The third signs the APK and is the only job
+that sees the key. The last records a [build provenance attestation](#checking-a-release) for the files, creates a draft GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file, the certificate fingerprint and generated notes,
 and writes the file names and SHA-256 sums into the run's summary. Then check the APK, paste the notes over the generated ones,
 attach the `whatsnew-*.webp` pictures and publish the draft.
 
@@ -344,7 +347,7 @@ style can leave them unable to reach Settings, and so unable to update. Before p
    Settings and a page or two, a Y menu, search.
 3. **A fresh install.** The first setup, then the same walk.
 4. **The update check.** With `-PupdateFrom` set to the last release, the Start panel row and the update preview
-   appear, and on a release build `Updates.daily` writes `checked_at` in `shared_prefs/updates.xml`.
+   appear, and on a release build `UpdateLook` writes `checked_at` in `shared_prefs/updates.xml`.
 5. **A release that can lock players out** (focus lost, Settings unreachable) gets a fix release at once. The update
    must stay reachable without the broken screen: the update toast and the Start panel's Update row.
 

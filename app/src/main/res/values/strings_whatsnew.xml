@@ -335,4 +335,28 @@
     <string name="whatsnew_0180_progress_title">How far you are</string>
     <string name="whatsnew_0180_progress_body">Press Y on a game for Play time, or find games by length in Search.</string>
     <string name="whatsnew_0180_progress_short">Progress</string>
+
+    <!-- 0.19.0. The _menu_ lines belong to the menu over a game, the _yes_ lines to device access: each slide can go alone. -->
+    <string name="whatsnew_0190_tagline">Calm, clear, light</string>
+    <string name="whatsnew_0190_gift_title">New games, unwrapped</string>
+    <string name="whatsnew_0190_gift_body">Turn on Wrap new games in Make it yours. A opens one, and Y has Unwrap all.</string>
+    <string name="whatsnew_0190_gift_short">Unwrap</string>
+    <string name="whatsnew_0190_menu_title">New looks for the menu over your game</string>
+    <string name="whatsnew_0190_menu_body">Pick one with Pip, and its colors and rows, in Settings › Playing › Monitor panel.</string>
+    <string name="whatsnew_0190_menu_short">Game menu</string>
+    <string name="whatsnew_0190_art_title">Find a game’s missing pictures</string>
+    <string name="whatsnew_0190_art_body">Find art is now where you choose a picture, and shows what each source found.</string>
+    <string name="whatsnew_0190_art_short">Find art</string>
+    <string name="whatsnew_0190_light_title">One brightness slider</string>
+    <string name="whatsnew_0190_light_body">In Quick settings it sets both screens, with device access. The Monitor can still set each one.</string>
+    <string name="whatsnew_0190_light_short">Brightness</string>
+    <string name="whatsnew_0190_yes_title">One yes to device access</string>
+    <string name="whatsnew_0190_yes_body">Tandem then turns on what a feature needs. Android still asks about a few things.</string>
+    <string name="whatsnew_0190_yes_short">Device access</string>
+    <string name="whatsnew_0190_yes_over">Show over games</string>
+    <string name="whatsnew_0190_yes_button">Use the button you picked</string>
+    <string name="whatsnew_0190_yes_quiet">Do Not Disturb</string>
+    <string name="whatsnew_0190_read_title">Easier to read</string>
+    <string name="whatsnew_0190_read_body">Names stay clear over any picture. In the Journal, Play log takes the place of Hours.</string>
+    <string name="whatsnew_0190_read_short">Clear names</string>
 </resources>

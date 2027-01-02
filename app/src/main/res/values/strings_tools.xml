@@ -11,7 +11,7 @@
     <!-- The layouts of the Journal (what a week, month or year is drawn as), then those of Achievements. -->
     <string name="tools_layout_art">Art</string>
     <string name="tools_layout_hills">Hills</string>
-    <string name="tools_layout_hours">Hours</string>
+    <string name="tools_layout_log">Play log</string>
     <string name="tools_layout_rows">List</string>
     <string name="tools_layout_wall">Wall</string>
     <string name="tools_layout_latest">Latest</string>

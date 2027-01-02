@@ -20,4 +20,13 @@
         <item quantity="other">%1$d dias jogados</item>
     </plurals>
     <!-- How the week is drawn: with the games' own art, or as hills. -->
+    <string name="journal_log_day">Dia</string>
+    <string name="journal_log_by_time">Mais tempo</string>
+    <string name="journal_log_by_times">Mais vezes</string>
+    <string name="journal_log_by_longest">Mais tempo seguido</string>
+    <string name="journal_log_total">Total</string>
+    <string name="journal_log_times">Vezes</string>
+    <string name="journal_log_average">Média</string>
+    <string name="journal_log_first">Primeira vez</string>
+    <string name="journal_log_last">Última vez</string>
 </resources>

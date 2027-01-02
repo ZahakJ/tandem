@@ -187,12 +187,12 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
   will look, each with its picture and who chose it: Tandem's pick, or yours from every picture the game has.
   **Find art** says what it found, and what to
-  try next when it found nothing ([Editing a game](docs/guide/library.md#editing-a-game)).
+  try next when it found nothing. It is also where you choose a picture, with what each source had ([Editing a game](docs/guide/library.md#editing-a-game)).
 
 **Progress**
 
 - **Journal** has every time you played: a week in your games' art, a month as a calendar of covers, a year in twelve
-  pictures, with each day's sessions and notes. Every game can have a status (backlog, playing, finished...).
+  pictures, with each day's sessions and notes. The **Play log** has your time as bars over your games. Every game can have a status (backlog, playing, finished...).
 - **Achievements** has every game in one list, from RetroAchievements and Steam: how far you are, what to go for next,
   and players' hints.
 - **Play next** has a game for the time you have: 20 minutes, an hour or two, or all evening. Your own list is there too.
@@ -206,6 +206,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   time, X turns its box round), Library (every game in one list with filters and orders), the Console dashboard
   (tabs, and each system opens as its own world, on the tab you choose), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
   move: a tab, a reel, a page, an order.
+- New games as presents, if you like: **A** opens one, **Unwrap all** opens the rest.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own picture, GIF or
   video on each screen, your own pictures and GIFs as tile art, 16 widgets, picked from a gallery of live previews.
@@ -228,7 +229,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   ([The top bar](docs/guide/controls.md#the-top-bar)).
 - **All apps:** your Android apps in a place of their own, pinned and lately used first, then in groups.
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
-- Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
+- Quick settings (hold Start) with one brightness slider for both screens, a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
   A/B per controller. Wi-Fi and Bluetooth show green when connected and gray when not, on the tiles and the status
   pill on both screens. Hold A on either tile for what's nearby, strongest first, with a search and Sort & filter;
   join a network or pair a device from the pad.
@@ -285,9 +286,9 @@ Missing one? Add it to `platforms.json`, no rebuild needed: see [Systems and emu
 
 No ads, no accounts, no analytics. Tandem goes online only for things you start: scraping art, fetching system art,
 emulators you ask for, RetroAchievements or Steam if you sign in, the Discord status or your own PC if you connect
-them, and the look gallery. Two exceptions run by themselves: a daily check on GitHub for a new Tandem (you can turn
-it off), and Steam store pictures for Steam shortcuts that have no art. Private mode keeps all of it offline. [What
-each service receives](docs/guide/privacy.md).
+them, and the look gallery. Two exceptions run by themselves: a check on GitHub for a new Tandem every few hours (you
+can turn it off), and Steam store pictures for Steam shortcuts that have no art. Private mode keeps all of it offline.
+[What each service receives](docs/guide/privacy.md).
 
 </details>
 

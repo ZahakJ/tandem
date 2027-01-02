@@ -92,6 +92,8 @@ object MemoryRest {
         if (!io.github.zahakj.tandem.ui.ArtLoads.idle) return@Runnable
         // The Handbook's pictures, once nobody reads it.
         if (io.github.zahakj.tandem.ui.Nav.route == io.github.zahakj.tandem.ui.Route.Home) io.github.zahakj.tandem.data.Handbook.letGo()
+        // The badges of achievements, down to a page's worth; what still shows one holds it itself.
+        if (io.github.zahakj.tandem.ui.Nav.route == io.github.zahakj.tandem.ui.Route.Home && !io.github.zahakj.tandem.ui.Places.open) io.github.zahakj.tandem.ui.Badges.rest()
         // The pictures of everything looked at since; the ones on the screens stay, and the last ones seen.
         if (!halved && SystemClock.uptimeMillis() - last > PICTURES_MS) {
             halved = true

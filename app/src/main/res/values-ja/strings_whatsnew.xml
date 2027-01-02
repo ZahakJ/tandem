@@ -299,4 +299,27 @@
     <string name="whatsnew_0180_progress_title">どこまで進んだか</string>
     <string name="whatsnew_0180_progress_body">ゲームでYボタンを押して「プレイ時間」へ。検索では長さでも探せます。</string>
     <string name="whatsnew_0180_progress_short">進み具合</string>
+
+    <string name="whatsnew_0190_tagline">もっと静かに、見やすく、軽く</string>
+    <string name="whatsnew_0190_gift_title">新しいゲームを開けよう</string>
+    <string name="whatsnew_0190_gift_body">じぶん好みにで「新しいゲームをラッピング」をオンに。Aで1つ、Yメニューで全部開けられます。</string>
+    <string name="whatsnew_0190_gift_short">ラッピング</string>
+    <string name="whatsnew_0190_menu_title">ゲームの上のメニューに新しい見た目</string>
+    <string name="whatsnew_0190_menu_body">Pipのいる見た目や色、項目を、設定 › プレイ › モニターパネルで選べます。</string>
+    <string name="whatsnew_0190_menu_short">ゲームメニュー</string>
+    <string name="whatsnew_0190_art_title">ゲームに足りない画像を探す</string>
+    <string name="whatsnew_0190_art_body">画像を選ぶページに「アートを探す」が入り、取得元ごとの結果もわかります。</string>
+    <string name="whatsnew_0190_art_short">アートを探す</string>
+    <string name="whatsnew_0190_light_title">明るさのスライダーは1つ</string>
+    <string name="whatsnew_0190_light_body">クイック設定で両方の画面を調節できます（本体アクセスが必要）。モニターでは画面ごとにも変えられます。</string>
+    <string name="whatsnew_0190_light_short">明るさ</string>
+    <string name="whatsnew_0190_yes_title">本体アクセスの許可は1回</string>
+    <string name="whatsnew_0190_yes_body">機能に必要なものはTandemがオンにします。一部はこれまでどおりAndroidが確認します。</string>
+    <string name="whatsnew_0190_yes_short">本体アクセス</string>
+    <string name="whatsnew_0190_yes_over">ゲームの上に表示</string>
+    <string name="whatsnew_0190_yes_button">選んだボタンを使う</string>
+    <string name="whatsnew_0190_yes_quiet">サイレントモード</string>
+    <string name="whatsnew_0190_read_title">もっと読みやすく</string>
+    <string name="whatsnew_0190_read_body">どんな画像の上でも名前がはっきり。日記の「時間帯」は「プレイ記録」に変わりました。</string>
+    <string name="whatsnew_0190_read_short">見やすい名前</string>
 </resources>

@@ -16,4 +16,13 @@
         <item quantity="other">玩了 %1$d 天</item>
     </plurals>
     <!-- How the week is drawn: with the games' own art, or as hills. -->
+    <string name="journal_log_day">日</string>
+    <string name="journal_log_by_time">时间最长</string>
+    <string name="journal_log_by_times">次数最多</string>
+    <string name="journal_log_by_longest">单次最长</string>
+    <string name="journal_log_total">总计</string>
+    <string name="journal_log_times">次数</string>
+    <string name="journal_log_average">平均</string>
+    <string name="journal_log_first">首次游玩</string>
+    <string name="journal_log_last">上次游玩</string>
 </resources>

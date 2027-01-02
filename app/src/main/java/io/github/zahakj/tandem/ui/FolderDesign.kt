@@ -841,7 +841,7 @@ fun FolderTitle(title: String, style: FolderStyle, modifier: Modifier = Modifier
         title, modifier,
         style = MaterialTheme.typography.displaySmall.copy(
             fontSize = size.sp, lineHeight = (size * 1.08f).sp, fontWeight = FontWeight(style.textWeight.coerceIn(100, 900)), letterSpacing = (-0.4).sp,
-        ).onArt(),
+        ).onArt(LocalArtNeed.current ?: 0f, with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }),
         color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
     )
 }

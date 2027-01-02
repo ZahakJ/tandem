@@ -1,48 +1,37 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import io.github.zahakj.tandem.Game
+import io.github.zahakj.tandem.Launcher
+import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
+import io.github.zahakj.tandem.Privacy
+import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
+import io.github.zahakj.tandem.data.mutableFloatStateOf
+import io.github.zahakj.tandem.data.mutableStateMapOf
+import io.github.zahakj.tandem.data.mutableStateOf
 
 /**
- * New games come wrapped (Look.wrapNew): a game that was not in the library before has paper and a ribbon over its
- * cover until the highlight first rests on it, then it unwraps, once and for good.
+ * New games come wrapped (Look.wrapNew): a game that was not in the library before has paper and a ribbon over its cover
+ * (GiftWrap.kt) until the player opens it, once and for good. The first A opens it and starts nothing, the next one plays
+ * ([press]): that holds wherever its cover stands wrapped. Where it doesn't (search, a widget, Play in its menu) the game
+ * simply starts, and is a present no more.
  */
 internal object NewWrap {
     /** More than this, at once or waiting to be opened, is a library being copied over, not presents. */
     const val MOST = 24
-    /** How long the highlight rests on a game before it opens, so passing over a row leaves them wrapped. */
-    const val REST_MS = 260L
     private const val PREFS = "new_wrap"
     private const val KEYS = "keys"
 
@@ -52,8 +41,12 @@ internal object NewWrap {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Reads what was left wrapped last time. Blocking. */
-    fun load(ctx: Context) { wrapped = prefs(ctx).getStringSet(KEYS, null).orEmpty().toSet() }
+    /** Reads what was left wrapped last time. Blocking. One opened while it reads stays open. */
+    fun load(ctx: Context) {
+        val was = wrapped
+        val kept = prefs(ctx).getStringSet(KEYS, null).orEmpty().toSet()
+        if (wrapped === was) wrapped = kept
+    }
 
     /**
      * The games in [now] that are new: on this device, in no library Tandem had shown ([had]), and never heard of before
@@ -81,7 +74,128 @@ internal object NewWrap {
         if (new.isNotEmpty() || played.isNotEmpty()) keep(ctx, wrapped - played + new)
     }
 
-    fun open(ctx: Context, key: String) { if (key in wrapped) keep(ctx, wrapped - key) }
+    /** The ones on their way open, by key. They are open for good already: only the picture is still at it. */
+    private val opening = mutableStateMapOf<String, Opening>()
+
+    /** The covers and spines that stand wrapped somewhere now: where, for the order [all] goes in. Asked for only then, not as they move. */
+    internal class Face(val key: String) {
+        var place: LayoutCoordinates? = null
+        val at: Rect get() = place?.takeIf { it.isAttached }?.boundsInWindow() ?: Rect.Zero
+    }
+    internal val faces = ArrayList<Face>()
+    private val standing = mutableStateMapOf<String, Int>()
+
+    internal fun stands(f: Face) { faces += f; standing[f.key] = (standing[f.key] ?: 0) + 1 }
+
+    internal fun gone(f: Face) {
+        faces -= f
+        val n = (standing[f.key] ?: 1) - 1
+        if (n > 0) standing[f.key] = n else {
+            standing -= f.key
+            // Left while it opened, nothing shows it any more: it is open.
+            opening -= f.key
+        }
+        tidy()
+    }
+
+    /** No present in sight: their pictures go. */
+    internal fun tidy() { if (faces.isEmpty()) GiftPictures.clear() }
+
+    /** [game] waits in its paper. */
+    fun has(game: Game): Boolean = game.key in wrapped && game.meta.playCount == 0 && Store.settings.look.wrapNew
+
+    fun openingOf(key: String): Opening? = opening[key]
+
+    /** What is inside is not to be given away yet: wrapped, or the paper is just coming off. */
+    fun hides(game: Game?): Boolean = game != null && (has(game) || opening[game.key] != null)
+
+    /** What to call [game]: a present doesn't say its name. [nameOf] where there are many. */
+    fun name(game: Game?, title: String = game?.title.orEmpty()): String = if (hides(game)) Tx.s(R.string.tune_wrap_waits) else title
+
+    /** What A does on [game] while its cover stands wrapped on the page; null once it plays. */
+    fun word(game: Game?): String? =
+        if (game == null || !hides(game) || standing[game.key] == null || Nav.search) null else Tx.s(R.string.tune_wrap_hint)
+
+    /** When each cover came to lie open. */
+    private val doneAt = HashMap<String, Long>()
+    /** What [all] opened last, and when. */
+    private var together = emptySet<String>()
+    private var togetherAt = 0L
+    /** An A that came a moment early, waiting for its turn. */
+    private val hand by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private var early: Runnable? = null
+
+    /**
+     * A, or a tap, on [game]'s own place: opens it while it is wrapped, else starts it. Pressed again while the paper comes
+     * off it only goes quicker; nothing starts before the cover has been seen for a moment: an A before that waits until then. The second
+     * of two quick ones on "Unwrap all" falls on a game too, and is none of its business.
+     */
+    fun press(ctx: Context, game: Game) {
+        val now = opening[game.key]
+        val t = android.os.SystemClock.uptimeMillis()
+        val seen = t - (doneAt[game.key] ?: -SEEN_MS)
+        early?.let { hand.removeCallbacks(it) }; early = null
+        when {
+            now != null -> now.hurry()
+            has(game) && standing[game.key] != null -> { open(ctx, game.key); Sounds.unwrap() }
+            game.key in together && t - togetherAt in 0 until TWICE_MS -> Unit
+            seen in 0 until SEEN_MS -> {
+                val page = Nav.route
+                // Not once the player has gone on.
+                early = Runnable { early = null; if (Nav.route == page && lit(game.key)) Launcher.launch(ctx, game) }.also { hand.postDelayed(it, SEEN_MS - seen) }
+            }
+            else -> Launcher.launch(ctx, game)
+        }
+    }
+
+    private fun lit(key: String) = (Selection.current as? Selected.GameItem)?.game?.key == key
+
+    private fun open(ctx: Context, key: String) {
+        opening[key] = Opening(felt = true)
+        // Opened by itself, whatever was opened together before.
+        together = together - key
+        keep(ctx, wrapped - key)
+    }
+
+    /** The games that wait, those the player can see. */
+    fun waiting(): List<Game> {
+        val keys = wrapped
+        if (keys.isEmpty()) return emptyList()
+        return Libraries.all.orEmpty().flatMap { l -> l.games.filter { it.key in keys && has(it) && Privacy.canShow(it) } }.distinctBy { it.key }
+    }
+
+    /**
+     * Opens all that wait: the ones in sight one after another in a quick wave from [from]'s, all of it in little over a
+     * second however many there are; the rest are simply open.
+     */
+    fun all(ctx: Context, from: String? = null) {
+        val keys = waiting().mapTo(LinkedHashSet()) { it.key }
+        if (keys.isEmpty()) return
+        val seen = faces.filter { it.key in keys }.map { it.key to it.at }.filter { (_, at) -> at.width > 1f && at.height > 1f }
+        val start = (seen.firstOrNull { it.first == from } ?: seen.minByOrNull { it.second.top * 4 + it.second.left })?.second?.center
+        val order = if (start == null) emptyList() else seen.sortedBy { (it.second.center - start).getDistanceSquared() }.map { it.first }.distinct()
+        // With motion off they go together.
+        val step = if (order.size < 2 || calmOnly) 0f else minOf(STEP_MS, WAVE_MS / (order.size - 1))
+        order.forEachIndexed { i, k -> if (opening[k] == null) opening[k] = Opening(wait = i * step, rate = WAVE_RATE, felt = i == 0 || i == order.lastIndex) }
+        together = keys; togetherAt = android.os.SystemClock.uptimeMillis()
+        keep(ctx, wrapped - keys)
+        Sounds.unwrapAll()
+    }
+
+    internal fun done(key: String, o: Opening) {
+        if (opening[key] !== o) return
+        opening -= key
+        doneAt[key] = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** [key] is starting, from wherever: it is no present any more. */
+    fun started(ctx: Context, key: String) { if (key in wrapped) keep(ctx, wrapped - key) }
+
+    private const val SEEN_MS = 200L
+    private const val TWICE_MS = 600L
+    private const val STEP_MS = 75f
+    private const val WAVE_MS = 460f
+    private const val WAVE_RATE = 1.55f
 
     private fun keep(ctx: Context, keys: Set<String>) {
         wrapped = keys
@@ -89,126 +203,45 @@ internal object NewWrap {
     }
 }
 
-/** The paper over [game]'s cover, if it is still wrapped; it fills the cover and opens by itself under the highlight. */
+/** [NewWrap.name], by this game alone: opening one leaves every other name as it is. */
 @Composable
-internal fun WrapOver(game: Game) {
-    // By this game alone: opening one leaves every other cover as it is.
-    val on by remember(game.key) { derivedStateOf { game.key in NewWrap.wrapped && Store.settings.look.wrapNew } }
-    if (!on || game.meta.playCount > 0) return
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val opened = remember(game.key) { Animatable(0f) }
-    val still = Themes.still || Store.settings.reduceMotion
-    LaunchedEffect(game.key) {
-        snapshotFlow { (Selection.current as? Selected.GameItem)?.game?.key == game.key }.collectLatest { here ->
-            if (!here && opened.value == 0f) return@collectLatest
-            // Left while it opens, it goes on where it was, without another sound.
-            if (opened.value == 0f) { delay(NewWrap.REST_MS); Sounds.found() }
-            opened.animateTo(1f, if (still) tween(160) else tween(820, easing = LinearEasing))
-            NewWrap.open(ctx.applicationContext, game.key)
-        }
-    }
-    val paper = Palette.forName(game.platform.id)
-    val ribbon = Palette.Butter
-    Canvas(Modifier.fillMaxSize().clipToBounds()) { wrapping(opened.value, paper, ribbon, still) }
+internal fun nameOf(game: Game?, title: String = game?.title.orEmpty()): String {
+    if (game == null) return title
+    val hides by remember(game.key) { derivedStateOf { NewWrap.hides(game) } }
+    return if (hides) Tx.s(R.string.tune_wrap_waits) else title
 }
 
 /**
- * Paper, ribbon and bow over the whole canvas, [p] of the way open: the ribbon slips off first, then the paper parts in
- * the middle and a few sparks fly. [still]: it only fades.
+ * One present being opened: [ms] of its time so far, which every cover of it goes by. It keeps its own time by the frames,
+ * so it goes on where it was when the highlight, or the page, moves on. [wait]: how long it lets others go first.
  */
-internal fun DrawScope.wrapping(p: Float, paper: Color, ribbon: Color, still: Boolean) {
-    if (p >= 1f) return
-    val w = size.width; val h = size.height
-    val s = minOf(w, h)
-    val fade = if (still) 1f - p else 1f
-    val slip = if (still) 0f else (p / 0.35f).coerceIn(0f, 1f).let { it * it }
-    val part = if (still) 0f else ((p - 0.3f) / 0.7f).coerceIn(0f, 1f).let { 1f - (1f - it) * (1f - it) }
-    // The two halves of the paper, each carrying its own pattern out over the edge.
-    for (side in 0..1) {
-        val from = if (side == 0) 0f else w / 2
-        translate(left = (if (side == 0) -1 else 1) * part * w * 0.56f) {
-            clipRect(from, 0f, from + w / 2, h) {
-                drawRect(paper, alpha = fade)
-                val step = s * 0.2f
-                var y = step * 0.4f; var row = 0
-                while (y < h) {
-                    var x = if (row % 2 == 0) step * 0.4f else step * 0.9f
-                    while (x < w) { drawCircle(Color.White, s * 0.028f, Offset(x, y), alpha = 0.34f * fade); x += step }
-                    y += step * 0.62f; row++
-                }
-                // The torn edge catches the light.
-                if (part > 0f) drawRect(Color.White, Offset(w / 2 - s * 0.02f, 0f), Size(s * 0.04f, h), alpha = 0.7f)
-            }
-        }
-    }
-    val band = s * 0.13f
-    val left = fade * (1f - slip)
-    val dark = lerp(ribbon, Color.Black, 0.18f)
-    if (left > 0f) {
-        drawRect(ribbon, Offset(w / 2 - band / 2, -h * slip), Size(band, h), alpha = left)
-        drawRect(ribbon, Offset(w * slip, h * 0.42f - band / 2), Size(w, band), alpha = left)
-        val c = Offset(w / 2, h * 0.42f - s * 0.25f * slip)
-        for (dir in listOf(-1f, 1f)) {
-            val loop = Path().apply {
-                moveTo(c.x, c.y)
-                cubicTo(c.x + dir * s * 0.1f, c.y - s * 0.26f, c.x + dir * s * 0.36f, c.y - s * 0.2f, c.x + dir * s * 0.3f, c.y - s * 0.02f)
-                cubicTo(c.x + dir * s * 0.24f, c.y + s * 0.08f, c.x + dir * s * 0.1f, c.y + s * 0.06f, c.x, c.y)
-                close()
-            }
-            drawPath(loop, if (dir < 0) ribbon else lerp(ribbon, Color.White, 0.18f), alpha = left)
-        }
-        drawRoundRect(dark, Offset(c.x - s * 0.065f, c.y - s * 0.065f), Size(s * 0.13f, s * 0.13f), CornerRadius(s * 0.045f), alpha = left)
-    }
-    if (part > 0f) for (i in 0 until 8) {
-        val a = i * 45f + 14f
-        rotate(a, Offset(w / 2, h * 0.45f)) {
-            val r = s * (0.12f + 0.42f * part)
-            drawCircle(if (i % 2 == 0) ribbon else Color.White, s * 0.028f * (1f - part * 0.6f), Offset(w / 2 + r, h * 0.45f), alpha = 1f - part)
-        }
-    }
-}
+internal class Opening(private var wait: Float = 0f, private var rate: Float = 1f, private val felt: Boolean = false) {
+    var ms by mutableFloatStateOf(0f)
+        private set
+    private var last = 0L
 
-/** The paper round the spine of [game]'s case, while it is still wrapped: its cover opens it (WrapOver). */
-@Composable
-internal fun WrapSpine(game: Game) {
-    val on by remember(game.key) { derivedStateOf { game.key in NewWrap.wrapped && Store.settings.look.wrapNew } }
-    if (!on || game.meta.playCount > 0) return
-    val paper = Palette.forName(game.platform.id)
-    val ribbon = Palette.Butter
-    Canvas(Modifier.fillMaxSize().clipToBounds()) {
-        val w = size.width; val h = size.height
-        drawRect(paper)
-        val step = w * 0.5f
-        var y = step * 0.4f; var row = 0
-        while (y < h) {
-            for (x in if (row % 2 == 0) listOf(0.25f, 0.75f) else listOf(0f, 0.5f, 1f)) drawCircle(Color.White, w * 0.07f, Offset(w * x, y), alpha = 0.34f)
-            y += step * 0.62f; row++
-        }
-        // The ribbon goes round the case at the height it has on the cover.
-        drawRect(ribbon, Offset(0f, h * 0.42f - w * 0.16f), Size(w, w * 0.32f))
-        // Two wrapped side by side still read as two.
-        drawRect(Color.Black, size = Size(1f, h), alpha = 0.4f)
+    /** A frame at [now] (ns). The first one moves already, so the press is answered in it. */
+    fun tick(now: Long) {
+        if (now <= last) return
+        var d = if (last == 0L) 8f else ((now - last) / 1e6f).coerceAtMost(50f)
+        last = now
+        if (wait > 0f) { wait -= d; if (wait > 0f) return; d = -wait; wait = 0f }
+        val was = ms
+        ms = was + d * rate
+        if (!felt) return
+        if (was < FALLS && ms >= FALLS) Feel.page()
+        if (was < LIES && ms >= LIES) Feel.thump()
     }
-}
 
-/** A row of games with a new one in it, wrapped, or as it always was: what the setting changes. */
-@Composable
-internal fun WrapScene(on: Boolean) = MiniScreen { t, u ->
-    val w = (size.width - u * 44f) / 3
-    val h = w * 1.3f
-    val top = (size.height - h) / 2
-    for (i in 0..2) {
-        val at = Offset(u * 14f + i * (w + u * 8f), top)
-        drawRoundRect(t.accents[(i + 1) % t.accents.size], at, Size(w, h), CornerRadius(u * 5f))
-        if (i == 1 && on) translate(at.x, at.y) {
-            clipRect(0f, 0f, w, h) { DrawScopeSize(this, w, h) { wrapping(0f, t.lavender, t.butter, still = false) } }
-        }
+    /** Pressed again: the rest goes quicker. */
+    fun hurry() { wait = 0f; rate = maxOf(rate, 2.4f) }
+
+    companion object {
+        /** All of it, and with motion off. */
+        const val LENGTH = 1000f
+        const val STILL = 180f
+        /** The ribbon lets go; the cover lies open. */
+        const val FALLS = 270f
+        const val LIES = 800f
     }
-}
-
-/** Draws [what] as if the canvas were [w] by [h]. */
-private inline fun DrawScopeSize(scope: DrawScope, w: Float, h: Float, what: DrawScope.() -> Unit) {
-    val was = scope.drawContext.size
-    scope.drawContext.size = Size(w, h)
-    try { scope.what() } finally { scope.drawContext.size = was }
 }

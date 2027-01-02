@@ -132,6 +132,8 @@ data class Look(
     val systemBar: Boolean = true,
     /** The system bar's round buttons: "colourful" (each its own colour) or "muted" (one quiet tone). */
     val barButtons: String = "colourful",
+    /** The colours the player gave Tandem's own apps, by built-in app id ([BarColors]); none: their original ones. */
+    val barColors: Map<String, String> = emptyMap(),
     /** The system bar's buttons that are put away, by built-in app id (SystemBar.ids): none, so a new one always shows. */
     val barHidden: List<String> = emptyList(),
     /** The system bar's icons in the player's order, by built-in app id; null until chosen: Tandem's ([OwnPlaces]). [barHidden] says the same to an older Tandem. */
@@ -183,7 +185,7 @@ data class Look(
     val heroFolderLogoScale: Float = 0f,
     /** The player's own captures of a game as a small pile on its details (CapturePile.kt). On in a new setup; a Tandem from before it stays as it was. */
     val capturePile: Boolean = false,
-    /** A game new in the library comes wrapped and unwraps the first time it is highlighted (NewWrap.kt). On in a new setup; a Tandem from before it stays as it was. */
+    /** A game new in the library comes wrapped until A opens it; A again plays (NewWrap.kt). On in a new setup; a Tandem from before it stays as it was. */
     val wrapNew: Boolean = false,
     /** The name card (name, kind and count) under a system or folder's logo on the other screen; a tile can say otherwise. */
     val nameCard: Boolean = true,
@@ -201,6 +203,9 @@ data class Look(
     val topShortcuts: Boolean = false,
     /** "system", "12", "24", "off". */
     val clock: String = "system",
+
+    /** The menu over a running game: its look, colors, Pip and rows. */
+    val overGame: OverGame = OverGame(),
 
     /** Button prompt style: "tandem", "xbox", "playstation", "nintendo". */
     val prompts: String = "tandem",

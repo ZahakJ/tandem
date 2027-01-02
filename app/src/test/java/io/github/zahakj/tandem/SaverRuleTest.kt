@@ -21,6 +21,18 @@ class SaverRuleTest {
     private fun step(after: Int = 5, run: Int = 10, saver: String = "covers", idle: Long = 0, shown: Long? = null, asked: Boolean = false, low: Boolean = false) =
         SaverRule.step(after, run, saver, idle, shown, asked, low)
 
+    /** A game on a second screen that ended while nobody pressed anything held the screensaver off for good. */
+    @Test fun anOpenGameHoldsItOffOnlyOnceSeenToBeOpen() {
+        fun first(next: Step, held: Boolean = true, now: Long = 10 * min, looked: Long = -1, touched: Long = 5 * min) = SaverRule.looksFirst(next, held, now, looked, touched)
+        assertTrue(first(step(idle = 5 * min)))
+        assertTrue(first(Step.Dark))
+        // Not before its time, nor without a game, nor again and again while the game is open.
+        assertFalse(first(step(idle = 4 * min)))
+        assertFalse(first(Step.Show, held = false))
+        assertFalse(first(Step.Show, looked = 9 * min))
+        assertTrue(first(Step.Show, now = 14 * min, looked = 9 * min))
+    }
+
     /** The screen used to go off at the device's own minute, long before the screensaver's time. */
     @Test fun theScreenStaysOnUntilItsTimeAndNoLongerThanItRuns() {
         assertEquals(Step.Hold, step(idle = 1 * min))

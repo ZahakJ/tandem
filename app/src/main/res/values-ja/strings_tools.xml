@@ -9,7 +9,7 @@
     <string name="tools_layout_one">1本ずつ</string>
     <string name="tools_layout_art">アート</string>
     <string name="tools_layout_hills">丘</string>
-    <string name="tools_layout_hours">時間帯</string>
+    <string name="tools_layout_log">プレイ記録</string>
     <string name="tools_layout_rows">リスト</string>
     <string name="tools_layout_wall">バッジの壁</string>
     <string name="tools_layout_latest">最新</string>

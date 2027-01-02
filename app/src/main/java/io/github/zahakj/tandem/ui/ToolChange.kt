@@ -246,7 +246,7 @@ object ToolText {
             ToolPlans.LIST -> R.string.playnext_list
             ToolPlans.ART -> R.string.tools_layout_art
             ToolPlans.HILLS -> R.string.tools_layout_hills
-            ToolPlans.HOURS -> R.string.tools_layout_hours
+            ToolPlans.LOG -> R.string.tools_layout_log
             ToolPlans.ROWS -> R.string.tools_layout_rows
             ToolPlans.WALL -> R.string.tools_layout_wall
             ToolPlans.LATEST -> R.string.tools_layout_latest
@@ -475,12 +475,18 @@ internal fun LayoutSketch(id: String) {
                     drawPath(p, art[c])
                     clipPath(p) { drawRect(Color.White, Offset((cx - half) * u, h * (1f - t / 100f)), Size(half * 2 * u, h * t * 0.0018f), alpha = 0.92f) }
                 }
-                ToolPlans.HOURS -> for ((i, l) in listOf(listOf(40f to 30f), listOf(62f to 22f), listOf(30f to 22f, 68f to 16f), listOf(44f to 20f, 76f to 18f), listOf(52f to 34f)).withIndex()) {
-                    val y = i * 20.5f
-                    box(soft, 0f, y + 5f, 10f, 7f, 1.4f)
-                    if (i == 2) box(ring, 15f, y - 2.5f, 85f, 22.5f, 4f)
-                    box(card, 17f, y, 81f, 17.5f, 3f)
-                    for ((n, s) in l.withIndex()) box(art[(i + n) % 4], s.first, y, s.second, 17.5f, 3f)
+                ToolPlans.LOG -> {
+                    // The bars over the games as icons.
+                    for ((i, l) in listOf(listOf(18f), listOf(26f, 14f), listOf(12f), listOf(30f, 16f, 10f), listOf(22f, 10f), listOf(8f), listOf(24f, 20f)).withIndex()) {
+                        var y = 60f
+                        for ((n, t) in l.withIndex()) { box(art[n], 4f + i * 13.6f, y - t, 9.5f, t - 2f, 2f); y -= t }
+                    }
+                    box(soft, 0f, 61f, 100f, 1.6f, 0.5f)
+                    for (i in 0 until 4) {
+                        val x = 6f + i * 24f
+                        if (i == 1) box(ring, x - 1.8f, 69.5f, 19.6f, 30.5f, 5f)
+                        box(art[i], x, 72.5f, 16f, 24.5f, 4f)
+                    }
                 }
                 ToolPlans.ROWS -> {
                     box(art[1].copy(alpha = 0.4f), 0f, 0f, 54f, 100f, 4f)

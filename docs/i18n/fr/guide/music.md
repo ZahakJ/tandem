@@ -82,4 +82,6 @@ Avec l’[accès à l’appareil](resume.md) sur **Intégré**, il y a deux lign
 - **Jeu** : le volume du jeu à côté de ta musique.
 - **Ma musique seule** : le jeu se tait tant que ta musique joue. Mets-la en pause, et tu entends de nouveau le jeu. L’élément musique montre cette ligne à partir de quatre carrés de haut.
 
+Sur une console qui a **Intégré** mais où il est désactivé, la page de musique le dit à la place de ces lignes et permet de l’activer.
+
 Chaque jeu retient ton choix. Il ne compte que lorsqu’il y a de la musique : arrête-la ou ferme le jeu, et le jeu retrouve tout son son. Dans quelques jeux Android, les effets courts ne peuvent pas être baissés. Les alarmes et les appels de l’appli restent à plein volume, sauf si elle les joue comme n’importe quel autre son.

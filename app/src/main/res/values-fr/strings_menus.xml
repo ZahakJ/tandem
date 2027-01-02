@@ -156,11 +156,6 @@
     <string name="menus_group_sort_help">Comment les jeux sont triés dans chaque système et chaque liste. Touche pour passer à l’ordre suivant.</string>
     <string name="menus_group_titles">Titres des jeux</string>
     <string name="menus_group_titles_help">Les noms sous les cartes de jeu, dans toutes les grilles.</string>
-    <string name="menus_group_hidden">Afficher les jeux masqués</string>
-    <!-- Beside Show hidden games in private mode (a PIN guards hidden games). -->
-    <string name="menus_group_private">Privé</string>
-    <string name="menus_group_private_help">Le mode privé garde les jeux masqués hors de vue jusqu’à ce que ton code PIN les révèle.</string>
-    <string name="menus_group_hidden_help">Les jeux masqués apparaissent, en grisé, tant que c’est activé.</string>
 
     <!-- The menu card's title: the More… page, or the main page. -->
     <string name="menus_action_more_title">Plus</string>

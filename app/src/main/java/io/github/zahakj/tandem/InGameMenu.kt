@@ -25,11 +25,14 @@ import io.github.zahakj.tandem.ui.Sounds
 import io.github.zahakj.tandem.data.GameMarks
 import io.github.zahakj.tandem.music.Album
 import io.github.zahakj.tandem.ui.MusicControl
+import io.github.zahakj.tandem.data.OverGame
 import io.github.zahakj.tandem.data.OwnMark
 import io.github.zahakj.tandem.data.OwnStore
+import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.monitor.DeviceKind
 import io.github.zahakj.tandem.monitor.MonitorDevice
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.monitor.MonitorLink
 import io.github.zahakj.tandem.monitor.OverlayOwner
 import io.github.zahakj.tandem.monitor.Pad
@@ -46,12 +49,13 @@ data class MenuGame(val key: String?, val title: String?, val systemId: String?,
 }
 
 /** Where the highlight is and which page shows. Plain but for its Compose state, for tests (InGameMenuTest). */
-class MenuState(val items: List<MenuItem>, val rtl: Boolean = false) {
+class MenuState(val items: List<MenuItem>, val rtl: Boolean = false, /** The rows stand side by side: Left and Right go along them, and Up and Down set a level. */ val across: Boolean = false) {
     enum class Page { Items, Achievements, Marks, Music }
 
     var page by mutableStateOf(Page.Items)
         private set
-    var at by mutableIntStateOf(0)
+    /** On Resume at first, wherever the player has put it: a press from habit never leaves the game or closes it. */
+    var at by mutableIntStateOf(items.indexOf(MenuItem.Resume).coerceAtLeast(0))
         private set
     /** A is down on the highlighted row. */
     var pressed by mutableStateOf(false)
@@ -70,6 +74,10 @@ class MenuState(val items: List<MenuItem>, val rtl: Boolean = false) {
         set(v) { field = v; row = row.coerceIn(0, (v - 1).coerceAtLeast(0)) }
 
     val item: MenuItem get() = items[at]
+
+    /** Where what is drawn of the menu begins and ends in its window, from above: a touch over or under it is beside it. */
+    var top = 0f
+    var foot = Float.MAX_VALUE
 
     fun put(i: MenuItem) { items.indexOf(i).takeIf { it >= 0 }?.let { at = it } }
 
@@ -97,15 +105,26 @@ class MenuState(val items: List<MenuItem>, val rtl: Boolean = false) {
     }
 
     /** Left or right on a level of the music page: by how much, else null. */
-    fun slides(p: Pad): Int? = if (page != Page.Music || !tunes[row].slides || (p != Pad.Left && p != Pad.Right)) null else if ((p == Pad.Right) != rtl) 1 else -1
+    fun slides(p: Pad): Int? = when {
+        page != Page.Music || !tunes[row].slides -> null
+        across -> when (p) { Pad.Up -> 1; Pad.Down -> -1; else -> null }
+        p == Pad.Left || p == Pad.Right -> if ((p == Pad.Right) != rtl) 1 else -1
+        else -> null
+    }
+
+    /** One row on (1) or back (-1) for this direction; null for a button that doesn't go along the rows. */
+    private fun way(p: Pad): Int? = when {
+        across -> when (p) { Pad.Left -> if (rtl) 1 else -1; Pad.Right -> if (rtl) -1 else 1; else -> null }
+        else -> when (p) { Pad.Up -> -1; Pad.Down -> 1; else -> null }
+    }
 
     /** One step; true when the highlight moved. */
     fun move(p: Pad): Boolean {
         if (page != Page.Items) {
-            val to = when (p) { Pad.Up -> row - 1; Pad.Down -> row + 1; Pad.L1 -> row - 5; Pad.R1 -> row + 5; else -> return false }.coerceIn(0, (count - 1).coerceAtLeast(0))
+            val to = when (p) { Pad.L1 -> row - 5; Pad.R1 -> row + 5; else -> row + (way(p) ?: return false) }.coerceIn(0, (count - 1).coerceAtLeast(0))
             return (to != row).also { row = to }
         }
-        val to = at + when (p) { Pad.Up -> -1; Pad.Down -> 1; else -> return false }
+        val to = at + (way(p) ?: return false)
         if (to !in items.indices) return false
         if (ask.isInitialized()) closeAsk.cancel()
         at = to
@@ -142,13 +161,19 @@ object InGameMenu {
     private const val STICK_REST = 0.3f
     /** So long after the menu the game may still be told that its sticks are in the middle. */
     private const val TELL_MS = 500L
+    /** A press waits no longer than this for the settings: a menu that comes later comes by surprise. */
+    private const val READ_MS = 2_000L
     /** When the window should have the keys by itself. */
     private const val FOCUS_MS = 150L
+    private const val KEYLESS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
     /** The recorder's own start, after the wait. */
     private const val CLIP_STARTS_MS = 700L
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     @Volatile private var up: Window? = null
+
+    /** A press that waits for the settings to be read; null when none does. Main thread. */
+    private var waiting: Any? = null
 
     /** A clip was asked for and hasn't begun. */
     @Volatile private var clipSoon = false
@@ -191,7 +216,11 @@ object InGameMenu {
      */
     fun press(ctx: Context): Boolean {
         if (busy()) return true
-        if (!MonitorLink.settings.oneMenu || tandemInFront() || !android.provider.Settings.canDrawOverlays(ctx)) return false
+        if (!MonitorLink.settings.oneMenu || tandemInFront()) return false
+        // Not allowed to show over the game yet: with device access it is now, and the press goes on.
+        val app = ctx.applicationContext
+        if (OneYes.overlayFirst(app) { if (!press(app)) MonitorLink.show(app, Display.DEFAULT_DISPLAY) }) return true
+        if (!android.provider.Settings.canDrawOverlays(ctx)) return false
         return open(ctx.applicationContext, playing(ctx))
     }
 
@@ -208,25 +237,32 @@ object InGameMenu {
     internal fun below(alive: Boolean?, taken: Boolean, home: Boolean): Boolean = alive ?: (taken && !home)
 
     /** A touch at [x], [y] in a window [w] by [h] is beside the sheet, [sheet] wide at the side the language begins. Plain. */
-    internal fun pastSheet(x: Float, y: Float, w: Int, h: Int, sheet: Int, rtl: Boolean): Boolean =
-        y < 0 || y >= h || if (rtl) x < w - sheet || x >= w else x < 0 || x >= minOf(sheet, w)
+    internal fun pastSheet(x: Float, y: Float, w: Int, h: Int, sheet: Int, rtl: Boolean, top: Float = 0f, foot: Float = Float.MAX_VALUE): Boolean =
+        y < maxOf(0f, top) || y >= minOf(h.toFloat(), foot) || if (rtl) x < w - sheet || x >= w else x < 0 || x >= minOf(sheet, w)
 
     /** A press of the menu's own button, with two screens. */
     fun pressOwn(ctx: Context) {
-        if (busy() || !overGame(tandemInFront(), GameCompanion.gameBelow(), GameCompanion.tandemBelow) || !android.provider.Settings.canDrawOverlays(ctx)) return
+        if (busy() || !overGame(tandemInFront(), GameCompanion.gameBelow(), GameCompanion.tandemBelow)) return
+        val app = ctx.applicationContext
+        // The Monitor's side says what is missing, and where to allow it.
+        fun say() = MonitorLink.show(app, Display.DEFAULT_DISPLAY)
+        if (OneYes.overlayFirst(app) { if (android.provider.Settings.canDrawOverlays(app)) pressOwn(app) else say() }) return
+        if (!android.provider.Settings.canDrawOverlays(ctx)) { if (OneYes.off(app, OneYes.Need.Overlay)) say(); return }
         open(ctx.applicationContext, playing(ctx))
     }
 
     /** The press was for what is there already. */
     private fun busy(): Boolean {
         up?.let { it.close(); return true }
+        // Pressed again before it came: it stays away.
+        if (waiting != null) { waiting = null; return true }
         // A clip on its way or being recorded: the menu would be in it. The button ends the clip instead.
         if (GameClip.endsAt != 0L) { Thread({ GameClip.stop() }, "tandem-clip-stop").start(); return true }
         return clipSoon
     }
 
     /** Tandem came back, the screen went off: gone at once. */
-    fun dismiss() { up?.remove() }
+    fun dismiss() { waiting = null; up?.remove() }
 
     /** A button that reached the menu's window; for tests. */
     internal fun key(e: KeyEvent): Boolean = up?.key(e) == true
@@ -238,21 +274,56 @@ object InGameMenu {
     private fun tandemInFront(): Boolean =
         MainActivity.live?.get()?.lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) == true
 
-    private fun playing(ctx: Context): MenuGame {
+    internal fun playing(ctx: Context): MenuGame {
         val key = Sessions.openKey(ctx) ?: return MenuGame.NONE
+        val pkg = Sessions.openApp(ctx)?.takeIf { it != ctx.packageName }
+        // Android ended Tandem during the game, and only its service is back: the session itself knows the name.
+        if (Libraries.all == null) return Sessions.openName(ctx)?.takeIf { !Privacy.isHiddenKey(key) }?.let { (title, system) -> MenuGame(key, title, system, Sessions.openSince(ctx), pkg) } ?: MenuGame.NONE
         val game = Libraries.byKey(key)?.takeIf { !Privacy.isHidden(it) } ?: return MenuGame.NONE
-        return MenuGame(key, game.title, game.platform.id, Sessions.openSince(ctx), Sessions.openApp(ctx)?.takeIf { it != ctx.packageName })
+        return MenuGame(key, game.title, game.platform.id, Sessions.openSince(ctx), pkg)
+    }
+
+    /**
+     * Android ended Tandem during the game and started it again for its service: the settings are read now, so the next press
+     * finds the menu as the player chose it. Only for whoever has the menu.
+     */
+    fun prepare(ctx: Context) {
+        if (!Store.isRead && MonitorLink.settings.let { it.menu || it.oneMenu && offered(ctx) }) read(ctx.applicationContext) {}
+    }
+
+    private fun read(app: Context, then: () -> Unit) = Thread({
+        runCatching { Store.init(app) }.onFailure { Log.w(TAG, "The menu's settings can't be read", it) }
+        main.post(then)
+    }, "tandem-menu-settings").start()
+
+    /**
+     * In a process that has only just started the press waits until the settings are read: before that the menu would have
+     * Tandem's own look and rows, not the player's. It stays away when the game isn't in front any more, or after too long.
+     */
+    private fun openOnceRead(app: Context): Boolean {
+        val mine = Any(); val asked = android.os.SystemClock.uptimeMillis()
+        waiting = mine
+        read(app) {
+            if (waiting !== mine) return@read
+            waiting = null
+            if (up != null || !overGame(tandemInFront(), GameCompanion.gameBelow(), GameCompanion.tandemBelow) || android.os.SystemClock.uptimeMillis() - asked > READ_MS) return@read
+            // With one screen the button is the Monitor's where no menu comes of it.
+            if ((!Store.isRead || !open(app, playing(app))) && offered(app)) MonitorLink.showWithKeys(app)
+        }
+        return true
     }
 
     private fun open(app: Context, game: MenuGame): Boolean {
+        if (!Store.isRead) return openOnceRead(app)
         val other = LaunchDisplay.secondary(app)
         // Over the game, wherever it plays.
         val display = other?.takeIf { GameCompanion.gameBelow() }
             ?: app.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY) ?: return false
         val beside = when { other == null -> null; display.displayId == Display.DEFAULT_DISPLAY -> other.displayId; else -> Display.DEFAULT_DISPLAY }
         io.github.zahakj.tandem.music.GameMix.look(app)
-        val achievements = game.key != null && CompanionAchievements.offered(game.key, game.systemId.orEmpty())
-        val state = MenuState(items(asWithAccess || Shell.ready(), ControllerHomeService.instance != null, achievements, progress = game.key?.let(GameMarks::now) != null, music = Album.on || MusicControl.last != null, close = game.pkg != null && RunningGames.canClose()), io.github.zahakj.tandem.ui.rtlNow)
+        val achievements = game.key != null && Libraries.all != null && CompanionAchievements.offered(game.key, game.systemId.orEmpty())
+        val look = Store.settings.look.overGame
+        val state = MenuState(look.arrange(items(asWithAccess || Shell.ready(), ControllerHomeService.instance != null, achievements, progress = game.key?.let(GameMarks::now) != null, music = Album.on || MusicControl.last != null, close = game.pkg != null && RunningGames.canClose())), io.github.zahakj.tandem.ui.rtlNow, across = look.look == OverGame.BAR)
         val w = Window(app, display, beside, state, game)
         if (!w.show()) return false
         up = w
@@ -414,7 +485,7 @@ object InGameMenu {
             // Beside the sheet: closes it. The window takes these touches though it is only as large as the sheet, so the
             // game doesn't get the one that closes the menu.
             override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
-                if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) beyond = pastSheet(e.x, e.y, width, height, wide(), state.rtl)
+                if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) beyond = pastSheet(e.x, e.y, width, height, wide(), state.rtl, state.top, state.foot)
                 if (!beyond) return super.dispatchTouchEvent(e)
                 if (e.actionMasked == android.view.MotionEvent.ACTION_UP) close()
                 return true
@@ -489,15 +560,16 @@ object InGameMenu {
                 hidden = listOf(android.view.WindowInsets.Type.statusBars(), android.view.WindowInsets.Type.navigationBars()).filterNot(i::isVisible).fold(0) { a, b -> a or b }
             }
             val params = WindowManager.LayoutParams(
-                room(), WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT,
+                room(), if (state.across) io.github.zahakj.tandem.ui.menuBarHeight(wctx.resources.configuration.fontScale).px() else WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or KEYLESS, PixelFormat.TRANSLUCENT,
             ).apply {
                 title = "Tandem menu"
-                gravity = android.view.Gravity.TOP or if (state.rtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT
+                gravity = (if (state.across) android.view.Gravity.BOTTOM else android.view.Gravity.TOP) or if (state.rtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT
                 fitInsetsTypes = 0
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
             if (runCatching { wm.addView(frame, params) }.onFailure { Log.w(TAG, "The in-game menu's window was refused", it) }.isFailure) { owner.stop(); return false }
+            takeKeys()
             ContextCompat.registerReceiver(app, leaving, IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
                 addAction(Intent.ACTION_DREAMING_STARTED)
                 @Suppress("DEPRECATION") addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)
@@ -505,6 +577,19 @@ object InGameMenu {
             // With two screens the keys may be on the other one (the companion held up, a touch there): brought here.
             if (beside != null) main.postDelayed({ if (!gone && !state.closing && !frame.hasWindowFocus()) FocusCatcher.focus(app, screen) }, FOCUS_MS)
             return true
+        }
+
+        /**
+         * The window is added without the keys and takes them right after, before its first frame. The one with the keys decides
+         * about the system's bars, and a new one can only say that they stay away once it is added: had it the keys by then,
+         * the buttons' bar was back for a frame, and the game drew itself smaller and large again.
+         */
+        private fun takeKeys() {
+            keepBars()
+            val params = frame.layoutParams as? WindowManager.LayoutParams ?: return
+            if (gone || params.flags and KEYLESS == 0) return
+            params.flags = params.flags and KEYLESS.inv()
+            runCatching { wm.updateViewLayout(frame, params) }
         }
 
         /** The system's bars the game has hidden; all of them until that is known. */

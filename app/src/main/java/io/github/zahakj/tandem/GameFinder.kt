@@ -328,11 +328,14 @@ class GameFinder(
 
         /** A name as a package and its dump both carry it: "OCTOPATH TRAVELER" and "Octopath Traveler [v0]" match. */
         internal fun twinKey(name: String): String =
-            cleanTitle(name).lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+            cleanTitle(name).lowercase().replace(NOT_LETTERS, " ").trim()
 
         /** "switch-updates", "DLC", "Patches (3DS)": a folder of updates or add-ons, whose files aren't games of their own. */
-        fun notGames(name: String): Boolean = name.lowercase().split(Regex("[^a-z0-9]+")).any { it in ADD_ONS }
+        fun notGames(name: String): Boolean = name.lowercase().split(NOT_PLAIN).any { it in ADD_ONS }
 
+        // Made once: each pattern holds up to some tens of KB outside the Java heap, until a collection comes by.
+        private val NOT_LETTERS = Regex("[^\\p{L}\\p{N}]+")
+        private val NOT_PLAIN = Regex("[^a-z0-9]+")
         private val TITLE_TAG = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val UNDERSCORES = Regex("_+")
 

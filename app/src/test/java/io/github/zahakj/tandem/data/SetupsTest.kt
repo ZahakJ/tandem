@@ -122,6 +122,20 @@ class SetupsTest {
         assertEquals("paper", read[0].look.theme)
     }
 
+    /** Names and ids a number is given to keep clear of everything there, of the backup's own too; nothing is ever dropped. */
+    @Test fun setupsOfABackupJoinWithoutPushingAnyOut() {
+        fun one(id: String, name: String, saved: Long) = SavedSetup(id, name, saved)
+        val now = listOf(one("a", "Cozy", 1), one("b", "Cozy 2", 2))
+        val joined = SetupRules.join(now, listOf(one("a", "Cozy", 3), one("a-2", "Cozy 3", 4), one("c", "Cozy", 5)))
+        assertEquals(listOf("Cozy", "Cozy 2", "Cozy 4", "Cozy 3", "Cozy 5"), joined.map { it.name })
+        assertEquals(listOf("a", "b", "a-3", "a-2", "c"), joined.map { it.id })
+        assertEquals(joined, SetupRules.join(joined, listOf(one("a", "Cozy", 3), one("a-2", "Cozy 3", 4), one("c", "Cozy", 5))))
+        assertEquals("the same look under another name is another setup", 3, SetupRules.join(now, listOf(one("z", "Other", 1))).size)
+        val full = List(SetupRules.MOST) { one("i$it", "n$it", it.toLong()) }
+        assertTrue(runCatching { SetupRules.join(full, listOf(one("x", "x", 9_999))) }.isFailure)
+        assertEquals(full, SetupRules.join(full, full))
+    }
+
     @Test fun newNamesDontRepeat() {
         val numbered = { n: Int -> "My setup $n" }
         assertEquals("My setup", SetupRules.freeName("My setup", emptyList(), numbered))

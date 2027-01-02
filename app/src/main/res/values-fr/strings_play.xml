@@ -149,6 +149,7 @@
     <string name="play_save_from_eden">Reprise depuis ta sauvegarde Eden Duo</string>
     <string name="play_save_from_native">Reprise depuis ta sauvegarde native</string>
     <string name="play_cant_see_running">Impossible de repérer les jeux lancés sans l’accès à l’appareil</string>
+    <string name="play_wait">Un instant…</string>
     <!-- What is wrong with a shortcut file, after its name in the problem above ("game.dpt: game.dpt is empty."). -->
     <!-- %1$s a template key, like file.id. -->
     <string name="play_shortcut_key_empty">« %1$s » est vide</string>

@@ -163,6 +163,7 @@ object ArtSetup {
 
     /** Asks, then downloads the LaunchBox database in the background for every system the user has. */
     fun downloadLaunchBox(ctx: Context) {
+        if (io.github.zahakj.tandem.NetGate.closed) { Toasts.show(io.github.zahakj.tandem.data.OFFLINE_NOTE); return }
         if (LaunchBoxDb.progress != null) { Toasts.show(Tx.s(R.string.scrape_lb_already)); return }
         val platforms = LaunchBoxDb.wantedPlatforms()
         if (platforms.isEmpty()) { Toasts.show(Tx.s(R.string.scrape_lb_none_of_yours)); return }
@@ -340,7 +341,7 @@ fun sourceStatus(s: ScrapeSource, cfg: ScrapeSettings = ScrapeConfig.settings): 
 }
 
 /** "Free key", "No account": what a source needs, shortest form. */
-private fun needs(s: ScrapeSource) = Tx.s(
+internal fun needs(s: ScrapeSource) = Tx.s(
     when (s) {
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> R.string.scrape_needs_none
         ScrapeSource.ScreenScraper -> R.string.scrape_needs_ss

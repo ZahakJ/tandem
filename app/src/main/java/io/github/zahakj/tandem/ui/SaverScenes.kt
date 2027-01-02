@@ -146,7 +146,7 @@ private fun ArtScene(run: SaverRun, t: State<Long>, alone: Boolean) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = ((t.value - n * ART_MS).toFloat() / ART_FADE_MS).coerceIn(0f, 1f) }) {
                 AsyncImage(
                     rememberSizedRequest(g.art!!, px), null,
-                    Modifier.fillMaxSize().graphicsLayer {
+                    Modifier.fillMaxSize().then(rememberArtReport(g.art)).graphicsLayer {
                         val p = ((t.value - n * ART_MS).toFloat() / (ART_MS + ART_FADE_MS)).coerceIn(0f, 1f)
                         val zoom = if (n % 2 == 0) 1.06f + 0.12f * p else 1.18f - 0.12f * p
                         scaleX = zoom; scaleY = zoom
@@ -161,25 +161,25 @@ private fun ArtScene(run: SaverRun, t: State<Long>, alone: Boolean) {
         val start = at % 2 == 0
         val low = at % 4 < 2
         val now = saverNow()
-        val words: @Composable (Modifier) -> Unit = { m -> Column(m, horizontalAlignment = if (start) Alignment.Start else Alignment.End) {
+        val words: @Composable (Modifier) -> Unit = { m -> ArtWords(m, horizontalAlignment = if (start) Alignment.Start else Alignment.End) {
             val logo = g.logo
             // Without the clear edge many logo files have, so it stands on the same line as the words under it.
             if (logo != null) AsyncImage(
                 LocalContext.current.let { c -> val px = tilePx(w * 0.36f); val stamp = Images.stampOf(logo.path); remember(logo, px, stamp) { prismLogoRequest(c, logo, px, stamp) } },
                 null, Modifier.width(w * 0.3f).height(h * 0.2f), contentScale = ContentScale.Fit, alignment = if (start) Alignment.BottomStart else Alignment.BottomEnd,
             ) else Text(
-                g.title, style = MaterialTheme.typography.displaySmall.onArt().asWritten(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                g.title, style = MaterialTheme.typography.displaySmall.artText().asWritten(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 textAlign = if (start) TextAlign.Start else TextAlign.End,
             )
-            Text(g.line, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium.onArt().asWritten(), color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (alone) Text(saverTime(now), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.headlineMedium.onArt().asWritten(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, softWrap = false)
+            Text(g.line, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium.artText().asWritten(), color = artWhite(0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (alone) Text(saverTime(now), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.headlineMedium.artText().asWritten(), color = artWhite(0.9f), maxLines = 1, softWrap = false)
         } }
         Row(
             Modifier.align(if (low) (if (start) Alignment.BottomStart else Alignment.BottomEnd) else (if (start) Alignment.TopStart else Alignment.TopEnd))
                 .padding(horizontal = w * 0.055f, vertical = h * 0.08f).widthIn(max = w * (if (alone) 0.62f else 0.46f))
                 .graphicsLayer {
                     val into = t.value - at * ART_MS
-                    alpha = ((into - 1_500f) / 1_600f).coerceIn(0f, 1f) * ((ART_MS - into) / 1_400f).coerceIn(0f, 1f)
+                    fadeWhole(((into - 1_500f) / 1_600f).coerceIn(0f, 1f) * ((ART_MS - into) / 1_400f).coerceIn(0f, 1f))
                     translationX = 10.dp.toPx() * (into.toFloat() / ART_MS - 0.5f) * (if (start) 1 else -1)
                 },
             horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically,

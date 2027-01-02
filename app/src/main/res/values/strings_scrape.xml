@@ -555,10 +555,10 @@
     <string name="scrape_needs_iidb">iiSU account</string>
     <string name="scrape_iidb_setup">Copy the iiDB API key from your iiSU profile and paste it here. Save an empty field to remove it.</string>
     <string name="scrape_iidb_sends">Game title, system and preferred region. Your key goes only to the iiDB API.</string>
-    <string name="scrape_iidb_denied">iiDB denied access. Check your personal API key.</string>
-    <string name="scrape_iidb_limited">iiDB reached its request limit. Try again later.</string>
+    <string name="scrape_iidb_denied">iiDB denied access. Check your personal API key</string>
+    <string name="scrape_iidb_limited">iiDB reached its request limit. Try again later</string>
     <string name="scrape_iidb_key_error">Check the iiDB key in Set up sources.</string>
-    <string name="scrape_iidb_unavailable">Could not get artwork from iiDB.</string>
+    <string name="scrape_iidb_unavailable">Could not get artwork from iiDB</string>
     <string name="scrape_iidb_connected">Connected to iiDB.</string>
     <string name="scrape_iidb_key_ask">Personal iiDB API key</string>
     <!-- iiDB's terms ask for this credit. %1$s is scrape_card_gives_text, what it gives. -->

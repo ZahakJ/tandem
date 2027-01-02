@@ -94,10 +94,10 @@ private sealed interface Inside {
 
 /** What stands above the icons and what stands below them, over the whole room of the row; nothing of it is in the way of a finger on the icons. */
 @Composable
-internal fun OneRowDetails(items: List<GridItem>, r: OneRow, plan: RowPlan, modifier: Modifier) {
+internal fun OneRowDetails(items: List<GridItem>, card: Game?, r: OneRow, plan: RowPlan, modifier: Modifier) {
     if (r.shows("banner")) BarLines.Keep()
     // Read here, not by the caller, so a step recomposes only these.
-    val item = rowsOwn(IconGrid.told(items, LocalContext.current)) ?: return
+    val item = rowsOwn(IconGrid.told(items, LocalContext.current, card)) ?: return
     // Coming here from more rows, the icons still cross this room: the words wait until they are nearly there.
     val zoomed = remember { IconGrid.zooming }
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null ||
@@ -196,7 +196,7 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
             },
             horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally,
         ) {
-            val parted: @Composable () -> Unit = { if (come == null) part() else Column(Modifier.graphicsLayer { alpha = come.value }, horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) { part() } }
+            val parted: @Composable () -> Unit = { if (come == null) part() else Column(Modifier.graphicsLayer { fadeWhole(come.value) }, horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) { part() } }
             if (s.above) parted()
             // A game whose playing the other screen shows says what it is instead: its system, year and kind.
             val line = if (!s.words || plan.facts <= 0.dp) "" else if (it.game != null && r.bottom != "details" && Store.settings.look.gridDetails == "spotlight") gameFactsLine(it.game)
@@ -204,11 +204,17 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
             // Right over the dock, with a line of facts or without.
             val noFacts = s.docked && line.isEmpty()
             if (noFacts) Spacer(Modifier.height(plan.facts))
-            if (s.words && plan.name > 0.dp) Box(wide.height(plan.name).padding(horizontal = pad), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
-                RowName(it, r.name, plan.name, if (start) TextAlign.Start else TextAlign.Center)
-            }
-            if (s.words && plan.facts > 0.dp && !noFacts) Box(wide.height(plan.facts).padding(horizontal = pad), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
-                if (line.isNotEmpty()) SignText(line, MaterialTheme.typography.titleSmall.onArtInk(), lerp(it.color, Palette.Text, 0.62f))
+            if (s.words) Column(wide.underTheRest().padding(horizontal = pad), horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) {
+                // The words on whatever is behind the row, one soft ground round them; a pale one never round a white logo.
+                val spot = rememberArtSpot(every = true)
+                val all = Themes.live.dark || r.name != "logo"
+                val side = if (start) Alignment.CenterStart else Alignment.Center
+                ArtWords(spot = spot, on = all, horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) {
+                    if (plan.name > 0.dp) Box(Modifier.height(plan.name), contentAlignment = side) { RowName(it, r.name, plan.name, if (start) TextAlign.Start else TextAlign.Center) }
+                    if (plan.facts > 0.dp && !noFacts) Box(Modifier.height(plan.facts), contentAlignment = side) {
+                        if (line.isNotEmpty()) ArtWords(spot = spot, on = !all) { SignText(line, MaterialTheme.typography.titleSmall.overArt(), artInk(lerp(it.color, Palette.Text, 0.62f))) }
+                    }
+                }
             }
             if (!s.above) parted()
         }
@@ -216,6 +222,9 @@ private fun RowSide(side: RowSideOf, here: Boolean, modifier: Modifier, chosen: 
     BannerHold(if (side.part == "banner" && side.item.kind != TileKind.Empty) BannerOf(side.item, side.r, side.room, side.tall, side.above, side.plan.name > 0.dp) else null, here, side.chosen)
     }
 }
+
+/** How deep [RowArt]'s veil is from top to bottom. */
+private val VeilFoot = arrayOf(0f to 0.3f, 0.2f to 0.26f, 0.5f to 0.5f, 0.68f to 0.8f, 1f to 0.9f)
 
 /** The main colour of the art seen before, by file ([RowArt]'s veil). */
 private val VeilColors = android.util.LruCache<String, Int>(128)
@@ -245,14 +254,14 @@ private fun picturesOf(game: Game): List<File>? {
 private fun RowName(item: GridItem, how: String, room: Dp, align: TextAlign) {
     val logo = if (how != "logo") null else remember(item.key, item.game?.meta, IconPacks.version, io.github.zahakj.tandem.inside.GamePictures.revision) {
         item.game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item)
-    }
+    }.takeUnless { NewWrap.hides(item.game) }
     if (logo != null) AsyncImage(
         rememberSizedRequest(logo, 700), item.title, Modifier.fillMaxHeight().padding(vertical = 5.dp).widthIn(max = 340.dp), contentScale = ContentScale.Fit,
     ) else {
         val large = room >= 40.dp
-        val style = (if (large) MaterialTheme.typography.headlineSmall.copy(fontSize = 27.sp, lineHeight = 32.sp) else MaterialTheme.typography.titleLarge).forNames().onArtInk()
+        val style = (if (large) MaterialTheme.typography.headlineSmall.copy(fontSize = 27.sp, lineHeight = 32.sp) else MaterialTheme.typography.titleLarge).forNames().overArt()
         val name: @Composable (Float, Int) -> Unit = { size, lines ->
-            Text(item.title, style = if (size == 0f) style else style.copy(fontSize = size.sp, lineHeight = (size * 1.18f).sp), color = Palette.Text, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)
+            Text(nameOf(item.game, item.title), style = if (size == 0f) style else style.copy(fontSize = size.sp, lineHeight = (size * 1.18f).sp), color = Palette.Text, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)
         }
         // A long one is smaller before it is on two lines, and there before it is cut.
         val free = Modifier.wrapContentHeight(unbounded = true)
@@ -294,15 +303,14 @@ private fun BigFacts(item: GridItem, h: Dp, start: Boolean) {
             if (last > 0) Dates.relative(last) to Tx.s(R.string.screens_fact_last_played) else null,
         )
     }
-    Row(
-        Modifier.fillMaxWidth().height(h).padding(horizontal = 30.dp),
-        horizontalArrangement = Arrangement.spacedBy(34.dp, if (start) Alignment.Start else Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+    Box(Modifier.fillMaxWidth().height(h).padding(horizontal = 30.dp), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) { ArtWords(spot = rememberArtSpot(every = true)) { Row(
+        horizontalArrangement = Arrangement.spacedBy(34.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         for ((value, label) in facts) Column(horizontalAlignment = if (start) Alignment.Start else Alignment.CenterHorizontally) {
-            Text(value, style = MaterialTheme.typography.titleLarge.onArtInk(), color = Palette.Text, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelMedium.onArtInk(), color = Palette.Muted, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.titleLarge.overArt(), color = Palette.Text, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelMedium.overArt(), color = artInk(Palette.Muted), maxLines = 1)
         }
-    }
+    } } }
 }
 
 /** The strip of what is inside [item], [h] tall: only as many as fit whole. It is there to look at; a tap opens one. */
@@ -362,7 +370,7 @@ private fun insideOf(item: GridItem, builtIn: String?, shots: List<Shot>, pictur
             notes.games.entries.mapNotNull { (k, text) -> title(k)?.let { Inside.Note(it, text, item.open) } }
         written.take(6).ifEmpty { recent(games.values.filter { Privacy.canShow(it) && it.meta.lastPlayed > 0 }) }
     }
-    else -> recent(item.games.filter { Privacy.canShow(it) })
+    else -> recent(item.games.filter { Privacy.canShow(it) && !NewWrap.hides(it) })
 }
 
 private fun recent(games: List<Game>): List<Inside> = games.byOnceDescending { it.meta.lastPlayed }.take(10).map { Inside.Cover(it) }
@@ -426,7 +434,7 @@ private fun rowsOwn(now: GridItem?): GridItem? {
  */
 @Composable
 private fun RowArt(slot: ScreenSlot, game: Game?, r: OneRow) {
-    val shown = game?.takeIf { g -> Libraries.of(g)?.keyArt(g, slot == ScreenSlot.Bottom) != null }
+    val shown = game?.takeIf { g -> !NewWrap.hides(g) && Libraries.of(g)?.keyArt(g, slot == ScreenSlot.Bottom) != null }
     val inks = rememberStripInks()
     val start = r.place == "start"
     KeyedContent(
@@ -450,11 +458,13 @@ private fun RowArt(slot: ScreenSlot, game: Game?, r: OneRow) {
         }
         val veil by animateColorAsState(lerp(own?.let(::Color) ?: system, Palette.Night, if (own != null) 0.8f else 0.86f), Motion.timed(140), label = "veil")
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = up.value }.background(veil)) {
-            HeroArt(g, Modifier.fillMaxSize(), video = r.bottom != "details", onArt = { art = it }, onShown = { scope.launch { up.animateTo(1f, Motion.timed(220)) } })
+            val under = lerp(own?.let(::Color) ?: system, Palette.Night, if (own != null) 0.8f else 0.86f)
+            val fade = remember(under) { ArtFade(under) { _, y -> 1f - ArtFade.along(y, *VeilFoot) } }
+            androidx.compose.runtime.CompositionLocalProvider(LocalArtFade provides fade) {
+                HeroArt(g, Modifier.fillMaxSize(), video = r.bottom != "details", onArt = { art = it }, onShown = { scope.launch { up.animateTo(1f, Motion.timed(220)) } })
+            }
             Spacer(Modifier.fillMaxSize().drawWithCache {
-                val foot = Brush.verticalGradient(
-                    0f to veil.copy(alpha = 0.3f), 0.2f to veil.copy(alpha = 0.26f), 0.5f to veil.copy(alpha = 0.5f), 0.68f to veil.copy(alpha = 0.8f), 1f to veil.copy(alpha = 0.9f),
-                )
+                val foot = Brush.verticalGradient(*VeilFoot.map { (at, a) -> at to veil.copy(alpha = a) }.toTypedArray())
                 // The strip keeps the ink it has on the wallpaper (StripInk): what is behind it here goes the other way.
                 val strip = if (inks.start.luminance() > 0.5f) Color.Black else Color.White
                 val edge = Brush.verticalGradient(0f to strip.copy(alpha = 0.55f), 1f to strip.copy(alpha = 0f), startY = 0f, endY = 84.dp.toPx())

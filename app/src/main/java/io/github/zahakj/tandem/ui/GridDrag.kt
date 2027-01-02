@@ -120,7 +120,7 @@ object GridDrag {
     internal var drag by mutableStateOf<GridDragging?>(null)
         private set
     internal val zones = HashMap<String, DropZone>()
-    internal var host: LayoutCoordinates? = null
+    internal var host: LayoutCoordinates? by Loosely()
 
     private fun zoneKey(folder: String?) = folder ?: ""
 

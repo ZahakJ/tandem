@@ -11,7 +11,6 @@ import io.github.zahakj.tandem.data.mutableIntStateOf
 import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -31,7 +30,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.cbrt
-import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -134,27 +132,19 @@ internal fun rememberInks(keys: List<String>): Map<String, Color> {
 }
 
 /**
- * The games' wide pictures as bitmaps, kept for the page in view and those beside it, and let go with the page. Each is as
- * large as it is drawn, and what a page may hold is counted in bytes: many small ones cost no more than a few large ones.
+ * The games' wide pictures as bitmaps, kept for the page in view and those beside it, and let go with the page: each as large
+ * as a mountain wants it.
  */
 internal object StatsArt {
-    /** The largest a picture is asked for: what a mountain is drawn from. */
+    /** What a mountain is drawn from. */
     val WHOLE = IntSize(480, 270)
     /** Bytes of all that are kept: the page in view and the ones left last, so going back finds them. */
     const val KEPT = 24 * 1024 * 1024
-    /** Bytes one page may ask for. With more games each has a smaller share, never none. */
-    const val MOST = 8 * 1024 * 1024
-    /** The most one picture may take, however few there are: six tall covers fill a page of mountains. */
-    private const val SHARE = MOST / 6
-    /** Sizes asked for are whole steps of this, so a few pixels more need no other picture. */
-    private const val STEP = 16
+    /** The most one picture may take: a page of mountains has six, and tall covers among them. */
+    const val SHARE = 8 * 1024 * 1024 / 6
 
-    /** A picture as its file was at [time], for a place of [ask]: another one saved in its place is another picture. [cut]: made smaller than that, for so many bytes. */
-    private class Kept(val path: String, val time: Long, val ask: IntSize, val cut: Int?, val picture: Bitmap) {
-        fun fills(to: IntSize) = ask.width >= to.width && ask.height >= to.height
-        /** Large enough for [to], and not far over [share] while there is little [room]. What was cut is made again only for a much larger share. */
-        fun serves(to: IntSize, share: Int, room: Boolean) = fills(to) && (room || picture.allocationByteCount <= share * 2L) && (cut == null || share <= cut * 1.5f)
-    }
+    /** A picture as its file was at [time]: another one saved in its place is another picture. */
+    private class Kept(val path: String, val time: Long, val picture: Bitmap)
     private val kept = object : LruCache<String, Kept>(KEPT) { override fun sizeOf(key: String, value: Kept) = value.picture.allocationByteCount }
 
     /** The files that could not be read, by game. */
@@ -172,50 +162,30 @@ internal object StatsArt {
     /** Which picture [key] has now and when it was saved; null: none. */
     suspend fun mark(key: String): String? = withContext(Dispatchers.IO) { file(key)?.let { "${it.path}:${it.lastModified()}" } }
 
-    /** The picture there is; with [least], only one made for a place as large as that. */
-    fun now(key: String, least: IntSize = IntSize.Zero): Bitmap? = kept.get(key)?.let { k -> k.picture.takeIf { k.fills(least) && (least == IntSize.Zero || k.cut == null || k.cut >= SHARE) && k.path == file(key)?.path } }
-
-    /** Half of it is free: what is larger than it need be may stay so, and nothing is read twice. */
-    private val roomy: Boolean get() = kept.size() <= KEPT / 2
+    /** The picture there is. */
+    fun now(key: String): Bitmap? = kept.get(key)?.takeIf { it.path == file(key)?.path }?.picture
 
     /** Whether [key] has no picture to wait for: none at all, or one that could not be read. */
     fun bare(key: String): Boolean = file(key).let { it == null || unread[key] == it.path }
 
-    /** What a page with [games] of them leaves for each. */
-    fun share(games: Int): Int = minOf(SHARE, MOST / games.coerceAtLeast(1))
-
-    /** The size to ask each game's picture at, for the [places] it is drawn in. */
-    fun sizes(places: List<Pair<String, Size>>): Map<String, IntSize> {
-        fun up(v: Float, most: Int) = ((ceil(v).toInt() + STEP - 1) / STEP * STEP).coerceIn(STEP, most)
-        val out = HashMap<String, IntSize>()
-        for ((k, s) in places) {
-            val had = out[k]
-            out[k] = IntSize(maxOf(had?.width ?: 0, up(s.width, WHOLE.width)), maxOf(had?.height ?: 0, up(s.height, WHOLE.height)))
-        }
-        return out
-    }
-
-    /** [key]'s picture, large enough to fill [ask], and of about [share] bytes at most. */
-    suspend fun load(ctx: Context, key: String, ask: IntSize = WHOLE, share: Int = SHARE): Bitmap? {
+    /** [key]'s picture, of [SHARE] bytes at most. */
+    suspend fun load(ctx: Context, key: String): Bitmap? {
         val (f, time) = withContext(Dispatchers.IO) { file(key)?.let { it to it.lastModified() } } ?: return null
-        fun had() = kept.get(key)?.takeIf { it.path == f.path && it.time == time }
-        val had = had()
-        if (had != null && had.serves(ask, share, roomy)) return had.picture
-        // One that serves another page too only grows, or the two would take turns.
-        val to = if (had == null || !roomy && had.picture.allocationByteCount > share * 2L) ask else IntSize(maxOf(ask.width, had.ask.width), maxOf(ask.height, had.ask.height))
+        fun had() = kept.get(key)?.takeIf { it.path == f.path && it.time == time }?.picture
+        had()?.let { return it }
         // In plain memory: a mountain is drawn from it, and so is the saved picture. Kept here only, not by the loader too.
-        val r = ImageRequest.Builder(ctx).data(f).size(to.width, to.height).scale(Scale.FILL).precision(Precision.EXACT).allowHardware(false).memoryCachePolicy(CachePolicy.READ_ONLY).build()
+        val r = ImageRequest.Builder(ctx).data(f).size(WHOLE.width, WHOLE.height).scale(Scale.FILL).precision(Precision.EXACT).allowHardware(false).memoryCachePolicy(CachePolicy.READ_ONLY).build()
         val whole = ((coil.Coil.imageLoader(ctx).execute(r) as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
         if (whole == null) { if (unread.put(key, f.path) != f.path) misses++; return null }
         if (unread.remove(key) != null) misses++
-        // Another may have asked for it meanwhile, and for a larger one.
-        had()?.let { if (it !== had && it.serves(ask, share, roomy)) return it.picture }
-        val b = if (whole.allocationByteCount <= share) whole else withContext(Dispatchers.Default) { within(whole, share) }
-        kept.put(key, Kept(f.path, time, to, share.takeIf { b !== whole }, b))
+        // Another may have asked for it meanwhile.
+        had()?.let { return it }
+        val b = if (whole.allocationByteCount <= SHARE) whole else withContext(Dispatchers.Default) { within(whole, SHARE) }
+        kept.put(key, Kept(f.path, time, b))
         return b
     }
 
-    /** [b] no larger than [bytes]: a tall cover, a long strip, or one of very many. */
+    /** [b] no larger than [bytes]: a tall cover or a long strip. */
     private fun within(b: Bitmap, bytes: Int): Bitmap {
         val k = sqrt(bytes / 4f / (b.width.toFloat() * b.height))
         return if (k >= 1f) b else Bitmap.createScaledBitmap(b, (b.width * k).toInt().coerceAtLeast(1), (b.height * k).toInt().coerceAtLeast(1), true)
@@ -235,24 +205,20 @@ private const val TOGETHER = 6
 private const val WAVE = 600L
 
 /**
- * The pictures of [keys], each large enough for its place in [sizes]; those not in it, and the ones in [whole], at their
- * largest. What is to be had is there at once, never one too small for its place where no size is told; the others come
- * together, and again when one is replaced.
+ * The pictures of [keys]. What is to be had is there at once; the others come together, and again when one is replaced.
  */
 @Composable
-internal fun rememberArts(keys: List<String>, sizes: Map<String, IntSize> = emptyMap(), whole: List<String> = emptyList()): Map<String, Bitmap> {
+internal fun rememberArts(keys: List<String>): Map<String, Bitmap> {
     val ctx = LocalContext.current
     val libs = Libraries.all
     val meta = Store.meta
-    fun least(k: String) = if (k in sizes) IntSize.Zero else StatsArt.WHOLE
-    var arts by remember(keys) { mutableStateOf(keys.mapNotNull { k -> StatsArt.now(k, least(k))?.let { k to it } }.toMap()) }
-    LaunchedEffect(keys, sizes, whole, libs, meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
-        val share = StatsArt.share(keys.size)
+    var arts by remember(keys) { mutableStateOf(keys.mapNotNull { k -> StatsArt.now(k)?.let { k to it } }.toMap()) }
+    LaunchedEffect(keys, libs, meta, io.github.zahakj.tandem.inside.GamePictures.revision) {
         val read = HashMap<String, Bitmap?>()
         var shown = System.nanoTime()
         for (some in keys.chunked(TOGETHER)) {
             coroutineScope {
-                some.map { k -> k to async { val size = sizes[k]; if (size == null || k in whole) StatsArt.load(ctx, k) else StatsArt.load(ctx, k, size, share) } }.forEach { (k, b) -> read[k] = b.await() }
+                some.map { k -> k to async { StatsArt.load(ctx, k) } }.forEach { (k, b) -> read[k] = b.await() }
             }
             if (some.last() != keys.last() && System.nanoTime() - shown < WAVE * 1_000_000) continue
             if (read.any { (k, b) -> arts[k] !== b }) arts = HashMap(arts).apply { for ((k, b) in read) if (b == null) remove(k) else put(k, b) }

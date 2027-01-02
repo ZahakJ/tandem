@@ -174,13 +174,20 @@ fun fineTuneSettings(): SettingSection {
         look = { on -> WrapScene(on) }, en = "Wrap new games",
     ) { on -> updateLook { it.copy(wrapNew = on) } }
         .copy(keywords = "new game gift present wrapped unwrap surprise ribbon added")
+    // Only while there is something to open (NewWrap.kt).
+    val ctx = LocalContext.current
+    val presents = remember(NewWrap.wrapped, look.wrapNew) { NewWrap.waiting().size }
+    val unwrap = if (presents < 2) null else SettingRow(
+        Tx.s(R.string.tune_wrap_all), Tx.p(R.plurals.home_games_count, presents), Palette.Peach, Glyph.GiftOpen, help = Tx.s(R.string.tune_wrap_all_help), action = Tx.s(R.string.tune_wrap_hint), preview = { WrapScene(false) }, en = "Unwrap all",
+        keywords = "open all presents gifts new games",
+    ) { NewWrap.all(ctx) }
     val captures = toggle(
         Tx.s(R.string.tune_captures), Glyph.Image, Palette.Sky, Tx.s(R.string.tune_captures_help), look.capturePile,
         look = { on -> CapturePileScene(on) }, en = "Your screenshots",
     ) { on -> updateLook { it.copy(capturePile = on) } }
         .copy(keywords = "screenshots captures pictures pile photos prints game details card gallery")
 
-    return SettingSection(Tx.s(R.string.tune_title), listOf(thickness, zoom, corners, dockShape, dockCount, folderLogo, wrap, captures), en = "Fine-tune")
+    return SettingSection(Tx.s(R.string.tune_title), listOfNotNull(thickness, zoom, corners, dockShape, dockCount, folderLogo, wrap, unwrap, captures), en = "Fine-tune")
 }
 
 // --- On the row: each option as a small picture --------------------------------------------------------------

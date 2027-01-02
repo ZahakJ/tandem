@@ -72,7 +72,7 @@ fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, on
     Box(modifier.travels("g:${game.key}", game = true).fillMaxSize()) {
         GameCover(game, fill = fill, only = only, least = least, still = still, wraps = wraps, onShown = onShown)
         // The icon out of the game's own file has no title on it, as box art has.
-        if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(game)
+        if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(if (wraps) nameOf(game) else game.title)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -87,14 +87,14 @@ fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, on
 
 /** The game's name under the icon on its tile, where there is room: never on a wide or a tiny cover. */
 @Composable
-private fun TileName(game: Game) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun TileName(name: String) = BoxWithConstraints(Modifier.fillMaxSize()) {
     if (maxWidth < PlainWords || maxWidth > maxHeight * 1.1f) return@BoxWithConstraints
     // The tile fills the cover's height, and its icon ends at 72 % of that.
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(maxHeight * 0.26f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         val style = MaterialTheme.typography.labelLarge.forNames()
         val line = with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toDp() }
         Text(
-            game.title, style = style.copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 8f)), color = Color.White,
+            name, style = style.copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 8f)), color = Color.White,
             textAlign = TextAlign.Center, maxLines = if (this@BoxWithConstraints.maxHeight * 0.26f >= line * 2) 2 else 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -106,9 +106,9 @@ private fun TileName(game: Game) = BoxWithConstraints(Modifier.fillMaxSize()) {
  * over a faint device; a cover too small for words shows the device alone.
  */
 @Composable
-internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
+internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier, name: String = game.title) {
     val style = MaterialTheme.typography.titleSmall.forNames()
-    val longest = remember(game.title) { game.title.split(' ').maxBy { it.length } }
+    val longest = remember(name) { name.split(' ').maxBy { it.length } }
     // Lighter than the ground on a dark theme, darker on a light one.
     val ink = lerp(SystemColors.of(game.platform.id).copy(alpha = 1f), Palette.Text, 0.5f)
     val ground = Palette.Night
@@ -119,7 +119,7 @@ internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
     var over by remember(game.key) { mutableStateOf(false) }
     Layout(
         {
-            Text(game.title, style = style, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(name, style = style, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
             // Measured, never placed: how wide a long word is.
             if (longest.length > 5) Text(longest, Modifier.clearAndSetSemantics {}, style = style, maxLines = 1, softWrap = false)
         },
@@ -211,7 +211,7 @@ fun GameCard(
         ) { GameArt(game, fill = fill, wraps = true); badge?.invoke(this) }
         if (Titles.under(titles)) {
             Text(
-                game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium.forNames(),
+                nameOf(game), Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = Palette.Muted,
             )
         }

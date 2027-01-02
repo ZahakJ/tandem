@@ -227,7 +227,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                                 GameCard(
                                     g, Modifier.size(Grid.rowCard(card, CoverArts.chosen(ctx, g))).takesFocus(route, key, key == target),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
-                                    onClick = { Launcher.launch(ctx, g) },
+                                    onClick = { NewWrap.press(ctx, g) },
                                     titles = TitleSpot.HomeRow,
                                 )
                             }
@@ -307,7 +307,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                                 GameCard(
                                     g, Modifier.size(Grid.rowCard(card, CoverArts.chosen(ctx, g))).takesFocus(route, key, key == target),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
-                                    onClick = { Launcher.launch(ctx, g) },
+                                    onClick = { NewWrap.press(ctx, g) },
                                     titles = TitleSpot.HomeRow,
                                 )
                             }
@@ -466,7 +466,7 @@ internal fun GameShelfView(routeKey: String, folders: List<GroupItem>, games: Li
             val color = SystemColors.of(g.platform.id)
             GridItem(
                 g.key, TileKind.Game, g.title, g.platform.name, g.platform.name, color, TileArt.GameBox(g), listOf(g),
-                Selected.GameItem(g), default = false, open = { Launcher.launch(ctx, g) }, game = g,
+                Selected.GameItem(g), default = false, open = { NewWrap.press(ctx, g) }, game = g,
             )
         }
         val own = games.map { it.platform.id }.distinct().singleOrNull()?.let { id -> Libraries.byId(id)?.platform?.name } ?: Tx.s(R.string.home_shelf_games)
@@ -592,7 +592,7 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
             GameCard(
                 g, zoom.glides(g.key, sized = true).aspectRatio(aspect).takesFocus(routeKey, g.key, g.key == target),
                 onFocus = { Selection.current = Selected.GameItem(g) },
-                onClick = { Launcher.launch(ctx, g) },
+                onClick = { NewWrap.press(ctx, g) },
             )
         }
     }

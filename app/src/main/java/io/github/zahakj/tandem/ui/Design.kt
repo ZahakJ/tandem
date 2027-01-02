@@ -363,80 +363,84 @@ fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean 
         }
     }
     Canvas(modifier.size(size).graphicsLayer { translationY = (if (bobbing) -Ambient.pingPong(1400, lively = true) * size.toPx() * 0.06f else 0f) - hop.value * size.toPx() * 0.22f; rotationZ = hop.value * 6f }) {
-        val w = this.size.width
-        val h = this.size.height
-        val r = CornerRadius(w * 0.14f)
-        val top = Size(w * 0.84f, h * 0.44f)
-        val bottom = Size(w * 0.72f, h * 0.36f)
-        val topAt = Offset((w - top.width) / 2, h * 0.04f)
-        val bottomAt = Offset((w - bottom.width) / 2, h * 0.56f)
-        // Pip keeps its own dark screens even in light themes, so its face always reads.
-        val screen = if (Themes.live.dark) Palette.NightDeep else Palette.Text
-        val screen2 = if (Themes.live.dark) Palette.Night else Palette.Text.copy(alpha = 0.85f)
-        val face = if (Themes.live.dark) Palette.Text else Palette.Night
-        // Hinge
-        drawRoundRect(Palette.Lavender.copy(alpha = 0.7f), Offset(w * 0.3f, h * 0.47f), Size(w * 0.4f, h * 0.1f), CornerRadius(w * 0.05f))
-        // Body halves
-        drawRoundRect(Palette.Mint, topAt, top, r)
-        drawRoundRect(Palette.Sky, bottomAt, bottom, r)
-        // Screens
-        val inset = w * 0.07f
-        drawRoundRect(screen, topAt + Offset(inset, inset), Size(top.width - 2 * inset, top.height - 2 * inset), CornerRadius(w * 0.08f))
-        drawRoundRect(screen2, bottomAt + Offset(inset, inset * 0.8f), Size(bottom.width - 2 * inset, bottom.height - 1.6f * inset), CornerRadius(w * 0.07f))
-        // Face on the top screen
-        val eyeY = topAt.y + top.height * 0.48f
-        val eyeDx = top.width * 0.2f
-        val cx = w / 2
-        // Big round eyes (white) with large dark pupils that travel far, so glances read even when Pip is small.
-        val eyeR = w * 0.068f
-        val open = if (still) 1f else blinkAnim.value
-        for (side in listOf(-1, 1)) {
-            val c = Offset(cx + side * eyeDx + lookX.value * eyeR * 0.25f, eyeY + lookY.value * eyeR * 0.2f)
-            val pupil = Offset(lookX.value * eyeR * 0.5f, lookY.value * eyeR * 0.4f)
-            when {
-                mood == 2 -> drawLine(face, c - Offset(eyeR, 0f), c + Offset(eyeR, 0f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
-                open < 0.35f -> drawArc(
-                    // A closed eye: a happy little curve, clearly visible as a blink.
-                    face, 10f, 160f, false, topLeft = c - Offset(eyeR, eyeR * 0.6f), size = Size(eyeR * 2, eyeR * 1.2f),
-                    style = Stroke(width = w * 0.035f, cap = StrokeCap.Round),
-                )
-                else -> {
-                    drawOval(face, c - Offset(eyeR, eyeR * open), Size(eyeR * 2, eyeR * 2 * open))
-                    drawCircle(screen, eyeR * 0.58f * open.coerceAtLeast(0.6f), c + pupil)
-                    // Sparkle stays put while the pupil moves, so the eye looks wet and alive.
-                    drawCircle(face, eyeR * 0.2f, c + pupil + Offset(eyeR * 0.22f, -eyeR * 0.24f))
-                }
-            }
-        }
-        // Cheeks and smile
-        for (side in listOf(-1, 1)) {
-            drawCircle(Palette.Peach.copy(alpha = 0.75f), w * 0.04f, Offset(cx + side * eyeDx * 1.55f, eyeY + w * 0.06f))
-        }
-        if (mood == 3) {
-            // Worried: brows raised towards the middle, and a small frown instead of the smile.
-            for (side in listOf(-1, 1)) {
-                val bx = cx + side * eyeDx
-                val by = eyeY - eyeR * 1.6f
-                drawLine(face, Offset(bx + side * eyeR * 1.1f, by + eyeR * 0.35f), Offset(bx - side * eyeR * 0.9f, by - eyeR * 0.35f), strokeWidth = w * 0.028f, cap = StrokeCap.Round)
-            }
-            drawArc(
-                face, 205f, 130f, false,
-                topLeft = Offset(cx - w * 0.055f, eyeY + w * 0.075f), size = Size(w * 0.11f, w * 0.07f),
-                style = Stroke(width = w * 0.03f, cap = StrokeCap.Round),
+        drawPip(lookX.value, lookY.value, if (still) 1f else blinkAnim.value, mood)
+    }
+}
+
+/** Pip itself, one drawing for everywhere: [open] is how far its eyes are, [mood] 2 sleeps and 3 worries. */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPip(lookX: Float, lookY: Float, open: Float, mood: Int) {
+    val w = size.width
+    val h = size.height
+    val r = CornerRadius(w * 0.14f)
+    val top = Size(w * 0.84f, h * 0.44f)
+    val bottom = Size(w * 0.72f, h * 0.36f)
+    val topAt = Offset((w - top.width) / 2, h * 0.04f)
+    val bottomAt = Offset((w - bottom.width) / 2, h * 0.56f)
+    // Pip keeps its own dark screens even in light themes, so its face always reads.
+    val screen = if (Themes.live.dark) Palette.NightDeep else Palette.Text
+    val screen2 = if (Themes.live.dark) Palette.Night else Palette.Text.copy(alpha = 0.85f)
+    val face = if (Themes.live.dark) Palette.Text else Palette.Night
+    // Hinge
+    drawRoundRect(Palette.Lavender.copy(alpha = 0.7f), Offset(w * 0.3f, h * 0.47f), Size(w * 0.4f, h * 0.1f), CornerRadius(w * 0.05f))
+    // Body halves
+    drawRoundRect(Palette.Mint, topAt, top, r)
+    drawRoundRect(Palette.Sky, bottomAt, bottom, r)
+    // Screens
+    val inset = w * 0.07f
+    drawRoundRect(screen, topAt + Offset(inset, inset), Size(top.width - 2 * inset, top.height - 2 * inset), CornerRadius(w * 0.08f))
+    drawRoundRect(screen2, bottomAt + Offset(inset, inset * 0.8f), Size(bottom.width - 2 * inset, bottom.height - 1.6f * inset), CornerRadius(w * 0.07f))
+    // Face on the top screen
+    val eyeY = topAt.y + top.height * 0.48f
+    val eyeDx = top.width * 0.2f
+    val cx = w / 2
+    // Big round eyes (white) with large dark pupils that travel far, so glances read even when Pip is small.
+    val eyeR = w * 0.068f
+    for (side in listOf(-1, 1)) {
+        val c = Offset(cx + side * eyeDx + lookX * eyeR * 0.25f, eyeY + lookY * eyeR * 0.2f)
+        val pupil = Offset(lookX * eyeR * 0.5f, lookY * eyeR * 0.4f)
+        when {
+            mood == 2 -> drawLine(face, c - Offset(eyeR, 0f), c + Offset(eyeR, 0f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+            open < 0.35f -> drawArc(
+                // A closed eye: a happy little curve, clearly visible as a blink.
+                face, 10f, 160f, false, topLeft = c - Offset(eyeR, eyeR * 0.6f), size = Size(eyeR * 2, eyeR * 1.2f),
+                style = Stroke(width = w * 0.035f, cap = StrokeCap.Round),
             )
-        } else drawArc(
-            face, 20f, 140f, false,
-            topLeft = Offset(cx - w * 0.07f, eyeY + w * 0.01f), size = Size(w * 0.14f, w * 0.1f),
+            else -> {
+                drawOval(face, c - Offset(eyeR, eyeR * open), Size(eyeR * 2, eyeR * 2 * open))
+                drawCircle(screen, eyeR * 0.58f * open.coerceAtLeast(0.6f), c + pupil)
+                // Sparkle stays put while the pupil moves, so the eye looks wet and alive.
+                drawCircle(face, eyeR * 0.2f, c + pupil + Offset(eyeR * 0.22f, -eyeR * 0.24f))
+            }
+        }
+    }
+    // Cheeks and smile
+    for (side in listOf(-1, 1)) {
+        drawCircle(Palette.Peach.copy(alpha = 0.75f), w * 0.04f, Offset(cx + side * eyeDx * 1.55f, eyeY + w * 0.06f))
+    }
+    if (mood == 3) {
+        // Worried: brows raised towards the middle, and a small frown instead of the smile.
+        for (side in listOf(-1, 1)) {
+            val bx = cx + side * eyeDx
+            val by = eyeY - eyeR * 1.6f
+            drawLine(face, Offset(bx + side * eyeR * 1.1f, by + eyeR * 0.35f), Offset(bx - side * eyeR * 0.9f, by - eyeR * 0.35f), strokeWidth = w * 0.028f, cap = StrokeCap.Round)
+        }
+        drawArc(
+            face, 205f, 130f, false,
+            topLeft = Offset(cx - w * 0.055f, eyeY + w * 0.075f), size = Size(w * 0.11f, w * 0.07f),
             style = Stroke(width = w * 0.03f, cap = StrokeCap.Round),
         )
-        // D-pad and buttons on the lower half
-        val padC = Offset(bottomAt.x + bottom.width * 0.27f, bottomAt.y + bottom.height * 0.52f)
-        val arm = w * 0.045f
-        drawRoundRect(Palette.Lavender, padC - Offset(arm * 1.5f, arm / 2), Size(arm * 3, arm), CornerRadius(arm / 3))
-        drawRoundRect(Palette.Lavender, padC - Offset(arm / 2, arm * 1.5f), Size(arm, arm * 3), CornerRadius(arm / 3))
-        drawCircle(Palette.Peach, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.72f, padC.y - arm * 0.6f))
-        drawCircle(Palette.Butter, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.82f, padC.y + arm * 0.6f))
-    }
+    } else drawArc(
+        face, 20f, 140f, false,
+        topLeft = Offset(cx - w * 0.07f, eyeY + w * 0.01f), size = Size(w * 0.14f, w * 0.1f),
+        style = Stroke(width = w * 0.03f, cap = StrokeCap.Round),
+    )
+    // D-pad and buttons on the lower half
+    val padC = Offset(bottomAt.x + bottom.width * 0.27f, bottomAt.y + bottom.height * 0.52f)
+    val arm = w * 0.045f
+    drawRoundRect(Palette.Lavender, padC - Offset(arm * 1.5f, arm / 2), Size(arm * 3, arm), CornerRadius(arm / 3))
+    drawRoundRect(Palette.Lavender, padC - Offset(arm / 2, arm * 1.5f), Size(arm, arm * 3), CornerRadius(arm / 3))
+    drawCircle(Palette.Peach, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.72f, padC.y - arm * 0.6f))
+    drawCircle(Palette.Butter, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.82f, padC.y + arm * 0.6f))
 }
 
 /** 0.3..1..0.3 every 1.7 s on the ambient clock: the Pulse highlight's strength. */
@@ -495,7 +499,7 @@ fun FocusCard(
     entry: Boolean = false,
     onLongPress: (() -> Unit)? = null,
     lifts: Boolean = true,
-    /** No surface at rest: only the highlight draws one (the system bar's glyphs, SystemBar.kt). */
+    /** No surface at rest: only the highlight draws one. */
     bare: Boolean = false,
     /** What it stands for is going away (a game being closed): it sinks, dims and lets go of its highlight. */
     going: Boolean = false,

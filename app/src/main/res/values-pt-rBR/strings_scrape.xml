@@ -441,10 +441,10 @@
     <string name="scrape_needs_iidb">Conta do iiSU</string>
     <string name="scrape_iidb_setup">Copie a chave de API do iiDB no seu perfil do iiSU e cole aqui. Para removê-la, salve o campo vazio.</string>
     <string name="scrape_iidb_sends">Título do jogo, sistema e região preferida. A sua chave vai só para a API do iiDB.</string>
-    <string name="scrape_iidb_denied">O iiDB negou o acesso. Confira a sua chave de API pessoal.</string>
-    <string name="scrape_iidb_limited">O iiDB atingiu o limite de pedidos. Tente de novo mais tarde.</string>
+    <string name="scrape_iidb_denied">O iiDB negou o acesso. Confira a sua chave de API pessoal</string>
+    <string name="scrape_iidb_limited">O iiDB atingiu o limite de pedidos. Tente de novo mais tarde</string>
     <string name="scrape_iidb_key_error">Confira a chave do iiDB em Configurar fontes.</string>
-    <string name="scrape_iidb_unavailable">Não foi possível obter arte do iiDB.</string>
+    <string name="scrape_iidb_unavailable">Não foi possível obter arte do iiDB</string>
     <string name="scrape_iidb_connected">Conectado ao iiDB.</string>
     <string name="scrape_iidb_key_ask">Chave de API pessoal do iiDB</string>
     <string name="scrape_iidb_credit">%1$s Arte do iiDB, do iiSU: iidb.iisu.network</string>

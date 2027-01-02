@@ -115,6 +115,7 @@
     <string name="play_save_from_eden">已从你的 Eden Duo 存档接着玩</string>
     <string name="play_save_from_native">已从你的原生存档接着玩</string>
     <string name="play_cant_see_running">没有“设备权限”就无法检查运行中的游戏</string>
+    <string name="play_wait">请稍候…</string>
     <string name="play_shortcut_key_empty">“%1$s”是空的</string>
     <string name="play_shortcut_empty">%1$s 是空的</string>
     <string name="play_shortcut_no_id">%1$s 里没有游戏 ID</string>

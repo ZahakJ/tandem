@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.core.animateOffsetAsState
@@ -86,6 +87,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.access.OneYes
+import io.github.zahakj.tandem.ui.OneYesAsk
 import io.github.zahakj.tandem.EmulatorApp
 import io.github.zahakj.tandem.Fit
 import io.github.zahakj.tandem.R
@@ -97,7 +100,10 @@ import io.github.zahakj.tandem.ui.KeyedContent
 import io.github.zahakj.tandem.ui.Answer
 import io.github.zahakj.tandem.ui.AnswerInk
 import io.github.zahakj.tandem.ui.AnswerRows
+import io.github.zahakj.tandem.ui.AccessWin
 import io.github.zahakj.tandem.ui.CocoonSetup
+import io.github.zahakj.tandem.ui.GlyphChip
+import io.github.zahakj.tandem.ui.allows
 import io.github.zahakj.tandem.ui.LayoutPreview
 import io.github.zahakj.tandem.ui.PanelScene
 import io.github.zahakj.tandem.ui.Prompts
@@ -107,7 +113,10 @@ import io.github.zahakj.tandem.ui.emulatorWhy
 import io.github.zahakj.tandem.ui.ThemeSpec
 import io.github.zahakj.tandem.ui.isRtl
 import io.github.zahakj.tandem.ui.panelName
+import io.github.zahakj.tandem.ui.whatsnew.Tint
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.platform.testTag
 
 /*
  * The question: on the lower screen, or beside the home on one. A picture under the light of the hinge, the question
@@ -121,7 +130,7 @@ private val Night = Color(0xFF13121C)
 
 private enum class Shown(val top: Long, val low: Long) {
     Games(0xFF2B2466, 0xFF17152E), Cocoon(0xFF5E4430, 0xFF241812), Plain(0xFF24213A, 0xFF17152A), Covers(0xFF5E2444, 0xFF24101F),
-    Sleepers(0xFF5A3F1E, 0xFF241812), Emulators(0xFF5A3F1E, 0xFF1C1620), Resume(0xFF14564E, 0xFF0A2422), Pausing(0xFF14564E, 0xFF0A2422), Panel(0xFF1F4C82, 0xFF102238), HomeScreen(0xFF6A3A52, 0xFF2A1A30);
+    Sleepers(0xFF5A3F1E, 0xFF241812), Emulators(0xFF5A3F1E, 0xFF1C1620), Pausing(0xFF14564E, 0xFF0A2422), Panel(0xFF1F4C82, 0xFF102238), HomeScreen(0xFF6A3A52, 0xFF2A1A30);
 
     /** Nothing stands over the words: the rows need the room. */
     val bare: Boolean get() = this == Plain || this == Emulators || this == Pausing
@@ -133,12 +142,36 @@ private class Asked(
     val shown: Shown, val title: String, val line: String?, val answers: List<Answer>, val at: Int, val pressed: Boolean,
     /** The last answer stands under the list by itself (Download). */
     val apart: Boolean = false, val skip: Boolean = false, val home: HomeAsked? = null,
+    /** What a yes is good for, under the words; those not [Won.given] by the highlighted answer stand back. */
+    val wins: List<Won> = emptyList(),
+    /** What else a yes allows, in a line under them, by the highlighted answer; the tallest keeps the room. */
+    val also: List<String> = emptyList(),
+    /** The whole list in place of the answers, read down to this row. */
+    val reading: Int? = null,
+    /** Where its answers ask for more room ([Tight]); null: it has none to give. */
+    val fit: String? = null,
+    /** The last of its steps: a smaller title, and everything over the answers closer. */
+    val close: Boolean = false,
 ) {
     /** The part of a small screen that stays free over it. */
     val band = SetupSplit.bandOf(Setup.step)
 }
 
+private class Won(val win: AccessWin, val given: Boolean)
+
 private class HomeAsked(val row: Int, val layout: Int, val theme: Int)
+
+/**
+ * How far the question of device access draws together, for each place, language and size of words: every answer stands
+ * whole, the no as well as the yes. First it goes without its lead and with its rows closer, then without the answers'
+ * second lines, which the words over them say too, then with a smaller title and less air. The answers keep their size.
+ * What is still too long scrolls, and says so. The words wait until it is [known] how far: nobody sees them draw together.
+ */
+internal object Tight {
+    const val MOST = 3
+    val of = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+    val known = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+}
 
 @Composable
 private fun asked(): Asked? {
@@ -163,15 +196,24 @@ private fun asked(): Asked? {
         Setup.Step.Home -> Asked(step.name, Shown.Plain, Tx.s(R.string.start_home), null, emptyList(), 0, p, home = HomeAsked(s.row, s.layout, s.theme))
         Setup.Step.Covers -> ask(Shown.Covers, R.string.start_covers, Tx.s(R.string.start_covers_line, Tx.size(LaunchBoxDb.APPROX_MB * 1_000_000L)), Tx.s(R.string.start_download))
         Setup.Step.Emulators -> askedEmulators(at, p)
-        Setup.Step.Resume -> {
+        Setup.Step.Resume -> if (s.reading != null) Asked("full", Shown.Pausing, Tx.s(R.string.settings_access_offer_title), Tx.s(R.string.settings_access_ask_off), emptyList(), 0, false, reading = s.reading) else {
             val shizuku = if (s.shizukuToo) listOf(Answer(Tx.s(R.string.start_use_shizuku), detail = Tx.s(R.string.start_resume_more_shizuku))) else emptyList()
             val allow = Answer(Tx.s(R.string.start_allow), detail = Tx.s(if (s.ownAccess) R.string.start_resume_more else R.string.start_resume_more_shizuku))
-            // Large words on one screen: what it allows stands whole, and the picture beside it shows the same.
-            val roomy = !(io.github.zahakj.tandem.ui.ScreenRoles.oneScreen && LocalDensity.current.fontScale > 1.15f)
-            Asked(step.name, if (roomy) Shown.Resume else Shown.Pausing, Tx.s(R.string.start_resume), Tx.s(R.string.start_resume_line), listOf(allow) + shizuku + notNow, at, p)
+            val ayn = s.maker == Maker.Ayn
+            // The rows stay where they are as the highlight goes on to Shizuku: what it hasn't got is only dimmed.
+            val now = AccessWin.of(s.ownAccess && !(s.shizukuToo && at == 1), ayn)
+            val wins = AccessWin.of(s.ownAccess, ayn).map { w -> val it = if (w == AccessWin.Pause && w !in now) AccessWin.Resume else w; Won(it, it in now) }
+            val more = Tx.s(R.string.start_resume_also); val moreShizuku = Tx.s(R.string.start_resume_also_shizuku)
+            val also = if (!s.ownAccess) listOf(moreShizuku) else if (!s.shizukuToo) listOf(more) else if (at == 1) listOf(moreShizuku, more) else listOf(more, moreShizuku)
+            val here = androidx.compose.ui.platform.LocalConfiguration.current; val d = LocalDensity.current
+            val fit = listOf(here.screenWidthDp, here.screenHeightDp, d.density, d.fontScale, io.github.zahakj.tandem.Lang.revision.intValue, s.ownAccess, s.shizukuToo, ayn).joinToString()
+            // With three answers it begins there.
+            val drawn = Tight.of[fit] ?: if (s.shizukuToo) 1 else 0
+            val answers = (listOf(allow) + shizuku + notNow).map { if (drawn < 2) it else Answer(it.label) }
+            Asked(step.name, Shown.Pausing, Tx.s(R.string.start_resume), if (drawn > 0) null else Tx.s(R.string.start_resume_line), answers, at, p, wins = wins, also = also, fit = fit, close = drawn == Tight.MOST)
         }
         Setup.Step.Panel -> Asked(
-            step.name, Shown.Panel, Tx.s(R.string.start_panel), Tx.s(if (s.maker == Maker.Ayn) R.string.start_panel_line_ayn else R.string.start_panel_line),
+            step.name, Shown.Panel, Tx.s(R.string.start_panel), OneYesAsk.said(OneYes.Need.Keys, OneYes.Need.Overlay) ?: Tx.s(if (s.maker == Maker.Ayn) R.string.start_panel_line_ayn else R.string.start_panel_line),
             s.panels().map { Answer(panelName(it, s.maker)) }, at, p, skip = true,
         )
         Setup.Step.HomeScreen -> ask(Shown.HomeScreen, R.string.start_homescreen, Tx.s(R.string.start_homescreen_line), Tx.s(R.string.start_homescreen_yes))
@@ -249,7 +291,7 @@ internal fun SetupPanel(lie: Lie, modifier: Modifier = Modifier) {
         fun bandOf(step: Setup.Step?) = if (lie == Lie.Whole) SetupSplit.bandOf(step) * h else 0f
         val band = animateFloatAsState(bandOf(step), tween(if (still) 0 else 320, easing = Travel), label = "band")
         // Three answers stand whole, under a smaller picture.
-        fun sceneOf(of: Shown) = if (of == Shown.Panel || of == Shown.Resume) scene * (if (lie == Lie.Screen) 0.72f else if (lie == Lie.Beside && of == Shown.Resume) 0.7f else 0.84f) else scene
+        fun sceneOf(of: Shown) = if (of == Shown.Panel) scene * (if (lie == Lie.Screen) 0.72f else 0.84f) else scene
         fun d(px: Float): Dp = with(density) { (px * u).toDp() }
         fun px(px: Float): Dp = with(density) { px.toDp() }
         Box(Modifier.fillMaxSize().drawBehind { val b = band.value; drawRect(Brush.verticalGradient(0f to top.value, ((scene + 40 * u) / h).coerceIn(0.05f, 0.9f) to low.value, ((scene + 240 * u) / h).coerceIn(0.1f, 1f) to Night, startY = b, endY = b + h), Offset(0f, b), Size(size.width, size.height - b)) })
@@ -277,22 +319,31 @@ internal fun SetupPanel(lie: Lie, modifier: Modifier = Modifier) {
             val over = if (lie == Lie.Whole && (q.shown.bare || q.shown == Shown.Games)) q.band * h + 26f * u else if (q.shown.bare) 44f * u else sceneOf(q.shown) + (if (lie == Lie.Screen) 0f else 6f) * u
             val current = q.key == now.key
             // The room at the sides is inside what fades, or a fade would cut the ring that reaches into it.
-            Column(Modifier.fillMaxSize().padding(horizontal = d(side)).padding(top = px(over), bottom = d(if (lie == Lie.Whole) 22f else 40f)), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.fillMaxSize().padding(horizontal = d(side)).padding(top = px(over), bottom = d(if (lie == Lie.Whole) 22f else if (q.close) 28f else 40f)), verticalArrangement = Arrangement.SpaceBetween) {
                 // Without a picture the words stand where the last one was: they wait until it is gone.
                 val wait = if (q.shown.bare) 200f else 120f
                 val all = 360f + wait
                 val arrive = remember { Animatable(if (still || Setup.pressed) 1f else 0f) }
-                LaunchedEffect(Unit) { Opening.uncovers(arrive); if (arrive.value < 1f) arrive.animateTo(1f, tween(all.toInt(), easing = LinearEasing)) }
+                val sized = q.fit == null || q.reading != null || Tight.known[q.fit] == true
+                val shown by androidx.compose.runtime.rememberUpdatedState(sized)
+                LaunchedEffect(Unit) { Opening.uncovers(arrive); if (!shown) androidx.compose.runtime.snapshotFlow { shown }.first { it }; if (arrive.value < 1f) arrive.animateTo(1f, tween(all.toInt(), easing = LinearEasing)) }
+                // Whatever happens, the question is there to be read.
+                if (!sized) LaunchedEffect(q.fit) { kotlinx.coroutines.delay(500); q.fit?.let { Tight.known[it] = true } }
                 fun up(i: Int) = Modifier.roomFor(d(22f)).graphicsLayer {
                     val e = Arrive.transform(((arrive.value * all - wait - i * 40f) / 220f).coerceIn(0f, 1f))
-                    alpha = e; translationY = (1f - e) * 16f * u * (if (Setup.way < 0) -1 else 1)
+                    alpha = if (shown) e else 0f; translationY = (1f - e) * 16f * u * (if (Setup.way < 0) -1 else 1)
                 }.padding(d(22f))
-                Words(q, lie, u, ::up)
+                Column {
+                    Words(q, lie, u, ::up)
+                    if (q.wins.isNotEmpty()) Wins(q.wins, q.line == null, q.close, lie, u, w / u - 2 * side, up(1))
+                    if (q.also.isNotEmpty()) Also(q.also, q.line == null, q.close, lie, u, up(1))
+                }
                 var more by remember { mutableStateOf(Setup.pressed || still) }
                 if (!more) LaunchedEffect(Unit) { repeat(2) { withFrameNanos { } }; more = true }
                 if (!more) Spacer(Modifier.weight(1f))
                 else if (q.home != null) HomeRows(q.home, lie, u, w - 2 * side * u, Modifier.weight(1f).then(up(2)))
-                else Answers(q, lie, u, Modifier.weight(1f, fill = false).padding(vertical = d(14f)).then(up(2))) { if (current) Setup.take(ctx, it) }
+                else if (q.reading != null) Full(q.reading, lie, u, Modifier.weight(1f).padding(top = d(14f)).then(up(2)))
+                else Answers(q, lie, u, Modifier.weight(1f, fill = false).padding(vertical = d(if (q.close) 2f else 14f)).then(up(2))) { if (current) Setup.take(ctx, it) }
                 Hints(q, u, lie, up(3))
             }
         }
@@ -329,7 +380,6 @@ private fun Picture(shown: Shown, h: Float, w: Float) {
                 Shown.Cocoon -> HomePicture(u)
                 Shown.Covers -> CoversPicture(u)
                 Shown.Sleepers -> SleepersPicture(u, Setup.rows().firstOrNull()?.systems.orEmpty().take(3))
-                Shown.Resume -> ResumePicture(u)
                 // On its way out it keeps the one it showed: the highlight is the next question's by then.
                 Shown.Panel -> rememberPanel()?.let { c ->
                     AnimatedContent(c, Modifier.align(Alignment.TopCenter).offset(y = with(density) { (24 * u).toDp() }), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) }, label = "panel") {
@@ -384,10 +434,61 @@ private fun Words(q: Asked, lie: Lie, u: Float, up: (Int) -> Modifier) {
     val density = LocalDensity.current
     fun d(px: Float): Dp = with(density) { (px * u).toDp() }
     Column {
-        if (q.key != "which" && q.key != "others" && q.key != "allow") Dashes(u) else if (q.key == "which") remember { Setup.choosing?.let { Setup.rows().getOrNull(it) } }?.let { SystemsIcon(it.systems, d(96f)) }
-        Spacer(Modifier.height(d(18f)))
-        Text(q.title, up(0).semantics { heading() }, style = words(u, if (lie == Lie.Screen) 62f else if (lie == Lie.Beside) 58f else 52f, FontWeight.Black), color = SetupInk.text)
+        if (q.key != "which" && q.key != "others" && q.key != "allow" && q.key != "full") Dashes(u) else if (q.key == "which") remember { Setup.choosing?.let { Setup.rows().getOrNull(it) } }?.let { SystemsIcon(it.systems, d(96f)) }
+        Spacer(Modifier.height(d(if (q.close) 10f else 18f)))
+        Text(q.title, up(0).semantics { heading() }, style = words(u, if (q.close) (if (lie == Lie.Screen) 50f else 44f) else if (lie == Lie.Screen) 62f else if (lie == Lie.Beside) 58f else 52f, FontWeight.Black), color = SetupInk.text)
         if (q.line != null) Text(q.line, up(1).padding(top = d(10f)), style = words(u, if (lie == Lie.Screen) 38f else 34f, FontWeight.SemiBold).let { it.copy(lineHeight = it.fontSize * 1.3f) }, color = SetupInk.muted)
+    }
+}
+
+/** In the setup's own look, whatever theme is being tried on. */
+private fun light(t: Tint) = when (t) { Tint.Peach -> Color(0xFFFFB59A); Tint.Mint -> SetupInk.mint; Tint.Lavender -> SetupInk.lead; Tint.Sky -> Color(0xFF9AD8FF); Tint.Butter -> Color(0xFFFFDD8A) }
+
+/** What a yes is good for: a picture and a few words each, beside each other in twos where a line has the room ([wide], in design units). */
+@Composable
+private fun Wins(wins: List<Won>, tight: Boolean, close: Boolean, lie: Lie, u: Float, wide: Float, modifier: Modifier) {
+    val density = LocalDensity.current
+    fun d(px: Float): Dp = with(density) { (px * u).toDp() }
+    val two = wide >= 860f
+    val large = lie == Lie.Screen && !tight
+    val chip = if (large) 68f else if (close) (if (two) 44f else 34f) else if (two) (if (tight) 52f else 58f) else if (tight) 40f else 46f
+    Column(modifier.padding(top = d(if (large) 24f else if (close) 10f else 14f)), Arrangement.spacedBy(d(if (large) 20f else if (close) 5f else if (tight) 7f else 10f))) {
+        for (line in wins.chunked(if (two) 2 else 1)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(d(24f)), Alignment.CenterVertically) {
+            for (w in line) Row(Modifier.weight(1f).graphicsLayer { alpha = if (w.given) 1f else 0.32f }, Arrangement.spacedBy(d(18f)), Alignment.CenterVertically) {
+                GlyphChip(w.win.glyph, light(w.win.tint), d(chip))
+                Text(Tx.s(w.win.words), Modifier.weight(1f), style = words(u, if (large) 34f else if (tight) 28f else 31f, FontWeight.Bold), color = SetupInk.text)
+            }
+            if (two && line.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The first of [lines], in the room the longest of them takes: the answers under it stay where they are. */
+@Composable
+private fun Also(lines: List<String>, tight: Boolean, close: Boolean, lie: Lie, u: Float, modifier: Modifier) {
+    val density = LocalDensity.current
+    val style = words(u, if (lie == Lie.Screen && !tight) 30f else 27f, FontWeight.SemiBold).let { it.copy(lineHeight = it.fontSize * if (close) 1.16f else 1.25f) }
+    Box(modifier.padding(top = with(density) { ((if (close) 7f else if (tight) 10f else 16f) * u).toDp() })) {
+        lines.forEachIndexed { i, s -> Text(s, if (i == 0) Modifier else Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics { }, style = style, color = SetupInk.muted) }
+    }
+}
+
+/** Everything the handheld's own access allows, as the question in Settings has it; up and down read on where it is longer than the screen. */
+@Composable
+private fun Full(at: Int, lie: Lie, u: Float, modifier: Modifier) {
+    val density = LocalDensity.current
+    fun d(px: Float): Dp = with(density) { (px * u).toDp() }
+    val large = lie == Lie.Screen
+    val scroll = rememberScrollState()
+    Follow(scroll, at, allows.size)
+    Column(modifier.fillMaxWidth().fading(scroll).verticalScroll(scroll), Arrangement.spacedBy(d(if (large) 22f else 16f))) {
+        for ((glyph, tint, said) in allows) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(d(22f)), Alignment.CenterVertically) {
+            GlyphChip(glyph, light(tint), d(if (large) 68f else 56f))
+            Column(Modifier.weight(1f)) {
+                Text(Tx.s(said.first), style = words(u, if (large) 34f else 30f, FontWeight.Bold), color = SetupInk.text)
+                Text(Tx.s(said.second), style = words(u, if (large) 29f else 27f, FontWeight.SemiBold).let { it.copy(lineHeight = it.fontSize * 1.25f) }, color = SetupInk.muted)
+            }
+        }
     }
 }
 
@@ -419,8 +520,26 @@ private fun Answers(q: Asked, lie: Lie, u: Float, modifier: Modifier, onPick: (I
         val scroll = rememberScrollState()
         Follow(scroll, q.at, q.answers.size)
         // An answer that puts its second line away leaves the room there: the rows stay where they are, and the highlight on its way is not cut off.
-        val room = remember(q.key, u, lie) { intArrayOf(0) }
-        Box(modifier.fading(scroll)) { AnswerRows(q.answers, q.at, Modifier.keeps(room).verticalScroll(scroll).padding(4.dp), q.pressed, scale, high, ink = SetupInk, still = Opening.still, onPick = onPick) }
+        val drawn = if (q.fit == null) 0 else Tight.of[q.fit] ?: if (q.line == null) 1 else 0
+        val room = remember(q.key, u, lie, drawn) { intArrayOf(0) }
+        if (q.fit != null) LaunchedEffect(q.fit, drawn) {
+            withFrameNanos { }
+            val over = androidx.compose.runtime.snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
+            if (drawn == Tight.MOST || over == 0) Tight.known[q.fit] = true
+            if (drawn == Tight.MOST) return@LaunchedEffect
+            androidx.compose.runtime.snapshotFlow { scroll.maxValue }.first { it in 1 until Int.MAX_VALUE }
+            Tight.of[q.fit] = drawn + 1
+        }
+        Column(modifier) {
+            Box(Modifier.weight(1f, fill = false).fading(scroll)) { AnswerRows(q.answers, q.at, Modifier.keeps(room).verticalScroll(scroll).padding(4.dp), q.pressed, scale, high, ink = SetupInk, still = Opening.still, onPick = onPick) }
+            if (drawn == Tight.MOST && scroll.maxValue in 1 until Int.MAX_VALUE) {
+                val under = if (scroll.value >= scroll.maxValue) 0 else (q.answers.size - 1 - q.at).coerceAtLeast(1)
+                Text(
+                    if (under > 0) Tx.p(R.plurals.start_more_below, under) else "", Modifier.fillMaxWidth().testTag("setup-more"),
+                    style = words(u, 30f, FontWeight.Bold).copy(textAlign = TextAlign.Center), color = SetupInk.muted, maxLines = 1,
+                )
+            }
+        }
         return
     }
     val rows = q.answers.dropLast(1)
@@ -578,6 +697,7 @@ private fun Hints(q: Asked, u: Float, lie: Lie, modifier: Modifier) {
         if (q.home != null) add(Triple("A", Tx.s(R.string.start_ok)) { Setup.take(ctx) })
         add(Triple("B", Tx.s(R.string.common_back)) { Setup.back() })
         if (q.skip) add(Triple("Y", Tx.s(R.string.start_skip)) { Setup.skip() })
+        if (Setup.canRead && q.key == Setup.Step.Resume.name) add(Triple("Y", Tx.s(R.string.start_resume_all)) { Setup.read() })
         if (q.key != "which") add(Triple("Start", Tx.s(R.string.start_later)) { Setup.later() })
     }
     // Shorter keys on a shared screen, where three stand in half the width.
@@ -588,13 +708,16 @@ private fun Hints(q: Asked, u: Float, lie: Lie, modifier: Modifier) {
         val need = list.sumOf { (key, label, _) ->
             val p = Prompts.of(key)
             val long = p.glyph.length > 1
-            val glyph = if (long) measure.measure(p.glyph, words(u, s * 0.42f, FontWeight.Black)).size.width + s * 0.52f * u else 0f
+            val glyph = if (long) measure.measure(p.glyph, words(u, s * LONG, FontWeight.Black)).size.width + s * 0.52f * u else 0f
             (maxOf(s * u, glyph) + s * 0.26f * u + measure.measure(label, words(u, s * 0.64f, FontWeight.ExtraBold), maxLines = 1).size.width).toDouble()
         }.toFloat() + (list.size - 1) * s * 0.5f * u
         val fit = s * (constraints.maxWidth / need).coerceIn(0.7f, 1f)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { list.forEach { (key, label, run) -> Hint(key, label, u, fit, run) } }
     }
 }
+
+/** The letters of a key with a word on it ("Start"), of the key's height. */
+private const val LONG = 0.5f
 
 @Composable
 private fun Hint(key: String, label: String, u: Float, s: Float, run: () -> Unit) {
@@ -611,7 +734,7 @@ private fun Hint(key: String, label: String, u: Float, s: Float, run: () -> Unit
         Box(
             Modifier.height(d(s)).defaultMinSize(minWidth = d(s)).drawBehind { drawRoundRect(color, cornerRadius = CornerRadius(size.height * (if (long) 0.24f else 0.5f))) }.padding(horizontal = d(if (long) s * 0.26f else 0f)),
             contentAlignment = Alignment.Center,
-        ) { Text(p.glyph, style = words(u, s * (if (long) 0.42f else 0.54f), FontWeight.Black), color = p.onColor ?: Night, maxLines = 1, softWrap = false) }
+        ) { Text(p.glyph, style = words(u, s * (if (long) LONG else 0.54f), FontWeight.Black), color = p.onColor ?: Night, maxLines = 1, softWrap = false) }
         Text(label, style = words(u, s * 0.64f, FontWeight.ExtraBold), color = SetupInk.text, maxLines = 1)
     }
 }

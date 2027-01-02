@@ -151,6 +151,7 @@
     <string name="play_save_from_eden">Carried on from your Eden Duo save</string>
     <string name="play_save_from_native">Carried on from your native save</string>
     <string name="play_cant_see_running">Can\'t check for running games without Device access</string>
+    <string name="play_wait">Just a moment…</string>
     <!-- What is wrong with a shortcut file, after its name in the problem above ("game.dpt: game.dpt is empty."). -->
     <!-- %1$s a template key, like file.id. -->
     <string name="play_shortcut_key_empty">\"%1$s\" is empty</string>

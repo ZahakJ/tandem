@@ -37,6 +37,7 @@ class LiveSettings internal constructor(private val s: () -> Settings) {
     val whatsNewSeen: String? by field { s().whatsNewSeen }
     val whatsNew: Boolean by field { s().whatsNew }
     val rowOffered: Boolean by field { s().rowOffered }
+    val accessTold: Boolean by field { s().accessTold }
     val wifiList: io.github.zahakj.tandem.RadioListPrefs by field { s().wifiList }
     val btList: io.github.zahakj.tandem.RadioListPrefs by field { s().btList }
 
@@ -100,6 +101,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val videoDelayMs: Int by field { look().videoDelayMs }
     val systemBar: Boolean by field { look().systemBar }
     val barButtons: String by field { look().barButtons }
+    val barColors: Map<String, String> by field { look().barColors }
     val barHidden: List<String> by field { look().barHidden }
     val barIcons: List<String>? by field { look().barIcons }
     val barLine: List<String> by field { look().barLine }
@@ -134,6 +136,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val topShortcuts: Boolean by field { look().topShortcuts }
     val clock: String by field { look().clock }
     val prompts: String by field { look().prompts }
+    val overGame: OverGame by field { look().overGame }
     val hintStyle: String by field { look().hintStyle }
     val swapAB: Boolean by field { look().swapAB }
     val swapXY: Boolean by field { look().swapXY }

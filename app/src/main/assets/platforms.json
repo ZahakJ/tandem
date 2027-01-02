@@ -1440,7 +1440,7 @@
      "component": "com.droiddeck.launcher/com.droiddeck.launcher.FrontEndActivity",
      "action": "com.droiddeck.launcher.LAUNCH_GAME",
      "game": "none",
-     "store": "https://github.com/Droid-Deck/DroidDeck/releases",
+     "store": "https://gitlab.com/droiddeck/DroidDeck/-/releases",
      "note": "Steam games in the real Steam client, and games from DroidDeck's other stores (DroidDeck 0.7+)",
      "extensions": ["steam", "steamappid", "epic", "gog", "amazon", "xbox", "ubisoft", "ea", "rockstar", "battlenet", "itch", "gamejolt", "droiddeck"],
      "extras": {

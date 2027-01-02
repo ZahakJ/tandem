@@ -154,7 +154,7 @@ private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color:
     val games = Collections.visible(lib.games)
     fun entry(prefix: String, g: Game, line: String) = HomeEntry(
         prefix + g.key, g.title, line, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g, bottom), Selected.GameItem(g), game = g,
-    ) { Launcher.launch(ctx, g) }
+    ) { NewWrap.press(ctx, g) }
     // A game of this system running now leads Recent, whenever it was last counted as played.
     val running = nowPlaying()?.game?.key?.let { k -> games.firstOrNull { it.key == k } }
     val recent = (listOfNotNull(running) + games.filter { it.meta.lastPlayed > 0 }.byOnceDescending { it.meta.lastPlayed }).distinctBy { it.key }.take(12)
@@ -231,7 +231,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
             .distinctUntilChangedBy { it?.key }
             .collectLatest { f -> if (shown != null && shown?.key != f?.key) delay(140); shown = f }
     }
-    val back = shown?.takeIf { it.hero != null } ?: HomeEntry("world:$id", lib.platform.name, "", "", color, emptyList(), systemHero, Selected.System(lib)) {}
+    val back = shown?.takeIf { it.behind != null } ?: HomeEntry("world:$id", lib.platform.name, "", "", color, emptyList(), systemHero, Selected.System(lib)) {}
 
     // L1 / R1: the tab before or after, wrapping round. B: back to the Console.
     InterceptButtons(true) { b ->

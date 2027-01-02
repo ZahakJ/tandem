@@ -314,20 +314,28 @@ object StoragePage {
         val rel = e.rel ?: return
         val f = StorageProbe.file(rel)
         val game = e.game
-        if (game != null && !e.isDir) { DeleteGame.ask(ctx, game); return }
-        if (RunningGames.list.any { r -> r.game?.file?.absolutePath?.let { it == f.absolutePath || it.startsWith(f.absolutePath + "/") } == true }) {
-            Sounds.error(); Toasts.show(Tx.s(R.string.system_disk_running)); return
+        if (game != null && !e.isDir) {
+            var may = false
+            inBackground({ may = mayBeOpen(ctx, f) }) {
+                // Seen to be open, its own popup offers to close it first.
+                if (may && RunningGames.list.none { it.game?.key == game.key }) stays() else DeleteGame.ask(ctx, game)
+            }
+            return
         }
+        var open = false
         var holds = 0
         var bytes = e.bytes
         var verdict: DeleteVerdict? = null
         val isDir = e.isDir || e.cache != null
         inBackground({
+            open = mayBeOpen(ctx, f)
+            if (open) return@inBackground
             val path = f.absolutePath + "/"
             holds = if (isDir) Libraries.games.count { it.file.absolutePath.startsWith(path) } else 0
             verdict = StorageProbe.deleteRules(ctx).check(StorageProbe.rel(f), isDir, holds > 0)
             if (bytes == null && verdict !is DeleteVerdict.Refuse) bytes = StorageProbe.sizeOf(f) { true }
         }) {
+            if (open) { stays(); return@inBackground }
             when (val v = verdict) {
                 is DeleteVerdict.Refuse -> { Sounds.error(); Toasts.show(refusal(v.why)) }
                 null -> Unit
@@ -349,13 +357,26 @@ object StoragePage {
         }
     }
 
+    /** Whether a game that may be open is [f], in it, or made of it. A fresh look; blocking. */
+    private fun mayBeOpen(ctx: Context, f: File): Boolean {
+        fun holds(a: File, b: File) = a.absolutePath == b.absolutePath || b.absolutePath.startsWith(a.absolutePath + "/")
+        return RunningGames.mayRunNow(ctx).mapNotNull { it.game }.any { g -> (g.discs + g.file).any { holds(f, it) || holds(it, f) } }
+    }
+
+    private fun stays() { Sounds.error(); Toasts.show(Tx.s(R.string.system_disk_running)) }
+
     private fun delete(ctx: Context, e: StorageEntry, f: File, bytes: Long, holdsGames: Boolean) {
         var freed: Long? = null
         var free = 0L
+        var open = false
         inBackground({
+            // Once more: a game may have been opened while the question was there.
+            open = mayBeOpen(ctx, f)
+            if (open) return@inBackground
             freed = StorageProbe.delete(ctx, f, bytes, holdsGames)
             free = StorageProbe.volume().first
         }) {
+            if (open) { stays(); return@inBackground }
             val got = freed
             if (got == null) { Sounds.error(); Toasts.show(Tx.s(R.string.system_disk_delete_failed, e.title)); return@inBackground }
             Sounds.confirm()

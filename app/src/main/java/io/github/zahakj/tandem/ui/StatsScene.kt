@@ -260,8 +260,8 @@ internal object StatsLook {
     val layout: String get() = look.layout(ToolPlans.Journal)
     /** A span as a hill for each game, over its days or months. */
     val hills: Boolean get() = layout == ToolPlans.HILLS
-    /** A span on the hours of the day. */
-    val hours: Boolean get() = layout == ToolPlans.HOURS
+    /** A span as bars of time over the games as icons. */
+    val log: Boolean get() = layout == ToolPlans.LOG
     val opensOn: StatSpan get() = span(look.value(ToolPlans.Journal, ToolPlans.OPENS))
     /** What changed against the time before is said. */
     val before: Boolean get() = look.value(ToolPlans.Journal, ToolPlans.BEFORE) == ToolChoice.ON
@@ -532,14 +532,18 @@ internal fun StatsPicture(scene: StatView, inks: Map<String, Color>, arts: Map<S
         gone.animateTo(1f, tween(260))
         last = quiet
     }
+    val away = LocalGone.current
+    // Where somebody asked for less motion here. Android's own animations being off still lets the hills come softly.
+    val calm = Motion.style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
     Box(modifier) {
         for (k in listOf(last, quiet).distinct()) key(k) {
             val part = Modifier.fillMaxSize().graphicsLayer {
                 compositingStrategy = CompositingStrategy.ModulateAlpha
-                alpha = if (k != quiet) 1f - gone.value else 1f
+                // For a list the land goes last, under the art, and is back first: the foot of the sky is never bare.
+                alpha = (if (k != quiet) 1f - gone.value else 1f) * (1f - soft((away() - 0.8f) / 0.2f))
             }
             if (k) QuietLand(land, part, light) { if (k == quiet) gone.value else 1f }
-            else HillsView(scene.hills, inks, arts, focus, small, land, part, still = sheet, paged = scene.page != null && !sheet, light = light, tap = tap)
+            else HillsView(scene.hills, inks, arts, focus, small, land, part, still = sheet || calm, paged = scene.page != null && !sheet, light = light, tap = tap)
         }
     }
 }

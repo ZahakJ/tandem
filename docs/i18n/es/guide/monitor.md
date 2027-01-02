@@ -219,7 +219,7 @@ juego, un emulador, el teclado ni la app de inicio); brillo y volumen de la pant
 botones van a** (la pantalla que tocaste por última vez, o siempre la de arriba o la de abajo), **Estilo de mando**
 (Estándar, Xbox, desactivado) y **Forzar horizontal**.
 
-Cada nivel tiene − y + para un paso; izquierda y derecha en la cruceta hacen lo mismo. En **Ajustes › Pantallas › Tandem Monitor**, **Brillo de pantalla** ajusta las dos pantallas a la vez o cada una por separado, y **Paso del brillo** hace el paso de 5 % o 10 %. A la vez, las dos toman el nivel que pongas, aunque antes fueran distintas. El mínimo es 5 %, así que una pantalla nunca se queda en negro. Ajustes rápidos tiene los mismos niveles.
+Cada nivel tiene − y + para un paso; izquierda y derecha en la cruceta hacen lo mismo. En **Ajustes › Pantallas › Tandem Monitor**, **Brillo de pantalla** ajusta las dos pantallas a la vez o cada una por separado, y **Paso del brillo** hace el paso de 5 % o 10 %. A la vez, las dos toman el nivel que pongas, aunque antes fueran distintas. El mínimo es 5 %, así que una pantalla nunca se queda en negro. Ajustes rápidos tiene un solo deslizador, que siempre ajusta las dos pantallas. Si el brillo de la pantalla de abajo no se puede ajustar, los controles lo dicen en su lugar.
 
 Los botones de volumen mueven los dos volúmenes a la vez, así que el juego y la pantalla de abajo suben o bajan juntos. Los
 dos controles de volumen de aquí separan las pantallas, y los botones mantienen esa diferencia.
@@ -305,7 +305,7 @@ Tandem nunca desactiva el panel de Retroid ni cambia sus ajustes. Elige **Panel 
 
 ### El menú en una sola pantalla
 
-En una consola con una sola pantalla, el botón abre un pequeño menú sobre el juego: **Continuar**, **Logros**, **Captura**, **Clip**, **Monitor**, **Inicio** y **Cerrar juego**. Arriba están la hora y la batería. Si el juego lleva una marca tuya, también está **Progreso**: pone el capítulo siguiente o quita la marca. Inicio deja el juego en marcha; cerrar el juego pide antes una segunda pulsación. El juego sigue a la vista detrás. <kbd>B</kbd>, el mismo botón o un toque fuera del menú lo cierran, y el mando vuelve al juego.
+En una consola con una sola pantalla, el botón abre un pequeño menú sobre el juego: **Continuar**, **Logros**, **Captura**, **Clip**, **Monitor**, **Inicio** y **Cerrar juego**. Abajo están la hora y la batería. Si el juego lleva una marca tuya, también está **Progreso**: pone el capítulo siguiente o quita la marca. Inicio deja el juego en marcha; cerrar el juego pide antes una segunda pulsación. El juego sigue a la vista detrás. <kbd>B</kbd>, el mismo botón o un toque fuera del menú lo cierran, y el mando vuelve al juego.
 
 ![El menú sobre el juego en una sola pantalla: el nombre del juego y el tiempo jugado, y debajo reanudar, logros (12 de 40), captura, clip, monitor, inicio y cerrar el juego, con el juego a la vista al lado.](../../../../site/assets/screenshots/guide/ingame-menu.webp "El menú sobre el juego")
 
@@ -315,6 +315,17 @@ En una consola con una sola pantalla, el botón abre un pequeño menú sobre el 
 - **Logros** aparece en los juegos con logros de RetroAchievements, si has iniciado sesión.
 
 Con dos pantallas, el compañero ya tiene todo esto junto al juego. Si también quieres el menú sobre el juego, activa **Menú sobre el juego** en los ajustes del Monitor y elige un botón. Todo lo demás sigue igual, también el botón central.
+
+### Tu propio menú
+
+En los ajustes del Monitor, **Menú sobre el juego** decide cómo se ve. **Hazlo tuyo** tiene las mismas filas, y cada una muestra el propio menú mientras eliges.
+
+![Los cuatro estilos del menú sobre un juego: Lateral, Tarjeta, Barra y Sencillo, los tres primeros con Pip.](../../../../site/assets/screenshots/guide/ingame-menu-looks.webp "Los cuatro estilos del menú")
+
+- **Estilo del menú**: **Lateral** es una hoja con la imagen del juego arriba. **Tarjeta** flota junto al juego. **Barra** ocupa el pie de la pantalla con iconos grandes: muévete con izquierda y derecha, y ajusta un volumen con arriba y abajo. **Sencillo** es el menú de antes.
+- **Colores del menú**: los del juego, los de tu tema, **Oscuro** o **Claro**.
+- **Pip en el menú**: Pip mira la fila en la que estás. Si creaste un personaje en **Yo**, viene en su lugar. Con el movimiento reducido se queda quieto.
+- **Filas del menú**: <kbd>A</kbd> muestra u oculta una fila, <kbd>L1</kbd> y <kbd>R1</kbd> la mueven. **Continuar** siempre se queda.
 
 ## Abrirlo con cualquier botón
 
@@ -345,7 +356,7 @@ Elige un botón al que a tus juegos no les moleste una pulsación suelta (o usa 
 **Acceso.** El botón elegido necesita el servicio de accesibilidad de Tandem, **Tandem: botón Home del mando** en los
 ajustes de Accesibilidad de Android. Mientras no esté activado, la fila **Botón** lo dice en color durazno, y A ahí te
 lleva a esos ajustes. Solo ve las pulsaciones de teclas, nunca la pantalla ni lo que escribes, se queda solo con el
-gesto de tu botón y deja pasar todas las demás pulsaciones. El botón central de la Thor no lo necesita.
+gesto de tu botón y deja pasar todas las demás pulsaciones. El botón central de la Thor no lo necesita. Con el [acceso al dispositivo](resume.md#the-handhelds-own-device-access) activado, Tandem lo activa por su cuenta cuando eliges el botón, y lo desactiva cuando ningún botón lo necesita.
 
 Mientras ningún botón sea de Tandem, el proceso del monitor no se queda en segundo plano.
 

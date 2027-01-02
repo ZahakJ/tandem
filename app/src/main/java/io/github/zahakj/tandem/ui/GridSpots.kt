@@ -335,7 +335,8 @@ private fun gridActions(ctx: Context, folder: String?): List<MenuAction> = build
     if (!ScreenRoles.oneScreen) add(MenuAction("swap", Tx.s(R.string.grid_menu_swap), Glyph.Swap, Palette.Lavender, value = if (ScreenRoles.xSwaps()) "X" else null) { // tx-ok: a button letter
         IconGrid.closeMenu(); ScreenRoles.toggle(ctx)
     })
-    add(MenuAction("look", Tx.s(R.string.grid_spot_grid_look), Glyph.Corners, Palette.Butter, sub = Tx.s(R.string.grid_spot_grid_look_sub)) {
+    // On the home Customize says it already, a level higher.
+    if (folder != null) add(MenuAction("look", Tx.s(R.string.grid_spot_grid_look), Glyph.Corners, Palette.Butter, sub = Tx.s(R.string.grid_spot_grid_look_sub)) {
         IconGrid.closeMenu(); Studio.show(spot = StudioPlan.START)
     })
 }

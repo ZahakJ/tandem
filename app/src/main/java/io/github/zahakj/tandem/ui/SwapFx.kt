@@ -135,7 +135,7 @@ object SwapFx {
     internal val tiles = HashMap<String, LayoutCoordinates>()
     /** The same tiles as they are drawn: grown and risen while highlighted ([drawnTile]). */
     internal val drawn = HashMap<String, LayoutCoordinates>()
-    internal var dock: LayoutCoordinates? = null
+    internal var dock: LayoutCoordinates? by Loosely()
     /** The grid's icon corner radius in px. */
     internal var tileCorner = 0f
 

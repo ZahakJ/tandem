@@ -326,7 +326,7 @@ Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com 
 - **Seus setups.** O <kbd>A</kbd> pergunta e veste; o <kbd>X</kbd> salva, o <kbd>Y</kbd> desfaz. **Gerenciar**, nessa pergunta, salva por cima ou remove. Um pontinho marca o que está em uso.
 - **Pontos de partida**: as quatro telas iniciais da primeira configuração, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
 
-Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e não vão num visual compartilhado. A busca encontra cada um pelo nome.
+Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e nos [backups do Tandem](library.md#back-up-and-restore), em Aparência; não vão num visual compartilhado. Restaurar um backup soma os setups dele aos seus e não substitui nenhum. A busca encontra cada um pelo nome.
 
 ## No jogo
 

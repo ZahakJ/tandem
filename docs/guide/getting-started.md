@@ -25,7 +25,7 @@ Every release APK is signed with the same key, so updates install over the old v
 
 Installed from GitHub Releases, Tandem keeps itself up to date, and **nothing installs until you say so**.
 
-Once a day while Tandem is open, it asks GitHub for the number of its latest release (nothing else is sent). When a newer one is out:
+Every few hours while Tandem is open, it asks GitHub for the number of its latest release (nothing else is sent). When a newer one is out:
 
 - a message says so once (**Tandem 0.6.1 is out · open Start to update**), never over a game;
 - a quiet **Tandem 0.6.1 is out** row waits in the Start panel until you update.
@@ -119,7 +119,7 @@ Then it asks one question at a time, on the lower screen of two, or beside your 
 4. **Choose your layout and theme**: Icon grid, Shelves, Orbit or Minimal, and six themes. Your own home changes as you move, and <kbd>A</kbd> keeps it. **Settings › Make it yours** has all the others.
 5. **Download covers for your games?** About 105 MB, best on Wi-Fi, with no account. It goes on behind the next questions. [Get artwork](#get-artwork) has more.
 6. **Get emulators for your games now?** Each system has one that suits your handheld. <kbd>A</kbd> on a system shows the others, and **None**. Each one is downloaded straight from its maker, inside Tandem, and Android asks before it installs. RetroArch also needs a core for each system: see [Get emulators](platforms.md#get-emulators).
-7. **Allow Tandem to pause and resume games?** On AYN and Retroid handhelds, and wherever Shizuku is running. [Resume and Shizuku](resume.md) says what it does.
+7. **Allow device access?** The rows under it are what your handheld gets from it, and the line below them is what else it allows; <kbd>Y</kbd> shows the full list where the access is built in. On AYN and Retroid handhelds, and wherever Shizuku is running. [Resume and Shizuku](resume.md) says what it does.
 8. **Which panel opens while you play?** On AYN and Retroid handhelds: the maker's panel or Tandem's.
 9. **Use Tandem as your Home screen?** <kbd>Home</kbd> then always brings you back to Tandem. Android asks you to confirm.
 
@@ -180,7 +180,7 @@ The [controller reference](controls.md) lists every button.
 
 Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **● 2 open** while games are running (the [game switcher](controls.md#the-game-switcher)), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Achievements, Journal, Gallery and Play next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
 
-![The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Edit and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
+![The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Play time, Hide this game, Edit and Customize this…](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 
 To play, highlight a game and press <kbd>A</kbd>. Tandem starts it in the system's emulator. When you come back to Tandem (with <kbd>Home</kbd>, or by quitting the emulator), your place in the library is just as you left it.
 

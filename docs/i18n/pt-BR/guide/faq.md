@@ -65,9 +65,9 @@ Não. Sem ele o Tandem funciona por completo como frontend; os jogos começam do
 
 ### Como atualizo o Tandem, ou desligo os avisos de atualização?
 
-Instalado pelo GitHub Releases, o Tandem verifica uma vez por dia e avisa quando há versão nova: uma mensagem uma vez e uma linha **O Tandem 0.6.1 chegou** no painel do Start. Aperte <kbd>A</kbd> nela e depois **Atualizar**; nada é instalado antes disso. <kbd>A</kbd> em **Configurações › Tandem › Atualizações › Atualizações** verifica na hora.
+Instalado pelo GitHub Releases, o Tandem verifica a cada poucas horas enquanto está aberto e avisa quando há versão nova: uma mensagem uma vez e uma linha **O Tandem 0.6.1 chegou** no painel do Start. Aperte <kbd>A</kbd> nela e depois **Atualizar**; nada é instalado antes disso. <kbd>A</kbd> em **Configurações › Tandem › Atualizações › Atualizações** verifica na hora.
 
-Para parar a verificação diária, a mensagem e a linha, desative **Configurações › Tandem › Atualizações › Verificar automaticamente**. Depois atualize na mão quando quiser: <kbd>A</kbd> em **Atualizações** e **Atualizar**, ou baixe o APK na [página de lançamentos](https://github.com/ZahakJ/tandem/releases/latest). Veja [Atualizações do app](getting-started.md#software-updates).
+Para parar essa verificação, a mensagem e a linha, desative **Configurações › Tandem › Atualizações › Verificar automaticamente**. Depois atualize na mão quando quiser: <kbd>A</kbd> em **Atualizações** e **Atualizar**, ou baixe o APK na [página de lançamentos](https://github.com/ZahakJ/tandem/releases/latest). Veja [Atualizações do app](getting-started.md#software-updates).
 
 ### Em qual app um jogo de Switch roda?
 

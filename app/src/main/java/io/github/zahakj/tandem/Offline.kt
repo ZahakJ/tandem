@@ -156,8 +156,16 @@ object Offline {
     /**
      * A launch is under way: the session it ends (Launcher.start ends the last one on the main thread, a moment later)
      * must not bring the radios back for the game now starting. Cleared once its session starts, or the launch fails.
+     * [by]: whose launch; [had]: what an earlier hidden game had changed, once this one goes offline too.
      */
-    @Volatile private var launching = false
+    private class Launching(val by: Any) { @Volatile var had: OfflineChanges? = null }
+    @Volatile private var launching: Launching? = null
+    private val turn = Any()
+
+    /** The radios; replaced by tests. */
+    internal var radios: Radios = ShellRadios
+    /** For tests: what was begun is over. */
+    internal fun idle() { worker.submit {}.get(10, TimeUnit.SECONDS) }
 
     /** The next launch of [game] goes ahead even if the handheld can't be confirmed offline (Pip's Start anyway). */
     fun allowOnce(game: Game) { anyway = game.key }
@@ -166,10 +174,11 @@ object Offline {
      * Before [game] starts, in [pkg]. Blocking (Shizuku), so a hidden game never starts online: call it from the
      * launch thread. Waits at most a few seconds for the radios. Returns false when the game wants the handheld
      * offline and it couldn't be confirmed, so it mustn't start (unless [allowOnce]). Any other game puts back what an
-     * earlier hidden one changed, unless that one's app is still running ([hold]).
+     * earlier hidden one changed, unless that one's app is still running ([hold]). [by]: this launch, for [launchFailed].
      */
-    fun beforeLaunch(ctx: Context, game: Game, pkg: String?): Boolean {
-        launching = true
+    fun beforeLaunch(ctx: Context, game: Game, pkg: String?, by: Any): Boolean {
+        val mine = Launching(by)
+        synchronized(turn) { launching = mine }
         val f = file(ctx)
         val skip = anyway == game.key
         anyway = null
@@ -177,9 +186,11 @@ object Offline {
         val task = worker.submit<Boolean> {
             cancelRecheck()
             if (!Shell.ready()) { Log.w(TAG, "Can't go offline for a hidden game: Shizuku isn't available"); return@submit false }
-            val c = OfflinePlan.begin(load(f), ShellRadios).let { if (it.any) it.copy(pkg = pkg) else it }
+            val had = load(f)
+            mine.had = had
+            val c = OfflinePlan.begin(had, radios).let { if (it.any) it.copy(pkg = pkg) else it }
             save(f, c)
-            val ok = OfflinePlan.isOffline(ShellRadios)
+            val ok = OfflinePlan.isOffline(radios)
             Log.i(TAG, if (!ok) "Couldn't confirm offline for a hidden game" else "Offline for a hidden game" + if (c.any) "" else " (it already was)")
             ok
         }
@@ -189,17 +200,25 @@ object Offline {
     }
 
     /** The game's session began (Sessions.start). */
-    fun started() { launching = false }
+    fun started() { launching = null }
 
-    /** The launch didn't happen: back as before. */
-    fun launchFailed(ctx: Context) {
-        launching = false
+    /**
+     * The launch [by] didn't happen: back as before it. Nothing when another one has begun since, whose radios these are
+     * now; and a hidden game still being played keeps what it had.
+     */
+    fun launchFailed(ctx: Context, by: Any) {
+        val mine = synchronized(turn) { launching?.takeIf { it.by === by }?.also { launching = null } } ?: return
+        mine.had?.takeIf { it.any }?.let { had ->
+            val f = file(ctx)
+            worker.execute { load(f).let { if (it.any) save(f, it.copy(pkg = had.pkg)) } }
+            if (Sessions.openKey(ctx) != null) return
+        }
         gameEnded(ctx)
     }
 
     /** The game's session is over: puts the radios back as they were. Any thread; returns at once. */
     fun gameEnded(ctx: Context) {
-        if (launching) return
+        if (launching != null) return
         val f = file(ctx)
         worker.execute { restore(f) }
     }
@@ -225,7 +244,7 @@ object Offline {
             }
         }
         if (!ready) return
-        val left = OfflinePlan.end(had, ShellRadios)
+        val left = OfflinePlan.end(had, radios)
         save(f, left)
         Log.i(TAG, if (left.any) "Couldn't put the radios back yet" else "Back online after a hidden game")
     }

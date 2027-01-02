@@ -135,7 +135,7 @@ class HardcodedTextTest {
         "Deck.kt",
         "ui/PinPad.kt",
         "PrivacyPin.kt",
-        "Updates.kt",
+        "Updates.kt", "UpdateWatch.kt",
         "ui/UpdatePopup.kt",
         "WhatsNewRules.kt", "ui/whatsnew/WhatsNew.kt", "ui/whatsnew/Decks.kt", "ui/whatsnew/DeckScreen.kt", "ui/whatsnew/Visuals09.kt",
         "ui/DiscordSettings.kt",

@@ -591,6 +591,20 @@
     <string name="look_bar_icons_help">Pick an icon up and put it where you want it.</string>
     <!-- How many of the system bar's icons show: "5 of 7". -->
     <string name="look_bar_icons_count">%1$d of %2$d</string>
+    <!-- The colors of one icon in the top bar, each a name under it. Original: the color it comes with. -->
+    <string name="look_bar_color_original">Original</string>
+    <string name="look_bar_color_rose">Pink</string>
+    <string name="look_bar_color_red">Red</string>
+    <string name="look_bar_color_amber">Orange</string>
+    <string name="look_bar_color_moss">Lime</string>
+    <string name="look_bar_color_green">Green</string>
+    <string name="look_bar_color_sky">Sky blue</string>
+    <string name="look_bar_color_blue">Blue</string>
+    <string name="look_bar_color_indigo">Indigo</string>
+    <string name="look_bar_color_violet">Violet</string>
+    <string name="look_bar_color_orchid">Purple</string>
+    <string name="look_bar_color_sand">Sand</string>
+    <string name="look_bar_color_slate">Gray</string>
 
     <!-- Where one of Tandem's own apps stands: the top bar, the home, the dock, or only in the Start menu. -->
     <string name="look_place_title">Place</string>

@@ -82,4 +82,6 @@ Con el [acceso al dispositivo](resume.md) en **Integrado**, junto a un juego hay
 - **Juego**: qué tan fuerte suena el juego junto a tu música.
 - **Solo mi música**: el juego calla mientras suena tu música. Pausa la música y vuelves a oír el juego. La pieza de música muestra esta fila a partir de cuatro cuadros de alto.
 
+En una consola que tiene **Integrado** pero lo tiene apagado, la página de música lo dice en lugar de esas filas, y desde ahí puedes activarlo.
+
 Cada juego recuerda lo que elegiste. Solo vale con música puesta: detén la música o cierra el juego, y el juego recupera todo su sonido. En algunos juegos de Android, los efectos cortos no se pueden bajar. Las alarmas y llamadas de la app siguen a todo volumen, salvo que las reproduzca como cualquier otro sonido.

@@ -190,7 +190,7 @@ object MonitorLink {
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
-     * Allows drawing over apps through Shizuku (the shell may set the app op); true once it's allowed. Blocking: call
+     * Allows drawing over apps with device access (the shell may set the app op); true once it's allowed. Blocking: call
      * off the main thread.
      */
     fun grantOverlay(ctx: Context): Boolean {
@@ -227,6 +227,29 @@ object MonitorLink {
         // player's agreement withdrawn), whether or not the monitor's process is there to do it.
         if (kind == DeviceKind.Thor && AynPanel.action(a, s) == AynAction.Restore) Thread({ AynPanel.sync(a, s) }, "tandem-ayn-back").start()
         if (needed || bound) send(a, MonitorService.MSG_PREFS)
+        // No button picked any more: the service Tandem switched on for one goes off again.
+        io.github.zahakj.tandem.A11yHeal.settle(a)
+    }
+
+    /** A backup was put back: the Monitor's part of it came as one file ([MonitorBackup]). Blocking; the settings change on the main thread, as the rows change them. False when they couldn't be saved. */
+    fun restored(ctx: Context, held: java.io.File): Boolean {
+        val a = ctx.applicationContext
+        val back = if (held.isFile) runCatching { MonitorBackup.read(held.readText()) }.getOrNull() else null
+        held.delete()
+        if (back == null) return true
+        val kind = MonitorDevice.kind(a)
+        // With device access the service comes on for a button put back, as it does for one picked.
+        val keys = io.github.zahakj.tandem.ControllerHomeService.enabled(a) || io.github.zahakj.tandem.access.OneYes.ready(a)
+        val learned = MonitorPrefs.learnedKey(a)
+        val change = java.util.concurrent.FutureTask {
+            update(a) { MonitorBackup.merge(back, it, kind, MonitorDevice.name, keys, learned) }
+            if (Shortcuts.needsService(settings, kind)) connect(a)
+            io.github.zahakj.tandem.ui.OneYesAsk.quiet(a, *io.github.zahakj.tandem.ui.panelNeeds(kind))
+            MonitorPrefs.saved(a)?.let(MonitorPrefs::encode) == MonitorPrefs.encode(settings)
+        }
+        val main = android.os.Looper.getMainLooper()
+        if (main.isCurrentThread) change.run() else android.os.Handler(main).post(change)
+        return runCatching { change.get(10, java.util.concurrent.TimeUnit.SECONDS) }.getOrElse { change.cancel(false); false }
     }
 
     /**

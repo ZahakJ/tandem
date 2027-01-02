@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One yes to device access is enough (access/OneYes.kt, ui/OneYesAsk.kt). -->
+<resources>
+    <string name="oneyes_ask_detail">之后 Tandem 会替你完成。可随时在设置中关闭。</string>
+    <string name="oneyes_android">Android 页面</string>
+    <string name="oneyes_now">Tandem 已开启：%1$s</string>
+    <string name="oneyes_overlay">显示在游戏上层</string>
+    <string name="oneyes_keys">听取你的按键</string>
+    <string name="oneyes_quiet">勿扰</string>
+    <string name="oneyes_notes">显示通知</string>
+    <string name="oneyes_comma">"、"</string>
+    <string name="oneyes_doing">正在开启…</string>
+    <string name="oneyes_again">重新开启？</string>
+    <string name="oneyes_again_detail">已在 Android 设置中关闭：%1$s</string>
+    <string name="oneyes_again_yes">开启</string>
+</resources>

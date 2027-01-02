@@ -329,7 +329,7 @@ private fun LabelName(game: Game, ground: Color) = androidx.compose.foundation.l
     if (maxWidth < 44.dp || maxHeight < 30.dp) return@BoxWithConstraints
     val lines = if (maxHeight * 0.7f > 25.dp) 2 else 1
     Box(Modifier.fillMaxWidth().fillMaxHeight(0.7f).padding(horizontal = 6.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
-        ShrinkText(game.title, MaterialTheme.typography.labelMedium.forNames(), maxLines = lines, minScale = 0.64f, color = readableOn(ground), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        ShrinkText(nameOf(game), MaterialTheme.typography.labelMedium.forNames(), maxLines = lines, minScale = 0.64f, color = readableOn(ground), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

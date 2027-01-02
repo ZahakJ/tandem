@@ -42,7 +42,11 @@
     <string name="tune_folder_logo">Tamaño del logo de carpeta</string>
     <string name="tune_folder_logo_help">Define el ancho del logo sobre su imagen.</string>
     <string name="tune_wrap">Envolver los juegos nuevos</string>
-    <string name="tune_wrap_help">Un juego nuevo llega envuelto y se abre la primera vez que lo resaltas.</string>
+    <string name="tune_wrap_help">Un juego nuevo llega envuelto. Pulsa A para abrirlo.</string>
+    <string name="tune_wrap_hint">Desenvolver</string>
+    <string name="tune_wrap_all">Desenvolver todos</string>
+    <string name="tune_wrap_all_help">Abre todos los juegos nuevos que siguen envueltos.</string>
+    <string name="tune_wrap_waits">Un juego nuevo te espera</string>
     <string name="tune_captures">Tus capturas</string>
     <string name="tune_captures_help">Muestra un montoncito de tus imágenes en un juego.</string>
     <string name="tune_folder_logo_auto">El de Tandem</string>

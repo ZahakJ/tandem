@@ -58,6 +58,9 @@ object StudioPlan {
     /** The bottom screen during a game, from its pieces (InGameStudio.kt): the Studio's own door to it. */
     private val inGame = p("Make it yours", "In game")
 
+    /** The menu over a running game (MenuLookSettings.kt): on its own page in Settings too. */
+    private val overGame = p("Menu look", "Menu look", "Menu colors", "Pip in the menu", "Menu rows")
+
     val spots: List<Spot> = listOf(
         Spot("topbar", R.string.studio_part_topbar, Glyph.Clock, p("Top bar", "Clock", "Battery") + hints + p("Top bar", "Stats and Quick buttons") + p("Dock", "System bar", "Bar buttons", "Bar icons"), mirrors = hints.toSet()),
         Spot(
@@ -97,14 +100,14 @@ object StudioPlan {
             "screens", R.string.studio_part_screens, Glyph.Image,
             p("Wallpaper", "Top screen", "Bottom screen", "Picture dimming") + on("spotlight", "Spotlight", "Spotlight backdrop") + on("stage", "Stage", "Stage backdrop") +
                 on("grid", "Icon grid", "Color on the grid's screen", "Color on the other screen", "Beside one row") +
-                otherScreen + inGame + p("Fine-tune", "Folder logo size", "Your screenshots"),
-            mirrors = otherScreen.toSet(),
+                otherScreen + inGame + overGame + p("Fine-tune", "Folder logo size", "Your screenshots"),
+            mirrors = (otherScreen + overGame).toSet(),
         ),
         // What has no place of its own on the home: the lettering, how things move, what they sound like.
         Spot(
             "feel", R.string.studio_part_feel, Glyph.Motion,
             p("Make it yours", "Font") + on("nogrid", "Layout", "Game titles") + on("grid", "Motion & home", "Icon names") + p("Motion & home", "Floating titles") +
-                p("Motion", "Animation style", "Reduce motion") + p("Fine-tune", "Wrap new games") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
+                p("Motion", "Animation style", "Reduce motion") + p("Fine-tune", "Wrap new games", "Unwrap all") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
                 on("spotlight", "Spotlight", "Spotlight motion") + sounds,
             mirrors = sounds.toSet(),
         ),
@@ -114,7 +117,7 @@ object StudioPlan {
 
     /** Rows that open a screen or do one thing when pressed: nothing is held, so nothing has to show. */
     val doors = setOf(
-        "Customize widgets", "Move the widget row onto the grid", "Choose dock apps", "Bottom screen when idle", "In game",
+        "Customize widgets", "Move the widget row onto the grid", "Choose dock apps", "Bottom screen when idle", "In game", "Menu rows",
         "Share my look", "Get a look", "Manage theme packs", "Reset look",
     )
 
@@ -256,6 +259,8 @@ object StudioPlan {
             "Game titles" -> if (l == "grid" || s.view != "grid") Place.Nowhere else Place.Pages
             "Now playing" -> only("shelves", "carousel", "list", "console", at = Place.Playing)
             // Widgets.
+            // Over a game, never on a home.
+            "Menu look", "Menu colors", "Pip in the menu", "Menu rows" -> Place.Playing
             "Customize widgets", "Bottom screen when idle", "In game" -> Place.Other
             "Widgets on the home screen" -> only("grid", "shelves")
             // The dock.
@@ -272,7 +277,7 @@ object StudioPlan {
             "Top screen" -> if (l == "carousel" || l == "console" || l == "spotlight" || l == "stage") Place.Pages else Place.Home
             "Highlight style" -> if (l in ownHighlight) Place.Pages else Place.Home
             // The grid's big cards hardly grow: a game's card on a system's page shows every step.
-            "Wrap new games" -> Place.Pages
+            "Wrap new games", "Unwrap all" -> Place.Pages
             "Focus zoom" -> if (l in ownHighlight || l == "grid" || l == "list") Place.Pages else Place.Home
             "Highlight thickness" -> if (l == "prism" || l == "list") Place.Pages else Place.Home
             "Card corners" -> when (l) { "grid", "list" -> Place.Nowhere; "orbit", "spotlight", "stage", "prism" -> Place.Pages; else -> Place.Home }
@@ -359,6 +364,36 @@ object StudioPlan {
         return when (val to = moved(en, s)) { null -> listed; NOWHERE -> null; else -> to }
     }
 
+    /**
+     * What Y was pressed on: a system's, folder's or collection's tile, or a game; on the icon grid that game can stand on
+     * its wide card, which is the Resume page while the game runs, or in the Recently played strip.
+     */
+    enum class On { Tile, Game, Card, Resume, Strip }
+
+    /**
+     * Where the looks of what Y was pressed [on] are changed: the part, and the row to stand on there when it isn't the
+     * first. On the home [layout] ([onHome]) that is the row about it where the home has one, else the home's tiles,
+     * never a row that shows only on the pages of games: the home would make way for one of those. On them, Games.
+     */
+    fun looksOf(layout: String, onHome: Boolean, on: On): Pair<String, String?> = when {
+        !onHome -> "games" to null
+        on == On.Tile -> START to null
+        else -> when (layout) {
+            "grid" -> when (on) {
+                On.Card -> "hero" to "Continue card"
+                On.Resume -> "hero" to "Resume page"
+                On.Strip -> "hero" to "Recently played strip"
+                else -> START to null
+            }
+            "shelves" -> START to "Home rows"
+            "orbit" -> START to "Orbit holds"
+            "spotlight" -> START to "Spotlight rail"
+            "stage" -> START to "Stage cover size"
+            "console" -> "games" to "Continue row"
+            else -> START to null
+        }
+    }
+
     /** The Share tab: handing a look on, getting one, and starting over. */
     val share: List<SettingsPlan.Pick> = p("Share looks", "Share my look") + p("Make it yours", "Get a look", "Manage theme packs") + p("Extras", "Reset look")
 
@@ -374,7 +409,7 @@ object StudioPlan {
 
     /**
      * The row the D-pad moves to on a board of [n] rows, [COLUMNS] wide, from row [at]: along its line or down its
-     * column, wrapping round both ways; a last line that is short is skipped by a column it doesn't have.
+     * column, wrapping round both ways; on a last line that is short, a column it doesn't have goes to its last one.
      */
     fun moveKnob(at: Int, n: Int, dx: Int, dy: Int, columns: Int = COLUMNS): Int {
         if (n <= 0) return 0
@@ -386,10 +421,8 @@ object StudioPlan {
             col = Math.floorMod(col + dx, width)
         }
         if (dy != 0) {
-            for (i in 0 until lines) {
-                line = Math.floorMod(line + dy, lines)
-                if (line * columns + col < n) break
-            }
+            line = Math.floorMod(line + dy, lines)
+            col = minOf(col, n - line * columns - 1)
         }
         return line * columns + col
     }

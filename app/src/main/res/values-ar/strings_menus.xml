@@ -133,10 +133,6 @@
     <string name="menus_group_sort_help">كيف تُرتّب الألعاب في كل منصّة وقائمة. المس للترتيب التالي.</string>
     <string name="menus_group_titles">أسماء الألعاب</string>
     <string name="menus_group_titles_help">الأسماء تحت بطاقات الألعاب، في كل شبكة.</string>
-    <string name="menus_group_hidden">إظهار الألعاب المخفية</string>
-    <string name="menus_group_private">خاص</string>
-    <string name="menus_group_private_help">الوضع الخاص يُبقي الألعاب المخفية بعيدة عن الأنظار حتى يُظهرها رمز PIN الخاص بك.</string>
-    <string name="menus_group_hidden_help">تظهر الألعاب المخفية باهتة ما دام هذا مفعّلًا.</string>
 
     <string name="menus_action_more_title">المزيد</string>
     <string name="menus_action_options">خيارات</string>

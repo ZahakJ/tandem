@@ -35,7 +35,7 @@ Un jeu ne compte comme lancé que si son émulateur a une fenêtre ouverte, au p
 
 Certaines consoles ont un accès prévu par leur fabricant ; celles d’AYN et de Retroid en ont un. Là, tout ce qui est sur cette page marche sans Shizuku : il n’y a rien à installer.
 
-Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou dans **Paramètres › En jeu › En jeu › Accès à l’appareil** :
+Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou dans **Paramètres › En jeu › En jeu › Accès à l’appareil**. La configuration montre ce que ta console y gagne avant de te demander : reprendre les jeux, les captures et les clips, le volume d’un jeu à côté de ta musique, les boutons Wi-Fi et Bluetooth et, sur les consoles AYN, les performances de chaque jeu. Une ligne en dessous nomme le reste, et <kbd>Y</kbd> montre la liste complète.
 
 | Choix | Ce que ça veut dire |
 | --- | --- |
@@ -48,6 +48,8 @@ Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou d
 Tandem lance un petit assistant à lui, qui ne fait qu’une liste fixe de choses et ne répond à aucune autre appli. Choisis **Désactivé** et il s’arrête aussitôt.
 
 Avec **Intégré**, le jeu a aussi son propre volume : baisse-le, ou coupe-le pour n’entendre que ta musique. Cela vaut pour le jeu à l’écran, et tout redevient normal quand le jeu se ferme, quand Tandem s’arrête ou quand tu choisis **Désactivé**. Dans quelques jeux Android, les effets courts ne peuvent pas être baissés ainsi.
+
+**Si tu utilises déjà Shizuku** sur une de ces consoles, Tandem te parle d’**Intégré** une seule fois, à la fin des Nouveautés après une mise à jour. **Changer** montre ce que ça permet, puis demande ; **Pas maintenant** laisse tout en l’état, et il n’en est plus question. Tant que le volume du jeu n’est pas disponible, la [page de musique](music.md) de l’acolyte affiche **Nécessite l’accès intégré** à sa place ; choisis cette ligne pour l’activer sans quitter le jeu.
 
 - **Redémarre la console** : le service du fabricant n’a pas répondu. Redémarre pour réessayer ; en attendant, Shizuku fonctionne.
 - **Indisponible** : le système de la console ne le permet pas, par exemple après une mise à jour. Utilise Shizuku.
@@ -82,7 +84,7 @@ Inutile si la console a son propre accès. À faire une seule fois, plus un peti
 
 1. Installe Shizuku et ouvre-le.
 2. Démarre-le. Sans root, passe par **Démarrer via le débogage sans fil** et suis ses étapes d’association (il faut le Wi-Fi pour le démarrer, pas pour qu’il continue de tourner).
-3. Autorise Tandem : sur l’écran de configuration de Tandem (étape **Reprendre les jeux**) si Shizuku tourne déjà, ou plus tard dans la liste des applis autorisées de Shizuku.
+3. Autorise Tandem : sur l’écran de configuration de Tandem (**Autoriser l’accès à l’appareil ?**) si Shizuku tourne déjà, ou plus tard dans la liste des applis autorisées de Shizuku.
 4. **Paramètres › En jeu › En jeu › Accès à l’appareil** affiche **Shizuku** une fois que tout marche.
 
 > [!IMPORTANT]

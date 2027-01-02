@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">ひろば</string>
-    <string name="plaza_app_blurb">ばったり会った人たちが集まる、雲の上のちいさな桟橋。</string>
+    <string name="plaza_app_blurb">ばったり会った人たちが集まる桟橋</string>
     <string name="plaza_me_title">わたし</string>
     <string name="plaza_unnamed">なかま</string>
 

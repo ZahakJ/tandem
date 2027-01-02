@@ -40,7 +40,11 @@
     <string name="tune_folder_logo">文件夹标志大小</string>
     <string name="tune_folder_logo_help">设置标志在图片上的宽度。</string>
     <string name="tune_wrap">包装新游戏</string>
-    <string name="tune_wrap_help">新游戏会包着包装出现，第一次选中时拆开。</string>
+    <string name="tune_wrap_help">新游戏会包着包装出现，按 A 拆开。</string>
+    <string name="tune_wrap_hint">拆开</string>
+    <string name="tune_wrap_all">全部拆开</string>
+    <string name="tune_wrap_all_help">一次拆开所有还包着的新游戏。</string>
+    <string name="tune_wrap_waits">有新游戏等你拆开</string>
     <string name="tune_captures">你的截图</string>
     <string name="tune_captures_help">在游戏上显示一小叠你自己的截图。</string>
     <string name="tune_folder_logo_auto">默认</string>

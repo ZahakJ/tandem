@@ -143,7 +143,7 @@ enum class PipPeek { None, Small, Big }
 
 object ActionMenu {
     /** Where the highlighted item is on screen (set by cards and tiles as they take focus). */
-    var origin: LayoutCoordinates? = null
+    var origin: LayoutCoordinates? by Loosely()
     /** The highlighted item's corner radius as a share of its width, for the lift. */
     var originRound: Float = 0.16f
 
@@ -422,7 +422,11 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
 private fun ActionMenuBody(visible: Boolean, onClose: () -> Unit, spec: @Composable () -> MenuSpec?) {
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
-    val s = spec()?.let { SmartFolders.extendMenu(it).withMore() }
+    val said = spec()?.let { SmartFolders.extendMenu(it).withMore() }
+    // Closing, it keeps what it said: what was chosen may have changed its rows, or taken the highlighted one away, and the highlight with it.
+    val kept = remember { arrayOfNulls<MenuSpec>(1) }
+    if (visible) kept[0] = said
+    val s = if (visible) said else kept[0] ?: said
     LaunchedEffect(visible) { if (visible) { ActionMenu.choosing = null; ActionMenu.group = null } }
     // The screen behind blurs in as the menu opens and clears as it closes.
     val depth = remember { Animatable(0f) }

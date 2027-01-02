@@ -1,5 +1,12 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import io.github.zahakj.tandem.data.SourceWord
+import io.github.zahakj.tandem.data.Heard
+import io.github.zahakj.tandem.data.systemIds
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import io.github.zahakj.tandem.Privacy
 
 import androidx.compose.foundation.background
@@ -27,6 +34,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import io.github.zahakj.tandem.data.mutableIntStateOf
@@ -57,6 +67,7 @@ import io.github.zahakj.tandem.data.Gallery
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.MetaField
+import io.github.zahakj.tandem.data.ScrapeSource
 import io.github.zahakj.tandem.data.Scraper
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
@@ -245,18 +256,62 @@ private fun ArtChooserHeader(modifier: Modifier, content: @Composable () -> Unit
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ArtChooserPanel() {
     val game = GameEditor.artFor
     val shown = rememberLatest(game)
     var kind by remember(game) { mutableStateOf(GameEditor.artKind.takeIf { it in CHOOSER_KINDS } ?: MediaKind.Box) }
     var gallery by remember(game) { mutableStateOf<Gallery?>(null) }
+    /** The name [gallery] was looked for under. */
+    var under by remember(game) { mutableStateOf<String?>(null) }
     var saving by remember(game) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
 
-    // Network only now: the user asked for art for this game.
-    LaunchedEffect(game) { if (game != null) gallery = Scraper.gallery(game, FindArt.names[game.key]) }
+    // Network only now: the user asked for art for this game. Asked again when there is someone new to ask (an account
+    // added or changed from here, LaunchBox's database ready), under another name, or with the connection back; what was
+    // found before stays on the page until then, and under the same name also where a source fails now. A source that
+    // didn't answer is asked again alone.
+    var looking by remember(game) { mutableStateOf(true) }
+    var asking by remember(game) { mutableStateOf(emptySet<ScrapeSource>()) }
+    val once = remember(game) { kotlinx.coroutines.flow.MutableSharedFlow<ScrapeSource>(extraBufferCapacity = ScrapeSource.entries.size) }
+    var again by remember(game) { mutableStateOf(0) }
+    val sources = io.github.zahakj.tandem.data.ScrapeConfig.settings
+    val typed = game?.let { FindArt.names[it.key] }
+    // Not while a source's card is open: a login goes in one half after the other.
+    val accountsNow = sources.active.associateWith { sources.account(it) }
+    var accounts by remember(game) { mutableStateOf(accountsNow) }
+    LaunchedEffect(game, accountsNow, ArtSetup.sheet) { if (ArtSetup.sheet == null) accounts = accountsNow }
+    LaunchedEffect(game, typed, again, accounts, io.github.zahakj.tandem.data.LaunchBoxDb.info?.built, io.github.zahakj.tandem.NetGate.closed) {
+        if (game == null) return@LaunchedEffect
+        looking = true
+        asking = accounts.keys
+        val all = Scraper.gallery(game, typed)
+        gallery = gallery?.takeIf { under == typed }?.let { Scraper.joined(game, it, null, all) } ?: all
+        under = typed
+        looking = false
+        asking = emptySet()
+        once.collect { s ->
+            launch {
+                val now = Scraper.gallery(game, typed, s)
+                gallery = gallery?.let { Scraper.joined(game, it, s, now) } ?: now
+                asking = asking - s
+            }
+        }
+    }
+    // Opened without a connection: looks by itself once there is one.
+    if (gallery?.offline == true) DisposableEffect(game) {
+        val stop = io.github.zahakj.tandem.EmulatorGets.onNetwork(ctx) { if (!looking && io.github.zahakj.tandem.data.LaunchBoxDb.online(ctx)) again++ }
+        onDispose { stop() }
+    }
+    val busy = looking || asking.isNotEmpty()
+    // A search that is over in a blink says nothing of itself.
+    var slow by remember(game) { mutableStateOf(false) }
+    LaunchedEffect(game, busy) { slow = false; if (busy) { kotlinx.coroutines.delay(250); slow = true } }
+    // Find art for this one game, started here or on its page.
+    val run = Scraper.run
+    val finding = run != null && !run.finished && (run.scope as? io.github.zahakj.tandem.data.ScrapeScope.One)?.key == game?.key
     // The kind shown is the one it opens on next time.
     LaunchedEffect(kind) { if (game != null) GameEditor.kindShown(kind) }
     // For a screen: only the pictures that fill one, and a choice goes to that screen alone.
@@ -264,10 +319,12 @@ private fun ArtChooserPanel() {
     LaunchedEffect(game) {
         if (game == null || GameEditor.artScreen != null) return@LaunchedEffect
         Buttons.events.collect { b ->
+            // Not under a card that was opened from here.
+            if (ArtSetup.sheet != null || Confirm.request != null || TextEntry.request != null) return@collect
             val i = CHOOSER_KINDS.indexOf(kind)
             when (b) {
-                Button.L1 -> kind = CHOOSER_KINDS[(i + CHOOSER_KINDS.size - 1) % CHOOSER_KINDS.size]
-                Button.R1 -> kind = CHOOSER_KINDS[(i + 1) % CHOOSER_KINDS.size]
+                Button.L1 -> { kind = CHOOSER_KINDS[(i + CHOOSER_KINDS.size - 1) % CHOOSER_KINDS.size]; Sounds.page() }
+                Button.R1 -> { kind = CHOOSER_KINDS[(i + 1) % CHOOSER_KINDS.size]; Sounds.page() }
                 else -> Unit
             }
         }
@@ -295,20 +352,22 @@ private fun ArtChooserPanel() {
 
     OverlayPanel(game != null, onClose = { GameEditor.closeChooser() }) {
         val g = shown ?: return@OverlayPanel
-        val routeKey = "art:${g.key}:${kind.name}" + (screen?.let { ":" + it.name } ?: "")
+        fun route(k: MediaKind) = "art:${g.key}:${k.name}" + (screen?.let { ":" + it.name } ?: "")
+        fun locked(k: MediaKind) = screen == null && k.field in g.meta.lockedFields
         val lib = Libraries.of(g)
         val current: File? = when (kind) {
             MediaKind.Box -> lib?.box(g)
             MediaKind.Hero -> if (screen == null) lib?.hero(g) else lib?.pinned(g, screen == io.github.zahakj.tandem.data.ArtScreen.Bottom) ?: lib?.hero(g)
             else -> lib?.logo(g)
         }
-        val locked = screen == null && kind.field in g.meta.lockedFields
+        // As wide as the picture of this kind is: it grows and shrinks with the pages below.
+        val wide by animateFloatAsState(aspect(kind), glideSpec()?.takeIf { !Motion.still } ?: snap(), label = "art-now")
         Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
             // The title and the kinds share a line where both fit whole; on a narrower screen the kinds go under it.
             ArtChooserHeader(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.height(52.dp).aspectRatio(aspect(kind)).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep),
+                    Modifier.height(52.dp).aspectRatio(wide).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (current != null) AsyncImage(Images.fresh(current), null, Modifier.fillMaxSize(), contentScale = if (kind == MediaKind.Logo || wholeBox(kind)) ContentScale.Fit else ContentScale.Crop)
@@ -317,32 +376,26 @@ private fun ArtChooserPanel() {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(Tx.s(R.string.library_art_title), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (locked) Tx.s(R.string.library_art_locked, g.title) else listOfNotNull(screen?.let(ScreenArtUi::screenName), g.title).joinParts(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (locked(kind)) Tx.s(R.string.library_art_locked, g.title) else listOfNotNull(screen?.let(ScreenArtUi::screenName), g.title).joinParts(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
               Row(verticalAlignment = Alignment.CenterVertically) {
                 if (saving) Pill(Tx.s(R.string.library_art_saving), Palette.Butter, Modifier.padding(end = 10.dp))
                 if (screen == null) ButtonHint("L1", "", Palette.Lavender)
                 if (screen == null) Spacer(Modifier.width(6.dp))
-                if (screen == null) CHOOSER_KINDS.forEach { k ->
-                    val on = k == kind
-                    FocusCard(
-                        Modifier.padding(horizontal = 4.dp).height(34.dp), glow = Palette.Lavender, shape = ButtonShape,
-                        onClick = { kind = k },
-                    ) {
-                        Box(Modifier.fillMaxHeight().background(if (on) Palette.Lavender else Palette.CardHigh).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                            Text(chooserLabel(k), style = MaterialTheme.typography.titleSmall, color = if (on) Palette.NightDeep else Palette.Text)
-                        }
-                    }
-                }
+                if (screen == null) GlideTabs(CHOOSER_KINDS, kind, ::chooserLabel, { Palette.Lavender }, 14.dp) { k -> if (k != kind) { kind = k; Sounds.page() } }
                 if (screen == null) Spacer(Modifier.width(6.dp))
                 if (screen == null) ButtonHint("R1", "", Palette.Lavender)
               }
             }
+            // Each kind has its own pictures, and goes with them as the next comes in.
+            PaneGlide(kind, { it }, { a, b -> glideWay(CHOOSER_KINDS.indexOf(a), CHOOSER_KINDS.indexOf(b), CHOOSER_KINDS.size) }, Modifier.weight(1f).fillMaxWidth()) { kind -> Column(Modifier.fillMaxSize()) {
+            val routeKey = route(kind)
+            val locked = locked(kind)
             val gal = gallery
             val candidates = gal?.byKind?.get(kind).orEmpty()
             val minSize = when (kind) { MediaKind.Hero -> 200.dp; MediaKind.Logo -> 170.dp; else -> 112.dp }
-            val tiles = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            val tiles = rememberPaneGrid()
             // The picture in the game's own file, whatever art it has now.
             val inside by androidx.compose.runtime.produceState<File?>(null, g.key, kind, Libraries.all) {
                 value = withContext(Dispatchers.IO) {
@@ -350,6 +403,36 @@ private fun ArtChooserPanel() {
                     when (kind) { MediaKind.Box -> GamePictures.cover(g); MediaKind.Hero -> GamePictures.wide(g); else -> null }
                 }
             }
+            // The same game's pictures under another system or name.
+            val near by androidx.compose.runtime.produceState(emptyList<Candidate>(), g.key, kind, typed, Libraries.all) {
+                value = withContext(Dispatchers.IO) {
+                    val systems = io.github.zahakj.tandem.Platforms.all(ctx)
+                    runCatching { io.github.zahakj.tandem.data.NearArt.of(g, kind, typed) }.getOrDefault(emptyList()).map { p ->
+                        val system = systems.firstOrNull { p.system in it.artIds }?.name ?: p.system
+                        Candidate(kind, system, p.file.path, p.file.path)
+                    }
+                }
+            }
+            val words = gal?.let { io.github.zahakj.tandem.data.SourceWords.of(sources, kind, g.systemIds, it, io.github.zahakj.tandem.data.LaunchBoxDb.platformOf(g)?.let { p -> !io.github.zahakj.tandem.data.LaunchBoxDb.missing(setOf(p)) } ?: false) }.orEmpty()
+            // A picture of the device, kept as the player's own.
+            fun keep(f: File) {
+                if (saving) return
+                saving = true
+                scope.launch {
+                    if (screen != null) {
+                        val ok = ScreenArtUi.put(g, screen, withContext(Dispatchers.IO) { runCatching { io.github.zahakj.tandem.data.Media.saveYours(g, f.readBytes()) }.getOrNull() })
+                        saving = false
+                        if (!ok) Toasts.show(Tx.s(R.string.library_art_bad_picture))
+                        return@launch
+                    }
+                    val used = runCatching { Scraper.useLocal(g, kind, withContext(Dispatchers.IO) { f.readBytes() }) }.getOrNull()
+                    saving = false
+                    if (used != null) ScreenArtUi.saved(g, kind, Tx.s(R.string.library_art_updated, kind.label), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
+                }
+            }
+            // The highlighted row stands clear of the fading edges.
+            val pad = with(LocalDensity.current) { 30.dp.toPx() }
+            CompositionLocalProvider(LocalBringIntoViewSpec provides remember(pad) { PaddedBringIntoView(pad) }) {
             LazyVerticalGrid(
                 GridCells.Adaptive(minSize),
                 Modifier.weight(1f).fillMaxWidth().fadingEdges(tiles),
@@ -377,15 +460,12 @@ private fun ArtChooserPanel() {
                 if (screen == null) inside?.let { f ->
                     item(key = "game:${kind.name}") {
                         CandidateTile(Candidate(kind, Tx.s(R.string.library_art_origin_game), f.path, f.path), Modifier.remembersFocus(routeKey, "game", false)) {
-                            if (saving) return@CandidateTile
-                            saving = true
-                            scope.launch {
-                                val used = runCatching { Scraper.useLocal(g, kind, withContext(Dispatchers.IO) { f.readBytes() }) }.getOrNull()
-                                saving = false
-                                if (used != null) ScreenArtUi.saved(g, kind, Tx.s(R.string.library_art_updated, kind.label), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
-                            }
+                            keep(f)
                         }
                     }
+                }
+                items(near, key = { "near:${kind.name}:${it.url}" }) { c ->
+                    CandidateTile(c, Modifier.remembersFocus(routeKey, c.url, false)) { keep(File(c.url)) }
                 }
                 items(candidates, key = { "${kind.name}:${it.url}" }) { c ->
                     // Every tile is on the route, so the device tile scrolling back in leaves the focus where it is
@@ -406,21 +486,58 @@ private fun ArtChooserPanel() {
                         }
                     }
                 }
+                // What else can be done about it, right here; then what came of every source.
+                if (!Privacy.isHidden(g) && !io.github.zahakj.tandem.NetGate.closed) {
+                    item(key = "name:${kind.name}", span = { GridItemSpan(maxLineSpan) }) {
+                        ArtRow(Tx.s(R.string.library_art_another_name), typed, Modifier.remembersFocus(routeKey, "name", false), { GlyphChip(Glyph.Pencil, Palette.Sky, size = 34.dp, round = true) }) {
+                            TextEntry.ask({ Tx.s(R.string.library_gedit_find_rename_ask) }, typed ?: g.title) { FindArt.rename(g, it) }
+                        }
+                    }
+                    item(key = "find:${kind.name}", span = { GridItemSpan(maxLineSpan) }) {
+                        val at = when {
+                            !finding -> Tx.s(R.string.library_gedit_find_sub)
+                            else -> run?.prep?.let { Tx.s(R.string.library_gedit_find_preparing, (it * 100).toInt()) }
+                                ?: run?.source?.takeIf { it.isNotBlank() }?.let { Tx.s(R.string.library_gedit_find_asking, it) } ?: Tx.s(R.string.library_gedit_find_looking)
+                        }
+                        ArtRow(Tx.s(R.string.library_gedit_find), at, Modifier.remembersFocus(routeKey, "find", false), { GlyphChip(Glyph.FetchArt, Palette.Mint, size = 34.dp, round = true) }) {
+                            if (!finding) FindArt.search(g)
+                        }
+                    }
+                }
+                items(words, key = { "source:${kind.name}:${it.source.name}" }, span = { GridItemSpan(maxLineSpan) }) { w ->
+                    ArtRow(w.source.label, if (slow && w.source in asking && w.heard in ANEW) Tx.s(R.string.library_gedit_find_looking) else sourceSays(w, g), Modifier.remembersFocus(routeKey, "source:${w.source.name}", false), { SourceChip(w.source, 34.dp, w.heard != Heard.Off && w.heard != Heard.OtherSystems) }) {
+                        // A limit that is over by now is as good as no answer.
+                        val over = w.heard == Heard.Spent && io.github.zahakj.tandem.data.SourceLimits.of(w.source, sources.account(w.source)) == null
+                        when (if (over) Heard.Failed else w.heard) {
+                            Heard.NeedsDownload -> ArtSetup.downloadLaunchBox(ctx)
+                            // That one alone, and not while it is being asked.
+                            Heard.Failed -> if (w.source !in asking) { asking = asking + w.source; once.tryEmit(w.source) }
+                            // Its card, over this page: the account goes in there, and the page asks again by itself. Also
+                            // for one that refused its key, or whose limit is used up: asking the same again is no use.
+                            else -> ArtSetup.open(w.source)
+                        }
+                    }
+                }
             }
-            // Loading, empty and error states sit under the grid's action tiles.
+            }
+            // How the search went, under the pictures.
             Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
                 when {
-                    gal == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    gal == null || busy -> if (slow) Row(verticalAlignment = Alignment.CenterVertically) {
                         Pip(30.dp, mood = 1)
                         Spacer(Modifier.width(8.dp))
                         Text(Tx.s(R.string.library_art_looking), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-                    }
+                    } else Spacer(Modifier.height(30.dp))
                     candidates.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
                         Pip(30.dp, mood = 2)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            (gal.notes.firstOrNull()?.let { Tx.s(R.string.library_art_nothing_note, it) } ?: Tx.s(R.string.library_art_nothing)) +
-                                if (io.github.zahakj.tandem.data.ScrapeSource.SteamGridDb in io.github.zahakj.tandem.data.ScrapeConfig.settings.active) "" else "\n" + Tx.s(R.string.library_art_nothing_tip),
+                            when {
+                                gal.offline -> Tx.s(R.string.library_art_offline)
+                                gal.unasked -> gal.notes.firstOrNull().orEmpty()
+                                words.none { it.heard in ASKED } -> Tx.s(R.string.library_art_nobody)
+                                else -> gal.notes.firstOrNull { it.isNotBlank() }?.let { Tx.s(R.string.library_art_nothing_note, it) } ?: Tx.s(R.string.library_art_nothing)
+                            },
                             style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3,
                         )
                     }
@@ -430,9 +547,44 @@ private fun ArtChooserPanel() {
                     )
                 }
             }
+            } }
             if (ScreenRoles.alone) FitHints(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 10.dp)) {
                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                 ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { GameEditor.closeChooser() })
+            }
+        }
+    }
+}
+
+/** The sources that were really asked. */
+private val ASKED = setOf(Heard.Found, Heard.Nothing, Heard.Failed, Heard.Refused, Heard.Spent)
+
+/** What a source said last time, which goes for "looking" while it is asked again. */
+private val ANEW = setOf(Heard.Nothing, Heard.Failed, Heard.Refused, Heard.Spent, Heard.NotAsked)
+
+/** What came of a source for this game, in a few words. */
+private fun sourceSays(w: SourceWord, g: Game): String = when (w.heard) {
+    Heard.Found -> Tx.p(R.plurals.library_art_found, w.count)
+    Heard.Nothing -> Tx.s(R.string.library_art_src_nothing)
+    Heard.Failed, Heard.Refused, Heard.Spent -> w.why.ifBlank { Tx.s(R.string.library_art_src_failed) }
+    Heard.OtherSystems -> Tx.s(R.string.library_art_src_system, g.platform.name)
+    Heard.NotAsked -> listOfNotNull(Tx.s(R.string.library_art_src_not_asked), if (io.github.zahakj.tandem.NetGate.closed) Tx.s(R.string.panels_quick_private) else null).joinParts()
+    Heard.NeedsAccount -> listOf(Tx.s(R.string.library_art_src_not_asked), needs(w.source)).joinParts()
+    Heard.NeedsDownload -> io.github.zahakj.tandem.data.LaunchBoxDb.progress?.let { Tx.s(R.string.scrape_status_downloading, (it * 100).toInt()) }
+        ?: listOf(Tx.s(R.string.library_art_src_not_asked), Tx.s(R.string.library_art_src_download, io.github.zahakj.tandem.data.LaunchBoxDb.APPROX_MB)).joinParts()
+    Heard.Off -> listOf(Tx.s(R.string.library_art_src_not_asked), Tx.s(R.string.scrape_status_off)).joinParts()
+}
+
+/** One line of the chooser under its pictures: something to do, or a source and what came of it. */
+@Composable
+private fun ArtRow(name: String, says: String?, modifier: Modifier, mark: @Composable () -> Unit, onClick: () -> Unit) {
+    FocusCard(modifier.fillMaxWidth(), glow = Palette.Sky, shape = RoundedCornerShape(16.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth().background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            mark()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!says.isNullOrBlank()) Text(says, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

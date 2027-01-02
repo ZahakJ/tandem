@@ -92,10 +92,13 @@
     <string name="start_slow">この本体では遅いことがあります。</string>
 
     <!-- Device access, the panel in games and Android's Home app. -->
-    <string name="start_resume">Tandemにゲームの中断と再開を許可しますか？</string>
-    <string name="start_resume_line">ゲームの確認、中断、終了ができるようになります。</string>
-    <string name="start_resume_more">スクリーンショットとWi-Fiにも使います。一部はroot権限で動きます。</string>
-    <string name="start_resume_more_shizuku">スクリーンショットとWi-Fiにも使います。続けてShizukuの確認画面が開きます。</string>
+    <string name="start_resume">本体アクセスを許可しますか？</string>
+    <string name="start_resume_line">Tandemでできるようになること：</string>
+    <string name="start_resume_more">一部はroot権限で動きます。</string>
+    <string name="start_resume_more_shizuku">続けてShizukuの確認画面が開きます。</string>
+    <string name="start_resume_also">ほかにも：root権限でのセーブデータの読み取りと変更、システム設定の変更、ボタン操作とタッチの送信、自身への権限の付与、ユーザー補助サービスの使用、アップデート。</string>
+    <string name="start_resume_also_shizuku">ほかにも：システム設定の変更、ボタン操作とタッチの送信、自身への権限の付与、ユーザー補助サービスの使用、アップデート。</string>
+    <string name="start_resume_all">すべて見る</string>
     <string name="start_in_game">ゲーム中</string>
     <string name="start_use_shizuku">代わりにShizukuを使う</string>
     <string name="start_panel">プレイ中に開くパネルは？</string>

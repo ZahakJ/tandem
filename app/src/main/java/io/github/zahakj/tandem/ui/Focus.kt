@@ -130,6 +130,21 @@ object FocusMemory {
         if (goes || holder(route) != item) promised = Promise(route, item, now, lastOn[route]?.takeIf { it.second == item }?.first, here)
     }
 
+    /**
+     * Puts the highlight back where it is now on the game [key], once that is there again (Undo after Hide): on each page
+     * that remembers it, whatever its layout calls the item ("g:<key>").
+     */
+    fun backTo(key: String): () -> Unit {
+        val at = keys.filterValues { it.endsWith(key) }
+        return {
+            for ((route, item) in at) remember(route, item)
+            at.entries.let { all -> all.firstOrNull { it.key == Nav.route.key } ?: all.firstOrNull() }?.let { promise(it.key, it.value) }
+        }
+    }
+
+    /** The item on [route] that has the highlight or is about to get it, known from the first frame of a start on. */
+    fun due(route: String): String? = keys[route] ?: promised?.takeIf { it.route == route }?.item
+
     /** A direction or a finger (not A or B: they move no highlight): whatever it moves the highlight to is meant. */
     fun pressed() { promised = null }
 
@@ -200,7 +215,9 @@ object FocusMemory {
             previous.subList(at + 1, previous.size).firstOrNull { it in present }
                 ?: previous.subList(0, at).lastOrNull { it in present }
         } else null
-        return (neighbour ?: items.first()).also { keys[route] = it }
+        // One [promise]d is still to come: what stands in for it is not remembered in its place.
+        val waits = promised?.let { it.route == route && it.item == wanted && android.os.SystemClock.uptimeMillis() - it.at <= PROMISE_MS } == true
+        return (neighbour ?: items.first()).also { if (!waits) keys[route] = it }
     }
 }
 
@@ -447,6 +464,12 @@ object TopBarFocus {
 
     /** True while an Up press is being handled (MainActivity): the one key that may move the focus up into the bar. */
     private var upKey = false
+    /**
+     * True while Left or Right goes along the bar. The button that is left lets go before the next one has the focus, and in
+     * between nothing held it: asked just then, the next one's gate was shut and the highlight was on nothing.
+     */
+    private var alongKey = false
+    fun along(view: android.view.View) { alongKey = true; view.post { alongKey = false } }
     /** Code asking a top-bar button for the focus on purpose ([ask]). */
     private var asks = 0
     /**
@@ -473,7 +496,7 @@ object TopBarFocus {
     fun asked(by: Int) { asks += by }
 
     /** A top-bar button may take the focus now (asked when focus moves, see [TopBarGate]). */
-    fun mayFocus(): Boolean = TopBarGate.mayFocus(held, upKey, asks > 0)
+    fun mayFocus(): Boolean = TopBarGate.mayFocus(held || alongKey, upKey, asks > 0)
 
     /**
      * Into the top bar from a screen whose own Up never leads there (Spotlight's rail moves on Up, so its top is the
@@ -620,6 +643,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
     val layer = LocalLayer.current
     val view = androidx.compose.ui.platform.LocalView.current
     val leaving = LocalScreenLeaving.current
+    val left = LocalPaneLeaving.current
     // On the screen's list of things that can take the focus, while it is on screen.
     val onPage = layer == null || layer is KeptLayer
     DisposableEffect(routeKey, itemKey, onPage) {
@@ -681,7 +705,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
     // while composing, so a popup opening recomposes nothing.
     val guard = if (onPage) Modifier.focusProperties {
         canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView)) && FocusMemory.mayTake(routeKey, itemKey, who = focused)
-    } else Modifier
+    } else Modifier.focusProperties { if (!focused[0] && left()) canFocus = false }
     return this.then(guard).focusRequester(requester).onFocusChanged {
         if (focused[0] != it.isFocused) FocusCards.held(view.rootView, focused, it.isFocused)
         focused[0] = it.isFocused

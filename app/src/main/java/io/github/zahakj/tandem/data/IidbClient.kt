@@ -16,7 +16,7 @@ internal class IidbClient(
     private fun request(path: String, body: JsonObject? = null, waits: Int = if (patient) 2 else 0): JsonObject {
         val wait = retryAt - System.currentTimeMillis()
         if (wait > 0) {
-            if (waits == 0 || wait > LONGEST_WAIT_MS) throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true)
+            if (waits == 0 || wait > LONGEST_WAIT_MS) throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true, until = retryAt)
             Thread.sleep(wait)
         }
         val bytes = try {
@@ -32,7 +32,7 @@ internal class IidbClient(
                     val seconds = e.retryAfter?.toLongOrNull()?.coerceIn(1, Int.MAX_VALUE.toLong()) ?: 60
                     retryAt = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(seconds)
                     if (waits > 0 && seconds * 1000 <= LONGEST_WAIT_MS) return request(path, body, waits - 1)
-                    throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true)
+                    throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true, until = retryAt)
                 }
                 else -> throw e
             }

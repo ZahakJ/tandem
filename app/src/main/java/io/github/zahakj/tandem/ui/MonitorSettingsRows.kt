@@ -30,6 +30,7 @@ import io.github.zahakj.tandem.ControllerHomeService
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.monitor.DeviceKind
 import io.github.zahakj.tandem.monitor.Gesture
 import io.github.zahakj.tandem.monitor.KeyCapture
@@ -60,7 +61,7 @@ fun monitorSettings(): SettingSection {
     val sc = Shortcuts.resolve(s, kind)
     // Re-checked when coming back from Android's Accessibility settings.
     val resumes = settingsResumes()
-    val access = MonitorKeyPick.access ?: remember(resumes) { ControllerHomeService.enabled(ctx) }
+    val access = MonitorKeyPick.access ?: remember(resumes, OneYes.changed) { ControllerHomeService.enabled(ctx) }
     // AYN's panel stored as off now: read again on each return and after Restore.
     var aynCheck by remember { mutableStateOf(0) }
     val aynOffNow = remember(resumes, aynCheck, s) { kind == DeviceKind.Thor && io.github.zahakj.tandem.monitor.AynPanel.enabled(ctx) == false }
@@ -69,6 +70,8 @@ fun monitorSettings(): SettingSection {
         // The button needs the monitor's process up from now on.
         if (Shortcuts.needsService(MonitorLink.settings, kind)) MonitorLink.connect(ctx)
     }
+    /** What was just chosen works at once: with device access Tandem switches on what it needs. */
+    fun ready() { if (MonitorKeyPick.kind == null) OneYesAsk.chosen(ctx, *panelNeeds(kind)) }
     fun card(label: Int, help: Int, icon: Glyph, on: Boolean, keywords: String, en: String, change: (MonitorSettings, Boolean) -> MonitorSettings) =
         toggle(Tx.s(label), icon, Palette.Sky, Tx.s(help), on, en = en) { v -> set { change(it, v) } }.copy(keywords = keywords)
 
@@ -83,9 +86,10 @@ fun monitorSettings(): SettingSection {
         val menu = one && to == PanelChoice.Tandem && PanelChoices.pickedOnOne(MonitorLink.settings, to, null).oneMenu
         MonitorKeyPick.open(menu) { key ->
             set { PanelChoices.menuGivesUp(if (one) PanelChoices.pickedOnOne(it, to, key) else PanelChoices.picked(it, to, key), key) }
+            ready()
         }
     }
-    fun choose(to: PanelChoice) { PanelChoices.choose(s, to, kind, own)?.let { new -> set { PanelChoices.choose(it, to, kind, own) ?: new } } ?: pick(to) }
+    fun choose(to: PanelChoice) { PanelChoices.choose(s, to, kind, own)?.let { new -> set { PanelChoices.choose(it, to, kind, own) ?: new }; ready() } ?: pick(to) }
 
     val shortcutRows = buildList {
         val offered = PanelChoices.offered(maker, own || choice == PanelChoice.Both)
@@ -111,7 +115,7 @@ fun monitorSettings(): SettingSection {
                 ) { id ->
                     // Your button without one yet: the next press picks it, and only then is it chosen.
                     if (id == ShortcutSource.Key.id && s.shortcutKey == null) pick(choice)
-                    else set { PanelChoices.on(it, choice, ShortcutSource.of(id) ?: ShortcutSource.Device) }
+                    else { set { PanelChoices.on(it, choice, ShortcutSource.of(id) ?: ShortcutSource.Device) }; ready() }
                 }.copy(keywords = "shortcut open monitor companion panel button key middle retroid overlay hotkey"),
             )
         }
@@ -122,16 +126,16 @@ fun monitorSettings(): SettingSection {
             // draw over apps nothing opens over one: the row says which and opens Android's screen for it.
             if (sc.source == ShortcutSource.Key && !access) add(
                 SettingRow(
-                    Tx.s(R.string.monitor_key), Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key,
+                    Tx.s(R.string.monitor_key), OneYesAsk.said(*panelNeeds(kind)) ?: Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key,
                     Tx.s(R.string.monitor_access_help), opens = true,
                     keywords = "pick choose button key shortcut monitor capture accessibility service permission", en = "Monitor button",
-                ) { openAccessibility(ctx) },
+                ) { OneYesAsk.go(ctx, *panelNeeds(kind), page = { openAccessibility(ctx) }) },
             ) else if (!overlay && kind != DeviceKind.Thor || sc.source == ShortcutSource.Key && !overlay) add(
                 SettingRow(
-                    if (sc.source == ShortcutSource.Key) Tx.s(R.string.monitor_key) else ownButtonName(kind), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key,
+                    if (sc.source == ShortcutSource.Key) Tx.s(R.string.monitor_key) else ownButtonName(kind), OneYesAsk.said(OneYes.Need.Overlay) ?: Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key,
                     Tx.s(R.string.monitor_overlay_help), opens = true,
                     keywords = "pick choose button key shortcut monitor companion panel draw over apps overlay display over other apps permission", en = "Monitor button",
-                ) { openOverlaySettings(ctx) },
+                ) { OneYesAsk.go(ctx, OneYes.Need.Overlay, page = { openOverlaySettings(ctx) }) },
             ) else if (sc.source == ShortcutSource.Key) add(
                 SettingRow(
                     Tx.s(R.string.monitor_key), name, Palette.Sky, Glyph.Buttons,
@@ -172,7 +176,7 @@ fun monitorSettings(): SettingSection {
         } else if (tandem && !s.onTop) {
             add(
                 choice(
-                    Tx.s(R.string.monitor_opens_first), Glyph.Pip, Palette.Sky,
+                    Tx.s(R.string.monitor_opens_first), Glyph.Layers, Palette.Sky,
                     Tx.s(R.string.monitor_opens_help),
                     listOf(MonitorSettings.OPENS_COMPANION to Tx.s(R.string.screens_tab_companion), MonitorSettings.OPENS_MONITOR to Tx.s(R.string.screens_panel_monitor)),
                     if (s.opensMonitor) MonitorSettings.OPENS_MONITOR else MonitorSettings.OPENS_COMPANION, en = "Middle button opens",
@@ -181,10 +185,10 @@ fun monitorSettings(): SettingSection {
         }
         // With two screens: the menu over the game too, on a button of its own (InGameMenu.kt).
         if (!menu && ScreenRoles.gamesHaveSecond) {
-            fun pickMenu() = MonitorKeyPick.open(menu = true, taken = { Shortcuts.panelHas(MonitorLink.settings, kind, it, MonitorPrefs.learnedKey(ctx)) }) { key -> if (key != null) set { it.copy(menu = true, menuKey = key) } }
+            fun pickMenu() = MonitorKeyPick.open(menu = true, taken = { Shortcuts.panelHas(MonitorLink.settings, kind, it, MonitorPrefs.learnedKey(ctx)) }) { key -> if (key != null) { set { it.copy(menu = true, menuKey = key) }; ready() } }
             add(
                 toggle(Tx.s(R.string.monitor_menu), Glyph.Menu, Palette.Sky, Tx.s(R.string.monitor_menu_help), s.menu, en = "Menu over the game") { v ->
-                    if (v && s.menuKey == null) pickMenu() else set { it.copy(menu = v) }
+                    if (v && s.menuKey == null) pickMenu() else { set { it.copy(menu = v) }; if (v) ready() }
                 }.copy(keywords = "in game menu overlay top screen pause screenshot clip achievements resume home"),
             )
             if (s.menu) {
@@ -192,13 +196,13 @@ fun monitorSettings(): SettingSection {
                 val overlay = MonitorKeyPick.access != null || android.provider.Settings.canDrawOverlays(ctx)
                 add(
                     if (!access) SettingRow(
-                        Tx.s(R.string.monitor_menu_key), Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_access_help),
+                        Tx.s(R.string.monitor_menu_key), OneYesAsk.said(*panelNeeds(kind)) ?: Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_access_help),
                         opens = true, keywords = "menu button accessibility", en = "Menu button",
-                    ) { openAccessibility(ctx) }
+                    ) { OneYesAsk.go(ctx, *panelNeeds(kind), page = { openAccessibility(ctx) }) }
                     else if (!overlay) SettingRow(
-                        Tx.s(R.string.monitor_menu_key), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_overlay_help),
+                        Tx.s(R.string.monitor_menu_key), OneYesAsk.said(OneYes.Need.Overlay) ?: Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key, Tx.s(R.string.monitor_overlay_help),
                         opens = true, keywords = "menu button overlay draw over apps", en = "Menu button",
-                    ) { openOverlaySettings(ctx) }
+                    ) { OneYesAsk.go(ctx, OneYes.Need.Overlay, page = { openOverlaySettings(ctx) }) }
                     else SettingRow(
                         Tx.s(R.string.monitor_menu_key), name, Palette.Sky, Glyph.Buttons, Tx.s(R.string.monitor_menu_key_help), action = Tx.s(R.string.monitor_key_pick),
                         keywords = "pick choose menu button key shortcut", en = "Menu button",
@@ -263,6 +267,16 @@ fun monitorSettings(): SettingSection {
     ))
 }
 
+/** What the chosen panel and menu buttons need of Android: to show over games, and to hear a picked button. */
+internal fun panelNeeds(kind: DeviceKind): Array<OneYes.Need> = panelNeeds(MonitorLink.settings, kind)
+
+/** Plain. */
+internal fun panelNeeds(s: MonitorSettings, kind: DeviceKind): Array<OneYes.Need> = buildList {
+    val sc = Shortcuts.resolve(s, kind)
+    if (sc.source == ShortcutSource.Key && sc.key != null || s.menu && s.menuKey != null) add(OneYes.Need.Keys)
+    if (isNotEmpty() || sc.source == ShortcutSource.Device && !(kind == DeviceKind.Thor && Shortcuts.middle(s, kind) == MiddleMode.Ayn)) add(OneYes.Need.Overlay)
+}.toTypedArray()
+
 /** Android's "Display over other apps" screen for Tandem, else Android's app settings. */
 private fun openOverlaySettings(ctx: Context) {
     val tries = listOf(io.github.zahakj.tandem.monitor.MonitorLink.overlaySettings(ctx), Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -280,7 +294,7 @@ internal fun openAccessibility(ctx: Context) {
     ) { showAccessibility(ctx) }
 }
 
-private fun showAccessibility(ctx: Context) {
+internal fun showAccessibility(ctx: Context) {
     io.github.zahakj.tandem.A11yHeal.openingSettings(ctx)
     val tries = listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
     for (i in tries) if (runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) break

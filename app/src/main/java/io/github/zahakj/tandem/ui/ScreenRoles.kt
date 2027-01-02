@@ -74,6 +74,33 @@ object ScreenRoles {
     var bottomTaken by mutableStateOf(false)
         internal set
 
+    /** What has the bottom screen while it is [bottomTaken]: a game, another app (false), or something Tandem didn't send there (null). */
+    internal var gameBelow by mutableStateOf<Boolean?>(null)
+
+    /** A game has the other screen while Tandem is in front on this one ([gameOnOther]). */
+    fun gameOnOther(): Boolean = gameOnOther(
+        bottomTaken, io.github.zahakj.tandem.SecondaryHome.inFront, gameBelow, io.github.zahakj.tandem.GameCompanion.gameMaybeBelow(),
+        io.github.zahakj.tandem.RunningGames.list.isNotEmpty(), plain = !hasBottom && plainSecond,
+        used = gamesHaveSecond && !SystemPrefs.data.singleScreen,
+    )
+
+    /** Tandem is back in front with no page of its own for the other screen: what was sent there before says nothing any more. */
+    internal fun noPageBelow() {
+        gameBelow = null
+        // Only Tandem's own page shows that the screen is free again, and here none ever comes.
+        if (!hasBottom) bottomTaken = false
+    }
+
+    /**
+     * The same from what is known. A game merely left open behind Tandem ([open]) has no screen at all; it counts only
+     * where something stands over the bottom screen ([taken], and not Tandem's own [home] there) and Tandem didn't send
+     * it there itself ([below]), or on a second screen that is never Tandem's ([plain]). [started]: the game Tandem
+     * started last went there, which is all there is to go on without device access. Without a second screen in use
+     * ([used]) nothing is there. Plain, for tests.
+     */
+    internal fun gameOnOther(taken: Boolean, home: Boolean, below: Boolean?, started: Boolean, open: Boolean, plain: Boolean, used: Boolean): Boolean =
+        used && (plain && open || taken && !home && (below ?: (started || open)))
+
     /**
      * The library has only this screen to show things on right now: there is no other ([oneScreen]), or an app has it,
      * the bottom one ([bottomTaken]) or the top one ([io.github.zahakj.tandem.LibraryGuest]). Unlike [oneScreen] it

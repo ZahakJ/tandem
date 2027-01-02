@@ -4,6 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -93,4 +95,10 @@ fun TapButton(text: String, modifier: Modifier = Modifier, on: Boolean = false, 
 @Composable
 fun RowButtons(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalWide provides true) { Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AnswerGap)) { content() } }
+}
+
+/** The answers beside each other, sharing the width: where what is asked about needs the height. */
+@Composable
+fun SideButtons(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    CompositionLocalProvider(LocalWide provides true) { Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AnswerGap)) { content() } }
 }

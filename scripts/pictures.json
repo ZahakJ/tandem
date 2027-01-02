@@ -473,13 +473,13 @@
       "file": "guide/game-menu.webp", "page": "game-menu", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Y on a game", "ar": "Y على لعبة", "es": "Y sobre un juego", "fr": "Y sur un jeu", "ja": "ゲームの上でY", "pt-BR": "Y em um jogo", "zh-CN": "在游戏上按 Y" },
       "alt": {
-        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Edit and View options.",
-        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضفها إلى قائمتك، الملاحظات، تعديل، وخيارات العرض.",
-        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a tu lista, Notas, Editar y Opciones de vista.",
-        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter à ta liste, Notes, Modifier et Options d’affichage.",
-        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、リストに追加、メモ、編集、表示オプション。",
-        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar à sua lista, Notas, Editar e Opções de exibição.",
-        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入清单、笔记、编辑和显示选项。"
+        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to your list, Notes, Play time, Hide this game, Edit and Customize this…",
+        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضفها إلى قائمتك، الملاحظات، وقت اللعب، أخفِ هذه اللعبة، تعديل، وخصّص هذا…",
+        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a tu lista, Notas, Tiempo de juego, Ocultar este juego, Editar y Personalizar esto…",
+        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter à ta liste, Notes, Temps de jeu, Masquer ce jeu, Modifier et Personnaliser ceci…",
+        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、リストに追加、メモ、プレイ時間、このゲームを非表示にする、編集、ここをカスタマイズ…",
+        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar à sua lista, Notas, Tempo de jogo, Ocultar este jogo, Editar e Personalizar isto…",
+        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入清单、笔记、游玩时间、隐藏这款游戏、编辑和自定义这里…"
       }
     },
     {
@@ -512,12 +512,12 @@
       "file": "guide/archive.webp", "page": "game-archive", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Archive, under Reset & delete", "ar": "«أرشفة» تحت «ضبط وحذف»", "es": "Archivar, en Restablecer y borrar", "fr": "Archiver, sous Effacer", "ja": "「リセット・削除」のアーカイブ", "pt-BR": "Arquivar, em Redefinir e excluir", "zh-CN": "“重置与删除”里的归档" },
       "alt": {
-        "en": "The edit screen of Coral Quest on Reset & delete: Reset details, Reset play history with 14 h beside it, Archive… highlighted with \"Deletes its files, keeps its place\", and Delete game….",
+        "en": "The edit screen of Coral Quest on Reset & delete: Reset details, Reset play history with 14 h beside it, Archive… highlighted with \"Deletes its files, keeps its place\", and Delete game…",
         "ar": "شاشة تعديل Coral Quest على «ضبط وحذف»: «أعد ضبط التفاصيل»، و«مسح سجل اللعب» وبجانبه 14 س، و«أرشفة…» محدّدة وتحتها أنها تحذف ملفات اللعبة وتُبقي مكانها، و«حذف اللعبة…».",
-        "es": "La pantalla de edición de Coral Quest en Restablecer y borrar: Restablecer detalles, Borrar historial de juego con 14 h al lado, Archivar… resaltado, que borra sus archivos y conserva su lugar, y Borrar juego….",
-        "fr": "L’écran de modification de Coral Quest sur Effacer : Réinitialiser les infos, Effacer l’historique de jeu avec 14 h à côté, Archiver… sélectionné, qui supprime ses fichiers et garde sa place, et Supprimer le jeu….",
+        "es": "La pantalla de edición de Coral Quest en Restablecer y borrar: Restablecer detalles, Borrar historial de juego con 14 h al lado, Archivar… resaltado, que borra sus archivos y conserva su lugar, y Borrar juego…",
+        "fr": "L’écran de modification de Coral Quest sur Effacer : Réinitialiser les infos, Effacer l’historique de jeu avec 14 h à côté, Archiver… sélectionné, qui supprime ses fichiers et garde sa place, et Supprimer le jeu…",
         "ja": "Coral Questの編集画面の「リセット・削除」：「情報をリセット」、14時間と出ている「プレイ履歴をリセット」、選ばれている「アーカイブ…」（ファイルを消して場所は残す）、「ゲームを削除…」。",
-        "pt-BR": "A tela de edição de Coral Quest em Redefinir e excluir: Redefinir detalhes, Redefinir histórico de jogo com 14 h ao lado, Arquivar… destacado, que apaga os arquivos e mantém o lugar, e Excluir jogo….",
+        "pt-BR": "A tela de edição de Coral Quest em Redefinir e excluir: Redefinir detalhes, Redefinir histórico de jogo com 14 h ao lado, Arquivar… destacado, que apaga os arquivos e mantém o lugar, e Excluir jogo…",
         "zh-CN": "Coral Quest 的编辑页面，停在“重置与删除”：“重置资料”、旁边标着 14 小时的“重置游玩记录”、被选中的“归档…”（删除文件，保留位置），以及“删除游戏…”。"
       }
     },
@@ -652,6 +652,19 @@
       }
     },
     {
+      "file": "guide/bar-icon-colors.webp", "page": "studio-bar-colors", "screen": "bottom", "lang": ["en", "ar"],
+      "title": { "en": "Bar icons", "ar": "أيقونات الشريط", "es": "Íconos de la barra", "fr": "Icônes de la barre", "ja": "バーのアイコン", "pt-BR": "Ícones da barra", "zh-CN": "栏上的图标" },
+      "alt": {
+        "en": "Bar icons with the colors of the Plaza open: the bar on top with the Plaza in blue, and below it Original, Theme and fourteen colors, blue highlighted.",
+        "ar": "أيقونات الشريط وألوان الساحة مفتوحة: الشريط في الأعلى والساحة فيه بالأزرق، وتحته «الأصلي» و«السمة» وأربعة عشر لونًا، والأزرق محدّد.",
+        "es": "Íconos de la barra con los colores de la Plaza abiertos: arriba la barra con la Plaza en azul, y debajo Original, Tema y catorce colores, con el azul resaltado.",
+        "fr": "Icônes de la barre, couleurs de la Place ouvertes : en haut la barre avec la Place en bleu, en dessous Origine, Thème et quatorze couleurs, le bleu en surbrillance.",
+        "ja": "「バーのアイコン」でひろばの色を開いたところ。上のバーではひろばが青になり、その下に「もとの色」「テーマ」と14色が並び、青が選ばれています。",
+        "pt-BR": "Ícones da barra com as cores do Plaza abertas: no alto a barra com o Plaza em azul, e embaixo Original, Tema e catorze cores, com o azul destacado.",
+        "zh-CN": "“栏上的图标”里打开了广场的颜色：上面是栏，广场变成了蓝色；下面是“原来的颜色”“主题”和十四种颜色，选中的是蓝色。"
+      }
+    },
+    {
       "file": "guide/game-edit-screen-art.webp", "page": "game-edit-screen", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "A screen's page", "ar": "صفحة شاشة", "es": "La página de una pantalla", "fr": "La page d’un écran", "ja": "画面のページ", "pt-BR": "A página de uma tela", "zh-CN": "某块屏幕的页面" },
       "alt": {
@@ -774,6 +787,94 @@
         "ja": "実績の下画面。ゲームが1つの一覧に並び、Coral Questが選ばれています。それぞれに獲得数と細い進み具合の線があります。",
         "pt-BR": "A tela de baixo das Conquistas: os jogos em uma lista, Coral Quest em destaque, cada um com quantas você tem e uma linha fina de progresso.",
         "zh-CN": "成就的下屏：游戏排成一个列表，Coral Quest 被选中，每款都写着获得了多少，还有一条细细的进度线。"
+      }
+    },
+    {
+      "file": "guide/journal-log.webp", "page": "stats", "screen": "top", "lang": ["en"],
+      "from": "journal/guide/journal-log-top.png", "test": ["*JournalShot.guideLog"],
+      "title": {
+        "en": "The Play log",
+        "ar": "سجل اللعب",
+        "es": "El Registro",
+        "fr": "Le Carnet de jeu",
+        "ja": "プレイ記録",
+        "pt-BR": "O Registro",
+        "zh-CN": "游玩记录"
+      },
+      "alt": {
+        "en": "The Play log on the top screen: Coral Quest with its time this week, times played, average, first and last played, over a bar for each day with its part in color.",
+        "ar": "«سجل اللعب» على الشاشة العلوية: Coral Quest مع وقتها هذا الأسبوع وعدد مرات اللعب والمتوسط وأول مرة وآخر مرة، وتحتها عمود لكل يوم، ونصيب اللعبة منه ملوّن.",
+        "es": "El Registro en la pantalla superior: Coral Quest con su tiempo de esta semana, las veces jugadas, la media y la primera y la última vez, sobre una barra por día con su parte en color.",
+        "fr": "Le Carnet de jeu sur l’écran du haut : Coral Quest avec son temps cette semaine, le nombre de parties, la moyenne, la première et la dernière fois, au-dessus d’une barre par jour où sa part est en couleur.",
+        "ja": "上画面のプレイ記録。Coral Questの今週の時間、遊んだ回数、平均、最初と最後に遊んだ日。その下に1日1本の棒があり、このゲームの分に色がついています。",
+        "pt-BR": "O Registro na tela de cima: Coral Quest com o tempo desta semana, as vezes jogadas, a média e a primeira e a última vez, sobre uma barra por dia com a sua parte em cor.",
+        "zh-CN": "上屏的游玩记录：Coral Quest 本周的时间、次数、平均时长、首次和最近游玩，下面每天一根柱子，它的部分带颜色。"
+      }
+    },
+    {
+      "file": "guide/journal-log-bottom.webp", "page": "stats", "screen": "bottom", "lang": ["en"],
+      "from": "journal/guide/journal-log-bottom.png", "test": ["*JournalShot.guideLog"],
+      "title": {
+        "en": "Its games, by most time",
+        "ar": "ألعابه، والأكثر وقتًا أولًا",
+        "es": "Sus juegos, por más tiempo",
+        "fr": "Ses jeux, par temps de jeu",
+        "ja": "ゲームは時間の長い順",
+        "pt-BR": "Os jogos, por mais tempo",
+        "zh-CN": "游戏按时间从多到少"
+      },
+      "alt": {
+        "en": "The bottom screen of the Play log: Most time, with four games as icons and their times under them, Coral Quest highlighted.",
+        "ar": "الشاشة السفلية في «سجل اللعب»: الأكثر وقتًا، وأربع ألعاب على شكل أيقونات وتحت كل منها وقتها، وCoral Quest محدّدة.",
+        "es": "La pantalla inferior del Registro: los juegos con más tiempo, cuatro iconos con su tiempo debajo y Coral Quest resaltado.",
+        "fr": "L’écran du bas du Carnet de jeu : les jeux les plus joués, quatre icônes avec leur temps en dessous, Coral Quest en surbrillance.",
+        "ja": "プレイ記録の下画面。時間の長い順に4本のゲームがアイコンで並び、下にそれぞれの時間。Coral Questが選ばれています。",
+        "pt-BR": "A tela de baixo do Registro: os jogos com mais tempo, quatro ícones com o tempo embaixo e Coral Quest em destaque.",
+        "zh-CN": "游玩记录的下屏：按时间从多到少，四款游戏以图标排列，下面是各自的时间，Coral Quest 被选中。"
+      }
+    },
+    {
+      "file": "guide/choose-artwork.webp", "page": "editor", "screen": "top", "lang": ["en"],
+      "from": "arthere-guide.png", "test": ["*ArtHereShot.guidePicture"],
+      "title": {
+        "en": "Choose artwork",
+        "ar": "اختيار الصور",
+        "es": "Elegir el arte",
+        "fr": "Choisir un visuel",
+        "ja": "アートを選ぶ",
+        "pt-BR": "Escolher a arte",
+        "zh-CN": "选择图片"
+      },
+      "alt": {
+        "en": "Choose artwork for Star Drift on Box art: From this device and three covers, and below them Look under another name and Find art.",
+        "ar": "اختيار غلاف للعبة Star Drift: «من هذا الجهاز» وثلاثة أغلفة، وتحتها البحث باسم آخر و«اجلب الصور».",
+        "es": "Elegir la carátula de Star Drift: desde este dispositivo y tres carátulas, y debajo buscar con otro nombre y Buscar arte.",
+        "fr": "Choisir la jaquette de Star Drift : depuis cet appareil et trois jaquettes, et en dessous la recherche sous un autre nom et Trouver des visuels.",
+        "ja": "Star Driftのボックスアートを選ぶ画面。この機器からの追加と3枚のカバー、その下に別の名前での検索と「アートを探す」。",
+        "pt-BR": "Escolher a capa de Star Drift: deste aparelho e três capas, e embaixo a busca com outro nome e Buscar arte.",
+        "zh-CN": "为 Star Drift 选择封面：从本机选取和三张封面，下面是换个名字查找和“找图片”。"
+      }
+    },
+    {
+      "file": "guide/wrapped-games.webp", "page": "library", "screen": "top", "lang": ["en"],
+      "from": "wrap/guide.png", "test": ["*NewWrapShot.guidePicture"],
+      "title": {
+        "en": "New games in their paper",
+        "ar": "ألعاب جديدة في غلافها",
+        "es": "Juegos nuevos envueltos",
+        "fr": "Des jeux neufs dans leur emballage",
+        "ja": "ラッピングされた新しいゲーム",
+        "pt-BR": "Jogos novos embrulhados",
+        "zh-CN": "包装好的新游戏"
+      },
+      "alt": {
+        "en": "Super Nintendo as a grid of covers. Two new games are presents with a ribbon and a bow, the first one highlighted.",
+        "ar": "Super Nintendo كشبكة أغلفة. لعبتان جديدتان على شكل هديتين بشريط وعقدة، والأولى محدّدة.",
+        "es": "Super Nintendo como cuadrícula de carátulas. Dos juegos nuevos son regalos con cinta y lazo; el primero está resaltado.",
+        "fr": "Super Nintendo en grille de jaquettes. Deux jeux neufs sont des cadeaux avec ruban et nœud, le premier en surbrillance.",
+        "ja": "スーパーファミコンのカバーのグリッド。新しいゲーム2本がリボンつきのプレゼントになっていて、1本目が選ばれています。",
+        "pt-BR": "Super Nintendo como grade de capas. Dois jogos novos são presentes com fita e laço; o primeiro está em destaque.",
+        "zh-CN": "超级任天堂的封面网格。两款新游戏是系着丝带和蝴蝶结的礼物，第一个被选中。"
       }
     },
     {
@@ -1016,8 +1117,8 @@
     },
     {
       "file": "guide/ingame-menu.webp", "page": "ingame-menu", "screen": "top", "lang": ["en", "ar"],
-      "from": { "en": "ingame-menu/16x9.png", "ar": "ingame-menu/16x9-ar.png" },
-      "test": ["*InGameMenuShot.full", "*InGameMenuShot.arabicFull"],
+      "from": { "en": "ingame-menu/pip-side-bright.png", "ar": "ingame-menu/pip-ar.png" },
+      "test": ["*InGameMenuShot.pipSideBright", "*InGameMenuShot.pipArabic"],
       "title": { "en": "The menu over a game", "ar": "القائمة فوق اللعبة", "es": "El menú sobre el juego", "fr": "Le menu par-dessus le jeu", "ja": "ゲームの上に出るメニュー", "pt-BR": "O menu sobre o jogo", "zh-CN": "盖在游戏上的菜单" },
       "alt": {
         "en": "The menu over a game on one screen: the game's name and time played, then Resume, Achievements with 12 of 40, Screenshot, Clip, Monitor, Home and Close game, with the game in sight beside it.",
@@ -1027,6 +1128,21 @@
         "ja": "1画面の本体でゲームの上に出るメニュー：ゲームの名前とプレイ時間、その下に再開、実績（40のうち12）、スクリーンショット、クリップ、モニター、ホーム、ゲームを閉じる。となりにゲームが見えています。",
         "pt-BR": "O menu sobre o jogo em uma tela só: o nome do jogo e o tempo jogado, depois continuar, conquistas (12 de 40), captura, clipe, monitor, início e fechar o jogo, com o jogo à vista ao lado.",
         "zh-CN": "单屏设备上盖在游戏上的菜单：游戏名和游玩时间，下面是继续、成就（40 个中的 12 个）、截图、片段、监视器、主页和关闭游戏，旁边仍看得到游戏。"
+      }
+    },
+    {
+      "file": "guide/ingame-menu-looks.webp", "page": "ingame-menu", "screen": "top", "lang": ["en", "ar"],
+      "from": { "en": "ingame-menu/looks.png", "ar": "ingame-menu/looks-ar.png" },
+      "test": ["*InGameMenuShot.pipLooks", "*InGameMenuShot.pipLooksArabic"],
+      "title": {"en":"The four looks of the menu","ar":"أشكال القائمة الأربعة","es":"Los cuatro estilos del menú","fr":"Les quatre styles du menu","ja":"メニューの4つの見た目","pt-BR":"Os quatro visuais do menu","zh-CN":"菜单的四种样式"},
+      "alt": {
+        "en": "The four looks of the menu over a game: Side, Card, Bar and Plain, the first three with Pip.",
+        "ar": "أشكال القائمة الأربعة فوق اللعبة: جانبية وبطاقة وشريط وبسيطة، وبيب في الثلاثة الأولى.",
+        "es": "Los cuatro estilos del menú sobre un juego: Lateral, Tarjeta, Barra y Sencillo, los tres primeros con Pip.",
+        "fr": "Les quatre styles du menu sur un jeu : Côté, Carte, Barre et Simple, les trois premiers avec Pip.",
+        "ja": "ゲーム上のメニューの4つの見た目：サイド、カード、バー、シンプル。はじめの3つにはPipがいます。",
+        "pt-BR": "Os quatro visuais do menu sobre um jogo: Lateral, Cartão, Barra e Simples, os três primeiros com o Pip.",
+        "zh-CN": "游戏上菜单的四种样式：侧边、卡片、底栏和朴素，前三种里有 Pip。"
       }
     }
   ]

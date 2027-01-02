@@ -46,11 +46,11 @@
     <string name="data_backup_games">Données de jeu</string>
     <string name="data_backup_games_blurb">Favoris, infos, temps, journal et dossiers masqués</string>
     <string name="data_backup_look">Apparence</string>
-    <string name="data_backup_look_blurb">Thème, couleurs, fonds d’écran, sons et animations</string>
+    <string name="data_backup_look_blurb">Thème, fonds, sons et configs enregistrées</string>
     <string name="data_backup_layout">Disposition et dossiers</string>
     <string name="data_backup_layout_blurb">Grille d’icônes, dossiers, dock et widgets</string>
     <string name="data_backup_systems">Systèmes et émulateurs</string>
-    <string name="data_backup_systems_blurb">Émulateurs, dossiers, manettes et scraping</string>
+    <string name="data_backup_systems_blurb">Émulateurs, manettes, moniteur et scraping</string>
     <!-- How a restore went, joined with " · ". %1$s lists what: "Restored Look, Layout & folders". -->
     <string name="data_backup_restored">Restauré : %1$s</string>
     <!-- %1$s is what, %2$s why: "Game data failed: couldn't read library.json". -->
@@ -58,6 +58,10 @@
     <string name="data_backup_missing">%1$s : absent de cette sauvegarde</string>
     <string name="data_backup_nothing">Rien à restaurer</string>
     <string name="data_backup_pictures_missing">Certaines images de l’écran du bas ne sont pas revenues. Réessaie.</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="one">Une config enregistrée n’a pas pu être lue</item>
+        <item quantity="other">%1$s configs enregistrées n’ont pas pu être lues</item>
+    </plurals>
     <!-- %1$s is a folder's or a file's name. -->
     <string name="data_backup_cant_write_to">Impossible d’écrire dans %1$s</string>
     <string name="data_backup_cant_finish">Impossible de terminer la sauvegarde</string>

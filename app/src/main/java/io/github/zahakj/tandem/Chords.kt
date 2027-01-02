@@ -17,6 +17,7 @@ import io.github.zahakj.tandem.ui.Nav
 import io.github.zahakj.tandem.ui.Panels
 import io.github.zahakj.tandem.ui.Toasts
 import kotlin.math.abs
+import kotlinx.coroutines.flow.first
 
 /**
  * Controller buttons, from key events to commands (Bindings.kt). MainActivity feeds every key here: a [ChordEngine]
@@ -180,11 +181,16 @@ object Idle {
     @Volatile
     var last = SystemClock.elapsedRealtime()
         private set
+    private val pressed = kotlinx.coroutines.flow.MutableStateFlow(last)
     private var swallowTouch = false
+
+    /** Waits for the first thing done at [at] or later; at once when it has been. */
+    suspend fun press(at: Long) { pressed.first { it >= at } }
 
     /** [press]: false for a button let go, which is still the press that closed a popup ([io.github.zahakj.tandem.ui.Layers.handedBack]). [moves]: false for A and B, which move no highlight. */
     fun poke(press: Boolean = true, moves: Boolean = true) {
         last = SystemClock.elapsedRealtime()
+        pressed.value = last
         if (press) { io.github.zahakj.tandem.ui.Layers.handedBack = false; if (moves) io.github.zahakj.tandem.ui.FocusMemory.pressed() }
         MemoryRest.touched()
         // Motion that stopped for good after a long idle (Ambient.resting) comes back at once.

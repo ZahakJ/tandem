@@ -482,15 +482,15 @@ private fun PlayArt(art: List<Backdrop>, w: Int, h: Int, seen: Float) {
     val choice = rememberArtChoice(art, w, h) ?: return
     val frame = rememberArtFrame(choice.file, ArtScreen.Top)
     if (frame != null) AsyncImage(
-        rememberFramedRequest(choice.file, w, h, frame), null, Modifier.fillMaxSize(),
+        rememberFramedRequest(choice.file, w, h, frame), null, Modifier.fillMaxSize().then(rememberArtReport(choice.file, remember(frame) { FrameAlign(frame) })),
         alignment = remember(frame) { FrameAlign(frame) }, contentScale = remember(frame) { FrameScale(frame) },
     ) else if (choice.width * h < choice.height * w * 0.97f) {
         // Taller than the place: cut to the part over the land, and never from the heads down.
         val part = rememberArtChoice(art, w, (h * seen).toInt()) ?: return
         val at = (part.align as? BiasAlignment)?.let { BiasAlignment(it.horizontalBias, it.verticalBias.coerceAtMost(-0.3f)) } ?: part.align
-        AsyncImage(rememberSizedRequest(part.file, maxOf(w, h)), null, Modifier.fillMaxWidth().fillMaxHeight(seen), alignment = at, contentScale = ContentScale.Crop)
+        AsyncImage(rememberSizedRequest(part.file, maxOf(w, h)), null, Modifier.fillMaxWidth().fillMaxHeight(seen).then(rememberArtReport(part.file, at)), alignment = at, contentScale = ContentScale.Crop)
     } else AsyncImage(
-        rememberSizedRequest(choice.file, maxOf(w, h)), null, Modifier.fillMaxSize().graphicsLayer { translationY = -size.height * 0.1f },
+        rememberSizedRequest(choice.file, maxOf(w, h)), null, Modifier.fillMaxSize().graphicsLayer { translationY = -size.height * 0.1f }.then(rememberArtReport(choice.file, choice.align)),
         alignment = choice.align, contentScale = ContentScale.Crop,
     )
 }
@@ -519,7 +519,7 @@ private fun PlayClock(d: PlayPageData, inks: PlayInks, modifier: Modifier) {
     val art = rememberScene(d.game).art.isNotEmpty()
     val style = LocalTextStyle.current.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
     // Over the sky alone it is written in the page's own words' colour.
-    Text(Tx.time(now), modifier, color = if (art) Color.White else inks.text, style = if (art) style.onArt() else style, maxLines = 1)
+    ArtWords(modifier, on = art) { Text(Tx.time(now), color = if (art) Color.White else inks.text, style = if (art) style.artText() else style, maxLines = 1) }
 }
 
 private fun big(size: Int) = TextStyle(fontSize = size.sp, lineHeight = (size * 1.1f).sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum")

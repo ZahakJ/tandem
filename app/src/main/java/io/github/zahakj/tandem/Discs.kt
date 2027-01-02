@@ -18,6 +18,8 @@ import java.io.File
 object Discs {
     const val PLAYLIST = "m3u"
 
+    private val GAPS = Regex("""\s{2,}""")
+
     /** "(Disc 2)", "[CD 2]", "(Disk 02 of 3)": the mark in brackets, anywhere in the name. */
     private val BRACKETED = Regex("""\s*[(\[]\s*(?:disc|disk|cd)\s*[-_]?\s*0*(\d{1,2})(?:\s*(?:of|/)\s*\d{1,2})?\s*[)\]]""", RegexOption.IGNORE_CASE)
 
@@ -32,7 +34,7 @@ object Discs {
         val m = BRACKETED.findAll(stem).lastOrNull() ?: TRAILING.find(stem)
         val n = m?.groupValues?.get(1)?.toIntOrNull() ?: return null
         if (n < 1 || n > MOST) return null
-        val base = (stem.removeRange(m.range)).replace(Regex("""\s{2,}"""), " ").trim()
+        val base = (stem.removeRange(m.range)).replace(GAPS, " ").trim()
         return if (base.isEmpty()) null else base to n
     }
 

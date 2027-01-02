@@ -65,9 +65,9 @@ No. Sin él, Tandem funciona completo como frontend; los juegos empiezan de cero
 
 ### ¿Cómo actualizo Tandem, o apago los avisos de actualización?
 
-Si lo instalaste desde GitHub Releases, Tandem revisa una vez al día y te avisa cuando sale una versión nueva: un mensaje, una sola vez, y una fila **Ya salió Tandem 0.6.1** en el panel Start. Presiona <kbd>A</kbd> sobre ella y luego **Actualizar**; nada se instala antes de eso. <kbd>A</kbd> sobre **Ajustes › Tandem › Actualizaciones › Actualizaciones** revisa al instante.
+Si lo instalaste desde GitHub Releases, Tandem revisa cada pocas horas mientras está abierto y te avisa cuando sale una versión nueva: un mensaje, una sola vez, y una fila **Ya salió Tandem 0.6.1** en el panel Start. Presiona <kbd>A</kbd> sobre ella y luego **Actualizar**; nada se instala antes de eso. <kbd>A</kbd> sobre **Ajustes › Tandem › Actualizaciones › Actualizaciones** revisa al instante.
 
-Para quitar la revisión diaria, su mensaje y la fila del panel Start, desactiva **Ajustes › Tandem › Actualizaciones › Buscar automáticamente**. Después actualiza a mano cuando quieras: <kbd>A</kbd> sobre **Actualizaciones** y luego **Actualizar**, o descarga el APK desde la [página de versiones](https://github.com/ZahakJ/tandem/releases/latest). Mira [Actualizaciones de software](getting-started.md#software-updates).
+Para quitar esta revisión, su mensaje y la fila del panel Start, desactiva **Ajustes › Tandem › Actualizaciones › Buscar automáticamente**. Después actualiza a mano cuando quieras: <kbd>A</kbd> sobre **Actualizaciones** y luego **Actualizar**, o descarga el APK desde la [página de versiones](https://github.com/ZahakJ/tandem/releases/latest). Mira [Actualizaciones de software](getting-started.md#software-updates).
 
 ### ¿En qué app se juega un juego de Switch?
 

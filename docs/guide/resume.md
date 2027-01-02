@@ -35,7 +35,7 @@ A game counts as running only while its emulator has a window open, in front or 
 
 Some handhelds have a way in built by their maker; the ones from AYN and Retroid do. There, everything on this page works without Shizuku: there is nothing to install.
 
-It is off until you turn it on, in setup or in **Settings › Playing › Playing › Device access**:
+It is off until you turn it on, in setup or in **Settings › Playing › Playing › Device access**. Setup shows what your handheld gets from it before it asks: resuming games, screenshots and clips, the volume of a game beside your music, Wi-Fi and Bluetooth switches and, on AYN handhelds, performance for each game. A line under them names the rest, and <kbd>Y</kbd> shows the full list.
 
 | Choice | What it means |
 | --- | --- |
@@ -48,6 +48,8 @@ It is off until you turn it on, in setup or in **Settings › Playing › Playin
 Tandem starts a small helper of its own that does only a fixed list of things and answers no other app. Choose **Off** and it stops at once.
 
 With **Built in**, a game also has a volume of its own: turn it down, or all the way to nothing to hear only your music. It counts for the game in front and is back to normal when the game closes, when Tandem stops or when you choose **Off**. In a few Android games, short effects can't be turned down this way.
+
+**If you already use Shizuku** on such a handheld, Tandem tells you about **Built in** once, at the end of What's new after an update. **Switch** shows what it allows and asks; **Not now** leaves everything as it is, and it isn't mentioned again. While a game's volume isn't available, the companion's [music page](music.md) says **Needs built-in access** in its place; choose that row to turn it on without leaving the game.
 
 - **Restart the handheld**: the maker's service gave no answer. Restart to try again; Shizuku works meanwhile.
 - **Not available**: the handheld's software doesn't allow it, for example after a system update. Use Shizuku instead.
@@ -82,7 +84,7 @@ Not needed where the handheld has its own access. A one-time setup, plus a quick
 
 1. Install Shizuku and open it.
 2. Start it. Without root, use **Start via wireless debugging** and follow its pairing steps (Wi-Fi is needed to start it, not to keep it running).
-3. Allow Tandem: on Tandem's setup screen (**Resume games** step) if Shizuku is already running, or later in Shizuku's list of authorized apps.
+3. Allow Tandem: on Tandem's setup screen (**Allow device access?**) if Shizuku is already running, or later in Shizuku's list of authorized apps.
 4. **Settings › Playing › Playing › Device access** shows **Shizuku** once it works.
 
 > [!IMPORTANT]

@@ -41,7 +41,14 @@
     <string name="tune_folder_logo">Folder logo size</string>
     <string name="tune_folder_logo_help">Choose how wide a logo is over its art.</string>
     <string name="tune_wrap">Wrap new games</string>
-    <string name="tune_wrap_help">A new game comes wrapped, and opens the first time you highlight it.</string>
+    <string name="tune_wrap_help">A new game comes wrapped. Press A to open it.</string>
+    <!-- What A does on a new game that is still wrapped, as a present: it opens it, and starts nothing. One short word. -->
+    <string name="tune_wrap_hint">Unwrap</string>
+    <!-- In the menu of a wrapped game, when two or more wait: opens all of them. -->
+    <string name="tune_wrap_all">Unwrap all</string>
+    <string name="tune_wrap_all_help">Opens every new game still in its paper.</string>
+    <!-- On the other screen, under a picture of the present, while a wrapped game is highlighted. -->
+    <string name="tune_wrap_waits">A new game is waiting</string>
     <string name="tune_captures">Your screenshots</string>
     <string name="tune_captures_help">Show a small pile of your own pictures on a game.</string>
     <string name="tune_folder_logo_auto">Tandem\'s</string>

@@ -132,7 +132,7 @@ class LowerFootShot : OneScreenPages() {
     }
 
     private fun app(pkg: String, state: ProcState, vararg mbs: Long) =
-        AppMemory(pkg, mbs.mapIndexed { i, m -> ProcLine(1000 + i, 10_200, m * 1024, if (i == 0) pkg else "$pkg:part$i") }, state, 10_200, true)
+        AppMemory(pkg, mbs.mapIndexed { i, m -> ProcLine(1000 + i, 10_200, m * 1024, if (i == 0) pkg else "$pkg:part$i", m * 1024) }, state, 10_200, true)
 
     private fun memory() {
         MemoryPage.still = true

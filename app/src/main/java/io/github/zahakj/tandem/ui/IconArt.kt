@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -155,13 +156,17 @@ fun tilePx(size: Dp): Int {
     return ((px / 64f).toInt() + 1) * 64
 }
 
+/** Pictures in here are there at once as they are read, with no fade of their own: for a place that takes its old ground away in the same frame. */
+internal val LocalArtAtOnce = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** A sized, remembered image request (decoded at the size it is shown, not the file's full size). */
 @Composable
 fun rememberSizedRequest(file: File, px: Int): ImageRequest {
     val ctx = LocalContext.current
     // A new picture saved over this path (Images.forget) makes a new request, so the screen loads it.
     val stamp = Images.stampOf(file.path)
-    return remember(file, px, stamp) { sizedRequest(ctx, file, px) }
+    val atOnce = LocalArtAtOnce.current
+    return remember(file, px, stamp, atOnce) { sizedRequest(ctx, file, px).let { if (atOnce) it.newBuilder().crossfade(0).build() else it } }
 }
 
 /**
@@ -489,11 +494,11 @@ fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, on
     }
     val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
     if (box != null) {
-        AsyncImage(rememberSizedRequest(box, tilePx(size)), game.title, Modifier.fillMaxSize(), contentScale = scale)
+        AsyncImage(rememberSizedRequest(box, tilePx(size)), if (wraps) nameOf(game) else game.title, Modifier.fillMaxSize(), contentScale = scale)
     } else {
         Box(Modifier.fillMaxSize().tileGradient(SystemColors.of(game.platform.id)), contentAlignment = Alignment.Center) {
             Text(
-                game.title, Modifier.padding(size * 0.08f), color = Color.White, textAlign = TextAlign.Center,
+                if (wraps) nameOf(game) else game.title, Modifier.padding(size * 0.08f), color = Color.White, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = with(LocalDensity.current) { (size.value * 0.13f).coerceAtLeast(9f).dp.toSp() }),
                 maxLines = 4, overflow = TextOverflow.Ellipsis,
             )
@@ -727,7 +732,8 @@ object AppTileIcons {
     fun load(ctx: Context, pkg: String, px: Int): ImageBitmap? {
         val key = "$pkg@$px#${AppIconPacks.stamp}"
         cache.get(key)?.let { return it }
-        return draw(ctx, pkg, px)?.also { cache.put(key, it) }
+        // For drawing only: with the graphics chip once, not there and beside it.
+        return draw(ctx, pkg, px)?.asAndroidBitmap()?.onGpu()?.asImageBitmap()?.also { cache.put(key, it) }
     }
 
     /** Blocking, and not kept: one large tile for the stage. */

@@ -431,14 +431,31 @@ fun hideAction(label: String, hidden: Boolean, undo: (() -> Unit)? = null, run: 
     Nav.focusTick++
 }
 
+/** Hide this game, or Unhide it: on its Y menu and in its edit screen. [after]: what goes with it (the menu closes, the game may be gone from under it). */
+internal fun hideGameAction(g: Game, after: () -> Unit = {}): MenuAction {
+    val hidden = Store.get(g.key).hidden
+    // A game in a hidden folder stays hidden with it, whatever its own switch says.
+    val byFolder = HiddenFolders.hides(g)
+    return MenuAction("hide", Tx.s(if (hidden) R.string.menus_game_unhide else R.string.menus_game_hide), Glyph.Eye, Palette.Lavender,
+        value = if (byFolder) Tx.s(R.string.menus_game_folder_hidden) else if (hidden) "✓" else null,
+        help = if (byFolder) Tx.s(R.string.menus_game_folder_hidden_help) else null) {
+        // The highlight goes to a neighbour; taken back, it is on the game again.
+        val back = if (hidden) null else FocusMemory.backTo(g.key)
+        Store.update(g.key) { it.copy(hidden = !hidden) }
+        Sounds.toggle(hidden)
+        Undo.offer(if (hidden) Tx.s(R.string.menus_hidden_back) else hiddenToast()) { Store.update(g.key) { it.copy(hidden = hidden) }; back?.invoke() }
+        after()
+    }
+}
+
 /**
  * What Y offers on a game after its first row (Play, Resume, Get), the same in the same order wherever the game is: the
  * icon grid's tile and every list, shelf and search result. [close] closes the menu, [back] opens it again (from the
- * rating), [edit] is Edit there, and [view] opens how the games around it are sorted and shown, null on the icon grid,
- * whose tiles stand where they are put.
+ * rating), [edit] is Edit there, and [around] is how the games around it are sorted and shown, after all that is about
+ * the game itself; null on the icon grid, whose tiles stand where they are put.
  */
 @Composable
-internal fun gameActions(g: Game, close: () -> Unit, back: () -> Unit, edit: () -> Unit, view: (() -> Unit)?): List<MenuAction> {
+internal fun gameActions(g: Game, close: () -> Unit, back: () -> Unit, edit: () -> Unit, around: MenuAction?): List<MenuAction> {
     val meta = Store.get(g.key)
     // No box art yet (a game just added): Edit says so, since Find art is the first thing there.
     val noArt = remember(g.key, meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(g)?.ownBox(g) == null }
@@ -446,7 +463,11 @@ internal fun gameActions(g: Game, close: () -> Unit, back: () -> Unit, edit: () 
     val manual = remember(g.key, io.github.zahakj.tandem.Manuals.version, meta.manual) { io.github.zahakj.tandem.Manuals.forGame(g) }
     /** Closes everything, search too, for a page of its own. */
     fun leaving(open: () -> Unit): () -> Unit = { close(); Nav.closeOverlays(); open() }
+    val presents = if (NewWrap.has(g)) remember(NewWrap.wrapped) { NewWrap.waiting().size } else 0
+    val ctx = LocalContext.current
     return buildList {
+        // Two or more wait: all of them at once.
+        if (presents > 1) add(MenuAction("unwrapall", Tx.s(R.string.tune_wrap_all), Glyph.GiftOpen, Palette.Peach, value = Tx.p(R.plurals.home_games_count, presents)) { leaving { NewWrap.all(ctx, g.key) }() })
         add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else favoriteButton()) { toggleFavorite(g) })
         // The statuses open in place, as the card's second level (LiftMenu.kt).
         add(StatusUi.group(g, close))
@@ -475,11 +496,13 @@ internal fun gameActions(g: Game, close: () -> Unit, back: () -> Unit, edit: () 
         }
         // The emulator it plays in, only when there is a choice, and once the game is on this device.
         if (g.remote == null) emulatorAction(g, quick = true)?.let(::add)
+        // Over Edit, so that from the top Up is still how things around it look, and Up again Edit.
+        add(hideGameAction(g, close))
         // Everything you change about the game, art first: Find art and what each screen shows lead its Art section.
         add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender,
             value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
             help = Tx.s(R.string.menus_game_edit_help).takeIf { !ScreenRoles.oneScreen }, onClick = edit))
-        if (view != null) add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, onClick = view))
+        around?.let(::add)
     }
 }
 
@@ -511,11 +534,47 @@ fun GameMenu() {
             addAll(gameActions(
                 g, close = { Nav.closeMenus() }, back = { FocusMemory.remember(routeKey + ":main", "myrating"); Nav.menuFor = g },
                 edit = { GameEditor.edit(g); Nav.closeOverlays() },
-                view = { Nav.menuFor = null; Nav.openGroupMenu(routeTarget()) },
+                around = aroundAction(),
             ))
         }
-        MenuSpec(routeKey, g.title, listOfNotNull(g.platform.name, meta.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions) { GameArt(g) }
+        MenuSpec(routeKey, NewWrap.name(g), listOfNotNull(g.platform.name, meta.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions) { GameArt(g) }
     }
+}
+
+/**
+ * How the games around the one Y was pressed on are sorted and shown: their own page, or Customize alone where that is
+ * all there is to say. None for a game found in Search or in the Journal: the list behind isn't what it stands in.
+ */
+private fun aroundAction(): MenuAction? {
+    if (Nav.search || Places.open) return null
+    // In a folder that is open over the home, that one.
+    val t = targetOf(FolderPopup.route ?: Nav.route)
+    return viewActions(t).singleOrNull()
+        ?: MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky) { Nav.menuFor = null; Nav.openGroupMenu(t) }
+}
+
+/**
+ * How the games of [t] (null: of this home) are sorted and shown, only what can be seen there: the order where games are
+ * listed by it, the names where they stand under covers. Last, the part of Make it yours these games' look is in.
+ */
+internal fun viewActions(t: GroupTarget?): List<MenuAction> = buildList {
+    val s = Store.settings
+    val ordered = t is GroupTarget.Collection && t.id in ORDERED_COLLECTIONS
+    // The homes show their own choice of games, but for the Library, which is every game in this order.
+    if (if (t == null) s.look.homeLayout == "list" else t != GroupTarget.Genres) add(MenuAction(
+        "sort", Tx.s(R.string.menus_group_sort), Glyph.Sort, Palette.Sky, value = if (ordered) Tx.s(R.string.menus_group_own_order) else s.sort.label,
+        help = Tx.s(if (ordered) R.string.menus_group_own_order_help else R.string.menus_group_sort_help),
+    ) {
+        if (ordered) Toasts.show(Tx.s(R.string.menus_group_own_order_toast))
+        else Store.updateSettings { it.copy(sort = SortOrder.entries[(it.sort.ordinal + 1) % SortOrder.entries.size]) }
+    })
+    // With a PC connected: every game, those here, or those on the PC (remote/).
+    ShopUi.showAction()?.let(::add)
+    if (t != null && t != GroupTarget.Genres && s.look.openView == "grid") add(MenuAction(
+        "titles", Tx.s(R.string.menus_group_titles), Glyph.Text, Palette.Sky, value = onOff(s.showTitles), help = Tx.s(R.string.menus_group_titles_help),
+    ) { Titles.setGameTitles(!s.showTitles) })
+    val (spot, knob) = StudioPlan.looksOf(s.look.homeLayout, onHome = Nav.route == Route.Home && FolderPopup.route == null, on = if (t != null) StudioPlan.On.Tile else Nav.menuOn)
+    add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Nav.closeMenus(); Studio.show(spot = spot, knob = knob) })
 }
 
 /** Title for a group menu's target. */
@@ -534,8 +593,9 @@ private fun targetRoute(t: GroupTarget?): Route? = when (t) {
 }
 
 /**
- * Y on a grid or on a system, folder or collection tile: open it, rescan or scrape it, and how games are sorted and
- * shown (these apply to every grid). The tile lifts out like the game menu.
+ * Y on a grid or on a system, folder or collection tile: open it, rescan, scrape or hide it, and how its games are
+ * sorted and shown. Showing every hidden game is no matter of one of them: Start › Hidden and Settings have that.
+ * The tile lifts out like the game menu.
  */
 @Composable
 fun GroupMenu() {
@@ -548,11 +608,9 @@ fun GroupMenu() {
     ActionMenuHost(open, onClose = { Nav.closeMenus() }) spec@{
         val list = about ?: return@spec null
         val t = list.firstOrNull()
-        val s = Store.settings
         val route = targetRoute(t)
-        val canOpen = route != null && route != Nav.route
+        val canOpen = route != null && route != Nav.route && route != FolderPopup.route
         val system = t as? GroupTarget.System
-        val ordered = t is GroupTarget.Collection && t.id in ORDERED_COLLECTIONS
         val color = when (t) {
             is GroupTarget.System -> SystemColors.of(t.platformId)
             is GroupTarget.Collection -> Collections.byId(t.id)?.color ?: Palette.Lavender
@@ -587,26 +645,7 @@ fun GroupMenu() {
                     if (listed) HiddenFolders.unhide(system.platformId, system.folder) else HiddenFolders.hide(system.platformId, system.folder)
                 })
             }
-            add(MenuAction("sort", Tx.s(R.string.menus_group_sort), Glyph.Sort, Palette.Sky, value = if (ordered) Tx.s(R.string.menus_group_own_order) else s.sort.label,
-                help = Tx.s(if (ordered) R.string.menus_group_own_order_help else R.string.menus_group_sort_help)) {
-                if (ordered) Toasts.show(Tx.s(R.string.menus_group_own_order_toast))
-                else Store.updateSettings { it.copy(sort = SortOrder.entries[(it.sort.ordinal + 1) % SortOrder.entries.size]) }
-            })
-            // With a PC connected: every game, those here, or those on the PC (remote/).
-            ShopUi.showAction()?.let(::add)
-            add(MenuAction("titles", Tx.s(R.string.menus_group_titles), Glyph.Text, Palette.Sky, value = onOff(s.showTitles),
-                help = Tx.s(R.string.menus_group_titles_help)) {
-                Titles.setGameTitles(!s.showTitles)
-            })
-            add(MenuAction("hidden", Tx.s(R.string.menus_group_hidden), Glyph.Eye, Palette.Lavender, value = if (Privacy.enabled) Tx.s(R.string.menus_group_private) else onOff(Privacy.showHidden),
-                help = Tx.s(if (Privacy.enabled) R.string.menus_group_private_help else R.string.menus_group_hidden_help)) {
-                toggleShowHidden()
-            })
-            // The Studio, from the homes with no empty space to press Y on (the icon grid's gaps have this row too): on
-            // the home it opens on the tiles, inside a system or a collection on how games are shown.
-            add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) {
-                Nav.closeMenus(); Studio.show(spot = if (Nav.route == Route.Home) StudioPlan.START else "games")
-            })
+            addAll(viewActions(t))
         }
         val art: TileArt = IconGrid.spot?.takeIf { sp ->
             when (t) {
@@ -703,35 +742,40 @@ fun ConfirmOverlay() {
         val target = rememberFocusTarget("confirm", listOfNotNull("no", "alt".takeIf { r.alt != null }, "yes"))
         // The lower screen's row says Cancel (or Not now) as the popup does, not the Back every popup has.
         PanelSurface(Modifier.width(if (r.body != null) 680.dp else if (r.alt != null) 560.dp else 470.dp), buttons = if (KeyHints.here) null else ({ ConfirmHints(r) })) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (r.body != null) 6.dp else 8.dp)) {
                 val body = r.body
                 if (body != null) {
                     // A list to be read has the height: Pip stands beside the question, and the words begin where the rows do.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Pip(36.dp, mood = 2)
+                        Pip(32.dp, mood = 2)
                         Text(r.title(), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    body()
-                    Text(r.detail(), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    // The answers are always whole: with large text the list scrolls above them.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        body()
+                        Text(r.detail(), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 } else {
                     Pip(60.dp, mood = 2)
                     Text(r.title(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(r.detail(), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 }
-                RowButtons(Modifier.padding(top = 8.dp)) {
-                    PillButton(r.noWords, Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.back() }
-                    if (r.alt != null) PillButton(r.alt.invoke(), Palette.Lavender, Modifier.takesFocus("confirm", "alt", target == "alt")) {
+                @Composable fun answers(each: Modifier) {
+                    PillButton(r.noWords, Palette.Mint, each.takesFocus("confirm", "no", target == "no")) { Confirm.back() }
+                    if (r.alt != null) PillButton(r.alt.invoke(), Palette.Lavender, each.takesFocus("confirm", "alt", target == "alt")) {
                         Confirm.close()
                         r.altAction()
                     }
-                    if (r.hold) HoldButton(r.yes(), Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
+                    if (r.hold) HoldButton(r.yes(), Palette.Peach, each.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
-                    } else PillButton(r.yes(), if (r.calm) Palette.Sky else Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
+                    } else PillButton(r.yes(), if (r.calm) Palette.Sky else Palette.Peach, each.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
                     }
                 }
+                if (r.body != null) SideButtons(Modifier.padding(top = 2.dp)) { answers(Modifier.weight(1f)) }
+                else RowButtons(Modifier.padding(top = 8.dp)) { answers(Modifier) }
                 // Swapped, the other screen has the Journal's or Achievements' art and says no buttons: here too then.
                 val here = ScreenRoles.alone || ScreenRoles.libraryOnBottom && (JournalUi.open || AchievementsUi.open)
                 if (here && r.body == null) FitHints(Modifier.padding(top = 6.dp)) { ConfirmHints(r) }

@@ -187,7 +187,14 @@ internal fun ColumnScope.OfferStep(v: EmulatorView, title: @Composable (String, 
     }
     // Nothing to say yes to: the one asked about is as new as it gets, or there is no file for this handheld.
     if (items.all { it.current }) {
-        title(items.firstOrNull()?.app?.name ?: Tx.s(R.string.getemu_list), Tx.s(if (items.isEmpty()) R.string.getemu_none else R.string.getemu_current))
+        title(items.firstOrNull()?.app?.name ?: Tx.s(R.string.getemu_list), Tx.s(when {
+            items.isEmpty() -> R.string.getemu_none
+            items.none { it.unsure } -> R.string.getemu_current
+            // Its maker said nothing: then nobody knows whether there is a newer one.
+            else -> when (EmulatorGets.holdNow(ctx)) { GetHold.Private -> R.string.getemu_private; GetHold.Offline -> R.string.getemu_offline
+                // It did answer, and the file it names is not there.
+                else -> if (items.all { it.gone || !it.unsure }) R.string.getemu_no_gone else R.string.getemu_no_away }
+        }))
         val target = rememberFocusTarget("emulators:current", listOf("back"))
         Row(Modifier.padding(top = 10.dp).focusRow()) { PillButton(Tx.s(R.string.common_back), Palette.Lavender, Modifier.takesFocus("emulators:current", "back", target == "back"), onClick = back) }
         return

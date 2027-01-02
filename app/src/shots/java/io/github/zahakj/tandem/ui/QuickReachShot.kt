@@ -186,12 +186,12 @@ class QuickReachShot {
         assertEquals("edit", at())
         save("menu-before")
         log.append("to Edit game with Down alone: Y, $downs x Down, A = ${downs + 2} presses\n")
-        press(down); assertEquals("the last row", "view", at())
+        press(down); assertEquals("the last row", "studio", at())
         // Down on the last row is the first.
         press(down); assertEquals("play", at())
         // Now: Y, Up, Up, A.
         menu(); assertEquals("play", at())
-        press(up); assertEquals("Up on the first row is the last", "view", at())
+        press(up); assertEquals("Up on the first row is the last", "studio", at())
         save("menu-up-once")
         press(up); assertEquals("edit", at())
         save("menu-after")
@@ -208,9 +208,9 @@ class QuickReachShot {
         press(up, repeat = 7)
         press(down)
         for (r in 1..40) press(down, repeat = r, up = false)
-        assertEquals("a held Down runs to the last row and stays", "view", at())
+        assertEquals("a held Down runs to the last row and stays", "studio", at())
         press(down, repeat = 41)
-        assertEquals("view", at())
+        assertEquals("studio", at())
         // Let go and pressed again, it goes round.
         press(down); assertEquals("play", at())
         ui { Nav.closeMenus() }; settle()

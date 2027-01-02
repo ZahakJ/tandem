@@ -43,6 +43,7 @@
     <string name="music_game">游戏</string>
     <string name="music_only">只听我的音乐</string>
     <string name="music_game_not">无法调节这个游戏的声音</string>
+    <string name="music_game_access">需要本机自带的权限</string>
     <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
     <string name="music_open">打开音乐</string>
     <string name="music_stop">停止音乐</string>

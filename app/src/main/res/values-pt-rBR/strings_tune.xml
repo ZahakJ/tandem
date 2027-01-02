@@ -42,7 +42,11 @@
     <string name="tune_folder_logo">Tamanho do logo da pasta</string>
     <string name="tune_folder_logo_help">Define a largura do logo sobre a arte.</string>
     <string name="tune_wrap">Embrulhar jogos novos</string>
-    <string name="tune_wrap_help">Um jogo novo chega embrulhado e abre na primeira vez que você o destaca.</string>
+    <string name="tune_wrap_help">Um jogo novo chega embrulhado. Aperte A para abrir.</string>
+    <string name="tune_wrap_hint">Desembrulhar</string>
+    <string name="tune_wrap_all">Desembrulhar todos</string>
+    <string name="tune_wrap_all_help">Abre todos os jogos novos ainda embrulhados.</string>
+    <string name="tune_wrap_waits">Um jogo novo espera por você</string>
     <string name="tune_captures">Suas capturas</string>
     <string name="tune_captures_help">Mostra uma pequena pilha das suas imagens em um jogo.</string>
     <string name="tune_folder_logo_auto">O do Tandem</string>

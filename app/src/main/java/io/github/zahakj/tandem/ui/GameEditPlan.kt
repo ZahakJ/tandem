@@ -52,7 +52,7 @@ object GameEditPlan {
     /** Stays on the game's Y menu (Overlays.kt GameMenu): what you do to a game, not what you change about it. */
     val MENU: Set<String> = setOf(
         "play", "closegame", "fav", "status", "myrating", "upnext", "week-reroll", "week-not",
-        "notes", "played", "manual", "steam", "ra", "emu", "edit", "view",
+        "notes", "played", "manual", "steam", "ra", "emu", "edit", "hide", "view", "studio",
     )
 
     private val ART = setOf("results", "logofit", "shape", "corners", "resetlook")

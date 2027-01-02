@@ -92,7 +92,8 @@ internal fun loopClock(periodMs: Int): State<Float> = rememberIdleLoop(periodMs,
 
 /**
  * Plays [labels].size looks of a setting in turn ([frame] draws look i), starting on [current] (the one in use, or
- * -1 for none) and again from it whenever it changes, so switching shows the new look at once.
+ * -1 for none). Once another is chosen it shows that one at once and stays on it: beside the row's new words a picture
+ * of something else would only look wrong. For the same reason it rests on the one in use when Tandem has settled.
  */
 @Composable
 fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, color: Color = Palette.Accent, aspect: Float = 1.6f, frame: @Composable (Int) -> Unit) {
@@ -101,11 +102,18 @@ fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, 
     val start = current.coerceIn(0, n - 1)
     if (showcaseStill()) { StillShowcase(labels, current, modifier, color, aspect, frame); return }
     var shown by remember { mutableIntStateOf(start) }
+    val played = remember { booleanArrayOf(false) }
     LaunchedEffect(current, n) {
         shown = start
-        if (n < 2) return@LaunchedEffect
-        // Holds the look it is on once Tandem has settled (a change of look is a cross-fade's worth of frames).
-        while (true) { delay(SHOWCASE_HOLD_MS); Ambient.awaitAwake(); shown = (shown + 1) % n }
+        if (n < 2 || played[0]) return@LaunchedEffect
+        played[0] = true
+        // Holds still once Tandem has settled (a change of look is a cross-fade's worth of frames).
+        while (true) {
+            delay(SHOWCASE_HOLD_MS)
+            if (Ambient.settled && current >= 0) shown = start
+            Ambient.awaitAwake()
+            shown = (shown + 1) % n
+        }
     }
     val i = shown.coerceIn(0, n - 1)
     Column(modifier.fillMaxWidth()) {

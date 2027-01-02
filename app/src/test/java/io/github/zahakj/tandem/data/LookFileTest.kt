@@ -121,9 +121,9 @@ class LookFileTest {
         val expected = setOf(
             "accent", "highlightColor", "highlight", "highlightThickness", "focusScale", "corner", "material", "iconStyle",
             "artSet", "tileArt", "artSubject", "systemArtSets", "motion", "swapStyle", "floating", "intensity", "wallTop", "wallBottom", "wallDim",
-            "homeLayout", "homeSections", "homeRows", "systemTiles", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
+            "homeLayout", "homeSections", "homeRows", "systemTiles", "overGame", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
             "orbitContinue", "stageGroups", "stageCovers", "stageBackdrop", "gameView", "folderPopup", "fullscreenFolders", "cardShape", "shelfLook", "gridSize", "gridHeroSplit",
-            "barIcons", "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
+            "barIcons", "barColors", "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
             "dockStyle", "dockTop", "dockAutoHide", "dockBackground", "dockCount", "dockIconShape",
             "barHidden", "zoomHint", "cornerButtons", "gameCounts",
             "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "font", "soundPack", "soundtrack",
@@ -195,7 +195,15 @@ class LookFileTest {
         assertEquals(listOf("settings", "files"), SharedLook.of(Look(barIcons = listOf("settings", "files")), Settings(), ExtrasSettings(), "theme", "theme").applyTo(Look()).barIcons)
         assertNull(SharedLook(barHidden = listOf("stats")).applyTo(Look(barIcons = listOf("stats"))).barIcons)
         assertEquals(listOf("system"), SharedLook(barIcons = listOf("system", "../x", "system")).sanitized().barIcons)
+        // The icons' colours travel too, the original ones as well: nothing chosen here stays on top of them.
+        val coloured = Look(barColors = mapOf("journal" to "red", "shop" to BarColors.THEME))
+        fun travel(l: Look, on: Look) = kotlinx.serialization.json.Json.let { j -> j.decodeFromString(SharedLook.serializer(), j.encodeToString(SharedLook.serializer(), SharedLook.of(l, Settings(), ExtrasSettings(), "theme", "theme"))) }.sanitized().applyTo(on).barColors
+        assertEquals(coloured.barColors, travel(coloured, Look()))
+        assertEquals(emptyMap<String, String>(), travel(Look(), coloured))
+        assertEquals("a look from before says nothing of them", coloured.barColors, SharedLook().applyTo(coloured).barColors)
+        assertEquals(mapOf("journal" to "red"), SharedLook(barColors = mapOf("journal" to "red", "../x" to "red", "shop" to "#FF0000")).sanitized().barColors)
         val old = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(Look.serializer(), "{}")
+        assertTrue(old.barColors.isEmpty())
         assertTrue(old.barHidden.isEmpty() && old.zoomHint && old.cornerButtons && old.gameCounts == "smart")
     }
 
@@ -225,6 +233,24 @@ class LookFileTest {
         assertEquals("where they are from, and which are hidden, is nobody else's", setOf("layout", "sortBy"), (o.getValue("achievements") as JsonObject).keys)
         assertFalse(files.values.any { it.contains("SECRET") || it.contains("fresh") })
         assertTrue(files.getValue(LookFile.MANIFEST).contains("\"tools\""))
+    }
+
+    /** The menu over a game travels; a look without one, or with one this Tandem doesn't know, leaves the player's own as it is. */
+    @Test fun theMenuOverAGameTravelsAndNothingElseChangesIt() {
+        val mine = Look(overGame = OverGame(OverGame.BAR, OverGame.LIGHT, pip = false, order = listOf("home", "clip"), hidden = listOf("monitor")))
+        fun open(manifest: String) = LookFile.read(
+            ByteArrayInputStream(zip(LookFile.MANIFEST to manifest.toByteArray(), LookFile.THEME to """{"name":"x"}""".toByteArray())), java.nio.file.Files.createTempDirectory("look").toFile(),
+        ).manifest.look
+        fun read(overGame: String) = open("""{"format":"${LookFile.FORMAT}","version":1,"name":"x","look":{"homeLayout":"orbit"$overGame}}""").applyTo(mine)
+        val sent = open(LookFile.encode(LookManifest(name = "x", look = SharedLook.of(mine, Settings(), ExtrasSettings(), "theme", "theme"))))
+        assertEquals(mine.overGame, sent.applyTo(Look()).overGame)
+        assertEquals("none in it", mine.overGame, read("").overGame)
+        assertEquals("null in it", mine.overGame, read(""","overGame":null""").overGame)
+        assertEquals("a look from a later Tandem", mine.overGame, read(""","overGame":{"look":"spiral","colors":"dark"}""").overGame)
+        assertEquals("colors from a later Tandem", mine.overGame, read(""","overGame":{"look":"card","colors":"plasma"}""").overGame)
+        assertEquals("the rest of it still comes", "orbit", read(""","overGame":{"look":"spiral"}""").homeLayout)
+        val known = read(""","overGame":{"look":"card","colors":"dark","later":1,"order":["home","../x","home"],"hidden":["resume","clip","what"]}""").overGame
+        assertEquals(OverGame(OverGame.CARD, OverGame.DARK, order = listOf("home"), hidden = listOf("clip")), known)
     }
 
     /** What a stranger's file says and this version doesn't know is named on its card: on one line, the way it is read. */

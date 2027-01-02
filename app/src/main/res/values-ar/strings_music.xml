@@ -53,6 +53,7 @@
     <string name="music_game">اللعبة</string>
     <string name="music_only">موسيقاي فقط</string>
     <string name="music_game_not">لا يمكن تغيير صوت هذه اللعبة</string>
+    <string name="music_game_access">يحتاج الصلاحيات المدمجة</string>
     <!-- The small panel of the song that is on, from anywhere (ui/MusicSign.kt): goes to the music app; ends the music. And the option for the small cover that opens it. -->
     <string name="music_open">افتح الموسيقى</string>
     <string name="music_stop">أوقف الموسيقى</string>

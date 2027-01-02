@@ -403,6 +403,117 @@ class BackupTest {
         assertTrue(File(root, list.first().dir.name).isDirectory)
     }
 
+    private fun setup(id: String, name: String, theme: String = "paper", saved: Long = 5) = SavedSetup(id, name, saved, look = Look(theme = theme), dock = listOf("org.app.one"))
+    private fun setupsIn(dir: File): List<SavedSetup> = SetupRules.read(File(dir, SetupStore.FILE).readText()).also { assertEquals(0, it.unread) }.setups
+    private fun withSetups(dir: String, text: String, now: Long = 1000) =
+        BackupFiles.write(File(root, dir), sources(texts + (SetupStore.FILE to text)), all, automatic = false, now = now)
+
+    /** A setup saved by the player is in the backup with the look, and comes back on a handheld that has none. */
+    @Test fun savedSetupsComeBack() {
+        val list = listOf(setup("setup-1", "Cozy"), setup("setup-2", "Night", "oled"))
+        val s = withSetups("b", SetupRules.encode(list))
+        assertTrue(SetupStore.FILE in s.manifest.files)
+        val games = File(root, "onlygames")
+        BackupFiles.restore(s, games, setOf(BackupCategory.Games)); assertFalse(File(games, SetupStore.FILE).exists())
+        val files = File(root, "fresh")
+        assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+        assertEquals(list, setupsIn(files))
+        assertFalse(File(BackupFiles.write(File(root, "g"), sources(texts + (SetupStore.FILE to "[]")), setOf(BackupCategory.Games), automatic = false, now = 1).dir, SetupStore.FILE).exists())
+    }
+
+    /** What the player has now stays, a different one of the same name comes beside it, and doing it again adds nothing. */
+    @Test fun setupsOnTheDeviceAreNeverReplaced() {
+        val now = listOf(setup("setup-1", "Cozy", "oled", saved = 9), setup("setup-3", "New"))
+        files.mkdirs(); File(files, SetupStore.FILE).writeText(SetupRules.encode(now))
+        val s = withSetups("b", SetupRules.encode(listOf(setup("setup-1", "Cozy"), setup("setup-2", "Night"), setup("setup-3", "New"))))
+        repeat(2) {
+            assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+            assertEquals(now + setup("setup-1-2", "Cozy 2") + setup("setup-2", "Night"), setupsIn(files))
+        }
+    }
+
+    @Test fun aBackupFromBeforeSetupsLeavesThemAlone() {
+        val mine = SetupRules.encode(listOf(setup("setup-1", "Cozy")))
+        File(files, SetupStore.FILE).writeText(mine)
+        val s = BackupFiles.write(File(root, "b"), sources(), all, automatic = false, now = 1000)
+        assertFalse(SetupStore.FILE in s.manifest.files)
+        assertEquals(RestoreOutcome.Restored, BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look])
+        assertEquals(mine, File(files, SetupStore.FILE).readText())
+    }
+
+    /** One setup this Tandem can't read stays out and is said; the others, the theme and the colors come back. */
+    @Test fun oneSetupThatCantBeReadStaysOutAlone() {
+        val good = SetupRules.encode(listOf(setup("setup-1", "Good"))).removeSurrounding("[", "]")
+        val night = SetupRules.encode(listOf(setup("setup-2", "Night"))).removeSurrounding("[", "]")
+        val mine = setup("setup-9", "Mine")
+        val bad = mapOf(
+            "no name" to """{"id":"x"}""", "blank" to """{"id":"x","name":" "}""", "a wrong kind" to """{"id":"x","name":"n","look":7}""", "no object" to "7",
+            "a widget from a newer one" to """{"id":"x","name":"n","widgets":[{"id":"w","type":"Clock","size":"Gigantic"}]}""", "nothing" to "null",
+            "long name" to """{"id":"x","name":"${"n".repeat(1001)}"}""", "long id" to """{"id":"${"x".repeat(101)}","name":"n"}""",
+            "a huge dock" to """{"id":"x","name":"n","dock":[${List(1001) { "\"a\"" }.joinToString(",")}]}""",
+        )
+        for ((why, one) in bad) {
+            File(files, SetupStore.FILE).writeText(SetupRules.encode(listOf(mine))); File(files, "settings.json").writeText("""{"look":{"theme":"mist"}}""")
+            val r = BackupFiles.restore(withSetups("one", "[$good,$one,$night]"), files, setOf(BackupCategory.Look))
+            assertEquals(why, RestoreOutcome.Restored, r.outcomes[BackupCategory.Look])
+            assertEquals(why, 1, r.setupsUnread)
+            assertEquals(why, "Restored Look · One saved setup couldn't be read", r.message())
+            assertEquals(why, listOf(mine, setup("setup-1", "Good"), setup("setup-2", "Night")), setupsIn(files))
+            assertTrue(why, "oled" in File(files, "settings.json").readText())
+            assertFalse(why, File(files, SetupStore.FILE + SetupRules.UNREAD).exists())
+        }
+        val two = BackupFiles.restore(withSetups("two", "[7,$good,8,$good]"), files, setOf(BackupCategory.Look))
+        assertTrue(two.message(), two.message().endsWith("2 saved setups couldn't be read"))
+        assertEquals("the same one twice is one", 1, setupsIn(files).count { it.name.startsWith("Good") })
+        // Without the look nothing is said about setups.
+        assertEquals(0, BackupFiles.restore(withSetups("g", "[7]"), files, setOf(BackupCategory.Games)).setupsUnread)
+    }
+
+    /** The player's own file can't be read, whole or in part: it is kept beside the new one before anything is written over it. */
+    @Test fun aSetupsFileThatCantBeReadIsKeptBeforeItIsWrittenOver() {
+        val good = SetupRules.encode(listOf(setup("setup-1", "Good"))).removeSurrounding("[", "]")
+        val f = File(files, SetupStore.FILE); val copy = File(f.path + SetupRules.UNREAD)
+        val s = withSetups("b", SetupRules.encode(listOf(setup("setup-2", "Night"))))
+        fun look() = BackupFiles.restore(s, files, setOf(BackupCategory.Look)).outcomes[BackupCategory.Look]
+        f.writeText("[$good,{\"id\":"); assertEquals(RestoreOutcome.Restored, look())
+        assertEquals("[$good,{\"id\":", copy.readText()); assertEquals(listOf("Night"), setupsIn(files).map { it.name })
+        // What is readable now leaves the copy alone; another one that isn't takes its place, and there is only ever one.
+        look(); assertEquals("[$good,{\"id\":", copy.readText())
+        f.writeText("[$good,7]"); assertEquals(RestoreOutcome.Restored, look())
+        assertEquals("[$good,7]", copy.readText()); assertEquals(listOf("Good", "Night"), setupsIn(files).map { it.name })
+        assertEquals(1, files.list()!!.count { it.startsWith(SetupStore.FILE + ".") })
+        // Nothing in it is nothing to keep.
+        for (empty in listOf("", " \n", "\u0000\u0000")) { f.writeText(empty); look() }
+        assertEquals("[$good,7]", copy.readText())
+        // It can't be kept: nothing is written over.
+        copy.delete(); File(copy, "held").mkdirs(); f.writeText("[$good,7]")
+        assertTrue(look() is RestoreOutcome.Failed); assertEquals("[$good,7]", f.readText())
+        copy.deleteRecursively()
+        // Larger than Tandem ever writes: moved, not copied.
+        f.writeText("{" + " ".repeat(SetupRules.BYTES.toInt())); SetupRules.keepUnread(f)
+        assertFalse(f.exists()); assertTrue(copy.length() > SetupRules.BYTES)
+    }
+
+    /** No list at all: the player's setups and look stay as they were, the other parts go on. */
+    @Test fun aBadSetupsFileIsRefusedWhole() {
+        val good = SetupRules.encode(listOf(setup("setup-1", "Good"))).removeSurrounding("[", "]")
+        val mine = SetupRules.encode(listOf(setup("setup-9", "Mine")))
+        File(files, SetupStore.FILE).writeText(mine); File(files, "settings.json").writeText("""{"look":{"theme":"mist"}}""")
+        val bad = mapOf(
+            "cut" to "[$good,{", "empty" to "", "an object" to good, "nested" to "[".repeat(100_000),
+            "many" to (0..SetupRules.MOST).joinToString(",", "[", "]") { """{"id":"i$it","name":"n"}""" },
+            "large" to "[$good" + " ".repeat(SetupRules.BYTES.toInt()) + "]",
+        )
+        for ((why, text) in bad) {
+            val r = BackupFiles.restore(withSetups("bad", text), files, setOf(BackupCategory.Look, BackupCategory.Systems))
+            assertTrue(why, r.outcomes[BackupCategory.Look] is RestoreOutcome.Failed)
+            assertEquals(why, "couldn't read setups.json", r.failed[BackupCategory.Look])
+            assertEquals(why, RestoreOutcome.Restored, r.outcomes[BackupCategory.Systems])
+            assertEquals(why, mine, File(files, SetupStore.FILE).readText())
+            assertEquals(why, """{"look":{"theme":"mist"}}""", File(files, "settings.json").readText())
+        }
+    }
+
     @Test fun agoReadsNaturally() {
         val now = 10L * 86_400_000L
         assertEquals("just now", BackupFiles.ago(now - 10_000, now))

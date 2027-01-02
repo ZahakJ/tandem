@@ -360,24 +360,24 @@ fun HeroLogo(
     /** Without a logo the name keeps to one line, smaller if it has to be. */
     oneLine: Boolean = false,
 ) {
-    val logo = Libraries.of(game)?.logo(game)
+    val logo = Libraries.of(game)?.logo(game).takeUnless { NewWrap.hides(game) }
     val scale = Hero.logoScale
     // White letters have a dark shadow on every look, the look's own words what the look gives them.
     val shaded: @Composable (androidx.compose.ui.text.TextStyle) -> androidx.compose.ui.text.TextStyle = { if (textColor == Color.White) it.artText() else it.overArt() }
     // The game's own size and place from Edit details, on top of the setting.
     val placed = modifier.logoFit(game.meta.logoFit)
     if (logo != null) {
-        AsyncImage(Images.fresh(logo), game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
+        AsyncImage(Images.fresh(logo), nameOf(game), placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
             alignment = if (start) Alignment.CenterStart else Alignment.Center,
         )
-    } else if (textFallback && oneLine) {
+    } else if (textFallback && (oneLine || NewWrap.hides(game))) {
         Box(placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), contentAlignment = if (start) Alignment.CenterStart else Alignment.Center) {
-            FitText(game.title, shaded(MaterialTheme.typography.headlineMedium), color = textColor, minScale = 0.6f)
+            FitText(nameOf(game), shaded(if (oneLine) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall), color = textColor, minScale = 0.6f)
         }
     } else if (textFallback) {
         Text(
             // It sits on the art: a soft text shadow keeps it readable without a band behind it.
-            game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = shaded(MaterialTheme.typography.displaySmall),
+            nameOf(game), placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = shaded(MaterialTheme.typography.displaySmall),
             textAlign = if (start) TextAlign.Start else TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = textColor,
         )
     }
@@ -415,7 +415,7 @@ fun ClockFace() {
     val now by rememberMinute()
     val hour = Calendar.getInstance().apply { time = now }.get(Calendar.HOUR_OF_DAY)
     val selected = when (val s = Selection.current) {
-        is Selected.GameItem -> s.game.title
+        is Selected.GameItem -> NewWrap.name(s.game)
         is Selected.System -> s.library.platform.name
         is Selected.Group -> s.title
         is Selected.Setting -> s.title

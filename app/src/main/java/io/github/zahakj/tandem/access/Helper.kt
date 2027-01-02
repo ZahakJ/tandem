@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
@@ -69,6 +70,11 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     private val levelTold = java.util.concurrent.atomic.AtomicBoolean()
     /** Set with the first level asked for, so that looking whether one is held makes nothing. */
     @Volatile private var levels = false
+    private val tidy = Tidy()
+    /** Cleans up, behind everything else that runs: a game may. */
+    private val cleaner = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread({ runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }; r.run() }, "tidy").apply { isDaemon = true }
+    }
 
     fun run() {
         tandem = Tandem(Tandem.android(user), Tandem.sharing())
@@ -85,6 +91,7 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
         val taken = tell(Wire.HERE, Wire.bundle { putString(Wire.X_TOKEN, token); putBinder(Wire.X_BINDER, binder) })
         if (!taken) return end("Tandem didn't ask for it")
         endOthers()
+        worked()
         synchronized(callers) { if (callers.isEmpty()) endSoon(FIRST_MS) }
         Thread.currentThread().join()
     }
@@ -117,7 +124,21 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     /** Answers a call, unless it is over: then the caller sees the helper go, as if it had been a moment later. */
     private fun <T> answer(f: () -> T): T {
         if (!synchronized(callers) { if (!over) answering++; !over }) while (true) Thread.sleep(1_000)
-        try { return f() } finally { synchronized(callers) { answering--; rest() } }
+        try { return f() } finally { synchronized(callers) { answering--; rest() }; worked() }
+    }
+
+    /** Something was done, and left its garbage: cleaned up in a while (Tidy.kt). */
+    private fun worked() { if (tidy.worked(SystemClock.elapsedRealtime())) cleaner.schedule(::clean, Tidy.QUIET_MS, TimeUnit.MILLISECONDS) }
+
+    private fun clean() {
+        tidy.due(SystemClock.elapsedRealtime())?.let { cleaner.schedule(::clean, it, TimeUnit.MILLISECONDS); return }
+        val heap = Runtime.getRuntime()
+        fun used() = heap.totalMemory() - heap.freeMemory()
+        if (!tidy.worth(used())) return
+        heap.gc()
+        // Hands the emptied pages back to Android, the native ones too; without it they only stand ready for the next use.
+        runCatching { Class.forName("dalvik.system.VMRuntime").run { getMethod("trimHeap").invoke(getMethod("getRuntime").invoke(null)) } }
+        tidy.done(used())
     }
 
     /** One helper at a time: the ones a Tandem from before (killed, updated) left behind go now. */
@@ -228,7 +249,7 @@ internal class Helper(private val shell: Boolean, private val user: Int, private
     /** Looks after the game's level every second, for as long as it has one. */
     @Synchronized private fun levelStart() {
         if (levelTick != null) return
-        levelTick = clock.scheduleWithFixedDelay({ runCatching { level.look(second = true) }; levelStop() }, 1, 1, TimeUnit.SECONDS)
+        levelTick = clock.scheduleWithFixedDelay({ runCatching { level.look(second = true) }; worked(); levelStop() }, 1, 1, TimeUnit.SECONDS)
     }
 
     @Synchronized private fun levelStop() {

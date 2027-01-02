@@ -354,7 +354,7 @@ Inside Tandem, a controller's Home (guide, Xbox) button works like <kbd>Home</kb
 
 To make it work in games and other apps too:
 
-1. Go to **Settings › Controls › Connected controllers** and press <kbd>A</kbd> on **Controller Home button**. Android's Accessibility settings open.
+1. Go to **Settings › Controls › Connected controllers** and press <kbd>A</kbd> on **Controller Home button**. With device access on, that is all: it is on. Otherwise Android's Accessibility settings open.
 2. Switch on **Tandem: Controller Home button**.
 
 Then a tap goes to Android's Home screen from any app (Tandem's home screen, when Tandem is your Home app) and a hold opens recent apps or Tandem's game switcher.
@@ -430,10 +430,11 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 - On a game from [This week](library.md#this-week)'s board: Other picks for this row, and Don't suggest this (takes it off This week for good; **Settings › Playing › Reset suggestions** brings it back). Played it elsewhere? Set **Status** to **Finished**: no play time is made up, and This week moves on.
 - Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)).
 - Emulator (only when it has a choice, or for a Switch 2 game: its name and what it does there; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)).
+- **Hide this game** (Unhide once hidden). To show every hidden game: <kbd>Start</kbd> › **Hidden**, or Settings.
 - **Edit**: the game's edit screen, in five sections: **Art** (Find art, what each screen shows, and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game). What each screen shows is in **Art** too (see [The pictures on the screens](library.md#the-pictures-on-the-screens)).
-- View options (sort, titles, hidden games), as <kbd>Y</kbd> on the system shows them.
+- View options: how the games around it are sorted and shown (Sort by, Game titles), and **Customize this…**, which opens Make it yours where these games' look is changed. On a home that shows its own choice of games it is Customize this… alone.
 
-**On a system, collection or genre:** Open, Rescan games, Scrape these games, Hide this system (or Hide this folder; Unhide once hidden), Sort by, Game titles, Show hidden games. <kbd>A</kbd> on a system in **Systems and emulators** opens its emulator, start screen and **Bottom screen while playing** (see [Systems and emulators](platforms.md#the-systems-and-emulators-screen)).
+**On a system, collection or genre:** Open, Rescan games, Scrape these games, Hide this system (or Hide this folder; Unhide once hidden), Sort by, Game titles, Customize this… <kbd>A</kbd> on a system in **Systems and emulators** opens its emulator, start screen and **Bottom screen while playing** (see [Systems and emulators](platforms.md#the-systems-and-emulators-screen)).
 
 **On an app** (dock, All apps, Android apps): Open, Open on the top screen or Open on the bottom screen (whichever it isn't on), Move left and right (dock), Always open on, Add to home, Pin to dock or Unpin, Rename, Choose icon. **More…**: Treat as game, Hide from drawer, App info, Uninstall… See [Android apps](apps.md).
 
@@ -441,7 +442,7 @@ In **All apps**, <kbd>X</kbd> searches. Holding Back for a moment while an app i
 
 ### Y on the icon grid: the lift
 
-On the icon grid (and inside its folders) the tile **lifts where it sits**: it grows a little on a spring, its name under it, the grid behind blurs and dims, and a short card floats beside it (on the right, or the left near the right edge; mirrored in Arabic). The highlight first shows as a small circle on the first row's icon and stretches into the full bar as the card opens (in about a fifth of a second; at once with Reduce motion), then glides from row to row. The same happens on every level of the card and on each section of the edit screen. Pip pops up from behind the card and sits on its top edge, at the end away from the tile, blinking and bobbing while you choose: it hops when a group opens and looks worried over a row that can't be taken back. <kbd>B</kbd> or <kbd>Y</kbd> puts the tile back, the same way it came.
+On the icon grid (and inside its folders) the tile **lifts where it sits**: it grows a little on a spring, its name under it, the grid behind blurs and dims, and a short card floats beside it (on the right, or the left near the right edge; mirrored in Arabic). The highlight first shows as a small circle on the first row's icon and stretches into the full bar as the card opens (in about a fifth of a second; at once with Reduce motion), then glides from row to row. The same happens on every level of the card. On the edit screen <kbd>L1</kbd> and <kbd>R1</kbd> move the sections past as one strip, each with its highlight already on its row. Pip pops up from behind the card and sits on its top edge, at the end away from the tile, blinking and bobbing while you choose: it hops when a group opens and looks worried over a row that can't be taken back. <kbd>B</kbd> or <kbd>Y</kbd> puts the tile back, the same way it came.
 
 | On | The card |
 | --- | --- |
@@ -631,7 +632,7 @@ Inside a system, the shoulders and triggers move you through your games fast.
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Bigger or smaller cards in the grid; a long jump in the other views ([L1 and R1 in folders](#l1-and-r1-in-folders)) |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Jump to the previous or next letter (sorted by name), year or star rating, or a page of games for other sorts; a bubble shows where you landed |
-| <kbd>Y</kbd>, on a folder | The View menu: sort order, game titles, hidden games |
+| <kbd>Y</kbd>, on a folder | The View menu: sort order, game titles, **Customize this…** |
 
 ## Search
 

@@ -39,7 +39,7 @@ internal fun GameSoundbiteEffect(activity: MainActivity) {
             try {
                 snapshotFlow {
                     if (blocked()) null
-                    else (Selection.current as? Selected.GameItem)?.game?.key
+                    else (Selection.current as? Selected.GameItem)?.game?.takeUnless(NewWrap::hides)?.key
                 }.collectLatest { key ->
                     GameSoundbites.stop()
                     if (key == null) return@collectLatest

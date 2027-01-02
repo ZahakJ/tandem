@@ -128,10 +128,6 @@
     <string name="menus_group_sort_help">すべての機種とリストでの、ゲームの並べ方です。タップで次の並べ方へ。</string>
     <string name="menus_group_titles">ゲームのタイトル</string>
     <string name="menus_group_titles_help">すべてのグリッドで、ゲームカードの下に名前を表示します。</string>
-    <string name="menus_group_hidden">非表示のゲームを表示</string>
-    <string name="menus_group_private">プライベート</string>
-    <string name="menus_group_private_help">プライベートモードでは、PINで表示するまで非表示のゲームは見えません。</string>
-    <string name="menus_group_hidden_help">オンの間、非表示のゲームが薄く表示されます。</string>
 
     <string name="menus_action_more_title">その他</string>
     <string name="menus_action_options">オプション</string>

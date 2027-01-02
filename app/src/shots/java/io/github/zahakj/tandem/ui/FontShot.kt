@@ -120,7 +120,7 @@ class FontShot {
             wear(font)
             val sweep = SpacingSweep(rule, dense, dir)
             for ((where, go) in listOf<Pair<String, () -> Unit>>(
-                "home" to { Nav.route = Route.Home }, "settings" to { Nav.route = Route.Settings }, "look" to { Nav.route = Route.ShareLook },
+                "home" to { }, "settings" to { Nav.goNow(Route.Settings) }, "look" to { Nav.goNow(Route.ShareLook) },
             )) {
                 ui { while (Nav.back()) Unit; go() }; settle(2500)
                 sweep.sweep(where, false)

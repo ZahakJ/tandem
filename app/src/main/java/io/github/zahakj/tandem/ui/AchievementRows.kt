@@ -369,7 +369,9 @@ internal fun FeatBadge(url: String, earned: Boolean, size: Dp, modifier: Modifie
     val from = if (secret) "" else url
     if (from.isNotBlank()) LaunchedEffect(from) { Badges.want(listOf(from)) }
     Badges.arrived
-    val b = Badges.of(from)
+    // Its own from then on: the store may let go of it while it is still looked at (MemoryRest).
+    val own = remember(from) { arrayOfNulls<Badges.Badge>(1) }
+    val b = Badges.of(from)?.also { own[0] = it } ?: own[0]
     Box(modifier.size(size).clip(rounded(size * 0.24f)), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(plate)

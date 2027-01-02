@@ -9,6 +9,8 @@ import android.os.IBinder
  * prints "ok" when the call was made. Nothing of Tandem runs here: no Context, no Application, framework classes only.
  *
  * - `focus <task>`: that task focused, its screen the one keys go to (IActivityTaskManager.setFocusedTask).
+ * - `numbers`: under which numbers this Android takes the two calls for one screen's light (DeviceLink.kt). Only said: it
+ *   calls nothing.
  * - `remove <task>…`: those tasks removed (IActivityTaskManager.removeTask).
  * - `clip <label> <uri> <mime>`: a clip of [uri] put on the clipboard as the shell, marked so SystemUI shows no popup.
  * - `content <physical display id> <seconds>`: how often the picture on that screen really changes (ContentRate.kt):
@@ -23,6 +25,7 @@ object ShellTool {
             when (args.getOrNull(0)) {
                 "focus" -> atm().let { m -> m.javaClass.getMethod("setFocusedTask", Int::class.javaPrimitiveType).invoke(m, args[1].toInt()) }
                 "remove" -> atm().let { m -> val r = m.javaClass.getMethod("removeTask", Int::class.javaPrimitiveType); args.drop(1).forEach { r.invoke(m, it.toInt()) } }
+                "numbers" -> println(LIGHT_CALLS.joinToString(" ") { "$it=" + number("android.hardware.display.IDisplayManager", it) })
                 "clip" -> clip(args[1], args[2], args[3])
                 "content" -> content(args[1].toLong(), args.getOrNull(2)?.toIntOrNull() ?: 600)
                 else -> error("what?")
@@ -117,6 +120,12 @@ object ShellTool {
     private const val MAX_S = 600
     private const val W = 48
     private const val H = 27
+
+    /** The calls for one screen's light, as Android's display service names them. */
+    val LIGHT_CALLS = listOf("getBrightness", "setBrightness")
+
+    private fun number(face: String, call: String): Int =
+        Class.forName("$face\$Stub").getDeclaredField("TRANSACTION_$call").apply { isAccessible = true }.getInt(null)
 
     private fun service(name: String, stub: String): Any {
         val b = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java).invoke(null, name) as IBinder

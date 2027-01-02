@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.FocusGuard
 import io.github.zahakj.tandem.GameResume
 import io.github.zahakj.tandem.LaunchDisplay
@@ -98,7 +99,7 @@ class MonitorService : Service(), HubHost {
      * root) can't switch AYN's screen mode, so the cover goes up without it, and the next press takes it away.
      */
     private var coverOnly = false
-    private val light = CoverLight({ DeviceLink.bottomBrightness(this) }, { DeviceLink.setBottomBrightness(this, it) })
+    private val light = CoverLight({ DeviceLink.bottomBrightness(this) }, { DeviceLink.coverBottom(it) })
     private fun covered(yes: Boolean) { light.covered = yes; worker.execute { light.settle() } }
 
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { m -> handle(m); true })
@@ -416,8 +417,8 @@ class MonitorService : Service(), HubHost {
      * The button was pressed but Tandem may not draw over apps: a short message now, and a notification that opens
      * Android's screen for the permission (a tap there, not a jump out of the game).
      */
-    private fun noOverlayNotice() {
-        if (toldNoOverlay) return
+    private fun noOverlayNotice(again: Boolean = false) {
+        if (toldNoOverlay && !again) return
         toldNoOverlay = true
         runCatching { android.widget.Toast.makeText(this, Tx.s(R.string.monitor_no_overlay), android.widget.Toast.LENGTH_LONG).show() }
         runCatching {
@@ -444,8 +445,10 @@ class MonitorService : Service(), HubHost {
     private fun toggle(display: Int, pkg: String?, controller: Boolean) = if (overlay != null) hide() else show(display, pkg, controller)
 
     private fun show(display: Int, pkg: String?, controller: Boolean, asked: Boolean = false) {
-        if (!Settings.canDrawOverlays(this)) {
-            if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); noOverlayNotice(); return }
+        if (!OneYes.has(this, OneYes.Need.Overlay)) {
+            // Taken away by the player in Android's settings, it is never allowed again from here: the notice leads there.
+            val off = OneYes.off(this, OneYes.Need.Overlay)
+            if (asked || off) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); noOverlayNotice(again = off); return }
             // The shell may allow it (the middle button can come before anything in Tandem asked): once, off this thread.
             Thread({
                 Shell.waitReady(2_000)

@@ -125,8 +125,10 @@ class PictureStageShot {
             rule.runOnUiThread { PictureStage.show(rule.activity, page, tag) }
             // Covers a home has not shown before stay away until it is put up again.
             // Covers this page has not shown before are there when it is put up again.
-            if (page == "system-memory" || page == "folders" || page == "home-carousel" || page == "home-spotlight") {
+            if (page == "system-memory" || page == "folders" || page == "home-carousel" || page == "home-spotlight" || page == "home-coral" || page == "home-one-row" || page == "search") {
                 settle(4000); repeat(10) { Thread.sleep(100); settle(100) }
+                // A home of icons keeps the tiles it has: another page in between, so that they are made anew.
+                if (page == "home-coral" || page == "home-one-row") { rule.runOnUiThread { PictureStage.show(rule.activity, "settings-home", tag) }; settle(2000) }
                 rule.runOnUiThread { PictureStage.show(rule.activity, page, tag) }
             }
             settle(if (page == "art-set-system") 20000 else 6000)

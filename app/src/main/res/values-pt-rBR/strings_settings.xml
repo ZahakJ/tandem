@@ -237,7 +237,7 @@
     <string name="settings_search_stats">Estatísticas de jogo</string>
     <string name="settings_search_stats_help">Veja o seu tempo de jogo e o histórico.</string>
     <string name="settings_search_source_help">%1$s.</string>
-    <string name="settings_updates_auto_help">Consulta o GitHub uma vez por dia para ver se há versão nova.</string>
+    <string name="settings_updates_auto_help">Consulta o GitHub a cada poucas horas para ver se há versão nova.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Jogue os seus jogos do DroidDeck pelo Tandem.</string>
     <string name="settings_sub_esde">ES-DE e Cocoon</string>
@@ -297,13 +297,13 @@
     <string name="settings_access_apps">Jogos e apps</string>
     <string name="settings_access_apps_detail">Ver, fechar, mover e pausar, baixar o som de um jogo</string>
     <string name="settings_access_screen">Tela e botões</string>
-    <string name="settings_access_screen_detail">Tirar capturas e gravar clipes, enviar toques nos botões e na tela</string>
+    <string name="settings_access_screen_detail">Aparecer sobre os jogos, ouvir os botões escolhidos (serviço de acessibilidade, só quando preciso), capturas e clipes, enviar toques</string>
     <string name="settings_access_wireless">Sem fio</string>
     <string name="settings_access_wireless_detail">Mudar Wi-Fi, Bluetooth e modo avião, conectar a redes e esquecê-las</string>
     <string name="settings_access_saves">Saves e espaço</string>
     <string name="settings_access_saves_detail">Uma pequena parte roda como root: lê e altera saves e listas de jogos nas pastas de emuladores e apps de jogos. Também limpa os caches deles</string>
     <string name="settings_access_system">Sistema</string>
-    <string name="settings_access_system_detail">Mudar tela, velocidade e ventoinha, ocultar o painel do próprio portátil, dar permissões ao Tandem, ativar o serviço de acessibilidade dele, instalar as atualizações dele</string>
+    <string name="settings_access_system_detail">Mudar brilho, velocidade e ventoinha, ocultar o painel do portátil, usar Não perturbe e o microfone, mostrar notificações no painel lateral, instalar atualizações do Tandem</string>
     <string name="settings_access_turn_on">Permitir</string>
     <string name="settings_access_on">Acesso ao dispositivo ativado</string>
     <string name="settings_access_starting">Iniciando…</string>
@@ -311,5 +311,15 @@
     <string name="settings_access_silent_said">Sem resposta. Reinicie o portátil para tentar de novo.</string>
     <string name="settings_access_refused">Indisponível</string>
     <string name="settings_access_refused_said">O sistema deste portátil não permitiu. O Shizuku funciona no lugar.</string>
+    <string name="settings_access_win_pause">Pausar, retomar e fechar jogos</string>
+    <string name="settings_access_win_resume">Retomar e fechar jogos</string>
+    <string name="settings_access_win_capture">Fazer capturas e clipes</string>
+    <string name="settings_access_win_volume">Abaixar o jogo, ou só a sua música</string>
+    <string name="settings_access_win_wireless">Ligar e desligar Wi-Fi e Bluetooth</string>
+    <string name="settings_access_win_speed">Ajustar o desempenho de cada jogo</string>
+    <string name="settings_access_win_restart">Nada para iniciar depois de reiniciar</string>
+    <string name="settings_access_offer_title">Acesso ao dispositivo, integrado</string>
+    <string name="settings_access_offer_body">O Tandem pode usar o acesso do próprio portátil em vez do Shizuku.</string>
+    <string name="settings_access_offer_yes">Trocar</string>
     <string name="settings_words_access">retomar continuar jogos abertos shizuku root permissão</string>
 </resources>

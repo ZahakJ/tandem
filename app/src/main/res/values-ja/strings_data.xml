@@ -39,16 +39,19 @@
     <string name="data_backup_games">ゲームのデータ</string>
     <string name="data_backup_games_blurb">お気に入り、情報、プレイ時間、日記、非表示フォルダ</string>
     <string name="data_backup_look">見た目</string>
-    <string name="data_backup_look_blurb">テーマ、色、壁紙、サウンド、動き</string>
+    <string name="data_backup_look_blurb">テーマ、壁紙、サウンド、動き、保存したマイセット</string>
     <string name="data_backup_layout">レイアウトとフォルダ</string>
     <string name="data_backup_layout_blurb">アイコングリッド、フォルダ、ドック、ウィジェット</string>
     <string name="data_backup_systems">機種とエミュレーター</string>
-    <string name="data_backup_systems_blurb">エミュレーター、フォルダ、コントローラー、情報取得</string>
+    <string name="data_backup_systems_blurb">エミュレーター、コントローラー、モニター、情報取得</string>
     <string name="data_backup_restored">%1$sを復元しました</string>
     <string name="data_backup_failed">%1$sは失敗：%2$s</string>
     <string name="data_backup_missing">%1$sはこのバックアップにありません</string>
     <string name="data_backup_nothing">復元するものはありません</string>
     <string name="data_backup_pictures_missing">下画面の画像の一部が戻りませんでした。もう一度お試しください。</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="other">保存したマイセット%1$s個を読み込めませんでした</item>
+    </plurals>
     <string name="data_backup_cant_write_to">%1$sに書きこめませんでした</string>
     <string name="data_backup_cant_finish">バックアップを完了できませんでした</string>
     <string name="data_backup_cant_read">%1$sを読めませんでした</string>

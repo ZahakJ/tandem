@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One yes to device access is enough (access/OneYes.kt, ui/OneYesAsk.kt). -->
+<resources>
+    <string name="oneyes_ask_detail">あとはTandemが自動で設定します。設定からいつでもオフにできます。</string>
+    <string name="oneyes_android">Androidの画面</string>
+    <string name="oneyes_now">Tandemでオン：%1$s</string>
+    <string name="oneyes_overlay">ゲームの上に表示</string>
+    <string name="oneyes_keys">ボタンの検知</string>
+    <string name="oneyes_quiet">サイレントモード</string>
+    <string name="oneyes_notes">通知の表示</string>
+    <string name="oneyes_comma">"、"</string>
+    <string name="oneyes_doing">オンにしています…</string>
+    <string name="oneyes_again">もう一度オンにしますか？</string>
+    <string name="oneyes_again_detail">Androidの設定でオフになっています：%1$s</string>
+    <string name="oneyes_again_yes">オンにする</string>
+</resources>

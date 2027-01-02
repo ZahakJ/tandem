@@ -97,7 +97,7 @@ object HandbookMd {
 
     /** A heading's id, the way GitHub (and build-docs.mjs) makes it. */
     fun slugify(text: String): String =
-        text.lowercase().replace(Regex("""[^\p{L}\p{M}\p{Nd}\p{Pc}\- ]"""), "").replace(' ', '-')
+        text.lowercase().replace(NOT_IN_ID, "").replace(' ', '-')
 
     /** The words of [inls], with keys by name. */
     fun plain(inls: List<Inl>): String = buildString {
@@ -107,11 +107,11 @@ object HandbookMd {
             Inl.Break -> append(' ')
             is Inl.Pic -> Unit
         }
-    }.replace(Regex("\\s+"), " ").trim()
+    }.replace(GAPS, " ").trim()
 
     /** The words of [blocks], for search. */
     @JvmName("plainBlocks")
-    fun plain(blocks: List<HbBlock>): String = buildString { for (b in blocks) appendPlain(b) }.replace(Regex("\\s+"), " ").trim()
+    fun plain(blocks: List<HbBlock>): String = buildString { for (b in blocks) appendPlain(b) }.replace(GAPS, " ").trim()
 
     private fun StringBuilder.appendPlain(b: HbBlock) {
         when (b) {
@@ -141,9 +141,9 @@ object HandbookMd {
         // A table row's `<!-- row: … -->` (its ids) is kept, marked, until the table is read.
         var text = src.replace("\r\n", "\n").replace(ROW_ID) { ROW_ON + it.groupValues[1] + ROW_OFF }.replace(COMMENT_LINE, "").replace(COMMENT, "")
         val front = HashMap<String, String>()
-        Regex("^---\n([\\s\\S]*?)\n---\n").find(text)?.let { fm ->
+        FRONT.find(text)?.let { fm ->
             for (line in fm.groupValues[1].split('\n')) {
-                val kv = Regex("""^(\w+):\s*(.*)$""").find(line) ?: continue
+                val kv = FRONT_LINE.find(line) ?: continue
                 front[kv.groupValues[1]] = kv.groupValues[2].trim().removeSurrounding("\"").removeSurrounding("'")
             }
             text = text.substring(fm.value.length)
@@ -191,10 +191,27 @@ object HandbookMd {
 
     /** Lower case, accents and Arabic marks gone: what search compares. */
     fun fold(s: String): String =
-        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ـ', ' ')
+        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(ACCENTS, "").replace('ـ', ' ')
 
     // --- Reading ------------------------------------------------------------------------------------------------------
 
+    // Made once: each pattern holds up to some tens of KB outside the Java heap, until a collection comes by.
+    private val NOT_IN_ID = Regex("""[^\p{L}\p{M}\p{Nd}\p{Pc}\- ]""")
+    internal val GAPS = Regex("\\s+")
+    private val FRONT = Regex("^---\n([\\s\\S]*?)\n---\n")
+    private val FRONT_LINE = Regex("""^(\w+):\s*(.*)$""")
+    private val ACCENTS = Regex("\\p{Mn}+")
+    private val LIST_START = Regex("""^ {0,3}([-*+]|1[.)])[ \t]+\S""")
+    private val ALERT = Regex("""^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)]\s*$""", RegexOption.IGNORE_CASE)
+    private val ALERT_BOLD = Regex("""^\s*\*\*(Note|Tip|Important|Warning|Caution)(?::\*\*|\*\*:?)\s*""", RegexOption.IGNORE_CASE)
+    private val MIDDLE = Regex("^:-+:$")
+    private val AT_END = Regex("-+:$")
+    private val INDENT = Regex("^( {4}|\t)")
+    private val UNDERLINE_1 = Regex("""^ {0,3}=+\s*$""")
+    private val UNDERLINE = Regex("""^ {0,3}(=+|-+)\s*$""")
+    private val TASK = Regex("""^\[([ xX])][ \t]+""")
+    private val PADDED = Regex("^ .*[^ ].* $")
+    internal val BETWEEN_IDS = Regex(",\\s*|\\s+/\\s+")
     private val ESCAPABLE = Regex("""[\\`*_{}\[\]()#+\-.!|~<>"'$&:;,/=?@^]""")
     private val FENCE = Regex("""^( {0,3})(`{3,}|~{3,})\s*([\w+#.-]*)[^`]*$""")
     private val HEADING = Regex("""^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$""")
@@ -251,7 +268,7 @@ object HandbookMd {
 
     private fun interrupts(line: String): Boolean =
         FENCE.containsMatchIn(line) || HEADING.containsMatchIn(line) || HR.containsMatchIn(line) || QUOTE.containsMatchIn(line) ||
-            Regex("""^ {0,3}([-*+]|1[.)])[ \t]+\S""").containsMatchIn(line) || HTML.containsMatchIn(line)
+            LIST_START.containsMatchIn(line) || HTML.containsMatchIn(line)
 
     /** Normalizes a repository path: "docs/guide/../../site/x" → "site/x". */
     /**
@@ -357,8 +374,8 @@ object HandbookMd {
                         body += lines[i].replaceFirst(QUOTE, "")
                         i++
                     }
-                    val alert = Regex("""^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)]\s*$""", RegexOption.IGNORE_CASE).find(body.firstOrNull() ?: "")
-                    val bold = if (alert == null) Regex("""^\s*\*\*(Note|Tip|Important|Warning|Caution)(?::\*\*|\*\*:?)\s*""", RegexOption.IGNORE_CASE).find(body.firstOrNull() ?: "") else null
+                    val alert = ALERT.find(body.firstOrNull() ?: "")
+                    val bold = if (alert == null) ALERT_BOLD.find(body.firstOrNull() ?: "") else null
                     out += when {
                         alert != null -> HbBlock.Callout(alert.groupValues[1].lowercase(), blocks(body.drop(1)))
                         bold != null -> HbBlock.Callout(bold.groupValues[1].lowercase(), blocks(listOf(body[0].substring(bold.value.length)) + body.drop(1)))
@@ -370,8 +387,8 @@ object HandbookMd {
                     val head = splitRow(line)
                     val align = splitRow(lines[i + 1]).map {
                         when {
-                            Regex("^:-+:$").matches(it) -> 1
-                            Regex("-+:$").containsMatchIn(it) -> 2
+                            MIDDLE.matches(it) -> 1
+                            AT_END.containsMatchIn(it) -> 2
                             it.startsWith(":-") -> -1
                             else -> 0
                         }
@@ -394,9 +411,9 @@ object HandbookMd {
                     i = next
                     continue
                 }
-                if (Regex("^( {4}|\t)").containsMatchIn(line)) {
+                if (INDENT.containsMatchIn(line)) {
                     val body = ArrayList<String>()
-                    while (i < lines.size && (Regex("^( {4}|\t)").containsMatchIn(lines[i]) || BLANK.matches(lines[i]))) body += lines[i++].replaceFirst(Regex("^( {4}|\t)"), "")
+                    while (i < lines.size && (INDENT.containsMatchIn(lines[i]) || BLANK.matches(lines[i]))) body += lines[i++].replaceFirst(INDENT, "")
                     while (body.isNotEmpty() && BLANK.matches(body.last())) body.removeAt(body.lastIndex)
                     out += HbBlock.Code(body.joinToString("\n"), "")
                     continue
@@ -431,11 +448,11 @@ object HandbookMd {
                 while (i < lines.size && !BLANK.matches(lines[i]) && !interrupts(lines[i]) &&
                     !(lines[i].contains('|') && TABLE_DELIM.matches(lines.getOrNull(i + 1) ?: ""))
                 ) {
-                    if (Regex("""^ {0,3}=+\s*$""").matches(lines[i])) break
+                    if (UNDERLINE_1.matches(lines[i])) break
                     para += lines[i].trimStart()
                     i++
                 }
-                if (i < lines.size && Regex("""^ {0,3}(=+|-+)\s*$""").matches(lines[i]) && !BLANK.matches(lines[i])) {
+                if (i < lines.size && UNDERLINE.matches(lines[i]) && !BLANK.matches(lines[i])) {
                     out += heading(if (lines[i].trim()[0] == '=') 1 else 2, inline(para.joinToString("\n")))
                     i++
                     continue
@@ -491,7 +508,7 @@ object HandbookMd {
                 }
             }
             val built = items.map { body ->
-                val task = Regex("""^\[([ xX])][ \t]+""").find(body.firstOrNull() ?: "")
+                val task = TASK.find(body.firstOrNull() ?: "")
                 val lines2 = if (task != null) listOf(body[0].substring(task.value.length)) + body.drop(1) else body
                 Item(blocks(lines2), task?.let { it.groupValues[1] != " " })
             }
@@ -527,7 +544,7 @@ object HandbookMd {
                     }
                     if (end != -1) {
                         var code = src.substring(i + n, end).replace('\n', ' ')
-                        if (Regex("^ .*[^ ].* $").matches(code)) code = code.substring(1, code.length - 1)
+                        if (PADDED.matches(code)) code = code.substring(1, code.length - 1)
                         out.append(hold(listOf(Inl.Text(code, HbStyle.CODE))))
                         i = end + n
                         continue
@@ -686,7 +703,7 @@ class HbSearch(pages: List<HbPage>) {
     }
 
     fun find(query: String, limit: Int = 60): List<Hit> {
-        val phrase = HandbookMd.fold(query).trim().replace(Regex("\\s+"), " ")
+        val phrase = HandbookMd.fold(query).trim().replace(HandbookMd.GAPS, " ")
         val words = phrase.split(' ').filter { it.isNotBlank() }
         if (words.isEmpty()) return emptyList()
         return entries.mapNotNull { e ->
@@ -753,7 +770,7 @@ fun HbPage.rowIds(blocks: IntRange = this.blocks.indices): List<HbRowIds> {
         val col = b.head.indexOfFirst { HandbookMd.plain(it).equals("Setting", ignoreCase = true) }.takeIf { it >= 0 } ?: 0
         val groupCol = b.head.indexOfFirst { HandbookMd.plain(it).equals("Group", ignoreCase = true) }
         b.rows.forEachIndexed { ri, r ->
-            val ids = b.ids.getOrNull(ri).orEmpty().ifEmpty { HandbookMd.plain(r.getOrNull(col).orEmpty()).split(Regex(",\\s*|\\s+/\\s+")) }
+            val ids = b.ids.getOrNull(ri).orEmpty().ifEmpty { HandbookMd.plain(r.getOrNull(col).orEmpty()).split(HandbookMd.BETWEEN_IDS) }
             val group = r.getOrNull(groupCol)?.let { HandbookMd.fold(HandbookMd.plain(it)) }
             out += HbRowIds(bi, ri, ids.map { HandbookMd.fold(it.trim().removeSuffix("›").trim()) }, group)
         }

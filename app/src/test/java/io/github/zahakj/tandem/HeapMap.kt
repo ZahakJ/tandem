@@ -70,9 +70,8 @@ internal object HeapMap {
         return names.filter { it.startsWith("io.github.zahakj.tandem.") }.mapNotNull { n -> if (!open) runCatching { Class.forName(n, false, loader) }.getOrNull() else generateSequence(loader) { it.parent }.firstNotNullOfOrNull { found.invoke(it, n) as Class<*>? } }
     }
 
-    /** Bytes by "Object.field", the biggest first; [first] are counted before the rest. */
-    fun held(vararg first: String): List<Pair<String, Long>> {
-        val seen = IdentityHashMap<Any, Boolean>()
+    /** What Tandem's statics hold, by "Object.field". */
+    fun roots(): List<Pair<String, Any>> {
         val fields = loaded().flatMap { c -> runCatching { c.declaredFields.toList() }.getOrDefault(emptyList()).filter { Modifier.isStatic(it.modifiers) && !it.type.isPrimitive }.map { f -> "${c.name.removePrefix("io.github.zahakj.tandem.")}.${f.name}" to f } }
         val roots = ArrayList<Pair<String, Any>>()
         for ((name, f) in fields) {
@@ -81,6 +80,20 @@ internal object HeapMap {
             // An object's own fields one by one.
             roots += name to o
         }
+        return roots
+    }
+
+    /** What [o] holds, for a walk of one's own. */
+    fun parts(o: Any): List<Any> {
+        val c = o.javaClass
+        if (c.isArray) return if (c.componentType!!.isPrimitive) emptyList() else (o as Array<*>).filterNotNull()
+        return shape(c).refs.toList().mapNotNull { getObject.invoke(unsafe, o, it) }
+    }
+
+    /** Bytes by "Object.field", the biggest first; [first] are counted before the rest. */
+    fun held(vararg first: String): List<Pair<String, Long>> {
+        val seen = IdentityHashMap<Any, Boolean>()
+        val roots = roots()
         val order = roots.sortedBy { (n, _) -> first.indexOfFirst { n.startsWith(it) }.let { if (it < 0) first.size else it } }
         return order.map { (n, o) -> n to walk(o, seen) }.groupBy { it.first }.map { (n, l) -> n to l.sumOf { it.second } }.sortedByDescending { it.second }
     }

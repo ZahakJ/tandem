@@ -69,6 +69,11 @@ data class DeviceState(
     /** The bottom screen's brightness (0..BRIGHT_STEPS) and speaker level (0..15); null where it can't be read. */
     val bottomBrightness: Int? = null,
     val bottomVolume: Int? = null,
+    /** There is a bottom screen that is on, and it took no brightness when it was last given one. */
+    val lowerThere: Boolean = false,
+    val lowerStuck: Boolean = false,
+    /** Android lets Tandem set the top screen's brightness. */
+    val canBright: Boolean = true,
     /** Both screens' brightness is one level, and what a press changes it by in percent (BrightnessRows.kt). */
     val brightTogether: Boolean = false,
     val brightStep: Int = 5,

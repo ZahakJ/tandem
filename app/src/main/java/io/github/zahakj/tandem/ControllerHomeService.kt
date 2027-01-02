@@ -56,10 +56,10 @@ class ControllerHomeService : AccessibilityService() {
         Thread({ AppMove.moveFront(this) }, "tandem-move-app").start()
     }
 
-    /** Whether holding Back may move the app in front now: switched on, two screens, and not a game unless allowed. */
+    /** Whether holding Back may move the app in front now: switched on, two screens, and not a game unless allowed. With the service on for a picked button only, it was never asked for. */
     private fun backMayMove(): Boolean {
         val prefs = io.github.zahakj.tandem.data.AppPrefs.data
-        if (!prefs.holdBackMoves || Gamepads.tandemHasController || !LaunchDisplay.dualScreen(this)) return false
+        if (!prefs.holdBackMoves || !A11yHeal.serves(this, A11yHeal.MOVE) || Gamepads.tandemHasController || !LaunchDisplay.dualScreen(this)) return false
         return prefs.moveGames || SecondaryHome.front !is SecondaryHome.Front.Game
     }
 
@@ -89,12 +89,14 @@ class ControllerHomeService : AccessibilityService() {
         // On the key thread (see [keys]): the stores and the companion belong to Tandem's main thread.
         main.post {
             ControllerStore.init(this)
-            A11yHeal.connected(this)
             io.github.zahakj.tandem.data.AppPrefs.init(this)
             instance = this
+            A11yHeal.connected(this)
             // Android starts this service again in a new process after Tandem was killed (low memory) or updated: if a
             // game is still playing, its bottom-screen companion went with the old process; bring it back.
             GameCompanion.restore(this)
+            // With one screen nothing came back, and the menu over the game is opened from here.
+            InGameMenu.prepare(this)
             // Android's own app list may have taken the bottom screen while Tandem was gone.
             SecondaryHome.replaceStock(this)
             // Games left open are frozen while the handheld sleeps (SleepFreeze.kt).
@@ -105,7 +107,7 @@ class ControllerHomeService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacks(hold)
         handler.removeCallbacks(backHold)
-        main.post { if (instance === this) { instance = null; SleepFreeze.release(SleepFreeze) } }
+        main.post { if (instance === this) { instance = null; SleepFreeze.release(SleepFreeze) }; A11yHeal.gone(this) }
         keys.quitSafely()
         super.onDestroy()
     }
@@ -117,6 +119,7 @@ class ControllerHomeService : AccessibilityService() {
         // gesture says so (monitor/Shortcut.kt), so its own press still reaches the game.
         if (io.github.zahakj.tandem.monitor.MonitorLink.onShortcutKey(this, event)) return true
         // Volume: Android moves its own, and the bottom screen's follows on a handheld that has one (VolumeKeys).
+        // Whoever switched this service on: in a game nothing else hears the keys for the bottom screen.
         io.github.zahakj.tandem.audio.VolumeKeys.onKey(this, event)
         // The companion held up with the controller (CompanionPanel): its buttons, before the game sees them.
         if (event.keyCode != io.github.zahakj.tandem.monitor.MonitorLink.middleKey(this) && CompanionPanel.onServiceKey(event)) return true
@@ -128,7 +131,7 @@ class ControllerHomeService : AccessibilityService() {
             KeyEvent.ACTION_DOWN -> {
                 if (event.repeatCount > 0) return mine
                 // Tandem in front handles it itself (the same as Home there); built-in buttons are never kept.
-                mine = !Gamepads.tandemHasController && Gamepads.isExternalId(event.deviceId)
+                mine = A11yHeal.serves(this, A11yHeal.HOME) && !Gamepads.tandemHasController && Gamepads.isExternalId(event.deviceId)
                 if (!mine) return false
                 held = false
                 handler.postDelayed(hold, HomeButton.HOLD_MS)
@@ -157,7 +160,7 @@ class ControllerHomeService : AccessibilityService() {
         var instance: ControllerHomeService? = null
             private set
 
-        /** Whether the user switched the service on in Android's Accessibility settings. */
+        /** Whether the service is switched on: in Android's Accessibility settings, or by Tandem with device access ([A11yHeal]). */
         fun enabled(ctx: Context): Boolean {
             val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             val me = ComponentName(ctx, ControllerHomeService::class.java)

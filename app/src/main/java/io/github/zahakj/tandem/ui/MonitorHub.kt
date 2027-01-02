@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +41,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -531,14 +529,20 @@ private fun Controls(hub: Hub) {
         // AYN's Mode page: each screen's brightness and each screen's volume, two to a line.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Slider(hub, HubItem.Brightness, Glyph.Dim, d.brightness, BRIGHT_STEPS, pct(d.brightness, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(if (both) R.string.monitor_hub_screens_both else R.string.monitor_hub_top))
-            // Half a line each, even while the bottom screen's level is unknown: the two lines always match.
-            d.bottomBrightness?.takeIf { !both }?.let { Slider(hub, HubItem.BottomBrightness, Glyph.Dim, it, BRIGHT_STEPS, pct(it, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
-                ?: if (d.bottomVolume != null && !both) Spacer(Modifier.weight(1f)) else Unit
+            // Half a line each wherever there is a bottom screen, so nothing moves when its level comes late. Where it can't be
+            // set, words stand in its place.
+            if (!both) {
+                val says = hub.lowerSays()
+                val lower = d.bottomBrightness?.takeIf { !d.lowerStuck }
+                if (lower != null) Slider(hub, HubItem.BottomBrightness, Glyph.Dim, lower, BRIGHT_STEPS, pct(lower, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom))
+                else if (says != null) NoSlider(Glyph.Dim, Tx.s(R.string.monitor_hub_bottom), says, Modifier.weight(1f))
+                else if (d.lowerThere || d.bottomVolume != null) Spacer(Modifier.weight(1f))
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Slider(hub, HubItem.Volume, Glyph.Volume, d.volume, d.maxVolume, pct(d.volume, d.maxVolume), Modifier.weight(1f), Tx.s(R.string.monitor_hub_top))
             d.bottomVolume?.let { Slider(hub, HubItem.BottomVolume, Glyph.Volume, it, io.github.zahakj.tandem.monitor.DevicePlan.BOTTOM_VOLUME_MAX, pct(it, io.github.zahakj.tandem.monitor.DevicePlan.BOTTOM_VOLUME_MAX), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
-                ?: if (d.bottomBrightness != null) Spacer(Modifier.weight(1f)) else Unit
+                ?: if (d.bottomBrightness != null || d.lowerThere) Spacer(Modifier.weight(1f)) else Unit
         }
         for (st in hub.settings()) SettingRow(hub, st)
     }
@@ -599,20 +603,16 @@ private fun Toggles(hub: Hub, modifier: Modifier) {
 
 /**
  * A level: − and + at its ends, and between them its icon, whose it is, the value, and the track under them. Left and
- * Right step it as − and + do; a tap on the track sets it there.
+ * Right step it as − and + do; a tap on the track, or a finger along it, sets it there.
  */
 @Composable
 private fun Slider(hub: Hub, item: HubItem, glyph: Glyph, level: Int, max: Int, value: String, modifier: Modifier, label: String? = null) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val most = androidx.compose.runtime.rememberUpdatedState(max)
     Row(modifier.height(48.dp).clip(RowShape).lit(hub.isAt(item)).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         StepEnd("−") { hub.tapStep(item, -1) }
         Column(
-            Modifier.weight(1f).padding(horizontal = 7.dp).fillMaxHeight().pointerInput(max, rtl) {
-                detectTapGestures { p ->
-                    val f = (p.x / size.width).coerceIn(0f, 1f).let { if (rtl) 1f - it else it }
-                    hub.tapChoice(item, (f * max).roundToInt())
-                }
-            },
+            Modifier.weight(1f).padding(horizontal = 7.dp).fillMaxHeight().slides(rtl) { f -> hub.tapChoice(item, (f * most.value).roundToInt()) },
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -629,6 +629,19 @@ private fun Slider(hub: Hub, item: HubItem, glyph: Glyph, level: Int, max: Int, 
             }
         }
         StepEnd("+") { hub.tapStep(item, 1) }
+    }
+}
+
+/** Where a level can't be set: whose it is and why, as high as the level would be. Nothing to press. */
+@Composable
+private fun NoSlider(glyph: Glyph, label: String, says: String, modifier: Modifier) {
+    Column(modifier.height(48.dp).padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(15.dp)) { GlyphIcon(glyph, Palette.Muted) }
+            Spacer(Modifier.width(6.dp))
+            FitText(label, MaterialTheme.typography.labelMedium, Modifier.weight(1f), color = Palette.Muted)
+        }
+        FitText(says, MaterialTheme.typography.labelMedium, color = Palette.Text, minScale = 0.7f)
     }
 }
 

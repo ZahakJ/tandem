@@ -220,7 +220,7 @@ private fun Buttons() {
     InterceptButtons(true, front = true) { b ->
         if (Setup.aside) return@InterceptButtons false
         when (b) {
-            Button.Y -> if (Setup.canSkip) Setup.skip()
+            Button.Y -> if (Setup.canSkip) Setup.skip() else Setup.read()
             Button.Start -> Setup.later()
             else -> Unit
         }

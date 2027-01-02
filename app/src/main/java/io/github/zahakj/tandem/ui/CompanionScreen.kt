@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -523,7 +524,7 @@ private fun ArtFace(
     /** Come back to (from a page beside it): the art is there whole at once, and only the logo makes its entrance. */
     again: Boolean = false,
     onMoves: (Boolean) -> Unit = {},
-) {
+) = androidx.compose.runtime.CompositionLocalProvider(LocalScreenSlot provides ScreenSlot.Bottom) {
     val seed = info.key.hashCode() and 0x7fffffff
     val turn = (seed % 1000) / 1000f
     val dirX = if (seed % 2 == 0) 1f else -1f
@@ -560,19 +561,27 @@ private fun ArtFace(
         val pans = choice != null && !(frame != null && frame.zoom < 1f) && !(frame == null && choice.soft(wPx, hPx))
         val moves = pans || Flair.floating
         androidx.compose.runtime.SideEffect { onMoves(moves) }
+        val rtl = isRtl
+        val aspect = wPx.toFloat() / hPx.coerceAtLeast(1)
+        val ground = androidx.compose.ui.graphics.lerp(tint, Palette.Night, 0.84f)
+        // Measured once like every backdrop; on art too bright for the words below its own fade goes deeper there.
+        val shade = rememberWordShade(info.key, CardFade(ground, wide, aspect, rtl))
+        androidx.compose.runtime.SideEffect { if (artReady) shade.shown = true }
+        val artIn = { stage(intro.value, 0f, 0.45f) }
+        androidx.compose.runtime.CompositionLocalProvider(LocalWordShade provides shade) {
         if (choice != null && frame != null && frame.zoom < 1f) {
-            Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
-                FramedWhole(choice.file, frame, tint, wPx, hPx, Modifier.fillMaxSize(), onShown = { artReady = true }, onError = { artReady = true })
+            Box(Modifier.fillMaxSize().introFade(wide, shade, artIn).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
+                FramedWhole(choice.file, frame, tint, wPx, hPx, Modifier.fillMaxSize().then(rememberArtReport(choice.file, remember(frame) { FrameAlign(frame) })), onShown = { artReady = true }, onError = { artReady = true })
             }
         } else if (choice != null && frame == null && choice.soft(wPx, hPx)) {
             // Whole and still (the pan and zoom would blow it up again), fading in like any other.
-            Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
+            Box(Modifier.fillMaxSize().introFade(wide, shade, artIn).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
                 ContainedArt(choice, wPx, hPx, tint, moving = false, place = Alignment.TopCenter, onShown = { artReady = true })
             }
         } else if (choice != null) {
             AsyncImage(
                 if (frame != null) rememberFramedRequest(choice.file, wPx, hPx, frame) else rememberSizedRequest(choice.file, maxOf(wPx, hPx)), null,
-                Modifier.fillMaxSize().companionFade(wide).graphicsLayer {
+                Modifier.fillMaxSize().introFade(wide, shade, artIn).then(rememberArtReport(choice.file, remember(frame, choice.align) { frame?.let { FrameAlign(it) } ?: choice.align })).graphicsLayer {
                     alpha = stage(intro.value, 0f, 0.45f)
                     // Settles from a slight zoom as it fades in, then the slow pan and zoom. The pan never goes further
                     // than the zoom leaves room for, so no edge ever shows.
@@ -588,24 +597,37 @@ private fun ArtFace(
         } else if (cands.isNotEmpty()) {
             LaunchedEffect(Unit) { delay(500); artReady = true }
         }
-        Column(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp),
+        }
+        // Where the words rest: the lines at the foot, and the name over them where it is in letters.
+        val lettered = game == null || !hasLogo(game)
+        var nameSize by remember(info.key) { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        var lineSize by remember(info.key) { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        var blockHeight by remember(info.key) { mutableStateOf(0) }
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        LaunchedEffect(shade, lettered, wPx, hPx, rtl, dens) {
+            snapshotFlow { if (lettered && nameSize.width > 0) androidx.compose.ui.unit.IntSize(maxOf(nameSize.width, lineSize.width), blockHeight) else lineSize }.collect { size ->
+                if (size.width > 0) shade.rest(with(dens) { restingAt(size, androidx.compose.ui.unit.IntSize(wPx, hPx), 24.dp.toPx(), 20.dp.toPx(), rtl) })
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalArtScrimmed provides true, LocalArtGround provides remember(shade) { { shade.ground } }) { Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp).onSizeChanged { blockHeight = it.height },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.heightIn(min = 60.dp), contentAlignment = Alignment.BottomStart) {
+            Box(Modifier.heightIn(min = 60.dp).onSizeChanged { nameSize = it }, contentAlignment = Alignment.BottomStart) {
                 if (logoIn && game != null) {
                     AnimatedLogo(game, maxWidth = logoW, maxHeight = 110.dp, entranceDelayMs = 0, steady = steady)
                 } else if (logoIn) {
                     Text(
-                        info.title, style = MaterialTheme.typography.displaySmall.onArt(), color = Color.White,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.logoLife(info.key, 0, steady = steady),
+                        info.title, style = MaterialTheme.typography.displaySmall.artText(), color = Color.White,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.logoLife(info.key, 0, steady = steady, letters = true),
                     )
                 }
             }
             Column(
                 Modifier.padding(top = 6.dp).graphicsLayer {
                     val s = stage(intro.value, 0.5f, 1f)
-                    alpha = s
+                    // Whole: a layer of its own would cut the words' shadow off at its edges.
+                    fadeWhole(s)
                     translationY = (1f - s) * 10f * density
                 },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -618,16 +640,18 @@ private fun ArtFace(
                 }
                 // Always a line here, so every game's screen has the same shape.
                 val total = totalSeconds(info, now)
+                Column(Modifier.onSizeChanged { lineSize = it }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     if (total >= 60) Tx.s(R.string.screens_comp_in_total, formatPlayLong(total)) else Tx.s(R.string.screens_comp_first_time),
-                    style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge.artText(), color = artWhite(0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 // The AYN modes this game plays with (Performance.kt), when a profile set any.
                 PerformancePlan.label(Performance.active)?.let {
-                    Text(it, style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.labelLarge.artText(), color = artWhite(0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 }
             }
-        }
+        } }
     }
 }
 
@@ -637,21 +661,6 @@ private fun DeckChip(info: CompanionInfo, activity: CompanionActivity) {
     if (!DeckGames.suits(info.systemId, info.pkg)) return
     SmallChip(Tx.s(R.string.controls_deck), Palette.Sky) { activity.setMode(GameCompanion.DECK) }
 }
-
-/** The art fading into the deepened colour behind it towards the lower left (wide screens) or the bottom. */
-private fun Modifier.companionFade(wide: Boolean): Modifier =
-    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
-        drawContent()
-        val brush = if (wide) {
-            Brush.radialGradient(
-                0f to Color.Black.copy(alpha = 0.3f), 0.45f to Color.Black.copy(alpha = 0.55f), 0.8f to Color.Black.copy(alpha = 0.92f), 1f to Color.Black,
-                center = Offset(0f, size.height), radius = maxOf(size.width * 0.82f, size.height * 1.2f),
-            )
-        } else {
-            Brush.verticalGradient(0f to Color.Black, 0.4f to Color.Black, 0.78f to Color.Black.copy(alpha = 0.5f), 1f to Color.Black.copy(alpha = 0.32f))
-        }
-        drawRect(brush, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
-    }
 
 /** [t]'s progress through the part of the entrance from [from] to [to], eased. */
 private fun stage(t: Float, from: Float, to: Float): Float = FastOutSlowInEasing.transform(((t - from) / (to - from)).coerceIn(0f, 1f))

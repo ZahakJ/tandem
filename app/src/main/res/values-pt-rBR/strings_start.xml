@@ -97,10 +97,13 @@
     <string name="start_slow">Pode rodar devagar aqui.</string>
 
     <!-- Device access, the panel in games and Android's Home app. -->
-    <string name="start_resume">Permitir que o Tandem pause e retome jogos?</string>
-    <string name="start_resume_line">Assim o Tandem pode ver, pausar e fechar os seus jogos.</string>
-    <string name="start_resume_more">Também para capturas e Wi-Fi. Uma pequena parte roda como root.</string>
-    <string name="start_resume_more_shizuku">Também para capturas e Wi-Fi. O Shizuku pede a sua confirmação.</string>
+    <string name="start_resume">Permitir o acesso ao dispositivo?</string>
+    <string name="start_resume_line">Assim o Tandem pode:</string>
+    <string name="start_resume_more">Uma pequena parte roda como root.</string>
+    <string name="start_resume_more_shizuku">O Shizuku pede a sua confirmação.</string>
+    <string name="start_resume_also">Também: ler e alterar saves como root, mudar ajustes do sistema, enviar toques nos botões e na tela, dar permissões a si mesmo, usar o próprio serviço de acessibilidade, instalar as próprias atualizações.</string>
+    <string name="start_resume_also_shizuku">Também: mudar ajustes do sistema, enviar toques nos botões e na tela, dar permissões a si mesmo, usar o próprio serviço de acessibilidade, instalar as próprias atualizações.</string>
+    <string name="start_resume_all">Lista completa</string>
     <string name="start_in_game">Em um jogo</string>
     <string name="start_use_shizuku">Usar o Shizuku</string>
     <string name="start_panel">Qual painel abre enquanto você joga?</string>

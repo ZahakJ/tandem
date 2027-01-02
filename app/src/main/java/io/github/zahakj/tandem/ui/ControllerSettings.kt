@@ -4,7 +4,10 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import io.github.zahakj.tandem.A11yHeal
 import io.github.zahakj.tandem.ControllerHomeService
+import io.github.zahakj.tandem.Shell
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.Gamepads
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.MainActivity
@@ -52,9 +55,14 @@ fun controllerSettings(): List<SettingSection> {
     val ctx = LocalContext.current
     val resumes = settingsResumes()
     // Re-checked when coming back from Android's Accessibility settings.
-    val serviceOn = remember(resumes) { ControllerHomeService.enabled(ctx) }
+    val serviceOn = remember(resumes, OneYes.changed) { ControllerHomeService.enabled(ctx) }
+    // Switched on by Tandem for a picked button, it does nothing for the Home button until that is chosen here.
+    val homeOn = remember(resumes, OneYes.changed) { serviceOn && A11yHeal.serves(ctx, A11yHeal.HOME) }
+    // With device access it is a switch right here. One switched on by hand is switched off by hand, in Android's settings.
+    val here = remember(resumes, OneYes.changed, ShizukuWatch.version) { if (serviceOn) A11yHeal.mine(ctx) else Shell.ready() }
     // Switched off there on purpose: Tandem won't switch it back on by itself (A11yHeal).
     androidx.compose.runtime.LaunchedEffect(resumes) { io.github.zahakj.tandem.A11yHeal.backFromSettings(ctx) }
+    val switching = OneYesAsk.said(OneYes.Need.Keys).takeIf { !homeOn }
     val version = Gamepads.version
     // The name for a controller without one is looked up outside remember, so it follows the language.
     val unnamed = Tx.s(R.string.controls_pad_unnamed)
@@ -68,11 +76,19 @@ fun controllerSettings(): List<SettingSection> {
         Tx.s(R.string.controls_group_home_button),
         listOf(
             SettingRow(
-                Tx.s(R.string.controls_home_button), onOff(serviceOn), Palette.Lavender, Glyph.Home,
+                Tx.s(R.string.controls_home_button), switching ?: onOff(homeOn), Palette.Lavender, Glyph.Home,
                 Tx.s(R.string.controls_home_button_help),
-                opens = true, action = Tx.s(R.string.controls_open), keywords = "guide xbox button mode accessibility emulator bluetooth gamepad",
+                toggle = if (here && switching == null) homeOn else null, opens = !here, action = if (here) null else Tx.s(R.string.controls_open), keywords = "guide xbox button mode accessibility emulator bluetooth gamepad",
                 en = "Controller Home button",
-            ) { openAccessibility(ctx) },
+            ) {
+                when {
+                    !serviceOn -> OneYesAsk.go(ctx, OneYes.Need.Keys, want = A11yHeal.HOME, page = { openAccessibility(ctx) })
+                    !here -> openAccessibility(ctx)
+                    // The service itself stays for a picked button, or for holding Back.
+                    homeOn -> A11yHeal.unwant(ctx, A11yHeal.HOME)
+                    else -> A11yHeal.want(ctx, A11yHeal.HOME)
+                }
+            },
             choice(
                 Tx.s(R.string.controls_hold_home), Glyph.Swap, Palette.Lavender, Tx.s(R.string.controls_hold_home_help),
                 listOf("switcher" to Tx.s(R.string.controls_hold_home_switcher), "recents" to Tx.s(R.string.controls_hold_home_recents)), cs.holdHome,

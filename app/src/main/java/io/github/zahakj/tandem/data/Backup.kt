@@ -42,9 +42,9 @@ enum class BackupCategory(
     @androidx.annotation.StringRes private val blurbRes: Int, private val blurbEn: String,
 ) {
     Games("games", R.string.data_backup_games, "Game data", R.string.data_backup_games_blurb, "Favorites, details, play time, journal and hidden folders"),
-    Look("look", R.string.data_backup_look, "Look", R.string.data_backup_look_blurb, "Theme, colors, wallpapers, sounds and motion"),
+    Look("look", R.string.data_backup_look, "Look", R.string.data_backup_look_blurb, "Theme, wallpapers, sounds, motion and saved setups"),
     Layout("layout", R.string.data_backup_layout, "Layout & folders", R.string.data_backup_layout_blurb, "Icon grid, folders, dock and widgets"),
-    Systems("systems", R.string.data_backup_systems, "Systems & emulators", R.string.data_backup_systems_blurb, "Emulators, system folders, controllers and scraping"),
+    Systems("systems", R.string.data_backup_systems, "Systems & emulators", R.string.data_backup_systems_blurb, "Emulators, controllers, Monitor and scraping"),
     ;
 
     companion object {
@@ -97,7 +97,7 @@ sealed interface RestoreOutcome {
     data class Failed(val reason: String) : RestoreOutcome
 }
 
-class RestoreResult(val outcomes: Map<BackupCategory, RestoreOutcome>, /** Pictures of the bottom screen the snapshot names that did not come back. */ val picturesMissing: Int = 0) {
+class RestoreResult(val outcomes: Map<BackupCategory, RestoreOutcome>, /** Pictures of the bottom screen the snapshot names that did not come back. */ val picturesMissing: Int = 0, /** Saved setups in the snapshot this Tandem can't read. */ val setupsUnread: Int = 0) {
     val restored: List<BackupCategory> get() = outcomes.filterValues { it == RestoreOutcome.Restored }.keys.toList()
     val failed: Map<BackupCategory, String> get() = outcomes.mapNotNull { (c, o) -> (o as? RestoreOutcome.Failed)?.let { c to it.reason } }.toMap()
     val missing: List<BackupCategory> get() = outcomes.filterValues { it == RestoreOutcome.NotInBackup }.keys.toList()
@@ -109,6 +109,7 @@ class RestoreResult(val outcomes: Map<BackupCategory, RestoreOutcome>, /** Pictu
         failed.forEach { (c, why) -> parts += words(R.string.data_backup_failed, "${c.label} failed: $why", c.label, why) }
         if (missing.isNotEmpty()) names(missing).let { parts += words(R.string.data_backup_missing, "$it not in this backup", it) }
         if (picturesMissing > 0) parts += words(R.string.data_backup_pictures_missing, "Some bottom screen pictures didn't come back. Try again.")
+        if (setupsUnread > 0) "%,d".format(Lang.locale, setupsUnread).let { n -> parts += words(R.plurals.data_backup_setups_unread, setupsUnread, if (setupsUnread == 1) "One saved setup couldn't be read" else "$n saved setups couldn't be read", n) }
         return parts.joinToString(" · ").ifEmpty { words(R.string.data_backup_nothing, "Nothing to restore") }
     }
 }
@@ -125,6 +126,8 @@ object BackupFiles {
     /** The bottom screen during a game (bottom/BottomFiles.kt): which setup is on, and the player's own setups, looks, pieces and moves as one file; their pictures beside them ([BOTTOM_PICTURES]). */
     const val BOTTOM = "bottom.json"
     const val BOTTOM_THINGS = "bottom-things.json"
+    /** The Monitor's settings and buttons, with the handheld they are from (monitor/MonitorBackup.kt); on the device they live in the monitor's own folder. */
+    const val MONITOR = "monitor.json"
     /**
      * The pictures the player added to the bottom screen: a folder in a snapshot with the look, and where they live in
      * Tandem's files. Only those a setup, look or piece of the snapshot uses, the smallest first, up to a limit: a
@@ -228,10 +231,13 @@ object BackupFiles {
             Part("library.json"), Part("sessions.json"), Part("journal.json"), Part("achievements.json"), Part("steam.json"), Part("settings.json", gameFields),
             Part(WeekStore.FILE), Part(PlayNextStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE), Part(ArchiveStore.FILE), Part(MusicStore.FILE),
         ),
-        BackupCategory.Look to listOf(Part("settings.json", lookFields), Part("extras.json"), Part(BOTTOM), Part(BOTTOM_THINGS), Part(ToolsStore.FILE)),
+        BackupCategory.Look to listOf(Part("settings.json", lookFields), Part("extras.json"), Part(BOTTOM), Part(BOTTOM_THINGS), Part(ToolsStore.FILE), Part(SetupStore.FILE)),
         BackupCategory.Layout to listOf(Part("icon-grid.json"), Part("home.json"), Part("widgets.json")),
-        BackupCategory.Systems to listOf(Part("systems.json"), Part("controllers.json"), Part("scraping.json"), Part(APP_PREFS)),
+        BackupCategory.Systems to listOf(Part("systems.json"), Part("controllers.json"), Part("scraping.json"), Part(APP_PREFS), Part(MONITOR)),
     )
+
+    /** Files that are never read from a snapshot when they are larger than Tandem would write them. */
+    private val largest = mapOf(SetupStore.FILE to SetupRules.BYTES, MONITOR to io.github.zahakj.tandem.monitor.MonitorBackup.BYTES)
 
     /** Every file a snapshot can hold. */
     val allFiles: List<String> = parts.values.flatten().map { it.file }.distinct()
@@ -394,30 +400,43 @@ object BackupFiles {
         if (!SafeSave.settled()) return RestoreResult(categories.associateWith { RestoreOutcome.Failed(words(R.string.library_save_not_written, "your changes can't be saved right now")) })
         val out = LinkedHashMap<BackupCategory, RestoreOutcome>()
         var picturesMissing = 0
+        var setupsUnread = 0
         for (cat in BackupCategory.entries.filter { it in categories }) {
             out[cat] = runCatching {
                 val present = parts.getValue(cat).filter { File(s.dir, it.file).isFile }
                 if (present.isEmpty()) return@runCatching RestoreOutcome.NotInBackup
+                var unread = 0
                 val texts = present.map { p ->
-                    val text = File(s.dir, p.file).readText()
-                    val merged = merge(p, text, File(filesDir, p.file))
+                    val from = File(s.dir, p.file)
+                    if (from.length() > (largest[p.file] ?: Long.MAX_VALUE)) throw IllegalStateException(words(R.string.data_backup_cant_read, "couldn't read ${p.file}", p.file))
+                    val text = from.readText()
+                    val merged = merge(p, text, File(filesDir, p.file)) { unread += it }
                     runCatching { check(p.file, merged) }.getOrElse { throw IllegalStateException(words(R.string.data_backup_cant_read, "couldn't read ${p.file}", p.file)) }
                     p.file to merged
                 }
                 filesDir.mkdirs()
+                // The player's own setups that can't be read are kept first, or nothing is put back.
+                if (texts.any { it.first == SetupStore.FILE }) runCatching { SetupRules.keepUnread(File(filesDir, SetupStore.FILE)) }.getOrElse { error(words(R.string.data_backup_cant_write, "Couldn't write ${SetupStore.FILE}", SetupStore.FILE)) }
                 // The bottom screen's pictures before its files: if they can't be written, the look is not restored
                 // and says so, and no setup is left pointing at a picture that is not there.
                 if (cat == BackupCategory.Look) picturesMissing = putPicturesCounted(s, File(filesDir, BOTTOM_PICTURES_HOME)).second
                 texts.forEach { (file, text) -> File(filesDir, file).let { f -> SafeSave.instead(f) { atomicWrite(f, text) } } }
                 reload(cat)
+                setupsUnread += unread
                 RestoreOutcome.Restored
             }.getOrElse { RestoreOutcome.Failed(it.message?.takeIf { m -> m.isNotBlank() } ?: words(R.string.data_backup_cant_restore, "couldn't restore")) }
         }
-        return RestoreResult(out, picturesMissing)
+        return RestoreResult(out, picturesMissing, setupsUnread)
     }
 
-    /** The text to put in place for [p]: the snapshot's, with the device's keys kept and private mode left on. */
-    private fun merge(p: Part, text: String, current: File): String {
+    /** The text to put in place for [p]: the snapshot's, with the device's keys kept and private mode left on. Saved setups join those on the device; [unread] hears how many of them can't be read. */
+    private fun merge(p: Part, text: String, current: File, unread: (Int) -> Unit): String {
+        if (p.file == SetupStore.FILE) {
+            val theirs = runCatching { SetupRules.read(text) }.getOrElse { throw IllegalStateException(words(R.string.data_backup_cant_read, "couldn't read ${p.file}", p.file)) }
+            val mine = if (current.isFile) SetupRules.decode(current.readText()) else emptyList()
+            unread(theirs.unread)
+            return SetupRules.encode(SetupRules.join(mine, theirs.setups))
+        }
         val backup = runCatching { json.parseToJsonElement(text) }.getOrElse { throw IllegalStateException(words(R.string.data_backup_cant_read, "couldn't read ${p.file}", p.file)) }
         val keys = secrets[p.file]
         val guard = p.file == "home.json"
@@ -520,6 +539,8 @@ object Backups {
         val own = OwnStore.data
         val archive = ArchiveStore.data
         val music = MusicStore.prefs
+        val setups = SetupStore.setups
+        val monitor = io.github.zahakj.tandem.monitor.MonitorPrefs.saved(ctx)
         val bottom = File(ctx.filesDir, BackupFiles.BOTTOM).takeIf { it.isFile && it.length() < 1 shl 20 }?.let { runCatching { it.readText() }.getOrNull() }
         val things = io.github.zahakj.tandem.bottom.BottomStore.bundle()
         return mapOf(
@@ -546,12 +567,14 @@ object Backups {
             OwnStore.FILE to { OwnStore.encode(own) },
             ArchiveStore.FILE to { ArchiveStore.encode(archive) },
             MusicStore.FILE to { MusicStore.encode(music) },
+            BackupFiles.MONITOR to { monitor?.let { io.github.zahakj.tandem.monitor.MonitorBackup.write(it, io.github.zahakj.tandem.monitor.MonitorDevice.name) } },
+            SetupStore.FILE to { setups.takeIf { it.isNotEmpty() }?.let { SetupRules.encode(it.takeLast(SetupRules.MOST)) } },
         )
     }
 
     private fun initAll(ctx: Context) {
         Store.init(ctx); HomeStore.init(ctx); WidgetStore.init(ctx); IconGridStore.init(ctx); SystemPrefs.init(ctx)
-        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlayNextStore.init(ctx); ToolsStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx); ArchiveStore.init(ctx); MusicStore.init(ctx)
+        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlayNextStore.init(ctx); ToolsStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx); ArchiveStore.init(ctx); MusicStore.init(ctx); SetupStore.init(ctx)
     }
 
     fun appVersion(ctx: Context): String =
@@ -596,12 +619,15 @@ object Backups {
     /** Blocking: puts [categories] of [s] back, each on its own, and has the stores read their files again. */
     fun restore(ctx: Context, s: BackupSnapshot, categories: Set<BackupCategory>): RestoreResult {
         initAll(ctx)
+        // One left behind by a Tandem that was stopped in the middle is not this backup's.
+        val monitor = File(ctx.applicationContext.filesDir, BackupFiles.MONITOR).also { it.delete() }
         val done = BackupFiles.restore(s, ctx.applicationContext.filesDir, categories, ::check) { cat ->
             when (cat) {
                 BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlayNextStore.reload(); PlazaStore.reload(); OwnStore.reload(); ArchiveStore.restored(); MusicStore.reload() }
-                BackupCategory.Look -> { Store.reload(); ExtrasStore.reload(); ToolsStore.reload(); io.github.zahakj.tandem.bottom.BottomStore.restored(File(ctx.applicationContext.filesDir, BackupFiles.BOTTOM_THINGS)) }
+                BackupCategory.Look -> { Store.reload(); ExtrasStore.reload(); ToolsStore.reload(); SetupStore.reload(); io.github.zahakj.tandem.bottom.BottomStore.restored(File(ctx.applicationContext.filesDir, BackupFiles.BOTTOM_THINGS)) }
                 BackupCategory.Layout -> { IconGridStore.reload(); HomeStore.reload(); WidgetStore.reload() }
-                BackupCategory.Systems -> { SystemPrefs.reload(); AppPrefs.reload(); ControllerStore.reload(); ScrapeConfig.reload() }
+                BackupCategory.Systems -> { SystemPrefs.reload(); AppPrefs.reload(); ControllerStore.reload(); ScrapeConfig.reload()
+                    if (!io.github.zahakj.tandem.monitor.MonitorLink.restored(ctx, monitor)) error(words(R.string.data_backup_cant_write, "Couldn't write ${BackupFiles.MONITOR}", BackupFiles.MONITOR)) }
             }
         }
         // A backup from before your list had a file of its own has it with the widgets.
@@ -635,6 +661,7 @@ object Backups {
             OwnStore.FILE -> OwnStore.decode(text)
             ArchiveStore.FILE -> json.decodeFromString<ArchiveData>(text)
             MusicStore.FILE -> json.decodeFromString<MusicPrefs>(text)
+            BackupFiles.MONITOR -> io.github.zahakj.tandem.monitor.MonitorBackup.read(text)
             else -> json.parseToJsonElement(text)
         }
     }

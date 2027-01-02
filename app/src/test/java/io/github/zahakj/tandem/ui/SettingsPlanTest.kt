@@ -15,7 +15,7 @@ class SettingsPlanTest {
     private val features = listOf(
         "AynRamSettings", "Appearance", "AchievementsUi", "CocoonSetup", "ControllerSettings", "DeckPanel", "DiscordSettings", "Flair", "GameFoldersScreen", "HomeMode",
         "Perf", "PerformanceSettings", "ScrapeScreen", "ScreenOffSettings", "Settings", "SoundSettings", "SteamUi", "SystemsScreen", "TakingSettings", "Widgets",
-        "SettingsCatalog", "FineTune", "Orbit", "SpotlightHome", "StageHome", "LanguageSettings", "SystemArtUi", "whatsnew/WhatsNew", "WeekBoardUi", "PassSettings", "MonitorSettingsRows", "StudioRows", "StarterLooks", "PcGamesSettings",
+        "SettingsCatalog", "FineTune", "Orbit", "SpotlightHome", "StageHome", "LanguageSettings", "SystemArtUi", "whatsnew/WhatsNew", "WeekBoardUi", "PassSettings", "MonitorSettingsRows", "MenuLookSettings", "StudioRows", "StarterLooks", "PcGamesSettings",
     )
 
     /** Rows that aren't picked by label: galleries, and groups taken whole ([SettingsPlan.ALL], the theme pack's audio). */
@@ -108,7 +108,9 @@ class SettingsPlanTest {
             // Library & art has six more: where art is saved, a row to move it that is there only while there is any to move,
             // where games come from is six rows of links (PC games, DroidDeck, GameNative, ES-DE…),
             // the pictures in the games' own files are a switch beside the sources, and getting emulators opens a page.
-            val limit = if (id == "library") 18 else 12
+            // The Monitor panel has the menu over the game too, a group of four under its own name; of the others three are
+            // only for two screens, and switching AYN's panel off and back on are never both there.
+            val limit = when (id) { "library" -> 18; "controls/middle" -> 16; else -> 12 }
             assertTrue("$id shows $most rows; keep pages to twelve at most", most <= limit)
         }
     }

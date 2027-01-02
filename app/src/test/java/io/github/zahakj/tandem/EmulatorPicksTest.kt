@@ -137,13 +137,13 @@ class EmulatorPicksTest {
     @Test fun aFileIsOnlyFetchedWithItsCertificateKnown() {
         assertEquals(picks.apps.size, picks.apps.map { it.pkg }.toSet().size)
         for (a in picks.apps) {
-            assertEquals(a.name, 1, listOfNotNull(a.from.github, a.from.libretro, a.from.forge, a.from.site).size)
+            assertEquals(a.name, 1, listOfNotNull(a.from.github, a.from.gitlab, a.from.libretro, a.from.forge, a.from.site).size)
             assertTrue(a.name, a.certs.isNotEmpty() && a.certs.all { it.matches(Regex("[0-9a-f]{64}")) })
             val f = EmulatorFiles.checked(a.from, strong)!!
             assertTrue(a.name, f.size > 0 && EmulatorFiles.trusted(f.url) && EmulatorFiles.questions(a.from).all(EmulatorFiles::trusted) && EmulatorFiles.site(a.from) != null)
             // A release that is always the newest build has no lasting checksum.
             if (a.from.tag == null && a.from.libretro == null) assertTrue(a.name, f.sha256!!.matches(Regex("[0-9a-f]{64}")))
-            if (a.from.github != null) assertTrue(a.name, a.from.assets.isNotEmpty() && a.from.github.matches(Regex("[\\w.-]+/[\\w.-]+")))
+            (a.from.github ?: a.from.gitlab)?.let { assertTrue(a.name, a.from.assets.isNotEmpty() && it.matches(Regex("[\\w.-]+/[\\w.-]+"))) }
             a.page?.let { assertTrue(it, it.startsWith("https://")) }
         }
     }

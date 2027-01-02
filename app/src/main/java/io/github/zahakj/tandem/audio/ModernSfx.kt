@@ -87,6 +87,18 @@ internal object ModernSfx {
                 b.air(0.0, 0.12, 2600.0, 700.0, 0.55); b.air(0.1, 0.14, 700.0, 3000.0, 0.55)
                 b.tone(0.06, A5, 0.35, 0.05); b.tone(0.15, D6, 0.4, 0.07)
             }
+            Sfx.Unwrap -> {
+                // Silk drawn off, a soft knock as it drops, paper folding back, then one warm chord as the cover settles.
+                b.air(0.02, 0.24, 5200.0, 1800.0, 0.34, q = 1.4); b.body(0.27, 340.0, 0.35, 0.03); b.tap(0.27, 2200.0, 0.22)
+                b.air(0.38, 0.38, 1100.0, 4600.0, 0.5, q = 0.9)
+                for ((i, t) in doubleArrayOf(0.40, 0.44, 0.51, 0.55, 0.63, 0.69).withIndex()) b.tap(t, 2600.0 + 420 * (i % 3), 0.2)
+                b.tone(0.74, Fs5, 0.3, 0.07); b.tone(0.82, A5, 0.36, 0.2); b.tone(0.82, D5, 0.3, 0.24); b.tone(0.82, D6, 0.12, 0.16)
+            }
+            Sfx.UnwrapAll -> {
+                b.air(0.0, 0.8, 900.0, 4800.0, 0.42, q = 0.9)
+                for ((i, f) in doubleArrayOf(D5, Fs5, A5, B5, D6, Fs6).withIndex()) { b.tap(0.1 + i * 0.11, 2600.0 + 300 * i, 0.2); b.tone(0.16 + i * 0.11, f, 0.26 + i * 0.015, 0.055) }
+                b.tone(0.86, A6, 0.22, 0.18); b.tone(0.86, D6, 0.34, 0.24); b.tone(0.86, D5, 0.28, 0.28)
+            }
             Sfx.Error -> {
                 // Two muted low notes a semitone apart: clearly "no", never harsh.
                 b.tap(0.0, 1800.0, 0.45)
@@ -145,6 +157,8 @@ internal object ModernSfx {
         Sfx.MenuOpen, Sfx.MenuClose -> 0.32
         Sfx.Error, Sfx.Swap -> 0.42
         Sfx.Confirm -> 0.5
+        Sfx.Unwrap -> 1.2
+        Sfx.UnwrapAll -> 1.3
         Sfx.Favorite -> 0.6
         Sfx.Launch -> 0.62
         Sfx.SaverOut -> 0.7
@@ -157,7 +171,7 @@ internal object ModernSfx {
         Sfx.Move, Sfx.Key, Sfx.Found -> -23.0
         Sfx.Page -> -22.0
         Sfx.SaverIn, Sfx.SaverOut -> -21.0
-        Sfx.Select, Sfx.Back, Sfx.ToggleOn, Sfx.ToggleOff, Sfx.Toast, Sfx.MenuOpen, Sfx.MenuClose, Sfx.Swap -> -19.0
+        Sfx.Select, Sfx.Back, Sfx.ToggleOn, Sfx.ToggleOff, Sfx.Toast, Sfx.MenuOpen, Sfx.MenuClose, Sfx.Swap, Sfx.Unwrap, Sfx.UnwrapAll -> -19.0
         Sfx.Error -> -18.0
         Sfx.Confirm, Sfx.Favorite, Sfx.Launch, Sfx.Achievement -> -16.0
     }

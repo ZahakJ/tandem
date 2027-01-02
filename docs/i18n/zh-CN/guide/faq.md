@@ -65,9 +65,9 @@
 
 ### 怎么更新 Tandem，或者关掉更新提醒？
 
-从 GitHub Releases 安装的 Tandem 每天检查一次，有新版本时会告诉你：弹出一次提示，并在 Start 面板里显示一行“**Tandem 0.6.1 已发布**”。在上面按 <kbd>A</kbd>，再点**更新**；在那之前什么都不会安装。在**设置 › Tandem › 更新 › 更新**上按 <kbd>A</kbd> 会立刻检查。
+从 GitHub Releases 安装的 Tandem 打开时每隔几小时检查一次，有新版本时会告诉你：弹出一次提示，并在 Start 面板里显示一行“**Tandem 0.6.1 已发布**”。在上面按 <kbd>A</kbd>，再点**更新**；在那之前什么都不会安装。在**设置 › Tandem › 更新 › 更新**上按 <kbd>A</kbd> 会立刻检查。
 
-想停掉每日检查、那条提示和 Start 面板里那一行，就关掉**设置 › Tandem › 更新 › 自动检查**。之后想更新时手动来：在**更新**上按 <kbd>A</kbd>，再点**更新**；或者从[发布页面](https://github.com/ZahakJ/tandem/releases/latest)下载 APK。见[软件更新](getting-started.md#software-updates)。
+想停掉这项检查、那条提示和 Start 面板里那一行，就关掉**设置 › Tandem › 更新 › 自动检查**。之后想更新时手动来：在**更新**上按 <kbd>A</kbd>，再点**更新**；或者从[发布页面](https://github.com/ZahakJ/tandem/releases/latest)下载 APK。见[软件更新](getting-started.md#software-updates)。
 
 ### Switch 游戏用哪个应用运行？
 

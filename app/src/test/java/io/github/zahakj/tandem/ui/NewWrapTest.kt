@@ -55,5 +55,51 @@ class NewWrapTest {
         io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(wrapNew = false)) }
     }
 
+    /** A present doesn't say its name until it is opened. */
+    @Test fun aPresentKeepsItsName() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        io.github.zahakj.tandem.data.Store.init(ctx)
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(wrapNew = true)) }
+        val (old, new) = (71..72).map { Game(snes, File("/roms/snes/Game $it.sfc"), "Game $it", null) }
+        NewWrap.arrived(ctx, listOf(io.github.zahakj.tandem.PlatformLibrary(snes, listOf(old, new), io.github.zahakj.tandem.ArtIndex(listOf("snes"), false, emptyList(), File("/none")))), setOf(old.key), setOf(old.key))
+        assertEquals("Game 71", NewWrap.name(old)); assertEquals(ctx.getString(io.github.zahakj.tandem.R.string.tune_wrap_waits), NewWrap.name(new))
+        NewWrap.started(ctx, new.key); assertEquals("Game 72", NewWrap.name(new))
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(wrapNew = false)) }
+    }
+
     @Test fun aSetupFromBeforeHasItOff() = assertFalse(Look().wrapNew)
+
+    private fun frames(o: Opening, n: Int, from: Long = 1_000_000_000L) { for (i in 0 until n) o.tick(from + i * 8_333_333L) }
+
+    /** Answered in the first frame; twice the same frame counts once; pressed again it only goes quicker. */
+    @Test fun anOpeningKeepsItsOwnTime() {
+        val o = Opening()
+        o.tick(1_000L); assertTrue(o.ms > 0f)
+        val at = o.ms; o.tick(1_000L); assertEquals(at, o.ms, 0f)
+        val slow = Opening(); val quick = Opening().also { it.hurry() }
+        frames(slow, 40); frames(quick, 40)
+        assertTrue(quick.ms > slow.ms * 2)
+        // A frame that came late doesn't jump over half of it.
+        val late = Opening(); late.tick(1_000L); late.tick(2_000_000_000L); assertTrue(late.ms < 70f)
+    }
+
+    /** The last of a wave of 24 is open little over a second after the press. */
+    @Test fun aWaveIsShort() {
+        val last = Opening(wait = 460f, rate = 1.55f)
+        frames(last, (1150 / 8.33f).toInt())
+        assertTrue("${last.ms}", last.ms >= Opening.LENGTH)
+        val first = Opening(wait = 460f); frames(first, 30); assertEquals(0f, first.ms, 0f)
+        first.hurry(); frames(first, 2, 2_000_000_000L); assertTrue("pressed while it waits, it goes", first.ms > 0f)
+    }
+
+    /** A system's presents look like one collection, and a game's stays the same. */
+    @Test fun papersGoTogether() {
+        val p = Gift.papers(androidx.compose.ui.graphics.Color(0xFF8061C2), androidx.compose.ui.graphics.Color(0xFF55CCAA), dark = true)
+        assertEquals(4, p.toSet().size)
+        for (g in p) assertTrue("the ribbon stands out", androidx.core.graphics.ColorUtils.calculateContrast(g.ribbon, g.paper) > 2.0)
+        val grey = Gift.papers(androidx.compose.ui.graphics.Color(0xFF808080), androidx.compose.ui.graphics.Color(0xFF808080), dark = false)
+        val hsl = FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(grey[0].paper, it) }
+        assertTrue("grey stays grey", hsl[1] < 0.1f)
+        val g = games(3); assertEquals(Gift.of(g[1]), Gift.of(g[1]))
+    }
 }

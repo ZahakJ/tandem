@@ -54,9 +54,10 @@ sealed interface CompanionItem {
 /**
  * What the music line and the music piece can be pressed for. [Start]: nothing is on, the last album goes on. [Game] is the
  * game's own level beside the music, [Only] "Only my music": both only where a game's sound can be set (music/GameMix.kt).
+ * [Access]: in their place on the music page, that they need the handheld's own device access (ui/AccessWins.kt).
  */
 enum class MusicDo {
-    Open, Previous, Toggle, Next, Level, Game, Only, Start;
+    Open, Previous, Toggle, Next, Level, Game, Only, Access, Start;
 
     /** Set with left and right. */
     val slides: Boolean get() = this == Level || this == Game

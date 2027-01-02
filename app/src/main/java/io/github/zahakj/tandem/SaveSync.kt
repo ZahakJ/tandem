@@ -48,7 +48,7 @@ object SaveSync {
         val eden = if (GameScreens.isFor(pkg)) pkg else GameScreens.installed() ?: return null
         if (!Emulators.isInstalled(eden) || !Emulators.isInstalled(peanuts) || !Shell.ready()) return null
         // A game already open is brought back as it is; its save is the one in memory.
-        if (RunningGames.list.any { it.game?.key == game.key }) return null
+        if (RunningGames.openNow(ctx, game.key)) return null
         // Starting in one Peanuts app: a newer save made in the other one (the official app and the custom build each
         // keep their own) comes over first, so moving a game between them never loses play.
         val between = if (PeanutsNative.isPeanuts(pkg)) runCatching { fromOtherPeanuts(ctx, title, pkg) }

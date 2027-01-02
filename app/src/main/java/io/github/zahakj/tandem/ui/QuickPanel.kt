@@ -14,6 +14,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,8 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +64,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -93,15 +96,27 @@ object SystemControls {
         return (sqrt(raw / 255f) * BRIGHT_STEPS).roundToInt().coerceIn(0, BRIGHT_STEPS)
     }
 
+    /** [brightnessLevel] as fine as Android keeps it; a whole level reads as itself. */
+    fun brightnessFine(ctx: Context): Float {
+        val raw = Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128)
+        val whole = brightnessLevel(ctx)
+        return if (rawOf(whole.toFloat()) == raw) whole.toFloat() else (sqrt(raw / 255f) * BRIGHT_STEPS).coerceIn(0f, BRIGHT_STEPS.toFloat())
+    }
+
+    private fun rawOf(level: Float): Int {
+        val l = level.coerceIn(0f, BRIGHT_STEPS.toFloat()) / BRIGHT_STEPS
+        return (l * l * 255).roundToInt().coerceIn(1, 255)
+    }
+
     fun autoBrightness(ctx: Context): Boolean =
         Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
 
     fun canSetBrightness(ctx: Context): Boolean = Settings.System.canWrite(ctx) || Shell.ready()
 
     /** Blocking (Shizuku). False when Tandem isn't allowed to change it. */
-    fun setBrightnessLevel(ctx: Context, level: Int): Boolean {
-        val l = level.coerceIn(0, BRIGHT_STEPS) / BRIGHT_STEPS.toFloat()
-        val raw = (l * l * 255).roundToInt().coerceIn(1, 255)
+    fun setBrightnessLevel(ctx: Context, level: Int): Boolean = setBrightnessLevel(ctx, level.toFloat())
+    fun setBrightnessLevel(ctx: Context, level: Float): Boolean {
+        val raw = rawOf(level)
         if (Settings.System.canWrite(ctx)) {
             val cr = ctx.contentResolver
             Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
@@ -196,13 +211,9 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
     LaunchedEffect(Unit) { if (DiscordPresence.available) withContext(Dispatchers.IO) { DiscordPresence.refresh(ctx) } }
     val t = tick
     // While a change is on its way, show where it's going so a held button steps smoothly.
-    var brightTarget by remember { mutableIntStateOf(-1) }
-    val readBright = remember(t) { SystemControls.brightnessLevel(ctx) }
-    val bright = if (brightTarget >= 0) brightTarget else readBright
-    // The lower screen's own level, where there is one to set.
-    LaunchedEffect(t / 5) { Brightness.look(ctx) }
-    var lowerTarget by remember { mutableIntStateOf(-1) }
-    val lower = Brightness.lower?.let { if (lowerTarget >= 0) lowerTarget else it }
+    var brightTarget by remember { androidx.compose.runtime.mutableFloatStateOf(-1f) }
+    val readBright = remember(t) { SystemControls.brightnessFine(ctx) }
+    val bright = if (brightTarget >= 0f) brightTarget else readBright
     val link = io.github.zahakj.tandem.monitor.MonitorLink.settings
     val auto = remember(t) { SystemControls.autoBrightness(ctx) }
     val vol = remember(t) { SystemControls.volume(ctx) }
@@ -228,61 +239,31 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
     }
     val gap = if (narrow) 8.dp else 10.dp
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-        val levels = Brightness.of(link.brightTogether, lower)
-        // From one level to the next with Up and Down, as they are read: Left and Right are for setting them.
-        val second = remember { androidx.compose.ui.focus.FocusRequester() }
-        val first = remember { androidx.compose.ui.focus.FocusRequester() }
-        @Composable fun level(of: Brightness.Of, modifier: Modifier) {
-            val low = of == Brightness.Of.Bottom
-            val now = if (low) lower ?: 0 else bright
-            val name = Tx.s(R.string.panels_quick_brightness)
-            fun to(next: Int) {
-                if (!low) brightTarget = next
-                if (of != Brightness.Of.Top) lowerTarget = next
-                Brightness.put(ctx, of, next) {
-                    scope.launch {
-                        if (!low && brightTarget == next) brightTarget = -1
-                        if (of != Brightness.Of.Top && lowerTarget == next) lowerTarget = -1
-                        tick++
-                    }
-                }
-            }
-            LevelCard(
-                when {
-                    of == Brightness.Of.Both -> "$name · ${Tx.s(R.string.monitor_hub_screens_both)}"
-                    low -> "$name · ${Tx.s(R.string.monitor_hub_bottom)}"
-                    levels.size > 1 -> "$name · ${Tx.s(R.string.monitor_hub_top)}"
-                    else -> name
-                },
-                if (auto && !low) Tx.s(R.string.panels_quick_brightness_auto) else Tx.s(R.string.common_percent, now * 100 / SystemControls.BRIGHT_STEPS),
-                now, SystemControls.BRIGHT_STEPS, Palette.Butter, QuickIcon.Sun,
-                modifier.remembersFocus(key, if (low) "bright2" else "bright", !low).onFocusChanged { if (it.isFocused && !low) onTop() }, compact = narrow,
-                onStep = { d ->
-                    // The lower screen's own goes through device access, not this.
-                    if (!canBright && !low) askWriteSettings(ctx)
-                    else to(Brightness.step(now, d, link.brightStep))
-                },
-                onClick = {
-                    // The lower screen has no automatic brightness, so A does nothing there.
-                    if (low) Unit
-                    else if (!canBright) askWriteSettings(ctx)
-                    else io { SystemControls.setAutoBrightness(ctx, !auto) }
-                },
-            )
-        }
-        // Two screens' levels share a line where there is room for both, so the panel stays as high as it was.
-        if (levels.size == 1) level(levels[0], Modifier)
-        else if (narrow) for (of in levels) androidx.compose.runtime.key(of) { level(of, Modifier) }
-        // Room for the highlight round either, clear of the other.
-        else Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            level(Brightness.Of.Top, Modifier.weight(1f).focusRequester(first).focusProperties { down = second })
-            level(Brightness.Of.Bottom, Modifier.weight(1f).focusRequester(second).focusProperties { up = first })
+        // One slider, and it is both screens': each on its own is the Monitor's Controls. Where the lower one can't be set the
+        // top one still is, and nothing here looks different for it.
+        var askedLeave by remember { androidx.compose.runtime.mutableStateOf(false) }
+        fun to(next: Float) {
+            brightTarget = next
+            Brightness.put(ctx, Brightness.Of.Both, next) { scope.launch { if (brightTarget == next) { brightTarget = -1f; tick++ } } }
         }
         LevelCard(
+            Tx.s(R.string.panels_quick_brightness),
+            if (auto && brightTarget < 0f) Tx.s(R.string.panels_quick_brightness_auto) else Tx.s(R.string.common_percent, Brightness.percent(bright)),
+            bright / SystemControls.BRIGHT_STEPS, Palette.Butter, QuickIcon.Sun,
+            Modifier.remembersFocus(key, "bright", true).onFocusChanged { if (it.isFocused) onTop() }, compact = narrow,
+            onStep = { d -> if (!canBright) askWriteSettings(ctx) else to(Brightness.step(bright, d, link.brightStep).toFloat()) },
+            onSlide = { part ->
+                if (canBright) to(Brightness.hold(part * SystemControls.BRIGHT_STEPS))
+                else if (!askedLeave) { askedLeave = true; askWriteSettings(ctx) }
+            },
+            onClick = { if (!canBright) askWriteSettings(ctx) else io { SystemControls.setAutoBrightness(ctx, !auto) } },
+        )
+        LevelCard(
             Tx.s(R.string.panels_quick_volume), if (vol == 0) Tx.s(R.string.panels_quick_muted) else Tx.s(R.string.common_percent, vol * 100 / maxVol),
-            vol, maxVol, Palette.Peach,
-            if (vol == 0) QuickIcon.Muted else QuickIcon.Speaker, (if (levels.size > 1 && !narrow) Modifier.focusProperties { up = second } else Modifier).remembersFocus(key, "vol", false), compact = narrow,
+            vol / maxVol.toFloat(), Palette.Peach,
+            if (vol == 0) QuickIcon.Muted else QuickIcon.Speaker, Modifier.remembersFocus(key, "vol", false), compact = narrow,
             onStep = { d -> SystemControls.setVolume(ctx, vol + d); tick++ },
+            onSlide = { part -> val to = (part * maxVol).roundToInt(); if (to != SystemControls.volume(ctx)) { SystemControls.setVolume(ctx, to); tick++ } },
             onClick = { SystemControls.setVolume(ctx, if (vol == 0) maxVol / 2 else 0); tick++ },
         )
         val private = io.github.zahakj.tandem.Privacy.enabled
@@ -578,21 +559,46 @@ internal fun batteryText(level: Int, charging: Boolean = false) = if (level !in 
 internal fun freeText(bytes: Long) = Tx.s(R.string.common_size_free, Tx.size(bytes))
 
 private fun askWriteSettings(ctx: Context) {
-    Toasts.show(Tx.s(R.string.panels_quick_allow_write))
-    Panels.close()
-    runCatching {
-        ctx.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    // Nothing to switch on: with device access the slider works as it is.
+    if (OneYesAsk.offers(ctx)) Panels.close()
+    OneYesAsk.go(ctx, page = {
+        Toasts.show(Tx.s(R.string.panels_quick_allow_write))
+        Panels.close()
+        runCatching {
+            ctx.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }) { Toasts.show(Tx.s(R.string.settings_access_on)) }
+}
+
+/**
+ * A tap on this, or a finger drawn along it, sets the part of it where the finger is, 0..1 in the reading direction
+ * ([rtl]: from the right). The touch is its own: a card around it isn't pressed, so the line doesn't shrink under the
+ * finger. A finger that goes up or down belongs to the page.
+ */
+internal fun Modifier.slides(rtl: Boolean, set: (Float) -> Unit): Modifier = pointerInput(rtl) {
+    fun at(x: Float) = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f).let { if (rtl) 1f - it else it }
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        val drawn = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume(); set(at(change.position.x)) }
+        if (drawn != null) horizontalDrag(drawn.id) { it.consume(); set(at(it.position.x)) }
+        else {
+            // Let go without a move is a tap; taken by the page or another finger it is nothing.
+            val last = currentEvent.changes.firstOrNull { it.id == down.id }
+            if (last != null && !last.pressed && !last.isConsumed) { last.consume(); set(at(down.position.x)) }
+        }
     }
 }
 
-/** A level you change with left and right (or the − and + ends by touch); A runs [onClick]. */
+/** A level you change with left and right, or by touch: the − and + ends, or a tap or a finger along it ([part] of it is filled). A, or a tap on its icon, runs [onClick]. */
 @Composable
 private fun LevelCard(
-    label: String, value: String, level: Int, max: Int, color: Color, icon: QuickIcon, modifier: Modifier, compact: Boolean = false,
-    onStep: (Int) -> Unit, onClick: () -> Unit,
+    label: String, value: String, part: Float, color: Color, icon: QuickIcon, modifier: Modifier, compact: Boolean = false,
+    onStep: (Int) -> Unit, onSlide: (Float) -> Unit, onClick: () -> Unit,
 ) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val slide by androidx.compose.runtime.rememberUpdatedState(onSlide)
     FocusCard(
-        // The width the row gives it, or all of it.
         modifier.fillMaxWidth().height(if (compact) 50.dp else 60.dp).onPreviewKeyEvent { e ->
             // The way the arrow points: towards the end is the left in right to left (Rtl.kt).
             val d = e.sideStep().takeIf { it != 0 } ?: return@onPreviewKeyEvent false
@@ -606,7 +612,8 @@ private fun LevelCard(
             StepButton("−", color, if (compact) 30.dp else 36.dp) { onStep(-1) }
             Spacer(Modifier.width(10.dp))
             Box(Modifier.size(if (compact) 18.dp else 20.dp)) { icon.Draw(color) }
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            // As high as the card, so a finger needn't meet the thin line.
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp).fillMaxHeight().slides(rtl) { slide(it) }, verticalArrangement = Arrangement.Center) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FitText(label, if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall, Modifier.weight(1f))
                     Spacer(Modifier.width(6.dp))
@@ -614,7 +621,7 @@ private fun LevelCard(
                 }
                 Spacer(Modifier.height(if (compact) 4.dp else 6.dp))
                 Box(Modifier.fillMaxWidth().height(if (compact) 6.dp else 8.dp).clip(RoundedCornerShape(50)).background(Palette.NightDeep)) {
-                    Box(Modifier.fillMaxWidth(level / max.toFloat()).fillMaxHeight().clip(RoundedCornerShape(50)).background(color))
+                    Box(Modifier.fillMaxWidth(part.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(50)).background(color))
                 }
             }
             StepButton("+", color, if (compact) 30.dp else 36.dp) { onStep(1) }

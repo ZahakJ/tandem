@@ -24,6 +24,9 @@ Storage can't measure apps and emulator data; both say so.
 - **The list** is every running app, biggest first: games and emulators with their game's art, apps you opened
   outside Tandem, and Android's own services. Each shows whether it is **In front**, **Running** (seen or heard, like
   music), **Background** or **Cached** (kept only so it opens faster).
+- **The sizes** are each app's fair share: what several apps use together is split between them, so the list adds up to
+  what is really in use. **System core** is what Android's kernel and drivers hold, which belongs to no app. Measuring
+  takes up to a second, so it is done when the page opens and then about once a minute; <kbd>Select</kbd> measures again.
 - <kbd>A</kbd> brings an app back to the front, in its own window.
 - <kbd>Y</kbd> closes it. Press it twice: closing a game loses anything not saved.
 - <kbd>X</kbd> closes every background app that isn't a game or an emulator. Apps you're using (in front, playing

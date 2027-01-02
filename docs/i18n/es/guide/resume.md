@@ -35,7 +35,7 @@ Un juego cuenta como abierto solo mientras su emulador tiene una ventana abierta
 
 Algunas consolas traen un acceso hecho por su fabricante; las de AYN y Retroid lo tienen. En ellas, todo lo de esta página funciona sin Shizuku: no hay nada que instalar.
 
-Está desactivado hasta que lo actives, en la configuración inicial o en **Ajustes › Al jugar › Al jugar › Acceso al dispositivo**:
+Está desactivado hasta que lo actives, en la configuración inicial o en **Ajustes › Al jugar › Al jugar › Acceso al dispositivo**. La configuración inicial muestra lo que tu consola gana antes de preguntarte: continuar juegos, capturas y clips, el volumen del juego junto a tu música, los interruptores de Wi-Fi y Bluetooth y, en las consolas AYN, el rendimiento de cada juego. Una línea debajo nombra el resto, y <kbd>Y</kbd> muestra la lista completa.
 
 | Opción | Qué significa |
 | --- | --- |
@@ -48,6 +48,8 @@ Está desactivado hasta que lo actives, en la configuración inicial o en **Ajus
 Tandem inicia un pequeño ayudante propio que solo hace una lista fija de cosas y no responde a ninguna otra app. Elige **Desactivado** y se detiene al momento.
 
 Con **Integrado**, el juego también tiene su propio volumen: bájalo, o quítalo del todo para oír solo tu música. Vale para el juego que tienes delante y vuelve a la normalidad cuando el juego se cierra, cuando Tandem se detiene o cuando eliges **Desactivado**. En algunos juegos de Android, los efectos cortos no se pueden bajar así.
+
+**Si ya usas Shizuku** en una de estas consolas, Tandem te habla de **Integrado** una sola vez, al final de las Novedades tras una actualización. **Cambiar** muestra lo que permite y te pregunta; **Ahora no** deja todo como está, y no se vuelve a mencionar. Mientras el volumen del juego no esté disponible, la [página de música](music.md) del compañero dice **Requiere el acceso integrado** en su lugar; elige esa fila para activarlo sin salir del juego.
 
 - **Reinicia la consola**: el servicio del fabricante no respondió. Reinicia para intentarlo de nuevo; mientras tanto puedes usar Shizuku.
 - **No disponible**: el sistema de la consola no lo permite, por ejemplo tras una actualización. Usa Shizuku.
@@ -82,7 +84,7 @@ No hace falta si la consola tiene su propio acceso. Se configura una sola vez, y
 
 1. Instala Shizuku y ábrelo.
 2. Inícialo. Sin root, usa **Start via wireless debugging** y sigue sus pasos de vinculación (el Wi-Fi hace falta para iniciarlo, no para que siga corriendo).
-3. Dale permiso a Tandem: en la pantalla de configuración de Tandem (paso **Continuar juegos**) si Shizuku ya está en marcha, o después en la lista de apps autorizadas de Shizuku.
+3. Dale permiso a Tandem: en la pantalla de configuración de Tandem (**¿Permitir el acceso al dispositivo?**) si Shizuku ya está en marcha, o después en la lista de apps autorizadas de Shizuku.
 4. **Ajustes › Al jugar › Al jugar › Acceso al dispositivo** muestra **Shizuku** cuando ya funciona.
 
 > [!IMPORTANT]

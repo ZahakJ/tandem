@@ -280,7 +280,7 @@ private class StageState(page: Int, index: Int, private val scope: CoroutineScop
     fun open(ctx: android.content.Context) {
         val e = entry ?: return
         when {
-            e.game != null -> Launcher.launch(ctx, e.game)
+            e.game != null -> NewWrap.press(ctx, e.game)
             e.all != null -> openFolder(e.all)
             else -> e.item?.open?.invoke()
         }
@@ -526,7 +526,7 @@ private fun StageBackdrop(game: Game?, mode: String) {
         return
     }
     val slot = LocalScreenSlot.current
-    val art = remember(game?.key, slot, game?.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, slot == ScreenSlot.Bottom) ?: it.ownBox(g) } } }
+    val art = if (NewWrap.hides(game)) null else remember(game?.key, slot, game?.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, slot == ScreenSlot.Bottom) ?: it.ownBox(g) } } }
     // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
     // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
     // night, with no layer, and it only comes and goes with art, not with each game.
@@ -565,7 +565,7 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
         val logoMax = (room.value - 54f - storyLines * 21f).toInt().coerceIn(26, 72)
         KeyedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words", room = PaneReach) { entry ->
             val g = entry?.game
-            val story = if (below) null else g?.let { storyLine(it.meta.description) }
+            val story = if (below || NewWrap.hides(g)) null else g?.let { storyLine(it.meta.description) }
             // A story of one line stands with the other lines: beside them it hung alone in the middle of the screen.
             val plain = MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
             val line = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth * 0.5f).roundToPx() }

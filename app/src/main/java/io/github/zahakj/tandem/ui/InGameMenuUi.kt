@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +68,7 @@ import io.github.zahakj.tandem.RaList
 import io.github.zahakj.tandem.RetroAchievements
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.GameMarks
+import io.github.zahakj.tandem.data.OverGame
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -82,10 +84,13 @@ import kotlin.math.roundToInt
  */
 
 /** The sheet's width on a screen [screen] wide; wider for the achievements, whose lines are whole sentences. */
-fun inGameMenuWidth(page: MenuState.Page, screen: Dp, fontScale: Float): Dp {
+fun inGameMenuWidth(page: MenuState.Page, screen: Dp, fontScale: Float, look: String = Store.settings.look.overGame.worn): Dp {
+    if (look == OverGame.BAR) return screen
     val menu = GameSheetWidth(screen, fontScale)
     return if (page != MenuState.Page.Achievements) menu else (screen * 0.62f).coerceIn(menu, maxOf(menu, 420.dp))
 }
+
+private val CardFrame = RoundedCornerShape(26.dp)
 
 /** The longest the sheet waits for the game's picture before it moves; without it, a colour of its own and the picture when it comes. */
 private const val INK_WAIT_MS = 60L
@@ -97,7 +102,14 @@ fun InGameMenuSheet(state: MenuState, game: MenuGame, marquee: Boolean, press: (
     val list = state.page == MenuState.Page.Achievements
     val page = @Composable { p: MenuState.Page, content: @Composable () -> Unit -> Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(width(p)).fillMaxHeight()) { content() } }
     val shown = remember { Animatable(0f) }
-    val (art, ink, ready) = gameLook(game, marquee)
+    val (art, tone, ready) = gameLook(game, marquee)
+    val chosen = Store.settings.look.overGame
+    val plain = chosen.worn == OverGame.PLAIN
+    val bar = chosen.worn == OverGame.BAR
+    val card = chosen.worn == OverGame.CARD
+    val theme = Themes.live
+    val colors = remember(tone, chosen.colors, theme) { MenuInk.of(tone, chosen.colors) }
+    val ink = remember(colors, plain) { if (plain && chosen.colors == OverGame.GAME) PlayInk.of(tone.hue, tone.strength) else colors.play }
     LaunchedEffect(state.closing, ready) {
         if (state.closing) shown.animateTo(0f, tween(PlayMotion.CLOSE_MS, easing = PlayMotion.leave))
         else if (ready) shown.animateTo(1f, tween(PlayMotion.OPEN_MS, easing = PlayMotion.arrive))
@@ -117,24 +129,8 @@ fun InGameMenuSheet(state: MenuState, game: MenuGame, marquee: Boolean, press: (
     val rowsIn = remember(marks, music) { Animatable(if (still || !opened[0]) 1f else 0f) }
     LaunchedEffect(rowsIn) { opened[0] = true; rowsIn.animateTo(1f, tween(PlayMotion.PAGE_MS)) }
     val own = game.key?.let(GameMarks::now)
-    Box(Modifier.fillMaxSize()) { AnimatedContent(
-        if (list) state.page else MenuState.Page.Items,
-        Modifier.fillMaxHeight().layout { m, c ->
-            val w = if (moving) wide.value.roundToPx() else width(state.page).roundToPx()
-            val p = m.measure(c.copy(minWidth = w, maxWidth = w))
-            layout(minOf(w, c.maxWidth), p.height) { p.placeRelative(0, 0) }
-        }.then(if (moving) Modifier.graphicsLayer { alpha = shown.value }.clip(GameSheetShape).background(ink.ground) else Modifier),
-        transitionSpec = {
-            if (still) (fadeIn(snap()) togetherWith fadeOut(snap())).using(null)
-            else (fadeIn(tween(PlayMotion.PAGE_MS)) togetherWith fadeOut(tween(PlayMotion.PAGE_MS / 2))).using(null)
-        },
-        contentAlignment = Alignment.TopStart, label = "pages",
-    ) { p -> page(p) {
-    if (p == MenuState.Page.Achievements) AchievementsSheet(state, known, ink, shown.value, back)
-    else GameSheet(
-        gameFacts(game, art, count),
-        ink,
-        if (marks) state.marks.mapIndexed { n, c -> PlayRow(n, c.label, if (c.mark == null) Glyph.Close else if (n == 0 && own != null) Glyph.Tick else Glyph.Forward) }
+    val facts = gameFacts(game, art, count)
+    val rows = if (marks) state.marks.mapIndexed { n, c -> PlayRow(n, c.label, if (c.mark == null) Glyph.Close else if (n == 0 && own != null) Glyph.Tick else Glyph.Forward) }
         else if (music && song != null) state.tunes.map { d ->
             when (d) {
                 MusicDo.Toggle -> PlayRow(d, song.title, if (song.playing) Glyph.Pause else Glyph.Play)
@@ -150,31 +146,70 @@ fun InGameMenuSheet(state: MenuState, game: MenuGame, marquee: Boolean, press: (
             if (i == MenuItem.Music) return@map PlayRow(i, song?.title ?: Tx.s(R.string.music_start), Glyph.Music)
             val (label, glyph) = look(i, state.closeAsk.armed != null)
             PlayRow(i, label, glyph, when (i) { MenuItem.Achievements -> count?.let { ltr("${it.first} / ${it.second}") }; MenuItem.Progress -> own; else -> null })
+        }
+    val at = if (marks || music) state.row else state.at
+    val hints = listOf(
+        SheetHint("A", Tx.s(R.string.common_choose), Glyph.Tick),
+        if (marks || music) SheetHint("B", Tx.s(R.string.common_back), Glyph.Back) else SheetHint("B", Tx.s(R.string.common_close), Glyph.Close),
+    )
+    val onRow: (Int) -> Unit = { if (marks) mark(it) else if (music) tune(it) else press(state.items[it]) }
+    val onHint: (String) -> Unit = { if (it == "B") back() else if (marks) mark(state.row) else if (music) tune(state.row) else press(state.item) }
+    val night = remember { menuHour() }
+    val mine = remember { ownPip() }
+    val pip = if (chosen.pip && !plain) PipSeen(state.item, song?.playing == true, state.closing, night, mine) else null
+    val body: (Float, Float) -> Unit = { top, foot -> state.top = top; state.foot = foot }
+    if (bar) {
+        val p = known.found
+        val line = remember(p) { p?.let(::achievementLine).orEmpty() }
+        LaunchedEffect(list, line) { if (list) state.count = line.size }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+            BarSheet(
+                facts, colors, rows, at, if (list) listOf(SheetHint("B", Tx.s(R.string.common_back), Glyph.Back)) else hints, pip, marquee = marquee, shown = shown.value, still = still, pressed = state.pressed,
+                rowsIn = { rowsIn.value }, levels = music, body = body, onRow = onRow, onHint = { if (list) back() else onHint(it) },
+                instead = if (!list) null else { { if (line.isEmpty()) NoAchievements(known, ink) else BarAchievements(line, state.row, colors, still) } },
+            )
+        }
+        return@SheetType
+    }
+    Box(Modifier.fillMaxSize()) { AnimatedContent(
+        if (list) state.page else MenuState.Page.Items,
+        Modifier.fillMaxHeight().layout { m, c ->
+            val w = if (moving) wide.value.roundToPx() else width(state.page).roundToPx()
+            val p = m.measure(c.copy(minWidth = w, maxWidth = w))
+            layout(minOf(w, c.maxWidth), p.height) { p.placeRelative(0, 0) }
+        }.then(if (moving && !card) Modifier.graphicsLayer { alpha = shown.value }.clip(GameSheetShape).background(ink.ground) else Modifier),
+        transitionSpec = {
+            if (still) (fadeIn(snap()) togetherWith fadeOut(snap())).using(null)
+            else (fadeIn(tween(PlayMotion.PAGE_MS)) togetherWith fadeOut(tween(PlayMotion.PAGE_MS / 2))).using(null)
         },
-        if (marks || music) state.row else state.at,
-        listOf(
-            SheetHint("A", Tx.s(R.string.common_choose), Glyph.Tick),
-            if (marks || music) SheetHint("B", Tx.s(R.string.common_back), Glyph.Back) else SheetHint("B", Tx.s(R.string.common_close), Glyph.Close),
-        ),
+        contentAlignment = Alignment.TopStart, label = "pages",
+    ) { p -> page(p) {
+    if (p == MenuState.Page.Achievements) AchievementsSheet(
+        state, known, ink, shown.value, if (card) CardFrame else GameSheetShape,
+        if (card) Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp).onPlaced { state.top = 0f; state.foot = Float.MAX_VALUE } else Modifier, back,
+    )
+    else if (card) CardSheet(facts, colors, rows, at, hints, pip, Modifier.fillMaxSize(), marquee, shown.value, still, state.pressed, state.items.size, { rowsIn.value }, body, onRow, onHint)
+    else if (!plain) SideSheet(facts, colors, rows, at, hints, pip, Modifier.fillMaxSize(), marquee, shown.value, still, state.pressed, state.items.size, { rowsIn.value }, onRow, onHint)
+    else GameSheet(
+        facts, ink, rows, at, hints,
         Modifier.fillMaxSize(), marquee = marquee, shown = shown.value, still = still, pressed = state.pressed,
         room = state.items.size, rowsIn = { rowsIn.value },
-        onRow = { if (marks) mark(it) else if (music) tune(it) else press(state.items[it]) },
-        onHint = { if (it == "B") back() else if (marks) mark(state.row) else if (music) tune(state.row) else press(state.item) },
+        onRow = onRow, onHint = onHint,
     )
     } } }
 }
 
 /** The game's picture ([marquee] only), the colours made of it, and whether both are there or have been waited for. */
-internal data class GameLook(val art: ImageBitmap?, val ink: PlayInk, val ready: Boolean)
+internal data class GameLook(val art: ImageBitmap?, val tone: PlayInk.Tone, val ready: Boolean)
 
 /** [px]: how wide the picture is wanted at least, when the file has it. */
 @Composable
 internal fun gameLook(game: MenuGame, marquee: Boolean, px: Int = 640): GameLook {
-    val look by produceState(GameLook(null, SheetArt.known(game.key) ?: PlayInk.of(nameOf(game)), false), game.key, marquee, px) {
+    val look by produceState(GameLook(null, SheetArt.known(game.key) ?: PlayInk.tone(nameOf(game)), false), game.key, marquee, px) {
         val picture = async(Dispatchers.IO) { SheetArt.look(game.key, px) }
         val soon = if (marquee || SheetArt.known(game.key) == null) withTimeoutOrNull(INK_WAIT_MS) { picture.await() } else null
         // Never another colour while it is in sight: a late one is for the next time.
-        val ink = SheetArt.known(game.key) ?: PlayInk.of(nameOf(game))
+        val ink = SheetArt.known(game.key) ?: PlayInk.tone(nameOf(game))
         value = GameLook(soon?.takeIf { marquee }?.asImageBitmap(), ink, true)
         if (marquee && soon == null) picture.await()?.let { value = GameLook(it.asImageBitmap(), ink, true) }
     }
@@ -224,16 +259,16 @@ private fun look(i: MenuItem, armed: Boolean = false): Pair<String, Glyph> = whe
 
 /** The game's picture for the sheet and the colours made of it. The last game's colours are kept, never a picture. */
 internal object SheetArt {
-    @Volatile private var kept: Pair<String, PlayInk>? = null
+    @Volatile private var kept: Pair<String, PlayInk.Tone>? = null
 
-    fun known(key: String?): PlayInk? = kept?.takeIf { it.first == key }?.second
+    fun known(key: String?): PlayInk.Tone? = kept?.takeIf { it.first == key }?.second
 
     /** The picture, small, and its colours remembered. Blocking. Null for a game without one, or a hidden one. */
     fun look(key: String?, px: Int = 640): Bitmap? = runCatching {
         val g = key?.let(Libraries::byKey)?.takeIf { !Privacy.isHidden(it) } ?: return null
         val lib = Libraries.of(g) ?: return null
         val b = (lib.hero(g) ?: lib.box(g))?.let { small(it, px) }
-        kept = g.key to (b?.let(PlayInk::of) ?: PlayInk.of(g.title))
+        kept = g.key to (b?.let { PlayInk.tone(it) } ?: PlayInk.tone(g.title))
         b
     }.getOrNull()
 
@@ -271,8 +306,8 @@ private fun progressOf(game: MenuGame, ask: Boolean): Known {
 
 /** The set, those still to get first, one line of what each asks for. Up and Down go through it, L1 and R1 five at a time. */
 @Composable
-private fun AchievementsSheet(state: MenuState, known: Known, ink: PlayInk, shown: Float, back: () -> Unit) {
-    SheetFrame(ink, shown) {
+private fun AchievementsSheet(state: MenuState, known: Known, ink: PlayInk, shown: Float, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier, back: () -> Unit) {
+    SheetFrame(ink, shown, shape, modifier) {
         val p = known.found
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -286,15 +321,7 @@ private fun AchievementsSheet(state: MenuState, known: Known, ink: PlayInk, show
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 if (p == null || p.achievements.isEmpty()) {
                     state.count = 0
-                    val (title, text) = when {
-                        !known.done -> R.string.accounts_steam_fetching to R.string.accounts_achievements_loading_text
-                        p == null -> R.string.accounts_achievements_failed to if (NetGate.closed) R.string.accounts_ra_list_private else R.string.accounts_ra_list_failed_text
-                        else -> R.string.accounts_steam_nothing to R.string.accounts_ra_list_none_text
-                    }
-                    Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(Tx.s(title), style = MaterialTheme.typography.titleSmall, color = ink.ink)
-                        Text(Tx.s(text), style = MaterialTheme.typography.labelLarge, color = ink.quiet)
-                    }
+                    NoAchievements(known, ink, Modifier.align(Alignment.CenterStart))
                 } else AchievementRows(state, p, ink)
             }
             SheetHints(listOf(SheetHint("B", Tx.s(R.string.common_back), Glyph.Back)), ink, Modifier.padding(horizontal = 6.dp)) { back() }
@@ -302,9 +329,24 @@ private fun AchievementsSheet(state: MenuState, known: Known, ink: PlayInk, show
     }
 }
 
+/** Nothing to show yet, or at all, and why. */
+@Composable
+private fun NoAchievements(known: Known, ink: PlayInk, modifier: Modifier = Modifier) {
+    val p = known.found
+    val (title, text) = when {
+        !known.done -> R.string.accounts_steam_fetching to R.string.accounts_achievements_loading_text
+        p == null -> R.string.accounts_achievements_failed to if (NetGate.closed) R.string.accounts_ra_list_private else R.string.accounts_ra_list_failed_text
+        else -> R.string.accounts_steam_nothing to R.string.accounts_ra_list_none_text
+    }
+    Column(modifier.padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(Tx.s(title), style = MaterialTheme.typography.titleSmall, color = ink.ink)
+        Text(Tx.s(text), style = MaterialTheme.typography.labelLarge, color = ink.quiet)
+    }
+}
+
 @Composable
 private fun AchievementRows(state: MenuState, p: RetroAchievements.Progress, ink: PlayInk) {
-    val list = remember(p) { RaList.filter(p.achievements, RaList.Filter.Locked) + RaList.filter(p.achievements, RaList.Filter.Unlocked) }
+    val list = remember(p) { achievementLine(p) }
     LaunchedEffect(list) { state.count = list.size }
     val scroll = rememberLazyListState()
     // Set as close as the words of the home.
@@ -344,3 +386,7 @@ private fun AchievementRows(state: MenuState, p: RetroAchievements.Progress, ink
         }
     }
 }
+
+/** A row's name where no game runs, and its line picture. */
+internal fun menuLabel(i: MenuItem): String = look(i).first
+internal fun menuGlyph(i: MenuItem): Glyph = look(i).second

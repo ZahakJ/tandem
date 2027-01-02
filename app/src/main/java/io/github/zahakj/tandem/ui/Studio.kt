@@ -248,8 +248,16 @@ object Studio {
         if (s != null && s.grid != IconGridStore.config) lines += Tx.s(R.string.studio_change_tiles)
         if (s != null && s.widgets != WidgetStore.config && lines.none { it.startsWith(Tx.s(R.string.studio_part_widgets)) }) lines += Tx.s(R.string.studio_part_widgets)
         if (s != null) lines += ToolText.changes(s.tools)
+        if (s != null) lines += barColors(s.settings.look.barColors, settled().settings.look.barColors)
         if (lines.isEmpty()) lines += Tx.s(R.string.studio_change_other)
         if (lines != changes) changes = lines
+    }
+
+    /** The bar's icons with another color than before, each with it ("Plaza: Orange"); of a whole look, in one line. */
+    private fun barColors(was: Map<String, String>, now: Map<String, String>): List<String> {
+        val apps = (was.keys + now.keys).filter { was[it] != now[it] }.mapNotNull(SystemBar::item)
+        if (wide && apps.isNotEmpty()) return listOf(Tx.s(R.string.look_bar_icons))
+        return apps.map { Tx.s(R.string.studio_change_line, it.title, Tx.s(shadeName(now[it.id]))) }
     }
 
     private fun settledDiffers(s: Snap) = s.differs(settled())
@@ -271,6 +279,7 @@ object Studio {
     /** X: the draft is written. Undo on the toast puts back what was saved before. */
     fun save() {
         if (!open) return
+        keepShown()
         settle()
         val was = start
         if (was == null || !was.differs(Snap.take())) { Sounds.error(); Toasts.show(Tx.s(R.string.studio_compare_same)); return }
@@ -416,7 +425,7 @@ object Studio {
     }
 
     /** The rows of the board on show: the part's, or a tab's own. */
-    fun rows(): List<SettingRow> = when (tab) {
+    fun rows(tab: Tab = this.tab): List<SettingRow> = when (tab) {
         Tab.Parts -> parts()[spot]
         Tab.Tune -> parts()[StudioPlan.TUNE]
         Tab.Share -> parts()[StudioPlan.SHARE]
@@ -464,7 +473,10 @@ object Studio {
     private val SYSTEM_ART = setOf("Icon art", "Drawings show")
 
     /** The tool the Tools tab is on: its page stands over the home, where its layout and choices act (PlayNextPreview). */
-    val toolHeld: ToolPlan? get() = if (showing && tab == Tab.Tools) tool else null
+    val toolHeld: ToolPlan? get() = if (showing && tab == Tab.Tools && toolsRest) tool else null
+    /** The Tools tab has stood for a moment: one only passed with L1 or R1 makes no page over the home ([TOOLS_REST_MS], StudioHost). */
+    internal var toolsRest by mutableStateOf(false)
+    internal const val TOOLS_REST_MS = 300L
     /** The tool chosen there. */
     var tool by mutableStateOf(ToolPlans.all.first())
         private set
@@ -581,6 +593,7 @@ object Studio {
     fun close() {
         if (!open) return
         putBack()
+        keepShown()
         settle()
         if (dirty) {
             noteRows()
@@ -638,6 +651,12 @@ object Studio {
         noteRows()
     }
 
+    /** A color on show for an icon of the bar is part of the draft, as every press in Bar icons is: saving and leaving count it. */
+    private fun keepShown() {
+        if (comparing) endCompare()
+        BarPicker.keepShown()
+    }
+
     /** Ends whatever is in the air, keeping none of it: the comparison, a knob held (put back), a look tried (taken off). */
     private fun settle() {
         if (comparing) endCompare()
@@ -693,13 +712,13 @@ object Studio {
             } else if (holdsDock) {
                 val by = along(if (b == Button.L1) -1 else 1)
                 if (ctx?.let { DockPicker.move(it, by) } == true) { Sounds.move(); noteRows() } else Sounds.error()
-            } else if (holdsBar) BarPicker.nudge(along(if (b == Button.L1) -1 else 1))
+            } else if (holdsBar) { if (!BarPicker.painting) BarPicker.nudge(along(if (b == Button.L1) -1 else 1)) }
             else stepTab(if (b == Button.L1) -1 else 1)
             // The toast's own button first (Undo after Save), then Before.
             Button.Select -> if (Toasts.message != null && Toasts.action != null) Toasts.act() else compare()
             Button.Start -> close()
             Button.X -> save()
-            Button.Y, Button.Grab -> if (holdsRows) RowPicker.change() else undoLast()
+            Button.Y, Button.Grab -> if (holdsRows) RowPicker.change() else if (holdsBar) paintBarIcon() else undoLast()
             else -> Unit
         }
         return true
@@ -774,6 +793,7 @@ object Studio {
         putBack()
         settle()
         tab = t
+        toolsRest = false
         ToolChange.rest()
         level = if (t == Tab.Parts) Level.Spots else Level.Board
         knobKey = null
@@ -920,8 +940,11 @@ object Studio {
     /** A tap on an icon of Bar icons: it goes from the bar to the shelf, or from there to the bar. */
     fun tapBarIcon(id: String) { if (holdsBar) { row()?.let { touched += it.en }; fresh = null; BarPicker.tap(id) } }
 
+    /** Y on an icon of Bar icons: its colours to choose from. */
+    fun paintBarIcon() { if (holdsBar) { row()?.let { touched += it.en }; fresh = null; BarPicker.paint() } }
+
     /** A finger has picked an icon up there. */
-    internal fun dragsBar(): Boolean { if (!holdsBar) return false; row()?.let { touched += it.en }; fresh = null; return true }
+    internal fun dragsBar(): Boolean { if (!holdsBar || BarPicker.painting) return false; row()?.let { touched += it.en }; fresh = null; return true }
 
     /** A tap on an app in the dock's strip: the highlight goes there and it is put on or taken off. */
     fun tapDockApp(key: String) {

@@ -50,6 +50,52 @@ class StudioPlanTest {
         }
     }
 
+    /** Customize, from Y on a game or a tile: a part this home has, and a row that is on it. */
+    @Test(timeout = 10_000) fun customizeOpensWhereItsLooksAre() {
+        for (layout in StudioPlan.layouts) for (onHome in listOf(true, false)) for (on in StudioPlan.On.entries) {
+            val (spot, knob) = StudioPlan.looksOf(layout, onHome, on)
+            assertTrue("$layout: $spot", spot in ids)
+            if (knob != null) {
+                assertTrue("$layout offers $knob", StudioPlan.offers(knob, home(layout)))
+                assertEquals("$layout: $knob", spot, StudioPlan.partOf(knob, home(layout)))
+            }
+            if (!onHome) assertEquals("$layout: a page of games", "games", spot)
+        }
+        fun game(layout: String, on: StudioPlan.On = StudioPlan.On.Game) = StudioPlan.looksOf(layout, onHome = true, on)
+        for (layout in listOf("carousel", "list", "prism", "grid")) assertEquals(layout, StudioPlan.START to null, game(layout))
+        assertEquals("games" to "Continue row", game("console"))
+        assertEquals("hero" to "Continue card", game("grid", StudioPlan.On.Card))
+        assertEquals("hero" to "Resume page", game("grid", StudioPlan.On.Resume))
+        assertEquals("hero" to "Recently played strip", game("grid", StudioPlan.On.Strip))
+    }
+
+    /** From a home, the row Customize lands on leaves that home in view: none that shows only on the pages of games. */
+    @Test(timeout = 10_000) fun customizeKeepsTheHomeInView() {
+        for (layout in StudioPlan.layouts) for (oneScreen in listOf(false, true)) for (on in StudioPlan.On.entries) {
+            val state = home(layout).copy(oneScreen = oneScreen)
+            val (spot, knob) = StudioPlan.looksOf(layout, onHome = true, on)
+            val kind = SettingsPlan.homeKind(layout)
+            val parts = StudioPlan.spots.associate { s -> s.id to s.picks.filter { SettingsPlan.shows(it.layout, kind) }.map { it.label } }
+            val rows = StudioPlan.arrange(parts, state) { it }.getValue(spot)
+            val row = knob ?: rows.first()
+            assertTrue("$layout, $on: $row is not on $spot", row in rows)
+            val place = StudioPlan.place(row, state)
+            assertTrue("$layout, $on: $row shows on $place", place == StudioPlan.Place.Home || place == StudioPlan.Place.Resume)
+        }
+    }
+
+    /** Down gets to the last line from every column, and Up to it round the top: the nearest one there when it is short. */
+    @Test fun aShortLastLineIsReachedFromEveryColumn() {
+        for (columns in 2..3) for (n in columns + 1..15) {
+            val last = (n - 1) / columns * columns
+            for (c in 0 until columns) {
+                val there = minOf(last + c, n - 1)
+                assertEquals("down, $c of $n", there, StudioPlan.moveKnob(last - columns + c, n, 0, 1, columns))
+                assertEquals("up round the top, $c of $n", there, StudioPlan.moveKnob(c, n, 0, -1, columns))
+            }
+        }
+    }
+
     @Test fun everyDialIsAHandleOnAPart() {
         val lost = StudioPlan.tune.filter { StudioPlan.spotOf(it) == null }
         assertTrue("Fine-tune dials on no part: $lost", lost.isEmpty())

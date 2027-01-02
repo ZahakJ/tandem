@@ -380,7 +380,7 @@ object FolderArtCache {
 
     /** A picture source decoded to about [px] on its longer side (never the full file). */
     private fun load(ctx: Context, src: String, px: Int): Bitmap? {
-        if (src.startsWith("pkg:")) return AppTileIcons.load(ctx, src.removePrefix("pkg:"), px.coerceAtLeast(64))?.asAndroidBitmap()
+        if (src.startsWith("pkg:")) return AppTileIcons.draw(ctx, src.removePrefix("pkg:"), px.coerceAtLeast(64))?.asAndroidBitmap()
         val f = File(src)
         if (!f.isFile) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

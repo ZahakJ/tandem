@@ -265,6 +265,9 @@ fun FolderPopupHost() {
 
 // --- What the home layouts show -----------------------------------------------------------------------------
 
+/** The picture behind it; none for a present, which doesn't say what is in it (NewWrap.kt). */
+internal val HomeEntry.behind: File? get() = hero.takeUnless { NewWrap.hides(game) }
+
 /** One thing on the home screen: a system, a collection, the genres, or the game you were last playing. */
 data class HomeEntry(
     val key: String,
@@ -293,8 +296,8 @@ internal fun carriedEntries(old: List<HomeEntry>, new: List<HomeEntry>): List<Ho
 private const val CONTINUE_ENTRY = "c:continue"
 
 internal fun heroOf(games: List<Game>): File? {
-    // Prefer the most recently played game's art, then any game with a hero or screenshot.
-    val ordered = games.byOnceDescending { it.meta.lastPlayed }
+    // Prefer the most recently played game's art, then any game with a hero or screenshot. A present's is not given away.
+    val ordered = games.filterNot { NewWrap.has(it) }.byOnceDescending { it.meta.lastPlayed }
     for (g in ordered.take(40)) {
         val lib = Libraries.of(g) ?: continue
         (lib.hero(g) ?: lib.screenshot(g))?.let { return it }
@@ -344,7 +347,7 @@ private fun homeEntries(libs: List<PlatformLibrary>, rows: List<RowSpec>, own: M
                             // One key whichever game it holds, so the highlight stays on it when the game changes.
                             CONTINUE_ENTRY, g.title, Tx.s(if (resumes) R.string.home_entry_resume else R.string.home_entry_continue, g.platform.name), "▶", Palette.Mint, listOf(g),
                             lib?.keyArt(g, bottom), Selected.GameItem(g), game = g,
-                        ) { Launcher.launch(ctx, g) },
+                        ) { NewWrap.press(ctx, g) },
                     )
                 }
                 "systems" -> systems()
@@ -374,7 +377,7 @@ private fun homeEntries(libs: List<PlatformLibrary>, rows: List<RowSpec>, own: M
                             HomeEntry(
                                 GroupPaging.keyIn(row.id, g.key), g.title, g.platform.name, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g, bottom),
                                 Selected.GameItem(g), game = g,
-                            ) { Launcher.launch(ctx, g) },
+                            ) { NewWrap.press(ctx, g) },
                         )
                     }
                     if (games.size > row.most) add(
@@ -681,7 +684,7 @@ private fun HomeCarousel(entries: List<HomeEntry>) {
         // Read Selection so the caption follows focus.
         val sel = io.github.zahakj.tandem.Selection.current
         val shown = entries.firstOrNull { it.selected == sel } ?: current
-        if (shown != null) FlowCaption(shown.title, shown.subtitle, shown.color)
+        if (shown != null) FlowCaption(nameOf(shown.game, shown.title), shown.subtitle, shown.color)
         // The shoulders' strip: the sections under the cards (it steps aside for the Now playing card, which needs the room).
         if (now == null) HomeStrip(
             entries, entries.firstOrNull { it.selected == sel }?.key ?: GroupPaging.last ?: shown?.key,
@@ -746,7 +749,7 @@ private fun HomeList(entries: List<HomeEntry>) {
             if (Store.settings.look.nowPlaying) nowPlaying()?.let { r -> item("now") { NowPlayingCard(r) } }
             itemsIndexed(entries, key = { _, e -> e.key }) { i, e ->
                 ListRow(
-                    e.title, e.subtitle, e.short.takeIf { e.game == null && e.short.length > 1 }, e.color,
+                    nameOf(e.game, e.title), e.subtitle, e.short.takeIf { e.game == null && e.short.length > 1 }, e.color,
                     Modifier.remembersFocus(route, e.key, i == 0, known), art = { EntryArt(e) },
                     onFocus = { FocusMemory.remember(route, e.key); GroupPaging.last = e.key; focusedKey = e.key; io.github.zahakj.tandem.Selection.current = e.selected },
                     onClick = e.open,
@@ -769,11 +772,12 @@ private fun HomeList(entries: List<HomeEntry>) {
 private fun EntryPreview(e: HomeEntry) {
     AnimatedContent(e, transitionSpec = { fadeIn(Motion.fade(260)) togetherWith fadeOut(Motion.fade(160)) }, label = "preview") { entry ->
         Box(Modifier.fillMaxSize().background(Palette.Card.copy(alpha = 0.7f))) {
-            if (entry.hero != null) KenBurns(entry.hero, Modifier.fillMaxSize().fadeMask(0.25f to 1f, 1f to 0f), moving = Store.settings.look.kenBurns, screen = LocalScreenSlot.current.art.takeIf { entry.game != null })
+            val hero = entry.behind
+            if (hero != null) KenBurns(hero, Modifier.fillMaxSize().fadeMask(0.25f to 1f, 1f to 0f), moving = Store.settings.look.kenBurns, screen = LocalScreenSlot.current.art.takeIf { entry.game != null })
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp)) {
                 if (entry.game == null) CoverFan(remember(entry.key, io.github.zahakj.tandem.inside.GamePictures.revision) { covers(entry.games) }, spread = 1.2f, modifier = Modifier.fillMaxWidth().height(110.dp).riseIn(entry.key).floating(entry.key.hashCode(), bob = 4.dp))
                 Spacer(Modifier.height(10.dp))
-                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(nameOf(entry.game, entry.title), Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(entry.subtitle, style = MaterialTheme.typography.titleSmall, color = entry.color, maxLines = 1)
             }
         }
@@ -939,8 +943,8 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
         val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra))
         layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
     }
-    KeyedContent(e, under, contentKey = { it.key to it.hero }, transitionSpec = { fadeIn(Motion.fade(450)) togetherWith fadeOut(Motion.fade(300)) }, label = "console-bg") { entry ->
-        val hero = entry.hero
+    KeyedContent(e, under, contentKey = { it.key to it.behind }, transitionSpec = { fadeIn(Motion.fade(450)) togetherWith fadeOut(Motion.fade(300)) }, label = "console-bg") { entry ->
+        val hero = entry.behind
         // The art takes the whole screen on the theme's night, opaque: it never mixes with the wallpaper, and it fades
         // into the night towards the words and the row (no band, the night is the art's own ground). A thing with no
         // art leaves the wallpaper be.
@@ -1131,12 +1135,12 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                 val m = g.meta
                 val detail = listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts()
                 ListRow(
-                    g.title + if (m.favorite) "  ♥" else "", detail,
+                    nameOf(g) + if (m.favorite) "  ♥" else "", detail,
                     if (m.playSeconds > 0) formatPlayLong(m.playSeconds) else null, Palette.forName(g.platform.id),
                     Modifier.remembersFocus(routeKey, g.key, folders.isEmpty() && i == 0),
-                    art = { GameArt(g) },
+                    art = { GameArt(g, wraps = true) },
                     onFocus = { FocusMemory.remember(routeKey, g.key); focusedGame = g; io.github.zahakj.tandem.Selection.current = Selected.GameItem(g) },
-                    onClick = { Launcher.launch(ctx, g) },
+                    onClick = { NewWrap.press(ctx, g) },
                 )
             }
         }
@@ -1155,13 +1159,15 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
 /** The highlighted game beside a list: its wide picture, its name and the start of its story. */
 @Composable
 private fun ListGamePreview(game: Game) {
+    val present = NewWrap.hides(game)
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(0.55f)) {
-            HeroArt(game, Modifier.fillMaxSize().heroFade())
+        Box(Modifier.fillMaxWidth().weight(0.55f), contentAlignment = Alignment.Center) {
+            if (present) GiftPicture(Gift.of(game), Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
+            else HeroArt(game, Modifier.fillMaxSize().heroFade())
         }
         Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            storyLine(game.meta.description)?.let {
+            Text(nameOf(game), style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            storyLine(game.meta.description)?.takeUnless { present }?.let {
                 Spacer(Modifier.height(4.dp))
                 ClippedStory(
                     it, MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Muted,
@@ -1205,11 +1211,11 @@ internal fun FolderListView(
                     val g = i.game
                     val m = g?.meta
                     ListRow(
-                        i.title + if (m?.favorite == true) "  ♥" else "",
+                        nameOf(g, i.title) + if (m?.favorite == true) "  ♥" else "",
                         if (g != null && m != null) listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts() else listOf(i.type, i.detail).filter { it.isNotEmpty() }.joinParts(),
                         m?.takeIf { it.playSeconds > 0 }?.let { formatPlayLong(it.playSeconds) }, i.color,
                         Modifier.remembersFocus(route, i.key, i.key == target),
-                        art = { if (g != null) GameArt(g) else Box(Modifier.fillMaxSize().background(i.color.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) { TileArtView(i.art, 36.dp) } },
+                        art = { if (g != null) GameArt(g, wraps = true) else Box(Modifier.fillMaxSize().background(i.color.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) { TileArtView(i.art, 36.dp) } },
                         onFocus = { FocusMemory.remember(route, i.key); shown = i; onFocus(i) },
                         onLong = { onLong(i) },
                         onClick = { onOpen(i) },
@@ -1249,7 +1255,7 @@ fun GameCarouselView(routeKey: String, folders: List<GroupItem>, games: List<Gam
             FlowItem(
                 g.key, g.title, listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()).joinParts(),
                 Palette.forName(g.platform.id), Selected.GameItem(g), game = g,
-            ) { Launcher.launch(ctx, g) }
+            ) { NewWrap.press(ctx, g) }
         }
     }
     val portrait = Store.settings.look.cardShape == "portrait"
@@ -1257,7 +1263,7 @@ fun GameCarouselView(routeKey: String, folders: List<GroupItem>, games: List<Gam
         Coverflow(routeKey, items, if (portrait) 150.dp else 200.dp, if (portrait) 214.dp else 200.dp, Modifier.fillMaxWidth().weight(1f))
         val sel = io.github.zahakj.tandem.Selection.current
         val shown = items.firstOrNull { it.selected == sel } ?: items.firstOrNull()
-        if (shown != null) FlowCaption(shown.title, shown.subtitle, shown.color)
+        if (shown != null) FlowCaption(nameOf(shown.game, shown.title), shown.subtitle, shown.color)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -1500,7 +1506,7 @@ private fun consoleEntries(base: List<HomeEntry>): List<HomeEntry> {
             else HomeEntry(
                 "c:${g.key}", g.title, g.platform.name, "▶", Palette.Mint, listOf(g), lib?.keyArt(g, bottom),
                 Selected.GameItem(g), game = g,
-            ) { Launcher.launch(ctx, g) }
+            ) { NewWrap.press(ctx, g) }
         }
         base.flatMap { if (it.key == CONTINUE_ENTRY) opened else listOf(it) }
     }

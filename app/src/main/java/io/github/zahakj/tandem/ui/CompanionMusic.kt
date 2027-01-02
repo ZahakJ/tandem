@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import io.github.zahakj.tandem.data.mutableIntStateOf
 import io.github.zahakj.tandem.data.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -61,7 +63,31 @@ object CompanionMusic {
         private set
 
     /** The rows under the songs. */
-    val lows: List<MusicDo> get() = CompanionNav.levels(4, io.github.zahakj.tandem.music.GameMix.offered)
+    val lows: List<MusicDo> get() {
+        val mix = io.github.zahakj.tandem.music.GameMix
+        val levels = CompanionNav.levels(4, mix.offered)
+        return if (Album.on && mix.game != null && AccessOffer.volume(Tx.context, mix.offered)) levels + MusicDo.Access else levels
+    }
+
+    /** The question whether the handheld's own access may be used, in place of the page; null while it isn't asked. */
+    var question by mutableStateOf<ConfirmRequest?>(null)
+        private set
+    /** The answer the controller is on: 0 is Not now, so that a stray A changes nothing. */
+    var answer by mutableIntStateOf(0)
+        private set
+
+    /** How far the question's rows are read, where they are more than fit: down goes to their end before the answers. */
+    internal val read = androidx.compose.foundation.ScrollState(0)
+    internal var toEnd by mutableStateOf(false)
+        private set
+
+    fun ask(ctx: android.content.Context) { Sounds.select(); answer = 0; toEnd = false; question = handheldQuestion(ctx) }
+
+    fun answer(yes: Boolean) {
+        val q = question ?: return
+        question = null
+        if (yes) { Sounds.confirm(); low = MusicDo.Level; q.action() } else Sounds.back()
+    }
 
     const val COLUMNS = 4
 
@@ -74,7 +100,7 @@ object CompanionMusic {
         open = true
     }
 
-    fun hide() { if (open) { open = false; MusicLib.rest() } }
+    fun hide() { question = null; if (open) { open = false; MusicLib.rest() } }
 
     /** One step back: from the albums to the songs that are on, from those to the companion. */
     fun back() { Sounds.back(); if (albums && Album.on) { MusicUi.enter(Album.from!!, Album.list(), Album.index); albums = false } else hide() }
@@ -99,13 +125,29 @@ object CompanionMusic {
     }
 
     fun onPad(ctx: android.content.Context, p: Pad, rtl: Boolean) {
+        if (question != null) {
+            when (p) {
+                Pad.B -> answer(false)
+                Pad.A -> answer(answer == 1)
+                Pad.Up, Pad.Down -> {
+                    val down = p == Pad.Down
+                    when {
+                        down && !toEnd && read.value < read.maxValue -> { toEnd = true; Sounds.move() }
+                        !down && toEnd && answer == 0 -> { toEnd = false; Sounds.move() }
+                        down != (answer == 1) -> { answer = if (down) 1 else 0; Sounds.move() }
+                    }
+                }
+                else -> Unit
+            }
+            return
+        }
         when (p) {
             Pad.B -> back()
             Pad.Y -> if (!albums) toAlbums()
             Pad.X -> { Sounds.select(); if (Album.on) Album.playPause() else MusicUi.carryOn(ctx) }
             Pad.L1 -> { Album.previous(); follow() }
             Pad.R1 -> { Album.next(); follow() }
-            Pad.A -> if (albums) shelf().getOrNull(at)?.let(::pick) else if (low != null) { if (low == MusicDo.Only) MusicControl.press(ctx, MusicDo.Only) {} } else { Sounds.select(); MusicUi.press(ctx, MusicUi.cursor) }
+            Pad.A -> if (albums) shelf().getOrNull(at)?.let(::pick) else if (low != null) { low?.takeIf { it == MusicDo.Only || it == MusicDo.Access }?.let { MusicControl.press(ctx, it) {} } } else { Sounds.select(); MusicUi.press(ctx, MusicUi.cursor) }
             Pad.Up, Pad.Down, Pad.Left, Pad.Right -> {
                 val on = (p == Pad.Right) != rtl
                 if (!albums) { if (p == Pad.Up || p == Pad.Down) go(if (p == Pad.Down) 1 else -1) else MusicControl.step(low ?: MusicDo.Level, if (on) 1 else -1) }
@@ -136,6 +178,11 @@ object CompanionMusic {
 internal fun CompanionMusicPanel() {
     val ctx = LocalContext.current
     val ink = MusicInk.theme()
+    // Access came or went: the game's level with it.
+    val access = ShizukuWatch.version
+    val opened = remember { access }
+    LaunchedEffect(access) { if (access != opened) io.github.zahakj.tandem.music.GameMix.look(ctx) }
+    CompanionMusic.question?.let { AccessQuestion(it); return }
     Column(Modifier.fillMaxSize().background(Palette.Night).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             TapButton(Tx.s(R.string.screens_back_companion)) { Sounds.back(); CompanionMusic.hide() }
@@ -149,6 +196,19 @@ internal fun CompanionMusicPanel() {
             MusicLevels(CompanionMusic.lows, ink) { it == CompanionMusic.low }
         }
     }
+}
+
+/** The popup's question as a page of the companion: the game keeps the other screen. */
+@Composable
+private fun AccessQuestion(q: ConfirmRequest) = Column(Modifier.fillMaxSize().background(Palette.Night).padding(horizontal = 18.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+    val scroll = CompanionMusic.read
+    LaunchedEffect(CompanionMusic.toEnd) { val to = if (CompanionMusic.toEnd) scroll.maxValue else 0; if (Themes.still) scroll.scrollTo(to) else scroll.animateScrollTo(to) }
+    Text(q.title(), style = MaterialTheme.typography.titleLarge, color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), Arrangement.spacedBy(10.dp)) {
+        q.body?.invoke()
+        Text(q.detail(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+    }
+    AnswerRows(listOf(Answer(Tx.s(R.string.start_not_now)), Answer(q.yes())), CompanionMusic.answer, still = Themes.still || io.github.zahakj.tandem.data.Store.settings.reduceMotion) { CompanionMusic.answer(it == 1) }
 }
 
 @Composable

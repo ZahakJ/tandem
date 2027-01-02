@@ -90,10 +90,11 @@ internal class HackName private constructor(
         private val square = Regex("""\[([^\]]*)]""")
         private val label = Regex("""\b(rom ?hack|hack|mod)\b""", RegexOption.IGNORE_CASE)
         private val by = Regex("""\bby\b.*$""", RegexOption.IGNORE_CASE)
+        private val gaps = Regex(" +")
         private val version = Regex("""\bv(er(sion)?)?\.? ?\d[\w.]*""", RegexOption.IGNORE_CASE)
 
         /** [tag] without what only says that it is a hack, whose, and which version. */
-        private fun plain(tag: String) = tag.replace(by, "").replace(label, " ").replace(version, " ").replace(Regex(" +"), " ").trim(' ', '-', ',')
+        private fun plain(tag: String) = tag.replace(by, "").replace(label, " ").replace(version, " ").replace(gaps, " ").trim(' ', '-', ',')
 
         private val places = setOf(
             "usa", "europe", "asia", "australia", "austria", "belgium", "canada", "china", "denmark", "finland", "france", "germany",
@@ -123,12 +124,13 @@ internal class HackName private constructor(
             "qubyte", "strictly", "iam8bit", "retrobit",
             "multi", "nintendo", "sega", "sony", "namco", "capcom", "konami", "taito", "atari", "retro",
         )
+        private val translated = Regex("""(?i)t[-+]\w+.*|m\d+""")
         private val language = Regex("""[A-Za-z]{2}(-[A-Za-z]{2,4})?|[A-Za-z]{2}-?Eng?""")
 
         private fun release(tag: String): Boolean {
             val parts = tag.split(',', '+').map(String::trim)
             // "T-En", "T+Eng1.0": a translation. "M5": five languages.
-            if (Regex("""(?i)t[-+]\w+.*|m\d+""").matches(tag) || parts.all { language.matches(it) } || parts.any(::isRegion)) return true
+            if (translated.matches(tag) || parts.all { language.matches(it) } || parts.any(::isRegion)) return true
             return Match.tokens(tag).any { it in said || it.trimEnd { c -> c.isDigit() } in said }
         }
 

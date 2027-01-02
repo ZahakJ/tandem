@@ -22,8 +22,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -41,6 +44,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -129,9 +134,12 @@ private const val ART_WAIT_MS = 1500L
 private const val PASSING_MS = 220L
 private const val REST_MS = 130L
 
-/** [g]'s art over the whole place. The one before it stays until the new one is in: never a dark screen between two. */
+/**
+ * [g]'s art over the whole place. The one before it stays until the new one is in: never a dark screen between two.
+ * [onIn]: the first one is really there. One that never comes is never said to be: what is behind it stays.
+ */
 @Composable
-internal fun HeldArt(g: Game?) {
+internal fun HeldArt(g: Game?, onIn: () -> Unit = {}) {
     var at by remember { mutableStateOf(g) }
     val came = remember { longArrayOf(0L) }
     LaunchedEffect(g?.key) {
@@ -144,6 +152,7 @@ internal fun HeldArt(g: Game?) {
     val here = at ?: return
     val arts = remember { mutableStateListOf(here) }
     var whole by remember { mutableStateOf<String?>(null) }
+    var shown by remember { mutableStateOf(false) }
     if (arts.last().key != here.key) SideEffect {
         // Passed by before it was in: it never shows.
         if (arts.size > 1) arts.removeAt(arts.lastIndex)
@@ -155,7 +164,10 @@ internal fun HeldArt(g: Game?) {
         while (arts.size > 1) arts.removeAt(0)
     }
     LaunchedEffect(here.key) { delay(ART_WAIT_MS); whole = here.key }
-    for (a in arts) key(a.key) { HeroArt(a, Modifier.fillMaxSize(), video = false, onShown = { whole = a.key }) }
+    LaunchedEffect(shown) { if (shown) onIn() }
+    CompositionLocalProvider(LocalArtAtOnce provides Motion.still) {
+        for (a in arts) key(a.key) { HeroArt(a, Modifier.fillMaxSize(), video = false, onShown = { whole = a.key; shown = true }) }
+    }
 }
 
 /** The game played last, for a page that has none of its own to show. */
@@ -180,13 +192,30 @@ internal fun ArtShade(form: ArtForm) {
     })
 }
 
+/** The words over the art: white, and until the art is there in the color the look has for its own ground. */
+private val LocalArtInk = compositionLocalOf { Color.White }
+
 @Composable
-private fun ArtSide(modifier: Modifier, form: ArtForm) = BoxWithConstraints(modifier.clipToBounds().background(ArtDark).testTag("achievements-art")) {
+private fun ArtSide(modifier: Modifier, form: ArtForm) = BoxWithConstraints(modifier.clipToBounds().testTag("achievements-art")) {
     val ui = AchievementsUi
     val unlock = if (ui.accounts && !ui.bare) AchievementAccounts.recent.getOrNull(AchievementAccounts.at - AchievementAccounts.ACCOUNTS) else null
     val far = unlock?.let { u -> remember(u.key, GameFeats.all) { AchievementAccounts.featOf(u) } }
-    HeldArt((if (unlock != null) far?.let { Libraries.byKey(it.game) } else ui.game) ?: lastGame())
-    ArtShade(form)
+    val of = (if (unlock != null) far?.let { Libraries.byKey(it.game) } else ui.game) ?: lastGame()
+    // The page opens on the breath of the game's own color, and its art comes in over that: never a dark page first.
+    val over = rememberArtIn(if (of == null) null else "art")
+    val full by remember(over) { derivedStateOf { over.come >= 1f } }
+    if (of == null) { Spacer(Modifier.fillMaxSize().background(ArtDark)); ArtShade(form) }
+    else { if (!full) JournalWash(of.key); PageArt(of, form, over) }
+    val own = washInk.ink
+    val ink = if (of == null) Color.White else lerp(own, Color.White, (over.come * 1.8f).coerceAtMost(1f))
+    CompositionLocalProvider(LocalArtInk provides ink) { ArtWords(form, unlock, over, dark = of == null) }
+}
+
+/** What stands on the art: the words, and the wall of badges. */
+@Composable
+private fun ArtWords(form: ArtForm, unlock: RecentUnlock?, over: CoverIn, dark: Boolean) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val ui = AchievementsUi
+    val white = LocalArtInk.current
     val u = when (form) { ArtForm.Wide -> maxHeight / 540.dp; ArtForm.Side -> minOf(maxHeight / 540.dp, maxWidth / 420.dp); ArtForm.Band -> maxHeight / 170.dp }.coerceIn(0.62f, 1.5f)
     val side = when (form) { ArtForm.Wide -> 48.dp * u; ArtForm.Side -> 32.dp * u; ArtForm.Band -> 24.dp }
     val big = when (form) { ArtForm.Wide -> 56f; ArtForm.Side -> 42f; ArtForm.Band -> 36f } * u
@@ -199,7 +228,7 @@ private fun ArtSide(modifier: Modifier, form: ArtForm) = BoxWithConstraints(modi
     val across = maxWidth
     if (wall) {
         // The art stays behind the badges, quiet.
-        Spacer(Modifier.fillMaxSize().background(ArtDark.copy(alpha = 0.5f)))
+        Spacer(Modifier.fillMaxSize().graphicsLayer { alpha = if (dark) 1f else over.come }.background(ArtDark.copy(alpha = 0.5f)))
         if (form == ArtForm.Wide) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = side - 6.dp, top = 40.dp * u, bottom = 40.dp * u).width(across * 0.52f), contentAlignment = Alignment.Center) { BadgeWall(shelf!!, ui.wallAt, most = 74.dp * u) }
         else BadgeWall(shelf!!, ui.wallAt, Modifier.padding(horizontal = side - 6.dp).padding(top = 82.dp * u).fillMaxWidth().height(whole * 0.5f), most = 60.dp * u)
     }
@@ -240,9 +269,9 @@ private fun ArtSide(modifier: Modifier, form: ArtForm) = BoxWithConstraints(modi
                 Words(shelf?.title ?: ui.game?.title.orEmpty(), big, form, words, true) {
                     if (shelf != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(FeatText.count(shelf), color = Color.White, fontSize = (if (form == ArtForm.Wide) 23f else 20f).times(u).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(FeatText.count(shelf), color = white, fontSize = (if (form == ArtForm.Wide) 23f else 20f).times(u).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Spacer(Modifier.width(18.dp * u))
-                            PartLine(shelf.part, Modifier.widthIn(max = 210.dp * u).fillMaxWidth().height(4.dp * u), { Color.White.copy(alpha = 0.28f) }) { Color.White }
+                            PartLine(shelf.part, Modifier.widthIn(max = 210.dp * u).fillMaxWidth().height(4.dp * u), { white.copy(alpha = 0.28f) }) { white }
                         }
                         val next = shelf.next
                         if (form != ArtForm.Band && next != null) Row(Modifier.padding(top = 6.dp * u), horizontalArrangement = Arrangement.spacedBy(11.dp * u)) {
@@ -259,13 +288,13 @@ private fun ArtSide(modifier: Modifier, form: ArtForm) = BoxWithConstraints(modi
 /** The small line at the top: the page's name, or the game an achievement is of. */
 @Composable
 private fun Over(text: String, u: Float, name: Boolean) = Text(
-    text, color = Color.White.copy(alpha = 0.88f), fontSize = (20f * u).sp, lineHeight = (26f * u).sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    text, color = LocalArtInk.current.copy(alpha = 0.88f), fontSize = (20f * u).sp, lineHeight = (26f * u).sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
     style = LocalTextStyle.current.let { if (name) it.forNames() else it },
 )
 
 @Composable
 internal fun ArtLine(text: String, size: Float, lines: Int, alpha: Float = 0.9f, name: Boolean = false) {
-    if (text.isNotBlank()) ShrinkText(text, LocalTextStyle.current.let { if (name) it.forNames() else it }.copy(fontSize = size.sp, lineHeight = (size * 1.32f).sp, fontWeight = FontWeight.SemiBold), maxLines = lines, minScale = 0.8f, color = Color.White.copy(alpha = alpha))
+    if (text.isNotBlank()) ShrinkText(text, LocalTextStyle.current.let { if (name) it.forNames() else it }.copy(fontSize = size.sp, lineHeight = (size * 1.32f).sp, fontWeight = FontWeight.SemiBold), maxLines = lines, minScale = 0.8f, color = LocalArtInk.current.copy(alpha = alpha))
 }
 
 /** The facts joined so that a second line begins with a fact, never in the middle of one. */
@@ -276,7 +305,7 @@ private fun whole(facts: List<String>): String = facts.map { it.replace(' ', '\u
 private fun Words(title: String, size: Float, form: ArtForm, modifier: Modifier, name: Boolean, under: @Composable () -> Unit) = Column(modifier, verticalArrangement = Arrangement.spacedBy(if (form == ArtForm.Band) 2.dp else 6.dp)) {
     ShrinkText(
         title, LocalTextStyle.current.let { if (name) it.forNames() else it }.copy(fontSize = size.sp, lineHeight = (size * 1.12f).sp, fontWeight = FontWeight.ExtraBold), Modifier.testTag("achievements-title"),
-        maxLines = if (form == ArtForm.Band) 1 else 2, minScale = 0.5f, color = Color.White,
+        maxLines = if (form == ArtForm.Band) 1 else 2, minScale = 0.5f, color = LocalArtInk.current,
     )
     under()
 }

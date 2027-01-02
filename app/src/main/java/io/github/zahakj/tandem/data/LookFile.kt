@@ -73,6 +73,8 @@ data class SharedLook(
     /** The rows with own ones among them ([HomeRows.shared]); a file without them has [homeSections] alone. */
     val homeRows: List<RowSpec>? = null,
     val systemTiles: String? = null,
+    /** The menu over a running game ([OverGame]). */
+    val overGame: OverGame? = null,
     val spotlightRail: String? = null,
     val spotlightBackdrop: String? = null,
     val spotlightMotion: Boolean? = null,
@@ -108,6 +110,8 @@ data class SharedLook(
     // What shows at the top of the home and in the grid's corners.
     val barHidden: List<String>? = null,
     val barIcons: List<String>? = null,
+    /** By built-in app id, each one of [BarColors]. */
+    val barColors: Map<String, String>? = null,
     val zoomHint: Boolean? = null,
     val cornerButtons: Boolean? = null,
     // The other screen's art.
@@ -153,6 +157,7 @@ data class SharedLook(
         homeSections = homeSections ?: look.homeSections,
         homeRows = homeRows ?: if (homeSections != null) emptyList() else look.homeRows,
         systemTiles = systemTiles ?: look.systemTiles,
+        overGame = overGame ?: look.overGame,
         spotlightRail = spotlightRail ?: look.spotlightRail,
         spotlightBackdrop = spotlightBackdrop ?: look.spotlightBackdrop,
         spotlightMotion = spotlightMotion ?: look.spotlightMotion,
@@ -186,6 +191,7 @@ data class SharedLook(
         barHidden = barHidden ?: look.barHidden,
         // A look from before the bar had an order says only what is put away.
         barIcons = barIcons ?: if (barHidden != null) null else look.barIcons,
+        barColors = barColors ?: look.barColors,
         zoomHint = zoomHint ?: look.zoomHint,
         cornerButtons = cornerButtons ?: look.cornerButtons,
         heroSplit = heroSplit ?: look.heroSplit,
@@ -230,6 +236,8 @@ data class SharedLook(
         homeSections = homeSections?.takeIf { s -> s.isNotEmpty() && s.size <= 3 && s.distinct().size == s.size && s.all { it in HOME_SECTIONS } },
         homeRows = homeRows?.let(HomeRows::sanitized),
         systemTiles = systemTiles.oneOf("pastel", "solid", "glass", "mono"),
+        // A look or colors this Tandem does not know: the player's own menu stays as it is.
+        overGame = overGame?.takeIf { it.look in OverGame.LOOKS && it.colors in OverGame.COLORS }?.clean(),
         spotlightRail = spotlightRail.oneOf("left", "right"),
         spotlightBackdrop = spotlightBackdrop.oneOf("art", "blur", "dim"),
         spotlightMotion = spotlightMotion,
@@ -263,6 +271,7 @@ data class SharedLook(
         dockIconShape = dockIconShape.oneOf("rounded", "circle", "square"),
         barHidden = barHidden?.filter { it in Ids.bar }?.distinct()?.let { OwnIds.hidden(it) },
         barIcons = barIcons?.let(OwnIds::list)?.filter { it in OwnPlaces.ALL },
+        barColors = barColors?.let(BarColors::clean),
         zoomHint = zoomHint,
         cornerButtons = cornerButtons,
         bottomMode = bottomMode.oneOf("details", "art", "both", "clock"),
@@ -314,6 +323,7 @@ data class SharedLook(
             homeSections = look.homeSections,
             homeRows = look.homeRows.takeIf { it.isNotEmpty() }?.let(HomeRows::shared),
             systemTiles = look.systemTiles,
+            overGame = look.overGame,
             spotlightRail = look.spotlightRail,
             spotlightBackdrop = look.spotlightBackdrop,
             spotlightMotion = look.spotlightMotion,
@@ -347,6 +357,7 @@ data class SharedLook(
             dockIconShape = look.dockIconShape,
             barHidden = look.barHidden,
             barIcons = look.barIcons,
+            barColors = look.barColors,
             zoomHint = look.zoomHint,
             cornerButtons = look.cornerButtons,
             bottomMode = settings.bottomMode,

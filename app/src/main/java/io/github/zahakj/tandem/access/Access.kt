@@ -57,7 +57,7 @@ object Access {
         next.writeText(way.id)
         if (!next.renameTo(f)) { f.writeText(way.id); next.delete() }
         chosen = way; readAt = SystemClock.elapsedRealtime()
-        if (way != Way.Handheld) Handheld.turnOff()
+        if (way != Way.Handheld) { Handheld.turnOff(); runCatching { io.github.zahakj.tandem.A11yHeal.settle(ctx.applicationContext) } }
         android.os.Handler(android.os.Looper.getMainLooper()).post { io.github.zahakj.tandem.ui.ShizukuWatch.version++ }
     }
 

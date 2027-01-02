@@ -127,7 +127,8 @@ fun rememberFramedRequest(file: File, w: Int, h: Int, frame: ArtFrame): ImageReq
 internal fun rememberFramedRequest(file: File, w: Int, h: Int, zoom: Float): ImageRequest {
     val ctx = LocalContext.current
     val stamp = Images.stampOf(file.path)
-    return remember(file, stamp, w, h, zoom) { framedRequest(ctx, file, w, h, zoom, stamp) }
+    val atOnce = LocalArtAtOnce.current
+    return remember(file, stamp, w, h, zoom, atOnce) { framedRequest(ctx, file, w, h, zoom, stamp).let { if (atOnce) it.newBuilder().crossfade(0).build() else it } }
 }
 
 internal fun framedRequest(ctx: android.content.Context, file: File, w: Int, h: Int, zoom: Float, stamp: Int = 0): ImageRequest {

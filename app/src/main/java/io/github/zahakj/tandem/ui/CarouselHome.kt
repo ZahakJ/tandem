@@ -125,7 +125,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
             FlowItem(
                 "g:${g.key}", g.title, listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre)).joinParts(),
                 Palette.forName(g.platform.id), Selected.GameItem(g), game = g,
-            ) { Launcher.launch(ctx, g) }
+            ) { NewWrap.press(ctx, g) }
         } + reel.apps.map { a -> FlowItem(a.key, a.title, a.blurb, a.color, a.onHomeSelected(), app = a) { a.open(ctx) } }
     }
     // The box in the middle: the one the reel's highlight is on, or was on before it went to the dock.
@@ -169,6 +169,8 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
             Button.X -> {
                 // An app has no back to its box.
                 if (Store.settings.look.xButton == "swap" || app != null) return@InterceptButtons false
+                // Nor a present, until it is opened.
+                if (NewWrap.hides(current)) return@InterceptButtons true
                 turned = !turned
                 Sounds.page()
                 true
@@ -235,7 +237,7 @@ private fun RowScope.CarouselHints(game: Game?, turned: Boolean) {
     }
     val running = runningOf(game)
     ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running != null) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
-    if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
+    if (Store.settings.look.xButton != "swap" && !NewWrap.hides(game)) ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
     if (running != null) CloseHint(running, Tx.s(R.string.common_close))
     else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
 }
@@ -244,7 +246,7 @@ private fun RowScope.CarouselHints(game: Game?, turned: Boolean) {
 @Composable
 private fun CarouselBackdrop(game: Game) {
     val slot = LocalScreenSlot.current
-    val hero = remember(game.key, slot, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game, slot == ScreenSlot.Bottom) }
+    val hero = remember(game.key, slot, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game, slot == ScreenSlot.Bottom) }.takeUnless { NewWrap.hides(game) }
     AnimatedContent(
         hero, Modifier.fillMaxSize().underTopBar(), transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "carousel-bg",
     ) { art ->

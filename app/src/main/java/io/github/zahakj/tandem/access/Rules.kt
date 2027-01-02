@@ -40,7 +40,6 @@ object Rules {
         // What runs, and closing it.
         Act("ps", "-A", "-o", "PID,NAME"),
         Act("dumpsys", "activity", "activities"),
-        Act("dumpsys", "meminfo", PKG),
         Act("dumpsys", "(?:display|input)"),
         Act("dumpsys", "SurfaceFlinger", "--display-id"),
         Act("am", "force-stop", "(?!$self$)$PKG"),
@@ -114,11 +113,14 @@ object Rules {
             Regex.escape(io.github.zahakj.tandem.monitor.RetroidPanel.COMMAND),
             Regex.escape("dumpsys activity activities | grep -E 'Display #|ResumedActivity'"),
             Regex.escape("ps -A -o PID,UID,RSS,NAME; echo $SPLIT; dumpsys activity lru; echo $SPLIT; dumpsys activity activities"),
+            Regex.escape("dumpsys meminfo -c --oom; echo $SPLIT; grep VmSwap /proc/[0-9]*/status"),
             """ps -A -o ETIME,NAME; echo [A-Za-z0-9_-]+; dumpsys activity activities""",
             """echo [0-9]{1,6} > /sys/class/backlight/panel1-backlight/brightness""",
             Regex.escape("cat /sys/class/backlight/panel1-backlight/brightness /sys/class/backlight/panel1-backlight/max_brightness"),
             """settings put system '(?:$SYSTEM_KEYS)' '-?[0-9.]{1,12}'(?:; settings put system '(?:$SYSTEM_KEYS)' '-?[0-9.]{1,12}')*""",
             """$tool 'focus' '$INT'""",
+            // Says two numbers of Android's own, which the calls below go by. It does nothing.
+            """$tool 'numbers'""",
             """$tool 'remove'(?: '$INT')+""",
             """$tool 'clip' '[^'\p{Cntrl}]*' 'content://$self\.[^'\s]+' '[A-Za-z0-9_./+-]+'""",
             """exec env $tool content [0-9]{1,20} $INT""",

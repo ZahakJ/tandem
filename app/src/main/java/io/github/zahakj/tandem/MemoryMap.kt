@@ -17,6 +17,8 @@ data class MemInfo(
     val buffers: Long = 0,
     val swapTotal: Long = 0,
     val swapFree: Long = 0,
+    /** What the kernel itself can be seen to hold: its own tables and buffers. Its drivers hold more that it doesn't list. */
+    val kernel: Long = 0,
 ) {
     val used: Long get() = (total - available).coerceAtLeast(0)
     val usedFraction: Float get() = if (total > 0) used.toFloat() / total else 0f
@@ -28,9 +30,12 @@ data class MemInfo(
 /** Where an app stands with Android, from its oom adjustment: in front, running (seen or heard), background, cached, or Android itself. */
 enum class ProcState { Front, Active, Background, Cached, System }
 
-/** One line of `ps -A -o PID,UID,RSS,NAME`. */
-data class ProcLine(val pid: Int, val uid: Int, val rssKb: Long, val name: String) {
-    val rss: Long get() = rssKb * 1024
+/**
+ * One line of `ps -A -o PID,UID,RSS,NAME`. [rssKb] counts what it shares with others in full, so it is never shown or added
+ * up: [fairKb] is, its fair share (MemoryShare.kt), null while that isn't known.
+ */
+data class ProcLine(val pid: Int, val uid: Int, val rssKb: Long, val name: String, val fairKb: Long? = null) {
+    val share: Long? get() = fairKb?.times(1024)
 }
 
 /** One process in `dumpsys activity lru`: its oom adjustment ("fg", "cch"…) and process state ("TOP", "CEM"…). */
@@ -38,10 +43,13 @@ data class LruEntry(val pid: Int, val process: String, val adj: String, val proc
     val state: ProcState get() = MemoryMap.stateOf(adj, procState)
 }
 
-/** Every process of one app (or, for [MemoryMap.NATIVE], every process that isn't an app), largest first. */
+/** Every process of one app (or, for [MemoryMap.NATIVE], every process that isn't an app), largest first. [MemoryMap.KERNEL] has one that stands for it. */
 data class AppMemory(val pkg: String, val processes: List<ProcLine>, val state: ProcState, val uid: Int, val hasActivities: Boolean = false) {
-    val rss: Long get() = processes.sumOf { it.rss }
-    val isApp: Boolean get() = pkg != MemoryMap.NATIVE && uid >= MemoryMap.FIRST_APP_UID
+    /** What it takes: the one size shown anywhere. Null while it isn't known. */
+    val share: Long? get() = if (processes.any { it.fairKb == null }) null else processes.sumOf { it.fairKb!! } * 1024
+    /** Shared memory counted in full: only good for an order while no [share] is known. */
+    internal val rssKb: Long get() = processes.sumOf { it.rssKb }
+    val isApp: Boolean get() = pkg != MemoryMap.NATIVE && pkg != MemoryMap.KERNEL && uid >= MemoryMap.FIRST_APP_UID
 }
 
 object MemoryMap {
@@ -49,6 +57,10 @@ object MemoryMap {
     const val FIRST_APP_UID = 10_000
     /** The group every non-app process (daemons, Android's own services) is shown as. */
     const val NATIVE = "*native"
+    /** What no process has: the kernel and its drivers. */
+    const val KERNEL = "*kernel"
+
+    val largestFirst: Comparator<AppMemory> = compareByDescending<AppMemory> { it.share ?: -1 }.thenByDescending { it.rssKb }.thenBy { it.pkg }
 
     fun parseMemInfo(text: String): MemInfo? {
         val kb = HashMap<String, Long>()
@@ -63,7 +75,9 @@ object MemoryMap {
         val buffers = kb["Buffers"] ?: 0
         // Kernels before 3.14 have no MemAvailable: free plus page cache is the old estimate.
         val available = (kb["MemAvailable"] ?: (free + cached + buffers)).coerceIn(0, total)
-        return MemInfo(total, available, free, cached, buffers, kb["SwapTotal"] ?: 0, kb["SwapFree"] ?: 0)
+        // KernelStack is part of VmallocUsed.
+        val kernel = listOf("SUnreclaim", "PageTables", "VmallocUsed", "Percpu").sumOf { kb[it] ?: 0 }
+        return MemInfo(total, available, free, cached, buffers, kb["SwapTotal"] ?: 0, kb["SwapFree"] ?: 0, kernel)
     }
 
     /** `ps -A -o PID,UID,RSS,NAME`: the header and kernel threads (no memory of their own) left out. */
@@ -135,8 +149,8 @@ object MemoryMap {
                 uid < FIRST_APP_UID -> ProcState.System
                 else -> ProcState.Background
             }
-            AppMemory(pkg, list.sortedByDescending { it.rssKb }, state, uid, list.any { lru[it.pid]?.activities == true })
-        }.sortedWith(compareByDescending<AppMemory> { it.rss }.thenBy { it.pkg })
+            AppMemory(pkg, list.sortedByDescending { it.fairKb ?: it.rssKb }, state, uid, list.any { lru[it.pid]?.activities == true })
+        }.sortedWith(largestFirst)
     }
 
     // --- What may be closed ------------------------------------------------------------------------------------
@@ -182,19 +196,6 @@ object MemoryMap {
         apps.filter { a ->
             guard(a, self, inputs, home) == Guard.Ok && a.pkg !in games && (a.state == ProcState.Background || a.state == ProcState.Cached)
         }
-
-    // --- PSS ---------------------------------------------------------------------------------------------------
-
-    /** TOTAL PSS from `dumpsys meminfo <pkg>`, in bytes, or null. */
-    fun parsePss(out: String): Long? {
-        Regex("""TOTAL PSS:\s+(\d+)""").find(out)?.let { return it.groupValues[1].toLong() * 1024 }
-        // Older layouts: "        TOTAL   123456   …" as a table row.
-        for (line in out.lineSequence()) {
-            val t = line.trim()
-            if (t.startsWith("TOTAL ") || t.startsWith("TOTAL\t")) return t.removePrefix("TOTAL").trim().substringBefore(' ').toLongOrNull()?.times(1024)
-        }
-        return null
-    }
 
     // --- Pace --------------------------------------------------------------------------------------------------
 

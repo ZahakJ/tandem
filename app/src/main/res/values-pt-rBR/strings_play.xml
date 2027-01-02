@@ -116,6 +116,7 @@
     <string name="play_save_from_eden">Continuado a partir do seu save do Eden Duo</string>
     <string name="play_save_from_native">Continuado a partir do seu save nativo</string>
     <string name="play_cant_see_running">Não dá para verificar jogos em execução sem o acesso ao dispositivo</string>
+    <string name="play_wait">Só um momento…</string>
     <string name="play_shortcut_key_empty">“%1$s” está vazio</string>
     <string name="play_shortcut_empty">%1$s está vazio</string>
     <string name="play_shortcut_no_id">%1$s não tem nenhum id de jogo</string>

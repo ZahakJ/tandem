@@ -25,6 +25,8 @@
     <string name="system_mem_looking_again">Olhando de novo</string>
     <string name="system_mem_android">O próprio Android</string>
     <string name="system_mem_kind_native">Serviços do próprio Android</string>
+    <string name="system_mem_kernel">Núcleo do sistema</string>
+    <string name="system_mem_kind_kernel">Kernel e drivers</string>
     <string name="system_mem_kind_game">Jogo</string>
     <string name="system_mem_kind_game_in">Jogo no %1$s</string>
     <string name="system_mem_kind_emulator">Emulador</string>
@@ -79,8 +81,6 @@
     <string name="system_mem_free_short">livre</string>
     <string name="system_mem_breakdown_note">O Android mantém apps fechados na memória para abrirem mais rápido, e a devolve no instante em que um jogo precisa.</string>
     <string name="system_mem_rss">Memória em uso</string>
-    <string name="system_mem_pss">A parte dele</string>
-    <string name="system_mem_measuring">Medindo…</string>
     <string name="system_mem_share">%1$s de %2$s</string>
     <string name="system_mem_resume">Retomar</string>
     <string name="system_mem_close">Fechar</string>

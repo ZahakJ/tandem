@@ -299,4 +299,27 @@
     <string name="whatsnew_0180_progress_title">你玩到哪了</string>
     <string name="whatsnew_0180_progress_body">在游戏上按 Y 打开“游玩时间”，也可以在搜索里按时长找游戏。</string>
     <string name="whatsnew_0180_progress_short">进度</string>
+
+    <string name="whatsnew_0190_tagline">更安静，更清晰，更轻快</string>
+    <string name="whatsnew_0190_gift_title">拆开你的新游戏</string>
+    <string name="whatsnew_0190_gift_body">在“装扮成你的”里打开“包装新游戏”。按 A 拆开一个，按 Y 可以全部拆开。</string>
+    <string name="whatsnew_0190_gift_short">拆礼物</string>
+    <string name="whatsnew_0190_menu_title">游戏上的菜单有了新样式</string>
+    <string name="whatsnew_0190_menu_body">在 设置 › 游玩 › 监控面板 里选一个有 Pip 的样式，还有颜色和项目。</string>
+    <string name="whatsnew_0190_menu_short">游戏菜单</string>
+    <string name="whatsnew_0190_art_title">找齐游戏缺少的图片</string>
+    <string name="whatsnew_0190_art_body">“找图片”现在就在你选图片的页面里，还会显示每个来源找到了什么。</string>
+    <string name="whatsnew_0190_art_short">找图片</string>
+    <string name="whatsnew_0190_light_title">一个亮度滑块</string>
+    <string name="whatsnew_0190_light_body">在快速设置里同时调节两块屏幕，需要设备权限。在监控里仍可分别调节。</string>
+    <string name="whatsnew_0190_light_short">亮度</string>
+    <string name="whatsnew_0190_yes_title">设备权限，只需同意一次</string>
+    <string name="whatsnew_0190_yes_body">之后功能需要什么，Tandem 会自己打开。少数几项仍由 Android 询问。</string>
+    <string name="whatsnew_0190_yes_short">设备权限</string>
+    <string name="whatsnew_0190_yes_over">显示在游戏上层</string>
+    <string name="whatsnew_0190_yes_button">使用你选的按键</string>
+    <string name="whatsnew_0190_yes_quiet">勿扰</string>
+    <string name="whatsnew_0190_read_title">更容易看清</string>
+    <string name="whatsnew_0190_read_body">名字在任何图片上都清清楚楚。日记里，“游玩记录”取代了“时段”。</string>
+    <string name="whatsnew_0190_read_short">清晰的名字</string>
 </resources>

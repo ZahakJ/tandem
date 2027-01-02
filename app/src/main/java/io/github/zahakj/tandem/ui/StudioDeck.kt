@@ -171,19 +171,28 @@ private fun FullDeck(modifier: Modifier) {
     }
 }
 
-/** The board or the cards of the tab on show. */
+/** The tab whose page this is: while L1 or R1 turns them, and out of sight, others than the one on show are there too. */
+private val LocalTab = androidx.compose.runtime.staticCompositionLocalOf { Studio.Tab.Parts }
+
+/** The pages of the tabs side by side, the one on show in sight; they glide as an edit screen's parts do. */
 @Composable
-private fun DeckPage() {
-            when (Studio.tab) {
+private fun DeckPage() = KeptGlide(Studio.Tab.entries, Studio.tab, stamp = Store.allSettings, keep = Studio.level != Studio.Level.Adjust, modifier = Modifier.fillMaxSize()) { tab ->
+    androidx.compose.runtime.CompositionLocalProvider(LocalTab provides tab) { TabPage(tab) }
+}
+
+/** The board or the cards of [tab]. */
+@Composable
+private fun TabPage(tab: Studio.Tab) {
+            when (tab) {
                 Studio.Tab.Discover -> DiscoverDeck()
                 Studio.Tab.Setups -> SetupsDeck()
                 Studio.Tab.Parts -> {
                     val spot = StudioPlan.spot(Studio.spot)
                     val pointer = StudioPlan.pointer(Studio.spot, Studio.state())
-                    BoardDeck(spot?.let { Tx.s(it.name) }.orEmpty(), spot?.glyph ?: Glyph.Grid, Tx.s(pointer ?: R.string.studio_parts_note), lit = Studio.level != Studio.Level.Spots)
+                    BoardDeck(spot?.let { Tx.s(it.name) }.orEmpty(), spot?.glyph ?: Glyph.Grid, Tx.s(pointer ?: R.string.studio_parts_note), lit = tab == Studio.tab && Studio.level != Studio.Level.Spots)
                 }
                 Studio.Tab.Tune -> BoardDeck(Tx.s(R.string.tune_title), Glyph.Sliders, Tx.s(R.string.studio_tune_note), lit = true)
-                Studio.Tab.Tools -> Studio.toolHeld?.let {
+                Studio.Tab.Tools -> Studio.tool.let {
                     Column(Modifier.fillMaxSize().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val all = io.github.zahakj.tandem.data.ToolPlans.all
                         SegmentTrack(all.map(ToolText::name), all.indexOf(it), Palette.Lavender, Modifier.fillMaxWidth().border(2.dp, if (ToolChange.row < 0) Palette.Accent else Color.Transparent, RoundedCornerShape(14.dp)).testTag("studio-tools")) { i -> Studio.pickTool(all[i]) }
@@ -200,7 +209,7 @@ private fun SaveButtons() {
         // The wheel is open: X and Y are not the Studio's until it closes.
         if (ColourPicker.open) return
         val dirty = Studio.dirty
-        if (Studio.canUndo) ButtonHint("Y", Tx.s(if (Studio.undone) R.string.apps_sketch_redo else R.string.grid_undo), Palette.Butter, onClick = { Studio.undoLast() })
+        if (Studio.canUndo && !Studio.holdsBar) ButtonHint("Y", Tx.s(if (Studio.undone) R.string.apps_sketch_redo else R.string.grid_undo), Palette.Butter, onClick = { Studio.undoLast() })
         ButtonHint("X", Tx.s(R.string.studio_hint_save), if (dirty) Palette.Mint else Palette.Muted, onClick = { Studio.save() })
 }
 
@@ -334,17 +343,21 @@ private fun DeckTabs() = BoxWithConstraints(Modifier.fillMaxWidth()) {
 /** A board of knobs under its title; the knob held opens over it as its strip of options. */
 @Composable
 private fun BoardDeck(title: String, glyph: Glyph, note: String, lit: Boolean) {
-    val rows = Studio.rows()
-    val held = if (Studio.level == Studio.Level.Adjust) Studio.row() else null
+    val tab = LocalTab.current
+    val rows = Studio.rows(tab)
+    val here = tab == Studio.tab
+    val held = if (here && Studio.level == Studio.Level.Adjust) Studio.row() else null
+    // A page out of sight stands as it does when it is turned to.
+    val at = if (!lit) -1 else if (here) Studio.knob else 0
     val slim = LocalSlim.current
     // On a screen of its own the page is a stage: no title over it, the stage names what it shows.
-    if (LocalSide.current && held == null) { SideBoard(rows, if (lit) Studio.knob else -1, title, glyph, note); return }
+    if (LocalSide.current && held == null) { SideBoard(rows, at, title, glyph, note); return }
     val bar = held?.en == BarPicker.ROW
     val staged = !slim && (held == null || bar || (held.en != DockPicker.ROW && held.en != RowPicker.ROW))
     Column(Modifier.fillMaxSize()) {
         if (staged) Unit else if (slim) {
             // Held, the strip has a title of its own. The parts are picked here: there is no room for them over the deck.
-            if (held == null) { if (Studio.tab == Studio.Tab.Parts && !lit) SlimRail() else SlimTitle(title, glyph, rows) }
+            if (held == null) { if (tab == Studio.Tab.Parts && !lit) SlimRail() else SlimTitle(title, glyph, rows, at.coerceAtLeast(0)) }
             // In a panel the home's rows stand under their name, like every other list there.
             else if (LocalSide.current && held.en == RowPicker.ROW) SideHead(RowPicker.heading() ?: held.label, held.icon, held.color)
         } else Row(Modifier.height(if (held == null) FocusPictureHeight else 72.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -357,14 +370,14 @@ private fun BoardDeck(title: String, glyph: Glyph, note: String, lit: Boolean) {
                 }
                 Spacer(Modifier.height(4.dp))
                 // A row's help was written for Settings; where the Studio's buttons do other things it has its own.
-                val about = held ?: (if (lit) Studio.row() else null)
+                val about = held ?: rows.getOrNull(at)
                 ShrinkText(
                     about?.let { r -> (StudioPlan.where(r.en, Store.settings.look.homeLayout) ?: StudioPlan.help[r.en])?.let { Tx.s(it) } ?: r.help?.takeIf { it.isNotBlank() } } ?: note,
                     MaterialTheme.typography.bodySmall, Modifier.height(36.dp), maxLines = 2, color = Palette.Muted,
                 )
             }
             // What the row under the highlight looks like as it is set now; held, its options have their own.
-            if (held == null && lit) Studio.row()?.let { FocusPicture(it) }
+            if (held == null) rows.getOrNull(at)?.let { FocusPicture(it) }
         }
         if (!staged && (!slim || held == null)) Spacer(Modifier.height(if (slim) 4.dp else 8.dp))
         when {
@@ -375,8 +388,8 @@ private fun BoardDeck(title: String, glyph: Glyph, note: String, lit: Boolean) {
             rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(Tx.s(R.string.studio_part_empty), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center)
             }
-            staged -> StageBoard(rows, if (lit) Studio.knob else -1, title, glyph, note)
-            else -> Board(rows, if (lit) Studio.knob else -1)
+            staged -> StageBoard(rows, at, title, glyph, note)
+            else -> Board(rows, at)
         }
     }
 }
@@ -405,13 +418,13 @@ private fun SlimRail() {
 
 /** What the slim deck is on: the part or tab, and where on its board the highlight is. */
 @Composable
-private fun SlimTitle(title: String, glyph: Glyph, rows: List<SettingRow>) {
+private fun SlimTitle(title: String, glyph: Glyph, rows: List<SettingRow>, at: Int) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         GlyphChip(glyph, Palette.Accent, 24.dp, round = true)
         Spacer(Modifier.width(8.dp))
         ShrinkText(title, MaterialTheme.typography.titleMedium, Modifier.weight(1f), maxLines = 1, color = Palette.Text)
         val pages = (rows.size + StudioPlan.COLUMNS - 1) / StudioPlan.COLUMNS
-        if (pages > 1) PageMarks(pages, Studio.knob / StudioPlan.COLUMNS) { rows.getOrNull(it * StudioPlan.COLUMNS)?.let { r -> Studio.focusKnob(r.en) } }
+        if (pages > 1) PageMarks(pages, at / StudioPlan.COLUMNS) { rows.getOrNull(it * StudioPlan.COLUMNS)?.let { r -> Studio.focusKnob(r.en) } }
     }
 }
 
@@ -435,7 +448,7 @@ private fun Board(rows: List<SettingRow>, at: Int) {
     val lines = rows.chunked(StudioPlan.COLUMNS)
     val pages = lines.chunked(shown)
     // Another part's board starts at its own first page.
-    val turned = remember(Studio.tab, Studio.spot) { IntArray(1) }
+    val turned = remember(LocalTab.current, Studio.spot) { IntArray(1) }
     if (at >= 0) turned[0] = at / (StudioPlan.COLUMNS * shown)
     val page = turned[0].coerceIn(0, (pages.size - 1).coerceAtLeast(0))
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
@@ -517,6 +530,8 @@ private fun KnobPicture(row: SettingRow) {
     val art = row.optionArt
     val selected = row.selected
     when {
+        // What a present is isn't said by a switch: on the stage it is shown.
+        row.toggle != null && row.en == "Wrap new games" && LocalStage.current -> WrapScene(row.toggle)
         row.toggle != null -> FitPicture {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.icon?.let { GlyphChip(it, if (row.toggle) row.color else Palette.Muted, 34.dp, round = true) }
@@ -831,8 +846,8 @@ private fun HintButtons() {
                 b = Tx.s(R.string.studio_dock_done)
             }
             Studio.holdsBar -> {
-                a = Tx.s(if (BarPicker.held) R.string.grid_hint_drop else R.string.studio_dock_move)
-                b = Tx.s(if (BarPicker.held) R.string.studio_hint_put_back else R.string.studio_dock_done)
+                a = Tx.s(if (BarPicker.painting) R.string.studio_hint_keep else if (BarPicker.held) R.string.grid_hint_drop else R.string.studio_dock_move)
+                b = Tx.s(if (BarPicker.held || BarPicker.painting) R.string.studio_hint_put_back else R.string.studio_dock_done)
             }
             Studio.level == Studio.Level.Adjust -> { a = Tx.s(R.string.studio_hint_keep); b = Tx.s(R.string.studio_hint_put_back) }
             else -> {
@@ -846,6 +861,7 @@ private fun HintButtons() {
         if (Studio.level == Studio.Level.Adjust && ArtFraming.offered != null) ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = { ArtFraming.offered?.invoke() })
         // Nothing to choose, nothing to press.
         if (Studio.level == Studio.Level.Adjust || Studio.row()?.fixed != true) ButtonHint("A", a, Palette.Mint, onClick = { Studio.tapA() })
+        if (Studio.holdsBar && !BarPicker.held && !BarPicker.painting) ButtonHint("Y", Tx.s(R.string.grid_design_colour), Palette.Butter, onClick = { Studio.paintBarIcon() })
         ButtonHint("Select", Tx.s(R.string.studio_compare_before), Palette.Butter, onClick = { Studio.tapCompare() })
         ButtonHint("B", b, Palette.Lavender, onClick = { Studio.tapB() })
 }
@@ -1149,7 +1165,7 @@ private fun StageBoard(rows: List<SettingRow>, at: Int, title: String, glyph: Gl
         }
         Spacer(Modifier.height(10.dp))
         // Tall enough for a name on two lines over its value, clear of the ring.
-        Lines(rows.size, at, tall = 70.dp, key = Studio.tab to Studio.spot, go = { i -> rows.getOrNull(i)?.let { Studio.focusKnob(it.en) } }) { i ->
+        Lines(rows.size, at, tall = 70.dp, key = LocalTab.current to Studio.spot, go = { i -> rows.getOrNull(i)?.let { Studio.focusKnob(it.en) } }) { i ->
             val r = rows[i]
             val on = i == at
             Row(
@@ -1432,8 +1448,8 @@ private fun SideDiscover(rails: List<StudioLooks.Rail>) {
 private fun SideBoard(rows: List<SettingRow>, at: Int, title: String, glyph: Glyph, note: String) {
     Column(Modifier.fillMaxSize()) {
         // The parts are picked here: there is no room for them over the home.
-        if (Studio.tab == Studio.Tab.Parts && at < 0) SlimRail() else SideHead(title, glyph)
-        SideLines(rows.size, at, 1, 44.dp, Modifier.weight(1f), key = Studio.tab to Studio.spot, go = { i -> rows.getOrNull(i)?.let { Studio.focusKnob(it.en) } }) { i, on ->
+        if (LocalTab.current == Studio.Tab.Parts && at < 0) SlimRail() else SideHead(title, glyph)
+        SideLines(rows.size, at, 1, 44.dp, Modifier.weight(1f), key = LocalTab.current to Studio.spot, go = { i -> rows.getOrNull(i)?.let { Studio.focusKnob(it.en) } }) { i, on ->
             val r = rows[i]
             Row(
                 Modifier.fillMaxSize().testTag("side-cell").deckFocus(on).clip(TileShape).background(if (on) Palette.Accent.copy(alpha = 0.24f) else Palette.Card.copy(alpha = 0.8f))

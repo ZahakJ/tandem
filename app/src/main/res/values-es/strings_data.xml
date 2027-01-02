@@ -34,16 +34,20 @@
     <string name="data_backup_games">Datos de juegos</string>
     <string name="data_backup_games_blurb">Favoritos, datos, tiempo, diario y carpetas ocultas</string>
     <string name="data_backup_look">Aspecto</string>
-    <string name="data_backup_look_blurb">Tema, colores, fondos, sonidos y movimiento</string>
+    <string name="data_backup_look_blurb">Tema, fondos, sonidos y configuraciones guardadas</string>
     <string name="data_backup_layout">Diseño y carpetas</string>
     <string name="data_backup_layout_blurb">Cuadrícula de íconos, carpetas, dock y widgets</string>
     <string name="data_backup_systems">Sistemas y emuladores</string>
-    <string name="data_backup_systems_blurb">Emuladores, carpetas, mandos y escrapeo</string>
+    <string name="data_backup_systems_blurb">Emuladores, carpetas, mandos, Monitor y escrapeo</string>
     <string name="data_backup_restored">Restaurado: %1$s</string>
     <string name="data_backup_failed">%1$s falló: %2$s</string>
     <string name="data_backup_missing">%1$s no está en esta copia</string>
     <string name="data_backup_nothing">Nada que restaurar</string>
     <string name="data_backup_pictures_missing">Algunas imágenes de la pantalla inferior no volvieron. Inténtalo de nuevo.</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="one">No se pudo leer una configuración guardada</item>
+        <item quantity="other">No se pudieron leer %1$s configuraciones guardadas</item>
+    </plurals>
     <string name="data_backup_cant_write_to">No se pudo escribir en %1$s</string>
     <string name="data_backup_cant_finish">No se pudo terminar la copia de seguridad</string>
     <string name="data_backup_cant_read">no se pudo leer %1$s</string>

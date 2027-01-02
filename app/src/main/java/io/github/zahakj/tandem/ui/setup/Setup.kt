@@ -64,7 +64,9 @@ import io.github.zahakj.tandem.ui.applyTheme
 import io.github.zahakj.tandem.ui.askShizuku
 import io.github.zahakj.tandem.ui.handheld
 import io.github.zahakj.tandem.ui.mayReadGames
+import io.github.zahakj.tandem.ui.OneYesAsk
 import io.github.zahakj.tandem.ui.openAccessibility
+import io.github.zahakj.tandem.ui.panelNeeds
 import io.github.zahakj.tandem.ui.seen
 import io.github.zahakj.tandem.ui.themeWorn
 import io.github.zahakj.tandem.ui.turnOnHandheld
@@ -172,7 +174,7 @@ object Setup {
     private var facts by mutableStateOf<Facts?>(null)
 
     /** Another handheld to ask for (the pictures and tests). */
-    internal class Like(val files: Boolean = true, val folder: Boolean = true, val access: Boolean = true, val maker: Maker? = Maker.Ayn, val home: Boolean = false, val cocoon: Cocoon? = null, /** Nothing here plays a game yet. */ val bare: Boolean = false)
+    internal class Like(val files: Boolean = true, val folder: Boolean = true, val access: Boolean = true, val maker: Maker? = Maker.Ayn, val home: Boolean = false, val cocoon: Cocoon? = null, /** Nothing here plays a game yet. */ val bare: Boolean = false, /** Shizuku runs here. */ val shizuku: Boolean = false)
     internal var like: Like? = null
         set(v) { field = v; need = null }
 
@@ -186,7 +188,7 @@ object Setup {
 
     private fun look(ctx: Context) {
         val shizuku = like == null && runCatching { rikka.shizuku.Shizuku.pingBinder() }.getOrDefault(false)
-        facts = like?.let { Facts(it.files, it.folder, it.access, it.maker, it.home, it.cocoon != null) } ?: Facts(
+        facts = like?.let { Facts(it.files, it.folder, it.access || it.shizuku, it.maker, it.home, it.cocoon != null, it.shizuku) } ?: Facts(
             mayReadGames(), BuildConfig.PICTURES && FOLDERLESS !in Store.settings.setupPicks || Prefs.hasGamesFolder(ctx),
             !Shell.ready() && (OwnAccess.offered == true || shizuku),
             MonitorDevice.maker(ctx), HomeMode.isDefault(ctx), cocoon != null, shizuku,
@@ -294,6 +296,7 @@ object Setup {
         if (!HomeTravel.watching) HomeTravel.spots.clear()
         choosing = null
         others = emptyList()
+        reading = null
         pressed = false
         step = s
         away = false
@@ -331,6 +334,7 @@ object Setup {
     fun back() {
         val s = step ?: return
         Sounds.back()
+        if (reading != null) { reading = null; way = -1; return }
         if (allowing) { allowing = false; at = count - 1; return }
         choosing?.let { c -> choosing = null; at = c.coerceIn(0, rows().size); return }
         if (others.isNotEmpty()) { others = emptyList(); at = 0; return }
@@ -421,8 +425,17 @@ object Setup {
         else -> false
     }
 
+    /** All that the handheld's own access allows is read in place of the question: how far down it. Null while it isn't. */
+    internal var reading by mutableStateOf<Int?>(null)
+        private set
+    /** Y has that list where the handheld's own access is what is asked about. */
+    internal val canRead: Boolean get() = step == Step.Resume && ownAccess && reading == null
+    internal fun read() { if (canRead) { Sounds.page(); pressed = false; way = 1; reading = 0 } }
+
     /** The answer [i] is taken. */
     fun take(ctx: Context, i: Int = at) {
+        // Over the list there is no answer to give.
+        if (reading != null) { back(); return }
         at = i
         when (step) {
             Step.Files -> if (i == 0) allowFiles(ctx) else skip()
@@ -431,7 +444,11 @@ object Setup {
             Step.Home -> keepTry(ctx)
             Step.Covers -> if (i == 0) { Sounds.confirm(); covers(); next() } else skip()
             Step.Emulators -> emulators(ctx, i)
-            Step.Resume -> if (i < count - 1) { Sounds.confirm(); allowAccess(ctx, shizuku = i == 1 || !ownAccess) } else skip()
+            Step.Resume -> {
+                // Asked here with what it gives: What's new doesn't tell it again.
+                if (ownAccess) io.github.zahakj.tandem.ui.AccessOffer.done(ctx)
+                if (i < count - 1) { Sounds.confirm(); allowAccess(ctx, shizuku = i == 1 || !ownAccess) } else skip()
+            }
             Step.Panel -> panel(ctx, panels().getOrNull(i) ?: return)
             Step.HomeScreen -> if (i == 0) { Sounds.confirm(); askHome(ctx) } else skip()
             null -> Unit
@@ -463,7 +480,7 @@ object Setup {
     internal val ownAccess: Boolean get() = like?.access ?: (OwnAccess.offered == true && OwnAccess.state != HandheldState.Silent && OwnAccess.state != HandheldState.Refused)
 
     /** Both are there: Shizuku is an answer of its own. */
-    internal val shizukuToo: Boolean get() = like == null && ownAccess && facts?.shizuku == true
+    internal val shizukuToo: Boolean get() = ownAccess && facts?.shizuku == true
 
     private fun allowAccess(ctx: Context, shizuku: Boolean) {
         if (kept("access")) { next(); return } // tx-ok: an id
@@ -685,14 +702,18 @@ object Setup {
     }
 
     private fun panel(ctx: Context, c: PanelChoice) {
+        // The button just picked is still being switched on.
+        if (OneYesAsk.waits()) return
         Sounds.confirm()
         if (kept("panel")) { next(); return } // tx-ok: an id
-        if (PanelChoices.choose(MonitorLink.settings, c, kind) != null) { MonitorLink.update(ctx) { PanelChoices.choose(it, c, kind) ?: it }; next(); return }
+        if (PanelChoices.choose(MonitorLink.settings, c, kind) != null) { MonitorLink.update(ctx) { PanelChoices.choose(it, c, kind) ?: it }; OneYesAsk.quiet(ctx, *panelNeeds(kind)); next(); return }
         // A handheld whose own button isn't Tandem's to have: the next button pressed is the one.
         MonitorKeyPick.open { key ->
             MonitorLink.update(ctx) { PanelChoices.picked(it, c, key) }
             // A picked button needs Tandem's accessibility service to work in games; the handheld's own doesn't.
-            if (key != null && !ControllerHomeService.enabled(ctx)) { away = true; openAccessibility(ctx) } else next()
+            // With device access it is on by the time the next question is read; else Android's page, and on from there.
+            if (key == null || ControllerHomeService.enabled(ctx)) { OneYesAsk.quiet(ctx, *panelNeeds(kind)); next() }
+            else OneYesAsk.go(ctx, *panelNeeds(kind), page = { if (step == Step.Panel) { away = true; openAccessibility(ctx) } }) { if (step == Step.Panel) next() }
         }
     }
 
@@ -854,6 +875,7 @@ object Setup {
 
     private fun move(x: Int, y: Int) {
         pressed = false
+        reading?.let { reading = (it + y).coerceIn(0, io.github.zahakj.tandem.ui.allows.lastIndex); return }
         val dx = if (Lang.layoutDirection == LayoutDirection.Rtl) -x else x
         if (step == Step.Home) {
             val i = if (row == 0) layout else theme

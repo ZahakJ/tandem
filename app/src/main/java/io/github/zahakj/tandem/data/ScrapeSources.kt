@@ -58,6 +58,22 @@ object Net {
         return out!!.toByteArray()
     }
 
+    /** An answer and the mark ([etag]) to ask with the next time, so that only a changed one is sent. */
+    class Marked(val bytes: ByteArray, val etag: String?)
+
+    /** GETs [url] unless it is still the answer marked [etag]: then null, and next to nothing was sent. */
+    fun changed(url: String, etag: String?, headers: Map<String, String> = emptyMap(), maxBytes: Int): Marked? {
+        val out = ByteArrayOutputStream()
+        var mark: String? = null
+        try {
+            fetch(url, if (etag == null) headers else headers + ("If-None-Match" to etag), maxBytes, null, true, { mark = it.getHeaderField("ETag") }) { out }
+        } catch (e: HttpError) {
+            if (e.code == 304 && etag != null) return null
+            throw e
+        }
+        return Marked(out.toByteArray(), mark)
+    }
+
     /**
      * Downloads [url] straight into [file] (a clip: never the whole of it in memory), at most [maxBytes]. A failed or
      * cancelled download leaves no file.
@@ -72,6 +88,7 @@ object Net {
     /** Fetches [url] into the stream [open] makes (given the answer's length, or -1); returns the bytes written. */
     private fun fetch(
         url: String, headers: Map<String, String>, maxBytes: Int, post: ByteArray?, followRedirects: Boolean,
+        head: (HttpURLConnection) -> Unit = {},
         open: (Long) -> java.io.OutputStream,
     ): Long {
         // Private mode: nothing leaves the device (Offline.kt).
@@ -94,6 +111,7 @@ object Net {
                 val body = runCatching { c.errorStream?.bufferedReader()?.use { it.readText().take(300) } }.getOrNull().orEmpty()
                 throw HttpError(code, body, c.getHeaderField("Retry-After"))
             }
+            head(c)
             val length = c.contentLengthLong
             if (length > maxBytes) throw IOException("too large")
             var total = 0L
@@ -904,8 +922,10 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
 
     fun supports(kind: MediaKind) = kind in folder
 
+    private val NOT_IN_NAMES = Regex("""[&*/:`<>?\\|"]""")
+
     /** libretro's file-name rule: these characters become underscores. */
-    private fun sanitize(name: String) = name.replace(Regex("""[&*/:`<>?\\|"]"""), "_")
+    private fun sanitize(name: String) = name.replace(NOT_IN_NAMES, "_")
 
     /** From the host that listed the system: its pictures are fetched from where its names were read. */
     private fun url(system: String, kind: MediaKind, name: String): String {
@@ -1100,7 +1120,13 @@ data class SsGame(
 data class SsMedia(val type: String, val region: String, val url: String, val format: String, val size: Long)
 
 /** Thrown when ScreenScraper can't be used for the rest of this run (quota, bad login, closed API). */
-class SourceDown(message: String, /** It may answer again later by itself (a quota, a closed API), unlike a refused key. */ val passing: Boolean = false) : Exception(message)
+class SourceDown(
+    message: String,
+    /** It may answer again later by itself (a quota, a closed API), unlike a refused key. */
+    val passing: Boolean = false,
+    /** When the account's limit is used up: until when asking again is no use. 0 for anything else. */
+    val until: Long = 0,
+) : Exception(message)
 
 /** ScreenScraper API v2, with the user's own account and developer credentials. */
 class ScreenScraper(private val s: ScrapeSettings, private val base: String = "https://api.screenscraper.fr/api2") {
@@ -1175,6 +1201,9 @@ class ScreenScraper(private val s: ScrapeSettings, private val base: String = "h
     /** Every system ScreenScraper knows, with its media (systemesListe), as JSON text for SystemArt.ssSystems. */
     fun systemsJson(): String = call("$base/systemesListe.php?${auth()}", maxBytes = 40 shl 20).toString()
 
+    /** It doesn't say when the day's limit starts anew, so it is left alone for an hour at a time. */
+    private val LIMIT_MS = 60 * 60_000L
+
     private fun call(url: String, maxBytes: Int = 8 shl 20): JSONObject {
         var wait = 1500L
         repeat(4) { attempt ->
@@ -1183,8 +1212,8 @@ class ScreenScraper(private val s: ScrapeSettings, private val base: String = "h
             } catch (e: HttpError) {
                 when (e.code) {
                     429 -> if (attempt < 3) { Thread.sleep(wait); wait *= 2 } else throw e
-                    430 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_quota), passing = true)
-                    431 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_unknown))
+                    430 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_quota), passing = true, until = System.currentTimeMillis() + LIMIT_MS)
+                    431 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_unknown), until = System.currentTimeMillis() + LIMIT_MS)
                     401, 423 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_closed), passing = true)
                     403 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_dev))
                     426 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_version))

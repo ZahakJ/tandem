@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">La Place</string>
-    <string name="plaza_app_blurb">Toutes les personnes croisées grâce à Bump, réunies sur un ponton douillet au-dessus des nuages.</string>
+    <string name="plaza_app_blurb">Toutes tes rencontres, sur un ponton douillet</string>
     <string name="plaza_me_title">Moi</string>
     <string name="plaza_unnamed">Ami·e</string>
 

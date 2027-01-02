@@ -125,10 +125,6 @@
     <string name="menus_group_sort_help">Como os jogos são ordenados em todos os sistemas e listas. Toque para a próxima ordem.</string>
     <string name="menus_group_titles">Títulos dos jogos</string>
     <string name="menus_group_titles_help">Os nomes sob os cartões dos jogos, em todas as grades.</string>
-    <string name="menus_group_hidden">Mostrar jogos ocultos</string>
-    <string name="menus_group_private">Privado</string>
-    <string name="menus_group_private_help">O modo privado mantém os jogos ocultos longe da vista até o seu PIN mostrá-los.</string>
-    <string name="menus_group_hidden_help">Os jogos ocultos aparecem esmaecidos enquanto isto estiver ativado.</string>
     <string name="menus_action_more_title">Mais</string>
     <string name="menus_action_options">Opções</string>
     <string name="menus_action_more">Mais…</string>

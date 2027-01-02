@@ -158,14 +158,14 @@ class WhatsNewFitShot {
     @Test fun retroidPortuguese() = retroid("pt-BR")
 
     /** The newest deck on a 4:3 screen of 569 by 427 dp, and with large text and in a light theme on 16:9; words may scroll with large text only. */
-    private fun square(tag: String, font: Float = 1f) = deck(if (font > 1f) "square-large" else "square", 2.25f, tag, mayScroll = font > 1f, only = "0.18.0", font = font)
+    private fun square(tag: String, font: Float = 1f) = deck(if (font > 1f) "square-large" else "square", 2.25f, tag, mayScroll = font > 1f, only = "0.19.0", font = font)
 
     @Config(qualifiers = SQUARE) @Test fun squareEnglish() = square("en")
     @Config(qualifiers = SQUARE) @Test fun squareArabic() = square("ar")
     @Config(qualifiers = SQUARE) @Test fun squareFrench() = square("fr")
     @Config(qualifiers = SQUARE) @Test fun squareLarge() = square("en", 1.3f)
-    @Test fun wideLarge() = deck("wide-large", 3f, "en", mayScroll = true, only = "0.18.0", font = 1.3f)
-    @Test fun wideLight() = deck("wide-light", 3f, "en", mayScroll = false, only = "0.18.0", light = true)
+    @Test fun wideLarge() = deck("wide-large", 3f, "en", mayScroll = true, only = "0.19.0", font = 1.3f)
+    @Test fun wideLight() = deck("wide-light", 3f, "en", mayScroll = false, only = "0.19.0", light = true)
 
     /** The other screen's list: every slide's short name whole, at the Thor's bottom screen. */
     private fun companion(tag: String) {

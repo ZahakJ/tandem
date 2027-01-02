@@ -25,7 +25,7 @@ Chaque APK publié est signé avec la même clé : les mises à jour s’instal
 
 Installé depuis GitHub Releases, Tandem se tient à jour tout seul, et **rien ne s’installe sans ton feu vert**.
 
-Une fois par jour, quand Tandem est ouvert, il demande à GitHub le numéro de sa dernière version (rien d’autre ne part). Quand une plus récente est sortie :
+Toutes les trois heures, quand Tandem est ouvert, il demande à GitHub le numéro de sa dernière version (rien d’autre ne part). Quand une plus récente est sortie :
 
 - un message te prévient une fois (**Tandem 0.6.1 est sorti · ouvre Start pour le mettre à jour**), jamais par-dessus un jeu ;
 - une ligne discrète, **Tandem 0.6.1 est sorti**, t’attend dans le panneau Start jusqu’à la mise à jour.
@@ -119,7 +119,7 @@ Il pose ensuite une question à la fois : sur l’écran du bas s’il y en a de
 4. **Choisis ta disposition et ton thème** : Grille, Rayons, Orbite ou Minimal, et six thèmes. Ton propre accueil change pendant que tu te déplaces, et <kbd>A</kbd> le garde. **Paramètres › À ta façon** a tous les autres.
 5. **Télécharger les jaquettes de tes jeux ?** Environ 105 Mo, de préférence en Wi-Fi, sans compte. Ça continue derrière les questions suivantes. [Récupérer des visuels](#get-artwork) en dit plus.
 6. **Obtenir des émulateurs pour tes jeux ?** Chaque système en a un qui convient à ta console. <kbd>A</kbd> sur un système montre les autres, et **Aucun**. Chacun est téléchargé directement chez son créateur, dans Tandem, et Android demande avant de l’installer. RetroArch a aussi besoin d’un cœur pour chaque système : voir [Obtenir des émulateurs](platforms.md#get-emulators).
-7. **Autoriser Tandem à mettre en pause et reprendre les jeux ?** Sur les consoles AYN et Retroid, et partout où Shizuku est lancé. [Reprendre et Shizuku](resume.md) explique ce que ça fait.
+7. **Autoriser l’accès à l’appareil ?** Les lignes en dessous montrent ce que ta console y gagne, et celle qui les suit dit ce qu’il permet d’autre ; <kbd>Y</kbd> montre la liste complète là où l’accès est intégré. Sur les consoles AYN et Retroid, et partout où Shizuku est lancé. [Reprendre et Shizuku](resume.md) explique ce que ça fait.
 8. **Quel panneau s’ouvre pendant que tu joues ?** Sur les consoles AYN et Retroid : celui du fabricant ou celui de Tandem.
 9. **Utiliser Tandem comme écran d’accueil ?** <kbd>Home</kbd> te ramène alors toujours à Tandem. Android te demande de confirmer.
 
@@ -180,7 +180,7 @@ La [référence des commandes](controls.md) liste tous les boutons.
 
 En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **● 2 ouverts** quand des jeux tournent (le [sélecteur de jeux](controls.md#the-game-switcher)), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.) Sur l’accueil, la **barre système** se place au milieu de la barre du haut, ou du bandeau de titre de la grille d’icônes : des boutons ronds pour la Place, les Succès, le Journal, la Galerie et À jouer, avec l’aperçu de celui en surbrillance sur l’autre écran (voir [La barre du haut](controls.md#the-top-bar)).
 
-![Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter à ta liste, Notes, Modifier et Options d’affichage.](../../../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
+![Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter à ta liste, Notes, Temps de jeu, Masquer ce jeu, Modifier et Personnaliser ceci…](../../../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
 
 Pour jouer, sélectionne un jeu et appuie sur <kbd>A</kbd>. Tandem le lance dans l’émulateur du système. Quand tu reviens dans Tandem (avec <kbd>Home</kbd>, ou en quittant l’émulateur), tu retrouves ta bibliothèque exactement là où tu l’avais laissée.
 

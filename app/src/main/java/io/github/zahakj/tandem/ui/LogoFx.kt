@@ -90,21 +90,26 @@ fun AnimatedLogo(
     textAlign: TextAlign = TextAlign.Start,
     steady: SteadyClock? = null,
 ) {
-    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }
+    val logo = remember(game.key, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.logo(game) }.takeUnless { NewWrap.hides(game) }
     val aspect = rememberLogoAspect(logo)
     if (logo != null && aspect == null) return
     val size = if (logo != null && aspect != null) logoSize(aspect, maxWidth, maxHeight) else null
     val fit = game.meta.logoFit
-    Box(modifier.logoFit(fit).logoLife(game.key, entranceDelayMs, sway, steady)) {
+    // The name in letters is measured against the art like every other word; its shade is outside what moves.
+    val spot = if (logo == null) rememberArtSpot(white = true, every = true) else null
+    Box(modifier.logoFit(fit).then(if (spot != null) Modifier.artScrim(spot, ArtScrim.Soft) else Modifier).logoLife(game.key, entranceDelayMs, sway, steady, letters = logo == null)) {
         if (logo != null && size != null) {
             // A logo made bigger in Edit details is decoded bigger too, so it stays sharp.
             val px = with(LocalDensity.current) { size.width.roundToPx() } * maxOf(1f, (fit?.scale ?: 100) / 100f)
             AsyncImage(rememberSizedRequest(logo, (px * 1.25f).toInt().coerceIn(256, 1400)), game.title, Modifier.size(size), contentScale = ContentScale.Fit)
         } else {
-            Text(
-                game.title, Modifier.widthIn(max = maxWidth), style = MaterialTheme.typography.displaySmall.onArt(),
-                color = Color.White, textAlign = textAlign, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+            val name = @Composable {
+                Text(
+                    nameOf(game), Modifier.widthIn(max = maxWidth), style = MaterialTheme.typography.displaySmall.artText(),
+                    color = Color.White, textAlign = textAlign, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (spot != null && !LocalArtScrimmed.current) ProvideArtNeed(spot, name) else name()
         }
     }
 }
@@ -196,10 +201,12 @@ internal fun logoSize(aspect: Float, maxWidth: Dp, maxHeight: Dp): DpSize {
 /**
  * The pop-in, the sway and the shine, for whatever this is drawn on (a logo or a title). Restarts when [key] changes.
  * With [steady] the sway runs on that clock instead of [Ambient], scaled by its energy, so it eases into the resting
- * pose when the clock stops, and repeat shines wait until it runs at full energy again.
+ * pose when the clock stops, and repeat shines wait until it runs at full energy again. [letters]: a name in white
+ * letters, not a logo. The shine would light only their shadow, and the layer it needs cut that off at its edges, so they
+ * have neither.
  */
 @Composable
-fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = true, steady: SteadyClock? = null): Modifier {
+fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = true, steady: SteadyClock? = null, letters: Boolean = false): Modifier {
     val entering = Flair.entering
     val along = LocalAlongPage.current
     val brought = remember(key) { SwapFx.busy || along && PageAlong.settled }
@@ -213,14 +220,16 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
     // (not dimmed), on the ambient clock while nothing covers the screen. Checked between passes only, so a pass
     // that started always runs to the end and the shine rests cleanly off the logo.
     val repeatOn = rememberUpdatedState(moving)
-    LaunchedEffect(key) {
+    LaunchedEffect(key, letters) {
         if (pop.value < 1f) {
             delay(entranceDelayMs)
             launch { pop.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 330f)) }
             launch { settle.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 150f)) }
+            if (letters) return@LaunchedEffect
             delay(240)
             shinePass(shine, FastOutSlowInEasing, steady != null)
         }
+        if (letters) return@LaunchedEffect
         val gap = (if (steady != null) STEADY_SHINE_EVERY_MS else SHINE_EVERY_MS) - SHINE_MS.toLong()
         while (true) {
             delay(gap)
@@ -242,7 +251,8 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
     return graphicsLayer {
         val p = pop.value
         val q = settle.value
-        alpha = (p * 2.4f).coerceIn(0f, 1f)
+        val seen = (p * 2.4f).coerceIn(0f, 1f)
+        if (letters) fadeWhole(seen) else { alpha = seen; compositingStrategy = CompositingStrategy.Offscreen }
         val (sx, sy) = logoPop(p, q)
         scaleX = sx
         scaleY = sy
@@ -261,8 +271,7 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
             rotationX = sin(t / 7_300f * tau + 1.1f) * 2.5f * amount
             translationY += sin(t / 3_600f * tau) * bob
         }
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithContent {
+    }.then(if (letters) Modifier else Modifier.drawWithContent {
         drawContent()
         val s = shine.floatValue
         if (s in 0f..1f) {
@@ -277,7 +286,7 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
                 blendMode = BlendMode.SrcAtop,
             )
         }
-    }
+    })
 }
 
 /**

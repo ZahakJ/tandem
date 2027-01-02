@@ -161,7 +161,7 @@ data class Settings(
     val watchFolders: Boolean = true,
     /** Games with no art show the picture in their own file (inside/GamePictures.kt). */
     val gamePictures: Boolean = true,
-    /** Look for a new Tandem on GitHub once a day (Updates.kt); only in builds with the updater (BuildConfig.SELF_UPDATE). */
+    /** Look for a new Tandem on GitHub every few hours while Tandem is open (Updates.kt); only in builds with the updater (BuildConfig.SELF_UPDATE). */
     val checkUpdates: Boolean = true,
     /** The newest What's new deck seen ("0.9.0"; ui/whatsnew/WhatsNew.kt); null before the first. */
     val whatsNewSeen: String? = null,
@@ -169,6 +169,8 @@ data class Settings(
     val whatsNew: Boolean = true,
     /** Showcase was offered to someone whose one row of icons is still Classic (OneRowOffer.kt), and they answered. */
     val rowOffered: Boolean = false,
+    /** A Shizuku user was told that the handheld has device access of its own (ui/AccessWins.kt), or answered setup where it has. */
+    val accessTold: Boolean = false,
     /** How the quick panel's Wi-Fi list is sorted and filtered (RadioLists.kt), as last chosen in it. */
     val wifiList: io.github.zahakj.tandem.RadioListPrefs = io.github.zahakj.tandem.RadioListPrefs(),
     /** The same for the Bluetooth list. */
@@ -252,6 +254,9 @@ object Store {
     val settings = LiveSettings { allSettings }
 
     fun init(ctx: Context) = initIn(ctx.filesDir)
+
+    /** What is kept has been read: before that, [settings] says only the defaults. */
+    val isRead: Boolean get() = settingsFile != null
 
     /** [init] with the files folder itself (tests). */
     @Synchronized internal fun initIn(dir: File) {

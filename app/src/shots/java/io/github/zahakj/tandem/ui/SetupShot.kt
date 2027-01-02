@@ -26,6 +26,8 @@ import io.github.zahakj.tandem.EmulatorPicks
 import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.Handheld
 import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Platforms
 import io.github.zahakj.tandem.data.Store
@@ -54,7 +56,7 @@ class SetupShot {
     private enum class On(val w: Int, val h: Int, val density: Float, val two: Boolean = false, val font: Float = 1f) {
         Two(1920, 1080, 369f / 160f, true), Wide(1920, 1080, 2.5f), Four(1280, 960, 2f), Small(640, 480, 1.2f), Low(1280, 720, 1.67f),
         /** Small ones with large text. */
-        Large(1138, 854, 2f, font = 1.3f), Large4(1280, 960, 2f, font = 1.3f)
+        Large(1138, 854, 2f, font = 1.3f), Large4(1280, 960, 2f, font = 1.3f), LargeTwo(1920, 1080, 369f / 160f, true, 1.3f), LargeLow(1280, 720, 1.67f, font = 1.3f), LargeSmall(640, 480, 1.2f, font = 1.3f), LargeWide(1920, 1080, 2.5f, font = 1.3f)
     }
 
     private fun settle(ms: Int) = repeat(ms / 100) {
@@ -114,7 +116,7 @@ class SetupShot {
                     Themes.Driver()
                     SwapStage(ScreenSlot.Top) { TandemTheme { Box(Modifier.fillMaxSize()) { Main(1) } } }
                 }
-                if (on.two) Screen(1240, 1080, on.density) { SwapStage(ScreenSlot.Bottom) { TandemTheme { BottomContent() } } }
+                if (on.two) Screen(1240, 1080, on.density, on.font) { SwapStage(ScreenSlot.Bottom) { TandemTheme { BottomContent() } } }
             }
         }
         settle(1500)
@@ -201,6 +203,163 @@ class SetupShot {
     @Test fun gameStill4() = shoot("still-resume", Setup.Step.Resume, On.Four, calm = true)
     @Test fun gameStillPlays2() = shoot("still-panel", Setup.Step.Panel, On.Two, calm = true)
     @Test fun resumeLow() = resume(On.Low)
+
+    /**
+     * Whoever is asked for device access sees how to say no as whole as the yes: every answer, on every screen, in every
+     * language, with Shizuku and without, in usual and large words. Where they can't all stand there, the highlighted one
+     * does, and a line says that more follow.
+     */
+    private fun whole(on: On) {
+        val wrong = ArrayList<String>(); val said = ArrayList<String>()
+        var first = true
+        for (lang in listOf("en", "es", "fr", "pt-BR", "ja", "zh-CN", "ar")) for (like in listOf(Setup.Like(), both, shizuku)) {
+            val name = "${on.name.lowercase()}-$lang-" + (if (like === both) "both" else if (like === shizuku) "shizuku" else "own")
+            if (first) { shoot("7-resume-whole", Setup.Step.Resume, on, lang, like = like); first = false }
+            else {
+                rule.runOnUiThread { Lang.choose(lang); Setup.like = like }; settle(300)
+                rule.runOnUiThread { Setup.begin(rule.activity, Setup.Step.Resume) }; settle(2500)
+            }
+            val answers = listOf(R.string.start_allow) + (if (like === both) listOf(R.string.start_use_shizuku) else emptyList()) + R.string.start_not_now
+            var drawn = emptyMap<String, Int>()
+            for (at in answers.indices) {
+                rule.runOnUiThread { Setup.at = at }; settle(900)
+                val now = io.github.zahakj.tandem.ui.setup.Tight.of.toMap()
+                if (at == 0) drawn = now else if (now != drawn) wrong += "$name at $at: the question drew together under the highlight"
+                val rows = answers.map { a -> rule.onNode(androidx.compose.ui.test.hasText(Tx.s(a)) and androidx.compose.ui.test.hasClickAction()) }
+                val seen = rows.map { r -> r.fetchSemanticsNode().let { n -> n.boundsInRoot.height / n.size.height } }
+                // The grey line alone says root where the answers' second lines are given up: whole, and with that word.
+                if (like !== shizuku && !(like === both && at == 1)) {
+                    val line = Tx.s(R.string.start_resume_also)
+                    val there = rule.onAllNodes(androidx.compose.ui.test.hasText(line)).fetchSemanticsNodes().any { n -> n.boundsInRoot.height >= n.size.height * 0.99f }
+                    if (!line.contains("root", ignoreCase = true) || !there) wrong += "$name at $at: the grey line doesn't say root"
+                }
+                val more = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("setup-more")).fetchSemanticsNodes().isNotEmpty()
+                said += "$name at $at: " + seen.joinToString { "%.0f".format(it * 100) } + if (more) ", more" else ""
+                // Only large words may go on past the edge.
+                if (if (more && on.font > 1f) seen[at] < 0.99f else seen.any { it < 0.99f }) wrong += said.last()
+            }
+        }
+        File(dir, "whole-${on.name.lowercase()}.txt").writeText((said + "" + wrong).joinToString("\n"))
+        org.junit.Assert.assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+    @Test fun resumeWhole2() = whole(On.Two)
+    @Test fun resumeWholeW() = whole(On.Wide)
+    @Test fun resumeWhole4() = whole(On.Four)
+    @Test fun resumeWholeS() = whole(On.Small)
+    @Test fun resumeWholeLow() = whole(On.Low)
+    @Test fun resumeWholeL() = whole(On.Large)
+    @Test fun resumeWholeL4() = whole(On.Large4)
+    @Test fun resumeWholeL2() = whole(On.LargeTwo)
+    @Test fun resumeWholeLLow() = whole(On.LargeLow)
+    @Test fun resumeWholeLS() = whole(On.LargeSmall)
+    @Test fun resumeWholeLW() = whole(On.LargeWide)
+    @Test fun resumeEs2() = resume(On.Two, "es")
+    @Test fun resumeBothFr2() = wins("both", On.Two, "fr", both)
+    @Test fun resumeBothPt4() = wins("both", On.Four, "pt-BR", both)
+    @Test fun resumeL2Fr() = resume(On.LargeTwo, "fr")
+    @Test fun resumeL2Ar() = wins("both", On.LargeTwo, "ar", both)
+    @Test fun resumeLSFr() = wins("both", On.LargeSmall, "fr", both)
+    /** What each way gives: a Retroid's own, Shizuku alone, and both with the highlight on Shizuku. */
+    private fun wins(name: String, on: On, lang: String, like: Setup.Like, at: Int = 0) = shoot("7-resume-$name", Setup.Step.Resume, on, lang, like = like) { Setup.at = at }
+    private val retroid = Setup.Like(maker = io.github.zahakj.tandem.monitor.Maker.Retroid)
+    private val shizuku = Setup.Like(access = false, shizuku = true, maker = null)
+    private val both = Setup.Like(shizuku = true)
+    @Test fun resumeRetroid2() = wins("retroid", On.Two, "en", retroid)
+    @Test fun resumeShizukuW() = wins("shizuku", On.Wide, "en", shizuku)
+    @Test fun resumeBoth2() = wins("both", On.Two, "en", both)
+    @Test fun resumeBothShizuku2() = wins("both-on-shizuku", On.Two, "en", both, 1)
+    @Test fun resumeBothW() = wins("both", On.Wide, "fr", both)
+    @Test fun resumeBothL4() = wins("both", On.Large4, "ar", both)
+    /** All that it allows, behind Y; read to its end where it is longer than the screen. */
+    private fun full(on: On, lang: String, end: Boolean = false) = shoot(if (end) "7-resume-full-end" else "7-resume-full", Setup.Step.Resume, on, lang, like = both) { Setup.read(); if (end) repeat(4) { Setup.onKey(rule.activity, android.view.KeyEvent.KEYCODE_DPAD_DOWN, true, 0) } }
+    @Test fun resumeFull2() = full(On.Two, "en")
+    @Test fun resumeFullAr2() = full(On.Two, "ar")
+    @Test fun resumeFullW() = full(On.Wide, "fr")
+    @Test fun resumeFull4() = full(On.Four, "ja")
+    @Test fun resumeFullS() = full(On.Small, "es")
+    @Test fun resumeFullL4() = full(On.Large4, "pt-BR")
+    @Test fun resumeFullL4End() = full(On.Large4, "pt-BR", end = true)
+
+    /** The question used by its buttons, every other frame of each press: it comes in, down to Shizuku, the whole list and back. */
+    private fun resumeFilm(on: On) = shoot("7-resume-film", Setup.Step.Panel, on, like = both, half = 100) {
+        fun key(code: Int) { Setup.onKey(rule.activity, code, true, 0); Setup.onKey(rule.activity, code, false, 0) }
+        film("${on.name.lowercase()}-film-1-question", on) { Setup.back() }
+        film("${on.name.lowercase()}-film-2-shizuku", on) { key(android.view.KeyEvent.KEYCODE_DPAD_DOWN) }
+        film("${on.name.lowercase()}-film-3-list", on) { Setup.read() }
+        film("${on.name.lowercase()}-film-4-back", on) { Setup.back() }
+    }
+    private fun film(name: String, on: On, press: () -> Unit) {
+        val w = on.w + if (on.two) 1240 else 0
+        val cw = if (on.two) 700 else 480; val ch = cw * on.h / w
+        val all = Bitmap.createBitmap(6 * (cw + 4), 4 * (ch + 4), Bitmap.Config.ARGB_8888)
+        val to = android.graphics.Canvas(all)
+        press()
+        for (i in 0 until 24) {
+            Snapshot.sendApplyNotifications(); ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS); rule.mainClock.advanceTimeBy(32); rule.waitForIdle()
+            val b = SettingsClarityShot.picture(rule.activity)
+            to.drawBitmap(b, android.graphics.Rect(0, 0, w, on.h), android.graphics.Rect(0, 0, cw, ch).apply { offset(i % 6 * (cw + 4), i / 6 * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            b.recycle()
+        }
+        File(dir, "$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle(); settle(1000)
+    }
+    /**
+     * The question finds its size before its words are seen: from the first frame the title can be read in, title and answers
+     * keep their heights. Asked as if for the first time; then down to each answer and up again.
+     */
+    private fun settles(on: On, lang: String, calm: Boolean = false) = shoot("7-resume-settles" + if (calm) "-still" else "", Setup.Step.Panel, on, lang, like = both, half = 100, calm = calm) {
+        io.github.zahakj.tandem.ui.setup.Tight.of.clear(); io.github.zahakj.tandem.ui.setup.Tight.known.clear()
+        val name = "${on.name.lowercase()}-settles-$lang" + if (calm) "-still" else ""
+        val w = on.w + if (on.two) 1240 else 0
+        val cw = if (on.two) 700 else 480; val ch = cw * on.h / w
+        val all = Bitmap.createBitmap(6 * (cw + 4), 4 * (ch + 4), Bitmap.Config.ARGB_8888); val to = android.graphics.Canvas(all)
+        val said = ArrayList<String>(); val seen = ArrayList<List<Int>>()
+        fun node(text: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(text), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+        fun bright(p: Int) = ((p shr 16 and 255) + (p shr 8 and 255) + (p and 255)) / 3
+        val before = SettingsClarityShot.picture(rule.activity)
+        fun look(b: Bitmap, i: Int) {
+            val title = node(Tx.s(R.string.start_resume)) ?: return
+            val at = title.boundsInRoot
+            // What is lighter there than before the press: the words of the question that leaves are not its own.
+            var light = 0; var all = 0
+            for (y in at.top.toInt().coerceAtLeast(0) until at.bottom.toInt().coerceAtMost(b.height) step 2) for (x in at.left.toInt().coerceAtLeast(0) until at.right.toInt().coerceAtMost(b.width) step 2) { all++; if (bright(b.getPixel(x, y)) > bright(before.getPixel(x, y)) + 40) light++ }
+            val highs = listOf(title.size.height) + listOf(R.string.start_allow, R.string.start_use_shizuku, R.string.start_not_now).map { a -> node(Tx.s(a))?.positionInRoot?.y?.toInt() ?: -1 }
+            said += "$i: light $light, $highs"
+            if (light > all * 0.03f) seen += listOf(title.size.height)
+        }
+        Setup.back()
+        for (i in 0 until 48) {
+            Snapshot.sendApplyNotifications(); ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+            val b = SettingsClarityShot.picture(rule.activity)
+            look(b, i)
+            if (i < 24) to.drawBitmap(b, android.graphics.Rect(0, 0, w, on.h), android.graphics.Rect(0, 0, cw, ch).apply { offset(i % 6 * (cw + 4), i / 6 * (ch + 4)) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            b.recycle()
+        }
+        for (k in listOf(1, 2, 1, 0)) {
+            rule.runOnUiThread { Setup.at = k }
+            repeat(12) { j -> Snapshot.sendApplyNotifications(); ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); val b = SettingsClarityShot.picture(rule.activity); look(b, 100 * (k + 1) + j); b.recycle() }
+        }
+        File(dir, "$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
+        File(dir, "$name.txt").writeText(said.joinToString("\n"))
+        org.junit.Assert.assertTrue("$name: the title was seen", seen.size > 40)
+        before.recycle()
+        org.junit.Assert.assertEquals("$name: the heights the title was seen in", 1, seen.distinct().size)
+    }
+    @Test fun resumeSettlesFr4() = settles(On.Four, "fr")
+    @Test fun resumeSettlesPt4() = settles(On.Four, "pt-BR")
+    @Test fun resumeSettlesPtStill4() = settles(On.Four, "pt-BR", calm = true)
+    @Test fun resumeSettlesFr2() = settles(On.Two, "fr")
+
+    @Test fun resumeFilm2() = resumeFilm(On.Two)
+    @Test fun resumeFilm4() = resumeFilm(On.Four)
+
+    @Test fun resumeAr2() = resume(On.Two, "ar")
+    @Test fun resumeL4Fr() = resume(On.Large4, "fr")
+    @Test fun resumeEs4() = resume(On.Four, "es")
+    @Test fun resumeJa2() = resume(On.Two, "ja")
+    @Test fun resumePt4() = resume(On.Four, "pt-BR")
+    @Test fun resumeZhW() = resume(On.Wide, "zh-CN")
     @Test fun homescreenLow() = homescreen(On.Low)
     @Test fun homescreen4() = homescreen(On.Four)
     @Test fun homescreenS() = homescreen(On.Small)

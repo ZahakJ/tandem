@@ -193,7 +193,7 @@ Los juegos de PC viven en `ROMs/windows` (o `ROMs/pc`, `ROMs/steam`) como peque�
 GameNative es el primer emulador del sistema. Para los accesos directos de Winlator, elige Winlator por juego (<kbd>Y</kbd> › **Editar** › **Jugar** › **Emulador**) o como emulador del sistema en **Sistemas y emuladores**.
 
 - **Los juegos que instalaste en DroidDeck o GameNative no necesitan acceso directo.** Aparecen solos, de todas las tiendas: mira [Juegos instalados en DroidDeck y GameNative](#games-installed-in-droiddeck-and-gamenative).
-- **DroidDeck como emulador.** [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) 0.7 o posterior ejecuta un juego de Steam en el cliente real de Steam, y juegos de sus otras tiendas. Para un acceso directo tuyo (`.steam`, `.steamappid` o el archivo de una tienda, como `.epic`, que exportó DroidDeck), <kbd>Y</kbd> › **Editar** › **Jugar** › **Emulador** ofrece DroidDeck junto a GameNative (y Winlator, si está instalado), solo para ese juego. GameNative sigue siendo el predeterminado del sistema.
+- **DroidDeck como emulador.** [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) 0.7 o posterior ejecuta un juego de Steam en el cliente real de Steam, y juegos de sus otras tiendas. Para un acceso directo tuyo (`.steam`, `.steamappid` o el archivo de una tienda, como `.epic`, que exportó DroidDeck), <kbd>Y</kbd> › **Editar** › **Jugar** › **Emulador** ofrece DroidDeck junto a GameNative (y Winlator, si está instalado), solo para ese juego. GameNative sigue siendo el predeterminado del sistema.
 - **Juegos transmitidos desde tu PC.** Un archivo `.moonlight` en la misma carpeta es un juego que corre en tu propia PC y se transmite a la consola con Moonlight; está junto a los otros juegos de PC y siempre se abre en Moonlight. Mira [Streaming desde la PC de casa](streaming.md#a-tile-for-each-streamed-game) para saber qué va en el archivo.
 - **Arte para accesos directos de Steam.** Después de cada búsqueda, a un juego `.steam` al que le falte portada, imagen destacada o logo se le ponen las imágenes públicas de la tienda de Steam según su app id, sin cuenta ni clave, guardadas en `ROMs/downloaded_media/windows/` como el arte escrapeado. Eso nunca pasa con juegos ocultos ni en modo privado.
 - **Logros de Steam.** Con tu propia clave Web API de Steam y tu cuenta, Tandem muestra los logros de un juego de Steam y te dice qué desbloqueaste cuando vuelves de jugar. Mira [Logros de Steam](#steam-achievements).
@@ -222,7 +222,7 @@ Para `ROMs/windows/Some Game.steam`, eso es `icon/Some Game.jpg`, `hero/Some Gam
 
 ### Juegos instalados en DroidDeck y GameNative
 
-Los juegos que instalas en [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) o descargas en [GameNative](https://github.com/utkarshdalal/GameNative/releases) aparecen solos entre tus juegos de PC, de todas las tiendas que tenga la app, y se inician directo en esa app. Sin accesos directos: no se escribe nada en tus carpetas de juegos.
+Los juegos que instalas en [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) o descargas en [GameNative](https://github.com/utkarshdalal/GameNative/releases) aparecen solos entre tus juegos de PC, de todas las tiendas que tenga la app, y se inician directo en esa app. Sin accesos directos: no se escribe nada en tus carpetas de juegos.
 
 | App | Tiendas |
 | --- | --- |
@@ -447,9 +447,11 @@ Sin conexión, la tarjeta dice que solo se buscó en lo que hay en la consola. E
 
 **Una imagen.** <kbd>A</kbd> sobre un ícono la muestra en grande, dice de dónde salió (la elegiste tú, la encontró un escrapeo o es de la carpeta de arte del juego) y qué pantalla la muestra ahora (**Ahora en la pantalla de arriba**), y ofrece:
 
-- **Elegir de los resultados** (portada, imagen destacada y logo): lo que tiene cada fuente para este juego, en una cuadrícula. <kbd>L1</kbd> / <kbd>R1</kbd> cambian entre portada, imagen destacada y logo. La que elijas queda bloqueada, así que los escrapeos posteriores la respetan.
+- **Elegir de los resultados** (portada, imagen destacada y logo): lo que tiene cada fuente para este juego, en una cuadrícula. <kbd>L1</kbd> / <kbd>R1</kbd> cambian entre portada, imagen destacada y logo. La que elijas queda bloqueada, así que los escrapeos posteriores la respetan. También aparecen las imágenes del mismo juego que ya están en la consola, en otro sistema o con un nombre un poco distinto. Debajo de las imágenes están **Buscar con otro nombre**, **Buscar arte** solo para este juego y cada fuente con lo que dio: cuántas imágenes, nada, sin respuesta, o sin consultar y por qué. <kbd>A</kbd> sobre una fuente abre su tarjeta, donde pones la cuenta; con una cuenta nueva o cambiada, la página vuelve a buscar sola. Una fuente que no respondió se consulta otra vez, solo esa; una que llegó a su límite lo dice y no se consulta hasta más tarde. Si abres la página sin conexión, busca sola cuando la conexión vuelve. Para un juego de Switch, solo LaunchBox no pide cuenta, y su base de datos (unos 105 MB) se descarga desde su fila; libretro no tiene imágenes de Switch.
 - **Elegir una imagen** (**Elegir un video** en el ícono del video): una tuya, con el selector de archivos de Android. También queda bloqueada.
 - **Quitar**: olvida la imagen a la que apuntan los detalles del juego, y vuelve a verse la imagen propia de la carpeta de arte si la hay. Deshacer la devuelve. Tandem nunca borra un archivo que pusiste en las carpetas de arte.
+
+![Elegir la carátula de Star Drift: desde este dispositivo y tres carátulas, y debajo buscar con otro nombre y Buscar arte.](../../../../site/assets/screenshots/guide/choose-artwork.webp "Elegir el arte")
 
 ### Elegir un emulador
 
@@ -624,11 +626,16 @@ El **Diario** tiene cada vez que jugaste y cuánto suma. Se abre desde la barra 
 - <kbd>A</kbd> entra en el día: sus sesiones, tus notas, lo que conseguiste y las capturas que hiciste. Ahí <kbd>A</kbd> abre el juego o escribe la nota, y <kbd>X</kbd> abre los logros del juego.
 - Toca un juego junto al total para quedarte solo con él. <kbd>B</kbd> trae los demás de vuelta.
 
-<kbd>Y</kbd> (**Más**) tiene **Nota**, **Nota del juego**, **Valorar** y **Solo este juego**, las listas **Desde siempre** (también el tiempo de juego importado), **Por sistema** y **Por estado**, y luego **Cambiar diseño**, **Guardar imagen**, **Exportar estadísticas** y **Borrar todas las sesiones**. **Cambiar diseño** dibuja la semana, el mes o el año de una de tres formas. **Arte** muestra lo que jugaste con su arte. **Colinas** tiene una colina por juego, la más alta para el más jugado. **Horas** muestra a qué hora del día jugaste. **Guardar imagen** deja la semana, el mes o el año en `ROMs/screenshots`, para la Galería.
+<kbd>Y</kbd> (**Más**) tiene **Nota**, **Nota del juego**, **Valorar** y **Solo este juego**, las listas **Desde siempre** (también el tiempo de juego importado), **Por sistema** y **Por estado**, y luego **Cambiar diseño**, **Guardar imagen**, **Exportar estadísticas** y **Borrar todas las sesiones**. **Cambiar diseño** dibuja la semana, el mes o el año de una de tres formas. **Arte** muestra lo que jugaste con su arte. **Colinas** tiene una colina por juego, la más alta para el más jugado. **Registro** muestra tu tiempo en barras, sobre los íconos de tus juegos. **Guardar imagen** deja la semana, el mes o el año en `ROMs/screenshots`, para la Galería.
 
 **Cambiar diseño** también tiene con qué se abre el Diario (al principio, el mes), si se compara con el periodo anterior, el día en que empieza la semana, si un día del mes muestra su juego principal o todos, y un lápiz en los días con nota.
 
 ![Diciembre en el Diario como un calendario cuyos días jugados llevan la carátula de sus juegos.](../../../../site/assets/screenshots/guide/journal-month.webp "El mes")
+
+En el **Registro**, <kbd>◀</kbd> <kbd>▶</kbd> recorren las barras y <kbd>A</kbd> abre un día hora por hora. <kbd>▼</kbd> baja a los juegos: el que tienes marcado muestra su tiempo en el periodo que estás viendo, cuántas veces lo jugaste, la media, y la primera y la última vez. <kbd>X</kbd> los ordena por más tiempo, más veces o más tiempo seguido. Ahí, <kbd>L1</kbd> y <kbd>R1</kbd> también tienen **Día** y **Desde siempre**.
+
+![El Registro en la pantalla superior: Coral Quest con su tiempo de esta semana, las veces jugadas, la media y la primera y la última vez, sobre una barra por día con su parte en color.](../../../../site/assets/screenshots/guide/journal-log.webp "El Registro")
+![La pantalla inferior del Registro: los juegos con más tiempo, cuatro iconos con su tiempo debajo y Coral Quest resaltado.](../../../../site/assets/screenshots/guide/journal-log-bottom.webp "Sus juegos, por más tiempo")
 
 **Por estado** lista tus juegos: Jugando, Pendientes, Terminados (también los completados), Apartados, Sin fin y tus propios estados, y **Tus mejor valorados** en cuanto valoras un juego. <kbd>A</kbd> sobre uno lista sus juegos, y <kbd>A</kbd> ahí lo inicia. **Jugados, sin estado** recorre uno por uno los juegos jugados que no tienen estado, los más jugados primero.
 
@@ -731,9 +738,9 @@ Guarda tus favoritos, tiempo de juego, diseño y ajustes en una carpeta que pued
 | Parte | Contiene |
 |---|---|
 | Datos de juegos | Favoritos, detalles, estados, tus valoraciones, tiempo de juego, sesiones de juego, diario, carpetas ocultas, emparejamientos de RetroAchievements |
-| Aspecto | Tema, colores, fondos, sonidos, movimiento |
+| Aspecto | Tema, colores, fondos, sonidos, movimiento, tus Configuraciones guardadas |
 | Diseño y carpetas | Cuadrícula de íconos, carpetas, dock, widgets |
-| Sistemas y emuladores | Emuladores elegidos, carpetas de sistema, elecciones de apps (pantalla, nombre, ícono), mandos, ajustes de escrapeo |
+| Sistemas y emuladores | Emuladores elegidos, carpetas de sistema, elecciones de apps (pantalla, nombre, ícono), mandos, el Monitor y sus botones, ajustes de escrapeo |
 
 > [!NOTE]
 > Las claves e inicios de sesión de escrapeo y tu clave de RetroAchievements quedan fuera a menos que actives **Claves de cuentas e inicios de sesión**. La carpeta de respaldos está en el almacenamiento compartido, donde otras apps con acceso al almacenamiento pueden leerla.
@@ -751,7 +758,8 @@ Guarda tus favoritos, tiempo de juego, diseño y ajustes en una carpeta que pued
 
 - **Respaldos automáticos.** Tandem guarda uno antes de restaurar, antes de **Importar configuración de Cocoon** y antes de **Restablecer aspecto**. Conserva los últimos cinco respaldos automáticos; los que haces tú se quedan hasta que los borres.
 - **Qué tiene dentro.** Cada respaldo es una carpeta con los archivos de [arriba](#where-your-data-lives) más un `manifest.json` que lista lo que tiene, los conteos (juegos, íconos, carpetas, widgets, sesiones) y la versión de Tandem.
-- **Cada parte se restaura por separado:** si una no se puede leer, las demás se recuperan igual, y el mensaje dice cuál falló. Restaurar nunca desactiva el modo privado, y las claves que ya están en la consola se quedan cuando el respaldo no tiene ninguna.
+- **Cada parte se restaura por separado:** si una no se puede leer, las demás se recuperan igual, y el mensaje dice cuál falló. Restaurar nunca desactiva el modo privado, y las claves que ya están en la consola se quedan cuando el respaldo no tiene ninguna. Si no se puede leer una configuración guardada, quizá de un Tandem más nuevo, solo esa queda fuera, y el mensaje lo dice.
+- **En otra consola** vuelve lo que muestra el Monitor, pero sus botones se quedan como están allí. Vuelven en el mismo modelo, salvo que el botón del respaldo todavía no funcione ahí y el que tienes sí.
 - **Respaldos antiguos.** Un respaldo hecho por un Tandem anterior (`library.json` y `settings.json` directamente en `ROMs/tandem/backup/`) aparece al final de la lista como **Copia anterior**.
 
 </details>

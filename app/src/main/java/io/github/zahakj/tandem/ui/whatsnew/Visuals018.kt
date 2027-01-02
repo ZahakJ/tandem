@@ -133,16 +133,18 @@ private fun light(ctx: Context, i: Int): CoverLight? = sampleGames(ctx).getOrNul
     CoverLight.of(Bitmap.createBitmap(b, 0, (b.height - s) / 2, s, s))
 }
 
-/** What several slides are drawn from, read once off the main thread, as the first of them opens. */
+/** What several slides are drawn from, read once off the main thread, as the first of them opens, and let go with the last. */
 private class Pictures018(val game: StandInGame?, val lights: List<CoverLight?>)
 
 private var read: Pictures018? = null
+private var readers = 0
 
 @Composable
 private fun pictures(ctx: Context): Pictures018? {
     val p by produceState(read) {
-        if (value == null) value = withContext(Dispatchers.IO) { Pictures018(standInGame(ctx), listOf(light(ctx, 1), light(ctx, 5))) }.also { read = it }
+        if (value == null) value = withContext(Dispatchers.IO) { Pictures018(standInGame(ctx), listOf(light(ctx, 1), light(ctx, 5))) }.also { if (readers > 0) read = it }
     }
+    androidx.compose.runtime.DisposableEffect(Unit) { readers++; onDispose { if (--readers == 0) read = null } }
     return p
 }
 

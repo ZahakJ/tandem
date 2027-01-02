@@ -149,9 +149,9 @@ internal object InGameMenuTrial {
     fun act(ctx: Context, i: Intent): String = when (val what = i.getStringExtra("what").orEmpty()) {
         "game" -> {
             val g = Libraries.games.first { it.platform.id == (i.getStringExtra("system") ?: "snes") }
-            ctx.getSharedPreferences("session", Context.MODE_PRIVATE).edit().putString("key", g.key).putLong("start", WallClock.now() - 42 * 60_000L).commit()
+            ctx.getSharedPreferences("session", Context.MODE_PRIVATE).edit().putString("key", g.key).putString("title", g.title).putString("system", g.platform.id).putLong("start", WallClock.now() - 42 * 60_000L).commit()
             val below = if (i.getBooleanExtra("below", false)) LaunchDisplay.secondary(ctx) ?: error("one screen") else null
-            if (below != null) { GameCompanion.show(ctx, g, ctx.packageName, bottom = true); io.github.zahakj.tandem.MainActivity.live?.get()?.hideBottomScreen() }
+            if (below != null) { GameCompanion.show(ctx, g, ctx.packageName, bottom = true); io.github.zahakj.tandem.MainActivity.live?.get()?.hideBottomScreen(game = true) }
             if (i.getBooleanExtra("companion", false)) {
                 io.github.zahakj.tandem.GameResume.madeUp = Intent(ctx, MadeUpGame::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 io.github.zahakj.tandem.data.Store.update(g.key) { it.copy(companion = GameCompanion.TANDEM) }

@@ -87,7 +87,7 @@ enum class Glyph {
     // "Choose", as a button hint.
     Tick,
     PlayCircle, Resume, CloseWindow, AskBubble, Fullscreen, Rocket, MoonBolt, Bump, Update, Wrench, Bolt, Fan, Hz,
-    Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
+    Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, GiftOpen, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
     PersonOff, Fingerprint, Handbook,
 
     // The system bar (SystemBar.kt): the Journal, Up next and Settings, with Fountain (the Plaza), Chart, Trophy, Image.
@@ -628,6 +628,12 @@ private fun GlyphPen.drawSettings(g: Glyph) {
         Glyph.Gift -> {
             r(3f, 7.5f, 18f, 4.5f, 1.5f); pl(4.5f, 12f, 4.5f, 20.5f, 19.5f, 20.5f, 19.5f, 12f); line(12f, 7.5f, 12f, 20.5f)
             shape { m(12f, 7.5f); cu(10f, 3f, 5.5f, 4f, 7.5f, 7.5f) }; shape { m(12f, 7.5f); cu(14f, 3f, 18.5f, 4f, 16.5f, 7.5f) }
+        }
+        // Its lid lifted and tilted, a spark over the open box.
+        Glyph.GiftOpen -> {
+            pl(4.5f, 13f, 4.5f, 20.5f, 19.5f, 20.5f, 19.5f, 13f, close = true); line(12f, 13f, 12f, 20.5f)
+            pl(2.5f, 9.5f, 12.5f, 5.5f); line(5.3f, 8.4f, 4f, 5.2f)
+            spark(17.5f, 7f, 3.2f)
         }
         Glyph.Megaphone -> {
             pl(3.5f, 9.5f, 3.5f, 14.5f, 8f, 14.5f, 17f, 19.5f, 17f, 4.5f, 8f, 9.5f, close = true); line(7f, 14.5f, 8.5f, 20f)

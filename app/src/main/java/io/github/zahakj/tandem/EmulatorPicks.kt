@@ -29,10 +29,10 @@ data class EmulatorForge(val host: String, val repo: String, val files: String)
 /** A maker's own website: [page] names its files, which lie under [files], a folder for each release. A list of those folders alone is looked into once more ([EmulatorFiles.further]). */
 data class EmulatorSite(val page: String, val files: String)
 
-/** An emulator's official place: a GitHub release, its maker's own server or website, or libretro's. */
+/** An emulator's official place: a GitHub or GitLab release, its maker's own server or website, or libretro's. */
 data class EmulatorSource(val github: String? = null, val tag: String? = null, val assets: List<ApkAsset> = emptyList(), val libretro: String? = null,
     /** The release that was looked at when the list was made, and its [size] where there is one file. */
-    val checked: String? = null, val size: Long = 0, val forge: EmulatorForge? = null, val site: EmulatorSite? = null,
+    val checked: String? = null, val size: Long = 0, val forge: EmulatorForge? = null, val site: EmulatorSite? = null, val gitlab: String? = null,
 )
 
 data class EmulatorApp(
@@ -141,7 +141,7 @@ class EmulatorPicks(
                     EmulatorSource(
                         f.text("github"), f.text("tag"), f["assets"].each().map { it.jsonObject }.map { ApkAsset(Regex(it.text("name")!!), it.int("sdk"), it.text("cpu").orEmpty(), it.text("file"), it.int("size").toLong(), it.text("sha256")) },
                         f.text("libretro"), f.text("checked"), f.int("size").toLong(),
-                        f.text("forge")?.let { EmulatorForge(it, f.text("repo")!!, f.text("files")!!) }, f.text("site")?.let { EmulatorSite(it, f.text("files")!!) },
+                        f.text("forge")?.let { EmulatorForge(it, f.text("repo")!!, f.text("files")!!) }, f.text("site")?.let { EmulatorSite(it, f.text("files")!!) }, f.text("gitlab"),
                     ),
                     a.text("why").orEmpty(), setOfNotNull(a.text("cert")), a.text("page"), a.int("sdk"), a.int("ram"), a.int("ramGood"),
                     a["snapdragon"]?.jsonPrimitive?.booleanOrNull == true, a.int("screens", 1), a.text("chips").orEmpty(),

@@ -3,14 +3,7 @@ package io.github.zahakj.tandem.ui
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -34,9 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +67,6 @@ import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Libraries
-import io.github.zahakj.tandem.HiddenFolders
 import io.github.zahakj.tandem.Manuals
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
@@ -562,16 +552,7 @@ private fun editRows(
             if (!IconGrid.choosingFolder) GameEditor.close()
         })
     }
-    // A game in a hidden folder stays hidden with it, whatever its own switch says.
-    val byFolder = HiddenFolders.hides(g)
-    add(MenuAction("hide", Tx.s(if (meta.hidden) R.string.menus_game_unhide else R.string.menus_game_hide), Glyph.Eye, Palette.Lavender,
-        value = if (byFolder) Tx.s(R.string.menus_game_folder_hidden) else if (meta.hidden) "✓" else null,
-        help = if (byFolder) Tx.s(R.string.menus_game_folder_hidden_help) else null) {
-        val hiding = !meta.hidden
-        Store.update(g.key) { it.copy(hidden = hiding) }
-        Sounds.toggle(!hiding)
-        Undo.offer(if (hiding) hiddenToast() else Tx.s(R.string.menus_hidden_back)) { Store.update(g.key) { it.copy(hidden = !hiding) } }
-    })
+    add(hideGameAction(g))
     if (meta.everPlayed) add(MenuAction("sessions", Tx.s(R.string.playstory_edit), Glyph.Clock, Palette.Sky) { GameEditor.close(); Nav.closeOverlays(); JournalUi.showGame(g.key) })
 
     // --- Reset & delete
@@ -699,26 +680,10 @@ internal fun ColumnScope.EditorBody(deeper: Boolean, onB: () -> Unit, content: @
     }
 }
 
-/** The sections as small pills, the one shown filled with its colour; a tap shows another. */
+/** The sections between L1 and R1; a tap shows another. */
 @Composable
-private fun Tabs(sections: List<GameEditSection>) {
-    Row(
-        Modifier.background(Palette.CardHigh, BarShape).padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (s in sections) {
-            val on = s == GameEditor.section
-            val fill by animateColorAsState(if (on) sectionColor(s).copy(alpha = 0.32f) else Color.Transparent, Motion.fade(160), label = "tab")
-            Box(
-                Modifier.background(fill, ButtonShape)
-                    .swallowTaps { ActionMenu.choosing = null; GameEditor.page = null; GameEditor.section = s; Sounds.page() }
-                    .padding(horizontal = 11.dp, vertical = 4.dp),
-            ) {
-                // All in one size: where they are too wide together, the header makes the whole line smaller.
-                Text(Tx.s(s.label), style = MaterialTheme.typography.labelMedium, color = if (on) Palette.Text else Palette.Muted, maxLines = 1, softWrap = false)
-            }
-        }
-    }
+private fun Tabs(sections: List<GameEditSection>) = GlideTabs(sections, GameEditor.section, { Tx.s(it.label) }, ::sectionColor, 11.dp) { s ->
+    ActionMenu.choosing = null; GameEditor.page = null; GameEditor.section = s; Sounds.page()
 }
 
 /** The bottom screen's shape: 1240 by 1080, a little wider than tall. */
@@ -810,95 +775,72 @@ private fun LogoFitted(g: Game, logo: File, modifier: Modifier) {
 
 // --- The section pane ----------------------------------------------------------------------------------------------
 
+/** What the section pane shows: a [section], or what one of its rows opened in its place. */
+private class PaneView(val section: GameEditSection, val order: List<GameEditSection>, val rows: List<MenuAction>, val choosing: MenuAction?, val page: String?, val grid: MenuPage?) {
+    /** The section itself, nothing opened in it. */
+    val plain get() = choosing == null && page == null && grid == null
+    val key = section.name + when {
+        choosing != null -> ":choose:" + choosing.id
+        page != null -> ":page:" + page
+        grid != null -> ":grid:" + grid.title
+        else -> ""
+    }
+}
+
 /**
  * The section shown, or what one of its rows opened in its place: a choice's options, a page (one picture, the
  * status, the logo, the manual, the achievements match, the companion app), or the grid's folder page. Sections
- * slide the way L1 / R1 went; a page comes in from the end side.
+ * glide the way L1 / R1 went; a page comes in from the end side.
  */
 @Composable
 private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSection, List<MenuAction>>, gridPage: MenuPage?, tools: EditTools) {
     val section = GameEditor.section.takeIf { it in sections } ?: sections.keys.first()
     val rows = sections[section].orEmpty()
     val choosing = ActionMenu.choosing?.let { id -> rows.firstOrNull { it.id == id && it.choices != null } }
-    val page = GameEditor.page
-    val level = when {
-        choosing != null -> "choose:${choosing.id}"
-        page != null -> "page:$page"
-        gridPage != null -> "grid:${gridPage.title}"
-        else -> "section:${section.name}"
-    }
-    val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
-    val toEnd = if (isRtl) -1 else 1
-    val order = remember(sections.keys) { sections.keys.toList() }
-    AnimatedContent(
-        level, Modifier.fillMaxSize(),
-        transitionSpec = {
-            val from = order.indexOfFirst { initialState == "section:${it.name}" }
-            val to = order.indexOfFirst { targetState == "section:${it.name}" }
-            val dir = when {
-                from >= 0 && to >= 0 -> if (to > from) 1 else -1
-                targetState.startsWith("section:") -> -1
-                else -> 1
-            } * toEnd
-            Motion.turn(dir)
-        },
-        label = "gedit-section",
-    ) { key ->
-        val base = GameEditor.routeOf(g, section)
+    val page = GameEditor.page.takeIf { choosing == null }
+    val view = PaneView(section, sections.keys.toList(), rows, choosing, page, gridPage.takeIf { choosing == null && page == null })
+    PaneGlide(view, { it.key }, { from, to ->
+        if (from.plain && to.plain) glideWay(to.order.indexOf(from.section), to.order.indexOf(to.section), to.order.size) else if (to.plain) -1 else 1
+    }, Modifier.fillMaxSize()) { v ->
+        val color = sectionColor(v.section)
+        val base = GameEditor.routeOf(g, v.section)
         val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
         when {
-            key.startsWith("choose:") && choosing != null -> Scrolling(choosing.label, sectionColor(section), null) {
-                LiftRows("$base:choose", choosing.choices.orEmpty().mapIndexed { i, c ->
-                    MenuAction("ch:$i", c.label, c.glyph ?: choosing.glyph, choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
+            v.choosing != null -> Scrolling(v.choosing.label, color, null) {
+                LiftRows("$base:choose", v.choosing.choices.orEmpty().mapIndexed { i, c ->
+                    MenuAction("ch:$i", c.label, c.glyph ?: v.choosing.glyph, v.choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
                         c.pick()
                         ActionMenu.choosing = null
                     }
                 }, onFocus)
             }
-            key.startsWith("page:") && page != null -> EditPage(g, art, page, "$base:page:$page", sectionColor(section), tools)
-            key.startsWith("grid:") && gridPage != null -> Scrolling(gridPage.title, sectionColor(section), null) {
-                LiftRows("$base:grid", gridPage.actions.map { a ->
+            v.page != null -> EditPage(g, art, v.page, "$base:page:${v.page}", color, tools)
+            v.grid != null -> Scrolling(v.grid.title, color, null) {
+                LiftRows("$base:grid", v.grid.actions.map { a ->
                     if (a.choices != null || a.hold) a else a.withClick { a.onClick(); if (!IconGrid.choosingFolder) GameEditor.close() }
                 }, onFocus)
             }
-            section == GameEditSection.Art -> ArtSection(g, art, rows, "$base:section", onFocus, tools)
+            v.section == GameEditSection.Art -> ArtSection(g, art, v.rows, "$base:section", onFocus, tools)
             else -> Scrolling(
-                Tx.s(section.label), sectionColor(section), Tx.s(section.blurb),
-                head = if (section == GameEditSection.Details) ({ GameWhereLines(g, Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp)) }) else null,
+                Tx.s(v.section.label), color, Tx.s(v.section.blurb),
+                head = if (v.section == GameEditSection.Details) ({ GameWhereLines(g, Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp)) }) else null,
             ) {
-                LiftRows("$base:section", rows, onFocus)
+                LiftRows("$base:section", v.rows, onFocus)
             }
         }
     }
 }
 
-/** The usual scrolling to a highlighted row, but at once until the page is [open]. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private class OpensInPlace(pad: Float) : PaddedBringIntoView(pad) {
-    var open = false
-    @Suppress("DEPRECATION")
-    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
-        get() = if (open) super.scrollAnimationSpec else androidx.compose.animation.core.snap()
-}
-
 /** A titled, scrolling column: the section's (or page's) name in its colour, a line about it, [head] that stays, then [content]. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Scrolling(title: String, color: Color, blurb: String?, head: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
-    val state = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (blurb != null) ShrinkText(blurb, MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), color = Palette.Muted)
         head?.invoke()
-        // It opens at the highlighted row: only moves made after that glide.
-        val pad = with(LocalDensity.current) { 40.dp.toPx() }
-        val spec = remember(pad) { OpensInPlace(pad) }
-        androidx.compose.runtime.LaunchedEffect(spec) { kotlinx.coroutines.delay(400); spec.open = true }
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
-            Box(Modifier.fillMaxWidth().weight(1f).fadingEdges(state).verticalScroll(state)) { content() }
-        }
+        PaneScroll(content)
     }
 }
 
@@ -970,6 +912,12 @@ object FindArt {
         val n = name?.trim()?.takeIf { it.isNotEmpty() && it != g.title }
         if (n != null) names[g.key] = n else if (name != null) names.remove(g.key)
         if (ScrapeUi.scrapeOne(g, names[g.key], also)) results.remove(g.key)
+    }
+
+    /** The name [g] is looked up by from now on; its own title goes back to what Tandem makes of it. */
+    fun rename(g: Game, name: String) {
+        val n = name.trim()
+        if (n.isEmpty() || n == g.title) names.remove(g.key) else names[g.key] = n
     }
 
     /** Called as a one-game run ends (ScrapeHost), before the run is put away. */

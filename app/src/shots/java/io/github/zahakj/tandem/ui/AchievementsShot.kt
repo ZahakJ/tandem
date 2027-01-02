@@ -273,6 +273,61 @@ class AchievementsShot {
         close()
     }
 
+    /**
+     * The page as it opens, frame by frame: once it is more there than the dimmed home it is never darker than the page before it
+     * and the one it becomes. Until then the home goes dim, as it does for every page that opens over it.
+     */
+    private fun opens(name: String, one: One? = null, theme: String? = null, still: Boolean = false) {
+        open("en", one, theme); close(); settle(2500)
+        if (still) Store.updateSettings { it.copy(reduceMotion = true) }
+        val w = one?.let { (it.w * it.density).toInt() } ?: 1920; val h = one?.let { (it.h * it.density).toInt() } ?: 1080
+        if (one != null) { rule.runOnUiThread { SystemPrefs.update { it.copy(singleScreen = true) } }; settle(1000) }
+        // On one screen the picture is the part beside the list, or over it.
+        val (pw, ph) = if (one == null) w to h else if (w < h * 1.5f) w to (h * 0.35f).toInt() else (w * 0.4f).toInt() to h
+        val cw = 320; val ch = cw * h / w; val shown = listOf(0, 2, 4, 6, 8, 10, 14, 22, 28, 34, 40, 59)
+        val all = Bitmap.createBitmap(shown.size * (cw + 4), ch, Bitmap.Config.ARGB_8888); val to = android.graphics.Canvas(all)
+        val parts = ArrayList<Float>()
+        fun see(i: Int) {
+            val b = SettingsClarityShot.picture(rule.activity)
+            val px = IntArray(pw * ph).also { b.getPixels(it, 0, pw, 0, 0, pw, ph) }
+            parts += px.count { p -> ((p shr 16 and 255) * 54 + (p shr 8 and 255) * 183 + (p and 255) * 19) shr 8 < 20 } / px.size.toFloat()
+            shown.indexOf(i).takeIf { it >= 0 }?.let { x -> to.drawBitmap(b, android.graphics.Rect(0, 0, w, h), android.graphics.Rect(0, 0, cw, ch).apply { offset(x * (cw + 4), 0) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+            b.recycle()
+        }
+        see(-1)
+        // The art comes late, as from a slow card: what the page is until then is what is looked at.
+        val late = java.util.concurrent.atomic.AtomicBoolean(true)
+        coil.Coil.setImageLoader(coil.ImageLoader.Builder(rule.activity).components { add(coil.intercept.Interceptor { c -> while (late.get()) kotlinx.coroutines.delay(5); c.proceed(c.request) }) }.build())
+        rule.runOnUiThread { AchievementsUi.show() }
+        // A picture's own fade goes by the system's clock, all else by the frames: both move on 16 ms a frame here.
+        val steps = ArrayList<Long>()
+        for (i in 0 until 60) {
+            if (i == 24) late.set(false)
+            val from = android.os.SystemClock.uptimeMillis()
+            Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame(); rule.waitForIdle(); Thread.sleep(4)
+            val went = android.os.SystemClock.uptimeMillis() - from; steps += went
+            if (went < 16) org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16 - went))
+            see(i)
+        }
+        late.set(false); settle(2500); see(-1)
+        // Until it has come: a page still without it would excuse any dark before.
+        var more = 0
+        while (parts.last() > 0.6f && more++ < 30) { Thread.sleep(50); settle(500); parts.removeAt(parts.lastIndex); see(-1) }
+        assertTrue("$name: the art came", parts.last() < 0.6f)
+        File(dir, "opens-$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        all.recycle()
+        File(dir, "opens-$name.txt").writeText(parts.joinToString(" ") { "%.0f".format(it * 100) } + "\nclock " + steps.joinToString(" "))
+        Store.updateSettings { it.copy(reduceMotion = false) }; close()
+        val most = maxOf(parts.first(), parts.last())
+        val seen = parts.drop(2 + (Motion.turnOutMs + Motion.turnInMs / 2) / 16)
+        assertTrue("$name: ${"%.0f".format(seen.max() * 100)} of 100 dark in frame ${parts.lastIndexOf(seen.max())}, ${"%.0f".format(most * 100)} before or after", seen.max() <= most + 0.15f)
+    }
+    @Test fun opensNeverDark() = opens("two")
+    @Test fun opensNeverDarkLight() = opens("two-paper", theme = "paper")
+    @Test fun opensNeverDarkStill() = opens("two-still", theme = "paper", still = true)
+    @Test fun opensNeverDarkSmall() = opens("one-43", One(640, 480))
+    @Test fun opensNeverDarkWide() = opens("one-169", One(854, 480), "paper")
+
     /** Everywhere, or one source: from the Y menu, kept, and never in the way of an achievement asked for. */
     @Test fun oneSource() {
         open("en")

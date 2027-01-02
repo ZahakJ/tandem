@@ -26,6 +26,10 @@ Almacenamiento no puede medir apps ni datos de emuladores; las dos lo avisan.
   juego, apps que abriste fuera de Tandem y los servicios del propio Android. Cada una dice si está **Al frente**,
   **Corriendo** (se ve o se oye, como la música), en **Segundo plano** o **En caché** (guardada solo para que abra más
   rápido).
+- **Los tamaños** son la parte justa de cada app: lo que varias apps usan en común se reparte entre ellas, así que la
+  lista suma lo que de verdad está en uso. **Núcleo del sistema** es lo que ocupan el kernel y los controladores de
+  Android, que no es de ninguna app. Medir tarda hasta un segundo, así que se hace al abrir la página y luego más o menos
+  una vez por minuto; <kbd>Select</kbd> mide de nuevo.
 - <kbd>A</kbd> trae una app al frente, en su propia ventana.
 - <kbd>Y</kbd> la cierra. Presiónalo dos veces: al cerrar un juego se pierde lo que no esté guardado.
 - <kbd>X</kbd> cierra todas las apps en segundo plano que no sean un juego ni un emulador. Las apps que estás usando

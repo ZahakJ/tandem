@@ -288,7 +288,14 @@
     <string name="library_art_nothing">Rien trouvé en ligne pour celui-ci.</string>
     <!-- %1$s is why a source had nothing, before library_art_nothing. -->
     <string name="library_art_nothing_note">%1$s. Rien trouvé en ligne pour celui-ci.</string>
-    <string name="library_art_nothing_tip">SteamGridDB connaît plus de jeux, avec une clé gratuite.</string>
+    <string name="library_art_another_name">Chercher sous un autre nom</string>
+    <string name="library_art_offline">Tu es hors ligne. Les images de cet appareil restent disponibles</string>
+    <string name="library_art_nobody">Aucune source à interroger pour l’instant</string>
+    <string name="library_art_src_nothing">Rien pour ce jeu</string>
+    <string name="library_art_src_failed">Pas de réponse. Réessayer</string>
+    <string name="library_art_src_system">N’a pas de jeux %1$s</string>
+    <string name="library_art_src_not_asked">Pas interrogée</string>
+    <string name="library_art_src_download">Téléchargement gratuit, environ %1$d Mo</string>
     <plurals name="library_art_found">
         <item quantity="one">%1$d trouvé</item>
         <item quantity="other">%1$d trouvés</item>

@@ -65,9 +65,9 @@ Non. Sans lui, Tandem marche parfaitement comme frontend ; les jeux redémarren
 
 ### Comment mettre à jour Tandem, ou couper les notifications de mise à jour ?
 
-Installé depuis GitHub Releases, Tandem vérifie une fois par jour et te prévient quand une nouvelle version sort : un message une seule fois, et une ligne **Tandem 0.6.1 est sorti** dans le panneau Start. Appuie sur <kbd>A</kbd> dessus, puis sur **Mettre à jour** ; rien ne s’installe avant ça. <kbd>A</kbd> sur **Paramètres › Tandem › Mises à jour › Mises à jour** vérifie tout de suite.
+Installé depuis GitHub Releases, Tandem vérifie toutes les trois heures quand il est ouvert et te prévient quand une nouvelle version sort : un message une seule fois, et une ligne **Tandem 0.6.1 est sorti** dans le panneau Start. Appuie sur <kbd>A</kbd> dessus, puis sur **Mettre à jour** ; rien ne s’installe avant ça. <kbd>A</kbd> sur **Paramètres › Tandem › Mises à jour › Mises à jour** vérifie tout de suite.
 
-Pour arrêter la vérification quotidienne, son message et la ligne du panneau Start, désactive **Paramètres › Tandem › Mises à jour › Vérifier automatiquement**. Tu fais alors la mise à jour à la main quand tu veux : <kbd>A</kbd> sur **Mises à jour**, puis **Mettre à jour**, ou télécharge l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest). Voir [Mises à jour](getting-started.md#software-updates).
+Pour arrêter cette vérification, son message et la ligne du panneau Start, désactive **Paramètres › Tandem › Mises à jour › Vérifier automatiquement**. Tu fais alors la mise à jour à la main quand tu veux : <kbd>A</kbd> sur **Mises à jour**, puis **Mettre à jour**, ou télécharge l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest). Voir [Mises à jour](getting-started.md#software-updates).
 
 ### Dans quelle appli se lance un jeu Switch ?
 

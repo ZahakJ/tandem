@@ -260,8 +260,6 @@ class MainActivity : ComponentActivity() {
         // The Controller Home button service, switched back on if Android turned it off (Shizuku, off the main thread).
         val app = applicationContext
         Thread({ runCatching { A11yHeal.check(app) } }, "tandem-a11y").apply { priority = Thread.MIN_PRIORITY }.start()
-        // A new Tandem on GitHub, looked for at most once a day (off the main thread, quiet when offline).
-        Updates.daily(app)
         // Which Switch games Peanuts Native has built (or is building), for Play and the game menu.
         PeanutsNative.refresh()
         // Back from a game: its companion app closes, or stays running under Tandem's bottom screen (CompanionApps).
@@ -337,12 +335,13 @@ class MainActivity : ComponentActivity() {
         pendingGuest?.let { cancel -> cancel(); pendingGuest = null; guestBack() }
     }
 
-    /** A game is starting on the bottom screen; the details panel would sit on top of it. */
-    fun hideBottomScreen() {
+    /** A game ([game]) or another app is starting on the bottom screen; the details panel would sit on top of it. */
+    fun hideBottomScreen(game: Boolean) {
         // A bottom screen still waiting to be shown (Tandem only just came back) must not appear over the game.
         pendingReturn?.let { cancel -> cancel(); pendingReturn = null; recordSession() }
         bottomScreen?.dismiss()
         bottomScreen = null
+        ScreenRoles.gameBelow = game
         ScreenRoles.bottomTaken = true
         GameCompanion.tandemBelow = false
     }
@@ -362,7 +361,7 @@ class MainActivity : ComponentActivity() {
         }
         bottomScreen?.dismiss()
         bottomScreen = if (io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen) null else ScreenRoles.showDetails(this)
-        if (bottomScreen == null) io.github.zahakj.tandem.ui.BottomScreen.noneUp()
+        if (bottomScreen == null) { io.github.zahakj.tandem.ui.BottomScreen.noneUp(); ScreenRoles.noPageBelow() }
         if (pendingGuest == null || bottomScreen == null) GameCompanion.tandemBelow = bottomScreen != null
         // Back from a game: the companion on the bottom screen (GameCompanion.kt) goes once the details cover it, so
         // Android's own bottom-screen launcher never shows in between.
@@ -455,6 +454,7 @@ class MainActivity : ComponentActivity() {
         // Android can run a second home activity for a moment (after an update, or bringing the launcher back): that
         // one stopping isn't Tandem leaving the screen, so widgets, Bump and Pip carry on for the one still showing.
         if (showing.isEmpty()) {
+            LaunchWait.left()
             io.github.zahakj.tandem.ui.AppWidgetHosting.stop()
             io.github.zahakj.tandem.pass.TandemPass.front(this, false)
             io.github.zahakj.tandem.ui.PipMind.stopIdle()
@@ -600,6 +600,8 @@ class MainActivity : ComponentActivity() {
         // Tandem bringing itself forward (frontIntent) isn't a Home press, though it may carry the Home category.
         val self = intent.getBooleanExtra(EXTRA_SELF, false)
         val home = intent.hasCategory(android.content.Intent.CATEGORY_HOME)
+        // Where Tandem is the Home app it isn't stopped by a Home press.
+        if (!self && home) LaunchWait.left()
         // Home from a game covered by another app: the game and its companion come back first (HomeBack.kt). This
         // arrives before onStart, so the return below waits; if the game can't be brought back, it happens after all.
         if (!self && home && stoppedSinceIntent && HomeBack.tryBack(this) { homeBackFailed(intent) }) {

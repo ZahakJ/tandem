@@ -1,5 +1,5 @@
 {
- "_comment": "The emulators Tandem suggests, and each one's own official place. 'systems' names them per system of platforms.json, the suggested one first; [] suggests none. A system not named here gets RetroArch when platforms.json has a core for it. 'from': 'github' (owner/repo, its newest finished release, or the one under 'tag'), 'forge' (a maker's own Gitea server, with 'repo' and where its 'files' lie), 'site' (the maker's own page or list that names its files, which lie in a folder for each release under 'files') or 'libretro' (the file in the newest stable folder of buildbot.libretro.com). EmulatorFiles.kt names the servers allowed. Every one has a file Tandem can fetch from its maker: one that is only in a shop is not listed. 'assets' are tried in order: 'name' is the whole file name (what stands in brackets is the version; else the release's folder is), 'sdk' the least Android API, 'cpu' what the processor needs. 'checked' is the release that was looked at, with each asset's 'file', 'size' and 'sha256': Tandem falls back on it when the maker's server doesn't say what is newest. 'cert' is the SHA-256 of the certificate the file must be signed with. 'ram' is the least memory in GB, 'ramGood' what it runs well with, 'snapdragon' that it was made for those, 'screens' 2 that it suits two screens (elsewhere it comes after the others). 'chips' is 'new' for a file only recent Snapdragon 8 chips run and 'old' for the one for the rest. 'why' picks the line that says what it is good for.",
+ "_comment": "The emulators Tandem suggests, and each one's own official place. 'systems' names them per system of platforms.json, the suggested one first; [] suggests none. A system not named here gets RetroArch when platforms.json has a core for it. 'from': 'github' (owner/repo, its newest finished release, or the one under 'tag'), 'gitlab' (the same on gitlab.com), 'forge' (a maker's own Gitea server, with 'repo' and where its 'files' lie), 'site' (the maker's own page or list that names its files, which lie in a folder for each release under 'files') or 'libretro' (the file in the newest stable folder of buildbot.libretro.com). EmulatorFiles.kt names the servers allowed. Every one has a file Tandem can fetch from its maker: one that is only in a shop is not listed. 'assets' are tried in order: 'name' is the whole file name (what stands in brackets is the version; else the release's folder is), 'sdk' the least Android API, 'cpu' what the processor needs. 'checked' is the release that was looked at, with each asset's 'file', 'size' and 'sha256': Tandem falls back on it when the maker's server doesn't say what is newest. 'cert' is the SHA-256 of the certificate the file must be signed with. 'ram' is the least memory in GB, 'ramGood' what it runs well with, 'snapdragon' that it was made for those, 'screens' 2 that it suits two screens (elsewhere it comes after the others). 'chips' is 'new' for a file only recent Snapdragon 8 chips run and 'old' for the one for the rest. 'why' picks the line that says what it is good for.",
  "checked": "2026-12-27",
  "popular": [
   "snes",
@@ -447,16 +447,16 @@
    "sdk": 26,
    "ram": 6,
    "from": {
-    "github": "Droid-Deck/DroidDeck",
+    "gitlab": "droiddeck/DroidDeck",
     "assets": [
      {
       "name": "DroidDeck-[0-9.]+\\.apk",
-      "file": "DroidDeck-0.9.0.apk",
-      "size": 125077509,
-      "sha256": "742c7a4bb3952d90c9deab32c46eb2ceefbbf13d2d076db33309677dfc11b047"
+      "file": "DroidDeck-0.9.2.apk",
+      "size": 110642830,
+      "sha256": "2497bb1b31f83d7eda903739c76d884088d88803819273c57447c5001a9f23eb"
      }
     ],
-    "checked": "0.9.0"
+    "checked": "0.9.2"
    },
    "cert": "b241ea7d77822d39b89d3227e06f3ecf62adec6cbfd38ad06196787991b5d3f0"
   },

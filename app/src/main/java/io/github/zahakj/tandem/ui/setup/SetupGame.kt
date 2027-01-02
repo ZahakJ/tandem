@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -19,8 +18,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -217,25 +214,4 @@ internal fun DrawScope.gamePlace(look: GameLook, r: Rect) {
     val k = r.height / 1080f
     sky(look, r, 0.62f)
     withTransform({ translate(r.left, r.top); scale(k, k, Offset.Zero) }) { for (i in 0..2) hills(look, i, r.width / k) }
-}
-
-/** The game held still in [r], nearer than on a whole screen: Pip at [stand] of its width. */
-internal fun DrawScope.heldGame(look: GameLook, r: Rect, stand: Float, moon: Float) {
-    val q = HopGame.HELD
-    val k = r.height / 640f
-    val wide = r.width / k
-    sky(look, r, moon)
-    clipRect(r.left, r.top, r.right, r.bottom) {
-        withTransform({ translate(r.left, r.top - 250f * k); scale(k, k, Offset.Zero) }) {
-            for (i in 0..2) hills(look, i, wide)
-            translate(wide * stand - HopGame.pipX(q), 0f) {
-                // From the one Pip comes from on: those before it would lie under the pause key.
-                for (i in floor(q).toInt()..8) { ledge(look, i); if (HopGame.STEP * (i + HopGame.SPARK) > HopGame.pipX(q)) sparkleOver(i) }
-                withTransform({
-                    translate(HopGame.pipX(q) - HopGame.PIP / 2, HopGame.pipY(q) - HopGame.PIP * HopGame.FEET)
-                    rotate(HopGame.lean(q), Offset(HopGame.PIP / 2, HopGame.PIP * HopGame.FEET))
-                }) { inset(0f, 0f, size.width - HopGame.PIP, size.height - HopGame.PIP) { drawPip(PipFace.Happy) } }
-            }
-        }
-    }
 }

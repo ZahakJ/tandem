@@ -333,8 +333,8 @@ in its own theme:
   <kbd>A</kbd> puts one on, <kbd>Y</kbd> undoes it.
 
 Putting a setup on never touches your games, buttons, the screens' roles, sounds or music. Tandem makes an automatic
-backup first. Setups are kept on the handheld (`setups.json`); they are not in a shared look. Search finds them by
-name.
+backup first. Setups are kept on the handheld (`setups.json`) and in [Tandem's backups](library.md#back-up-and-restore), under Look; they
+are not in a shared look. Restoring a backup adds its setups to yours and replaces none. Search finds them by name.
 
 ## In game
 

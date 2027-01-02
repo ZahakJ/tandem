@@ -188,7 +188,7 @@ object SecondaryHome {
     }
 
     /** Tandem's home on the bottom screen is seen: no app stands over it. */
-    @Volatile internal var inFront = false
+    internal var inFront by mutableStateOf(false)
 
     internal fun attach() { alive++ }
     internal fun detach() { alive = (alive - 1).coerceAtLeast(0) }
@@ -441,6 +441,8 @@ class SecondaryHomeActivity : ComponentActivity() {
         super.onResume()
         resumedOnce = true
         SecondaryHome.inFront = true
+        // Nothing is over this screen now, and what comes next may be opened from Android's own list.
+        io.github.zahakj.tandem.ui.ScreenRoles.gameBelow = null
         SystemBars.hide(window)
         defaultHome = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(true)
         SecondaryHome.shown(this)

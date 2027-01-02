@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.access.OneYes
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.MemoryProbe
@@ -87,7 +88,8 @@ fun rememberMonitor(target: String?, on: Boolean): Snapshot {
 internal fun MonitorTab() {
     val ctx = LocalContext.current
     val resumed = rememberResumed()
-    val snap = rememberMonitor(ctx.packageName, resumed)
+    // Nor under the screensaver, where nobody sees it.
+    val snap = rememberMonitor(ctx.packageName, resumed && !io.github.zahakj.tandem.Screensaver.active)
     val settings = MonitorLink.settings
     Row(Modifier.fillMaxSize().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         SystemPanel(Modifier.weight(1f).fillMaxHeight(), Palette.Sky) {
@@ -177,6 +179,12 @@ internal fun middleLabel(m: MiddleMode): String = Tx.s(
  */
 fun showOnBottom(activity: Activity, pkg: String?, display: Int = -1, fallback: (() -> Unit)? = null) {
     val app = activity.applicationContext
+    // Taken away by the player in Android's settings: asked, not quietly allowed.
+    if (OneYes.off(app, OneYes.Need.Overlay)) {
+        fun no() { if (fallback != null) fallback() else { Sounds.error(); Toasts.show(Tx.s(R.string.monitor_no_overlay)) } }
+        OneYesAsk.go(activity, OneYes.Need.Overlay, page = ::no) { MonitorLink.show(app, display, pkg) }
+        return
+    }
     Thread({
         val ok = MonitorLink.grantOverlay(app)
         activity.runOnUiThread {
@@ -213,7 +221,7 @@ internal fun MonitorBottom() {
                 Tx.s(R.string.system_mem_share, Tx.s(R.string.common_percent, (m.usedFraction * 100).roundToInt()), size(m.total)),
             )
         }
-        val top = MemoryPage.rows.orEmpty().filter { it.app.isApp }.sortedByDescending { it.app.rss }.take(4)
+        val top = MemoryPage.rows.orEmpty().filter { it.app.isApp }.filter { it.app.share != null }.take(4)
         if (top.isNotEmpty()) {
             LegibleSurface(Modifier.fillMaxWidth(), padding = 14.dp) { l ->
                 Text(Tx.s(R.string.system_mem_part_apps), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -222,7 +230,7 @@ internal fun MonitorBottom() {
                     Row(Modifier.fillMaxWidth().height(26.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(r.title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.width(10.dp))
-                        Text("⁨${size(r.app.rss)}⁩", style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1)
+                        Text("⁨${r.size}⁩", style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1)
                     }
                 }
             }

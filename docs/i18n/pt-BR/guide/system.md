@@ -24,6 +24,10 @@ Armazenamento não mede apps nem dados de emuladores; os dois avisam.
 - **A lista** traz todos os apps abertos, do maior para o menor: jogos e emuladores com a arte do jogo, apps que você
   abriu fora do Tandem e serviços do próprio Android. Cada um mostra se está **Em primeiro plano**, **Rodando** (visto
   ou ouvido, como música), **Em segundo plano** ou **Em cache** (guardado só para abrir mais rápido).
+- **Os tamanhos** são a parte justa de cada app: o que vários apps usam juntos é dividido entre eles, então a lista soma
+  o que está mesmo em uso. **Núcleo do sistema** é o que o kernel e os drivers do Android ocupam, e não pertence a nenhum
+  app. Medir leva até um segundo, então isso é feito ao abrir a página e depois cerca de uma vez por minuto;
+  <kbd>Select</kbd> mede de novo.
 - <kbd>A</kbd> traz um app de volta para a frente, na janela dele.
 - <kbd>Y</kbd> o fecha. Aperte duas vezes: fechar um jogo perde o que não foi salvo.
 - <kbd>X</kbd> fecha todo app em segundo plano que não seja jogo nem emulador. Os apps em uso (na frente, tocando

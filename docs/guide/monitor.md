@@ -202,7 +202,8 @@ emulator, the keyboard or the Home app); brightness and volume for the top and t
 Each level has − and + for one step; Left and Right on the D-pad do the same. In **Settings › Screens › Tandem
 Monitor**, **Screen brightness** sets both screens at once or each on its own, and **Brightness step** makes a step 5 % or 10 %. Together,
 both screens take the level you set, even if they differed. The lowest is 5 %, so a screen never goes black. Quick
-settings has the same levels.
+settings has one slider, which always sets both screens. Where the bottom screen's brightness can't be set, Controls says so
+in its place.
 
 The volume keys move both volumes at once, so the game and the bottom screen get louder or quieter together. The two
 volume sliders here set the screens apart, and the keys keep that gap.
@@ -287,7 +288,7 @@ Tandem never switches Retroid's panel off or changes its settings. Choose **Retr
 
 ### The menu on one screen
 
-On a handheld with one screen, the button opens a small menu over the game: **Resume**, **Achievements**, **Screenshot**, **Clip**, **Monitor**, **Home** and **Close game**. The clock and the battery are at its top. In a game you have marked, **Progress** is there too: it sets the next chapter, or takes the mark away. Home leaves the game running; Close game asks for a second press first. The game stays in sight behind it. <kbd>B</kbd>, the same button or a tap beside the menu closes it, and the controller is the game's again.
+On a handheld with one screen, the button opens a small menu over the game: **Resume**, **Achievements**, **Screenshot**, **Clip**, **Monitor**, **Home** and **Close game**. The clock and the battery are at its foot. In a game you have marked, **Progress** is there too: it sets the next chapter, or takes the mark away. Home leaves the game running; Close game asks for a second press first. The game stays in sight behind it. <kbd>B</kbd>, the same button or a tap beside the menu closes it, and the controller is the game's again.
 
 ![The menu over a game on one screen: the game's name and time played, then Resume, Achievements with 12 of 40, Screenshot, Clip, Monitor, Home and Close game, with the game in sight beside it.](../../site/assets/screenshots/guide/ingame-menu.webp "The menu over a game")
 
@@ -297,6 +298,17 @@ On a handheld with one screen, the button opens a small menu over the game: **Re
 - **Achievements** shows for a game with a RetroAchievements set, once you have signed in.
 
 With two screens the companion has all of this beside the game. For the menu over the game as well, turn on **Settings › Playing › Monitor panel › Menu over the game** and pick a button for it. Everything else stays as it was, the middle button too.
+
+### Your own menu
+
+**Settings › Playing › Monitor panel › Menu over the game** decides how it looks. **Make it yours** has the same rows, and each one shows the menu itself as you choose.
+
+![The four looks of the menu over a game: Side, Card, Bar and Plain, the first three with Pip.](../../site/assets/screenshots/guide/ingame-menu-looks.webp "The four looks of the menu")
+
+- **Menu look**: **Side** is a sheet with the game’s picture on top. **Card** floats beside the game. **Bar** runs along the foot of the screen with large icons: go along it with left and right, and set a volume with up and down. **Plain** is the menu as it was before.
+- **Menu colors**: the game’s own, your theme’s, **Dark** or **Light**.
+- **Pip in the menu**: Pip looks at the row you are on. If you made a character on **Me**, it comes instead. With **Reduce motion** on, it sits still.
+- **Menu rows**: <kbd>A</kbd> shows or hides a row, <kbd>L1</kbd> and <kbd>R1</kbd> move it. **Resume** always stays.
 
 ## Opening it with any button
 
@@ -325,7 +337,7 @@ sees one ordinary press of that button first. Pick a button your games don't min
 **Press** for one they never need).
 
 **Access.** The picked button needs Tandem's accessibility service, **Tandem: Controller Home button** in
-Android's Accessibility settings. Until it is on, the **Button** row says so in peach, and A there opens them. It sees key presses only, never the screen
+Android's Accessibility settings. With [device access](resume.md#the-handhelds-own-device-access) on, Tandem switches it on by itself as you pick the button, and off again when no button needs it. Without, the **Button** row says so in peach, and A there offers device access where the handheld has it, or opens Android's page. It sees key presses only, never the screen
 or what you type, keeps just your button's gesture and lets every other press through. The Thor's middle button
 doesn't need it.
 

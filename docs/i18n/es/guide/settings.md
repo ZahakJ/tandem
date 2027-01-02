@@ -48,7 +48,9 @@ Las tablas de abajo listan cada ajuste según la parte que lo tiene.
 | Botones Estadísticas y Rápido | Desactivado | Las etiquetas **★ Estadísticas** y **◐ Rápido** en la barra superior. <kbd>Start</kbd> y mantener <kbd>Start</kbd> los abren de todos modos. |
 | Barra del sistema | Activado | Plaza, Logros, Diario, Galería y Ajustes como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Start también los tiene todos. Apagada, son íconos en el inicio. |
 | Botones de la barra | De colores | Los botones redondos de la barra del sistema: **De colores** da a cada uno su color, **Discretos** los pone todos en un gris tranquilo con dibujos claros. |
-| Íconos de la barra | Los cinco de Tandem | Qué lleva la barra y dónde están las demás apps de Tandem: en el inicio, en el dock o solo en Start. <kbd>A</kbd> toma un ícono, <kbd>◀</kbd> / <kbd>▶</kbd> lo llevan, <kbd>▼</kbd> lo saca de la barra, <kbd>▲</kbd> lo sube y <kbd>A</kbd> lo suelta. <kbd>B</kbd> lo deja como estaba, o termina. <kbd>L1</kbd> / <kbd>R1</kbd> mueven el resaltado de una vez. También puedes arrastrarlos con el dedo. En la barra caben ocho. |
+| Íconos de la barra | Los cinco de Tandem | Qué lleva la barra y dónde están las demás apps de Tandem: en el inicio, en el dock o solo en Start. <kbd>A</kbd> toma un ícono, <kbd>◀</kbd> / <kbd>▶</kbd> lo llevan, <kbd>▼</kbd> lo saca de la barra, <kbd>▲</kbd> lo sube y <kbd>A</kbd> lo suelta. <kbd>B</kbd> lo deja como estaba, o termina. <kbd>L1</kbd> / <kbd>R1</kbd> mueven el resaltado de una vez. También puedes arrastrarlos con el dedo. En la barra caben ocho. <kbd>Y</kbd> abre los colores del ícono: recórrelos y tu inicio muestra cada uno, <kbd>A</kbd> lo deja puesto, <kbd>B</kbd> vuelve al anterior. **Original** es el color con el que vino y **Tema** sigue a tu tema. La app lleva ese color en todas partes: en la barra, en su mosaico, en el dock y en Start. Si los Botones de la barra están en Discretos, elegir un color para un ícono de la barra los pone De colores. |
+
+![Íconos de la barra con los colores de la Plaza abiertos: arriba la barra con la Plaza en azul, y debajo Original, Tema y catorce colores, con el azul resaltado.](../../../../site/assets/screenshots/guide/bar-icon-colors.webp "Íconos de la barra")
 
 **Hazlo tuyo › Diseño e íconos**
 
@@ -154,8 +156,10 @@ Puedes tener hasta 12 filas, y un juego puede estar en varias. Una fila vacía n
 | Spotlight | Fondo de Spotlight | Arte | Lo que hay detrás del juego: su Arte, su Portada desenfocada u Oscuro (el color del tema). |
 | Escenario | Fondo del escenario | Arte | Lo que hay detrás del juego: su Arte, su Portada desenfocada u Oscuro (el color del tema). |
 | Todos | Tamaño del logo de carpeta | El de Tandem | Qué tan ancho es el logo de un sistema o carpeta sobre su arte en la otra pantalla: el de Tandem, Pequeño, Mediano, Grande o Enorme. |
-| Todos | Envolver los juegos nuevos | Desactivado; Activado en una instalación nueva | Un juego nuevo en tu biblioteca lleva papel y un lazo sobre su carátula hasta que lo resaltas por primera vez. Si llegan más de 24 a la vez, o vuelves a poner una tarjeta, quedan como están. |
+| Todos | Envolver los juegos nuevos | Desactivado; Activado en una instalación nueva | Un juego nuevo en tu biblioteca lleva papel y un lazo sobre su carátula hasta que lo abres: <kbd>A</kbd> lo desenvuelve y <kbd>A</kbd> otra vez lo inicia. Si esperan dos o más, **Desenvolver todos** los abre juntos: en el menú de <kbd>Y</kbd> de un juego envuelto y aquí, en **Hazlo tuyo**. Si llegan más de 24 a la vez, o vuelves a poner una tarjeta, quedan como están. |
 | Todos | Tus capturas | Desactivado; Activado en una instalación nueva | Un montoncito de tus imágenes del juego en su ficha. Tócalo para abrirlas en la Galería. No aparece con el estilo **Arte animado**. |
+
+![Super Nintendo como cuadrícula de carátulas. Dos juegos nuevos son regalos con cinta y lazo; el primero está resaltado.](../../../../site/assets/screenshots/guide/wrapped-games.webp "Juegos nuevos envueltos")
 
 **Hazlo tuyo › Texto, movimiento y sonido**
 
@@ -217,7 +221,7 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Panel del Monitor › <!-- row: Monitor panel settings --> | | Abre **Panel del Monitor** (en Al jugar): qué panel se abre, con qué botón y dónde. |
-| Brillo de pantalla <!-- row: Screen brightness --> | Cada pantalla | Cada pantalla, o Las dos a la vez: un solo nivel para la de arriba y la de abajo, en los controles del Monitor y en Ajustes rápidos. Necesita acceso al dispositivo. |
+| Brillo de pantalla <!-- row: Screen brightness --> | Cada pantalla | Cada pantalla, o Las dos a la vez: un solo nivel para la de arriba y la de abajo, en los controles del Monitor. Ajustes rápidos siempre ajusta las dos. Necesita acceso al dispositivo. |
 | Paso del brillo <!-- row: Brightness step --> | 5 % | Cuánto cambia el brillo con cada pulsación: 5 % o 10 %. |
 | Frames por segundo <!-- row: Frame rate while playing --> | Desactivado | Los frames por segundo como una pequeña etiqueta en el compañero de la pantalla de abajo, junto al tiempo de juego; tócala para ver el monitor completo. |
 | Gráfico de tiempos de frame, Tarjeta de GPU, Tarjeta de CPU, Tarjeta de temperatura, Tarjeta de energía, Tarjeta de memoria | Activado | Qué partes del monitor se muestran. |
@@ -402,6 +406,10 @@ Lo que pasa al iniciar un juego, y lo que Tandem hace entre un juego y otro.
 | Menú sobre el juego | Desactivado | En una consola de dos pantallas: también un pequeño menú en la pantalla del juego, con el botón que elijas. El botón central sigue igual. Mira [El menú en una sola pantalla](monitor.md#the-menu-on-one-screen). |
 | Botón del menú | | El botón que abre el menú. A y luego el botón nuevo lo cambia; no puede ser el que abre el panel. Necesita el servicio de accesibilidad de Tandem. |
 | Gesto del menú | Doble pulsación | Cómo lo pulsas: Pulsar, Doble pulsación o Mantener. |
+| Estilo del menú | Sencillo | Cómo se ve el menú sobre el juego: **Lateral**, **Tarjeta**, **Barra** o **Sencillo**. Cada uno se muestra mientras eliges. Mira [Tu propio menú](monitor.md#your-own-menu). |
+| Colores del menú | Los del juego | De dónde salen sus colores: de la imagen del juego, de tu tema, **Oscuro** o **Claro**. |
+| Pip en el menú | Activado | Pip, o tu propio personaje, mira la fila en la que estás. No aparece en Sencillo. |
+| Filas del menú | Todas | Qué filas tiene el menú y en qué orden. Continuar siempre se queda. |
 | Usar con otra app de inicio <!-- row: Also when Tandem isn't Home --> | Desactivado | En una AYN Thor: si el botón central sigue siendo de Tandem mientras otra app es tu pantalla de inicio. Desactivado, lo atiende el panel propio de AYN, como si Tandem no estuviera instalado; vuelve a Tandem en cuanto Tandem sea la pantalla de inicio. |
 | Ocultar panel de AYN <!-- row: Switch off AYN's panel --> | Desactivado | En una AYN Thor, con el acceso propio de la consola, o Shizuku en una consola con root: mientras Tandem sea la pantalla de inicio y su panel tenga el botón central, el panel propio de AYN se desactiva y nunca aparece de golpe con el de Tandem. Vuelve en cuanto apagas esto, devuelves el botón o eliges otra pantalla de inicio. Android guarda el cambio aunque Tandem ya no esté: apágalo antes de desinstalar Tandem o borrar sus datos. Mira [El panel de AYN](monitor.md#ayns-panel). |
 | Recuperar el panel de AYN | (solo cuando hace falta) | Aparece si el panel de AYN está desactivado cuando no debería (las versiones anteriores de Tandem lo hacían a todo el mundo): lo vuelve a activar al momento. |
@@ -484,9 +492,9 @@ Tandem en sí: Bump, la privacidad, tus datos, la pantalla de inicio, las actual
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Actualizaciones / Acerca de Tandem | | Esta versión, y cómo va una actualización: *Al día*, *0.6.1 disponible* (<kbd>A</kbd> abre la vista previa y Actualizar), el avance de la descarga, o qué salió mal. <kbd>A</kbd> le pregunta a GitHub al instante. Mira [Actualizaciones de software](getting-started.md#software-updates). Las compilaciones sin actualizador muestran **Acerca de Tandem** (la versión y la licencia) en su lugar. |
-| Novedades de la 0.16 | | <kbd>A</kbd> abre el recorrido por lo que trajo esta versión, diapositiva por diapositiva (el panel lateral muestra sus imágenes). Mira [Novedades después de actualizar](getting-started.md#whats-new-after-an-update). |
+| Novedades de la 0.19 | | <kbd>A</kbd> abre el recorrido por lo que trajo esta versión, diapositiva por diapositiva (el panel lateral muestra sus imágenes). Mira [Novedades después de actualizar](getting-started.md#whats-new-after-an-update). |
 | Mostrar novedades | Activado | Tras actualizar a una versión nueva, el recorrido se abre solo una vez. Si lo desactivas, nunca se abre; **Novedades** igual lo muestra. |
-| Buscar automáticamente | Activado | Busca un Tandem nuevo una vez al día mientras está abierto, lo avisa una vez y lo muestra en el panel Start. Si lo desactivas, solo busca cuando presionas <kbd>A</kbd> sobre **Actualizaciones**. |
+| Buscar automáticamente | Activado | Busca un Tandem nuevo cada pocas horas mientras está abierto, lo avisa una vez y lo muestra en el panel Start. Si lo desactivas, solo busca cuando presionas <kbd>A</kbd> sobre **Actualizaciones**. |
 
 **Tandem › Para curiosos**
 
@@ -508,7 +516,7 @@ Algunos ajustes viven en la pantalla a la que pertenecen, y la búsqueda de los 
 
 El panel rápido tiene los interruptores del dispositivo; el panel Start tiene los lugares a donde ir. Ábrelo manteniendo <kbd>Start</kbd>, con la etiqueta **◐ Rápido** de la barra superior (si está activada), con <kbd>A</kbd> sobre el widget de Batería, o desde arriba del panel lateral de <kbd>R2</kbd>.
 
-- Deslizadores de **Brillo y volumen**: <kbd>◀</kbd> / <kbd>▶</kbd> los cambian, <kbd>A</kbd> activa el brillo automático o silencia. Cambiar el brillo requiere acceso al dispositivo, o el permiso **Modificar la configuración del sistema** de Android para Tandem.
+- Deslizadores de **Brillo y volumen**: <kbd>◀</kbd> / <kbd>▶</kbd> los cambian, <kbd>A</kbd> activa el brillo automático o silencia, y también puedes arrastrarlos con el dedo. Con dos pantallas, Brillo ajusta las dos a la vez; cada una por separado está en los controles del Monitor. Cambiar el brillo requiere acceso al dispositivo, o el permiso **Modificar la configuración del sistema** de Android para Tandem.
 - **Wi-Fi**, **Bluetooth** y **Modo avión**: se activan ahí mismo con acceso al dispositivo; si no, abren la página de Android y lo avisan. Wi-Fi y Bluetooth dicen a qué están conectados (la red, el dispositivo, o cuántos), y se ven distinto activados, conectados y desactivados. Mantén <kbd>A</kbd> sobre Wi-Fi o Bluetooth para ver la lista de redes o dispositivos a los que conectarte (mira [Listas de Wi-Fi y Bluetooth](controls.md#wi-fi-and-bluetooth-lists)).
 - **Mando** (solo donde el passthrough del mando puede funcionar) y **Discord** (una vez conectado).
 - **Ahorro de batería**: activa Reducir movimiento y el estilo de animación Mínimo, y desactiva los videos, el arte en movimiento y la música, todo de una vez. Al desactivarlo, devuelve exactamente esas cinco cosas y nada más.

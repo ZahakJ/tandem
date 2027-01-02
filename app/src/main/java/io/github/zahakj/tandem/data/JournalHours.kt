@@ -1,37 +1,19 @@
 package io.github.zahakj.tandem.data
 
 import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneId
 
-/*
- * When it was played: the sittings of a week, a month or a year on the hours of the day. Nothing here draws or reads a
- * store.
- */
+/* The hours of a day's play: where its sittings stand on them, and which hours are worth showing. Nothing here draws or reads a store. */
 
-/** A sitting on its day: it began [start] minutes after midnight and was [minutes] long. */
-class HourSitting(val key: String, val day: LocalDate, val start: Int, val minutes: Int)
-
-/** Part of a sitting on the hours shown, in minutes from the first of them. */
-class HourPiece(val from: Int, val minutes: Int)
+/** A sitting on its day: it began [start] minutes after midnight and was [seconds] long. */
+class HourSitting(val key: String, val start: Int, val seconds: Long) {
+    val minutes: Int get() = ((seconds + 59) / 60).toInt().coerceAtLeast(1)
+}
 
 /** The hours shown: [hours] of them from [from] o'clock, past midnight where the play went on past it. */
 data class HourSpan(val from: Int, val hours: Int) {
-    val minutes: Int get() = hours * 60
-
     /** The hour of the day [n] hours in. */
     fun hour(n: Int): Int = (from + n) % 24
-
-    /** Where [s] is drawn. Only with all 24 hours shown may one go over the end: its rest is then at the beginning. */
-    fun pieces(s: HourSitting): List<HourPiece> {
-        val at = Math.floorMod(s.start - from * 60, DAY)
-        val long = minOf(s.minutes, DAY)
-        return if (at + long <= minutes) listOf(HourPiece(at, long)) else listOf(HourPiece(at, minutes - at), HourPiece(0, minOf(at + long - minutes, at)))
-    }
-
-    /** Every how many hours one is named: at most six names in all. */
-    val every: Int get() = listOf(1, 2, 3, 4, 6).first { hours / it <= 5 }
 
     companion object {
         const val DAY = 24 * 60
@@ -46,7 +28,7 @@ data class HourSpan(val from: Int, val hours: Int) {
         fun of(played: List<HourSitting>): HourSpan {
             if (played.isEmpty()) return Evening
             val used = BooleanArray(24)
-            for (s in played) for (h in s.start / 60..(s.start + minOf(s.minutes, DAY).coerceAtLeast(1) - 1) / 60) used[h % 24] = true
+            for (s in played) for (h in s.start / 60..(s.start + minOf(s.minutes, DAY) - 1) / 60) used[h % 24] = true
             // The longest stretch without play is what is left out; of two as long, the one that ends later in the night.
             var best = 0
             var ends = DAWN
@@ -65,33 +47,9 @@ data class HourSpan(val from: Int, val hours: Int) {
 }
 
 object JournalHours {
-    /** The sittings of [days] between [from] and [to], in the order they began. */
-    fun sittings(days: Map<LocalDate, JournalDay>, from: LocalDate, to: LocalDate, zone: ZoneId): List<HourSitting> =
-        days.values.filter { it.date in from..to }.sortedBy { it.date }.flatMap { d ->
-            d.sessions.filter { it.d > 0 }.map { s ->
-                val t = Instant.ofEpochMilli(s.s).atZone(zone)
-                HourSitting(s.k, d.date, t.hour * 60 + t.minute, ((s.d + 59) / 60).toInt().coerceAtLeast(1))
-            }
-        }
-
-    /** For each month of [year], the minutes played in each hour of the day. */
-    fun months(played: List<HourSitting>, year: Int): Map<YearMonth, IntArray> {
-        val out = LinkedHashMap<YearMonth, IntArray>()
-        for (s in played) {
-            if (s.day.year != year) continue
-            val hours = out.getOrPut(YearMonth.from(s.day)) { IntArray(24) }
-            var at = s.start
-            var left = minOf(s.minutes, HourSpan.DAY)
-            while (left > 0) {
-                val n = minOf(left, 60 - at % 60)
-                hours[at / 60 % 24] += n
-                at += n; left -= n
-            }
-        }
-        return out
+    /** The sittings of [day], in the order they began. */
+    fun sittings(day: JournalDay?, zone: ZoneId): List<HourSitting> = day?.sessions.orEmpty().filter { it.d > 0 }.map { s ->
+        val t = Instant.ofEpochMilli(s.s).atZone(zone)
+        HourSitting(s.k, t.hour * 60 + t.minute, s.d)
     }
-
-    /** The day a touch on the lane of [weekday] means: the one of that weekday nearest to [day], in [from]..[to]. */
-    fun nearest(day: LocalDate, weekday: java.time.DayOfWeek, from: LocalDate, to: LocalDate): LocalDate? =
-        generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.filter { it.dayOfWeek == weekday }.minByOrNull { kotlin.math.abs(it.toEpochDay() - day.toEpochDay()) }
 }

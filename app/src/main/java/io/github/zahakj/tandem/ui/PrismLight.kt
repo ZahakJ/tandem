@@ -104,7 +104,7 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
                 lib.keyArt(g, bottom = slot == ScreenSlot.Bottom)
             }
         }
-    }
+    }.takeUnless { NewWrap.hides(game) }
     val stamp = file?.let { Images.stampOf(it.path) } ?: 0
     val size = prismBackdropSize(w, h)
     val frame = remember(file, stamp, game?.meta, slot) { file?.let { prismFrame(it, slot) } }

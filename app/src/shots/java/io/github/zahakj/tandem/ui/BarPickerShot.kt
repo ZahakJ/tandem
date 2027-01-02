@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.IconGridStore
 import io.github.zahakj.tandem.data.OwnPlace
@@ -181,6 +182,188 @@ class BarPickerShot {
         ui { Studio.tapB() }; settle()
         ui { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }; settle()
         assertEquals("not saved: as it was", before, SystemBar.shownIds())
+    }
+
+    /** Y: the colours of an icon by the pad and by a finger; the home has the one under the highlight, B puts it back, A keeps it, Original takes it off. */
+    private fun colors(name: String, w: Int, h: Int, dense: Float, lang: String = "en", theme: String? = null, font: Float = 1f) {
+        open(lang, "grid", w, h, dense, font)
+        if (theme != null) { ui { Store.updateSettings { it.copy(look = it.look.copy(theme = theme)) } }; settle() }
+        hold()
+        repeat(8) { key(KeyEvent.KEYCODE_DPAD_UP); key(if (lang == "ar") KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT) }
+        val id = BarPicker.at!!
+        val next = if (lang == "ar") KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        fun chosen() = Store.settings.look.barColors
+        fun y() { ui { Studio.onButton(io.github.zahakj.tandem.Button.Y) }; settle(900) }
+        y()
+        assertTrue("open", BarPicker.painting)
+        assertEquals("on the original", 0, BarPicker.shade)
+        save("color-$name-open")
+        val at = SystemBar.shownIds()
+        repeat(6) { key(next) }
+        assertEquals("the home has it", mapOf(id to BarPicker.shades[6]!!), chosen())
+        save("color-$name-trying")
+        ui { Studio.onButton(io.github.zahakj.tandem.Button.L1) }; settle(300)
+        assertEquals("nothing moves meanwhile", at, SystemBar.shownIds())
+        ui { Studio.tapB() }; settle(900)
+        assertEquals("B: as it was", emptyMap<String, String>(), chosen())
+        assertTrue("still in Bar icons", Studio.holdsBar && !BarPicker.painting)
+        y(); repeat(2) { key(next) }; key(KeyEvent.KEYCODE_DPAD_DOWN)
+        val kept = BarPicker.shades[BarPicker.shade!!]!!
+        ui { Studio.tapA() }; settle(900)
+        assertEquals("A: kept", mapOf(id to kept), chosen())
+        // Another one, by touch; then the next icon in the bar, whose colours open in its place.
+        key(next); y()
+        rule.onNodeWithTag("bar-shade:red", useUnmergedTree = true).performTouchInput { down(center); up() }; settle(900)
+        assertEquals("red", chosen()[at[1]])
+        ui { Studio.tapBarIcon(at[2]) }; settle(900)
+        assertTrue("the next one's", BarPicker.painting && BarPicker.at == at[2])
+        rule.onNodeWithTag("bar-shade:theme", useUnmergedTree = true).performTouchInput { down(center); up() }; settle(600)
+        save("color-$name-theme")
+        rule.onNodeWithTag("bar-shade:theme", useUnmergedTree = true).performTouchInput { down(center); up() }; settle(900)
+        assertEquals(mapOf(id to kept, at[1] to "red", at[2] to "theme"), chosen())
+        save("color-$name-kept")
+        // Original: nothing is kept of it.
+        y(); repeat(2) { key(KeyEvent.KEYCODE_DPAD_UP); repeat(8) { key(if (lang == "ar") KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT) } }
+        assertEquals(0, BarPicker.shade)
+        ui { Studio.tapA() }; settle(900)
+        assertEquals(mapOf(id to kept, at[1] to "red"), chosen())
+        assertTrue("a draft until saved", Studio.dirty)
+    }
+
+    @Test fun colorsOnTwoScreens() = colors("two", 0, 0, 369f / 320f)
+    @Test fun colorsOnTwoScreensLight() = colors("two-paper", 0, 0, 369f / 320f, theme = "paper")
+    @Test fun colorsOnOneScreen() = colors("one", 1280, 720, 2f)
+    @Test fun colorsOnOneSquareScreen() = colors("square", 1280, 960, 2.25f)
+    @Test fun colorsInArabic() = colors("two-ar", 0, 0, 369f / 320f, "ar")
+    @Test fun colorsInLargeText() = colors("one-large", 1280, 720, 2f, "fr", font = 1.3f)
+
+    /** A muted bar: looking changes nothing, a colour chosen brings the colours back; an app that is a tile has it there, and the bar stays muted. */
+    @Test fun colorsWhileMuted() {
+        open()
+        ui { Store.updateSettings { it.copy(look = it.look.copy(barButtons = "muted")) } }; settle()
+        hold()
+        ui { Studio.tapB() }; settle()
+        fun paint(id: String, i: Int) {
+            hold(); ui {
+                // To the start of the bar, and with an app on the shelf down to that.
+                repeat(4) { BarPicker.pad(0, -1) }
+                if (id !in SystemBar.shownIds()) BarPicker.pad(0, 1)
+                repeat(20) { BarPicker.pad(-1, 0) }
+                for (i in 0 until 20) if (BarPicker.at != id) BarPicker.pad(1, 0)
+            }
+            assertEquals(id, BarPicker.at)
+            settle(600); ui { Studio.paintBarIcon() }; settle(600); ui { BarPicker.shade(i) }; settle(600)
+        }
+        paint("upnext", 3)
+        save("color-tile")
+        ui { Studio.tapA() }; settle()
+        assertEquals("red", Store.settings.look.barColors["upnext"])
+        assertEquals("muted", Store.settings.look.barButtons)
+        assertEquals("the tile", SystemBar.pick("red"), SystemBar.tone("upnext"))
+        ui { Studio.tapB() }; settle()
+        paint("journal", 3)
+        assertEquals("colourful", Store.settings.look.barButtons)
+        ui { Studio.tapB() }; settle()
+        assertEquals("put back", "muted", Store.settings.look.barButtons)
+    }
+
+    /** Opens the colors of the bar's first icon and goes [by] along them; what it is, and the color it then shows. */
+    private fun trying(by: Int = 4): Pair<String, String?> {
+        hold()
+        // Arabic is laid out from the right.
+        val (back, on) = if (rtlNow) KeyEvent.KEYCODE_DPAD_RIGHT to KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_LEFT to KeyEvent.KEYCODE_DPAD_RIGHT
+        repeat(8) { key(KeyEvent.KEYCODE_DPAD_UP); key(back) }
+        button(io.github.zahakj.tandem.Button.Y)
+        assertTrue("open", BarPicker.painting)
+        // The last step is not waited for: what the highlight is on counts, also before the home shows it.
+        repeat(by - 1) { key(on) }
+        if (by > 0) { down(on); up(on) }
+        return BarPicker.at!! to BarPicker.shades[BarPicker.shade!!]
+    }
+    private fun button(b: io.github.zahakj.tandem.Button, ms: Int = 900) { ui { Studio.onButton(b) }; settle(ms) }
+
+    /** X with the colors open: the one on show is kept and saved, and it is still there when the Studio has closed. */
+    @Test fun saveKeepsTheColorOnShow() {
+        open()
+        val (id, color) = trying()
+        button(io.github.zahakj.tandem.Button.X)
+        assertEquals(mapOf(id to color), Store.settings.look.barColors)
+        assertTrue("saved, and the colors are shut", !Studio.dirty && !BarPicker.painting && Studio.open)
+        save("color-saved")
+        button(io.github.zahakj.tandem.Button.Start)
+        assertFalse("nothing is left to ask about", Studio.open)
+        assertEquals("saved", mapOf(id to color), Store.settings.look.barColors)
+    }
+
+    /** Start with the colors open asks, as for any other change; what the answer says is done. */
+    @Test fun startAsksAboutTheColorOnShow() {
+        open()
+        for ((answer, name) in listOf(2 to "go on", 1 to "drop", 0 to "save")) {
+            val (id, color) = trying()
+            button(io.github.zahakj.tandem.Button.Start)
+            assertTrue("$name: it asks", Studio.open && Studio.leaving)
+            assertEquals("$name: the home has it meanwhile", mapOf(id to color), Store.settings.look.barColors)
+            if (answer == 2) save("color-start-asks")
+            ui { Studio.leaveWith(answer) }; settle()
+            if (answer == 2) { assertTrue("still open, still not saved", Studio.open && Studio.dirty); button(io.github.zahakj.tandem.Button.Start); ui { Studio.leaveWith(1) }; settle() }
+            assertFalse("$name: closed", Studio.open)
+            assertEquals(name, if (answer == 0) mapOf(id to color) else emptyMap<String, String>(), Store.settings.look.barColors)
+        }
+    }
+
+    /** The question names the icon and its color, in every language; of several, each has its own line. */
+    @Test fun startNamesTheColor() {
+        open()
+        val wrong = ArrayList<String>()
+        for (lang in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) {
+            ui { io.github.zahakj.tandem.Lang.choose(lang) }; settle()
+            val (id, _) = trying()
+            button(io.github.zahakj.tandem.Button.Start)
+            val line = io.github.zahakj.tandem.Tx.s(R.string.studio_change_line, SystemBar.item(id)!!.title, io.github.zahakj.tandem.Tx.s(R.string.look_bar_color_amber))
+            if (Studio.changes != listOf(line)) wrong += "$lang: ${Studio.changes}, not $line"
+            save("color-asks-$lang")
+            ui { Studio.leaveWith(1) }; settle()
+        }
+        ui { io.github.zahakj.tandem.Lang.choose("en") }; settle()
+        trying(); ui { Studio.tapA() }; settle(900); key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        button(io.github.zahakj.tandem.Button.Y); key(KeyEvent.KEYCODE_DPAD_RIGHT); button(io.github.zahakj.tandem.Button.Start)
+        if (Studio.changes.size != 2) wrong += "two icons: ${Studio.changes}"
+        save("color-asks-two")
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** Only looked at: X has nothing to save, Start closes at once, and a muted bar stays muted. */
+    @Test fun colorsOnlyOpened() {
+        open()
+        ui { Store.updateSettings { it.copy(look = it.look.copy(barButtons = "muted", barColors = mapOf(SystemBar.shownIds().first() to "red"))) } }; settle()
+        val was = Store.settings.look
+        trying(0)
+        button(io.github.zahakj.tandem.Button.X)
+        assertEquals(was, Store.settings.look)
+        trying(0)
+        button(io.github.zahakj.tandem.Button.Start)
+        assertFalse("it asks nothing", Studio.open)
+        assertEquals(was, Store.settings.look)
+    }
+
+    /** The shelf gives way to the colors and comes back, every frame of both: color-film-0.png and -1.png. */
+    @Test fun shelfGivesWay() {
+        open()
+        hold()
+        repeat(8) { key(KeyEvent.KEYCODE_DPAD_UP); key(KeyEvent.KEYCODE_DPAD_LEFT) }
+        for ((n, b) in listOf(io.github.zahakj.tandem.Button.Y, null).withIndex()) {
+            val sheet = Bitmap.createBitmap(4 * 470, 4 * 410, Bitmap.Config.ARGB_8888)
+            val to = android.graphics.Canvas(sheet)
+            ui { if (b != null) Studio.onButton(b) else Studio.tapB() }
+            for (i in 0 until 16) {
+                val p = SettingsClarityShot.picture(rule.activity)
+                to.drawBitmap(p, android.graphics.Rect(960, 0, 1580, 540), android.graphics.Rect(0, 0, 464, 404).apply { offset(i % 4 * 470, i / 4 * 410) }, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                p.recycle()
+                rule.mainClock.advanceTimeBy(16); rule.waitForIdle(); Snapshot.sendApplyNotifications()
+            }
+            File(dir, "color-film-$n.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            settle()
+        }
     }
 
     private fun one(name: String, lang: String, w: Int, h: Int, dense: Float, font: Float = 1f) {

@@ -314,8 +314,8 @@ One rule for a game's cover, on every system and in every view; new views draw `
   setup offers; Settings no longer shows them).
 - Home extras: `ui/HomeHost.kt` (popups and polling while resumed), `ui/Switcher.kt`, `ui/HomeMode.kt` (Home app,
   dock, apps drawer), `ui/QuickPanel.kt` (Quick settings, `BatterySaver`), `ui/SidePanel.kt` (R2: Pip, quick
-  settings, notifications grouped by app), `ui/StatsScene.kt` (a week, month or year worked out for the Journal, and its words), `ui/StatsHills.kt` (a span as hills), `ui/JournalHours.kt` (on the hours of the day),
-  `ui/StatsInks.kt` (the games' colors, never two alike, and their pictures, so many bytes a page), `ui/StatsTile.kt` (a small tile for a game without one), `ui/StatsSheet.kt` (the picture it saves), `ui/Stats.kt` (the CSV files), `ui/StatsLibrary.kt` (a status shelf's captions, sorting
+  settings, notifications grouped by app), `ui/StatsScene.kt` (a week, month or year worked out for the Journal, and its words), `ui/StatsHills.kt` (a span as hills), `ui/JournalLog.kt` (as a play log: bars of time over the games as icons, added up in `data/PlayLog.kt`),
+  `ui/StatsInks.kt` (the games' colors, never two alike, and their pictures, so many bytes a page), `ui/StatsTile.kt` (a small tile under a picture still being read, and for a game without one), `ui/StatsSheet.kt` (the picture it saves), `ui/Stats.kt` (the CSV files), `ui/StatsLibrary.kt` (a status shelf's captions, sorting
   played games), `ui/StatusUi.kt` (Y › Status), `ui/AchievementsUi.kt`, `ui/ScreensaverUi.kt`,
   `ui/HomeExtras.kt` (Resume page, Recently played strip), `ui/StartPanel.kt` (Start, with its Theme and Sounds &
   music pages), `ui/setup/` (the first setup: `Opening.kt`, `Setup.kt`, `SetupPanel.kt`), `ui/QuickFind.kt`,

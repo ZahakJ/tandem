@@ -135,6 +135,28 @@ class AccessShot {
     @Test fun askJaOne() = shoot("ask", "ja", On.One, open = question)
     @Test fun askPtOne() = shoot("ask", "pt-BR", On.One, open = question)
     @Test fun askZhOne() = shoot("ask", "zh-CN", On.One, open = question)
+    /** A chosen button needs access: the handheld's own first, Android's page beside it. */
+    private val first = { OneYesAsk.go(ApplicationProvider.getApplicationContext(), io.github.zahakj.tandem.access.OneYes.Need.Keys, page = {}); Thread.sleep(400) }
+    @Test fun firstEn() = shoot("first", "en", On.Thor, open = first)
+    @Test fun firstAr() = shoot("first", "ar", On.Duo, open = first)
+    @Test fun firstFrOne() = shoot("first", "fr", On.One, open = first)
+    @Test fun firstEsOne() = shoot("first", "es", On.One, open = first)
+    /** What is on for Tandem, said on the row. */
+    private val given = { org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true); io.github.zahakj.tandem.access.OneYes.bump() }
+    /** Showing over games was taken away in Android's settings. */
+    private val again = {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true); io.github.zahakj.tandem.access.OneYes.has(ctx, io.github.zahakj.tandem.access.OneYes.Need.Overlay)
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
+        OneYesAsk.go(ctx, io.github.zahakj.tandem.access.OneYes.Need.Overlay, page = {}); Thread.sleep(400)
+    }
+    @Test fun givenEn() = shoot("given", "en", On.Duo, Access.Way.Handheld, Handheld.State.On, open = given)
+    /** The guide's picture of the row (site/assets/screenshots/guide/device-access.webp). */
+    @Test fun givenGuide() = shoot("given", "en", On.Thor, Access.Way.Handheld, Handheld.State.On, open = given)
+    @Test fun givenOffEn() = shoot("given-off", "en", On.Duo, Access.Way.Off, open = given)
+    @Test fun againEn() = shoot("again", "en", On.Thor, Access.Way.Handheld, Handheld.State.On, open = again)
+    @Test fun againArOne() = shoot("again", "ar", On.One, Access.Way.Handheld, Handheld.State.On, open = again)
+    @Test fun givenArOne() = shoot("given", "ar", On.One, Access.Way.Handheld, Handheld.State.On, open = given)
     @Test fun askFr() = shoot("ask", "fr", On.Thor, open = question)
     private fun sleep(tag: String) = shoot("sleep", tag, On.One, Access.Way.Handheld, Handheld.State.On, page = "play/perf", row = "Performance & sleep/Pause games in sleep", text = 1.3f)
     @Test fun sleepEn() = sleep("en")

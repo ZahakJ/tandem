@@ -359,6 +359,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
                 // screen showed the details and nothing anywhere took the controls.
                 android.util.Log.w("Tandem", "Couldn't show the bottom screen", t)
                 forget(screen)
+                ScreenRoles.gameBelow = null
                 ScreenRoles.bottomTaken = true
                 null
             }
@@ -808,6 +809,24 @@ private fun Details(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit
 /** The highlighted thing, in Spotlight's full-screen look or in the layouts' details. */
 @Composable
 private fun DetailsView(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit) {
+    // A present says only that it is one. What was shown before it fades out as it was, never as the present's own page.
+    val present = (v.selected as? Selected.GameItem)?.game?.takeIf { NewWrap.hides(it) }
+    val before = remember { arrayOf<BottomView?>(null) }
+    if (present == null) before[0] = v
+    KeyedContent(present, contentKey = { it?.key }, label = "present", transitionSpec = { alongPage { if (initialState.value != null && targetState.value != null) Motion.over() else Motion.turn() } }) { g ->
+        if (g != null) PresentView(g, v.spotlight) else before[0]?.let { OpenDetails(it, onPill) }
+    }
+}
+
+/** A present's page, with the buttons any game has there. */
+@Composable
+private fun PresentView(game: Game, spotlight: Boolean) = PresentPage(game) {
+    val at = Modifier.padding(bottom = 18.dp).awayUnderMenus()
+    if (spotlight) SpotlightHints(Selected.GameItem(game), at) else HintBar(at) { GameHints(game, resumable = false) }
+}
+
+@Composable
+private fun OpenDetails(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit) {
     val prism = v.prism
     KeyedContent(
         v.spotlight to v.selected, contentKey = { it.first }, label = "bottom-kind",
@@ -1051,6 +1070,8 @@ internal fun GameHints(game: Game, resumable: Boolean) {
     else if (SpotlightMode.enabled && SpotlightMode.ownsX) { ButtonHint("X", Tx.s(if (SpotlightMode.storyOpen) R.string.home_spotlight_hint_less else R.string.screens_hint_more), Palette.Sky); StickSearchHint() }
     // X set to swap the screens says so; search is then on its own button, as wherever the layout has X for itself.
     else if (PageAlong.kept(xSwapHint())) { ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens); StickSearchHint() }
+    // A present has no back to its box.
+    else if (NewWrap.hides(game) && PageAlong.kept(homeX()) == R.string.home_carousel_back) StickSearchHint()
     else PageAlong.kept(homeX()).let { x ->
         // Finding among a page's games is said as any search is.
         val search = x == null || x == R.string.home_stage_hint_find

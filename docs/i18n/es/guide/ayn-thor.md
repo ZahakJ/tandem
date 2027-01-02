@@ -238,5 +238,5 @@ Tandem sigue lo que Android reporte como A y B; si los sientes invertidos, revis
 ## Consejos
 
 - **Guarda los datos de Tandem junto a tus juegos.** **Ajustes › Tandem › Tus datos › Respaldar** guarda favoritos, tiempo de juego, el look, el diseño del inicio y las elecciones de emulador en `ROMs/tandem/backup/`; **Restaurar** los devuelve en un dispositivo nuevo.
-- **Oculta lo que no juegas:** <kbd>Y</kbd> sobre un juego › **Editar** › **Organizar** › **Ocultar este juego**.
+- **Oculta lo que no juegas:** <kbd>Y</kbd> sobre un juego › **Ocultar este juego**.
 - **¿Ya escrapeaste con ES-DE?** Deja el arte donde está, en `ES-DE/downloaded_media` o en `ROMs/downloaded_media`; Tandem lo usa desde ahí.

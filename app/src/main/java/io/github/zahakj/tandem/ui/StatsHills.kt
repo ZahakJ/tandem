@@ -18,6 +18,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -27,6 +28,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -129,6 +131,11 @@ internal class HillTurn {
     var count by mutableIntStateOf(0)
         private set
     var t by mutableFloatStateOf(1f)
+    /** The same hills as they stood before their pictures, and how far those are in over them. */
+    var plain: HillSet? = null
+        private set
+    var dress by mutableStateOf<Wave?>(null)
+        private set
     /** The hill the line was round when these were last shown: they keep it on their way out. */
     var lit: String? = null
 
@@ -145,7 +152,13 @@ internal class HillTurn {
 
     fun to(next: HillSet, still: Boolean) {
         if (next === now) return
-        if (next.same(now)) { now = next; return }
+        if (next.same(now)) {
+            // The same hills with their pictures, or their covers' colors: over what stood there, never from one frame to the next.
+            if (!still && next.peaks != now.peaks && next.middles.contentEquals(now.middles) && (dress?.come ?: 1f) > 0.5f) { plain = now; dress = Wave() }
+            now = next
+            return
+        }
+        plain = null; dress = null
         val k = along()
         fewFrom = if (now.hills.isEmpty()) next.few else few()
         val going = (out.map { Leaving(it.set, it.from * (1f - k), it.lit, said(it)) } + Leaving(now, high(), lit, said())).filter { it.from > 0.02f && it.set.hills.isNotEmpty() }
@@ -222,6 +235,7 @@ internal fun HillsView(hills: List<Hill>, inks: Map<String, Color>, arts: Map<St
     val lang = Lang.revision.intValue
     val look = Themes.live
     val onTap by rememberUpdatedState(tap)
+    val gone = LocalGone.current
     BoxWithConstraints(modifier) {
         val wide = constraints.maxWidth
         val high = constraints.maxHeight
@@ -238,6 +252,7 @@ internal fun HillsView(hills: List<Hill>, inks: Map<String, Color>, arts: Map<St
             animate(turn.t, 1f, animationSpec = tween(420, easing = LinearEasing)) { v, _ -> turn.t = v }
             turn.rest()
         }
+        LaunchedEffect(turn.dress) { turn.dress?.run() }
         LaunchedEffect(set) {
             if (still) return@LaunchedEffect
             delay(460)
@@ -267,6 +282,10 @@ internal fun HillsView(hills: List<Hill>, inks: Map<String, Color>, arts: Map<St
             Peaks.whole
             val base = size.height - land.deep.toPx()
             val k = turn.along()
+            // For a list they go down into the ground, their words first.
+            val away = gone()
+            val up = 1f - FastOutSlowInEasing.transform((away / 0.8f).coerceAtMost(1f))
+            val said = (1f - away / 0.3f).coerceAtLeast(0f)
             fun line(clear: HillSet, a: Float) = clipPath(clear.room, ClipOp.Difference) { drawPath(paints.body, text, alpha = 0.95f * a, style = Stroke(2.2.dp.toPx())) }
             /** [said]: its own words are still there. */
             fun draw(s: HillSet, by: Float, lit: String?, said: Boolean) {
@@ -291,12 +310,20 @@ internal fun HillsView(hills: List<Hill>, inks: Map<String, Color>, arts: Map<St
                 }
             }
             farHills(land, base, behind, deep, paints.body, rtl, 0.62f, turn.few())
-            if (k < 1f) for (i in turn.out.indices) turn.out[i].let { draw(it.set, it.from * (1f - k), it.lit, turn.said(it) > 0f) }
-            draw(set, turn.high(), focus, true)
+            if (k < 1f) for (i in turn.out.indices) turn.out[i].let { draw(it.set, it.from * (1f - k) * up, it.lit, turn.said(it) > 0f) }
+            val come = turn.dress?.come ?: 1f
+            val plain = turn.plain
+            if (come < 1f && plain != null) {
+                draw(plain, turn.high() * up, null, false)
+                // The outer ones reach past the picture's sides.
+                drawContext.canvas.saveLayer(Rect(Offset.Zero, size).inflate(size.width), Paint().apply { alpha = come })
+                draw(set, turn.high() * up, focus, true)
+                drawContext.canvas.restore()
+            } else draw(set, turn.high() * up, focus, true)
             ground(land, base, earth, deep, paints.other, rtl)
-            for (i in set.middles.indices) if (set.hills[i].key == focus) lamp(set.middles[i], HillSpots.half(set.hills.size) * size.width * 0.9f, base, text, k)
-            for (i in turn.out.indices) turn.out[i].let { words(it.set, turn.said(it)) }
-            words(set, turn.said())
+            for (i in set.middles.indices) if (set.hills[i].key == focus) lamp(set.middles[i], HillSpots.half(set.hills.size) * size.width * 0.9f, base, text, k * up)
+            for (i in turn.out.indices) turn.out[i].let { words(it.set, turn.said(it) * said) }
+            words(set, turn.said() * said)
         }
     }
 }

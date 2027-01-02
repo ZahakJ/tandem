@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,7 +202,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                             SearchState.inResults = true; SearchState.inFilters = false; SearchState.toRow = false
                             Selection.follow { Selection.current = Selected.GameItem(g) }
                         },
-                    ) { Launcher.launch(ctx, g) }
+                    ) { NewWrap.press(ctx, g) }
                 }
                 item("dock") { DockBar(inList = true) }
             }
@@ -223,9 +224,9 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
     val color = Palette.forName(g.platform.id)
     FocusCard(modifier.fillMaxWidth().height(50.dp * textRoom), glow = color, shape = RoundedCornerShape(14.dp), onFocus = onFocus, entry = true, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(Palette.Card.copy(alpha = 0.55f)).padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g) }
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g, wraps = true) }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(g.title + if (m.favorite) "  ♥" else "", style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(nameOf(g) + if (m.favorite) "  ♥" else "", style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre))
                 val line: @Composable (List<String>) -> Unit = { Text(it.joinParts(), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 // Without room for all of them the last one goes, whole.
@@ -257,15 +258,17 @@ private fun LibraryPane(g: Game) {
     val l = remember(t.card, t.text, t.muted) { Legible.of(t, floor = 0.86f) }
     AnimatedContent(g, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "library-pane") { game ->
         val m = game.meta
+        val present = NewWrap.hides(game)
         CompositionLocalProvider(LocalLegible provides l) {
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.XL)).background(l.surface)) {
                 // The art takes a little more of the card and the words the rest, so a short story leaves no gap.
-                Box(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.38f else 0.55f)) {
-                    HeroArt(game, Modifier.fillMaxSize().heroFade())
-                    HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
+                Box(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.38f else 0.55f), contentAlignment = Alignment.Center) {
+                    if (present) GiftPicture(Gift.of(game), Modifier.fillMaxHeight(0.74f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
+                    else HeroArt(game, Modifier.fillMaxSize().heroFade())
+                    if (!present) HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
                 }
                 Column(Modifier.fillMaxWidth().weight(if (oneNarrow) 0.62f else 0.45f).padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(game.title, style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(nameOf(game), style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val facts = listOfNotNull(
                         game.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                         m.genres.map(Collections::tidyGenre).distinct().take(2).joinToString(", ").ifEmpty { null },
@@ -277,7 +280,8 @@ private fun LibraryPane(g: Game) {
                     val body = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content)
                     // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
                     // On a narrow screen it has a few lines only: they stand still, whole.
-                    if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game, paused = oneNarrow, quiet = oneNarrow)
+                    if (present) Spacer(Modifier.weight(1f))
+                    else if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game, paused = oneNarrow, quiet = oneNarrow)
                     else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                     val played = listOfNotNull(
                         m.playSeconds.takeIf { it >= 60 }?.let { formatPlayLong(it) },

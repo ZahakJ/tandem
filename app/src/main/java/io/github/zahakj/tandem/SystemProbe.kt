@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem
 
-import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -35,31 +34,58 @@ object MemoryProbe {
 
     fun meminfo(): MemInfo? = runCatching { MemoryMap.parseMemInfo(File("/proc/meminfo").readText()) }.getOrNull()
 
-    fun look(ctx: Context): Look {
-        val out = Shell.run("sh", "-c", "ps -A -o PID,UID,RSS,NAME; echo $SPLIT; dumpsys activity lru; echo $SPLIT; dumpsys activity activities")
+    /** What was measured last, kept while Tandem runs: the page opens with sizes that are right already. */
+    @Volatile private var shares: MemoryShares? = null
+    /** When it was last measured, or tried to. */
+    @Volatile private var tried = 0L
+    /** That came to nothing (an Android that doesn't answer): not asked again at every look. */
+    @Volatile private var failed = false
+    /** Android's own limit for a dump is 10 s; who waits for one here waits hardly longer. */
+    private const val ANSWER_MS = 12_000L
+
+    /** What runs, without sizes ([sized] has them). */
+    fun look(ctx: Context): Look = look(ctx, null) { it }
+
+    /**
+     * What runs and what each takes, with what the kernel holds, together what is in use (MemoryShare.kt). Measured when
+     * it is due, or wasn't since [asked] (elapsedRealtime, 0: nobody asked), which takes up to a second; sizes are null
+     * where Android didn't say.
+     */
+    @Synchronized
+    fun sized(ctx: Context, asked: Long = 0): Look {
+        val mem = meminfo()
+        return look(ctx, mem) { ps ->
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (MemoryShares.wanted(shares, ps, now, tried, failed, asked)) measure(ps, mem, now)
+            shares?.now(ps) ?: ps
+        }
+    }
+
+    private fun measure(ps: List<ProcLine>, mem: MemInfo?, now: Long) {
+        tried = now
+        failed = true
+        val parts = Shell.runWithin(ANSWER_MS, "sh", "-c", "dumpsys meminfo -c --oom; echo $SPLIT; grep VmSwap /proc/[0-9]*/status")?.split(SPLIT)
+        val dump = parts?.getOrNull(0)?.let(MemoryShares::parse) ?: return
+        failed = false
+        shares = MemoryShares.of(dump, MemoryShares.parseSwap(parts.getOrNull(1).orEmpty()), mem, ps, now)
+    }
+
+    private fun look(ctx: Context, mem: MemInfo?, size: (List<ProcLine>) -> List<ProcLine>): Look {
+        val out = Shell.runWithin(ANSWER_MS, "sh", "-c", "ps -A -o PID,UID,RSS,NAME; echo $SPLIT; dumpsys activity lru; echo $SPLIT; dumpsys activity activities")
         val parts = out?.split(SPLIT)
         val ps = parts?.getOrNull(0)?.let(MemoryMap::parsePs).orEmpty()
-        if (ps.size < 3) return Look(listOf(own(ctx)), null, privileged = false)
+        if (ps.size < 3) return Look(listOf(own(ctx, mem)), null, privileged = false)
         val lru = parts?.getOrNull(1)?.let(MemoryMap::parseLru).orEmpty()
-        return Look(MemoryMap.group(ps, lru), RunningTasks.parse(parts?.getOrNull(2)), privileged = true)
+        return Look(MemoryShares.fit(MemoryMap.group(size(ps), lru), mem), RunningTasks.parse(parts?.getOrNull(2)), privileged = true)
     }
 
-    /** Tandem's own process, from /proc/self (all an app may read about itself without help). */
-    private fun own(ctx: Context): AppMemory {
-        val kb = runCatching {
-            File("/proc/self/status").readLines().firstOrNull { it.startsWith("VmRSS:") }?.substringAfter(':')?.trim()?.substringBefore(' ')?.toLong()
-        }.getOrNull() ?: 0L
-        return AppMemory(ctx.packageName, listOf(ProcLine(Process.myPid(), Process.myUid(), kb, ctx.packageName)), ProcState.Front, Process.myUid(), true)
-    }
-
-    /** The app's proportional set size (its fair share of shared pages), from `dumpsys meminfo`. Slow (about a second). */
-    fun pss(ctx: Context, pkg: String): Long? {
-        if (pkg == ctx.packageName && !Shell.ready()) {
-            val am = ctx.getSystemService(ActivityManager::class.java) ?: return null
-            // Its answer may be null, and asking fails while Android itself is going down: then the size is left out.
-            return runCatching { am.getProcessMemoryInfo(intArrayOf(Process.myPid()))?.firstOrNull() }.getOrNull()?.totalPss?.toLong()?.times(1024)
-        }
-        return Shell.run("dumpsys", "meminfo", pkg)?.let(MemoryMap::parsePss)
+    /** Tandem's own process, all an app may read about without help: counted as [sized] counts everyone. */
+    private fun own(ctx: Context, mem: MemInfo?): AppMemory {
+        val status = runCatching { File("/proc/self/status").readLines() }.getOrDefault(emptyList())
+        fun kb(key: String) = status.firstOrNull { it.startsWith("$key:") }?.substringAfter(':')?.trim()?.substringBefore(' ')?.toLongOrNull() ?: 0L
+        val pss = runCatching { android.os.Debug.getPss() }.getOrDefault(0L)
+        val fair = (pss - minOf(pss, kb("VmSwap")) * (1 - MemoryShares.packed(null, mem))).toLong().takeIf { pss > 0 }
+        return AppMemory(ctx.packageName, listOf(ProcLine(Process.myPid(), Process.myUid(), kb("VmRSS"), ctx.packageName, fair)), ProcState.Front, Process.myUid(), true)
     }
 
     /** Every enabled keyboard's package: never closed. */

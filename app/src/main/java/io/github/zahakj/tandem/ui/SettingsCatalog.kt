@@ -273,6 +273,8 @@ object SettingsPlan {
                 "Middle button & Monitor", R.string.monitor_title,
                 p("Tandem Monitor", "Monitor panel", "Open the Monitor with", "Monitor button", "Monitor gesture", "Monitor screen", "Middle button opens", "Menu over the game", "Menu button", "Menu gesture", "Also when Tandem isn't Home", "Switch off AYN's panel", "Restore AYN's panel"),
             ),
+            // Make it yours has them too.
+            Group("Menu over the game", R.string.monitor_menu, p("Menu look", "Menu look", "Menu colors", "Pip in the menu", "Menu rows")),
         ),
         "controls/pads" to listOf(
             Group(ControllersGroup, R.string.settings_group_game_controllers, all(ControllersGroup), note = R.string.settings_group_pads_note),
@@ -363,7 +365,7 @@ object SettingsPlan {
         "Animation style" to Glyph.Bounce, "Reduce motion" to Glyph.Snail, "Traveling highlight" to Glyph.HighlightMove,
         "Floating titles" to Glyph.FloatText, "Motion intensity" to Glyph.Gauge, "Swap animation" to Glyph.Flip,
         "Highlight thickness" to Glyph.Highlight, "Focus zoom" to Glyph.Zoom, "Card corners" to Glyph.Corners,
-        "Dock icon shape" to Glyph.Shapes, "Dock icons" to Glyph.Dots9, "Folder logo size" to Glyph.TextSize, "Your screenshots" to Glyph.Image, "Wrap new games" to Glyph.Gift,
+        "Dock icon shape" to Glyph.Shapes, "Dock icons" to Glyph.Dots9, "Folder logo size" to Glyph.TextSize, "Your screenshots" to Glyph.Image, "Wrap new games" to Glyph.Gift, "Unwrap all" to Glyph.GiftOpen,
         "Icon size" to Glyph.IconSize, "Scrolling" to Glyph.Scroll, "Icon names" to Glyph.Tag, "Folders open" to Glyph.FolderOpen,
         "Recently played strip" to Glyph.History, "Resume page" to Glyph.NowPlaying, "Orbit holds" to Glyph.Orbit,
         "Continue ribbon" to Glyph.Ribbon, "Spotlight rail" to Glyph.Rail, "Spotlight backdrop" to Glyph.Backdrop,
@@ -419,8 +421,9 @@ object SettingsPlan {
         "Immersion mode" to Glyph.Fullscreen, "Launch animation" to Glyph.Rocket, "Use Tandem as the Home screen" to Glyph.Home,
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,
+        "Menu look" to Glyph.Views, "Menu colors" to Glyph.Drop, "Pip in the menu" to Glyph.Pip, "Menu rows" to Glyph.Checklist,
         "Monitor panel" to Glyph.Monitor, "Open the Monitor with" to Glyph.HomeButton, "Monitor screen" to Glyph.OpenOn, "Monitor button" to Glyph.Buttons, "Monitor gesture" to Glyph.HoldButton,
-        "Monitor panel settings" to Glyph.HomeButton, "Middle button opens" to Glyph.Pip, "Menu over the game" to Glyph.Menu, "Menu button" to Glyph.Gamepad, "Menu gesture" to Glyph.Bounce, "Also when Tandem isn't Home" to Glyph.Lock, "Switch off AYN's panel" to Glyph.EyeOff, "Restore AYN's panel" to Glyph.Restore, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
+        "Monitor panel settings" to Glyph.HomeButton, "Middle button opens" to Glyph.Layers, "Menu over the game" to Glyph.Menu, "Menu button" to Glyph.Gamepad, "Menu gesture" to Glyph.Bounce, "Also when Tandem isn't Home" to Glyph.Lock, "Switch off AYN's panel" to Glyph.EyeOff, "Restore AYN's panel" to Glyph.Restore, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
         "CPU card" to Glyph.Bolt, "Heat card" to Glyph.Fan, "Power card" to Glyph.Battery, "Memory card" to Glyph.Memory, "Monitor's own cost" to Glyph.Bug,
         "Private mode" to Glyph.Shield, "Show hidden games" to Glyph.Eye, "Offline for hidden games" to Glyph.WifiOff, "Private mode PIN" to Glyph.Lock,
         "Back up" to Glyph.Save, "Restore" to Glyph.Restore, "Import my Cocoon setup" to Glyph.Download, "Undo Cocoon import" to Glyph.Undo,
@@ -703,7 +706,7 @@ fun settingsCatalog(): List<SettingsCategory> {
         appearanceSections() + listOf(
             librarySettings(onRescan), droidDeckSettings(onRescan), gameNativeSettings(onRescan), gameFoldersSettings(), pcGamesSettings(), systemsSettings(), takingSettings(), scrapingSettings(), homeSettings(), flairSettings(), orbitSettings(), spotlightHomeSettings(), stageSettings(), widgetsSettings(),
             achievementsSettings(), steamSettings(), discordSettings(), dataSettings(), aboutSettings(), cocoonSetupSettings(), developerSettings(),
-            performanceSettings(), aynRamSettings(), monitorSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
+            performanceSettings(), aynRamSettings(), monitorSettings(), menuLookSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
             SettingSection("Extras", listOf(resumePageRow(), continueCardRow(), continueFlipRow())), // tx-ok: a plan key, never shown (the plan places the row)
             languageSettings(), studioSettings(),
         ) + controllerSettings(),

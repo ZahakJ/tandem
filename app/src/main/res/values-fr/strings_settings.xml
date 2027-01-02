@@ -316,7 +316,7 @@
     <string name="settings_search_stats_help">Consulte ton temps de jeu et ton historique.</string>
     <!-- An art source's result: %1$s says what it gives, like "Box art, logos and videos". -->
     <string name="settings_search_source_help">%1$s.</string>
-    <string name="settings_updates_auto_help">Demande à GitHub une fois par jour s’il y a une nouvelle version.</string>
+    <string name="settings_updates_auto_help">Demande à GitHub toutes les trois heures s’il y a une nouvelle version.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Lance tes jeux DroidDeck depuis Tandem.</string>
     <string name="settings_sub_esde">ES-DE et Cocoon</string>
@@ -376,13 +376,13 @@
     <string name="settings_access_apps">Jeux et applis</string>
     <string name="settings_access_apps_detail">Les voir, fermer, déplacer et mettre en pause, baisser le son d’un jeu</string>
     <string name="settings_access_screen">Écran et boutons</string>
-    <string name="settings_access_screen_detail">Faire des captures et des clips, simuler les boutons et le tactile</string>
+    <string name="settings_access_screen_detail">S’afficher sur les jeux, entendre les boutons que tu choisis (un service d’accessibilité, activé au besoin), faire des captures et des clips, simuler les boutons et le tactile</string>
     <string name="settings_access_wireless">Sans fil</string>
     <string name="settings_access_wireless_detail">Régler Wi-Fi, Bluetooth et mode Avion, rejoindre et oublier des réseaux</string>
     <string name="settings_access_saves">Sauvegardes et stockage</string>
     <string name="settings_access_saves_detail">Une petite partie fonctionne en root : elle lit et modifie sauvegardes et listes de jeux dans les dossiers des émulateurs et applis de jeux. Vide aussi leurs caches</string>
     <string name="settings_access_system">Système</string>
-    <string name="settings_access_system_detail">Régler écran, vitesse et ventilateur, masquer le panneau de la console, donner des autorisations à Tandem, activer son service d’accessibilité, installer ses mises à jour</string>
+    <string name="settings_access_system_detail">Luminosité, vitesse, ventilateur, masquer le panneau de la console, Ne pas déranger, micro, afficher les notifications (panneau latéral), ses mises à jour</string>
     <string name="settings_access_turn_on">Autoriser</string>
     <string name="settings_access_on">Accès à l’appareil activé</string>
     <string name="settings_access_starting">Démarrage…</string>
@@ -390,5 +390,15 @@
     <string name="settings_access_silent_said">Pas de réponse. Redémarre la console pour réessayer.</string>
     <string name="settings_access_refused">Indisponible</string>
     <string name="settings_access_refused_said">Le système de cette console ne l’a pas permis. Shizuku peut le remplacer.</string>
+    <string name="settings_access_win_pause">Mettre en pause, reprendre et fermer les jeux</string>
+    <string name="settings_access_win_resume">Reprendre et fermer les jeux</string>
+    <string name="settings_access_win_capture">Faire des captures et des clips</string>
+    <string name="settings_access_win_volume">Baisser le jeu ou garder ta musique</string>
+    <string name="settings_access_win_wireless">Activer ou couper Wi-Fi et Bluetooth</string>
+    <string name="settings_access_win_speed">Régler les performances de chaque jeu</string>
+    <string name="settings_access_win_restart">Rien à lancer après un redémarrage</string>
+    <string name="settings_access_offer_title">L’accès à l’appareil, intégré</string>
+    <string name="settings_access_offer_body">Tandem peut utiliser l’accès propre à cette console au lieu de Shizuku.</string>
+    <string name="settings_access_offer_yes">Changer</string>
     <string name="settings_words_access">reprendre reprise jeux lancés shizuku root autorisation</string>
 </resources>

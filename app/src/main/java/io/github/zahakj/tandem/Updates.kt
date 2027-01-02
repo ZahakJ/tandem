@@ -8,17 +8,27 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import io.github.zahakj.tandem.data.Net
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.ui.Toasts
+import io.github.zahakj.tandem.ui.UpdatePopup
 import io.github.zahakj.tandem.ui.inBackground
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
@@ -27,8 +37,8 @@ import java.net.URL
 import java.security.MessageDigest
 
 /*
- * The built-in updater. Once a day while Tandem is in front (and when asked, from Settings › Play & system ›
- * Updates) it asks GitHub for the latest release. A newer one shows in the Start panel and in Settings; nothing
+ * The built-in updater. Every few hours while Tandem is in front (UpdateWatch.kt), and when asked from Settings ›
+ * Tandem › Updates, it asks GitHub for the latest release. A newer one shows in the Start panel and in Settings; nothing
  * pops up over a game and nothing installs until the user presses Update. Then the APK is downloaded to the cache,
  * checked against the release's SHA256SUMS and against the signing key of the installed Tandem, and installed: with
  * Shizuku silently (`pm install`), otherwise through Android's installer, which asks once to allow installs from
@@ -214,13 +224,10 @@ object Releases {
     fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }
 
+@OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
 object Updates {
     private const val LATEST = "https://api.github.com/repos/ZahakJ/tandem/releases/latest"
     private const val PREFS = "updates"
-    private const val CHECKED = "checked_at"
-    private const val FOUND = "found"
-    private const val TOLD = "told"
-    private const val DAY_MS = 24 * 60 * 60 * 1000L
     private const val SHOTS_DIR = "update-shots"
 
     /** A release newer than this build, once a check found one (kept across restarts until it is installed). */
@@ -232,13 +239,15 @@ object Updates {
     var checkedAt by mutableStateOf(0L)
         private set
 
-    private var loaded = false
+    private var kept: UpdateLook? = null
+    /** A look nobody asked for, under way. It ends and is kept even when Tandem leaves the front meanwhile. */
+    private var quiet: Job? = null
 
     /** The version updates are measured from: this build's, or the one it was built to pretend to be (-PupdateFrom). */
     val current: String get() = BuildConfig.UPDATE_FROM.ifEmpty { BuildConfig.VERSION_NAME }
 
     /**
-     * The updater exists in this build and the user leaves automatic checks on: the daily check, its toast and the
+     * The updater exists in this build and the user leaves automatic checks on: the looks by itself, their toast and the
      * Start panel row. Check now works either way.
      */
     val enabled: Boolean get() = BuildConfig.SELF_UPDATE && Store.settings.checkUpdates
@@ -251,16 +260,11 @@ object Updates {
 
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Reads what an earlier check found, once per process; forgets a release this build already is (or passed). */
-    private fun load(ctx: Context) {
-        if (loaded) return
-        loaded = true
-        val p = prefs(ctx)
-        checkedAt = p.getLong(CHECKED, 0L)
-        val kept = p.getString(FOUND, null)?.let { runCatching { Store.json.decodeFromString<Release>(it) }.getOrNull() }
-        if (kept != null && Releases.compare(kept.version, current) > 0) found = kept
-        else {
-            p.edit().remove(FOUND).apply()
+    /** What an earlier look found, read once per process; forgets a release this build already is (or passed). */
+    private fun load(ctx: Context): UpdateLook = kept ?: UpdateLook(prefs(ctx), current, UpdateTimes(System::currentTimeMillis, SystemClock::elapsedRealtime)).also {
+        kept = it
+        show(it)
+        if (it.found == null) {
             // An APK left from an update that is now installed, and its preview's screenshots.
             val left = File(ctx.cacheDir, "updates")
             val shots = File(ctx.cacheDir, SHOTS_DIR)
@@ -268,44 +272,71 @@ object Updates {
         }
     }
 
+    private fun show(look: UpdateLook) { found = look.found; checkedAt = look.times.checkedAt }
+
     /**
-     * Tandem is in front again: checks GitHub if the last check is a day old. Quiet: a failed check says nothing and
-     * is tried again next time. A new release is announced once, with a toast in Tandem (never over a game).
+     * Runs while Tandem is in front, and looks for a new release every few hours ([UpdateWatch]). Quiet: a failed look
+     * says nothing and is tried again. A new release is announced once, with a toast in Tandem. Nothing is asked while
+     * [free] is false (a game has the other screen), in private mode or with automatic checks off; the toast waits
+     * until the screen is [clear]. What [free] goes by can be wrong, so after a day without a look it no longer counts,
+     * for the look nor (true to [clear]) for its toast.
      */
-    fun daily(ctx: Context) {
+    suspend fun watch(ctx: Context, free: () -> Boolean, clear: (Boolean) -> Boolean) {
         if (!BuildConfig.SELF_UPDATE) return
-        load(ctx)
-        if (!enabled || NetGate.closed || busy) return
-        if (System.currentTimeMillis() - checkedAt in 0 until DAY_MS) return
-        check(ctx, manual = false)
+        val app = ctx.applicationContext
+        val look = load(app)
+        val since = SystemClock.elapsedRealtime()
+        snapshotFlow { if (enabled && !NetGate.closed && !busy) free() else null }.collectLatest { now ->
+            if (now != null) UpdateWatch(
+                now, look.times, SystemClock::elapsedRealtime, { maxOf(since, Idle.last) }, Idle::press, { delay(it) },
+                look = { if (free() || look.times.overdue() == 0L) lookQuietly(app) },
+                tell = { tell(app, look) { clear(!now) } },
+            ).run()
+        }
     }
 
-    /** Asks GitHub now. [manual]: from Settings, so the answer (or the problem) shows there. */
-    fun check(ctx: Context, manual: Boolean = true) {
+    private suspend fun lookQuietly(app: Context) {
+        val job = quiet?.takeIf { it.isActive } ?: GlobalScope.launch(Dispatchers.Main) {
+            val wrong = ask(app)
+            if (wrong != null) Log.i("Tandem", "Update check failed: ${wrong.message}")
+            else if (state is UpdateState.Problem && !UpdatePopup.open) state = UpdateState.Idle
+        }.also { quiet = it }
+        job.join()
+    }
+
+    /** The toast in Tandem that a new one is out, once ([UpdateLook.say]). */
+    private suspend fun tell(app: Context, look: UpdateLook, clear: () -> Boolean) {
+        look.say(
+            clear = { snapshotFlow(clear).first { it } }, awake = { awake(app) },
+            show = { Toasts.show(Tx.s(R.string.accounts_update_out_toast, it), 4500); Toasts.id },
+            shown = { Toasts.id }, sleep = { delay(it) },
+        )
+    }
+
+    private fun awake(ctx: Context) = ctx.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+
+    /** Asks GitHub and keeps the answer. Null when it answered, otherwise what went wrong. */
+    private suspend fun ask(app: Context): Throwable? {
+        val look = load(app)
+        val etag = look.etag
+        val answer = withContext(Dispatchers.IO) {
+            runCatching { Net.changed(LATEST, etag, mapOf("Accept" to "application/vnd.github+json"), 1 shl 20)?.let(UpdateLook::read) }
+        }
+        return look.take(answer).also { show(look) }
+    }
+
+    /** Asks GitHub now, from Settings: the answer (or the problem) shows there. */
+    fun check(ctx: Context) {
         if (!BuildConfig.SELF_UPDATE || busy) return
-        load(ctx)
         val app = ctx.applicationContext
+        load(app)
         state = UpdateState.Checking
-        var result: Result<Release?> = Result.success(null)
-        inBackground({
-            result = runCatching { Releases.parse(String(Net.bytes(LATEST, mapOf("Accept" to "application/vnd.github+json"), 1 shl 20))) }
-        }) {
-            result.fold({ rel ->
-                checkedAt = System.currentTimeMillis()
-                val p = prefs(app).edit().putLong(CHECKED, checkedAt)
-                val newer = rel?.takeIf { Releases.compare(it.version, current) > 0 }
-                found = newer
-                if (newer != null) p.putString(FOUND, Store.json.encodeToString(newer)) else p.remove(FOUND)
-                p.apply()
-                state = UpdateState.Idle
-                if (newer != null && !manual && prefs(app).getString(TOLD, null) != newer.version) {
-                    prefs(app).edit().putString(TOLD, newer.version).apply()
-                    Toasts.show(Tx.s(R.string.accounts_update_out_toast, newer.version), 4500)
-                }
-            }) { t ->
-                Log.i("Tandem", "Update check failed: ${t.message}")
-                state = if (manual) UpdateState.Problem(problem(t)) else UpdateState.Idle
-            }
+        GlobalScope.launch(Dispatchers.Main) {
+            val wrong = ask(app)
+            if (wrong != null) Log.i("Tandem", "Update check failed: ${wrong.message}")
+            // Seen right there, so no toast says it again.
+            else found?.let { kept?.told(it.version) }
+            state = if (wrong != null) UpdateState.Problem(problem(wrong)) else UpdateState.Idle
         }
     }
 

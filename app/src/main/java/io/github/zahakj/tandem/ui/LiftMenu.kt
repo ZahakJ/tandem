@@ -75,6 +75,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -202,7 +203,7 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
             Rect(Offset(wPx * (if (rtl) 0.66f else 0.34f) - side / 2, hPx / 2 - side / 2), Size(side, side / s.aspect))
         }
         // Pip gives up its seat before a row does.
-        val pip = if (LiftFit.tall(38.dp, s.actions.size, false, pipPerch(s.pip), density.fontScale) <= tall - PanelMargin * 2) s.pip else PipPeek.None
+        val pip = if (LiftFit.tall(38.dp, s.actions.size, false, pipPerch(s.pip), density.fontScale, density) <= tall - PanelMargin * 2) s.pip else PipPeek.None
         val perch = pipPerch(pip)
         val says = s.named && behind != null
         val gap = px(20.dp)
@@ -217,10 +218,10 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
             }
         }
         val place = LiftPlace.of(
-            src, wPx, hPx, fullW, px(LiftFit.tall(LiftRowHeight, s.actions.size, s.footer != null, perch, density.fontScale)),
+            src, wPx, hPx, fullW, px(LiftFit.tall(LiftRowHeight, s.actions.size, s.footer != null, perch, density.fontScale, density)),
             edge = if (s.compact) margin else edge, gap = gap, name = if (says) 0f else under, most = px(190.dp), rtl = rtl, whole = behind != null, rim = margin,
             // A big tile on the smaller screen left the card half a row over it: there, too, the tile makes room.
-            least = px(LiftFit.tall(LiftRowHeight, 4, false, if (alone) 0.dp else perch, density.fontScale)),
+            least = px(LiftFit.tall(LiftRowHeight, 4, false, if (alone) 0.dp else perch, density.fontScale, density)),
         )
         val target = place.item
         // Over a tool the game stands in the middle of its page: that steps well back, or the name lies on somebody else's picture.
@@ -299,9 +300,9 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         // Beside the item the card has the screen's height; over or under it, what is left there.
         val beside = open == LiftSide.Left || open == LiftSide.Right
         val room = if (beside) tall else with(density) { (place.bottom - place.top).toDp() } + PanelMargin * 2
-        val fit = remember(room, s.actions.size, s.footer != null, pip, density.fontScale) { LiftFit.of(room, s.actions.size, s.footer != null, perch, density.fontScale, low = alone) }
+        val fit = remember(room, s.actions.size, s.footer != null, pip, density) { LiftFit.of(room, s.actions.size, s.footer != null, perch, density.fontScale, low = alone, on = density) }
         // The tallest a level may be: whole rows only.
-        val most = LiftFit.whole(room - (if (beside) fit.edge else PanelMargin) * 2 - perch, fit.row)
+        val most = LiftFit.whole(room - (if (beside) fit.edge else PanelMargin) * 2 - perch, fit.row, density)
         Box(
             if (beside) Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(with(density) { listW.toDp() }).height(tall).padding(vertical = fit.edge)
             else Modifier.absoluteOffset { IntOffset(listX.roundToInt(), place.top.roundToInt()) }.width(LiftCardWidth).height(with(density) { (place.bottom - place.top).toDp() }),
@@ -364,24 +365,34 @@ internal class LiftFit(val row: androidx.compose.ui.unit.Dp, val edge: androidx.
         private fun footerRoom(font: Float) = maxOf(34.dp, 8.dp + 20.dp * font)
 
         /** How tall a card with [rows] rows is, Pip on it included. */
-        fun tall(row: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float) =
-            perch + LiftListRoom * 2 + row * rows + 2.dp * (rows - 1).coerceAtLeast(0) + (if (footer) footerRoom(font) else 0.dp)
+        fun tall(row: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float, screen: Density = Plain) =
+            perch + list(row, rows, screen) + (if (footer) footerRoom(font) else 0.dp)
+
+        private val Plain = Density(1f)
+
+        /**
+         * A list of [rows] rows as tall as it is laid out on [screen]: each row, each gap and the room at the ends is a whole
+         * number of pixels. Added up in dp, ten rows came out a pixel or more taller than the card, which then had an arrow with nothing under it.
+         */
+        fun list(row: androidx.compose.ui.unit.Dp, rows: Int, screen: Density): androidx.compose.ui.unit.Dp = with(screen) {
+            (LiftListRoom.roundToPx() * 2 + row.roundToPx() * rows + 2.dp.roundToPx() * (rows - 1).coerceAtLeast(0)).toDp()
+        }
 
         /** The tallest a list in [room] may be with no row cut at its foot. */
-        fun whole(room: androidx.compose.ui.unit.Dp, row: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
-            val rows = ((room - LiftListRoom * 2 + 2.dp) / (row + 2.dp)).toInt().coerceAtLeast(1)
-            return LiftListRoom * 2 + row * rows + 2.dp * (rows - 1)
+        fun whole(room: androidx.compose.ui.unit.Dp, row: androidx.compose.ui.unit.Dp, screen: Density = Plain): androidx.compose.ui.unit.Dp {
+            val rows = with(screen) { ((room.toPx() + 0.01f).toInt() - LiftListRoom.roundToPx() * 2 + 2.dp.roundToPx()) / (row.roundToPx() + 2.dp.roundToPx()) }.coerceAtLeast(1)
+            return list(row, rows, screen)
         }
 
         /** [low]: with one screen, where the foot takes some of it, rows may be lower still. */
-        fun of(screen: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float = 1f, low: Boolean = false): LiftFit {
+        fun of(screen: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float = 1f, low: Boolean = false, on: Density = Plain): LiftFit {
             val wide = PanelMargin + 22.dp
             val ways = listOf(
                 LiftFit(LiftRowHeight, wide, footer), LiftFit(LiftRowHeight, PanelMargin, footer), LiftFit(40.dp, PanelMargin, footer),
                 LiftFit(LiftRowHeight, PanelMargin, false), LiftFit(40.dp, PanelMargin, false), LiftFit(38.dp, PanelMargin, false),
             ) + if (low) listOf(LiftFit(35.dp, PanelMargin, false)) else emptyList()
             return ways.firstOrNull { w ->
-                tall(w.row, rows, w.footer, perch, font) <= screen - w.edge * 2
+                tall(w.row, rows, w.footer, perch, font, on) <= screen - w.edge * 2
             } ?: ways[5]
         }
     }
@@ -612,14 +623,16 @@ internal fun LiftRows(
     val talls = remember(routeKey) { mutableStateMapOf<Int, Float>() }
     // By id: a row appearing or going away above it moves the highlight along with its row. Its place is kept for the
     // moment between a pressed row going away and the next one taking the highlight.
-    var focusedId by remember(routeKey) { mutableStateOf<String?>(null) }
+    // In a panel that glides in, the row it will be on has the highlight from the start, whole.
+    val comes = LocalComesWhole.current
+    var focusedId by remember(routeKey) { mutableStateOf(target.takeIf { comes }) }
     val lastAt = remember(routeKey) { intArrayOf(-1) }
     val focused = rows.indexOfFirst { it.id == focusedId }.let { if (it >= 0) it else lastAt[0].coerceAtMost(rows.lastIndex) }
     lastAt[0] = focused
     val glide = remember(routeKey) { Glide() }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     val at = tops[focused]
-    LaunchedEffect(focused, at) { glide.moveTo(at ?: return@LaunchedEffect, still) }
+    LaunchedEffect(focused, at) { glide.moveTo(at ?: return@LaunchedEffect, still || comes && !glide.shown) }
     // Its own effect: a glide starting while the circle stretches never stops the stretch halfway.
     LaunchedEffect(glide, glide.shown) { glide.open(still) }
     val color by animateColorAsState(rows.getOrNull(focused)?.color ?: Palette.Mint, if (still) tween(0) else tween(180), label = "lift-pill")

@@ -285,7 +285,16 @@
     <string name="library_art_nothing">Nothing found online for this one.</string>
     <!-- %1$s is why a source had nothing, before library_art_nothing. -->
     <string name="library_art_nothing_note">%1$s. Nothing found online for this one.</string>
-    <string name="library_art_nothing_tip">SteamGridDB knows more games, with a free key.</string>
+    <string name="library_art_another_name">Look under another name</string>
+    <string name="library_art_offline">You\'re offline. Pictures on this device still work</string>
+    <string name="library_art_nobody">No source could be asked yet</string>
+    <string name="library_art_src_nothing">Nothing for this one</string>
+    <string name="library_art_src_failed">Didn\'t answer. Try again</string>
+    <!-- Said of a source of pictures. %1$s is a system, "Switch". -->
+    <string name="library_art_src_system">Has no %1$s games</string>
+    <!-- Said of a source of pictures; what it needs comes after it. -->
+    <string name="library_art_src_not_asked">Not asked</string>
+    <string name="library_art_src_download">Free download, about %1$d MB</string>
     <plurals name="library_art_found">
         <item quantity="one">%1$d found</item>
         <item quantity="other">%1$d found</item>

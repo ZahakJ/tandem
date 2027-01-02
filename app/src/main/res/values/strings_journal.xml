@@ -30,4 +30,16 @@
     </plurals>
     <!-- On a day's card. -->
     <!-- How the week is drawn: with the games' own art, or as hills. -->
+    <!-- The play log, a layout of the Journal: bars of time over the games as icons. One day by its hours, beside Week, Month and Year. -->
+    <string name="journal_log_day">Day</string>
+    <!-- The order of the games: what it puts first. -->
+    <string name="journal_log_by_time">Most time</string>
+    <string name="journal_log_by_times">Most often</string>
+    <string name="journal_log_by_longest">Longest at a time</string>
+    <!-- Small words over a figure of one game: "12 h 30 min", "8", "1 h 10 min", "March 14", "Today". -->
+    <string name="journal_log_total">Total</string>
+    <string name="journal_log_times">Times played</string>
+    <string name="journal_log_average">Average</string>
+    <string name="journal_log_first">First played</string>
+    <string name="journal_log_last">Last played</string>
 </resources>

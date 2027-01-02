@@ -16,4 +16,13 @@
         <item quantity="other">%1$d日プレイ</item>
     </plurals>
     <!-- How the week is drawn: with the games' own art, or as hills. -->
+    <string name="journal_log_day">日</string>
+    <string name="journal_log_by_time">時間が長い順</string>
+    <string name="journal_log_by_times">回数が多い順</string>
+    <string name="journal_log_by_longest">1回の長さ順</string>
+    <string name="journal_log_total">合計</string>
+    <string name="journal_log_times">プレイ回数</string>
+    <string name="journal_log_average">平均</string>
+    <string name="journal_log_first">最初のプレイ</string>
+    <string name="journal_log_last">最後のプレイ</string>
 </resources>

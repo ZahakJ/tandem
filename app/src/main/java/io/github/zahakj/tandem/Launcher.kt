@@ -14,8 +14,10 @@ import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.ui.LaunchFx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuRemoteProcess
 import java.io.File
@@ -74,46 +76,106 @@ object Launcher {
                 }
                 // A player from a platform file in ROMs/ that hasn't started a game before: the user says yes first (once).
                 if (!game.platform.isApps && PlayerTrust.needsAsk(ctx, p.spec)) { LaunchFx.askPlayer(ctx, game, bottom, p.spec); return }
-                // Android apps never close anything (Tandem only brings them up), and asking may be switched off.
-                // Already running: it comes back (Launcher.open resumes it, closing nothing), so there is nothing to ask and no
-                // reason to wait for a check or the whole launch zoom.
-                val resuming = RunningGames.list.any { it.game?.key == game.key }
-                // RetroArch came without the core this one needs: how to get it, instead of a black screen (once).
-                if (!resuming && CoreSteps.holds(ctx, p)) { CoreSteps.held(ctx); io.github.zahakj.tandem.ui.CoreStepsPanel.before(p, bottom); return }
-                if (resuming || game.platform.isApps || !RunningGames.askBeforeClosingOn()) { proceed(ctx, p, quick = resuming); return }
-                checking = true
-                scope.launch {
-                    val closing = try {
-                        withContext(Dispatchers.IO) { RunningGames.wouldClose(ctx, p.spec.packageName, game.file.path, p.spec.component == LaunchSpec.ANY_APP) }
-                    } finally {
-                        checking = false
-                    }
-                    when {
-                        closing == null -> {
-                            if (!toldCantSee) { toldCantSee = true; io.github.zahakj.tandem.ui.Toasts.show(Tx.s(R.string.play_cant_see_running)) }
-                            proceed(ctx, p)
-                        }
-                        closing.isEmpty() -> proceed(ctx, p)
-                        else -> {
-                            Log.i(TAG, "Waiting to start ${LogSafe.game(game.key)}: asking before closing ${closing.joinToString { it.pkg }}")
-                            LaunchFx.askToClose(ctx, p, closing)
-                        }
-                    }
-                }
+                begin(ctx, p, bottom)
             }
         }
+    }
+
+    /**
+     * Starts [p], or brings its game back. The press is answered at once: what runs is looked at under the zoom, which the
+     * look may hold on its last picture ([LaunchFx.run]). Only where another game is known to be open, and so may have to
+     * be asked about, does the zoom itself wait. Where a game may be open the start waits for the answer as long as that
+     * takes ([Processes.asked] gives up after 15 s); B calls it off meanwhile.
+     */
+    internal fun begin(ctx: Context, p: Plan, bottom: Boolean?) {
+        val game = p.game
+        val open = RunningGames.list.any { it.game?.key == game.key }
+        // Already running: it comes back (open() resumes it, closing nothing), so there is nothing to ask and no reason for
+        // the whole launch zoom. Said to run a while ago, it may have ended since: then it starts anew under the same zoom.
+        if (!open) {
+            // RetroArch came without the core this one needs: how to get it, instead of a black screen (once).
+            if (CoreSteps.holds(ctx, p)) { steps(ctx, p, bottom); return }
+            // Android apps never close anything (Tandem only brings them up), and asking may be switched off.
+            if (game.platform.isApps || !RunningGames.askBeforeClosingOn()) { proceed(ctx, p); return }
+        }
+        io.github.zahakj.tandem.access.Access.ahead()
+        io.github.zahakj.tandem.ui.Feel.thump()
+        // Before the first look anything may be open.
+        val held = !open && (RunningGames.list.isNotEmpty() || RunningGames.lookedAt == 0L)
+        val wait = LaunchWait(ctx)
+        val seen = scope.async(Dispatchers.IO) {
+            runCatching { instead(ctx, p, bottom, open, wait) { isActive } }.getOrElse { Log.w(TAG, "What runs couldn't be looked at", it); null }
+        }
+        val look = scope.async {
+            if (RunningGames.somethingMayRun()) return@async seen.await()
+            val answer = withTimeoutOrNull(LOOK_MS) { listOf(seen.await()) }
+            if (answer != null) return@async answer[0]
+            Log.w(TAG, "What runs took too long to look at, and nothing was open: starting without it")
+            seen.cancel(); wait.unseen = true
+            null
+        }
+        if (!held) cue()
+        if (LaunchFx.canAnimate()) { LaunchFx.play(ctx, p, quick = open, look = look, held = held, wait = wait); return }
+        checking = true
+        scope.launch {
+            try {
+                wait.until {
+                    val other = look.await()
+                    if (other != null) { if (wait.claim()) other(); return@until }
+                    if (held) cue()
+                    scope.async(Dispatchers.IO) { start(ctx, p, wait) }.await()?.let { LaunchFx.problem = it }
+                }
+            } finally { checking = false }
+        }
+    }
+
+    /** The longest a launch waits for the look at what runs where nothing speaks for an open game. */
+    private const val LOOK_MS = 1_500L
+
+    /**
+     * What comes instead of starting [p], for the main thread; null: it starts. [open]: its game was open when last looked,
+     * [waited]: somebody still waits for the answer. What was seen stays with [wait]. Blocking.
+     */
+    private fun instead(ctx: Context, p: Plan, bottom: Boolean?, open: Boolean, wait: LaunchWait, waited: () -> Boolean): (() -> Unit)? {
+        val game = p.game
+        // One look for all of it, also where the list is only a moment old: open() goes by it.
+        val snap = Processes.snapshot(maxAgeMs = 1500)
+        wait.seen = snap
+        if (open) {
+            if (RunningGames.openNow(ctx, game.key) { snap }) return null
+            if (CoreSteps.holds(ctx, p)) return { steps(ctx, p, bottom) }
+            if (game.platform.isApps || !RunningGames.askBeforeClosingOn()) return null
+        }
+        val closing = RunningGames.wouldClose(ctx, p.spec.packageName, game.file.path, p.spec.component == LaunchSpec.ANY_APP, snap)
+        if (closing == null && waited()) onMain { if (!toldCantSee) { toldCantSee = true; io.github.zahakj.tandem.ui.Toasts.show(Tx.s(R.string.play_cant_see_running)) } }
+        if (closing.isNullOrEmpty()) return null
+        return ask(ctx, p, closing)
+    }
+
+    private fun ask(ctx: Context, p: Plan, closing: List<RunningGame>): () -> Unit = {
+        Log.i(TAG, "Waiting to start ${LogSafe.game(p.game.key)}: asking before closing ${closing.joinToString { it.pkg }}")
+        LaunchFx.askToClose(ctx, p, closing)
+    }
+
+    private fun steps(ctx: Context, p: Plan, bottom: Boolean?) { CoreSteps.held(ctx); io.github.zahakj.tandem.ui.CoreStepsPanel.before(p, bottom) }
+
+    /** What a launch sounds like. */
+    internal fun cue() {
+        io.github.zahakj.tandem.ui.GameSoundbites.stop()
+        io.github.zahakj.tandem.ui.Sounds.launch()
     }
 
     /** Starts [p] without asking: the launch sound, then the animation (or straight away with motion off). */
     fun proceed(ctx: Context, p: Plan, quick: Boolean = false) {
         if (LaunchFx.busy) return
         io.github.zahakj.tandem.access.Access.ahead()
-        io.github.zahakj.tandem.ui.GameSoundbites.stop()
-        io.github.zahakj.tandem.ui.Sounds.launch()
+        cue()
         io.github.zahakj.tandem.ui.Feel.thump()
-        if (LaunchFx.canAnimate()) LaunchFx.play(ctx, p, quick)
+        if (LaunchFx.canAnimate()) { LaunchFx.play(ctx, p, quick); return }
         // No animation: still keep the Shizuku checks off the main thread.
-        else scope.launch { withContext(Dispatchers.IO) { start(ctx, p) }?.let { LaunchFx.problem = it } }
+        val wait = LaunchWait(ctx)
+        checking = true
+        scope.launch { try { wait.until { scope.async(Dispatchers.IO) { start(ctx, p, wait) }.await()?.let { LaunchFx.problem = it } } } finally { checking = false } }
     }
 
     /** A [Plan], or the [LaunchProblem] that stops [game] from starting. */
@@ -166,35 +228,52 @@ object Launcher {
 
     /**
      * Opens the emulator for [plan]. Returns a problem if it couldn't. Blocking (asks Shizuku): call off the main
-     * thread. A hidden game in private mode may first take the handheld offline (Offline.kt).
+     * thread. A hidden game in private mode may first take the handheld offline (Offline.kt). [wait]: until the game
+     * opens it can still be called off.
      */
-    fun start(ctx: Context, plan: Plan): LaunchProblem? {
+    fun start(ctx: Context, plan: Plan, wait: LaunchWait? = null): LaunchProblem? =
+        // Stopped by something before it opened, it is over as well: B is the home's own again.
+        try { startNow(ctx, plan, wait) } finally { wait?.claim() }
+
+    private fun startNow(ctx: Context, plan: Plan, wait: LaunchWait?): LaunchProblem? {
+        // Called off: no further step begins. One under way ends by itself, never half done.
+        fun off() = wait?.dropped?.isCompleted == true
+        if (off()) return LaunchProblem.Left(plan.game)
+        // What this start changes of the radios is its own: one called off late leaves the next one's alone.
+        val by = Any()
+        fun failed(p: LaunchProblem): LaunchProblem { Offline.launchFailed(ctx, by); return p }
         onMain { io.github.zahakj.tandem.ui.GameSoundbites.stop() }
         val pkg = if (plan.game.platform.isApps) AndroidApps.packageOf(plan.game) else plan.spec.packageName
-        if (!Offline.beforeLaunch(ctx, plan.game, pkg)) { Offline.launchFailed(ctx); return LaunchProblem.NotOffline(plan.game, plan) }
+        if (!Offline.beforeLaunch(ctx, plan.game, pkg, by)) return failed(LaunchProblem.NotOffline(plan.game, plan))
+        if (off()) return failed(LaunchProblem.Left(plan.game))
         // A save left half moved is put right first, or the game doesn't start on it.
-        if (!plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.beforeLaunch(plan.game, plan.spec)?.let { Offline.launchFailed(ctx); return LaunchProblem.HalfSave(plan.game, plan, it == io.github.zahakj.tandem.saves.SaveLink.Half.Access) }
+        if (!plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.beforeLaunch(plan.game, plan.spec)?.let { return failed(LaunchProblem.HalfSave(plan.game, plan, it == io.github.zahakj.tandem.saves.SaveLink.Half.Access)) }
+        if (off()) return failed(LaunchProblem.Left(plan.game))
         // A Switch game in both Eden Duo and Peanuts Native carries on from whichever save is newer.
         // In the saves' own line: nothing syncs a save while this copies one.
-        if (plan.game.platform.id == "switch" && !plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.alone { SaveSync.beforeLaunch(ctx, plan.game, pkg) }?.let { said -> onMain { io.github.zahakj.tandem.ui.Toasts.show(said) } }
+        if (plan.game.platform.id == "switch" && !plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.alone { if (off()) null else SaveSync.beforeLaunch(ctx, plan.game, pkg) }?.let { said -> onMain { io.github.zahakj.tandem.ui.Toasts.show(said) } }
+        if (off()) return failed(LaunchProblem.Left(plan.game))
         // Then a newer save on the player's PC, if it answers in a moment.
-        if (!plan.halfSave && !io.github.zahakj.tandem.saves.SaveLink.fetch(plan.game, plan.spec)) { Offline.launchFailed(ctx); return LaunchProblem.Left(plan.game) }
-        val problem = try { open(ctx, plan) } catch (e: Exception) { Offline.launchFailed(ctx); throw e }
-        if (problem != null) Offline.launchFailed(ctx)
-        return problem
+        if (!plan.halfSave && !io.github.zahakj.tandem.saves.SaveLink.fetch(plan.game, plan.spec, ::off)) return failed(LaunchProblem.Left(plan.game))
+        // What runs, seen while B still calls it off. A look that fails now doesn't undo the one before: a game seen open
+        // is brought back, never started over.
+        val snap = if (wait?.unseen == true) null else Processes.snapshot(maxAgeMs = 1500) ?: wait?.seen
+        if (wait?.claim() == false) return failed(LaunchProblem.Left(plan.game))
+        val problem = try { open(ctx, plan, snap) } catch (e: Exception) { Offline.launchFailed(ctx, by); throw e }
+        return problem?.let(::failed)
     }
 
-    private fun open(ctx: Context, plan: Plan): LaunchProblem? {
+    private fun open(ctx: Context, plan: Plan, snap: Processes.Snapshot?): LaunchProblem? {
         val game = plan.game
         val options = LaunchDisplay.optionsFor(ctx, plan.bottom)
         // The bottom screen's details panel would sit on top of a game started down there.
-        if (options != null) (ctx as? MainActivity)?.let { a -> a.runOnUiThread { a.hideBottomScreen() } }
+        if (options != null) (ctx as? MainActivity)?.let { a -> a.runOnUiThread { a.hideBottomScreen(game = true) } }
         // A game left running on the other screen never sent Tandem to the background, so close its session here.
         onMain { Sessions.finish(ctx) }
 
         if (game.platform.isApps) {
             val pkg = AndroidApps.packageOf(game)
-            val wasRunning = Processes.open(pkg, maxAgeMs = 1500) == true
+            val wasRunning = snap?.open(pkg) == true
             // Tandem's bottom-screen home first (when none is alive), so the companion and the game land above it.
             SecondaryHome.beforeLeave(ctx, pkg, game = true)
             // The bottom screen while it plays (GameCompanion.kt), opened first so the app, started last, keeps the controller.
@@ -216,7 +295,6 @@ object Launcher {
         val anyApp = spec.component == LaunchSpec.ANY_APP
         // Tandem's bottom-screen home first (when none is alive), so the companion and the game land above it.
         SecondaryHome.beforeLeave(ctx, if (anyApp) null else pkg, game = true)
-        val snap = Processes.snapshot(maxAgeMs = 1500)
         // Alive: the emulator's process exists, maybe only cached (its task gone, or back at its menu). Enough to close
         // it before starting; only a game still open in it is resumed.
         val running = if (anyApp) false else snap?.alive(pkg)
@@ -230,7 +308,7 @@ object Launcher {
             if (target != null || front != null) {
                 // Where the game is, not where it would start: the companion goes on the other screen.
                 val bottom = target?.let { GameResume.onBottom(it) } ?: (options != null)
-                if (bottom && options == null) (ctx as? MainActivity)?.let { a -> a.runOnUiThread { a.hideBottomScreen() } }
+                if (bottom && options == null) (ctx as? MainActivity)?.let { a -> a.runOnUiThread { a.hideBottomScreen(game = true) } }
                 try {
                     // Brought back, not started: the companion's "Playing" carries on from this session's time.
                     val earlier = RunningGames.list.firstOrNull { it.pkg == pkg }?.let { RunningGames.sessionSeconds(it) } ?: 0L
@@ -272,7 +350,7 @@ object Launcher {
             if (!anyApp) {
                 prefs.edit().putString(pkg, key).apply()
                 RunningGames.onStarted(ctx, pkg)
-            }
+            } else RunningGames.stirred()
             onMain { Sessions.start(ctx, game, newPlay = true, pkg = pkg.takeIf { !anyApp }) }
             Log.i(TAG, "Started ${LogSafe.game(game.key)} with ${spec.name} on ${if (options != null) "bottom" else "main"} screen")
             null
@@ -356,9 +434,12 @@ object Sessions {
     fun start(ctx: Context, game: Game, newPlay: Boolean, pkg: String? = null) {
         val now = System.currentTimeMillis()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("key", game.key).putLong("start", now).putBoolean("new", newPlay).putString("pkg", pkg).apply()
+            .putString("key", game.key).putLong("start", now).putBoolean("new", newPlay).putString("pkg", pkg)
+            .putString("title", game.title.takeIf { !Privacy.isHidden(game) }).putString("system", game.platform.id).apply()
         io.github.zahakj.tandem.data.Store.update(game.key) { opened(it, now) }
         io.github.zahakj.tandem.data.HomeStore.start(game.key, now)
+        // Wherever it was started from; one called off before it opened never comes here and keeps its paper.
+        io.github.zahakj.tandem.ui.NewWrap.started(ctx.applicationContext, game.key)
         Offline.started()
         Immersion.started(ctx)
         Performance.started(ctx, game)
@@ -375,6 +456,9 @@ object Sessions {
 
     /** When the open session began (wall clock), or 0. */
     fun openSince(ctx: Context): Long = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("start", 0L)
+
+    /** The open session's game by name, and its system: known also where Android ended Tandem behind it and the library isn't read. Null for one that was hidden as it started. */
+    fun openName(ctx: Context): Pair<String, String>? = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { p -> p.getString("title", null)?.let { it to p.getString("system", null).orEmpty() } }
 
     /** The app the open session's game plays in, or null. */
     fun openApp(ctx: Context): String? = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("pkg", null)

@@ -103,8 +103,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 45
-        versionName = "0.18.0"
+        versionCode = 46
+        versionName = "0.19.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")
@@ -496,6 +496,13 @@ tasks.withType<Test>().configureEach {
     // Pictures are packed on every core at once, and packing holds the garbage collector off. Java 17 gives up after two tries
     // and says the memory is full, with most of it free (JDK-8192647): it goes on trying instead.
     jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:GCLockerRetryAllocationCount=1000")
+    // -Ptandem.part=2/4: the second of four parts, for several computers side by side (ci.yml). A class's name decides its part,
+    // so each one is in exactly one of them and a new test needs no list.
+    providers.gradleProperty("tandem.part").orNull?.let { p ->
+        val (n, of) = p.split('/').map { it.toInt() }
+        require(n in 1..of) { "tandem.part=$p: there is no such part" }
+        exclude { f -> !f.isDirectory && f.name.endsWith(".class") && f.name.removeSuffix(".class").substringBefore('$').hashCode().mod(of) != n - 1 }
+    }
 }
 
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).

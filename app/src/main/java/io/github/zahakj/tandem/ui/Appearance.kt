@@ -688,7 +688,7 @@ fun appearanceSections(): List<SettingSection> {
             SettingRow(
                 Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, OwnApps.count()),
                 Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
-                opens = true, preview = { BarButtonsScene(look.barButtons == "muted", io.github.zahakj.tandem.data.OwnPlaces.BAR_MOST) }, keywords = "hide remove add order move top icons shop plaza stats trophies journal gallery up next settings files notes controller test themes handbook system", en = BarPicker.ROW,
+                opens = true, preview = { BarButtonsScene(look.barButtons == "muted", io.github.zahakj.tandem.data.OwnPlaces.BAR_MOST) }, keywords = "hide remove add order move color colour top icons shop plaza stats trophies journal gallery up next settings files notes controller test themes handbook system", en = BarPicker.ROW,
             ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) }.takeIf { look.systemBar },
             // The icon grid's X and Y beside the dock; on two screens the lower one says them (KeyHints), so not here.
             toggle(

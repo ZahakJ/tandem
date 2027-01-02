@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -60,7 +61,9 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.BarBoard
 import io.github.zahakj.tandem.data.BarBoardFit
+import io.github.zahakj.tandem.data.BarColors
 import io.github.zahakj.tandem.data.OwnPlace
+import io.github.zahakj.tandem.data.Store
 
 /**
  * Bar icons, in the Studio: the top bar itself, large, and under it a shelf with Tandem's other apps in the place each
@@ -89,10 +92,83 @@ internal object BarPicker {
     val board: BarBoard get() = carried ?: BarBoard.of(OwnApps.state(Studio.ctx), OwnApps.spots(), at)
     val held: Boolean get() = carried != null
 
+    /** Which colour the highlight is on while an icon's are open ([paint]), in [shades]; null: they are shut. */
+    var shade by mutableStateOf<Int?>(null)
+        private set
+    val painting: Boolean get() = shade != null
+
+    /** What there is to choose: null is the original one. */
+    val shades: List<String?> = listOf<String?>(null) + BarColors.ALL
+    /** How many stand in a line, as the board laid them out. */
+    internal var across = 8
+
+    /** The colours and the bar's own look as they were when the colours were opened. */
+    private var unpainted: Pair<Map<String, String>, String>? = null
+
     fun start() { stop(); at = board.at }
 
-    /** Let go of without putting it down: it is back where it was. */
-    fun stop() { carried = null; finger = null }
+    /** Let go of without putting it down: it is back where it was, and in the colour it had. */
+    fun stop() { carried = null; finger = null; unpaint() }
+
+    /** Y: the colours of the icon under the highlight, in the shelf's place. */
+    fun paint() {
+        val b = board
+        val id = b.at ?: return
+        if (b.held || painting) { Sounds.error(); return }
+        at = id
+        val look = Store.allSettings.look
+        unpainted = look.barColors to look.barButtons
+        shade = shades.indexOf(look.barColors[id]).coerceAtLeast(0)
+        Sounds.select()
+    }
+
+    fun shade(i: Int) {
+        if (i !in shades.indices || i == shade) return
+        shade = i
+        Sounds.move()
+    }
+
+    /** The colour under the highlight goes on the icon: in the bar, on the home and wherever else it stands. */
+    fun wear(chosen: Boolean = true) {
+        val (colors, buttons) = unpainted ?: return
+        val id = at ?: return
+        val name = shades[shade ?: return]
+        // A muted bar has no colours to show: one chosen for an icon there brings them back.
+        val shown = if (name != null && id in board.bar && (chosen || name != colors[id])) "colourful" else buttons
+        val now = Store.allSettings.look
+        val next = now.copy(barColors = BarColors.with(colors, id, name), barButtons = shown)
+        if (next != now) Store.updateSettings { it.copy(look = next) }
+    }
+
+    /** A: the colour is kept. */
+    private fun keepShade() {
+        wear()
+        shade = null
+        unpainted = null
+        Sounds.confirm()
+        Feel.thump()
+        Studio.noteRows()
+    }
+
+    /** X and Start: the colors shut with the one on show on the icon. Only looked at, nothing changes. */
+    fun keepShown() {
+        if (!painting) return
+        wear(chosen = false)
+        shade = null
+        unpainted = null
+        Studio.noteRows()
+    }
+
+    private fun unpaint() {
+        val (colors, buttons) = unpainted ?: return
+        shade = null
+        unpainted = null
+        val now = Store.allSettings.look
+        if (now.barColors != colors || now.barButtons != buttons) Store.updateSettings { it.copy(look = it.look.copy(barColors = colors, barButtons = buttons)) }
+    }
+
+    /** A tap on a colour puts it on; on the one that is on, it is kept. */
+    fun tapShade(i: Int) { if (!painting) return; if (shade == i) keepShade() else { shade(i); wear() } }
 
     private fun show(b: BarBoard?) {
         if (b == null) { Sounds.error(); return }
@@ -103,6 +179,11 @@ internal object BarPicker {
 
     fun pad(dx: Int, dy: Int) {
         if (finger != null) return
+        shade?.let { s ->
+            // Along a line and on to the next; up and down stay in the column.
+            shade(if (dx != 0) s + dx else s + dy * across)
+            return
+        }
         val b = board
         val next = if (dx != 0) b.side(dx) else fit?.let { b.line(dy, it) }
         // An end met is quiet, as in every strip; only a full bar says so.
@@ -120,6 +201,7 @@ internal object BarPicker {
     }
 
     fun a() {
+        if (painting) { keepShade(); return }
         val b = board
         val id = b.at ?: return
         if (b.held) { put(b); return }
@@ -132,6 +214,7 @@ internal object BarPicker {
 
     /** B with an icon in the hand puts it back. */
     fun back(): Boolean {
+        if (painting) { unpaint(); Sounds.back(); return true }
         if (!held) return false
         stop()
         Sounds.back()
@@ -140,6 +223,8 @@ internal object BarPicker {
 
     /** A tap: from the bar to the shelf, from the shelf to the bar. */
     fun tap(id: String) {
+        // With the colours open another icon's are shown; the colour on this one is kept.
+        if (painting) { if (id != at) { keepShade(); at = id; paint() }; return }
         stop()
         at = id
         val b = board.copy(at = id)
@@ -207,11 +292,21 @@ private fun glide(held: Boolean): FiniteAnimationSpec<Offset> = when {
 @Composable
 internal fun HeldBar(row: SettingRow) {
     val board = BarPicker.board
+    val painting = BarPicker.painting
+    // The shelf makes way for the colours and comes back after them.
+    val turn = animateFloatAsState(if (painting) 1f else 0f, Motion.fade(200), label = "bar-paint")
+    // One after the other, never both at once: the first half is the shelf's, the second the colours'.
+    val away = remember { derivedStateOf { (turn.value * 2f).coerceIn(0f, 1f) } }
+    val colors by remember { derivedStateOf { turn.value > 0.5f } }
+    // The home has the colour once the highlight rests on it, so running along them never waits for the home.
+    LaunchedEffect(BarPicker.shade, Studio.comparing) { if (BarPicker.painting && !Studio.comparing) { kotlinx.coroutines.delay(120); BarPicker.wear(chosen = false) } }
     Column(Modifier.fillMaxSize()) {
         BarWords(row, board)
         Spacer(Modifier.height(8.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = AbsoluteAlignment.TopLeft) {
             val density = LocalDensity.current
+            val wide = maxWidth
+            val tall = maxHeight
             val label = with(density) { MaterialTheme.typography.labelMedium.lineHeight.toDp() } + 6.dp
             val rtl = isRtl
             val fit = remember(board, maxWidth, maxHeight, label, rtl) { BarBoardFit.of(board, maxWidth.value, maxHeight.value, label.value, rtl) }
@@ -221,7 +316,7 @@ internal fun HeldBar(row: SettingRow) {
             val pressed = remember { arrayOf(Offset.Zero) }
             Box(
                 Modifier.fillMaxSize().testTag("bar-board")
-                    .pointerInput(Unit) { detectTapGestures { p -> latest.hit(p.x / density.density, p.y / density.density)?.let(Studio::tapBarIcon) } }
+                    .pointerInput(Unit) { detectTapGestures { p -> latest.hit(p.x / density.density, p.y / density.density)?.takeIf { !BarPicker.painting || BarPicker.board.place(it) == OwnPlace.Bar }?.let(Studio::tapBarIcon) } }
                     .pointerInput(Unit) { awaitEachGesture { pressed[0] = awaitFirstDown(requireUnconsumed = false).position } }
                     .pointerInput(Unit) {
                         detectDragGestures(
@@ -237,13 +332,17 @@ internal fun HeldBar(row: SettingRow) {
                 val over = if (board.held) board.at?.let(board::place) else null
                 Ground(fit.bar, over == OwnPlace.Bar, Palette.NightDeep.copy(alpha = 0.7f), "bar-ground")
                 for ((p, box) in fit.wells) key(p) {
-                    Ground(box, over == p, Palette.Card.copy(alpha = 0.6f), "bar-well")
+                    Ground(box, over == p, Palette.Card.copy(alpha = 0.6f), "bar-well", away)
                     val at = animateFloatAsState(box.y, settle(), label = "bar-well-word")
-                    Box(Modifier.absoluteOffset(box.x.dp, box.y.dp).size(box.w.dp, label).graphicsLayer { translationY = (at.value - box.y).dp.toPx() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.absoluteOffset(box.x.dp, box.y.dp).size(box.w.dp, label).graphicsLayer { translationY = (at.value - box.y).dp.toPx(); alpha = 1f - away.value }, contentAlignment = Alignment.Center) {
                         ShrinkText(OwnApps.name(p), MaterialTheme.typography.labelMedium, Modifier.padding(horizontal = 8.dp), maxLines = 1, minScale = 0.7f, color = Palette.Muted)
                     }
                 }
-                for (id in board.all.sorted()) key(id) { fit.spots[id]?.let { BoardIcon(id, it, fit.icon, id == board.at, id == board.at && board.held) } }
+                for (id in board.all.sorted()) key(id) { fit.spots[id]?.let { BoardIcon(id, it, fit.icon, id == board.at, id == board.at && board.held, away.takeIf { id !in board.bar }) } }
+                if (painting || colors) board.at?.let { id ->
+                    val top = fit.bar.y + fit.bar.h + 10f
+                    Shades(id, Modifier.absoluteOffset(0.dp, top.dp).size(wide, (tall - top.dp).coerceAtLeast(40.dp)).graphicsLayer { alpha = (turn.value * 2f - 1f).coerceIn(0f, 1f) })
+                }
             }
         }
     }
@@ -258,13 +357,13 @@ private fun settle(): FiniteAnimationSpec<Float> = when {
 
 /** The bar's or a well's ground; [over]: what is in the hand is above it. Laid out where it ends up, drawn on its way there. */
 @Composable
-private fun Ground(b: BarBoardFit.Box, over: Boolean, color: Color, tag: String) {
+private fun Ground(b: BarBoardFit.Box, over: Boolean, color: Color, tag: String, away: androidx.compose.runtime.State<Float>? = null) {
     val lit = animateFloatAsState(if (over) 1f else 0f, Motion.fade(140), label = "bar-over")
     val accent = Palette.Accent
     val top = animateFloatAsState(b.y, settle(), label = "bar-ground-y")
     val tall = animateFloatAsState(b.h, settle(), label = "bar-ground-h")
     Box(
-        Modifier.absoluteOffset(b.x.dp, b.y.dp).size(b.w.dp, b.h.dp).testTag(tag)
+        Modifier.absoluteOffset(b.x.dp, b.y.dp).size(b.w.dp, b.h.dp).testTag(tag).graphicsLayer { alpha = 1f - (away?.value ?: 0f) }
             .drawBehind {
                 val w = 2.dp.toPx()
                 val r = 20.dp.toPx()
@@ -281,10 +380,10 @@ private fun Ground(b: BarBoardFit.Box, over: Boolean, color: Color, tag: String)
 
 /**
  * One icon. It is laid out once, at the size of the largest, and everything it does (gliding to its spot, following the
- * finger, growing in the hand) is read while drawing. Its ring is there in the frame that takes the press.
+ * finger, growing in the hand) is read while drawing. Highlighted it is lit as in the bar itself (BarLight.kt), in the frame that takes the press.
  */
 @Composable
-private fun BoxScope.BoardIcon(id: String, spot: BarBoardFit.Spot, size: Float, on: Boolean, held: Boolean) {
+private fun BoxScope.BoardIcon(id: String, spot: BarBoardFit.Spot, size: Float, on: Boolean, held: Boolean, away: androidx.compose.runtime.State<Float>?) {
     val density = LocalDensity.current
     val target = with(density) { Offset(spot.x.dp.toPx(), spot.y.dp.toPx()) }
     val pos = remember { Animatable(target, Offset.VectorConverter) }
@@ -298,8 +397,10 @@ private fun BoxScope.BoardIcon(id: String, spot: BarBoardFit.Spot, size: Float, 
     }
     val scale = animateFloatAsState(size / BarBoardFit.LARGE, Motion.move(), label = "bar-size")
     val up = animateFloatAsState(if (held) 1f else 0f, Motion.focus(), label = "bar-held")
-    val lit = animateFloatAsState(if (on) 1f else 0f, if (on) snap() else Motion.fade(110), label = "bar-lit")
-    val accent = Palette.Accent
+    // With its colours open the highlight is on one of them, and this shows that colour.
+    val here = on && BarPicker.shade == null
+    val lit = animateFloatAsState(if (here) 1f else 0f, if (here) snap() else Motion.fade(110), label = "bar-lit")
+    val chosen = animateFloatAsState(if (on) 1f else 0f, if (on) snap() else Motion.fade(110), label = "bar-chosen")
     Box(
         Modifier.zIndex(if (held) 2f else if (on) 1f else 0f).size(BarBoardFit.LARGE.dp).graphicsLayer {
             val f = if (held) BarPicker.finger else null
@@ -307,22 +408,80 @@ private fun BoxScope.BoardIcon(id: String, spot: BarBoardFit.Spot, size: Float, 
             val p = f ?: from[0] ?: pos.value
             translationX = p.x - this.size.width / 2
             translationY = p.y - this.size.height / 2 - up.value * 5.dp.toPx()
-            val s = scale.value * (0.9f + 0.05f * lit.value + 0.16f * up.value)
+            val s = scale.value * (0.88f + 0.1f * chosen.value + 0.13f * up.value)
             scaleX = s; scaleY = s
+            alpha = 1f - (away?.value ?: 0f)
         }.testTag("bar-icon:$id").drawBehind {
-            val a = lit.value
             if (up.value > 0.01f) drawCircle(Color.Black, this.size.minDimension * 0.5f, center + Offset(0f, 9.dp.toPx() * up.value), alpha = 0.28f * up.value.coerceIn(0f, 1f))
-            if (a > 0.01f) drawCircle(accent, this.size.minDimension / 2 + 3.5.dp.toPx(), style = Stroke(3.dp.toPx()), alpha = a)
         },
         contentAlignment = Alignment.Center,
-    ) { BarButton(id, BarBoardFit.LARGE.dp) }
+    ) { LitBarButton(id, BarBoardFit.LARGE.dp, here, lit, ink = Palette.Text) }
 }
 
-/** What the highlight is on: its name, and in one word where it stands. */
+/** The colours an icon can have, in its shelf's place: the original one, the theme's, then the rest, each with the icon's own glyph on it. */
+@Composable
+private fun Shades(id: String, modifier: Modifier) = BoxWithConstraints(modifier.testTag("bar-shades"), contentAlignment = Alignment.Center) {
+    val n = BarPicker.shades.size
+    // The lines that leave them largest.
+    fun cell(c: Int) = minOf(maxWidth / c, maxHeight / ((n + c - 1) / c), 60.dp)
+    val across = listOf(8, 6, 4, 16).maxBy { cell(it).value }
+    val cell = cell(across)
+    androidx.compose.runtime.SideEffect { BarPicker.across = across }
+    Column {
+        for (line in BarPicker.shades.indices.chunked(across)) Row { for (i in line) Shade(id, i, cell) }
+    }
+}
+
+@Composable
+private fun Shade(id: String, i: Int, cell: androidx.compose.ui.unit.Dp) {
+    val name = BarPicker.shades[i]
+    val on = BarPicker.shade == i
+    val lit = animateFloatAsState(if (on) 1f else 0f, if (on) snap() else Motion.fade(110), label = "bar-shade")
+    val tap by rememberUpdatedState { BarPicker.tapShade(i) }
+    Box(Modifier.size(cell).testTag("bar-shade:${name ?: "original"}").pointerInput(Unit) { detectTapGestures { tap() } }, contentAlignment = Alignment.Center) {
+        Box(Modifier.graphicsLayer { val s = 0.9f + 0.14f * lit.value; scaleX = s; scaleY = s }) {
+            LitBarButton(
+                id, cell - 10.dp, on, lit, ink = Palette.Text, own = name?.let { SystemBar.pick(it) } ?: SystemBar.own(id),
+                glyph = when (name) { null -> Glyph.Undo; BarColors.THEME -> Glyph.Theme; else -> SystemBar.glyph(id) },
+            )
+        }
+    }
+}
+
+internal fun shadeName(name: String?): Int = when (name) {
+    null -> R.string.look_bar_color_original
+    BarColors.THEME -> R.string.look_accent_theme
+    "rose" -> R.string.look_bar_color_rose
+    "red" -> R.string.look_bar_color_red
+    "amber" -> R.string.look_bar_color_amber
+    "gold" -> R.string.look_swatch_gold
+    "moss" -> R.string.look_bar_color_moss
+    "green" -> R.string.look_bar_color_green
+    "teal" -> R.string.look_swatch_teal
+    "sky" -> R.string.look_bar_color_sky
+    "blue" -> R.string.look_bar_color_blue
+    "indigo" -> R.string.look_bar_color_indigo
+    "violet" -> R.string.look_bar_color_violet
+    "orchid" -> R.string.look_bar_color_orchid
+    "sand" -> R.string.look_bar_color_sand
+    else -> R.string.look_bar_color_slate
+}
+
+/** What the highlight is on: its name, and in one word where it stands; with its colours open, the icon as it will be and that colour's name. */
 @Composable
 private fun BarWords(row: SettingRow, board: BarBoard) {
     val app = board.at?.let(SystemBar::item)
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        val shade = BarPicker.shade
+        if (shade != null && app != null) {
+            val name = BarPicker.shades[shade]
+            BarButton(app.id, 26.dp, own = name?.let { SystemBar.pick(it) } ?: SystemBar.own(app.id))
+            Spacer(Modifier.width(8.dp))
+            ShrinkText(app.title, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), Modifier.weight(1f, fill = false), maxLines = 1, minScale = 0.7f, color = Palette.Text)
+            Spacer(Modifier.width(10.dp))
+            Text(Tx.s(shadeName(name)), Modifier.testTag("bar-shade-name"), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            return@Row
+        }
         ShrinkText(app?.title ?: row.label, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), Modifier.weight(1f, fill = false), maxLines = 1, minScale = 0.7f, color = Palette.Text)
         val place = board.at?.let(board::place) ?: return@Row
         Spacer(Modifier.width(10.dp))

@@ -535,10 +535,10 @@
     <string name="scrape_needs_iidb">Compte iiSU</string>
     <string name="scrape_iidb_setup">Copie la clé API iiDB depuis ton profil iiSU et colle-la ici. Pour la retirer, enregistre un champ vide.</string>
     <string name="scrape_iidb_sends">Titre du jeu, système et région préférée. Ta clé ne part que vers l’API iiDB.</string>
-    <string name="scrape_iidb_denied">iiDB a refusé l’accès. Vérifie ta clé API personnelle.</string>
-    <string name="scrape_iidb_limited">iiDB a atteint sa limite de requêtes. Réessaie plus tard.</string>
+    <string name="scrape_iidb_denied">iiDB a refusé l’accès. Vérifie ta clé API personnelle</string>
+    <string name="scrape_iidb_limited">iiDB a atteint sa limite de requêtes. Réessaie plus tard</string>
     <string name="scrape_iidb_key_error">Vérifie la clé iiDB dans Configurer les sources.</string>
-    <string name="scrape_iidb_unavailable">Impossible de récupérer les visuels d’iiDB.</string>
+    <string name="scrape_iidb_unavailable">Impossible de récupérer les visuels d’iiDB</string>
     <string name="scrape_iidb_connected">Connecté à iiDB.</string>
     <string name="scrape_iidb_key_ask">Clé API iiDB personnelle</string>
     <string name="scrape_iidb_credit">%1$s Visuels fournis par iiDB, d’iiSU : iidb.iisu.network</string>

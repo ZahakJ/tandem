@@ -26,4 +26,13 @@
         <item quantity="other">%1$d يوم لعب</item>
     </plurals>
     <!-- How the week is drawn: with the games' own art, or as hills. -->
+    <string name="journal_log_day">يوم</string>
+    <string name="journal_log_by_time">الأكثر وقتًا</string>
+    <string name="journal_log_by_times">الأكثر تكرارًا</string>
+    <string name="journal_log_by_longest">الأطول في جلسة واحدة</string>
+    <string name="journal_log_total">المجموع</string>
+    <string name="journal_log_times">مرات اللعب</string>
+    <string name="journal_log_average">المتوسط</string>
+    <string name="journal_log_first">أول لعب</string>
+    <string name="journal_log_last">آخر لعب</string>
 </resources>

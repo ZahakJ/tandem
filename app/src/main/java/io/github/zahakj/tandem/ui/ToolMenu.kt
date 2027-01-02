@@ -210,10 +210,11 @@ internal fun ToolMenuCard(of: String, page: Boolean, unlit: Float = 0f) {
     ) {
         val n = s.actions.size
         val room = maxHeight - foot - Clear - 10.dp - (if (s.about != null) 26.dp * textRoom else 0.dp)
+        val px = LocalDensity.current
         // Lower rows before any is out of sight.
-        val row = listOf(LiftRowHeight, 40.dp, 38.dp, 35.dp).firstOrNull { LiftFit.tall(it, n, false, 0.dp, 1f) <= room } ?: 38.dp
+        val row = listOf(LiftRowHeight, 40.dp, 38.dp, 35.dp).firstOrNull { LiftFit.tall(it, n, false, 0.dp, 1f, px) <= room } ?: 38.dp
         // When they do go on, the next one stays wholly out of sight, not a sliver of it at the edge.
-        val most = LiftFit.whole(room, row).let { if (LiftFit.tall(row, n, false, 0.dp, 1f) > it) it - 7.dp else it }
+        val most = LiftFit.whole(room, row, px).let { if (LiftFit.tall(row, n, false, 0.dp, 1f, px) > it) it - 7.dp else it }
         Column(
             Modifier.padding(end = 16.dp, bottom = foot + Clear).width(minOf(LiftCardWidth * minOf(textRoom, 1.2f), maxWidth - 32.dp))
                 .graphicsLayer {

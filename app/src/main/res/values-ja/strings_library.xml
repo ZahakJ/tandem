@@ -238,7 +238,14 @@
     <string name="library_art_looking">すべての取得元を探しています…</string>
     <string name="library_art_nothing">このゲームのものはオンラインで見つかりませんでした。</string>
     <string name="library_art_nothing_note">%1$s。このゲームのものはオンラインで見つかりませんでした。</string>
-    <string name="library_art_nothing_tip">SteamGridDBなら、無料のキーでもっと見つかります。</string>
+    <string name="library_art_another_name">別の名前で探す</string>
+    <string name="library_art_offline">オフラインです。この端末の画像は使えます</string>
+    <string name="library_art_nobody">まだ探せるソースがありません</string>
+    <string name="library_art_src_nothing">このゲームのものはありません</string>
+    <string name="library_art_src_failed">応答がありません。もう一度試す</string>
+    <string name="library_art_src_system">%1$sのゲームはありません</string>
+    <string name="library_art_src_not_asked">未確認</string>
+    <string name="library_art_src_download">無料ダウンロード（約%1$d MB）</string>
     <plurals name="library_art_found">
         <item quantity="other">%1$d件見つかりました</item>
     </plurals>

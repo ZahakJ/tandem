@@ -25,7 +25,7 @@ object Processes {
     private const val FRESH_MS = 4000L
     /** Everybody who asks waits for the same look: one that never comes back would hold them all. */
     private const val ANSWER_MS = 15_000L
-    private const val SPLIT = "--tandem-tasks--"
+    internal const val SPLIT = "--tandem-tasks--"
 
     /**
      * One look. [tasks] is null when the dump didn't work; then only processes are known. [started]: when each
@@ -104,26 +104,33 @@ object Processes {
         return names to started
     }
 
+    /** What Android says runs; replaced by tests. */
+    internal var ask: () -> String? = ::asked
+    internal fun asked(): String? = Shell.runWithin(ANSWER_MS, "sh", "-c", "ps -A -o ETIME,NAME; echo $SPLIT; dumpsys activity activities")
+
     private var cached: Snapshot? = null
     private var cachedAt = 0L
+    /** Counts [forget]: a look begun before one is not kept after it. With [cached], only under [kept]. */
+    private var forgotten = 0
+    private val kept = Any()
 
     /** What runs, or null when Shizuku can't tell. Blocking: call off the main thread when you can. */
     @Synchronized
     fun snapshot(maxAgeMs: Long = FRESH_MS): Snapshot? {
         val now = SystemClock.elapsedRealtime()
-        cached?.let { if (now - cachedAt <= maxAgeMs) return it }
-        val out = Shell.runWithin(ANSWER_MS, "sh", "-c", "ps -A -o ETIME,NAME; echo $SPLIT; dumpsys activity activities") ?: return null.also { cached = null }
+        val turn = synchronized(kept) { cached?.let { if (now - cachedAt <= maxAgeMs) return it }; cached = null; forgotten }
+        val out = ask() ?: return null
         val (names, started) = parsePs(out.substringBefore(SPLIT), System.currentTimeMillis())
-        if (names.isEmpty()) return null.also { cached = null }
+        if (names.isEmpty()) return null
         val dump = if (SPLIT in out) out.substringAfter(SPLIT) else null
-        return Snapshot(names, RunningTasks.parse(dump), started).also { cached = it; cachedAt = now }
+        return Snapshot(names, RunningTasks.parse(dump), started).also { synchronized(kept) { if (turn == forgotten) { cached = it; cachedAt = SystemClock.elapsedRealtime() } } }
     }
 
     /** Process names, or null when Shizuku can't tell. Blocking. */
     fun names(maxAgeMs: Long = FRESH_MS): Set<String>? = snapshot(maxAgeMs)?.names
 
-    @Synchronized
-    fun forget() { cached = null }
+    /** The next look is a new one. Never waits for one under way: a start and the main thread come through here. */
+    fun forget() = synchronized(kept) { forgotten++; cached = null }
 
     /** Also matches extra processes such as "pkg:EmulationProcess". */
     fun has(names: Set<String>, pkg: String): Boolean = pkg in names || names.any { it.startsWith("$pkg:") }
@@ -155,17 +162,105 @@ object RunningGames {
     fun emulatorPackages(): Set<String> =
         Libraries.all.orEmpty().flatMap { it.platform.players }.map { it.component.substringBefore('/') }.toSet()
 
+    /** What was open when a look failed ([refresh]), and when that was; 0 while looks work. */
+    @Volatile private var unsure: List<RunningGame> = emptyList()
+    @Volatile private var unsureAt = 0L
+    /** The one of [unsure] that was only started: no look has seen it. */
+    @Volatile private var unseen: RunningGame? = null
+
+    /**
+     * The games that may be open, for what touches their files or saves: the ones seen, and for [UNSURE_MS] after a look
+     * failed the ones open before it. Only with access on: where it is off or refused nothing is ever seen to end. Never
+     * a reason to bring a game back instead of starting it.
+     */
+    fun mayRun(): List<RunningGame> =
+        if (unsureAt > 0 && SystemClock.elapsedRealtime() - unsureAt < UNSURE_MS && Shell.ready()) unsure else list
+
+    /** Whether the library's game [key] may be open. */
+    fun mayRun(key: String): Boolean = mayRun().any { it.game?.key == key }
+
+    /**
+     * Long enough for one more look at its longest, so that one failure alone doesn't decide: a helper that has to start
+     * (10 s), an answer (15 s), and the home's next look (12 s) come to 37 s.
+     */
+    internal const val UNSURE_MS = 45_000L
+
+    @Volatile private var stirredAt = 0L
+    /** Something was started, or Tandem was left and is back: what the last look saw may be over. */
+    fun stirred() { stirredAt = SystemClock.elapsedRealtime(); Processes.forget() }
+
+    /**
+     * Whether anything speaks for a game being open: one was when last seen, nothing was seen yet, or something was started
+     * or Tandem was away since. Then a start waits for the real answer ([Launcher.begin]): without it an open game would
+     * be started over, and what wasn't saved in it is lost.
+     */
+    fun somethingMayRun(): Boolean = list.isNotEmpty() || unsure.isNotEmpty() || lookedAt == 0L || stirredAt > lookedAt
+
     @Volatile private var startedAt = 0L
+    @Volatile private var startedIn = ""
+    /** When the look [list] was last worked out from began. */
+    @Volatile internal var lookedAt = 0L
+
+    /**
+     * Whether the library's game [key] is open, for something about to be done because of it: [list] may be old after a
+     * while without a press, and is made anew then. When that can't be seen, what was known counts. Blocking.
+     */
+    fun openNow(ctx: Context, key: String, look: () -> Processes.Snapshot? = { Processes.snapshot(FRESH_MS) }): Boolean {
+        val was = mayRun(key)
+        if (!old()) return was
+        refresh(ctx, look = look)
+        return if (canSee) list.any { it.game?.key == key } else was
+    }
+
+    /**
+     * [mayRun] after a fresh look: for what moves or deletes a game's files. Here doubt also counts where access has just
+     * been turned off or is gone: a game open when last seen doesn't end with it. One only started since doesn't count there:
+     * without access every look fails, and one played and closed would pass for open. Blocking.
+     */
+    fun mayRunNow(ctx: Context): List<RunningGame> {
+        runCatching { refresh(ctx, maxAgeMs = 0) }
+        if (unsureAt == 0L || SystemClock.elapsedRealtime() - unsureAt >= UNSURE_MS) return list
+        val (games, started) = unsure to unseen
+        return if (Shell.ready()) games else games.filter { it !== started }
+    }
+
+    /** [list] is from a while ago. Cheap. */
+    fun old(): Boolean = SystemClock.elapsedRealtime() - lookedAt > OLD_MS
+
+    private const val OLD_MS = 5_000L
+    private const val FRESH_MS = 1_500L
 
     /** Whether a look at what runs can show something new: a game is open, or one was started a moment ago, or looking costs nothing. */
     fun worthLooking(): Boolean = !io.github.zahakj.tandem.access.Access.rests() || list.isNotEmpty() || SleepPauseService.on ||
         startedAt > 0 && SystemClock.elapsedRealtime() - startedAt < 60_000
 
+    /**
+     * In how many ms the next look is due, [every] ms after the one at [lookedAt]: 0 now, null not before somebody presses
+     * something. Where looking keeps the handheld's own helper up ([rests]) it goes on only while somebody is there: for
+     * [AWAKE_MS] after Tandem came back ([since]) and after each press ([touchedAt]). Plain, for tests.
+     */
+    fun nextLook(now: Long, lookedAt: Long, every: Long, rests: Boolean, since: Long, touchedAt: Long): Long? = when {
+        now - lookedAt < every -> lookedAt + every - now
+        !rests || touchedAt >= lookedAt || now - maxOf(since, touchedAt) < AWAKE_MS -> 0L
+        else -> null
+    }
+
+    const val AWAKE_MS = 30_000L
+
     /** Updates [list]. Blocking: call from a background thread, and only while Tandem is in front. */
-    fun refresh(ctx: Context, maxAgeMs: Long = 4000L) {
-        val snap = Processes.snapshot(maxAgeMs)
+    fun refresh(ctx: Context, maxAgeMs: Long = 4000L, look: () -> Processes.Snapshot? = { Processes.snapshot(maxAgeMs) }) {
+        val from = SystemClock.elapsedRealtime()
+        val snap = look()
         if (snap == null) {
             canSee = false
+            // The first failure counts, not each one after it: this runs out. What was started since the last look is in it.
+            if (unsureAt == 0L) {
+                val path = Launcher.lastGamePath(ctx, startedIn)
+                val new = if (startedAt > lookedAt && list.none { it.pkg == startedIn }) Libraries.games.firstOrNull { it.file.path == path }?.let { RunningGame(startedIn, appLabel(ctx, startedIn), it, System.currentTimeMillis()) } else null
+                unseen = new
+                unsure = list + listOfNotNull(new)
+                unsureAt = SystemClock.elapsedRealtime()
+            }
             list = emptyList()
             return
         }
@@ -178,7 +273,9 @@ object RunningGames {
             if (!stillOurs(ctx, pkg, snap, byPath)) RunningGame(pkg, appLabel(ctx, pkg), null, snap.started[pkg] ?: since)
             else RunningGame(pkg, appLabel(ctx, pkg), lastGame(ctx, pkg, byPath), since)
         }.sortedByDescending { it.since }
+        unsureAt = 0; unsure = emptyList()
         canSee = true
+        lookedAt = from
         SleepFreeze.follow(ctx, SleepFreeze.games(ctx, snap))
     }
 
@@ -188,6 +285,7 @@ object RunningGames {
      */
     fun ended(pkg: String) {
         if (list.any { it.pkg == pkg }) list = list.filter { it.pkg != pkg }
+        unsure = unsure.filter { it.pkg != pkg }
         Processes.forget()
     }
 
@@ -198,6 +296,7 @@ object RunningGames {
      * changes nothing. Main thread.
      */
     fun prune(tasks: Map<String, List<RunningTasks.Activity>>?) {
+        unsure = stillOpen(unsure, tasks)
         val kept = stillOpen(list, tasks)
         if (kept.size != list.size) { list = kept; Processes.forget() }
     }
@@ -227,8 +326,10 @@ object RunningGames {
     /** Remembers when a game was started fresh in [pkg], for "played this session". */
     fun onStarted(ctx: Context, pkg: String) {
         startedAt = SystemClock.elapsedRealtime()
+        startedIn = pkg
+        unsureAt = 0; unsure = emptyList()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(pkg, System.currentTimeMillis()).apply()
-        Processes.forget()
+        stirred()
     }
 
     /** The "close the previous game" setting; it only does anything when Shizuku is available. */
@@ -241,11 +342,10 @@ object RunningGames {
      * The running games that starting the game at [path] in [pkg] would close (see [CloseCheck]), or null when Tandem
      * can't see other apps. Only games really open count ([Processes.Snapshot.playing]); an emulator whose process is
      * merely cached is closed quietly by the launch, without asking. When Android's task list can't be read, nothing
-     * is asked, rather than a false alarm. Blocking (asks Shizuku): call off the main thread.
+     * is asked, rather than a false alarm. [snap]: what runs, as the launch itself will go by.
      */
-    fun wouldClose(ctx: Context, pkg: String, path: String, anyApp: Boolean): List<RunningGame>? {
-        // As fresh as the answer the launch itself will use.
-        val snap = Processes.snapshot(maxAgeMs = 1500) ?: return null
+    fun wouldClose(ctx: Context, pkg: String, path: String, anyApp: Boolean, snap: Processes.Snapshot?): List<RunningGame>? {
+        snap ?: return null
         if (snap.tasks == null) return emptyList()
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val slots = (emulatorPackages() + pkg).filter { snap.playing(it) }
@@ -309,6 +409,7 @@ object RunningGames {
         val ok = Shell.run("am", "force-stop", pkg) != null || rootStop(pkg)
         if (ok) {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(pkg).apply()
+            unsure = unsure.filter { it.pkg != pkg }
             Log.i("Tandem", "Closed $pkg")
         }
         Processes.forget()

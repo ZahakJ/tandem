@@ -374,7 +374,7 @@ private const val RELEASE_VIDEO_AFTER_MS = 4_000L
 private fun HeroWallpaper(slot: ScreenSlot, tint: Color, fallback: BackdropStyle, calm: Boolean) {
     // The page's highlight, not a system bar button over it: the background stays the game's while the bar is visited.
     val art: File? = when (val s = Selection.page) {
-        is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.keyArt(s.game, slot == ScreenSlot.Bottom) ?: lib.box(s.game) }
+        is Selected.GameItem -> if (NewWrap.hides(s.game)) null else Libraries.of(s.game)?.let { lib -> lib.keyArt(s.game, slot == ScreenSlot.Bottom) ?: lib.box(s.game) }
         is Selected.System -> fromLibrary(s) { io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) } }
         is Selected.Group -> fromLibrary(s) { s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } } }
         else -> null

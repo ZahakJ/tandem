@@ -262,11 +262,11 @@ class EmulatorGetsTest {
         assertEquals(f, EmulatorFiles.checked(from, phone))
     }
 
-    /** What each real maker answered on 25 December 2026, without the people in it: every file of the list is found in it. */
+    /** What each real maker answered on 25 December 2026 (GitLab on 1 January 2027), without the people in it: every file of the list is found in it. */
     @Test fun theRealAnswersAreUnderstood() {
         val picks = EmulatorPicks.parse(File("src/main/assets/emulators.json").readText())
         val answers = Json.parseToJsonElement(File("src/test/resources/emulators/releases.json").readText()).jsonObject
-        val makers = picks.apps.filter { it.from.github != null }
+        val makers = picks.apps.filter { it.from.github != null || it.from.gitlab != null }
         assertEquals(makers.map { it.id }.toSet(), answers.keys)
         for (h in listOf(phone, phone.copy(sdk = 36), phone.copy(sdk = 30, v82 = false))) for (a in makers) {
             val known = EmulatorFiles.checked(a.from, h)!!
@@ -277,6 +277,131 @@ class EmulatorGetsTest {
         }
         val retro = picks.app(EmulatorPicks.RETROARCH)!!.from
         assertEquals(EmulatorFiles.checked(retro, phone), EmulatorFiles.newest(retro, File("src/test/resources/emulators/libretro-stable.html").readText(), phone))
+    }
+
+    private val lab = EmulatorSource(gitlab = "maker/one", assets = listOf(ApkAsset(Regex("one-[0-9.]+\\.apk"), file = "one-1.apk", size = 70, sha256 = "c".repeat(64))), checked = "1")
+    private val labHome = "https://gitlab.com/maker/one/-/releases"
+    private fun labFile(name: String, tag: String, at: String = "$labHome/$tag/downloads/$name", to: String = "https://gitlab.com/api/v4/projects/7/packages/generic/release-files/$tag/$name") = """{"name":"$name","url":"$to","direct_asset_url":"$at","link_type":"package"}"""
+    private fun labSaid(tag: String, vararg files: String, upcoming: Boolean = false) = """{"tag_name":"$tag","upcoming_release":$upcoming,"assets":{"count":9,"sources":[{"format":"zip","url":"https://gitlab.com/maker/one/-/archive/$tag/one.zip"}],"links":[${files.joinToString()}]}}"""
+
+    /** GitLab says neither size nor checksum: those of the release that was looked at hold for it alone. */
+    @Test fun gitLabsNewestRelease() {
+        assertEquals(listOf("https://gitlab.com/api/v4/projects/maker%2Fone/releases?per_page=15"), EmulatorFiles.questions(lab))
+        val old = labSaid("1", labFile("one-1.apk", "1"))
+        val next = EmulatorFiles.newest(lab, "[${labSaid("3", labFile("one-3.apk", "3"), upcoming = true)},${labSaid("2", labFile("SHA256SUMS.txt", "2"), labFile("one-2.apk", "2"))},$old]", phone)!!
+        assertEquals(EmulatorFile("2", "one-2.apk", "$labHome/2/downloads/one-2.apk"), next)
+        val first = EmulatorFiles.newest(lab, "[$old]", phone)!!
+        assertEquals(EmulatorFile("1", "one-1.apk", "$labHome/1/downloads/one-1.apk", 70, "c".repeat(64)), first)
+        assertEquals(EmulatorFiles.checked(lab, phone), first)
+        for (no in listOf("[]", """{"message":"404 Project Not Found"}""", "<html>")) assertNull(no, EmulatorFiles.newest(lab, no, phone))
+        assertEquals("gitlab.com", EmulatorFiles.site(lab)); assertEquals(labHome, EmulatorGets.pageOf(apps.getValue("one").copy(from = lab)))
+    }
+
+    /** DroidDeck's files for other apps' names are never taken, nor a file that lies, or leads, somewhere else. */
+    @Test fun gitLabsOtherFilesAreRefused() {
+        val deck = EmulatorPicks.parse(File("src/main/assets/emulators.json").readText()).app("droiddeck")!!.from
+        fun deckFile(name: String) = labFile(name, "0.9.3").replace("maker/one", "droiddeck/DroidDeck")
+        val others = listOf("ludashi", "antutu", "pubg").map { deckFile("DroidDeck-0.9.3-$it.apk") } + deckFile("DroidDeck-0.9.3.apk.zip") + deckFile("x-DroidDeck-0.9.3.apk")
+        assertNull(EmulatorFiles.newest(deck, "[${labSaid("0.9.3", *others.toTypedArray())}]", phone))
+        assertEquals("DroidDeck-0.9.3.apk", EmulatorFiles.newest(deck, "[${labSaid("0.9.3", *others.toTypedArray(), deckFile("DroidDeck-0.9.3.apk"))}]", phone)!!.name)
+        for (at in listOf("https://example.org/2/downloads/one-2.apk", "https://gitlab.com/other/one/-/releases/2/downloads/one-2.apk", "http://gitlab.com/maker/one/-/releases/2/downloads/one-2.apk", "$labHome/../x/downloads/one-2.apk", "$labHome/1/downloads/one-2.apk"))
+            assertNull(at, EmulatorFiles.newest(lab, "[${labSaid("2", labFile("one-2.apk", "2", at = at))}]", phone))
+        for (to in listOf("https://example.org/one-2.apk", "http://gitlab.com/one-2.apk", "https://gitlab.com.example.org/one-2.apk", "https://me@gitlab.com/one-2.apk", "https://github.com/maker/one/one-2.apk", ""))
+            assertNull(to, EmulatorFiles.newest(lab, "[${labSaid("2", labFile("one-2.apk", "2", to = to))}]", phone))
+    }
+
+    /** From GitLab by its turn to the file; another signature, a turn to somebody else and a project that is gone each end it. */
+    @Test fun aFileFromGitLabIsCheckedLikeAnyOther() {
+        val good = apk("one")
+        val files = "https://gitlab.com/api/v4/projects/7/packages/generic/release-files/1/one-1.apk"
+        for ((to, body, end) in listOf(
+            Triple(files, good, GetStage.Ready), Triple(files, apk("one", cert = "cd".repeat(32)), GetTrouble.Key), Triple(files, apk("one", pkg = "made.up.one.pubg"), GetTrouble.Other),
+            Triple("https://example.org/one-1.apk", good, GetTrouble.Away), Triple("https://gitlab.com/users/sign_in", good, GetTrouble.Gone),
+        )) FakePc { a -> if ("/-/releases/" in a.path) FakePc.Say(302, headers = mapOf("Location" to to)) else FakePc.Say(200, body) }.use { s ->
+            rests.clear()
+            val q = queue(s)
+            q.add(listOf(GetJob("one", listOf("windows"), EmulatorFile("1", "one-1.apk", "$labHome/1/downloads/one-1.apk"))))
+            q.work()
+            assertEquals(to, mapOf("one" to end), stages(q))
+            assertEquals(to, end == GetStage.Ready, file("one").exists())
+            assertTrue(s.asked.all { it.path.startsWith("/gitlab.com/") && "sign_in" !in it.path })
+            if (end == GetTrouble.Gone) assertTrue("said at once", rests.isEmpty())
+            q.remove("one")
+        }
+    }
+
+    private fun http(s: FakePc) = EmulatorHttp { val u = URL(it); URL("http://127.0.0.1:${s.port}/${u.host}${u.file}") }
+    private val labAsks = "/gitlab.com/api/v4/projects/maker%2Fone/releases?per_page=15"
+
+    /** An old version mended today stands first in GitLab's list: the highest is taken all the same, number by number. */
+    @Test fun gitLabsHighestVersionNotItsFirst() {
+        fun of(vararg tags: String) = EmulatorFiles.newest(lab, tags.joinToString(",", "[", "]") { labSaid(it, labFile("one-${it.removePrefix("v")}.apk", it)) }, phone)?.version
+        assertEquals("0.10.0", of("0.9.9", "0.10.0", "0.9.8")); assertEquals("2.0", of("1.9.1", "v2.0")); assertEquals("3", of("3", "2"))
+        assertEquals("one without a file for this handheld doesn't count", "2",
+            EmulatorFiles.newest(lab, "[${labSaid("1.5", labFile("one-1.5.apk", "1.5"))},${labSaid("9", labFile("tools.zip", "9"))},${labSaid("8", labFile("one-8.apk", "8"), upcoming = true)},${labSaid("2", labFile("one-2.apk", "2"))}]", phone)!!.version)
+    }
+
+    /** The question for the newest version goes only where a download may: a turn to anybody else ends it, and nobody else is asked. */
+    @Test fun theQuestionGoesToNobodyElse() {
+        val list = "[${labSaid("2", labFile("one-2.apk", "2"))}]".toByteArray()
+        for (to in listOf("https://example.org/list", "http://gitlab.com/list", "https://gitlab.com.example.org/list", "https://me@gitlab.com/list", "//example.org/list", "file:///list"))
+            FakePc { a -> if (a.path == labAsks) FakePc.Say(302, headers = mapOf("Location" to to)) else FakePc.Say(200, list) }.use { s ->
+                val why = ArrayList<String?>()
+                val n = http(s).newest(lab, phone) { why += it.message }
+                assertNull(to, n.file); assertFalse(to, n.gone); assertEquals(to, listOf("not the maker's"), why)
+                assertEquals(to, listOf(labAsks), s.asked.map { it.path })
+            }
+        FakePc { a -> when { a.path == labAsks -> FakePc.Say(302, headers = mapOf("Location" to "/moved")); a.path == "/gitlab.com/moved" -> FakePc.Say(200, list); else -> FakePc.Say(200, ByteArray(70)) } }.use { s ->
+            assertEquals(EmulatorFile("2", "one-2.apk", "$labHome/2/downloads/one-2.apk", 70), http(s).newest(lab, phone).file)
+        }
+        FakePc { FakePc.Say(302, headers = mapOf("Location" to "http://[no address")) }.use { s -> val why = ArrayList<String?>(); assertNull(http(s).newest(lab, phone) { why += it.message }.file); assertEquals(listOf("no way on"), why) }
+        FakePc { FakePc.Say(302, headers = mapOf("Location" to "https://gitlab.com/round")) }.use { s -> assertNull(http(s).newest(lab, phone).file); assertEquals(6, s.asked.size) }
+    }
+
+    /** An answer without an end is not read to it. */
+    @Test fun aHugeAnswerIsNotRead() {
+        val big = ByteArray((4 shl 20) + 1) { ' '.code.toByte() }
+        for (say in listOf(FakePc.Say(200, big), FakePc.Say(200, raw = "HTTP/1.1 200 X\r\nConnection: close\r\n\r\n".toByteArray() + big))) FakePc { say }.use { s ->
+            val why = ArrayList<String?>()
+            assertNull(http(s).newest(lab, phone) { why += it.message }.file); assertEquals(listOf("too large"), why)
+        }
+    }
+
+    /** A file that is gone is told from a maker that says nothing. */
+    @Test fun goneIsNotTheSameAsNoAnswer() {
+        val list = "[${labSaid("2", labFile("one-2.apk", "2"))}]".toByteArray()
+        for ((code, gone) in listOf(404 to true, 410 to true, 451 to true, 500 to false, 503 to false, 429 to false)) {
+            FakePc { a -> if (a.path == labAsks) FakePc.Say(200, list) else FakePc.Say(code) }.use { s -> http(s).newest(lab, phone).let { assertNull("$code", it.file); assertEquals("$code", gone, it.gone) } }
+            FakePc { FakePc.Say(code) }.use { s -> assertEquals("the project, $code", gone, http(s).newest(lab, phone).gone) }
+        }
+        // GitLab's way of saying it: a sign-in.
+        FakePc { a -> if (a.path == labAsks) FakePc.Say(200, list) else FakePc.Say(302, headers = mapOf("Location" to "https://gitlab.com/users/sign_in")) }.use { s -> assertTrue(http(s).newest(lab, phone).gone) }
+        // No latest at GitHub is not the end: its list is asked, and that one says nothing.
+        FakePc { a -> FakePc.Say(if (a.path.endsWith("/latest")) 404 else 503) }.use { s -> assertFalse(http(s).newest(apps.getValue("one").from, phone).gone); assertEquals(2, s.asked.size) }
+    }
+
+    /** More than 2 GB is no emulator, whether the list, an older Tandem's or the server says so: nothing of it is kept, and it isn't tried again. */
+    @Test fun aStatedSizeHasTheSameLimit() {
+        val b = apk("one")
+        for (said in listOf(EmulatorQueue.MOST + 1, Long.MAX_VALUE)) {
+            val s = maker(mapOf("one" to b))
+            s.use {
+                val q = queue(s)
+                q.add(listOf(job("one", b).let { it.copy(file = it.file.copy(size = said)) })); q.work()
+                assertEquals(mapOf("one" to GetTrouble.Damaged), stages(q)); assertTrue("not even asked for", s.asked.isEmpty())
+            }
+        }
+        FakePc { FakePc.Say(200, b, mapOf("Content-Length" to "${EmulatorQueue.MOST + 1}"), cut = 300_000) }.use { s ->
+            rests.clear()
+            val q = queue(s)
+            q.add(listOf(job("one", b).let { it.copy(file = it.file.copy(size = 0)) })); q.work()
+            assertEquals(mapOf("one" to GetTrouble.Damaged), stages(q)); assertTrue(rests.isEmpty()); assertEquals(1, s.asked.size)
+            assertFalse(File(tmp.root, "get/one.part").exists())
+        }
+        room = 0
+        val q = queue(maker(mapOf("one" to b)))
+        q.add(listOf(job("one", b).let { it.copy(file = it.file.copy(size = EmulatorQueue.MOST)) })); q.work()
+        assertEquals("as large as may be is only a matter of room", mapOf("one" to GetTrouble.Room), stages(q))
     }
 
     @Test fun theHighlightGoesToWhatThereIsToDo() {

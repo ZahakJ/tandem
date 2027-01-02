@@ -237,5 +237,5 @@ object KeyCapture {
         return true
     }
 
-    private const val POWER = 26
+    const val POWER = 26
 }

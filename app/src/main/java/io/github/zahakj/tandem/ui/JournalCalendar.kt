@@ -212,16 +212,16 @@ internal object JournalCovers {
     fun rest() { kept.clear(); last.clear() }
 }
 
-/** [c] filling the tile, rounded: cropped, never stretched; a picture too small for the tile whole on [ground]. */
-private fun DrawScope.drawCover(c: DayCover, corner: CornerRadius, ground: Brush) {
+/** [c] filling the tile, rounded: cropped, never stretched; a picture too small for the tile whole on [ground]. [come]: how far it is in. */
+private fun DrawScope.drawCover(c: DayCover, corner: CornerRadius, ground: Brush, come: Float = 1f) {
     val iw = c.image.width.toFloat(); val ih = c.image.height.toFloat()
     val s = if (c.whole) minOf(size.width / iw, size.height / ih, CoverRule.SOFT) else max(size.width / iw, size.height / ih)
     val dx = (size.width - iw * s) / 2f * (1f + c.align.horizontalBias)
     val dy = (size.height - ih * s) / 2f * (1f + c.biasY(size.width, size.height))
-    if (c.whole) drawRoundRect(ground, cornerRadius = corner)
+    if (c.whole) drawRoundRect(ground, cornerRadius = corner, alpha = come)
     val shader = c.brush.createShader(size)
     shader.setLocalMatrix(android.graphics.Matrix().apply { setScale(s, s); postTranslate(dx, dy) })
-    if (c.whole) drawRect(c.brush, Offset(dx, dy), Size(iw * s, ih * s)) else drawRoundRect(c.brush, cornerRadius = corner)
+    if (c.whole) drawRect(c.brush, Offset(dx, dy), Size(iw * s, ih * s), alpha = come) else drawRoundRect(c.brush, cornerRadius = corner, alpha = come)
 }
 
 /** Light words on a cover, the same in every look. */
@@ -258,6 +258,7 @@ internal fun DayFace(date: LocalDate, px: IntSize, words: DayWords, modifier: Mo
     val d = JournalData.days[date]
     val shown = when { d == null -> emptyList(); every -> d.games.take(MAX_SPLIT); else -> d.games.take(1) }
     val covers = shown.map { JournalCovers.of(ctx, it) }
+    val cover = rememberCoverIn(shown.singleOrNull(), covers.singleOrNull() != null)
     val noted = JournalUi.noteMarks && JournalData.notes[date] != null
     val today = date == JournalData.today
     val later = date > JournalData.today
@@ -274,8 +275,9 @@ internal fun DayFace(date: LocalDate, px: IntSize, words: DayWords, modifier: Mo
                 val c = covers[0]
                 val ground = groundOf(shown[0], night)
                 // On its way: quiet, never a colour that turns into another.
-                if (c == null) drawRoundRect(chip, cornerRadius = r)
-                else if (c !== JournalCovers.None) drawCover(c, r, ground)
+                if (c == null) cover.drawn = true
+                if (c == null || c !== JournalCovers.None && cover.come < 1f) drawRoundRect(chip, cornerRadius = r)
+                if (c != null && c !== JournalCovers.None) drawCover(c, r, ground, cover.come)
             }
             drawContent()
             val n = words.number(date.dayOfMonth)
@@ -332,9 +334,12 @@ private fun Split(games: List<String>, covers: List<DayCover?>, modifier: Modifi
     Row(modifier) {
         for ((i, k) in games.withIndex()) {
             val c = covers[i]
+            val cover = rememberCoverIn(k, c != null)
             Box(Modifier.weight(1f).drawWithContent {
                 val ground = groundOf(k, night)
-                if (c == null) drawRect(chip) else if (c === JournalCovers.None) drawRect(ground) else drawCover(c, CornerRadius.Zero, ground)
+                if (c == null) cover.drawn = true
+                if (c === JournalCovers.None) drawRect(ground) else if (c == null || cover.come < 1f) drawRect(chip)
+                if (c != null && c !== JournalCovers.None) drawCover(c, CornerRadius.Zero, ground, cover.come)
                 drawContent()
             }.fillMaxSize())
         }
@@ -365,10 +370,13 @@ internal fun CoverTile(k: String, modifier: Modifier, size: IntSize = JournalCov
     val c = JournalCovers.of(LocalContext.current, k, size)
     val night = Palette.Night
     val corner = Themes.live.corner
+    val cover = rememberCoverIn(k, c != null)
     Box(modifier.drawWithContent {
         val r = CornerRadius(min(corner.dp.toPx() * 0.6f, this.size.minDimension * 0.2f))
         val ground = groundOf(k, night)
-        if (c == null || c === JournalCovers.None) drawRoundRect(ground, cornerRadius = r) else drawCover(c, r, ground)
+        if (c == null) cover.drawn = true
+        if (c == null || c === JournalCovers.None || cover.come < 1f) drawRoundRect(ground, cornerRadius = r)
+        if (c != null && c !== JournalCovers.None) drawCover(c, r, ground, cover.come)
         drawContent()
     }) { if (c === JournalCovers.None) Plain(k, Modifier.fillMaxSize().clip(RoundedCornerShape((corner * 0.6f).coerceAtMost(9f).dp))) }
 }

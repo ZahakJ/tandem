@@ -326,7 +326,7 @@ Una configuración es tu inicio completo guardado con un nombre, para volver a �
 - **Tus configuraciones.** <kbd>A</kbd> pregunta y te la pone; <kbd>X</kbd> guarda, <kbd>Y</kbd> deshace. **Gestionar**, en esa pregunta, guarda encima o la elimina. Un punto marca la que estás usando.
 - **Puntos de partida**: los cuatro inicios de la primera configuración, aquí cuando quieras. <kbd>A</kbd> te pone uno, <kbd>Y</kbd> lo deshace.
 
-Ponerte una configuración nunca toca tus juegos, botones, el papel de las pantallas, los sonidos ni la música. Tandem hace antes una copia de seguridad automática. Las configuraciones se quedan en la consola (`setups.json`) y no van en un look compartido. La búsqueda las encuentra por su nombre.
+Ponerte una configuración nunca toca tus juegos, botones, el papel de las pantallas, los sonidos ni la música. Tandem hace antes una copia de seguridad automática. Las configuraciones se quedan en la consola (`setups.json`) y en los [respaldos de Tandem](library.md#back-up-and-restore), dentro de Aspecto; no van en un look compartido. Restaurar un respaldo suma sus configuraciones a las tuyas y no reemplaza ninguna. La búsqueda las encuentra por su nombre.
 
 ## En el juego
 

@@ -340,7 +340,7 @@ internal fun SheetRows(rows: List<PlayRow>, at: Int, ink: PlayInk, modifier: Mod
 }
 
 /** As wide as its words and a hair more: given their exact width, an Arabic word can count as too long, and nothing of it is drawn. */
-private fun Modifier.whole() = layout { m, c ->
+internal fun Modifier.whole() = layout { m, c ->
     val w = (m.maxIntrinsicWidth(c.maxHeight) + 2.dp.roundToPx()).coerceAtMost(c.maxWidth)
     val p = m.measure(c.copy(minWidth = w, maxWidth = w))
     layout(p.width, p.height) { p.place(0, 0) }
@@ -448,6 +448,6 @@ internal fun SheetType(content: @Composable () -> Unit) {
 
 /** The sheet itself without its rows, for another page in the same place (the achievements). */
 @Composable
-internal fun SheetFrame(ink: PlayInk, shown: Float, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }.clip(GameSheetShape).background(ink.ground)) { content() }
+internal fun SheetFrame(ink: PlayInk, shown: Float, shape: androidx.compose.ui.graphics.Shape = GameSheetShape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier.fillMaxSize().graphicsLayer { alpha = shown }.clip(shape).background(ink.ground)) { content() }
 }

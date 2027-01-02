@@ -46,11 +46,11 @@
     <string name="data_backup_games">Game data</string>
     <string name="data_backup_games_blurb">Favorites, details, play time, journal and hidden folders</string>
     <string name="data_backup_look">Look</string>
-    <string name="data_backup_look_blurb">Theme, colors, wallpapers, sounds and motion</string>
+    <string name="data_backup_look_blurb">Theme, wallpapers, sounds, motion and saved setups</string>
     <string name="data_backup_layout">Layout &amp; folders</string>
     <string name="data_backup_layout_blurb">Icon grid, folders, dock and widgets</string>
     <string name="data_backup_systems">Systems &amp; emulators</string>
-    <string name="data_backup_systems_blurb">Emulators, system folders, controllers and scraping</string>
+    <string name="data_backup_systems_blurb">Emulators, controllers, Monitor and scraping</string>
     <!-- How a restore went, joined with " · ". %1$s lists what: "Restored Look, Layout & folders". -->
     <string name="data_backup_restored">Restored %1$s</string>
     <!-- %1$s is what, %2$s why: "Game data failed: couldn't read library.json". -->
@@ -58,6 +58,10 @@
     <string name="data_backup_missing">%1$s not in this backup</string>
     <string name="data_backup_nothing">Nothing to restore</string>
     <string name="data_backup_pictures_missing">Some bottom screen pictures didn\'t come back. Try again.</string>
+    <plurals name="data_backup_setups_unread">
+        <item quantity="one">One saved setup couldn\'t be read</item>
+        <item quantity="other">%1$s saved setups couldn\'t be read</item>
+    </plurals>
     <!-- %1$s is a folder's or a file's name. -->
     <string name="data_backup_cant_write_to">Couldn\'t write to %1$s</string>
     <string name="data_backup_cant_finish">Couldn\'t finish the backup</string>

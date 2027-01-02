@@ -25,6 +25,8 @@
     <string name="system_mem_looking_again">重新查看</string>
     <string name="system_mem_android">Android 本身</string>
     <string name="system_mem_kind_native">Android 自带服务</string>
+    <string name="system_mem_kernel">系统核心</string>
+    <string name="system_mem_kind_kernel">内核与驱动</string>
     <string name="system_mem_kind_game">游戏</string>
     <string name="system_mem_kind_game_in">在 %1$s 中运行的游戏</string>
     <string name="system_mem_kind_emulator">模拟器</string>
@@ -74,8 +76,6 @@
     <string name="system_mem_free_short">可用</string>
     <string name="system_mem_breakdown_note">Android 会把关闭的应用留在内存里，让它们更快打开；游戏需要时会立刻让出来。</string>
     <string name="system_mem_rss">占用内存</string>
-    <string name="system_mem_pss">独占份额</string>
-    <string name="system_mem_measuring">测量中…</string>
     <string name="system_mem_share">%2$s 中的 %1$s</string>
     <string name="system_mem_resume">继续</string>
     <string name="system_mem_close">关闭</string>

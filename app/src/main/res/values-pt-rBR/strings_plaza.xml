@@ -2,7 +2,7 @@
 <!-- Brazilian Portuguese. Bump (here "Esbarrão", bumping into someone), Me (the character maker) and the Plaza. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="plaza_app_title">Plaza</string>
-    <string name="plaza_app_blurb">Todo mundo em quem você esbarrou, reunido em um píer aconchegante acima das nuvens.</string>
+    <string name="plaza_app_blurb">Todo mundo em quem você esbarrou, em um só píer</string>
     <string name="plaza_me_title">Eu</string>
     <string name="plaza_unnamed">Amigo</string>
     <string name="plaza_greeting_1">Oi, tudo bem?</string>

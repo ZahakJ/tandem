@@ -133,28 +133,29 @@ internal object StudioLight {
 }
 
 internal object StudioAnchors {
-    private val at = HashMap<String, ArrayList<LayoutCoordinates>>()
+    /** Held loosely: a home layout that was put away is let go with all its pictures, not kept for what stood in it. */
+    private val at = HashMap<String, ArrayList<java.lang.ref.WeakReference<LayoutCoordinates>>>()
 
     /** The top bar is on show (not stepped aside, as on the icon grid). */
     var barShown = false
 
     fun put(id: String, c: LayoutCoordinates) {
         val list = at.getOrPut(id) { ArrayList(2) }
-        for (i in list.indices) if (list[i] === c) return
-        list.removeAll { !it.isAttached }
-        if (list.size < 12) list += c
+        for (i in list.indices) if (list[i].get() === c) return
+        list.removeAll { it.get()?.isAttached != true }
+        if (list.size < 12) list += java.lang.ref.WeakReference(c)
     }
 
     /** The element of part [id] on the screen whose root is [root] (each screen has its own). */
     fun find(id: String, root: LayoutCoordinates): LayoutCoordinates? {
         val list = at[id] ?: return null
-        for (i in list.indices) { val c = list[i]; if (c.isAttached && c.findRootCoordinates() === root) return c }
+        for (i in list.indices) { val c = list[i].get() ?: continue; if (c.isAttached && c.findRootCoordinates() === root) return c }
         return null
     }
 
     /** Every element of part [id] on that screen: a part can be several things side by side (the top bar's two ends). */
     fun all(id: String, root: LayoutCoordinates): List<LayoutCoordinates> =
-        at[id]?.filter { it.isAttached && it.findRootCoordinates() === root }.orEmpty()
+        at[id]?.mapNotNull { r -> r.get()?.takeIf { it.isAttached && it.findRootCoordinates() === root } }.orEmpty()
 }
 
 /** The home's own layer while the Studio is open: what is under the Studio's lines, at full size ([studioShrink] keeps it). */
@@ -463,6 +464,10 @@ fun StudioHost() {
     }
     // A row that opened a screen: the Studio waits under it, with nothing half tried.
     LaunchedEffect(Studio.open, Nav.route) { if (Studio.open) { if (Nav.route != Route.Home) Studio.leave() else Studio.cameBack() } }
+    LaunchedEffect(open, Studio.tab) {
+        Studio.toolsRest = false
+        if (open && Studio.tab == Studio.Tab.Tools) { delay(Studio.TOOLS_REST_MS); Studio.toolsRest = true }
+    }
     // What changed, told again whenever the rows are built again or something lands.
     val rowsNow = StudioCatalog.parts
     val gridNow = io.github.zahakj.tandem.data.IconGridStore.config

@@ -64,6 +64,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +84,7 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.Updates
+import io.github.zahakj.tandem.data.BarColors
 import io.github.zahakj.tandem.data.BarFacts
 import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.HomeStore
@@ -134,32 +136,55 @@ object SystemBar {
     }
 
     /**
-     * Each app's colour, the same wherever it stands: its round button here, its tile ([tile]), Start › Tools and its
-     * panel on the other screen. One family in depth and softness, and icons that stand side by side are far apart in
-     * hue and, for eyes that don't tell red from green, in depth too (BarColorsTest).
+     * Each app's own colour, by its name in [BarColors]. One family in depth and softness, and icons that stand side by
+     * side are far apart in hue and, for eyes that don't tell red from green, in depth too (BarColorsTest).
      */
-    fun tone(id: String): Color = when (id) {
-        ShopUi.ID -> Color(0xFF33AA9A) // teal
-        PlazaUi.ID -> Color(0xFFC24A80) // rose
-        "achievements" -> Color(0xFFD69E1C) // gold
-        "journal" -> Color(0xFF3F9440) // green
-        "gallery" -> Color(0xFFA278DC) // violet
-        "upnext" -> Color(0xFF3170D6) // blue
-        MusicUi.ID -> Color(0xFFD74C37) // red
-        "files" -> Color(0xFFA39070) // sand
-        "notes" -> Color(0xFFB4651C) // amber brown
-        "pad" -> Color(0xFF84A045) // moss
-        "themes" -> Color(0xFFAF5CB7) // orchid
-        HandbookUi.ID -> Color(0xFF5453BD) // indigo
-        SystemUi.ID -> Color(0xFF2595BF) // sky
-        else -> Color(0xFF68728A) // slate
+    private val original = mapOf(
+        ShopUi.ID to "teal", PlazaUi.ID to "rose", "achievements" to "gold", "journal" to "green", "gallery" to "violet", "upnext" to "blue",
+        MusicUi.ID to "red", "files" to "sand", "notes" to "amber", "pad" to "moss", "themes" to "orchid", HandbookUi.ID to "indigo", SystemUi.ID to "sky",
+    )
+
+    private val colors = mapOf(
+        "teal" to Color(0xFF33AA9A), "rose" to Color(0xFFC24A80), "gold" to Color(0xFFD69E1C), "green" to Color(0xFF3F9440),
+        "violet" to Color(0xFFA278DC), "blue" to Color(0xFF3170D6), "red" to Color(0xFFD74C37), "sand" to Color(0xFFA39070),
+        "amber" to Color(0xFFB4651C), "moss" to Color(0xFF84A045), "orchid" to Color(0xFFAF5CB7), "indigo" to Color(0xFF5453BD),
+        "sky" to Color(0xFF2595BF), "slate" to Color(0xFF68728A),
+    )
+
+    /** The colours to choose from, each as deep as its light glyph needs; the lime yellower than moss, which as deep as that would look like the green. */
+    private val picks = (colors + ("moss" to Color(0xFF85901F))).mapValues { deep(it.value) }
+
+    /** The colour [id] comes with. */
+    fun own(id: String): Color = colors.getValue(original[id] ?: "slate")
+
+    /** One of [BarColors.ALL] as a button has it; the theme's own is its accent, as deep as the glyph needs. Null for a name from a newer Tandem. */
+    fun pick(name: String, accent: Color = Palette.Accent): Color? = if (name == BarColors.THEME) deep(accent) else picks[name]
+
+    /**
+     * Each app's colour, the player's ([io.github.zahakj.tandem.data.Look.barColors]) or its own, the same wherever it
+     * stands: its round button here, its tile ([tile]), Start › Tools and its panel on the other screen.
+     */
+    fun tone(id: String): Color = Store.settings.look.barColors[id]?.let { pick(it) } ?: own(id)
+
+    /** [c] deep enough that its light glyph stands out 3 to 1, and no deeper than a button that still shows on a dark home. */
+    internal fun deep(c: Color): Color {
+        var d = c.copy(alpha = 1f)
+        for (i in 0 until 40) if (glyphContrast(d) < 3f) d = androidx.compose.ui.graphics.lerp(d, Color.Black, 0.04f) else break
+        // From where it began each time: a step from black alone is too small to be a colour of its own.
+        val dark = d
+        for (i in 1..40) if (glyphContrast(d) > 9f) d = androidx.compose.ui.graphics.lerp(dark, Color.White, 0.02f * i) else break
+        return d
     }
+
+    /** How far the glyph stands out from a button of [c]. */
+    internal fun glyphContrast(c: Color): Float = contrast(ink(c), c)
 
     /** The same colour for a tile and for marks on a card, a touch lighter: as the round button is at its top. */
     fun tile(id: String): Color = androidx.compose.ui.graphics.lerp(tone(id), Color.White, 0.12f)
 
     /** The glyph on its button: a very light shade of the button's own hue, softer than plain white. */
-    fun ink(id: String): Color = androidx.compose.ui.graphics.lerp(tone(id), Color.White, 0.9f)
+    fun ink(tone: Color): Color = androidx.compose.ui.graphics.lerp(tone, Color.White, 0.9f)
+    fun ink(id: String): Color = ink(tone(id))
 
     /** On in Settings: every home layout has it, and Tandem's tiles leave the grid. */
     fun shownIn(@Suppress("UNUSED_PARAMETER") layout: String = Store.settings.look.homeLayout): Boolean = Store.settings.look.systemBar
@@ -373,19 +398,24 @@ internal object BarLines {
 // --- The buttons ---------------------------------------------------------------------------------------------------
 
 /**
- * The bar's measures: a button, the square its highlight fills, and the room between two. The square is small enough
- * for the highlight, grown, to stay whole in the icon grid's strip, right at the screen's edge.
+ * The bar's measures: a button, the square it stands in, and the room between two.
  */
 private val BarDiscSize = 31.dp
 private val BarItemSize = 34.dp
 private val BarStep = 8.dp
 
+/** Where a count of new things begins, from the button's middle: past the glyph, which is [BarLight.GLYPH] of the disc. */
+private val BarCountAt = 8.dp
+
+/** The most the highlighted button grows in the top bar, which has room all round it. */
+private const val BarMost = 1.2f
+
 /** The one marker colour: new things waiting. */
 private val BarNew = Color(0xFFFF5A6E)
 
 /**
- * What is new on a button, always in the same spot (the glyph's top corner): a dot, or a count when there is one.
- * Ringed in the night colour so it never runs into the glyph's strokes.
+ * What is new on a button, always in the same spot: a dot, or beside the glyph's top corner, clear of its strokes, a count
+ * when there is one. Ringed in the night colour where it lies over the disc.
  */
 @Composable
 private fun BarMark(live: BarLive, modifier: Modifier = Modifier) {
@@ -395,15 +425,17 @@ private fun BarMark(live: BarLive, modifier: Modifier = Modifier) {
         return
     }
     Box(
-        modifier.height(16.dp).widthIn(min = 16.dp).border(2.dp, Palette.NightDeep, RoundedCornerShape(50))
-            .padding(2.dp).background(BarNew, RoundedCornerShape(50)).padding(horizontal = 3.dp),
+        modifier.height(15.dp).widthIn(min = 15.dp).border(1.5.dp, Palette.NightDeep, RoundedCornerShape(50))
+            .padding(1.5.dp).background(BarNew, RoundedCornerShape(50)).padding(horizontal = if (live.badge > 9) 1.5.dp else 2.5.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // Large text makes it larger as far as the room to the next button goes.
+        val large = androidx.compose.ui.platform.LocalDensity.current.fontScale.let { minOf(it, 1.15f) / it }
         Text(
             if (live.badge > 9) Sides.ltr("9+") else "${live.badge}", color = Color.White, maxLines = 1,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold, fontSize = androidx.compose.ui.unit.TextUnit(8.5f, androidx.compose.ui.unit.TextUnitType.Sp),
-                lineHeight = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontWeight = FontWeight.Bold, fontSize = androidx.compose.ui.unit.TextUnit((if (live.badge > 9) 8f else 8.5f) * large, androidx.compose.ui.unit.TextUnitType.Sp),
+                lineHeight = androidx.compose.ui.unit.TextUnit(9f * large, androidx.compose.ui.unit.TextUnitType.Sp),
             ),
         )
     }
@@ -411,31 +443,50 @@ private fun BarMark(live: BarLive, modifier: Modifier = Modifier) {
 
 /**
  * One button: a small round button in the tool's own colour with its glyph in a light tint of that colour, all
- * the same size on one line. Highlighted it takes Tandem's usual ring and glow in the same colour and grows a
- * little around its centre (no lift: the screen's top edge is that close), so its neighbours never move; its name
- * and live line show in the top bar's path beside the title ([barCrumb]), and the other screen shows the rest. Y on
- * it is the app's menu (pin it to the dock or the grid, where the layout has one), as on the dock; with neither, Y
- * does nothing (hasAppMenu).
+ * the same size on one line. Highlighted it lights up (BarLight.kt) and grows a little around its centre, and the
+ * ones beside it make that room for it ([give]); its name and live line show in the top bar's path beside the title
+ * ([barCrumb]), and the other screen shows the rest. Y on it is the app's menu (pin it to the dock or the grid, where
+ * the layout has one), as on the dock; with neither, Y does nothing (hasAppMenu).
  */
 @Composable
 private fun BarItem(
     id: String, live: BarLive, requester: FocusRequester, modifier: Modifier = Modifier,
+    give: GiveWay, ids: List<String>,
     onFocused: (String) -> Unit = {},
 ) {
     val ctx = LocalContext.current
     if (SystemBar.item(id) == null) return
     val tone = SystemBar.tone(id)
-    var lit by remember { mutableStateOf(false) }
-    val out by animateFloatAsState(if (lit) 1f else 0f, Motion.lit(lit, Motion.focus()), label = "bar-mark")
+    var has by remember { mutableStateOf(false) }
+    // Its Y menu has the focus then, and it stays lit beside it (ActionMenu.about); and while its page leaves.
+    var menu by remember { mutableStateOf(false) }
+    val on = staysLit(has || menu)
+    val held = remember { mutableStateOf(false) }
+    val lit = animateFloatAsState(if (on) 1f else 0f, Motion.lit(on, BarLight.spec(on)), label = "bar-lit")
+    val out = animateFloatAsState(if (on) 1f else 0f, Motion.lit(on, Motion.glide()), label = "bar-grown")
+    val down = animateFloatAsState(if (held.value && !Motion.still) 1f else 0f, Motion.press(held.value), label = "bar-down")
+    val growth = BarLight.growth(Themes.live.focusScale, LocalBarPlace.current?.most ?: BarMost)
     val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
-    Box(Modifier.size(BarItemSize)) {
+    LaunchedEffect(on, give) { if (Motion.still) Unit else if (on) give.rest(id) else give.leave(id) }
+    val me = ids.indexOf(id)
+    Box(
+        Modifier.zIndex(if (on) 1f else 0f).size(BarItemSize).graphicsLayer {
+            if (me >= 0) translationX = end * give.at(id, CellBox(me, 0), { k, _ -> ids.indexOf(k) }, { CellBox(it, 0) }).x * ((growth - 1f) * BarDiscSize.toPx() / 2f)
+        },
+    ) {
+        LitBarButton(
+            id, BarDiscSize, on, lit,
+            Modifier.align(Alignment.Center).graphicsLayer { val s = (1f + (growth - 1f) * out.value) * (1f - 0.09f * down.value); scaleX = s; scaleY = s }.testTag("bar:$id"),
+        )
+        // Where it takes the highlight, keys and taps: the look is drawn above, free of the card's own edge.
         FocusCard(
             modifier.fillMaxSize().focusRequester(requester)
                 .onFocusChanged {
-                    lit = it.isFocused
+                    has = it.isFocused
+                    menu = !has && ActionMenu.about != null
                     if (!it.isFocused && Panels.focusedApp == "tandem:$id") Panels.focusedApp = null
                 },
-            glow = tone, shape = CircleShape, entry = true, lifts = false, bare = true,
+            glow = tone, shape = CircleShape, entry = true, lifts = false, held = held,
             onFocus = {
                 Panels.focusedApp = "tandem:$id"
                 Selection.current = Selected.Bar(id)
@@ -443,27 +494,27 @@ private fun BarItem(
             },
             // B back from the app lands on this button again (HeaderItem).
             onClick = { TopBarFocus.returnTo = id; SystemBar.open(ctx, id) },
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { BarButton(id, BarDiscSize) }
+        ) { focused ->
+            val about = focused && !has && ActionMenu.about != null
+            androidx.compose.runtime.SideEffect { if (menu != about) menu = about }
         }
-        // Over the button and its highlight, not in them: their round shape would cut it. It moves out with the ring.
+        // It moves out with the disc's edge, never up: the screen's own edge is that close.
         BarMark(
             live,
-            Modifier.align(Alignment.TopEnd).offset(x = if (live.badge > 0) 2.dp else (-2).dp, y = if (live.badge > 0) 0.dp else 2.dp).graphicsLayer {
-                translationX = end * out * 1.5.dp.toPx()
-                scaleX = 1f + 0.06f * out; scaleY = scaleX
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
-            },
+            (if (live.badge > 0) Modifier.align(Alignment.TopCenter).layout { m, c ->
+                // By its start: a wider count reaches further out, never further over the glyph.
+                val p = m.measure(c.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)); layout(0, 0) { p.place(if (end < 0f) -p.width - BarCountAt.roundToPx() else BarCountAt.roundToPx(), 0) }
+            } else Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = 2.dp)).graphicsLayer { translationX = end * out.value * (growth - 1f) * BarDiscSize.toPx() * 0.3f }.testTag("bar-new:$id"),
         )
     }
 }
 
-/** The round button itself, at any size: the tool's colour, lit a touch from above, the glyph in a light tint. */
+/** The round button itself, at any size: the tool's colour or [own], lit a touch from above, the glyph in a light tint. */
 @Composable
-internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
+internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp, own: Color? = null, glyph: Glyph = SystemBar.glyph(id)) {
     // Bar buttons: muted puts every button in one quiet tone with a light glyph; colourful (the default) gives each its own.
-    val muted = Store.settings.look.barButtons == "muted"
-    val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else SystemBar.tone(id)
+    val muted = own == null && Store.settings.look.barButtons == "muted"
+    val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else own ?: SystemBar.tone(id)
     Box(
         Modifier.size(size)
             .shadow(size * 0.12f, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
@@ -471,7 +522,7 @@ internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
             .border(1.dp, Color.Black.copy(alpha = 0.14f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.size(size * 0.58f))
+        GlyphIcon(glyph, if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(tone), Modifier.size(size * BarLight.GLYPH))
     }
 }
 
@@ -512,9 +563,11 @@ fun HeaderSystemBar(modifier: Modifier = Modifier) {
     if (Nav.route == Route.Home && TopBarFocus.returnTo.let { it != null && it !in ids }) androidx.compose.runtime.SideEffect { TopBarFocus.returnTo = null }
     if (ids.isEmpty()) return
     val live = rememberBarLive()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val give = remember(scope) { GiveWay(scope) }
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) {
         Row(modifier.awayWhileTrying().studioAnchor("sysbar"), horizontalArrangement = Arrangement.spacedBy(BarStep), verticalAlignment = Alignment.CenterVertically) {
-            for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id, live[id] ?: BarLive()) }
+            for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id, live[id] ?: BarLive(), give, ids) }
         }
     }
 }
@@ -535,7 +588,7 @@ private const val RETURN_STAYED = 6
 
 /** A top-bar button: registered with [TopBarFocus] like Stats and Quick, Down handing the focus back to the page. */
 @Composable
-private fun HeaderItem(id: String, live: BarLive) {
+private fun HeaderItem(id: String, live: BarLive, give: GiveWay, ids: List<String>) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -578,10 +631,12 @@ private fun HeaderItem(id: String, live: BarLive) {
                 if (!it.hasFocus) TopBarFocus.returnTo = TopBarGate.returnAfterLosing(id, covered = !layerActive(null), was = TopBarFocus.returnTo)
             }
             .onPreviewKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)) TopBarFocus.along(view)
                 if (e.key != Key.DirectionDown) return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyDown && TopBarFocus.press.leaves(e.nativeKeyEvent.repeatCount)) scope.launch { TopBarFocus.returnTo = null; TopBarFocus.down(focus, view.rootView) }
                 true
             },
+        give = give, ids = ids,
         onFocused = { FocusMemory.hold(Nav.route.key, "topbar", true) },
     )
 }

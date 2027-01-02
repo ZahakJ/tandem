@@ -1,7 +1,7 @@
 # Privacy
 
-Tandem has no analytics, no telemetry, no ads and no account of its own. It does not phone home, apart from a daily
-look at GitHub for a new version of Tandem, which sends nothing about you and can be turned off (see below).
+Tandem has no analytics, no telemetry, no ads and no account of its own. It does not phone home, apart from a
+look at GitHub for a new version of Tandem every few hours while it is open, which sends nothing about you and can be turned off (see below).
 
 ## When Tandem uses the network
 
@@ -31,11 +31,13 @@ saved like scraped art (`data/SteamArt.kt`). It sends only the app id, needs no 
 hidden game and is blocked in private mode. Apart from the update check below, this is the one lookup Tandem makes
 without being asked; a failed one is tried again after the next scan.
 
-**Update check.** Once a day while Tandem is open (and when you press A on **Updates** in Settings › Tandem › Updates), Tandem asks GitHub's API for its latest release (`api.github.com/repos/ZahakJ/tandem/releases/latest`). The
-request carries nothing but Tandem's user agent; GitHub sees your IP address, as with any download. Only when you
+**Update check.** About every three hours while Tandem is open and in use (and when you press A on **Updates** in Settings › Tandem › Updates), Tandem asks GitHub's API for its latest release (`api.github.com/repos/ZahakJ/tandem/releases/latest`). The
+request carries nothing but Tandem's user agent and the mark (ETag) GitHub gave its last answer, so an unchanged one
+isn't sent again. A look that got no answer is tried again sooner, after a pause that grows. Nothing is asked while a
+game is in front or Tandem isn't, and at most once a day while one seems to be on the other screen; GitHub sees your IP address, as with any download. Only when you
 press **Update** does it download that release's APK and `SHA256SUMS` from github.com (`Updates.kt`). Opening the
 update popup (which only you do) also downloads the release's screenshots, the `whatsnew-*.webp|png` files attached to
-it, from github.com to Tandem's cache, for the preview; they are deleted once the update is installed. Turn the daily check off
+it, from github.com to Tandem's cache, for the preview; they are deleted once the update is installed. Turn the check off
 with **Check automatically** (next to Updates); it is blocked in private mode, and builds made with
 `-PselfUpdate=false` (for F-Droid) have no update check at all.
 
@@ -100,7 +102,7 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 | --- | --- | --- |
 | LaunchBox (gamesdb.launchbox-app.com, images.launchbox-app.com) | On by default, no account | Nothing about your games: the whole database is downloaded and games are looked up on the device. Then the chosen pictures are downloaded by their LaunchBox file names. |
 | thumbnails.libretro.com | On by default, no account | The system's folder listing is downloaded once a week; then picture names derived from your game's file name or title. |
-| Emulators (api.github.com, github.com and its file servers on githubusercontent.com, buildbot.libretro.com, git.eden-emu.dev, stable.eden-emu.dev, dolphin-emu.org, dl.dolphin-emu.org, www.ppsspp.org, downloads.scummvm.org, easyrpg.org) | Only when you ask for one: Get in Get emulators, Download in the first setup, Get it on a system's page, Update when a game doesn't open | Which emulator's newest release is asked for, then the file that fits your handheld; as with any download, your IP address. Nothing about your games. |
+| Emulators (api.github.com, github.com and its file servers on githubusercontent.com, gitlab.com, buildbot.libretro.com, git.eden-emu.dev, stable.eden-emu.dev, dolphin-emu.org, dl.dolphin-emu.org, www.ppsspp.org, downloads.scummvm.org, easyrpg.org) | Only when you ask for one: Get in Get emulators, Download in the first setup, Get it on a system's page, Update when a game doesn't open | Which emulator's newest release is asked for, then the file that fits your handheld; as with any download, your IP address. Nothing about your games. |
 | ScreenScraper (api.screenscraper.fr) | Only if you entered developer credentials | Your ScreenScraper login (if set), the developer ID, and for each game: the file name, file size, system, and CRC32/MD5 of the file (only for files up to 64 MB). If the file isn't recognized, the game's title. |
 | IGDB (id.twitch.tv, api.igdb.com, images.igdb.com) | Only if you entered a Twitch client ID and secret | Your client ID and secret (to Twitch, for an access token kept in memory), then the game's title and system. For how long games take: the numbers IGDB itself has for the games it found, many in one request. |
 | SteamGridDB (steamgriddb.com) | Only if you entered an API key | Your API key and the game's title (also for the Discord status's cover lookup, when connected). |
@@ -201,15 +203,18 @@ it, as Android would. In private mode the cards show only the app and the time.
 - Archived games (`data/ArchiveStore.kt`): name, system, each file's path, size and date, and where the PC's copy is:
   `archive.json`, in Tandem's backups under game data. Those still waiting: `archive-jobs.json` in the no-backup storage.
 - The home and your choices: `icon-grid.json`, `home.json`, `widgets.json`, `extras.json`, `systems.json`, `app-prefs.json`,
-  `controllers.json` and `tools.json`, in Tandem's backups; `setups.json` (saved setups), `icon-grid-undo.json`,
-  `cocoon-undo.json` and `handbook.json` (the place in each page) are in none. They can name games, apps and folders.
+  `controllers.json`, `tools.json` and `setups.json` (saved setups, with the look), in Tandem's backups; `setups.json.unread` (the last
+  file of setups that couldn't be read, kept before it was replaced), `icon-grid-undo.json`, `cocoon-undo.json` and `handbook.json` (the place in each page) are in none. They can name games, apps and folders.
 - What was found on the device, in none of Tandem's backups and never sent: `scan-cache.json`, `covers.tsv`, `cover-shapes.tsv`, `cutouts.txt`,
   `downloaded-media.txt`, `media-sources.tsv`, `scrape-marks/`, `details-tried.tsv`,
   `app-games/`, `system-storage.json`, `widget-cache.json`, `taken-back.json`
   (details other apps gave that you turned off) and the LaunchBox database (`launchbox/`).
-- The Monitor: `monitor/` (settings, the last middle-button press, the last error) and `monitor-root-refused`, in no Tandem backup.
+- The Monitor: `monitor/` (settings, the last middle-button press, the last error) and `monitor-root-refused`. The settings, buttons included, and the
+  handheld's model are in Tandem's backups with the systems (`monitor.json`); the rest is in none.
 - In the no-backup storage: `saves.json` (saves kept on the PC: on or off, each game's last sync, the emulator's user),
   `performance.json` and `game-sound` (what to put back after a game), `device-access` (the way you chose),
+  `access-told` (that you were told of the handheld's own access; also in the settings),
+  `access-given/` (which of Android's permissions Tandem has had, so that one you take away stays away),
   `emulators.json` and `emulators/` (what you asked for), and `iidb-key` (sealed by a key in the Android keystore).
 - Music (`data/MusicStore.kt`, `music/MusicLib.kt`): Tandem's private `music.json` has the folders the user added, favorites and the last song
   (title, artist, album, file path), and for each game the album and the levels chosen. It is in Tandem's backups under game data,

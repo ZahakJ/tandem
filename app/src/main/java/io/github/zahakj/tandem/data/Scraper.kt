@@ -182,7 +182,20 @@ class ScrapeRun(val scope: ScrapeScope, val options: ScrapeOptions, val total: I
 }
 
 /** Everything the chooser found for one game. */
-data class Gallery(val byKind: Map<MediaKind, List<Candidate>>, val notes: List<String>)
+data class Gallery(
+    val byKind: Map<MediaKind, List<Candidate>>, val notes: List<String>,
+    /** The sources that were asked and didn't answer, with their own words when they gave some. */
+    val trouble: Map<ScrapeSource, String> = emptyMap(),
+    /** True when nobody was asked at all ([notes] says why, unless there is no connection). */
+    val unasked: Boolean = false,
+    val offline: Boolean = false,
+    /** Those of [trouble] that refused the key or login: asking again with the same one is no use. */
+    val refused: Set<ScrapeSource> = emptySet(),
+    /** Those of [trouble] whose limit is used up, and until when they are left alone. */
+    val limits: Map<ScrapeSource, Long> = emptyMap(),
+    /** Whose pictures of a kind are from an answer before this one, which brought none: the page keeps them and says what went wrong. */
+    val kept: Set<Pair<MediaKind, ScrapeSource>> = emptySet(),
+)
 
 /**
  * Scraping. Runs in its own scope so it keeps going when the user leaves the scrape screen, pauses while a game
@@ -853,32 +866,88 @@ object Scraper {
     // -----------------------------------------------------------------------------------------------------------
     // Per-game artwork chooser
 
-    /** Every candidate picture from every configured source, for the art chooser. Never for hidden games. */
-    suspend fun gallery(game: Game, name: String? = null): Gallery = try {
-        galleryOf(game, name)
-    } catch (e: Throwable) {
-        // Find art is often opened while a library scrape runs: whatever goes wrong shows as no pictures, never a crash.
-        rethrowCancel(e)
-        android.util.Log.w("Tandem", "Find art failed", e)
-        Gallery(emptyMap(), emptyList())
+    /** Answers in place of the sources it is given, for the tests. */
+    internal var galleryForTests: (suspend (Game, String?, Set<ScrapeSource>) -> Gallery)? = null
+
+    /**
+     * Every candidate picture from every configured source, for the art chooser; with [only] from that one alone (to go
+     * into what the others said, [joined]). Never for hidden games. A source whose limit is used up isn't asked.
+     */
+    suspend fun gallery(game: Game, name: String? = null, only: ScrapeSource? = null): Gallery {
+        val cfg = ScrapeConfig.settings
+        val wanted = only?.let(::setOf) ?: cfg.active.toSet()
+        val limited = wanted.mapNotNull { s -> SourceLimits.of(s, cfg.account(s))?.let { s to it } }.toMap()
+        val ask = wanted - limited.keys
+        val g = try {
+            galleryForTests?.invoke(game, name, ask) ?: galleryOf(game, name, ask)
+        } catch (e: Throwable) {
+            // Find art is often opened while a library scrape runs: whatever goes wrong shows as no pictures, never a crash.
+            rethrowCancel(e)
+            android.util.Log.w("Tandem", "Find art failed", e)
+            Gallery(emptyMap(), emptyList(), trouble = ask.associateWith { "" })
+        }
+        g.limits.forEach { (s, until) -> SourceLimits.reached(s, cfg.account(s), until, g.trouble[s].orEmpty()) }
+        if (g.unasked || limited.isEmpty()) return g
+        return g.copy(notes = g.notes + limited.values.map { it.why }, trouble = g.trouble + limited.mapValues { it.value.why }, limits = g.limits + limited.mapValues { it.value.until })
     }
 
-    private suspend fun galleryOf(game: Game, name: String?): Gallery = withContext(Dispatchers.IO) {
+    /**
+     * [old] with what [s], asked once more, said now ([new]) in place of what it said before; without [s] all of them were
+     * asked again, under the same name. What a source had found stays where its new answer is only a failure.
+     */
+    fun joined(game: Game, old: Gallery, s: ScrapeSource?, new: Gallery): Gallery {
+        val had = old.byKind.flatMap { (k, v) -> ScrapeSource.entries.filter { o -> v.any { it.source == o.label } }.map { k to it } }.toSet()
+        // The connection went in the meantime: the page says so, and keeps its pictures.
+        if (new.unasked) return new.copy(byKind = old.byKind, kept = had)
+        val kept = had.filter { (k, o) -> o in new.trouble && new.byKind[k].orEmpty().none { it.source == o.label } }.toSet()
+        val all = (old.byKind.keys + new.byKind.keys).associateWith { k ->
+            old.byKind[k].orEmpty().filter { c -> (s != null && c.source != s.label) || kept.any { it.first == k && it.second.label == c.source } } + new.byKind[k].orEmpty()
+        }
+        if (s == null) return new.copy(byKind = arranged(game, all), kept = kept)
+        return Gallery(
+            arranged(game, all), old.notes - listOfNotNull(old.trouble[s]).toSet() + new.notes, old.trouble - s + new.trouble,
+            refused = old.refused - s + new.refused, limits = old.limits - s + new.limits, kept = old.kept.filter { it.second != s }.toSet() + kept,
+        )
+    }
+
+    /** Each kind's pictures once, in the order the player wants them. */
+    private fun arranged(game: Game, all: Map<MediaKind, List<Candidate>>): Map<MediaKind, List<Candidate>> {
+        val cfg = ScrapeConfig.settings
+        val chain = RegionChain.of(cfg.regionPref)
+        val orders = cfg.chosenOrders
+        val shape = CoverShape.forSystem(game.platform.id)
+        return all.mapValues { (k, v) -> Candidate.ordered(v.distinctBy { it.url }, chain, if (k == MediaKind.Box) shape else CoverShape.Box, orders[k] ?: cfg.sourceOrder, k in orders) }
+    }
+
+    private suspend fun galleryOf(game: Game, name: String?, on: Set<ScrapeSource>): Gallery = withContext(Dispatchers.IO) {
         val names = name?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: game.searchTitles()
         val hack = if (name.isNullOrBlank()) HackName.of(game) else null
-        if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)))
-        if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE))
+        if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)), unasked = true)
+        if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE), unasked = true)
         val ctx = appContext ?: return@withContext Gallery(emptyMap(), emptyList())
+        // Without a connection nobody can be asked, and the pictures LaunchBox knows of could not be shown either.
+        if (!LaunchBoxDb.online(ctx)) return@withContext Gallery(emptyMap(), emptyList(), unasked = true, offline = true)
         val cfg = ScrapeConfig.settings
         val notes = mutableListOf<String>()
+        val trouble = HashMap<ScrapeSource, String>()
+        val refused = HashSet<ScrapeSource>()
+        val limits = HashMap<ScrapeSource, Long>()
+        fun failed(s: ScrapeSource, why: String, e: Throwable) {
+            notes += why; trouble[s] = why
+            if (e is SourceDown) { if (e.until > 0) limits[s] = e.until else if (!e.passing) refused += s }
+        }
         val out = HashMap<MediaKind, MutableList<Candidate>>()
         val kinds = listOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo)
-        val on = cfg.active
         val shape = CoverShape.forSystem(game.platform.id)
         val tallFirst = shape == CoverShape.Tall || (shape == CoverShape.Box && ScrapeSystems.portraitBox(game.systemIds))
         if (ScrapeSource.LaunchBox in on) {
             // On the device: no network.
-            val lb = runCatching { runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game), name))?.get(game.key) } }.getOrNull()
+            val lb = try {
+                runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game), name))?.get(game.key) }
+            } catch (e: Throwable) { rethrowCancel(e)
+                trouble[ScrapeSource.LaunchBox] = ""
+                null
+            }
             if (lb != null) kinds.forEach { k ->
                 out.getOrPut(k) { mutableListOf() } += lb.ranked(k, cfg.regionPref).take(8).map { Candidate(k, "LaunchBox", it.url, it.url, it.region, it.rank) }
             }
@@ -893,9 +962,9 @@ object Scraper {
                     }
                 }
             } catch (e: SourceDown) {
-                notes += e.message.orEmpty()
+                failed(ScrapeSource.Igdb, e.message.orEmpty(), e)
             } catch (e: Throwable) { rethrowCancel(e)
-                notes += Tx.s(R.string.scrape_note_igdb_short)
+                failed(ScrapeSource.Igdb, Tx.s(R.string.scrape_note_igdb_short), e)
             }
         }
         if (ScrapeSource.ScreenScraper in on) {
@@ -903,17 +972,20 @@ object Scraper {
                 val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languageChain, cfg.regionPref, names, hack) }
                 if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k, cfg.regionPref) }
             } catch (e: SourceDown) {
-                notes += e.message.orEmpty()
+                failed(ScrapeSource.ScreenScraper, e.message.orEmpty(), e)
             } catch (e: Throwable) { rethrowCancel(e)
-                notes += Tx.s(R.string.scrape_note_ss_short)
+                failed(ScrapeSource.ScreenScraper, Tx.s(R.string.scrape_note_ss_short), e)
             }
         }
         val lr = Libretro(ctx.cacheDir, cfg.languageChain)
-        if (ScrapeSource.Libretro in on) runCatching {
+        if (ScrapeSource.Libretro in on) try {
             out.getOrPut(MediaKind.Box) { mutableListOf() } += runInterruptible { lr.candidates(game, MediaKind.Box, cfg.regionPref) }
             out.getOrPut(MediaKind.Hero) { mutableListOf() } += runInterruptible {
                 lr.candidates(game, MediaKind.Title, cfg.regionPref).take(2) + lr.candidates(game, MediaKind.Gameplay, cfg.regionPref).take(2)
             }.map { it.copy(kind = MediaKind.Hero) }
+            if (listOf(MediaKind.Box, MediaKind.Title, MediaKind.Gameplay).any { lr.unread(game, it) }) trouble[ScrapeSource.Libretro] = ""
+        } catch (e: Throwable) { rethrowCancel(e)
+            trouble[ScrapeSource.Libretro] = ""
         }
         if (ScrapeSource.SteamGridDb in on) {
             try {
@@ -921,9 +993,9 @@ object Scraper {
                 val id = runInterruptible { sg.find(names, hack)?.first }
                 if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, tallFirst, style = cfg.coverStyle) } }
             } catch (e: SourceDown) {
-                notes += e.message.orEmpty()
+                failed(ScrapeSource.SteamGridDb, e.message.orEmpty(), e)
             } catch (e: Throwable) { rethrowCancel(e)
-                notes += Tx.s(R.string.scrape_note_sgdb_short)
+                failed(ScrapeSource.SteamGridDb, Tx.s(R.string.scrape_note_sgdb_short), e)
             }
         }
         if (ScrapeSource.Iidb in on) {
@@ -934,13 +1006,11 @@ object Scraper {
                 }
             } catch (e: Throwable) {
                 rethrowCancel(e)
-                notes += (e as? SourceDown)?.message ?: Tx.s(R.string.scrape_iidb_unavailable)
+                failed(ScrapeSource.Iidb, (e as? SourceDown)?.message ?: Tx.s(R.string.scrape_iidb_unavailable), e)
             }
         }
-        val chain = RegionChain.of(cfg.regionPref)
-        val orders = cfg.chosenOrders
         if (shape != CoverShape.Box) out[MediaKind.Box]?.let { out[MediaKind.Box] = measured(ctx, it).toMutableList() }
-        Gallery(out.mapValues { (k, v) -> Candidate.ordered(v.distinctBy { it.url }, chain, if (k == MediaKind.Box) shape else CoverShape.Box, orders[k] ?: cfg.sourceOrder, k in orders) }, notes)
+        Gallery(arranged(game, out), notes, trouble, refused = refused, limits = limits)
     }
 
     /**

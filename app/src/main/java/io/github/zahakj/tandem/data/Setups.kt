@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import java.io.File
 
 /**
@@ -82,8 +84,75 @@ object SetupRules {
 
     fun encode(list: List<SavedSetup>): String = json.encodeToString(list)
 
-    /** The saved setups in [text]; none when it can't be read. */
-    fun decode(text: String): List<SavedSetup> = runCatching { json.decodeFromString<List<SavedSetup>>(text) }.getOrDefault(emptyList())
+    /** The most setups one file may hold, and its size: far more than anybody saves by hand. */
+    const val MOST = 500
+    const val BYTES = 4L * 1024 * 1024
+    private const val NAME = 1000
+    private const val ID = 100
+    private const val ITEMS = 1000
+
+    /** What a file holds, and how many in it this Tandem can't read (one saved by a newer one). */
+    class Read(val setups: List<SavedSetup>, val unread: Int)
+
+    /** Each setup of [text] on its own, null for one that can't be read; null when it is no list at all. */
+    private fun each(text: String): List<SavedSetup?>? =
+        runCatching { json.parseToJsonElement(text).jsonArray.map { e -> runCatching { json.decodeFromJsonElement<SavedSetup>(e) }.getOrNull() } }.getOrNull()
+
+    /** The setups of a backup's [text]; throws when it isn't a list as Tandem writes it. One that is not as Tandem saves it stays out. */
+    fun read(text: String): Read {
+        require(text.length <= BYTES) { "too large" }
+        val list = requireNotNull(each(text)) { "not a list" }
+        require(list.size <= MOST) { "too many" }
+        val good = list.filterNotNull().filter { s ->
+            s.id.isNotBlank() && s.id.length <= ID && s.name.isNotBlank() && s.name.length <= NAME && (s.dock?.size ?: 0) <= ITEMS && (s.widgets?.size ?: 0) <= ITEMS
+        }
+        return Read(good.distinct(), list.size - good.size)
+    }
+
+    /** Where [keepUnread] keeps what couldn't be read. */
+    const val UNREAD = ".unread"
+
+    /**
+     * Before [file] is written over: when something in it can't be read, it is kept as it is beside it, the last such
+     * file only. Throws when it couldn't be, and then it must not be written over.
+     */
+    fun keepUnread(file: File) {
+        if (!file.isFile) return
+        val text = file.readText()
+        if (text.all { it.isWhitespace() || it.code == 0 } || each(text)?.all { it != null } == true) return
+        val copy = File(file.path + UNREAD)
+        // Larger than Tandem ever writes: no second one of it.
+        if (file.length() > BYTES) { if (!file.renameTo(copy)) throw java.io.IOException("${file.name}: not kept") }
+        else SafeSave.whole(copy) { file.copyTo(it, overwrite = true) }
+    }
+
+    /**
+     * [now] with the setups of a backup added. Every one the player has stays as it is; one of the backup that is there
+     * already is not added again, and one with a name or id that is taken gets a number. Throws when it would be too many.
+     */
+    fun join(now: List<SavedSetup>, backup: List<SavedSetup>): List<SavedSetup> {
+        val more = backup.filter { b -> now.none { same(it, b) } }
+        require(now.size + more.size <= MOST) { "too many" }
+        val names = now.mapTo(HashSet()) { it.name }
+        val ids = now.mapTo(HashSet()) { it.id }
+        // One that gets a number keeps clear of those still to come, too.
+        val allNames = names + more.map { it.name }
+        val allIds = ids + more.map { it.id }
+        return now + more.map { b ->
+            val name = if (b.name in names) b.name.take(NAME - 10).let { base -> freeName(b.name, allNames + names) { "$base $it" } } else b.name
+            val id = if (b.id in ids) b.id.take(ID - 10).let { base -> freeName(b.id, allIds + ids) { "$base-$it" } } else b.id
+            names += name; ids += id
+            b.copy(id = id, name = name)
+        }
+    }
+
+    /** [mine] is [theirs], maybe under the number [join] gave it. */
+    private fun same(mine: SavedSetup, theirs: SavedSetup): Boolean =
+        mine.copy(id = "", name = "") == theirs.copy(id = "", name = "") &&
+            (mine.name == theirs.name || mine.name.startsWith(theirs.name.take(NAME - 10) + " ") && mine.name.substringAfterLast(' ').toIntOrNull() != null)
+
+    /** The saved setups in [text] that can be read. */
+    fun decode(text: String): List<SavedSetup> = each(text)?.filterNotNull().orEmpty()
 }
 
 /** The saved setups, as `setups.json` in the app's files folder, kept the way [WidgetStore] keeps its own. */
@@ -113,7 +182,8 @@ object SetupStore {
         val snapshot = synchronized(this) { change(setups).also { setups = it } }
         val d = dir ?: return
         val text = SetupRules.encode(snapshot)
-        writer.execute { SafeSave.text(File(d, FILE), writer) { text } }
+        val f = File(d, FILE)
+        writer.execute { SafeSave.text(f, writer) { SetupRules.keepUnread(f); text } }
     }
 
     fun newId(): String = "setup-" + java.lang.Long.toString(System.currentTimeMillis(), 36)

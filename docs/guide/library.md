@@ -193,7 +193,7 @@ PC games live in `ROMs/windows` (or `ROMs/pc`, `ROMs/steam`) as small shortcut f
 GameNative is the system's first emulator. For Winlator shortcuts, pick Winlator per game (<kbd>Y</kbd> › **Edit** › **Play** › **Emulator**) or as the system's emulator in **Systems and emulators**.
 
 - **Games you installed in DroidDeck or GameNative need no shortcut.** They show up on their own, from every store: see [Games installed in DroidDeck and GameNative](#games-installed-in-droiddeck-and-gamenative).
-- **DroidDeck as a player.** [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) 0.7 or newer runs a Steam game in the real Steam client, and games from its other stores. For a shortcut of your own (`.steam`, `.steamappid`, or a store's file such as `.epic` that DroidDeck exported), <kbd>Y</kbd> › **Edit** › **Play** › **Emulator** offers DroidDeck alongside GameNative (and Winlator, if installed), for that game only. GameNative stays the system's default.
+- **DroidDeck as a player.** [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) 0.7 or newer runs a Steam game in the real Steam client, and games from its other stores. For a shortcut of your own (`.steam`, `.steamappid`, or a store's file such as `.epic` that DroidDeck exported), <kbd>Y</kbd> › **Edit** › **Play** › **Emulator** offers DroidDeck alongside GameNative (and Winlator, if installed), for that game only. GameNative stays the system's default.
 - **Games streamed from your PC.** A `.moonlight` file in the same folder is a game that runs on your own PC and streams to the handheld through Moonlight; it sits with the other PC games and always opens in Moonlight. See [Streaming from a home PC](streaming.md#a-tile-for-each-streamed-game) for what goes in the file.
 - **Art for Steam shortcuts.** After every scan, a `.steam` game missing its box art, hero or logo gets them from Steam's public store pictures by its app id, with no account or key, saved in `ROMs/downloaded_media/windows/` like scraped art. That never happens for hidden games or in private mode.
 - **Steam achievements.** With your own Steam Web API key and account, Tandem shows a Steam game's achievements and tells you what you unlocked when you come back from playing. See [Steam achievements](#steam-achievements).
@@ -222,7 +222,7 @@ For `ROMs/windows/Some Game.steam`, that is `icon/Some Game.jpg`, `hero/Some Gam
 
 ### Games installed in DroidDeck and GameNative
 
-Games you install in [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) or download in [GameNative](https://github.com/utkarshdalal/GameNative/releases) show up among your PC games by themselves, from every store the app has, and start straight in that app. No shortcut files: nothing is written to your game folders.
+Games you install in [DroidDeck](https://gitlab.com/droiddeck/DroidDeck/-/releases) or download in [GameNative](https://github.com/utkarshdalal/GameNative/releases) show up among your PC games by themselves, from every store the app has, and start straight in that app. No shortcut files: nothing is written to your game folders.
 
 | App | Stores |
 | --- | --- |
@@ -447,9 +447,11 @@ Offline, the card says only what is on the handheld was searched. In private mod
 
 **One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and which screen shows it now (**On the top screen now**), and offers:
 
-- **Choose from results** (box art, hero and logo): what every source has for this game, as a grid. <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo. The one you pick is locked, so later scrapes keep it.
+- **Choose from results** (box art, hero and logo): what every source has for this game, as a grid. <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo. The one you pick is locked, so later scrapes keep it. Pictures of the same game that are on the device already, under another system or a slightly different name, are offered too. Under the pictures are **Look under another name**, **Find art** for this one game, and every source with what came of it: how many pictures, nothing, no answer, or not asked and why. <kbd>A</kbd> on a source opens its card, where its account goes in; a new or changed one makes the page ask again by itself. One that gave no answer is asked again, that one alone; one whose limit is used up says so and is left alone until later. Opened offline, the page looks by itself once the connection is back. For a Switch game only LaunchBox needs no account, and its database (about 105 MB) is downloaded from its row; libretro has no Switch pictures.
 - **Pick a picture** (**Pick a video** on the video tile): one of your own, through Android's file picker. Locked too.
 - **Remove**: forgets the picture the game's details point at, and the art folder's own picture shows again if there is one. Undo puts it back. Tandem never deletes a file you put in the art folders.
+
+![Choose artwork for Star Drift on Box art: From this device and three covers, and below them Look under another name and Find art.](../../site/assets/screenshots/guide/choose-artwork.webp "Choose artwork")
 
 ### Choosing an emulator
 
@@ -624,11 +626,16 @@ The **Journal** has every time you played, and how much it adds up to. It opens 
 - <kbd>A</kbd> steps into the day: its sessions, your notes, what you earned and the pictures you took. There <kbd>A</kbd> opens the game or writes the note, and <kbd>X</kbd> opens the game's achievements.
 - Tap a game beside the total to keep to it alone. <kbd>B</kbd> brings the others back.
 
-<kbd>Y</kbd> (**More**) has **Note**, **Game note**, **Rate** and **Only this game**, the lists **All time** (imported play time too), **By system** and **By status**, then **Change layout**, **Save picture**, **Export play stats** and **Clear all sessions**. **Change layout** draws the week, month or year in one of three ways. **Art** shows what you played as its art. **Hills** has a hill for each game, the most played tallest. **Hours** shows at what time of day you played. **Save picture** puts the week, month or year in `ROMs/screenshots` for the Gallery.
+<kbd>Y</kbd> (**More**) has **Note**, **Game note**, **Rate** and **Only this game**, the lists **All time** (imported play time too), **By system** and **By status**, then **Change layout**, **Save picture**, **Export play stats** and **Clear all sessions**. **Change layout** draws the week, month or year in one of three ways. **Art** shows what you played as its art. **Hills** has a hill for each game, the most played tallest. **Play log** has your time as bars over your games as icons. **Save picture** puts the week, month or year in `ROMs/screenshots` for the Gallery.
 
 **Change layout** also has what the Journal opens on (the month at first), whether the time before is compared, the day a week starts, whether a day in the month shows its main game or all of them, and a pencil on days with a note.
 
 ![December in the Journal as a calendar whose played days have their games' covers.](../../site/assets/screenshots/guide/journal-month.webp "The month")
+
+In the **Play log**, <kbd>◀</kbd> <kbd>▶</kbd> go along the bars, and <kbd>A</kbd> opens a day by its hours. <kbd>▼</kbd> goes to the games: the one you are on shows its time in what you are looking at, how many times you played it, the average, and when you first and last played. <kbd>X</kbd> sorts them by most time, most often or longest at a time. <kbd>L1</kbd> and <kbd>R1</kbd> also have **Day** and **All time** there.
+
+![The Play log on the top screen: Coral Quest with its time this week, times played, average, first and last played, over a bar for each day with its part in color.](../../site/assets/screenshots/guide/journal-log.webp "The Play log")
+![The bottom screen of the Play log: Most time, with four games as icons and their times under them, Coral Quest highlighted.](../../site/assets/screenshots/guide/journal-log-bottom.webp "Its games, by most time")
 
 **By status** lists your games: Playing, Backlog, Finished (completed ones too), Shelved, Endless and your own statuses, and **Top rated** once you have rated a game. <kbd>A</kbd> on one lists its games, and <kbd>A</kbd> there plays. **Played, no status** goes through the played games without a status one at a time, most played first.
 
@@ -731,9 +738,9 @@ Save your favorites, play time, layout and settings to a folder you can copy any
 | Part | Holds |
 |---|---|
 | Game data | Favorites, details, statuses, your ratings, play time, play sessions, journal, hidden folders, RetroAchievements matches |
-| Look | Theme, colors, wallpapers, sounds, motion |
+| Look | Theme, colors, wallpapers, sounds, motion, your saved Setups |
 | Layout & folders | Icon grid, folders, dock, widgets |
-| Systems & emulators | Emulator choices, system folders, app choices (screen, name, icon), controllers, scraping settings |
+| Systems & emulators | Emulator choices, system folders, app choices (screen, name, icon), controllers, the Monitor and its buttons, scraping settings |
 
 > [!NOTE]
 > Scraping keys and logins and your RetroAchievements key are left out unless you switch on **Account keys and logins**. The backup folder is on shared storage, where other apps with storage access can read it.
@@ -751,7 +758,8 @@ Save your favorites, play time, layout and settings to a folder you can copy any
 
 - **Automatic backups.** Tandem saves one before a restore, before **Import Cocoon setup**, and before **Reset look**. It keeps the last five automatic backups; backups you make yourself stay until you delete them.
 - **What's inside.** Each backup is a folder of the files [above](#where-your-data-lives) plus a `manifest.json` listing what is inside, the counts (games, tiles, folders, widgets, sessions) and Tandem's version.
-- **Each part is restored on its own:** if one can't be read, the others still go back, and the message says which. Restoring never switches private mode off, and keys already on the device stay when the backup has none.
+- **Each part is restored on its own:** if one can't be read, the others still go back, and the message says which. Restoring never switches private mode off, and keys already on the device stay when the backup has none. A saved setup this Tandem can't read, perhaps from a newer one, stays out alone, and the message says so.
+- **On another handheld**, what the Monitor shows comes back, but its buttons stay as they are there. They come back on the same model, unless the backup's button wouldn't work there yet and the one you have does.
 - **Older backups.** A backup made by an older Tandem (`library.json` and `settings.json` directly in `ROMs/tandem/backup/`) shows at the end of the list as **Older backup**.
 
 </details>

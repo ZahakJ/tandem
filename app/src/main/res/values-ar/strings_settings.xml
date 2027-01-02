@@ -295,7 +295,7 @@
     <string name="settings_search_stats">إحصاءات اللعب</string>
     <string name="settings_search_stats_help">اطّلع على وقت لعبك وسجلّه.</string>
     <string name="settings_search_source_help">%1$s.</string>
-    <string name="settings_updates_auto_help">اسأل GitHub عن إصدار جديد مرة في اليوم.</string>
+    <string name="settings_updates_auto_help">اسأل GitHub عن إصدار جديد كل بضع ساعات.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">العب ألعاب DroidDeck من Tandem.</string>
     <string name="settings_sub_esde">ES-DE وCocoon</string>
@@ -355,13 +355,13 @@
     <string name="settings_access_apps">الألعاب والتطبيقات</string>
     <string name="settings_access_apps_detail">رؤيتها وإغلاقها ونقلها وإيقافها مؤقتًا، وخفض صوت اللعبة</string>
     <string name="settings_access_screen">الشاشة والأزرار</string>
-    <string name="settings_access_screen_detail">أخذ لقطات الشاشة والمقاطع، وإرسال الضغطات واللمسات</string>
+    <string name="settings_access_screen_detail">الظهور فوق الألعاب، وسماع الأزرار التي تختارها (خدمة تسهيل استخدام تُفعَّل عند الحاجة)، وأخذ لقطات الشاشة والمقاطع، وإرسال الضغطات واللمسات</string>
     <string name="settings_access_wireless">الاتصال اللاسلكي</string>
     <string name="settings_access_wireless_detail">التحكّم في Wi-Fi والبلوتوث ووضع الطيران، والاتصال بالشبكات ونسيانها</string>
     <string name="settings_access_saves">ملفات الحفظ والتخزين</string>
     <string name="settings_access_saves_detail">جزء صغير يعمل بصلاحيات الجذر (root): يقرأ ملفات الحفظ وقوائم الألعاب ويغيّرها داخل مجلدات المحاكيات وتطبيقات الألعاب. ويمكن أيضًا مسح ذاكرتها المؤقتة</string>
     <string name="settings_access_system">النظام</string>
-    <string name="settings_access_system_detail">تغيير إعدادات الشاشة والسرعة والمروحة، وإخفاء لوحة الجهاز نفسه، ومنح Tandem الأذونات، وتفعيل خدمة تسهيل الاستخدام الخاصة به، وتثبيت تحديثاته</string>
+    <string name="settings_access_system_detail">تغيير السطوع والسرعة والمروحة، وإخفاء لوحة الجهاز نفسه، واستخدام عدم الإزعاج والميكروفون، وعرض الإشعارات في اللوحة الجانبية، وتثبيت تحديثاته</string>
     <string name="settings_access_turn_on">السماح</string>
     <string name="settings_access_on">صلاحيات الجهاز مفعّلة</string>
     <string name="settings_access_starting">جارٍ التشغيل…</string>
@@ -369,5 +369,15 @@
     <string name="settings_access_silent_said">لا ردّ. أعد تشغيل الجهاز للمحاولة من جديد.</string>
     <string name="settings_access_refused">غير متاح</string>
     <string name="settings_access_refused_said">لم يسمح نظام هذا الجهاز بذلك. يمكنك استخدام Shizuku بدلًا من ذلك.</string>
+    <string name="settings_access_win_pause">إيقاف الألعاب مؤقتًا واستئنافها وإغلاقها</string>
+    <string name="settings_access_win_resume">استئناف الألعاب وإغلاقها</string>
+    <string name="settings_access_win_capture">التقاط الصور والمقاطع</string>
+    <string name="settings_access_win_volume">خفض صوت اللعبة أو إبقاء موسيقاك فقط</string>
+    <string name="settings_access_win_wireless">تبديل Wi-Fi والبلوتوث</string>
+    <string name="settings_access_win_speed">ضبط الأداء لكل لعبة</string>
+    <string name="settings_access_win_restart">لا شيء تشغّله بعد إعادة التشغيل</string>
+    <string name="settings_access_offer_title">صلاحيات مدمجة في الجهاز</string>
+    <string name="settings_access_offer_body">يستطيع Tandem استخدام صلاحيات هذا الجهاز نفسه بدلًا من Shizuku.</string>
+    <string name="settings_access_offer_yes">تبديل</string>
     <string name="settings_words_access">استئناف متابعة ألعاب جارية shizuku روت صلاحية إذن</string>
 </resources>

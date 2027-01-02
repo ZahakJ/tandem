@@ -23,6 +23,15 @@ object ShellCalls {
         return out.trim().endsWith("ok")
     }
 
+    /**
+     * What `numbers` says: "getBrightness=37 setBrightness=36". They differ from one Android to the next, and Android hides
+     * them from apps. Null without device access; never through `su`, for nobody pressed anything.
+     */
+    fun lightNumbers(): String? {
+        val apk = runCatching { Tx.context.applicationInfo.sourceDir }.getOrNull() ?: return null
+        return Shell.runUnasked("sh", "-c", "CLASSPATH='$apk' app_process / ${ShellTool::class.java.name} 'numbers'")
+    }
+
     private fun rootRun(line: String): String? = runCatching {
         if (!io.github.zahakj.tandem.monitor.RootShell.allowed()) return null
         val p = ProcessBuilder("su", "-c", line).redirectErrorStream(true).start()

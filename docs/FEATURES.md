@@ -141,7 +141,7 @@ Box art, logos, hero images, screenshots, video snaps and descriptions, from the
 - **Kept where you want:** in `ROMs`, with the games, or in any folder you pick, on an SD card too. Tandem can move what it has already downloaded.
 - **Runs in the background,** with progress on the bottom screen, and pauses while you play.
 - **Fill in what's missing, or redo everything:** every game gets box art, a hero, a logo and a screenshot, the same as Find art, and what you picked by hand stays. The screen counts the games that need art, and the end says what it got.
-- **One edit screen per game:** its art, details, emulator and folders in five tabs. Find art says what it found, and when it found nothing, what to try next: another name, the results, a picture of your own or another source.
+- **One edit screen per game:** its art, details, emulator and folders in five tabs. Find art says what it found, and when it found nothing, what to try next: another name, the results, a picture of your own or another source. The page where you choose a picture has Find art too, and what came of every source.
 - **The pictures on the screens:** a game's top and bottom screens as they will look, each with its picture and who chose it. Tandem's pick is the sharpest fit, big key art and never a picture too small for the screen; or choose your own from every picture it has, with its size and where it came from.
 - **Pick art per game,** edit details by hand, and lock what you changed. Pictures come big enough to stay sharp on both screens.
 
@@ -230,7 +230,7 @@ More: [Controller reference](guide/controls.md).
 - **Achievements.** Every game in one list, from RetroAchievements and Steam: how far you are, what to go for next, what can be missed, and what other players say about it.
 - **Play next.** A game for the time you have, 20 minutes, an hour or two, or all evening, each with its reason. Your own list is there too, in your order.
 - **How far you are.** One page per game with when you played and how far you got, and a mark of your own. Find games by length or by how much is left.
-- **Looks for the tools.** Y in Play next has **Change layout**, as have Achievements (a list, a wall of badges, or what you earned day by day) and the Journal (art, hills, or the hours you play at).
+- **Looks for the tools.** Y in Play next has **Change layout**, as have Achievements (a list, a wall of badges, or what you earned day by day) and the Journal (art, hills, or a play log with bars and your games as icons).
 - **RetroAchievements.** Sign in for each game's full list, with filters and players' hints. Games, discs too, are matched by a hash made on the device.
 - **Music and sounds.** Five original soundtracks, three calm and airy (Cloud, Lamp and Shore) and two rhythm beds (Plaza and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.
 - **Settings you can find.** Eight tiles, each with a sketch of what is set inside, a small glyph on every row, and a search that finds any setting by what it does.
@@ -240,7 +240,8 @@ More: [Controller reference](guide/controls.md).
 - **Long stories, whole.** A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.
 - **Screensavers, if you want one.** Five of them, all from your own games: covers that drift by and give way to others while Pip naps, big art, a lake with your covers as lanterns, a wall of covers and a plain clock. Choose one, shuffle them, or have a dark screen. Also available as Android's own screensaver.
 - **Open data.** Systems and emulators live in an editable `platforms.json`. Your library and settings are plain JSON, with backup and restore.
-- **The system bar.** The Plaza, Achievements, Journal, Gallery and Settings as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Every app of Tandem's has one place, the top bar, the home, the dock or only Start, and Y moves it. **Bar icons** in Make it yours is the bar itself: pick an icon up, carry it, put it down.
+- **New games as presents.** With Wrap new games on, a new game has paper and a ribbon until you press A. Unwrap all opens every one that waits.
+- **The system bar.** The Plaza, Achievements, Journal, Gallery and Settings as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Every app of Tandem's has one place, the top bar, the home, the dock or only Start, and Y moves it. **Bar icons** in Make it yours is the bar itself: pick an icon up, carry it, put it down; Y gives it another color, seen on the home at once, and Original takes it back.
 - **Any app can play.** Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - **Memory and storage.** System shows what's running and what fills your storage. Close the apps you left open, find the biggest files and old shader caches, and delete them from the pad. [How it works](guide/system.md).
 - **Stream from your PC.** PC games streamed with Moonlight sit in your library like any other game, with their art and play time.
@@ -323,7 +324,7 @@ Missing one? Systems and emulators are defined in `platforms.json`; copy it to `
 What you play, and for how long, stays on your handheld. There is no account and no tracking. The code is public if you want to check.
 
 - **No analytics, ads or accounts.** No telemetry and no crash reports. Free software under the GPL.
-- **Online only when you ask.** For scraping you start, emulators you ask for, your own PC if you connect it, and achievements or Discord you sign in to. The exceptions: a daily update check you can turn off, and Steam's store pictures for Steam shortcuts with no art. Private mode keeps it all offline.
+- **Online only when you ask.** For scraping you start, emulators you ask for, your own PC if you connect it, and achievements or Discord you sign in to. The exceptions: an update check every few hours, which you can turn off, and Steam's store pictures for Steam shortcuts with no art. Private mode keeps it all offline.
 - **Works offline.** Your library, play time and settings need no connection at all.
 - **Data you can take with you.** Plain JSON, and artwork saved next to your games in the layout other frontends read.
 
@@ -367,7 +368,7 @@ No. Without device access every game starts fresh, and a few features rest, like
 
 ### Does it go online?
 
-Only for what you start: scraping artwork and details, getting an emulator, and RetroAchievements, Steam or Discord if you sign in. It also checks GitHub once a day for a new Tandem, which you can turn off. No analytics, no ads. Bump uses Bluetooth only, never the internet, and is off until you turn it on. [The privacy page](guide/privacy.md) lists exactly what each service receives.
+Only for what you start: scraping artwork and details, getting an emulator, and RetroAchievements, Steam or Discord if you sign in. It also checks GitHub every few hours while it is open for a new Tandem, which you can turn off. No analytics, no ads. Bump uses Bluetooth only, never the internet, and is off until you turn it on. [The privacy page](guide/privacy.md) lists exactly what each service receives.
 
 ### My emulator isn't listed. Can I add it?
 

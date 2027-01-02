@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.PerformancePlan
 import io.github.zahakj.tandem.R
+import kotlin.math.roundToInt
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.ui.SystemControls
 import java.util.concurrent.Executors
@@ -146,7 +147,17 @@ class Hub(ctx: Context, private val host: HubHost) {
     }
 
     /** The brightness levels shown: each screen's, or one for both. */
-    fun brights(d: DeviceState = device): List<Brightness.Of> = Brightness.of(d.brightTogether, d.bottomBrightness)
+    fun brights(d: DeviceState = device): List<Brightness.Of> = Brightness.of(d.brightTogether, d.bottomBrightness.takeIf { !d.lowerStuck })
+
+    /** Why the bottom screen has no slider of its own where it would be; null where it has one, and before that is known. */
+    fun lowerSays(d: DeviceState = device): String? = when {
+        !looked || !d.lowerThere || d.bottomBrightness != null && !d.lowerStuck -> null
+        !d.canWrite -> Tx.s(R.string.home_play_needs_shizuku)
+        else -> Tx.s(R.string.monitor_bright_lower_fixed)
+    }
+
+    /** The device was read since the panel opened. From then on a slider that is there stays there. */
+    private var looked by mutableStateOf(false)
 
     private fun grid() = Grid(rows().map { it.size })
 
@@ -162,6 +173,8 @@ class Hub(ctx: Context, private val host: HubHost) {
         note = null
         section = HubSection.Home
         spot = Spot(0, 0)
+        looked = false
+        device = device.copy(lowerThere = Brightness.lowerThere(app), lowerStuck = Brightness.stuck, bottomBrightness = device.bottomBrightness ?: Brightness.lower?.roundToInt())
         refresh()
     }
 
@@ -170,13 +183,17 @@ class Hub(ctx: Context, private val host: HubHost) {
         val d = runCatching { DeviceLink.read(app) }.onFailure { Log.w(MonitorPrefs.TAG, "Panel couldn't read the switches", it) }.getOrNull() ?: return@execute
         main.post {
             // A level pressed meanwhile stays as pressed: what was read is from before it.
-            device = if (Brightness.fresh(levels)) d else d.copy(brightness = device.brightness, bottomBrightness = d.bottomBrightness?.let { device.bottomBrightness ?: it })
+            val now = if (Brightness.fresh(levels)) d else d.copy(brightness = device.brightness, bottomBrightness = d.bottomBrightness?.let { device.bottomBrightness ?: it })
+            // No slider goes while the panel is open, not even one that turned out to do nothing: that is said then, and the
+            // next time the panel opens the words stand in its place.
+            device = if (!looked) now else now.copy(bottomBrightness = now.bottomBrightness ?: device.bottomBrightness, lowerStuck = device.lowerStuck, lowerThere = device.lowerThere || now.lowerThere)
+            looked = true
             spot = grid().clamp(spot)
         }
     }
 
-    /** The lower screen refused: what it really has, or no slider, is read again. */
-    private val levelSet: (Boolean) -> Unit = { took -> if (!took) refresh() }
+    /** The lower screen refused: that is said, and what it really has is read again. */
+    private val levelSet: (Boolean) -> Unit = { took -> if (!took) { refresh(); main.post { note = Tx.s(R.string.monitor_bright_lower_fixed_note) } } }
 
     /** A volume moved somewhere else (the volume keys, AYN's panel): the two sliders follow, nothing else is read. */
     fun levels() = worker.execute {
@@ -334,7 +351,7 @@ class Hub(ctx: Context, private val host: HubHost) {
         val both = i is HubItem.Brightness && Brightness.Of.Both in brights(d)
         if (value(i, d) == v && i !is HubItem.Screens && !(both && d.bottomBrightness != v)) return
         val needsShell = i !is HubItem.Brightness && i !is HubItem.Volume
-        if (needsShell && !d.canWrite) { note = Tx.s(R.string.play_perf_needs_shizuku_toast); return }
+        if (needsShell && !d.canWrite || i is HubItem.Brightness && !d.canBright) { note = Tx.s(R.string.play_perf_needs_shizuku_toast); return }
         val on = v == 1
         when (i) {
             HubItem.Brightness -> {
@@ -418,6 +435,7 @@ class Hub(ctx: Context, private val host: HubHost) {
     /** For screenshots: a made-up device and highlight, without asking the device. */
     fun preview(d: DeviceState, s: HubSection, at: Spot, gameNow: Pair<String, String>? = null, withController: Boolean = true) {
         device = d
+        looked = true
         section = s
         game = gameNow
         controller = withController

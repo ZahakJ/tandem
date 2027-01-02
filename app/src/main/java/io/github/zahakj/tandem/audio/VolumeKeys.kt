@@ -25,7 +25,7 @@ object VolumeKeys {
     private const val SETTLE_MS = 150L
 
     private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "tandem-volume").apply { isDaemon = true } }
-    private val once = DualVolume.Once()
+    internal val once = DualVolume.Once()
     private val follower = DualVolume.Follower(DevicePlan.BOTTOM_VOLUME_MAX)
 
     private val lock = Any()

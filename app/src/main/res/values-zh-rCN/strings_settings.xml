@@ -239,7 +239,7 @@
     <string name="settings_search_stats">游玩统计</string>
     <string name="settings_search_stats_help">查看你的游玩时间和记录。</string>
     <string name="settings_search_source_help">%1$s。</string>
-    <string name="settings_updates_auto_help">每天向 GitHub 查询一次新版本。</string>
+    <string name="settings_updates_auto_help">每隔几小时向 GitHub 查询新版本。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">从 Tandem 启动 DroidDeck 的游戏。</string>
     <string name="settings_sub_esde">ES-DE 和 Cocoon</string>
@@ -299,13 +299,13 @@
     <string name="settings_access_apps">游戏和应用</string>
     <string name="settings_access_apps_detail">查看、关闭、移动和暂停，调低游戏声音</string>
     <string name="settings_access_screen">屏幕和按键</string>
-    <string name="settings_access_screen_detail">截图和录制片段，发送按键和触摸</string>
+    <string name="settings_access_screen_detail">显示在游戏上层，听取你选择的按键（一项无障碍服务，需要时才开启），截图和录制片段，发送按键和触摸</string>
     <string name="settings_access_wireless">无线</string>
     <string name="settings_access_wireless_detail">开关 Wi-Fi、蓝牙和飞行模式，连接和忘记网络</string>
     <string name="settings_access_saves">存档和存储</string>
     <string name="settings_access_saves_detail">一小部分以 root 运行：读取和更改模拟器及游戏应用文件夹中的存档和游戏列表。还会清理它们的缓存</string>
     <string name="settings_access_system">系统</string>
-    <string name="settings_access_system_detail">更改屏幕、速度和风扇设置，隐藏掌机自带的面板，给 Tandem 授予权限，开启它的无障碍服务，安装它的更新</string>
+    <string name="settings_access_system_detail">更改亮度、速度和风扇，隐藏掌机自带的面板，使用勿扰和麦克风，在侧边面板显示通知，安装它的更新</string>
     <string name="settings_access_turn_on">允许</string>
     <string name="settings_access_on">设备权限已打开</string>
     <string name="settings_access_starting">正在启动…</string>
@@ -313,5 +313,15 @@
     <string name="settings_access_silent_said">没有响应。请重启掌机后再试。</string>
     <string name="settings_access_refused">不可用</string>
     <string name="settings_access_refused_said">本机系统不允许。可以改用 Shizuku。</string>
+    <string name="settings_access_win_pause">暂停、继续和关闭游戏</string>
+    <string name="settings_access_win_resume">继续和关闭游戏</string>
+    <string name="settings_access_win_capture">截图和录制片段</string>
+    <string name="settings_access_win_volume">调低游戏声音，或只听你的音乐</string>
+    <string name="settings_access_win_wireless">开关 Wi-Fi 和蓝牙</string>
+    <string name="settings_access_win_speed">为每个游戏设置性能</string>
+    <string name="settings_access_win_restart">重启后无需再启动</string>
+    <string name="settings_access_offer_title">本机自带的设备权限</string>
+    <string name="settings_access_offer_body">Tandem 可以改用本机自带的权限，不再需要 Shizuku。</string>
+    <string name="settings_access_offer_yes">切换</string>
     <string name="settings_words_access">继续 恢复 运行中 游戏 shizuku root 权限</string>
 </resources>

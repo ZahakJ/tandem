@@ -39,6 +39,12 @@ class InGameMenuTest {
         assertFalse(s.move(Pad.Down)); assertFalse(s.move(Pad.Left)); assertFalse(s.move(Pad.Right))
     }
 
+    @Test fun itOpensOnResumeWhereverThatStands() {
+        val last = all - MenuItem.Resume + MenuItem.Resume
+        for (across in listOf(false, true)) assertEquals(MenuItem.Resume, MenuState(last, across = across).item)
+        assertEquals("Close first: a press from habit doesn't arm it", MenuItem.Resume, MenuState(listOf(MenuItem.Close, MenuItem.Home, MenuItem.Resume)).item)
+    }
+
     @Test fun theAchievementsAreWalkedAndLeft() {
         val s = MenuState(all).apply { put(MenuItem.Achievements); open(MenuState.Page.Achievements); count = 8 }
         assertFalse(s.move(Pad.Up)); assertFalse(s.move(Pad.Left))

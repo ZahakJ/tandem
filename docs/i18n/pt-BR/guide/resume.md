@@ -35,7 +35,7 @@ Um jogo conta como rodando só enquanto o emulador tem uma janela aberta, na fre
 
 Alguns portáteis têm um acesso criado pelo fabricante; os da AYN e da Retroid têm. Neles, tudo nesta página funciona sem o Shizuku: não há nada para instalar.
 
-Ele fica desativado até você ativar, na configuração inicial ou em **Configurações › Jogando › Jogando › Acesso ao dispositivo**:
+Ele fica desativado até você ativar, na configuração inicial ou em **Configurações › Jogando › Jogando › Acesso ao dispositivo**. A configuração inicial mostra o que o seu portátil ganha antes de perguntar: retomar jogos, capturas e clipes, o volume do jogo ao lado da sua música, os botões de Wi-Fi e Bluetooth e, nos portáteis da AYN, o desempenho de cada jogo. Uma linha abaixo diz o resto, e <kbd>Y</kbd> mostra a lista completa.
 
 | Opção | O que significa |
 | --- | --- |
@@ -48,6 +48,8 @@ Ele fica desativado até você ativar, na configuração inicial ou em **Configu
 O Tandem inicia um pequeno ajudante próprio, que só faz uma lista fixa de coisas e não responde a nenhum outro app. Escolha **Desativado** e ele para na hora.
 
 Com **Integrado**, o jogo também tem um volume só dele: abaixe, ou zere para ouvir só a sua música. Vale para o jogo que está na tela e volta ao normal quando o jogo fecha, quando o Tandem para ou quando você escolhe **Desativado**. Em alguns jogos de Android, os efeitos curtos não podem ser abaixados assim.
+
+**Se você já usa o Shizuku** em um desses portáteis, o Tandem fala do **Integrado** uma única vez, no fim das Novidades depois de uma atualização. **Trocar** mostra o que ele permite e pergunta; **Agora não** deixa tudo como está, e o assunto não volta. Enquanto o volume do jogo não estiver disponível, a [página de música](music.md) do companheiro mostra **Requer o acesso integrado** no lugar dele; escolha essa linha para ativar sem sair do jogo.
 
 - **Reinicie o portátil**: o serviço do fabricante não respondeu. Reinicie para tentar de novo; enquanto isso, o Shizuku funciona.
 - **Indisponível**: o sistema do portátil não permite, por exemplo depois de uma atualização. Use o Shizuku.
@@ -82,7 +84,7 @@ Não é preciso se o portátil tem o próprio acesso. Uma configuração única,
 
 1. Instale o Shizuku e abra-o.
 2. Inicie-o. Sem root, use a opção de início por depuração sem fio e siga o pareamento (o Wi-Fi é preciso para iniciar, não para continuar rodando).
-3. Autorize o Tandem: na tela de configuração do Tandem (passo **Retomar jogos**), se o Shizuku já estiver rodando, ou depois, na lista de apps autorizados do Shizuku.
+3. Autorize o Tandem: na tela de configuração do Tandem (**Permitir o acesso ao dispositivo?**), se o Shizuku já estiver rodando, ou depois, na lista de apps autorizados do Shizuku.
 4. **Configurações › Jogando › Jogando › Acesso ao dispositivo** mostra **Shizuku** quando funcionar.
 
 > [!IMPORTANT]
